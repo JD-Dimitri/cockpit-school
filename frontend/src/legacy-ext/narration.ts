@@ -53,7 +53,7 @@ function speak(L, done){ var t = L[3] || L[1], fin = false; function end(){ if (
 var Q = [], TITLE = '', onEmpty = null;
 function run(lines, title, then){ NA.tok++; Q = lines.slice(); TITLE = title; onEmpty = then || null; window.__PS_NAR_BUSY__ = true; next(NA.tok); }
 function next(tk){ if (tk !== NA.tok) return; if (!Q.length) { window.__PS_NAR_BUSY__ = false; hide(); var f = onEmpty; onEmpty = null; if (f) f(); return; }
-  var L = Q.shift(); show(L, TITLE); speak(L, function(){ next(tk); }); }
+  var L = Q.shift(); NA.cur = L; show(L, TITLE); speak(L, function(){ next(tk); }); }
 function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); }
 window.__PS_NAR_STOP__ = stop;
 /* ---------- 1. présentation des étapes du vol ---------- */
@@ -112,7 +112,9 @@ var DOCX = {
   checklist: ['Les check-lists normales : les actions à faire, dans l\'ordre, à chaque phase.', 'Lire, faire, annoncer : c\'est fait.'],
   plan: ['Le plan de vol complet, mis à jour en direct pendant le vol.', 'À suivre : l\'étape en cours et la suivante.'] };
 function docTalk(id){ var d = DOCX[id]; if (!d) return;
-  run([['NAR', d[0], d[1]]], 'Document'); }
+  /* l'explication du document passe d'abord ; la présentation ou le briefing interrompu reprend ensuite à la réplique coupée */
+  var rest = null; if (window.__PS_NAR_BUSY__ && TITLE !== 'Document') rest = { q: [NA.cur].concat(Q), t: TITLE, f: onEmpty };
+  run([['NAR', d[0], d[1]]], 'Document', rest ? function(){ run(rest.q, rest.t, rest.f); } : null); }
 (function wrapDocs(){ if (!window.DOCS || !DOCS.open) return setTimeout(wrapDocs, 600); if (DOCS.__nar) return; DOCS.__nar = 1;
   var o = DOCS.open; DOCS.open = function(id, opt){ var k = id; setTimeout(function(){ var c = null; try { c = DOCS.cur && DOCS.cur(); } catch (e) {} docTalk(c || k || 'plan'); }, 250); return o.apply(this, arguments); };
   // changement de document à l'intérieur de la visionneuse (boutons de la liste)
