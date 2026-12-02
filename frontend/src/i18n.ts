@@ -1,6 +1,6 @@
 // Traduction de l'interface (I18N, demandes de l'auteur : « go i18n », « Fais anglais » le 24/11/2026,
 // « implementer les autres langues (i18n) » le 26/11/2026).
-// Étape 2 : 10 langues (fr, en, de, it, es, zh, ja, ko, hi, ar) pour l'en-tête, les menus, le bandeau, le pied de page,
+// Étape 2 : langues (fr, en, de, it, es, ja, ar ; chinois, coréen et hindi retirés le 02/12/2026) pour l'en-tête, les menus, le bandeau, le pied de page,
 // l'accueil public et l'accueil connecté. Le reste (moteur du simulateur, cours, QCM, documents) suivra.
 // La langue choisie est mémorisée (clé « cs-lang »). Une clé absente dans une langue retombe sur le français.
 import { useEffect, useState } from 'react';
@@ -9,10 +9,7 @@ import en from '../assets/flags/en.svg';
 import de from '../assets/flags/de.svg';
 import it from '../assets/flags/it.svg';
 import es from '../assets/flags/es.svg';
-import zh from '../assets/flags/zh.svg';
 import ja from '../assets/flags/ja.svg';
-import ko from '../assets/flags/ko.svg';
-import hi from '../assets/flags/hi.svg';
 import ar from '../assets/flags/ar.svg';
 
 export const LANGS = [
@@ -21,17 +18,14 @@ export const LANGS = [
   { code: 'de', name: 'Deutsch' },
   { code: 'it', name: 'Italiano' },
   { code: 'es', name: 'Español' },
-  { code: 'zh', name: '中文' },
   { code: 'ja', name: '日本語' },
-  { code: 'ko', name: '한국어' },
-  { code: 'hi', name: 'हिन्दी' },
   { code: 'ar', name: 'العربية' },
 ] as const;
 export type Lang = (typeof LANGS)[number]['code'];
 const KEY = 'cs-lang';
 const svg = (s: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 export const FLAGS: Record<Lang, string> = {
-  fr: svg(fr), en: svg(en), de: svg(de), it: svg(it), es: svg(es), zh: svg(zh), ja: svg(ja), ko: svg(ko), hi: svg(hi), ar: svg(ar),
+  fr: svg(fr), en: svg(en), de: svg(de), it: svg(it), es: svg(es), ja: svg(ja), ar: svg(ar),
 };
 /** Sens d'écriture : l'arabe s'écrit de droite à gauche (appliqué aux seuls textes traduits). */
 export const dirOf = (l: Lang): 'rtl' | 'ltr' => (l === 'ar' ? 'rtl' : 'ltr');
@@ -135,25 +129,6 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
     'wel.p3t': 'Un simulador de vuelo 3D', 'wel.p3d': 'Cabina, control aéreo, meteorología, averías y exámenes, en el navegador.',
     'wel.p4t': 'Datos con fuentes', 'wel.p4d': 'Cada valor indica su estado: referenciado, calculado, estimado o simulado.',
   },
-  zh: {
-    'nav.simulateur': '模拟器', 'nav.cours': '课程', 'nav.admin': '管理', 'nav.signup': '创建账户', 'nav.login': '登录', 'demo.user': '离线演示',
-    'nav.aria': '主导航', 'lang.label': '语言', 'loading': '加载中…', 'login.required': '需要登录…',
-    'demo': '离线演示版（无需账户），仅供试用。在线版本中，模拟器和课程需登录后打开。',
-    'foot': '教学模拟器：不得用于真实导航。数据：在使用处标注状态 [有据可查] / [估计] / [模拟]。',
-    'home.h1': '从零到飞行执照，乃至更远',
-    'home.lead': '专业版建设中：React 界面、Three.js 三维，学员账户（Symfony）即将推出。原版模拟器已在此完整运行，其模块正逐一移植。',
-    'card.sim.t': '模拟器', 'card.sim.d': '完整模拟器：8 种机型、引导式飞行、空中交通管制、故障、考试。',
-    'card.cours.t': '课程', 'card.cours.d': '学院：从第一课到航线飞行员，附带已批改的测验。',
-    'card.apt.t': '机场', 'card.apt.d': '所用机场和跑道及其坐标。',
-    'home.meta': '数据于 {d} 提取自引擎 {e}。',
-    'wel.h1': '学习驾驶飞机，从第一课到飞行员职业',
-    'wel.lead': 'COCKPIT SCHOOL - PLANE SIMULATOR 是一所在线飞行学校：课程、引导式飞行和飞行模拟器。创建账户即可使用。',
-    'wel.signup': '创建账户', 'wel.login': '登录',
-    'wel.p1t': '完整的飞行员流程', 'wel.p1d': '从飞行前绕机检查到关闭发动机，涵盖客机、公务机、教练机和直升机。',
-    'wel.p2t': '理论学校', 'wel.p2d': '从入门到航线飞行员的课程，附带已批改的练习，可下载 PDF。',
-    'wel.p3t': '三维飞行模拟器', 'wel.p3d': '驾驶舱、空中交通管制、天气、故障和考试，均在浏览器中完成。',
-    'wel.p4t': '有据可查的数据', 'wel.p4d': '每个数值都标注状态：有据可查、计算、估计或模拟。',
-  },
   ja: {
     'nav.simulateur': 'シミュレーター', 'nav.cours': 'コース', 'nav.admin': '管理', 'nav.signup': 'アカウント作成', 'nav.login': 'ログイン', 'demo.user': 'オフラインデモ',
     'nav.aria': 'メインナビゲーション', 'lang.label': '言語', 'loading': '読み込み中…', 'login.required': 'ログインが必要です…',
@@ -172,44 +147,6 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
     'wel.p2t': '学科スクール', 'wel.p2d': '最初の一歩からエアラインパイロットまでのコース。採点付き演習、PDF でダウンロード可能。',
     'wel.p3t': '3D フライトシミュレーター', 'wel.p3d': 'コックピット、航空管制、気象、故障、試験をブラウザで。',
     'wel.p4t': '出典のあるデータ', 'wel.p4d': 'すべての値に区分を表示：出典あり、計算、推定、シミュレーション。',
-  },
-  ko: {
-    'nav.simulateur': '시뮬레이터', 'nav.cours': '강좌', 'nav.admin': '관리', 'nav.signup': '계정 만들기', 'nav.login': '로그인', 'demo.user': '오프라인 데모',
-    'nav.aria': '주 메뉴', 'lang.label': '언어', 'loading': '불러오는 중…', 'login.required': '로그인이 필요합니다…',
-    'demo': '오프라인 데모 버전(계정 불필요)으로, 체험용입니다. 온라인에서는 로그인 후 시뮬레이터와 강좌가 열립니다.',
-    'foot': '교육용 시뮬레이터입니다. 실제 항법에 사용하지 마십시오. 데이터: 사용되는 곳에 [출처 확인] / [추정] / [시뮬레이션] 상태를 표시합니다.',
-    'home.h1': '제로에서 조종사 자격증까지, 그리고 그 너머로',
-    'home.lead': 'Pro 버전 구축 중: React 인터페이스, Three.js 3D, 곧 학생 계정(Symfony). 원래 시뮬레이터는 이미 이곳에서 손실 없이 작동하며, 모듈을 하나씩 이식하고 있습니다.',
-    'card.sim.t': '시뮬레이터', 'card.sim.d': '완전한 시뮬레이터: 항공기 8종, 안내 비행, 항공 교통 관제, 고장, 시험.',
-    'card.cours.t': '강좌', 'card.cours.d': '아카데미: 첫 수업부터 민항기 조종사까지, 채점된 퀴즈 포함.',
-    'card.apt.t': '공항', 'card.apt.d': '사용되는 공항과 활주로 및 좌표.',
-    'home.meta': '{d}에 엔진 {e}에서 추출한 데이터.',
-    'wel.h1': '첫 수업부터 조종사 직업까지, 비행을 배우세요',
-    'wel.lead': 'COCKPIT SCHOOL - PLANE SIMULATOR는 온라인 비행 학교입니다: 강좌, 안내 비행, 비행 시뮬레이터. 계정을 만들어 이용하세요.',
-    'wel.signup': '계정 만들기', 'wel.login': '로그인',
-    'wel.p1t': '완전한 조종사 절차', 'wel.p1d': '비행 전 점검부터 엔진 정지까지, 여객기, 비즈니스 제트기, 훈련기, 헬리콥터.',
-    'wel.p2t': '이론 학교', 'wel.p2d': '첫걸음부터 민항기 조종사까지의 강좌, 채점된 연습 문제, PDF 다운로드 가능.',
-    'wel.p3t': '3D 비행 시뮬레이터', 'wel.p3d': '조종석, 항공 교통 관제, 기상, 고장, 시험을 브라우저에서.',
-    'wel.p4t': '출처가 있는 데이터', 'wel.p4d': '모든 값에 상태 표시: 출처 확인, 계산, 추정 또는 시뮬레이션.',
-  },
-  hi: {
-    'nav.simulateur': 'सिम्युलेटर', 'nav.cours': 'पाठ्यक्रम', 'nav.admin': 'प्रशासन', 'nav.signup': 'खाता बनाएँ', 'nav.login': 'लॉग इन', 'demo.user': 'ऑफ़लाइन डेमो',
-    'nav.aria': 'मुख्य नेविगेशन', 'lang.label': 'भाषा', 'loading': 'लोड हो रहा है…', 'login.required': 'लॉग इन आवश्यक है…',
-    'demo': 'ऑफ़लाइन डेमो संस्करण (बिना खाते के), केवल परीक्षण के लिए। ऑनलाइन, सिम्युलेटर और पाठ्यक्रम लॉग इन के बाद खुलते हैं।',
-    'foot': 'शैक्षिक सिम्युलेटर: वास्तविक नेविगेशन के लिए उपयोग न करें। डेटा: जहाँ उपयोग होता है वहाँ [संदर्भित] / [अनुमानित] / [सिम्युलेटेड] स्थिति दिखाई जाती है।',
-    'home.h1': 'शून्य से पायलट लाइसेंस तक, और उससे आगे',
-    'home.lead': 'Pro संस्करण निर्माणाधीन: React इंटरफ़ेस, Three.js 3D, और जल्द ही छात्र खाते (Symfony)। मूल सिम्युलेटर यहाँ पहले से बिना किसी कमी के चल रहा है, जबकि इसके मॉड्यूल एक-एक करके लाए जा रहे हैं।',
-    'card.sim.t': 'सिम्युलेटर', 'card.sim.d': 'पूर्ण सिम्युलेटर: 8 विमान, निर्देशित उड़ानें, हवाई यातायात नियंत्रण, खराबियाँ, परीक्षाएँ।',
-    'card.cours.t': 'पाठ्यक्रम', 'card.cours.d': 'अकादमी: पहले पाठ से एयरलाइन पायलट तक, जाँचे गए प्रश्नोत्तरी सहित।',
-    'card.apt.t': 'हवाई अड्डे', 'card.apt.d': 'उपयोग किए गए हवाई अड्डे और रनवे, उनके निर्देशांकों सहित।',
-    'home.meta': '{d} को इंजन {e} से निकाला गया डेटा।',
-    'wel.h1': 'उड़ान सीखें, पहले पाठ से पायलट के पेशे तक',
-    'wel.lead': 'COCKPIT SCHOOL - PLANE SIMULATOR एक ऑनलाइन फ़्लाइट स्कूल है: पाठ्यक्रम, निर्देशित उड़ानें और फ़्लाइट सिम्युलेटर। पहुँच के लिए अपना खाता बनाएँ।',
-    'wel.signup': 'खाता बनाएँ', 'wel.login': 'लॉग इन करें',
-    'wel.p1t': 'पूर्ण पायलट प्रक्रियाएँ', 'wel.p1d': 'उड़ान-पूर्व निरीक्षण से इंजन बंद करने तक, यात्री विमानों, बिज़नेस जेट, प्रशिक्षण विमान और हेलीकॉप्टरों पर।',
-    'wel.p2t': 'एक सैद्धांतिक स्कूल', 'wel.p2d': 'पहले कदम से एयरलाइन पायलट तक के पाठ्यक्रम, जाँचे गए अभ्यासों सहित, PDF में डाउनलोड योग्य।',
-    'wel.p3t': 'एक 3D फ़्लाइट सिम्युलेटर', 'wel.p3d': 'कॉकपिट, हवाई यातायात नियंत्रण, मौसम, खराबियाँ और परीक्षाएँ, ब्राउज़र में।',
-    'wel.p4t': 'स्रोत-सहित डेटा', 'wel.p4d': 'हर मान अपनी स्थिति दिखाता है: संदर्भित, गणना की गई, अनुमानित या सिम्युलेटेड।',
   },
   ar: {
     'nav.simulateur': 'المحاكي', 'nav.cours': 'الدروس', 'nav.admin': 'الإدارة', 'nav.signup': 'إنشاء حساب', 'nav.login': 'تسجيل الدخول', 'demo.user': 'عرض تجريبي دون اتصال',
@@ -255,4 +192,4 @@ export function useLang(): [Lang, (k: Key, v?: Record<string, string>) => string
   }];
 }
 /** Format de date propre à la langue (accueil). */
-export const LOCALE: Record<Lang, string> = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR', hi: 'hi-IN', ar: 'ar' };
+export const LOCALE: Record<Lang, string> = { fr: 'fr-FR', en: 'en-GB', de: 'de-DE', it: 'it-IT', es: 'es-ES', ja: 'ja-JP', ar: 'ar' };

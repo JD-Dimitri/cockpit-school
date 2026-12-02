@@ -23,14 +23,14 @@ export function LangToggle() {
     <div className={open ? 'lang-toggle open' : 'lang-toggle'} ref={root}>
       <button type="button" className="lang-cur" aria-haspopup="listbox" aria-expanded={open}
         aria-label={t('lang.label') + ' : ' + cur.name} title={t('lang.label') + ' : ' + cur.name} onClick={() => setOpen(!open)}>
-        <img src={FLAGS[lang]} alt="" width={30} height={30} />
+        <img src={FLAGS[lang]} alt="" width={21} height={21} />
       </button>
       {open && (
         <ul className="lang-list" role="listbox" aria-label={t('lang.label')}>
           {LANGS.filter((x) => x.code !== lang).map((x) => (
             <li key={x.code} role="option" aria-selected={false}>
               <button type="button" onClick={() => pick(x.code)} title={x.name} aria-label={x.name} lang={x.code}>
-                <img src={FLAGS[x.code]} alt="" width={30} height={30} />
+                <img src={FLAGS[x.code]} alt="" width={21} height={21} />
               </button>
             </li>
           ))}

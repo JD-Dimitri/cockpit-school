@@ -118,7 +118,7 @@ export function Courses({ part, mod }: { part?: string; mod?: string }) {
   return (
     <section className="page">
       <h1>Cours</h1>
-      <p className="lead">Trois cycles, du plus simple au plus exigeant. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
+      <p className="lead">Quatre cycles, du plus simple au plus exigeant, jusqu'au concours le plus sélectif. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
       <p><CoursCalc /></p>
       {P ? partBlock(P) : cycles.map((c) => (
         <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>
