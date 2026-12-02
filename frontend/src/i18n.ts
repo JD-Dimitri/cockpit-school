@@ -174,6 +174,10 @@ function stored(): Lang {
 }
 let current: Lang = stored();
 const subs = new Set<(l: Lang) => void>();
+/** Langue active (hors React). */
+export const getLang = () => current;
+/** Abonnement hors React au changement de langue (traducteur TRADTOT). */
+export function onLang(f: (l: Lang) => void) { subs.add(f); return () => { subs.delete(f); }; }
 
 export function setLang(l: Lang) {
   current = l;

@@ -22,6 +22,7 @@ import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
 import { installFormulesExt } from '../legacy-ext/formules-ext';
+import { installTr } from '../tr';
 import { installCarteExt } from '../legacy-ext/carte';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 import { CalcPanel } from '../components/CalcPanel';
@@ -46,8 +47,17 @@ const RHO_NEW = 'const isaRho=h=>isaP(Math.max(-500,h))/(287.05*isaT(Math.max(-5
 const BEEP_OLD = 'if(onApt&&walk&&t>ST.beepT){ ST.beepT=t+25+R()*40; beeper(); }';
 const DOCS_OLD = 'window.DOCS={ctx:()=>ctx(),';
 const DOCS_NEW = 'window.DOCS={D,ctx:()=>ctx(),';
+// Déroulé (02/12/2026, « la partie "Bonjour commandant, la cabine est prête…" se répète ») : l'annonce du chef de cabine
+// n'est dite qu'une fois par vol (même appareil, même mission, 30 min) ; une annonce de phase (roulage, montée, croisière,
+// descente, approche, arrivée) n'est pas répétée si la même phase revient dans les 3 minutes (sauts d'étapes, retours en arrière).
+const ONCE_OLD = "function stepHooks(t){ if(typeof GD==='undefined'";
+const ONCE_NEW = "window.__PS_ONCE__=function(k,ms){ try{ const id=(typeof ACK!=='undefined'?ACK:'')+'|'+((typeof MI!=='undefined'&&MI)?(MI.t||MI.n||MI.dest||''):'')+'|'+k, M=window.__PS_ONCEM__||(window.__PS_ONCEM__={}), now=Date.now(); if(M[id]&&now-M[id]<ms) return false; M[id]=now; return true; }catch(e){ return true; } };\nfunction stepHooks(t){ if(typeof GD==='undefined'";
+const HELLO_OLD = "if(AL()) setTimeout(()=>say('pnc','Bonjour commandant.";
+const HELLO_NEW = "if(AL()&&window.__PS_ONCE__('pnc-bonjour',1800000)) setTimeout(()=>say('pnc','Bonjour commandant.";
+const PA_OLD = 'function paEvent(ph,prev){ ';
+const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
 const prepare = (html: string, start = false) =>
-  patchNiveau(html).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+  patchNiveau(html).replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')
@@ -238,7 +248,7 @@ export function Simulator({ action }: { action?: string }) {
             // F21 : choix de la météo et ses effets (piste, visibilité, précipitations, orage, foudre), voix du pilote
             // TA1 : tour avion (arrêts, flèches rouges, bilan) ; TA2 : tablette de documents et double contrôle de l'équipage
             const ext = () => {
-              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f), installFormulesExt(f)];
+              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f), installFormulesExt(f), installTr(f)];
               if (ok.includes(false) && ++nx < 150) setTimeout(ext, 200);
             };
             ext();
