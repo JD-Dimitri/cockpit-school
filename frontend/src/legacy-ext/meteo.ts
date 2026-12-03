@@ -32,6 +32,7 @@ var PRESETS = [
   ['neige', 'Neige', 'neige, −2 °C, piste enneigée, givrage'],
   ['vent', 'Vent fort', '25 kt, rafales 40 kt'],
   ['orage', 'Orage', 'orage et pluie, cumulonimbus, rafales, foudre'],
+  ['grele', 'Grêle', 'averses de grêle sous cumulonimbus, rafales 32 kt'],
   ['tempete', 'Tempête', 'orage violent, grêle, rafales 55 kt'],
   ['ouragan', 'Ouragan', 'vent 75 kt, rafales 100 kt, pluie torrentielle : aucun vol possible'],
   ['givrage', 'Givrage', 'nuages à −4 °C, bruine verglaçante']
@@ -59,6 +60,7 @@ function metarFor(icao, k){
   if (k === 'neige')     { w = D + '12KT'; vis = '1500'; wx = 'SN'; cl = 'OVC008'; t = -2; dp = -3; q -= 4; }
   if (k === 'vent')      { w = D + '25G40KT'; cl = 'SCT030'; dp = T - 6; q -= 8; }
   if (k === 'orage')     { w = D + '18G35KT'; vis = '3000'; wx = 'TSRA'; cl = 'BKN012CB OVC030'; t = Math.max(T, 18); dp = t - 2; q -= 5; }
+  if (k === 'grele')     { w = D + '20G32KT'; vis = '2000'; wx = 'SHGR'; cl = 'BKN015CB OVC035'; t = Math.min(T, 12); dp = t - 2; q -= 6; }
   if (k === 'tempete')   { w = D + '35G55KT'; vis = '1500'; wx = '+TSRAGR'; cl = 'BKN008CB OVC020'; t = Math.max(T, 16); dp = t - 1; q -= 18; }
   if (k === 'ouragan')   { w = D + '75G100KT'; vis = '0800'; wx = '+TSRA'; cl = 'BKN005CB OVC015'; t = Math.max(T, 26); dp = t - 1; q -= 45; }
   if (k === 'givrage')   { w = D + '10KT'; vis = '3000'; wx = 'FZDZ'; cl = 'OVC006 OVC030'; t = -4; dp = -5; }
@@ -91,6 +93,7 @@ function apply(k){
   if (typeof ATC !== 'undefined') { ATC.ver++; atcRender(true); }
 }
 window.__PS_METEO_APPLY__ = apply;
+window.__PS_METEO_PRESETS__ = PRESETS;
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
