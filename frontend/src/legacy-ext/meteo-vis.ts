@@ -47,109 +47,108 @@ const EXT = String.raw`(function(){
     var c = e.target.closest && e.target.closest('#ps-wxp [data-wx]'); if (c) { try { window.__PS_METEO_APPLY__(c.dataset.wx); } catch (er) {} closeP(); return; }
     if (e.target.closest && e.target.closest('#ps-wxp .x')) closeP();
   }, true);
-  /* ---------- rendu ---------- */
-  var W = 0, H = 0, dpr = 1, P = [], sig = '', drops = [], bolt = null, glow = 0, nextStrike = 0, last = performance.now(), wx = null, wxT = 0, leaves = [];
+  /* ---------- rendu en 3D (03/12/2026 : « tout le décor sous la même météo ; rien ne doit traverser le cockpit ») ----------
+     Pluie, neige et grêle sont des particules DANS la scène, autour de la caméra : le cockpit, le fuselage, les parois de la
+     cabine et le relief les cachent (on ne les voit qu'à travers le pare-brise et les hublots). Le ciel s'assombrit, le
+     brouillard prend la teinte du mauvais temps et la lumière du soleil baisse sous les nuages. La foudre est un arc en 3D au
+     loin, caché par le relief ; l'éclair illumine la scène. */
+  var T = THREE, R3 = 70, NR = 1400, NS = 900;
+  var rainG = new T.BufferGeometry(), rainP = new Float32Array(NR * 6); rainG.setAttribute('position', new T.BufferAttribute(rainP, 3));
+  var rainM = new T.LineBasicMaterial({ color: 0xc4d2e2, transparent: true, opacity: 0.4, depthWrite: false, fog: true });
+  var rain = new T.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.renderOrder = 5;
+  var dotTex = (function(){ var c = D.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d'), gr = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
+  var snowG = new T.BufferGeometry(), snowP = new Float32Array(NS * 3); snowG.setAttribute('position', new T.BufferAttribute(snowP, 3));
+  var snowM = new T.PointsMaterial({ color: 0xffffff, size: 0.09, map: dotTex, transparent: true, depthWrite: false, sizeAttenuation: true, fog: true });
+  var snow = new T.Points(snowG, snowM); snow.frustumCulled = false; snow.renderOrder = 5;
+  scene.add(rain); scene.add(snow);
+  var drops = [], flakes = [];
+  for (var i0 = 0; i0 < NR; i0++) drops.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3)]);
+  for (var i1 = 0; i1 < NS; i1++) flakes.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3), rnd(0, 6.28)]);
+  /* voile du ciel et teinte du brouillard */
+  var veil = null; try { var rad = (SKY.mesh.geometry.boundingSphere || (SKY.mesh.geometry.computeBoundingSphere(), SKY.mesh.geometry.boundingSphere)).radius * 0.97;
+    veil = new T.Mesh(new T.SphereGeometry(rad, 24, 16), new T.MeshBasicMaterial({ color: 0x59626c, transparent: true, opacity: 0, side: T.BackSide, depthWrite: false, depthTest: false, fog: false }));
+    veil.renderOrder = -9; skyScene.add(veil); } catch (e) {}
+  var bolt3 = null, glow = 0, nextStrike = 0, last = performance.now(), wx = null, wxT = 0, W = 0, H = 0, dpr = 1;
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', size); size();
   function rnd(a, b){ return a + Math.random() * (b - a); }
   function inFlight(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
-  function vw(){ try { return typeof view !== 'undefined' ? view : ''; } catch (e) { return ''; } }
-  function spd(){ try { return S.onGround ? Math.max(0, S.V || 0) : (S.V || 0); } catch (e) { return 0; } }
-  function make(kind, fly, fx, fy){
-    if (fly) { var a = rnd(0, Math.PI * 2), r = rnd(4, 60); return { k: kind, x: fx + Math.cos(a) * r, y: fy + Math.sin(a) * r * 0.7, a: a, d: r, z: rnd(0.4, 1) }; }
-    return { k: kind, x: rnd(-60, W + 60), y: rnd(-H * 0.2, H), z: rnd(0.35, 1), ph: rnd(0, 6.28) };
-  }
-  function boltPath(x0, y0, x1, y1, depth){
-    var pts = [[x0, y0]], n = 18, dx = (x1 - x0), dy = (y1 - y0), br = [];
-    for (var i = 1; i <= n; i++) { var t = i / n, j = (1 - t) * 38; pts.push([x0 + dx * t + rnd(-j, j), y0 + dy * t + rnd(-6, 6)]);
-      if (depth > 0 && Math.random() < 0.18 && i < n - 3) { var p = pts[pts.length - 1]; br.push(boltPath(p[0], p[1], p[0] + rnd(-120, 120), p[1] + rnd(60, 160), depth - 1)); } }
-    return { pts: pts, br: br };
-  }
-  function drawBolt(b, wdt, al){
-    g.beginPath(); b.pts.forEach(function(p, i){ i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); });
-    g.strokeStyle = 'rgba(190,210,255,' + (al * 0.55) + ')'; g.lineWidth = wdt * 5; g.shadowColor = '#9ec5ff'; g.shadowBlur = 28; g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,' + al + ')'; g.lineWidth = wdt; g.shadowBlur = 8; g.stroke(); g.shadowBlur = 0;
-    b.br.forEach(function(s){ drawBolt(s, wdt * 0.55, al * 0.8); });
-  }
+  function groundY(){ try { return elevAt(S.lat, S.lon) - S.alt; } catch (e) { return -2; } }
   function strike(storm){
-    var cloudOnly = Math.random() < 0.45, dist = rnd(0.8, storm ? 6 : 10);   // km [SIMULÉ]
-    glow = cloudOnly ? rnd(0.35, 0.6) : 0.85;
-    if (!cloudOnly) { var x = rnd(W * 0.1, W * 0.9); bolt = { b: boltPath(x, -10, x + rnd(-W * 0.15, W * 0.15), H * rnd(0.5, 0.62), 2), t: 0, life: rnd(0.35, 0.6) }; }
+    var cloudOnly = Math.random() < 0.45, dist = rnd(1.5, storm ? 5 : 9);   // km [SIMULÉ]
+    glow = cloudOnly ? rnd(0.25, 0.45) : 0.6;
+    if (!cloudOnly) {
+      var a = rnd(0, 6.28), cx = camera.position.x + Math.sin(a) * dist * 1000, cz = camera.position.z + Math.cos(a) * dist * 1000, top = groundY() + 1800, bot = groundY();
+      var pts = [], n = 22, x = cx, z = cz;
+      for (var k = 0; k <= n; k++) { var y = top + (bot - top) * k / n; x += rnd(-60, 60); z += rnd(-60, 60); pts.push(new T.Vector3(x, y, z)); }
+      var geo = new T.BufferGeometry().setFromPoints(pts);
+      var m1 = new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 1, fog: false, depthWrite: false });
+      bolt3 = { o: new T.Line(geo, m1), t: 0, life: rnd(0.35, 0.6) }; scene.add(bolt3.o);
+    }
     var delay = dist / 0.343;                                                 // le son parcourt ≈ 343 m/s
     setTimeout(function(){ try { if (SND.on) SND.thunder(Math.min(1, 2.2 / dist), 'wx'); } catch (e) {} }, Math.min(9000, delay * 1000));
     try { SND.lightning && SND.lightning(0.15); } catch (e) {}
   }
+  /* ciel, brouillard et lumière : chaque image, après le moteur */
+  var pcW = placeCamera;
+  placeCamera = function(){
+    pcW.apply(this, arguments);
+    try {
+      if (!wx) return;
+      var k = (window.__PS_MET__ || {}).k, storm = k === 'tempete' || k === 'ouragan', bad = (wx.ts ? 0.45 : 0) + (storm ? 0.2 : 0) + Math.min(0.35, (wx.rain || 0) * 0.4) + ((wx.snow || 0) > 0.05 ? 0.3 : 0) + (k === 'nuageux' ? 0.25 : 0) + (k === 'brouillard' || k === 'givrage' ? 0.4 : 0);
+      bad = Math.min(0.85, bad);
+      if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
+      if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
+        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }
+      var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
+      sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
+      scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });
+      /* caméra extérieure : jamais sous le sol */
+      if (view === 'ext' || view === 'walk') { var gy = groundY() + 1.2; if (camera.position.y < gy) { camera.position.y = gy; } }
+    } catch (e) {}
+  };
   function frame(now){
     requestAnimationFrame(frame);
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (now - wxT > 500) { wxT = now; try { wx = SND.wxHere(); } catch (e) { wx = null; } }
-    btn.style.display = inFlight() || (typeof MI !== 'undefined' && MI) ? '' : 'none';
+    btn.style.display = typeof MI !== 'undefined' && MI ? '' : 'none';
     g.clearRect(0, 0, W, H);
-    if (!wx || !inFlight() || vw() === 'cab') { P.length = 0; drops.length = 0; return; }
-    var k = (window.__PS_MET__ || {}).k, v = spd(), fly = v > 25, wind = Math.max(wx.wind || 0, wx.gust || 0), storm = k === 'tempete' || k === 'ouragan';
-    var rain = wx.rain || 0, snow = wx.snow || 0, hail = !!wx.hail;
-    var sg = (rain > 0.05 ? 'r' : '') + (snow > 0.05 ? 's' : '') + (hail ? 'h' : '') + (fly ? 'F' : 'G'); if (sg !== sig) { sig = sg; P.length = 0; }
-    /* ciel assombri */
-    var dark = (wx.ts ? 0.3 : 0) + (storm ? 0.2 : 0) + Math.min(0.18, rain * 0.12) + (snow > 0.05 ? 0.08 : 0);
-    if (dark > 0) { var gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(8,12,20,' + dark + ')'); gr.addColorStop(1, 'rgba(8,12,20,' + dark * 0.4 + ')'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-    /* population des particules */
-    var area = W * H / (390 * 844), want = Math.round(area * ((rain > 0.05 ? 160 + rain * 260 : 0) + (snow > 0.05 ? 120 + snow * 200 : 0) + (hail ? 90 : 0)));
-    if (fly) want = Math.round(want * 0.45);
-    want = Math.min(want, 900);
-    var fx = W * 0.5, fy = H * 0.42, slant = Math.max(-0.9, Math.min(0.9, wind / 45));
-    while (P.length < want) P.push(make(hail && Math.random() < 0.45 ? 'h' : snow > rain ? 's' : 'r', fly, fx, fy));
-    if (P.length > want) P.length = want;
-    var speedK = Math.min(3.5, 0.6 + v / 60);
-    for (var i = 0; i < P.length; i++) {
-      var p = P[i];
-      if (fly && p.a == null) { P[i] = p = make(p.k, true, fx, fy); }
-      if (fly) {
-        var acc = (p.k === 's' ? 0.9 : 1.6) * speedK; p.d += p.d * acc * dt * 2.2 + 30 * dt; var ox = p.x, oy = p.y;
-        p.x = fx + Math.cos(p.a) * p.d; p.y = fy + Math.sin(p.a) * p.d * 0.7;
-        if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) { P[i] = make(p.k, true, fx, fy); continue; }
-        var L = Math.min(1, p.d / (W * 0.5));
-        if (p.k === 'r') { g.strokeStyle = 'rgba(205,220,240,' + (0.06 + 0.28 * L * p.z) + ')'; g.lineWidth = 0.5 + L * 1.1; g.beginPath(); g.moveTo(ox - (p.x - ox) * 1.2 * speedK, oy - (p.y - oy) * 1.2 * speedK); g.lineTo(p.x, p.y); g.stroke(); }
-        else if (p.k === 's') { g.fillStyle = 'rgba(255,255,255,' + (0.35 + 0.6 * L) + ')'; g.beginPath(); g.arc(p.x, p.y, 0.6 + L * 3 * p.z, 0, 6.28); g.fill(); }
-        else { g.strokeStyle = 'rgba(240,248,255,' + (0.5 + 0.5 * L) + ')'; g.lineWidth = 1.5 + L * 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(ox, oy); g.lineTo(p.x, p.y); g.stroke(); }
-      } else {
-        if (p.k === 'r') { var vy = 900 * p.z, vx = vy * slant; p.x += vx * dt; p.y += vy * dt; var len = 16 + 22 * p.z;
-          g.strokeStyle = 'rgba(210,222,240,' + (0.28 + 0.42 * p.z) + ')'; g.lineWidth = 0.8 + 1 * p.z; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - slant * len, p.y - len); g.stroke();
-          if (p.y > H * (0.78 + 0.2 * p.z)) { if (Math.random() < 0.3) { g.strokeStyle = 'rgba(210,225,245,.35)'; g.beginPath(); g.arc(p.x, p.y, 2 + 3 * p.z, Math.PI, 0); g.stroke(); } p.x = rnd(-60, W + 60); p.y = rnd(-80, -10); } }
-        else if (p.k === 's') { p.ph += dt * 1.5; p.x += (Math.sin(p.ph) * 22 + wind * 2.2 * p.z) * dt; p.y += (40 + 50 * p.z) * dt;
-          g.fillStyle = 'rgba(255,255,255,' + (0.45 + 0.5 * p.z) + ')'; g.beginPath(); g.arc(p.x, p.y, 0.8 + 2.6 * p.z, 0, 6.28); g.fill();
-          if (p.y > H + 5 || p.x > W + 60 || p.x < -60) { p.x = rnd(-60, W + 60); p.y = rnd(-40, -5); } }
-        else { p.vy = (p.vy || 700 * p.z) + 1400 * dt; p.y += p.vy * dt; p.x += 120 * slant * dt;
-          if (p.y > H * (0.82 + 0.16 * p.z) && p.vy > 0) { p.vy *= -0.32; if (Math.abs(p.vy) < 60) { p.x = rnd(0, W); p.y = rnd(-80, -10); p.vy = 0; } }
-          g.fillStyle = 'rgba(245,250,255,.92)'; g.beginPath(); g.arc(p.x, p.y, 1.4 + 2.2 * p.z, 0, 6.28); g.fill(); }
-      }
+    var on = !!wx && inFlight();
+    var rainA = on ? (wx.rain || 0) : 0, snowA = on ? (wx.snow || 0) : 0, hail = on && !!wx.hail;
+    rain.visible = rainA > 0.05; snow.visible = snowA > 0.05 || hail;
+    if (!on) { glow = 0; return; }
+    var k = (window.__PS_MET__ || {}).k, storm = k === 'tempete' || k === 'ouragan';
+    /* vitesse relative des gouttes : chute + vent − vitesse de l'avion (repère de la scène) */
+    var fwd = new T.Vector3(0, 0, -1).applyQuaternion(qAtt), V = S.V || 0, wdir = 0, wv = 0;
+    try { var m = metNear(S.lat, S.lon)[0]; if (m) { wdir = (m[1].dir || 0) * Math.PI / 180; wv = (m[1].spd || 0) * 0.5144; } } catch (e) {}
+    var wind = new T.Vector3(-Math.sin(wdir) * wv, 0, Math.cos(wdir) * wv);     // vent qui vient de « dir » (approché dans le repère local)
+    var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    if (rain.visible) {
+      var nR = Math.min(NR, Math.round(300 + rainA * 700)), vr = new T.Vector3(wind.x - fwd.x * V, -9 - fwd.y * V, wind.z - fwd.z * V), sl = Math.max(0.03, Math.min(0.06, 1 / (vr.length() + 1)));
+      for (var i = 0; i < NR; i++) { var d = drops[i], o = i * 6;
+        if (i >= nR) { rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
+        d[0] += vr.x * dt; d[1] += vr.y * dt; d[2] += vr.z * dt;
+        for (var a2 = 0; a2 < 3; a2++) { if (d[a2] < -R3) d[a2] += 2 * R3; else if (d[a2] > R3) d[a2] -= 2 * R3; }
+        var x = cx + d[0], y = cy + d[1], z = cz + d[2], L = Math.min(9, vr.length() * sl * (V > 30 ? 0.6 : 1) + 0.5);
+        var ln = vr.length() || 1;
+        rainP[o] = x; rainP[o + 1] = y; rainP[o + 2] = z; rainP[o + 3] = x - vr.x / ln * L; rainP[o + 4] = y - vr.y / ln * L; rainP[o + 5] = z - vr.z / ln * L; }
+      rainG.attributes.position.needsUpdate = true; rainM.opacity = Math.min(0.6, 0.25 + rainA * 0.25);
     }
-    /* gouttes et impacts sur le pare-brise (vue cockpit) */
-    if (vw() !== 'ext' && (rain > 0.05 || hail)) {
-      if (drops.length < 70 && Math.random() < (rain + (hail ? 0.6 : 0)) * dt * 30) drops.push({ x: rnd(0, W), y: rnd(0, H * 0.6), r: hail ? rnd(2, 4) : rnd(1.5, 4.5), t: 0, h: hail && Math.random() < 0.5 });
-      for (var j = drops.length - 1; j >= 0; j--) { var d = drops[j]; d.t += dt; if (fly) { d.x += (d.x - fx) * dt * 0.8 * speedK; d.y += (d.y - fy) * dt * 0.5 * speedK + 6 * dt; } else d.y += d.r * 4 * dt;
-        var al = Math.max(0, 1 - d.t / (fly ? 1.6 : 5));
-        if (al <= 0 || d.x < 0 || d.x > W || d.y > H) { drops.splice(j, 1); continue; }
-        if (d.h) { g.strokeStyle = 'rgba(255,255,255,' + 0.6 * al + ')'; g.lineWidth = 1; g.beginPath(); g.arc(d.x, d.y, d.r * 2.5 * Math.min(1, d.t * 8), 0, 6.28); g.stroke(); }
-        else { var rg = g.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.3, 0, d.x, d.y, d.r); rg.addColorStop(0, 'rgba(255,255,255,' + 0.55 * al + ')'); rg.addColorStop(0.6, 'rgba(180,200,225,' + 0.18 * al + ')'); rg.addColorStop(1, 'rgba(120,140,170,' + 0.35 * al + ')');
-          g.fillStyle = rg; g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.15, 0, 0, 6.28); g.fill(); } }
-    } else drops.length = 0;
-    /* vent fort, tempête : traînées de rafales ; poussières et feuilles au sol */
-    if (wind > 18) {
-      var n = Math.min(26, Math.round((wind - 15) / 2));
-      g.strokeStyle = 'rgba(220,230,240,' + Math.min(0.16, 0.05 + wind / 600) + ')'; g.lineWidth = 1;
-      for (var q = 0; q < n; q++) { var yy = (now * 0.03 * (q + 3) + q * 97) % H, xx = ((now * (0.4 + wind / 60)) + q * 233) % (W + 300) - 150; g.beginPath(); g.moveTo(xx, yy); g.bezierCurveTo(xx + 60, yy - 6, xx + 120, yy + 6, xx + 180, yy); g.stroke(); }
-      if (!fly) { while (leaves.length < Math.min(40, wind)) leaves.push({ x: rnd(-W, 0), y: rnd(H * 0.65, H), r: rnd(1.5, 3.5), s: rnd(0.6, 1.4), ph: rnd(0, 6) });
-        leaves.forEach(function(l){ l.ph += dt * 6; l.x += wind * 5 * l.s * dt; l.y += Math.sin(l.ph) * 30 * dt; if (l.x > W + 20) { l.x = rnd(-80, -10); l.y = rnd(H * 0.65, H); }
-          g.fillStyle = 'rgba(150,120,80,.7)'; g.beginPath(); g.ellipse(l.x, l.y, l.r * 1.6, l.r * 0.7, l.ph, 0, 6.28); g.fill(); }); }
-      else leaves.length = 0;
-    } else leaves.length = 0;
-    /* éclairs et foudre */
-    if (wx.ts) {
-      if (!nextStrike) nextStrike = now + rnd(2000, 6000);
-      if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); }
-    } else nextStrike = 0;
-    if (glow > 0.01) { var fl = glow * (0.7 + 0.3 * Math.sin(now / 23)); g.fillStyle = 'rgba(215,225,255,' + fl * 0.55 + ')'; g.fillRect(0, 0, W, H); glow *= Math.pow(0.02, dt); }
-    if (bolt) { bolt.t += dt; var a2 = bolt.t < 0.06 || (bolt.t > 0.12 && bolt.t < 0.2) || bolt.t > 0.28 && bolt.t < 0.33 ? 1 : 0.35; drawBolt(bolt.b, 2.4, a2 * Math.max(0, 1 - bolt.t / bolt.life)); if (bolt.t > bolt.life) bolt = null; }
+    if (snow.visible) {
+      var fall = hail ? -16 : -1.3, nS = Math.min(NS, Math.round(hail ? 450 : 250 + snowA * 600)), vs = new T.Vector3(wind.x - fwd.x * V, fall - fwd.y * V, wind.z - fwd.z * V);
+      for (var j = 0; j < NS; j++) { var f = flakes[j], q = j * 3;
+        if (j >= nS) { snowP[q + 1] = -1e5; continue; }
+        f[3] += dt * 1.7; f[0] += (vs.x + (hail ? 0 : Math.sin(f[3]) * 0.6)) * dt; f[1] += vs.y * dt; f[2] += (vs.z + (hail ? 0 : Math.cos(f[3] * 0.8) * 0.6)) * dt;
+        for (var a3 = 0; a3 < 3; a3++) { if (f[a3] < -R3) f[a3] += 2 * R3; else if (f[a3] > R3) f[a3] -= 2 * R3; }
+        snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
+      snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.06 : 0.1;
+    }
+    /* foudre et éclairs */
+    if (wx.ts) { if (!nextStrike) nextStrike = now + rnd(2000, 6000); if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); } } else nextStrike = 0;
+    if (glow > 0.005) glow *= Math.pow(0.03, dt); else glow = 0;
+    if (bolt3) { bolt3.t += dt; var vis = bolt3.t < 0.06 || (bolt3.t > 0.12 && bolt3.t < 0.2) || (bolt3.t > 0.28 && bolt3.t < 0.33); bolt3.o.material.opacity = vis ? 1 : 0.25;
+      if (bolt3.t > bolt3.life) { scene.remove(bolt3.o); bolt3.o.geometry.dispose(); bolt3 = null; } }
   }
   requestAnimationFrame(frame);
   window.__PS_WXV__ = { open: openP, close: closeP, strike: strike };

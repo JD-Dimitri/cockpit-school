@@ -36,32 +36,75 @@ function mats(){ return SH.map(function(f){ return new THREE.MeshBasicMaterial({
 var CLOTH = [0x2f5d8a, 0x8a2f3d, 0x3d7a4a, 0x6b4f9a, 0x444b55, 0xb5843a, 0x1f2a36, 0x9a5b2f, 0x2b7a78, 0x7a2b5c, 0xc9ccd1, 0x5b6b2f];
 var SKIN = [0xf1c9a5, 0xe0ac84, 0xc68863, 0x8d5a3b, 0x5c3a24, 0xf5d7bd];
 var HAIR = [0x1c1714, 0x3a2a1e, 0x6b4a2b, 0xb08a52, 0x8e8e8e, 0x2a1d14];
+/* Silhouettes réalistes (03/12/2026, « apparences réalistes des passagers et de l'équipage ») : formes arrondies (buste,
+   épaules, cou, tête ovale, yeux, cheveux en calotte ou longs, deux bras, deux jambes, mains, chaussures), éclairées par la
+   lumière de la scène ; teintes de peau, de cheveux et de vêtements variées. Équipage : uniforme bleu marine, foulard rouge.
+   PERSON(list, g) : list = [{x, y (assise), z, k ('m','f','cm','cf','cn','n'), pose ('assis'|'debout'), dir (+1 regarde vers
+   l'arrière), cl (vêtement), crew}], instanciation groupée (une seule passe de dessin par partie du corps). */
+function PERSON(list, g){
+  var N = list.length, G = new THREE.Group();
+  if (!N) return G;
+  var MAT = function(){ return new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x262626 }); };
+  var geo = {
+    cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12), cylT: new THREE.CylinderGeometry(0.5, 0.42, 1, 14),
+    sph: new THREE.SphereGeometry(0.5, 16, 12), cap: new THREE.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), box: new THREE.BoxGeometry(1, 1, 1)
+  };
+  var parts = {}, cnt = { torso:1, shoulder:1, neck:1, head:1, eye:2, hair:1, hairL:1, scarf:1, thigh:2, shin:2, shoe:2, uarm:2, farm:2, hand:2 };
+  var G2 = { torso:'cylT', shoulder:'sph', neck:'cyl', head:'sph', eye:'sph', hair:'cap', hairL:'sph', scarf:'box', thigh:'cyl', shin:'cyl', shoe:'box', uarm:'cyl', farm:'cyl', hand:'sph' };
+  Object.keys(cnt).forEach(function(k){ var m = new THREE.InstancedMesh(geo[G2[k]], MAT(), N * cnt[k]); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * cnt[k] * 3), 3); m.frustumCulled = false; parts[k] = m; G.add(m); });
+  var mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3(), c = new THREE.Color(), idx = {};
+  Object.keys(cnt).forEach(function(k){ idx[k] = 0; });
+  function put(k, x, y, z, sx, sy, sz, col, rx, ry, rz){ e.set(rx || 0, ry || 0, rz || 0); q.setFromEuler(e); v.set(x, y, z); sv.set(sx, sy, sz); mx.compose(v, q, sv); var i = idx[k]++; parts[k].setMatrixAt(i, mx); c.setHex(col); parts[k].setColorAt(i, c); }
+  function hide(k){ put(k, 0, -999, 0, 0.0001, 0.0001, 0.0001, 0); }
+  var seed = 9871, rnd = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  list.forEach(function(p){
+    var child = (p.k || 'm').charAt(0) === 'c', fem = p.k === 'f' || p.k === 'cf', sc = child ? 0.7 : (fem ? 0.95 : 1), d = p.dir || -1;   // d = −1 : regarde vers l'avant (−z)
+    var sk = p.skin || SKIN[Math.floor(rnd() * SKIN.length)], hr = p.hairc || HAIR[Math.floor(rnd() * HAIR.length)], cl = p.cl || CLOTH[Math.floor(rnd() * CLOTH.length)];
+    var pant = p.crew ? 0x1b2a49 : [0x2b3440, 0x23262b, 0x3b4a5e, 0x54483a][Math.floor(rnd() * 4)], shoe = 0x15171a, sh = (fem ? 0.36 : 0.42) * sc, x = p.x, z = p.z;
+    var stand = p.pose === 'debout', yh = stand ? p.y + 0.86 * sc : p.y;    // y = hauteur de l'assise (ou du sol pour « debout »)
+    // buste, épaules, cou, tête
+    put('torso', x, yh + 0.3 * sc, z, sh, 0.56 * sc, 0.24 * sc, cl);
+    put('shoulder', x, yh + 0.55 * sc, z, sh * 1.05, 0.12 * sc, 0.24 * sc, cl);
+    put('neck', x, yh + 0.65 * sc, z, 0.09 * sc, 0.1 * sc, 0.09 * sc, sk);
+    var hy = yh + 0.79 * sc;
+    put('head', x, hy, z, 0.18 * sc, 0.235 * sc, 0.2 * sc, sk);
+    put('eye', x - 0.04 * sc, hy + 0.02 * sc, z + d * 0.093 * sc, 0.028 * sc, 0.018 * sc, 0.012 * sc, 0x1a1410);
+    put('eye', x + 0.04 * sc, hy + 0.02 * sc, z + d * 0.093 * sc, 0.028 * sc, 0.018 * sc, 0.012 * sc, 0x1a1410);
+    if (p.k === 'n' || p.k === 'cn') put('hair', x, hy + 0.035 * sc, z - d * 0.01, 0.205 * sc, 0.2 * sc, 0.215 * sc, 0x8a8f96);          // bonnet gris (silhouette neutre)
+    else put('hair', x, hy + 0.025 * sc, z - d * 0.012, 0.195 * sc, 0.21 * sc, 0.212 * sc, hr, d < 0 ? 0.18 : -0.18);
+    if (fem) put('hairL', x, hy - 0.1 * sc, z - d * 0.07 * sc, 0.2 * sc, 0.34 * sc, 0.1 * sc, hr); else hide('hairL');
+    if (p.crew) put('scarf', x, yh + 0.6 * sc, z + d * 0.11 * sc, 0.1 * sc, 0.07 * sc, 0.03, 0xb3122e); else hide('scarf');
+    // bras : le long du buste, avant-bras vers l'avant (accoudoirs) ou le long du corps (debout)
+    [-1, 1].forEach(function(s){
+      var ax = x + s * (sh / 2 + 0.035 * sc);
+      put('uarm', ax, yh + 0.38 * sc, z, 0.075 * sc, 0.3 * sc, 0.075 * sc, cl);
+      if (stand) { put('farm', ax, yh + 0.1 * sc, z, 0.065 * sc, 0.27 * sc, 0.065 * sc, cl); put('hand', ax, yh - 0.06 * sc, z, 0.07 * sc, 0.09 * sc, 0.06 * sc, sk); }
+      else { put('farm', ax, yh + 0.22 * sc, z + d * 0.14 * sc, 0.065 * sc, 0.28 * sc, 0.065 * sc, cl, Math.PI / 2); put('hand', ax, yh + 0.22 * sc, z + d * 0.3 * sc, 0.07 * sc, 0.05 * sc, 0.09 * sc, sk); }
+      var lx = x + s * sh * 0.24;
+      if (stand) { put('thigh', lx, yh - 0.2 * sc, z, 0.13 * sc, 0.44 * sc, 0.13 * sc, pant); put('shin', lx, yh - 0.62 * sc, z, 0.1 * sc, 0.44 * sc, 0.1 * sc, pant);
+        put('shoe', lx, p.y + 0.04, z + d * 0.05, 0.1 * sc, 0.07, 0.25 * sc, shoe); }
+      else { put('thigh', lx, yh + 0.02 * sc, z + d * 0.2 * sc, 0.135 * sc, 0.42 * sc, 0.135 * sc, fem && !p.crew && rnd() < 0.3 ? cl : pant, Math.PI / 2);
+        put('shin', lx, yh - 0.2 * sc, z + d * 0.4 * sc, 0.105 * sc, 0.42 * sc, 0.105 * sc, pant);
+        put('shoe', lx, yh - 0.42 * sc, z + d * 0.46 * sc, 0.1 * sc, 0.07, 0.24 * sc, shoe); }
+    });
+  });
+  Object.keys(parts).forEach(function(k){ var m = parts[k]; m.count = idx[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
+  if (g) g.add(G);
+  return G;
+}
+window.__PS_PERSON__ = PERSON;
 function people(k, seats, floor, g){
   if (CB.people && CB.people.parent) CB.people.parent.remove(CB.people);
   var L = paxList(), by = {}; seats.forEach(function(s){ if (s.id) by[s.id] = s; });
   var list = L.filter(function(p){ return p.s && by[p.s]; }).map(function(p){ return { s:by[p.s], k:kind(p.n), n:p.n }; });
-  var P = new THREE.Group(); P.name = 'passagers'; g.add(P); CB.people = P; CB.count = list.length; CB.stats = { m:0, f:0, c:0, n:0 };
-  if (!list.length) return;
-  var N = list.length, mk = function(geo){ var m = new THREE.InstancedMesh(geo, mats(), N); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); P.add(m); return m; };
-  var torso = mk(new THREE.BoxGeometry(1, 1, 1)), head = mk(new THREE.BoxGeometry(1, 1, 1)), hair = mk(new THREE.BoxGeometry(1, 1, 1)),
-      thigh = mk(new THREE.BoxGeometry(1, 1, 1)), shin = mk(new THREE.BoxGeometry(1, 1, 1)), arm = mk(new THREE.BoxGeometry(1, 1, 1));
-  var mx = new THREE.Matrix4(), c = new THREE.Color(), seed = 12345, rnd = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  function put(m, i, w, h, d, x, y, z, col){ mx.makeScale(w, h, d); mx.setPosition(x, y, z); m.setMatrixAt(i, mx); c.setHex(col); m.setColorAt(i, c); }
-  list.forEach(function(p, i){
-    var child = p.k.charAt(0) === 'c', fem = p.k === 'f' || p.k === 'cf', sc = child ? 0.68 : (fem ? 0.94 : 1), s = p.s;
-    CB.stats[child ? 'c' : p.k === 'n' ? 'n' : p.k]++;
-    var cl = CLOTH[Math.floor(rnd() * CLOTH.length)], sk = SKIN[Math.floor(rnd() * SKIN.length)], hr = HAIR[Math.floor(rnd() * HAIR.length)];
-    var y0 = floor + 0.52, z0 = s.z + 0.12, sh = (fem ? 0.36 : 0.42) * sc;
-    put(torso, i, sh, 0.58 * sc, 0.24 * sc, s.x, y0 + 0.3 * sc, z0, cl);                                   // buste (adossé au dossier)
-    put(head, i, 0.18 * sc, 0.22 * sc, 0.2 * sc, s.x, y0 + 0.72 * sc, z0 - 0.01, sk);                       // tête
-    if (fem) put(hair, i, 0.21 * sc, 0.3 * sc, 0.16 * sc, s.x, y0 + 0.69 * sc, z0 + 0.06, hr);            // cheveux longs (femme, fille)
-    else if (p.k === 'n' || p.k === 'cn') put(hair, i, 0.2 * sc, 0.12 * sc, 0.2 * sc, s.x, y0 + 0.82 * sc, z0 + 0.01, 0x8a8f96);   // silhouette neutre : bonnet gris
-    else put(hair, i, 0.19 * sc, 0.07 * sc, 0.2 * sc, s.x, y0 + 0.85 * sc, z0 + 0.01, hr);                // cheveux courts
-    put(thigh, i, sh * 0.85, 0.15 * sc, 0.44 * sc, s.x, y0 + 0.02, z0 - 0.22 * sc, fem && rnd() < 0.4 ? cl : 0x2b3440);   // cuisses (assis, vers l'avant)
-    put(shin, i, sh * 0.75, 0.42 * sc, 0.12 * sc, s.x, y0 - 0.22 * sc, z0 - 0.42 * sc, 0x222831);                        // jambes
-    put(arm, i, sh + 0.12 * sc, 0.1 * sc, 0.34 * sc, s.x, y0 + 0.16 * sc, z0 - 0.12 * sc, cl);                          // avant-bras sur les accoudoirs
-  });
-  [torso, head, hair, thigh, shin, arm].forEach(function(m){ m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+  CB.count = list.length; CB.stats = { m:0, f:0, c:0, n:0 };
+  var pl = list.map(function(p){ var child = p.k.charAt(0) === 'c'; CB.stats[child ? 'c' : p.k === 'n' ? 'n' : p.k]++;
+    return { x: p.s.x, y: floor + 0.5, z: p.s.z + 0.1, k: p.k, pose: 'assis', dir: -1 }; });
+  // équipage de cabine : debout dans les offices avant et arrière, tourné vers la cabine
+  try { var C = CABIN.cam && CABIN.cam(); if (C && C.w) { var off = C.w / 4;
+    pl.push({ x: -off, y: floor, z: C.zmin + 0.25, k: 'f', pose: 'debout', dir: 1, crew: true, cl: 0x1b2a49, hairc: 0x2a1d14 });
+    if (!(C.zmax - C.zmin < 4)) pl.push({ x: off, y: floor, z: C.zmax + 0.2, k: 'm', pose: 'debout', dir: -1, crew: true, cl: 0x1b2a49, hairc: 0x1c1714 }); } } catch (e) {}
+  var P = PERSON(pl, g); P.name = 'passagers'; CB.people = P;
 }
 window.__CAB_ONBUILD__ = function(k, seats, floor, g){ try { people(k, seats, floor, g); CB.seats = { k:k, seats:seats, floor:floor, g:g }; CB.sig = k + '|' + (window.PAXOF ? PAXOF(k) : ''); } catch (e) { console.warn('passagers', e); } };
 // le manifeste a changé (liste nominative, sièges) : on replace les passagers

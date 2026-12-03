@@ -26,6 +26,7 @@ import { installTr } from '../tr';
 import { installOeilExt } from '../legacy-ext/oeil';
 import { installCoursExt } from '../legacy-ext/cours-ext';
 import { installMeteoVisExt } from '../legacy-ext/meteo-vis';
+import { installHublotsExt } from '../legacy-ext/hublots';
 import { installCarteExt } from '../legacy-ext/carte';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 import { CalcPanel } from '../components/CalcPanel';
@@ -255,7 +256,7 @@ export function Simulator({ action }: { action?: string }) {
             // 03/12/2026 (« je ne vois pas l'œil ») : chaque extension est installée séparément (une erreur dans l'une ne bloque
             // plus les suivantes) et la vérification continue après 30 s (téléphone lent, document du moteur remplacé) : toutes
             // les 2 s, une extension absente est réinstallée (chaque installation est sans effet si elle est déjà en place).
-            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt, installMeteoVisExt];
+            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt, installMeteoVisExt, installHublotsExt];
             const ext = () => {
               const f = frame.current;
               let all = true;
