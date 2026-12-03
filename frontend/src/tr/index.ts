@@ -15,6 +15,7 @@ import ar from './ar.json';
 
 const DICTS: Partial<Record<Lang, Record<string, string>>> = { en, de, it, es, ja, ar };
 const frames = new Set<HTMLIFrameElement>();
+const done = new WeakSet<object>();   // fenêtres déjà traduites (l'installation est rappelée périodiquement)
 const CORE_SRC = '(' + makeTranslator.toString() + ')(window);';
 
 function apply(win: any, l: Lang) {
@@ -40,6 +41,6 @@ export function installTr(frame: HTMLIFrameElement | null): boolean {
     d.body.appendChild(s);
   }
   if (!w.__TR__) return false;
-  apply(w, getLang());
+  if (!done.has(w)) { done.add(w); apply(w, getLang()); }
   return true;
 }

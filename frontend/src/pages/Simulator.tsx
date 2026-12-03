@@ -251,9 +251,17 @@ export function Simulator({ action }: { action?: string }) {
             let nx = 0;
             // F21 : choix de la météo et ses effets (piste, visibilité, précipitations, orage, foudre), voix du pilote
             // TA1 : tour avion (arrêts, flèches rouges, bilan) ; TA2 : tablette de documents et double contrôle de l'équipage
+            // 03/12/2026 (« je ne vois pas l'œil ») : chaque extension est installée séparément (une erreur dans l'une ne bloque
+            // plus les suivantes) et la vérification continue après 30 s (téléphone lent, document du moteur remplacé) : toutes
+            // les 2 s, une extension absente est réinstallée (chaque installation est sans effet si elle est déjà en place).
+            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt];
             const ext = () => {
-              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f), installFormulesExt(f), installTr(f), installOeilExt(f), installCoursExt(f)];
-              if (ok.includes(false) && ++nx < 150) setTimeout(ext, 200);
+              const f = frame.current;
+              let all = true;
+              for (const fn of EXTS) { try { if (!fn(f)) all = false; } catch (e) { all = false; console.warn('extension', fn.name, e); } }
+              ++nx;
+              if (!all || nx > 150) setTimeout(ext, nx < 150 ? 200 : 2000);
+              else setTimeout(ext, 2000);
             };
             ext();
             // Introduction du moteur : bouton « Passer et aller au simulateur » du haut retiré (demande de l'auteur, 19/11 18:34) ;
