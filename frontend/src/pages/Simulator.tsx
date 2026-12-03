@@ -23,12 +23,16 @@ import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
 import { installFormulesExt } from '../legacy-ext/formules-ext';
 import { installTr } from '../tr';
+import { installOeilExt } from '../legacy-ext/oeil';
+import { installCoursExt } from '../legacy-ext/cours-ext';
 import { installCarteExt } from '../legacy-ext/carte';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 import { CalcPanel } from '../components/CalcPanel';
 
 /** Retouches d'affichage du moteur (version autonome : posées dès le chargement, sans attendre). */
-const UI_CSS = '#intro .skip{display:none!important}#c-ac .ps-pick{outline:3px solid var(--cy);outline-offset:2px}#rtprop{bottom:calc(var(--barh,56px) + 18px)!important}';
+const UI_CSS = '#intro .skip{display:none!important}#c-ac .ps-pick{outline:3px solid var(--cy);outline-offset:2px}#rtprop{bottom:calc(var(--barh,56px) + 18px)!important}' +
+  // 03/12/2026 « la boîte Infos de vol doit être fermable » : la ✕ posait hidden, mais #hud{display:grid} l'emportait
+  '#hud[hidden],#abub[hidden],#fcu[hidden]{display:none!important}';
 const UI_STYLE = '<style id="ps-ui">' + UI_CSS + '</style>';
 
 /** Indicatif radio propre à chaque appareil (F37) : le moteur d'origine donnait « SIMU 01 » au 777, à l'A350 et au C172.
@@ -248,7 +252,7 @@ export function Simulator({ action }: { action?: string }) {
             // F21 : choix de la météo et ses effets (piste, visibilité, précipitations, orage, foudre), voix du pilote
             // TA1 : tour avion (arrêts, flèches rouges, bilan) ; TA2 : tablette de documents et double contrôle de l'équipage
             const ext = () => {
-              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f), installFormulesExt(f), installTr(f)];
+              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f), installFormulesExt(f), installTr(f), installOeilExt(f), installCoursExt(f)];
               if (ok.includes(false) && ++nx < 150) setTimeout(ext, 200);
             };
             ext();

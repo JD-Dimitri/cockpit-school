@@ -281,3 +281,9 @@ html.sim-vol .lang-toggle { display: none; } /* pendant le vol, l'écran est au 
 .fx { display: block; margin: 0 0 4px; padding: 4px 8px; border-left: 3px solid #38bdf8; background: #0b2130; color: #bae6fd; border-radius: 4px; line-height: 1.45; }
 .fx b { color: #7dd3fc; }
 @media print { .fx { background: none; color: #000; border-left-color: #000; } .fx b { color: #000; } }
+/* Détail des calculs dans les cours (03/12/2026) */
+.calcd { display: block; margin: 8px 0 10px; padding: 8px 10px; border-left: 3px solid #fbbf24; background: #1f1a0b; border-radius: 6px; line-height: 1.5; }
+.calcd > b { display: block; color: #fbbf24; margin-bottom: 4px; }
+.calcd .st { display: flex; gap: 8px; margin: 3px 0; }
+.calcd .st i { flex: none; font-style: normal; font-weight: 700; color: #0b131b; background: #fbbf24; border-radius: 50%; width: 20px; height: 20px; display: grid; place-items: center; font-size: 12px; margin-top: 2px; }
+@media print { .calcd { background: none; border-left-color: #000; } .calcd > b { color: #000; } .calcd .st i { background: #000; color: #fff; } .gl { text-decoration: none; } }

@@ -6,6 +6,7 @@
 import { useEffect } from 'react';
 import DOMPurify from 'dompurify';
 import { withFormules } from '../formules';
+import { enrichHtml } from '../cours-plus';
 import { useCourses, allParts } from '../courses';
 import { useData, type Module, type Part } from '../data';
 
@@ -17,7 +18,7 @@ function ModuleBlock({ m }: { m: Module }) {
   return (
     <article className="pmod">
       <h2>{m.t}</h2>
-      <div className="body" dangerouslySetInnerHTML={safe(m.h)} />
+      <div className="body" dangerouslySetInnerHTML={safe(enrichHtml(m.id, m.h))} />
       {quiz.length > 0 && (
         <>
           <h3>Exercices · QCM ({quiz.length} questions)</h3>
