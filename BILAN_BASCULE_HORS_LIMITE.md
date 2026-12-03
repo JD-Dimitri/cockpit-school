@@ -10,7 +10,7 @@ Cockpit School : simulateur de cockpit et école de pilotage dans le navigateur.
 
 - Dépôt : https://github.com/JD-Dimitri/cockpit-school
 - Branche de travail : `calc-convert`. Aucune fusion dans `main` sans autorisation.
-- Dernier commit : voir `git log -1`. Celui-ci contient le présent bilan et le correctif de la check-list ; le commit précédent est 37d1fed.
+- Dernier commit : e620102 (check-list stable et bilan). Précédent : 37d1fed.
 - État Git au moment du bilan : propre, poussé.
 - Auteur des commits : `JD Dimitri <254750674+JD-Dimitri@users.noreply.github.com>`. Aucune ligne d'attribution à une IA.
 
