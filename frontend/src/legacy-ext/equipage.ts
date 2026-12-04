@@ -211,7 +211,7 @@ function curPhases(){ var t = cur(); return P().filter(function(x){ return x.re.
 function curPhase(){ return curPhases()[0] || null; }
 function tick(){
   try {
-    if (!MI || !GD.on) return; var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
+    if (!MI || !GD.on || window.__PS_NAR_BUSY__) return; /* la narration (présentation, dossier de vol) parle d'abord */ var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
     if (t && id !== EQ.last) { EQ.last = id; var first = true;
       // une étape du parcours peut couvrir plusieurs phases (ex. A320 : « Après mise en route, roulage ») : elles s'enchaînent
       curPhases().forEach(function(ph){ var k = (MI.n || '') + '|' + ACK + '|' + ph.k; if (EQ.played[k]) return; EQ.played[k] = 1;
