@@ -1,6 +1,6 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 03/12/2026 à 16:50 (Europe/Paris).
+Mis à jour le 04/12/2026 (Europe/Paris). Précédente version : 03/12/2026 à 16:50, sur l'autre compte.
 
 ## Projet
 
@@ -9,7 +9,8 @@ Cockpit School : simulateur de cockpit et école de pilotage dans le navigateur.
 ## Dépôt et branche
 
 - Dépôt : https://github.com/JD-Dimitri/cockpit-school
-- Branche de travail : `calc-convert`. Aucune fusion dans `main` sans autorisation.
+- Branche de travail : `reprise-0412`, créée le 04/12 depuis `calc-convert` (c2bf8cf), avec la branche `narration` (30/11) fusionnée dedans. Aucune fusion dans `main` sans autorisation.
+- La version autonome `cockpit-school_UPGRADE_TRAD_ENAC-02-12b.html` (02/12) correspond à un état antérieur de `calc-convert` ; `calc-convert` va plus loin (03/12).
 - Dernier commit : e620102 (check-list stable et bilan). Précédent : 37d1fed.
 - État Git au moment du bilan : propre, poussé.
 - Auteur des commits : `JD Dimitri <254750674+JD-Dimitri@users.noreply.github.com>`. Aucune ligne d'attribution à une IA.
@@ -37,8 +38,15 @@ Cockpit School : simulateur de cockpit et école de pilotage dans le navigateur.
 | Caméra jamais sous le sol | oui | en partie | oui |
 | Hublots et pare-brise transparents, pilotes, passagers réalistes, zoom Poste / Hublot / Moteur | oui | en partie | oui |
 | Traduction complète (tradtot) | lot 1 seulement | lot 1 | oui |
+| Narration (30/11) : instructeur à voix masculine qui présente les étapes, commandant et copilote qui commentent le dossier de vol, sous-titres, explication de chaque document ouvert, pas et bagages synthétisés (`legacy-ext/narration.ts`) | oui | oui (A320, PC et téléphone) | oui, fusionnée le 04/12 dans `reprise-0412` |
 
 Rien n'est déployé en production.
+
+## Tests du 04/12/2026
+
+- Après la fusion de `narration` dans `reprise-0412` : la compilation (`node build.mjs`) réussit, sans conflit de fusion.
+- `e2e_front.py` et `e2e_parcours.py` ont été lancés puis arrêtés à la demande de l'auteur : **pas de résultat**. Ils sont à relancer en premier lors de la reprise.
+- three.js r128 s'obtient par `npm pack three@0.128.0` (le registre npm répondait le 04/12).
 
 ## Tests exécutés (03/12/2026)
 
@@ -63,17 +71,23 @@ Aucun résultat GitHub Actions n'a été consulté pendant cette session. Ils so
 5. Ajouter un encadré « Détail du calcul » aux formules générales des cours qui n'en ont pas encore.
 6. Éventuellement, afficher l'aile depuis la cabine.
 
+## Raccourcis
+
+« ->pcic » : prends en compte ce que j'ai dit, implémente, continue. « ->bil_hlim » : mettre à jour ce fichier. Liste complète : `docs/suivi/MAJ-2.md`.
+
 ## Blocages
 
 Aucun blocage technique. La seule contrainte est le quota d'usage : environ 90 % du quota hebdomadaire était consommé à 14:57.
 
 ## Décisions attendues de l'utilisateur
 
-- Sens de la commande « ->pcic » (posée deux fois, sans réponse).
 - Sons de moteur propres à chaque appareil : oui ou non.
 - Google 3D Tiles pour la version Pro : oui ou non.
 
 ## Prochaine action concrète
+
+Le 04/12, l'auteur a mis ce projet en pause pour un autre projet prioritaire. À la reprise, relancer d'abord `e2e_front.py` et `e2e_parcours.py` sur `reprise-0412`, puis vérifier la narration (début d'un vol guidé A320). Ensuite :
+
 
 Ouvrir `#/simulateur/go:a320:full-fw:guide`, passer en vol, marcher en cabine (vue walk), puis vérifier les hublots et le pare-brise sous la pluie. Corriger ce qui traverse encore, puis relancer `tests/e2e_meteo.py`.
 
