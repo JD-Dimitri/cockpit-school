@@ -1,3 +1,4 @@
+import WS_IMG from '../../assets/incidents/micro-rafale.webp';
 /**
  * MÉTÉO VISIBLE (demande de l'auteur du 03/12/2026 13:34 : « afficher un bouton afin de sélectionner les différentes
  * situations météorologiques ; apparence réaliste de la pluie, orage, foudre, éclair, vent, tempête, grêle, neige »).
@@ -30,22 +31,70 @@ const EXT = String.raw`(function(){
     + '#ps-wxp .nt{margin-top:8px;color:#94a3b8;font-size:12px}';
   D.head.appendChild(css); D.body.appendChild(cv);
   var ICON = { reel: '🛰', sec: '☀️', nuageux: '☁️', pluie: '🌧', brouillard: '🌫', neige: '❄️', grele: '🧊', vent: '💨', orage: '⛈', tempete: '🌪', ouragan: '🌀', givrage: '🥶' };
-  /* ---------- bouton et fiche de choix ---------- */
-  var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'ps-wxb'; btn.textContent = '🌦 Météo'; btn.title = 'Choisir la météo (pluie, orage, neige, grêle, vent, tempête…)';
+  /* ---------- bouton et module « Incidents et exercices » (05/12/2026) ----------
+     Météo combinable : chaque élément se coche ou se décoche et s'applique tout de suite ; les combinaisons impossibles sont
+     grisées avec leur raison ; les incidents météorologiques proposés dépendent de la météo choisie. */
+  D.head.appendChild(Object.assign(D.createElement('style'), { textContent:
+      '#ps-wxp .ex{background:#0a2a1c;border:1px solid #3ddc8466;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:600;color:#bbf7d0}'
+    + '#ps-wxp h4{margin:12px 0 6px;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7dd3fc}#ps-wxp h4 small{text-transform:none;letter-spacing:0;color:#94a3b8;font:400 12px Inter,sans-serif}'
+    + '#ps-wxp .gl{color:#94a3b8;font-size:11.5px;margin:6px 0 3px}#ps-wxp .ch{display:flex;flex-wrap:wrap;gap:6px}'
+    + '#ps-wxp .k{text-transform:none;letter-spacing:0;display:inline-flex;flex-direction:column;align-items:flex-start;max-width:200px;padding:7px 10px;border-radius:10px;border:1px solid #2b4459;background:#122233;color:#e8eef2;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}'
+    + '#ps-wxp .k.on{border-color:#3ddc84;background:#123524;box-shadow:0 0 0 2px #3ddc8444}#ps-wxp .k.no{opacity:.45;cursor:not-allowed;font-weight:500}#ps-wxp .k small{font:400 11px/1.25 Inter,sans-serif;color:#fca5a5;margin-top:2px}'
+    + '#ps-wxp .ic{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:none;flex-direction:row}#ps-wxp .ic .t{flex:1}#ps-wxp .ic .t b{display:block}#ps-wxp .ic .t span{display:block;font:400 12px/1.35 Inter,sans-serif;color:#cbd5e1;margin-top:2px}'
+    + '#ps-wxp .ic small{color:#94a3b8}#ps-wxp .ic img{width:96px;border-radius:6px;border:1px solid #2b4459;cursor:zoom-in;flex:none}#ps-wxp .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
+    + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#0d2236;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
+    + '#ps-wximg{position:fixed;inset:0;z-index:3600;background:#000d;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}#ps-wximg img{max-width:100%;max-height:100%;border-radius:8px}' }));
+  var WS_IMG = '__WS_IMG__';
+  var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'ps-wxb'; btn.textContent = '🌦 Météo · incidents'; btn.title = 'Incidents et exercices : météo combinable et incidents météorologiques';
   D.body.appendChild(btn);
+  var GROUPS = [['moment', 'Moment'], ['ciel', 'Ciel'], ['precip', 'Précipitations'], ['phen', 'Phénomènes']];
+  var NEED = { orage: 'orage', grele: 'grêle', tempete: 'tempête', ouragan: 'ouragan', vent: 'vent fort', pluie: 'pluie', neige: 'neige', givrage: 'bruine verglaçante', brouillard: 'brouillard' };
+  function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function closeP(){ var p = D.getElementById('ps-wxp'); if (p) p.remove(); }
+  function html(){
+    var M = window.__PS_WXMOD__, set = M.set(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
+    var h = '<div class="hd"><b>⚠ Incidents et exercices</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
+      + '<div class="ex">🎯 ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
+      + '<h4>🌦 Météo <small>— cochez ou décochez : chaque choix s\'applique tout de suite</small></h4>';
+    GROUPS.forEach(function(g){
+      h += '<div class="gl">' + g[1] + '</div><div class="ch">';
+      M.CHIPS.filter(function(c){ return c[3] === g[0]; }).forEach(function(c){
+        var isOn = set.indexOf(c[0]) >= 0, w = isOn ? '' : M.why(c[0], set);
+        h += '<button type="button" class="k' + (isOn ? ' on' : '') + (w ? ' no' : '') + '" data-chip="' + c[0] + '"' + (w ? ' aria-disabled="true" title="' + esc(w) + '"' : '') + ' aria-pressed="' + isOn + '">'
+          + '<span>' + c[2] + ' ' + c[1] + (c[0] === 'degage' ? ' <small style="color:#94a3b8">(bleu le jour, étoilé la nuit)</small>' : '') + '</span>' + (w ? '<small>Impossible : ' + esc(w) + '</small>' : '') + '</button>';
+      });
+      h += '</div>';
+    });
+    h += '<h4>⚡ Incidents météorologiques <small>— proposés selon la météo choisie</small></h4><div class="ch">';
+    M.INCS.forEach(function(x){
+      var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]];
+      h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + (ok ? '' : ' no') + '" data-inc="' + x[0] + '"' + (ok ? '' : ' aria-disabled="true"') + ' aria-pressed="' + isOn + '">'
+        + (x[0] === 'ws' && WS_IMG.indexOf('data:') === 0 ? '<img src="' + WS_IMG + '" alt="Micro-rafale : réalité ou bug ? (illustration)" data-zoom="1">' : '')
+        + '<span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span>'
+        + (ok ? '' : '<small>Nécessite : ' + x[3].map(function(k){ return NEED[k] || k; }).join(', ') + '</small>') + '</span></button>';
+    });
+    h += '</div><div class="bt"><button type="button" data-reset="1">↺ Météo réelle, sans incident</button><button type="button" data-fail="1">🔧 Pannes techniques…</button></div>'
+      + '<div class="nt">Tout est [SIMULÉ] : les METAR, l\'ATIS, le vent, la piste, les sons et le comportement de l\'avion suivent les choix. Les incidents se déclenchent pendant le vol (micro-rafale : entre 80 et 1 500 ft sous l\'orage ; foudroiement : en vol au-dessus de 300 ft).</div>';
+    return h;
+  }
   function openP(){
-    closeP(); var P = window.__PS_METEO_PRESETS__ || [], cur = (window.__PS_MET__ || {}).k || 'reel';
-    var p = D.createElement('div'); p.id = 'ps-wxp'; p.setAttribute('role', 'dialog');
-    p.innerHTML = '<div class="hd"><b>🌦 Situation météo</b><button type="button" class="x" aria-label="Fermer">✕</button></div><div class="gr">'
-      + P.map(function(x){ return '<button type="button" class="c' + (x[0] === cur ? ' now' : '') + '" data-wx="' + x[0] + '"><span class="e">' + (ICON[x[0]] || '🌡') + '</span><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('')
-      + '</div><div class="nt">Scénarios [SIMULÉ] : METAR, ATIS, vent, état de la piste, sons et comportement de l\'avion suivent le choix. « Réel » revient aux METAR observés.</div>';
-    D.body.appendChild(p);
+    var keep = D.getElementById('ps-wxp'), y = keep ? keep.scrollTop : 0; closeP();
+    if (!window.__PS_WXMOD__) return;
+    var p = D.createElement('div'); p.id = 'ps-wxp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Incidents et exercices');
+    p.innerHTML = html(); D.body.appendChild(p); p.scrollTop = y;
   }
   btn.addEventListener('click', function(e){ e.stopPropagation(); D.getElementById('ps-wxp') ? closeP() : openP(); });
   D.addEventListener('click', function(e){
-    var c = e.target.closest && e.target.closest('#ps-wxp [data-wx]'); if (c) { try { window.__PS_METEO_APPLY__(c.dataset.wx); } catch (er) {} closeP(); return; }
-    if (e.target.closest && e.target.closest('#ps-wxp .x')) closeP();
+    var t = e.target, M = window.__PS_WXMOD__; if (!t.closest) return;
+    if (t.closest('#ps-wximg')) { t.closest('#ps-wximg').remove(); return; }
+    if (!t.closest('#ps-wxp')) return;
+    e.stopPropagation();
+    var z = t.closest('[data-zoom]'); if (z) { var o = D.createElement('div'); o.id = 'ps-wximg'; o.innerHTML = '<img src="' + z.getAttribute('src') + '" alt="' + esc(z.alt) + '">'; D.body.appendChild(o); return; }
+    var c = t.closest('[data-chip]'); if (c) { try { M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
+    var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
+    if (t.closest('[data-reset]')) { try { M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }
+    if (t.closest('[data-fail]')) { closeP(); try { failOpen(true); } catch (er) {} return; }
+    if (t.closest('#ps-wxp .x')) closeP();
   }, true);
   /* ---------- rendu en 3D (03/12/2026 : « tout le décor sous la même météo ; rien ne doit traverser le cockpit ») ----------
      Pluie, neige et grêle sont des particules DANS la scène, autour de la caméra : le cockpit, le fuselage, les parois de la
@@ -159,7 +208,7 @@ export function installMeteoVisExt(frame: HTMLIFrameElement | null): boolean {
   if (!d || !w || !w.SND || !w.__PS_METEO_APPLY__) return false;
   if (w.__PS_WXV__) return true;
   const s = d.createElement('script');
-  s.textContent = EXT;
+  s.textContent = EXT.replace('__WS_IMG__', WS_IMG);
   d.body.appendChild(s);
   return !!w.__PS_WXV__;
 }

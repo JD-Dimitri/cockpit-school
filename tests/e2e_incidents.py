@@ -1,0 +1,75 @@
+"""Module Incidents et exercices (05/12/2026) : météo combinable, combinaisons impossibles, incidents selon la météo, correction BUG-WS.
+
+Usage : python3 tests/e2e_incidents.py [largeur hauteur]   (sert frontend/dist sur le port 8766)
+"""
+import sys
+import pathlib
+from playwright.sync_api import sync_playwright
+THREE = str(pathlib.Path(__file__).resolve().parents[2] / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js')
+ok=ko=0
+def check(n,c,d=''):
+  global ok,ko
+  if c: ok+=1; print('  ✔',n)
+  else: ko+=1; print('  ✘',n,'—',d)
+W,H=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (1366,768)
+with sync_playwright() as p:
+  b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader'])
+  c=b.new_context(viewport={'width':W,'height':H})
+  c.route('https://cdnjs.cloudflare.com/**',lambda r:r.fulfill(path=THREE,content_type='application/javascript'))
+  c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
+  c.route('https://aviationweather.gov/**',lambda r:r.abort())
+  c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.removeItem('ps-meteo');localStorage.removeItem('ps-wxset')}catch(e){}")
+  pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
+  pg.goto('http://localhost:8766/#/simulateur/go:a320:full-fw:guide')
+  fr=None
+  for _ in range(60):
+    pg.wait_for_timeout(500); fr=next((f for f in pg.frames if f!=pg.main_frame),None)
+    try:
+      if fr and fr.evaluate("!!MI && $('menu').hidden && !!window.__PS_WXV__ && !!window.__PS_WXMOD__"): break
+    except Exception: pass
+  print(f'— {W}×{H}')
+  check('module chargé', fr.evaluate("!!window.__PS_WXMOD__"))
+  dep=fr.evaluate("ATC.dep")
+  met=lambda: fr.evaluate(f"(WXS.met['{dep}']||{{}}).raw||''")
+  fr.click('#ps-wxb'); pg.wait_for_timeout(400)
+  check('panneau « Incidents et exercices » ouvert', 'incidents et exercices' in fr.inner_text('#ps-wxp').lower())
+  fr.click('#ps-wxp [data-chip="orage"]'); pg.wait_for_timeout(400)
+  check('orage coché → METAR avec TS', 'TS' in met(), met())
+  t=fr.evaluate("document.querySelector('#ps-wxp [data-chip=soleil]').innerText"); check('soleil grisé avec la raison', fr.evaluate("document.querySelector('#ps-wxp [data-chip=soleil]').getAttribute('aria-disabled')==='true'") and 'cumulonimbus' in t.lower(), t)
+  check('ciel dégagé grisé', fr.evaluate("document.querySelector('#ps-wxp [data-chip=degage]').getAttribute('aria-disabled')==='true'"))
+  fr.click('#ps-wxp [data-chip="soleil"]', force=True); pg.wait_for_timeout(300)
+  check('clic sur soleil refusé', 'soleil' not in fr.evaluate("__PS_WXMOD__.set().join()"))
+  fr.click('#ps-wxp [data-chip="grele"]'); pg.wait_for_timeout(400)
+  check('orage + grêle → METAR TS + GR', 'TSRAGR' in met(), met())
+  nm=fr.evaluate("__PS_WXMOD__.name()")
+  check('nom : « Entraînement par temps d\'orage et grêle »', nm=="Entraînement par temps d'orage et grêle", nm)
+  check('incident micro-rafale proposé, visibilité sous minima non', fr.evaluate("__PS_WXMOD__.available().includes('ws') && !__PS_WXMOD__.available().includes('minima')"))
+  check('image de la micro-rafale affichée', fr.evaluate("(()=>{const i=document.querySelector('#ps-wxp [data-inc=ws] img');return !!i && i.src.startsWith('data:image/webp')})()"))
+  fr.click('#ps-wxp [data-inc="ws"]'); pg.wait_for_timeout(300)
+  nm=fr.evaluate("__PS_WXMOD__.name()")
+  check('nom : « Incidents météorologiques : orage et grêle — micro-rafale »', nm=='Incidents météorologiques : orage et grêle — micro-rafale', nm)
+  check('bandeau du panneau = nom de l\'exercice', nm in fr.inner_text('#ps-wxp .ex'))
+  fr.click('#ps-wxp [data-chip="nuit"]'); pg.wait_for_timeout(800)
+  check('nuit cochée → nuit dans la scène', fr.evaluate("SKY.u.night.value>0.5"))
+  check('jour grisé', fr.evaluate("document.querySelector('#ps-wxp [data-chip=jour]').getAttribute('aria-disabled')==='true'"))
+  fr.click('#ps-wxp [data-chip="grele"]'); pg.wait_for_timeout(300)
+  check('grêle décochée → METAR sans GR', 'GR' not in met().split(' ')[5] if len(met().split(' '))>5 else True, met())
+  # correction BUG-WS : micro-rafale isolée sur 20 s à 1/120 s, orage fort
+  r=fr.evaluate("""(()=>{ const og=S.onGround, oa=S.alt; paused=true; S.onGround=false; MI&&0;
+     __PS_WXMOD__.applySet(['tempete']); let minw=0,maxu=-1e9,minu=1e9, sd=0,n=0;
+     window.__PS_MET__.ws={t:0}; for(let i=0;i<2400;i++){ gustStep(1/120); minw=Math.min(minw,GUST.w); maxu=Math.max(maxu,GUST.u); minu=Math.min(minu,GUST.u); }
+     window.__PS_MET__.ws=null; for(let i=0;i<24000;i++){ gustStep(1/120); sd+=GUST.w*GUST.w; n++; }
+     S.onGround=og; S.alt=oa; GUST.u=GUST.w=0; paused=false; return [minw*196.85, maxu, minu, Math.sqrt(sd/n)]; })()""")
+  print('   mesures :', [round(x,1) for x in r])
+  check('micro-rafale : descendance pire < 3 000 ft/min (≈ −1 400 attendu)', -3000 < r[0] < -800, r)
+  check('turbulence d\'orage fort : écart-type < 10 m/s', r[3] < 10, r)
+  fr.click('#ps-wxb') if not fr.locator('#ps-wxp').count() else None; pg.wait_for_timeout(300)
+  fr.click('#ps-wxp [data-reset]'); pg.wait_for_timeout(500)
+  check('↺ météo réelle : plus de scénario', fr.evaluate("__PS_MET__.k==='reel' && __PS_WXMOD__.set().length===0"))
+  
+  fr.click('#ps-wxb') if not fr.locator('#ps-wxp').count() else None; pg.wait_for_timeout(300)
+  fr.click('#ps-wxp [data-chip="orage"]'); pg.wait_for_timeout(300); fr.click('#ps-wxp [data-chip="grele"]'); pg.wait_for_timeout(300)
+  
+  check('aucune erreur JavaScript', not errs, errs[:2])
+  b.close()
+print(f'{ok}/{ok+ko}')

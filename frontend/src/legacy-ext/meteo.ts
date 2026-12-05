@@ -77,6 +77,7 @@ window.wxSet = function(raw, src){
 };
 function apply(k){
   if (k === MET.k) return;
+  if (!MET.inSet) { var back = { sec: ['soleil'] }; MET.set = k === 'reel' ? [] : back[k] || [k]; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); }
   if (k === 'reel') {
     WXS.met = {}; if (MET.real) for (var i in MET.real) WXS.met[i] = MET.real[i];
     WXS.src = MET.realSrc || 'samples'; WXS.live = !!MET.realLive; MET.real = null; MET.k = 'reel';
@@ -95,13 +96,129 @@ function apply(k){
 window.__PS_METEO_APPLY__ = apply;
 window.__PS_METEO_PRESETS__ = PRESETS;
 
+/* ---------- 1 bis. Module « Incidents et exercices » : météo combinable (demande du 05/12/2026) ----------
+   Chaque élément se coche ou se décoche ; tout choix est appliqué tout de suite. Les combinaisons impossibles sont refusées,
+   avec la raison. Les incidents proposés dépendent de la météo choisie. Tout est [SIMULÉ]. */
+var CHIPS = [
+  ['jour', 'Jour', '☀', 'moment'], ['nuit', 'Nuit', '☾', 'moment'],
+  ['soleil', 'Soleil', '🌞', 'ciel'], ['degage', 'Ciel dégagé', '🔵', 'ciel'], ['nuageux', 'Nuageux', '☁️', 'ciel'],
+  ['pluie', 'Pluie', '🌧', 'precip'], ['neige', 'Neige', '❄️', 'precip'], ['grele', 'Grêle', '🧊', 'precip'], ['givrage', 'Bruine verglaçante', '🥶', 'precip'],
+  ['orage', 'Orage', '⛈', 'phen'], ['brouillard', 'Brouillard', '🌫', 'phen'], ['vent', 'Vent fort', '💨', 'phen'], ['tempete', 'Tempête', '🌪', 'phen'], ['ouragan', 'Ouragan', '🌀', 'phen']
+];
+/* Combinaisons impossibles : [a, b, raison] */
+var PRECIP_SOL = 'les précipitations tombent de nuages épais qui cachent le soleil';
+var NO = [
+  ['jour', 'nuit', 'on ne peut pas être à la fois de jour et de nuit'],
+  ['soleil', 'nuit', 'il n\'y a pas de soleil la nuit'],
+  ['soleil', 'pluie', PRECIP_SOL], ['soleil', 'neige', PRECIP_SOL], ['soleil', 'grele', PRECIP_SOL], ['soleil', 'givrage', PRECIP_SOL],
+  ['soleil', 'orage', 'un orage se forme sous un cumulonimbus qui cache le soleil'], ['soleil', 'tempete', 'une tempête se forme sous un ciel couvert'],
+  ['soleil', 'ouragan', 'un ouragan est un ciel entièrement couvert'], ['soleil', 'brouillard', 'le brouillard cache le soleil'],
+  ['degage', 'nuageux', 'un ciel dégagé n\'a pas de nuages'], ['degage', 'pluie', 'il ne pleut pas par ciel dégagé'], ['degage', 'neige', 'il ne neige pas par ciel dégagé'],
+  ['degage', 'grele', 'la grêle tombe d\'un cumulonimbus'], ['degage', 'givrage', 'la bruine verglaçante tombe de nuages bas'], ['degage', 'orage', 'un orage demande un cumulonimbus'],
+  ['degage', 'tempete', 'une tempête se forme sous un ciel couvert'], ['degage', 'ouragan', 'un ouragan est un ciel entièrement couvert'], ['degage', 'brouillard', 'le brouillard cache le ciel'],
+  ['neige', 'ouragan', 'un ouragan naît sur une mer chaude (plus de 26 °C) : pas de neige'], ['givrage', 'ouragan', 'un ouragan est chaud : pas de bruine verglaçante'],
+  ['grele', 'neige', 'la grêle naît dans les orages par air chaud ; par temps de neige, ce sont des granules de glace'],
+  ['givrage', 'orage', 'la bruine verglaçante vient de nuages bas et calmes, pas d\'un orage'], ['givrage', 'grele', 'la bruine verglaçante vient de nuages bas et calmes, pas d\'un cumulonimbus'],
+  ['givrage', 'tempete', 'la bruine verglaçante vient de nuages bas et calmes'],
+  ['brouillard', 'vent', 'le vent fort disperse le brouillard'], ['brouillard', 'tempete', 'le vent de tempête disperse le brouillard'], ['brouillard', 'ouragan', 'le vent d\'ouragan disperse le brouillard'],
+  ['brouillard', 'orage', 'les rafales d\'orage dispersent le brouillard']
+];
+function why(k, set){ for (var i = 0; i < NO.length; i++) { var r = NO[i]; if ((r[0] === k && set.indexOf(r[1]) >= 0) || (r[1] === k && set.indexOf(r[0]) >= 0)) return r[2]; } return ''; }
+/* Incidents météorologiques : [clé, nom, explication, météo nécessaire (une au moins)] */
+var INCS = [
+  ['ws', 'Micro-rafale / cisaillement de vent', 'Vent de face puis vent arrière et descendance sous l\'orage, en montée initiale ou en approche. Sortie : pleine poussée, ailes à plat, assiette vers l\'avertisseur de décrochage.', ['orage', 'grele', 'tempete']],
+  ['foudre', 'Foudroiement', 'Impact de foudre sur l\'avion : éclair, bruit, contrôle des instruments et des moteurs.', ['orage', 'tempete', 'ouragan']],
+  ['turb', 'Turbulence sévère', 'Rafales plus fortes : ceintures attachées, vitesse de pénétration en turbulence.', ['orage', 'tempete', 'vent', 'ouragan', 'grele']],
+  ['travers', 'Vent de travers rafaleux', 'Vent fort travers piste au décollage et à l\'atterrissage : correction de dérive, décrabe.', ['vent', 'tempete', 'orage']],
+  ['piste', 'Piste contaminée', 'Freinage dégradé : distances d\'atterrissage et de décollage allongées.', ['pluie', 'neige', 'grele', 'givrage', 'orage', 'tempete']],
+  ['minima', 'Visibilité sous les minima', 'Visibilité 150 m : approche aux instruments, remise des gaz si la piste n\'est pas en vue.', ['brouillard', 'neige']],
+  ['givre', 'Givrage sévère', 'Pluie verglaçante : antigivrage voilure et moteurs indispensable.', ['givrage', 'neige', 'pluie']]
+];
+var INC = { on: {} }; window.__PS_INC__ = INC;
+MET.set = [];
+function isNight(){ try { return SKY.u.night.value > 0.5; } catch (e) { return false; } }
+function setDayNight(n){ try { if (isNight() !== n && typeof dayNight === 'function') dayNight(); } catch (e) {} }
+function inc0(set){ return INCS.filter(function(x){ return x[3].some(function(w){ return set.indexOf(w) >= 0; }); }).map(function(x){ return x[0]; }); }
+/* METAR composé à partir des éléments cochés (un seul élément : exactement le scénario d'origine) */
+var ONE = { soleil: 'sec', degage: 'sec', nuageux: 'nuageux', pluie: 'pluie', neige: 'neige', grele: 'grele', givrage: 'givrage', orage: 'orage', brouillard: 'brouillard', vent: 'vent', tempete: 'tempete', ouragan: 'ouragan' };
+function wxOnly(set){ return set.filter(function(k){ return k !== 'jour' && k !== 'nuit'; }); }
+function presetOf(set){ var w = wxOnly(set); if (!w.length) return 'reel'; if (w.length === 1 || (w.length === 2 && w.indexOf('soleil') >= 0 && w.indexOf('degage') >= 0)) return ONE[w[0]]; return null; }
+function metarCombo(icao, set){
+  var r = (MET.real && MET.real[icao]) || WXS.met[icao] || {}, dir = r.vrb || !r.spd ? 240 : r.dir, T0 = r.temp == null ? 15 : r.temp, q = r.qnh || 1013,
+      D = pad(Math.round(dir / 10) * 10 % 360 || 360, 3), has = function(k){ return set.indexOf(k) >= 0; };
+  var sp = 6, gu = 0, vis = 9999, t = T0, dq = 0, cl = [], cb = false;
+  function wind(a, g){ if (a > sp) sp = a; if (g > gu) gu = g; }
+  if (has('nuageux')) { cl.push(['BKN', 15], ['OVC', 40]); wind(10, 0); }
+  if (has('pluie'))   { vis = Math.min(vis, 4000); cl.push(['BKN', 8], ['OVC', 20]); wind(14, 0); t = Math.min(t, 14); dq -= 6; }
+  if (has('neige'))   { vis = Math.min(vis, 1500); cl.push(['OVC', 8]); wind(12, 0); t = Math.min(t, has('pluie') ? 1 : -2); dq -= 4; }
+  if (has('grele'))   { vis = Math.min(vis, 2000); cl.push(['BKN', 15]); cb = true; wind(20, 32); t = Math.min(t, 12); dq -= 6; }
+  if (has('givrage')) { vis = Math.min(vis, 3000); cl.push(['OVC', 6]); wind(10, 0); t = Math.min(t, -4); }
+  if (has('orage'))   { vis = Math.min(vis, 3000); cl.push(['BKN', 12]); cb = true; wind(18, 35); t = has('neige') || has('givrage') ? t : Math.max(t, 18); dq -= 5; }
+  if (has('brouillard')) { vis = Math.min(vis, 200); cl.push(['VV', 1]); wind(3, 0); sp = Math.min(sp, 3); t = Math.min(t, 8); }
+  if (has('vent'))    { wind(25, 40); dq -= 8; if (!cl.length) cl.push(['SCT', 30]); }
+  if (has('tempete')) { vis = Math.min(vis, 1500); cl.push(['BKN', 8]); cb = true; wind(35, 55); dq -= 18; }
+  if (has('ouragan')) { vis = Math.min(vis, 800); cl.push(['BKN', 5]); cb = true; wind(75, 100); t = Math.max(t, 26); dq -= 45; }
+  if (INC.on.minima) vis = Math.min(vis, 150);
+  if (INC.on.travers) { dir = ((Math.round(dir / 10) * 10) + 90) % 360 || 360; D = pad(dir, 3); wind(Math.max(sp, 22), Math.max(gu, 38)); }
+  if (INC.on.givre) t = Math.min(t, -3);
+  /* phénomènes : [+]TS/SH, puis précipitations, puis brouillard */
+  var ts = has('orage') || has('tempete') || has('ouragan'), heavy = has('tempete') || has('ouragan'), pr = '';
+  if (has('pluie') || ts) pr += 'RA'; if (has('neige')) pr += 'SN'; if (has('grele') || has('tempete')) pr += 'GR';
+  var fz = has('givrage') || INC.on.givre, wx = [];
+  if (fz && !ts) { wx.push('FZ' + (has('pluie') || INC.on.givre ? 'RA' : 'DZ')); pr = pr.replace('RA', ''); }
+  if (pr) wx.push((heavy ? '+' : '') + (ts ? 'TS' : /GR/.test(pr) ? 'SH' : '') + pr);
+  if (has('brouillard') || INC.on.minima) wx.push('FG');
+  var lo = {}; cl.forEach(function(c){ var k = c[0] + c[1]; lo[k] = c; });
+  var cls = Object.keys(lo).map(function(k){ return lo[k]; }).sort(function(a, b){ return a[1] - b[1]; });
+  if (INC.on.minima && !cls.some(function(c){ return c[0] === 'VV'; })) cls.unshift(['VV', 1]);
+  var clouds = cls.map(function(c, i){ return c[0] + pad(c[1], 3) + (cb && c[0] !== 'VV' && i === cls.findIndex(function(x){ return x[0] !== 'VV'; }) ? 'CB' : ''); }).join(' ');
+  var cavok = !wx.length && !cls.length && vis >= 9999, dp = fz || has('brouillard') ? t : t - (has('pluie') || ts ? 2 : 6);
+  var qq = (q + Math.max(-45, dq)), Q = icao[0] === 'K' ? 'A' + pad(Math.round(qq / 33.8639 * 100), 4) : 'Q' + pad(qq, 4);
+  return ['METAR', icao, stamp(), D + pad(sp) + (gu > sp ? 'G' + pad(gu) : '') + 'KT', cavok ? 'CAVOK' : pad(vis, 4), wx.join(' '), cavok ? '' : clouds, tmp(t) + '/' + tmp(Math.min(dp, t)), Q].filter(Boolean).join(' ');
+}
+function applySet(set){
+  set = set.filter(function(k, i){ return set.indexOf(k) === i; });
+  if (set.indexOf('nuit') >= 0) setDayNight(true); else if (set.indexOf('jour') >= 0) setDayNight(false);
+  var av = inc0(set); Object.keys(INC.on).forEach(function(k){ if (av.indexOf(k) < 0) delete INC.on[k]; });
+  MET.set = set;
+  var pk = presetOf(set), extra = Object.keys(INC.on).some(function(k){ return k === 'minima' || k === 'travers' || k === 'givre'; });
+  if (pk && !extra) { MET.inSet = true; try { if (pk !== MET.k) apply(pk); } finally { MET.inSet = false; } MET.set = set; }
+  else {
+    snapshotReal(); MET.k = 'combo';
+    airports().forEach(function(icao){ wxSet0(metarCombo(icao, set), 'sim'); });
+    WXS.live = false; WXS.ver++; try { ST.wxT = 0; } catch (e) {}
+    try { localStorage.setItem('ps-meteo', 'reel'); } catch (e) {}
+    if (typeof ATC !== 'undefined') { ATC.ver++; atcRender(true); }
+    if (set.indexOf('ouragan') >= 0) flash('OURAGAN [SIMULÉ] : aucun décollage ni atterrissage n\'est possible.', 'red');
+  }
+  flash(exName() + ' [SIMULÉ]', 'am');
+  try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
+}
+function toggle(k){
+  var set = MET.set.slice(), i = set.indexOf(k);
+  if (i >= 0) set.splice(i, 1);
+  else { var w = why(k, set); if (w) { flash('Impossible : ' + w, 'red'); return w; } set.push(k); }
+  applySet(set); return '';
+}
+function incToggle(k){ var av = inc0(MET.set); if (av.indexOf(k) < 0) return; if (INC.on[k]) delete INC.on[k]; else { INC.on[k] = 1; if (k === 'ws') MET.wsLast = -1e9; if (k === 'foudre') MET.lastStrike = 0; } applySet(MET.set); }
+var NAMES = { soleil: 'soleil', degage: 'ciel dégagé', nuageux: 'nuages', pluie: 'pluie', neige: 'neige', grele: 'grêle', givrage: 'bruine verglaçante', orage: 'orage', brouillard: 'brouillard', vent: 'vent fort', tempete: 'tempête', ouragan: 'ouragan' };
+function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
+function exName(){
+  var w = wxOnly(MET.set).map(function(k){ return NAMES[k]; }), n = MET.set.indexOf('nuit') >= 0 ? ' de nuit' : MET.set.indexOf('jour') >= 0 ? ' de jour' : '';
+  var inc = INCS.filter(function(x){ return INC.on[x[0]]; }).map(function(x){ return x[1].split(' /')[0].toLowerCase(); });
+  if (!w.length) return 'Météo réelle' + n + (inc.length ? ' — incidents : ' + list(inc) : '');
+  if (inc.length) return 'Incidents météorologiques : ' + list(w) + n + ' — ' + list(inc);
+  return 'Entraînement par temps ' + (/^[aeiouyéèh]/i.test(w[0]) ? 'd\'' : 'de ') + list(w) + n;
+}
+window.__PS_WXMOD__ = { CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
 window.wxPanelHTML = function(){
   var h = panel0();
   if (MET.k !== 'reel') {
-    var p = PRESETS.filter(function(x){ return x[0] === MET.k; })[0];
-    h = h.replace(/<summary>Météo · [^<]*<\/summary>/, '<summary>Météo · scénario choisi : ' + p[1] + ' [SIMULÉ]</summary>');
+    var p = PRESETS.filter(function(x){ return x[0] === MET.k; })[0], nm = p ? p[1] : exName();
+    h = h.replace(/<summary>Météo · [^<]*<\/summary>/, '<summary>Météo · scénario choisi : ' + nm + ' [SIMULÉ]</summary>');
   }
   var b = PRESETS.map(function(x){ return '<button type="button" data-met="' + x[0] + '" title="' + x[2] + '" class="' + (x[0] === MET.k ? 'now' : '') + '">' + x[1] + '</button>'; }).join('');
   var note = '<p class="anote">Choisissez la météo du vol. Un scénario écrit des METAR [SIMULÉ] pour les aérodromes du vol ; l\'ATIS, le vent, les rafales, le QNH, l\'état de la piste, la visibilité, le givrage, la turbulence et les sons en dépendent. « Réel » revient aux METAR observés.</p>';
@@ -116,6 +233,7 @@ window.wxBind = function(p){
 /* ---------- 2. État de la piste et freinage ---------- */
 function metHere(){ var L = metNear(S.lat, S.lon)[0]; return L && L[0] < 30 ? L[1] : null; }
 function rwyState(){
+  if (INC.on.piste && S && S.onGround) return { c: 2, n: 'contaminée (incident choisi)', k: 0.35 };   // incident « piste contaminée » [ESTIMÉ]
   var m = metHere(); if (!m) return { c: 6, n: 'sèche', k: 1 };
   var wx = (m.wx || []).join(' ');
   if (/FZ(RA|DZ)/.test(wx) || (/PL/.test(wx) && m.temp <= 0)) return { c: 1, n: 'glace', k: 0.25 };   // pluie ou bruine verglaçante (le brouillard givrant FZFG ne glace pas la piste à lui seul)
@@ -184,7 +302,8 @@ function precipTick(){
     pr.className = k; pr.style.opacity = k ? String(Math.min(0.9, 0.35 + (W.snow || W.rain) * 0.45)) : '0';
     /* foudre : dans un orage du METAR ou une cellule du radar, impact possible (≈ une fois toutes les quelques minutes) */
     var ts = W && W.ts && ag > 500 && ag < 20000, cell = typeof WXR !== 'undefined' && WXR.turb > 0.5;
-    if (on && !S.onGround && (ts || cell) && performance.now() - MET.lastStrike > 90000 && Math.random() < 0.02) {
+    if (on && !S.onGround && (ts || cell || INC.on.foudre) && performance.now() - MET.lastStrike > 90000 && (INC.on.foudre ? ag > 300 : Math.random() < 0.02)) {
+      if (INC.on.foudre) { flash('FOUDROIEMENT [SIMULÉ] : impact de foudre sur l\'avion — contrôler instruments, moteurs et compas ; compte rendu matériel après le vol', 'red'); try { if (window.__PS_WXV__) window.__PS_WXV__.strike(true); } catch (e) {} }
       MET.lastStrike = performance.now(); MET.strikes++;
       try { SND.lightning(0.2); } catch (e) {}
       try { if (SND.on) SND.thunder(0.3, 'wx'); } catch (e) {}
@@ -193,24 +312,35 @@ function precipTick(){
   } catch (e) {}
 }
 setInterval(precipTick, 1000);
-/* turbulence d'orage : s'ajoute à celle du moteur (rafales METAR, cellules du radar) */
+/* turbulence d'orage : s'ajoute à celle du moteur (rafales METAR, cellules du radar)
+   Correction du 05/12/2026 (BUG-WS) : le moteur filtre GUST d'un pas à l'autre (GUST = GUST × a + bruit). L'ancien code ajoutait
+   la turbulence et la micro-rafale à GUST à chaque sous-pas : le filtre les additionnait entre elles (≈ ×450), d'où environ
+   100 m/s de turbulence et des descendances de centaines de milliers de ft/min, et le crash de tous les appareils sous orage.
+   Désormais l'apport de l'orage est retiré avant le calcul du moteur, puis remis une seule fois : GUST = vent du moteur + orage. */
 var gust0 = window.gustStep;
 window.gustStep = function(dt){
+  GUST.w -= MET.ew || 0; GUST.u -= MET.eu || 0; MET.ew = MET.eu = 0;
   gust0(dt);
-  try { if (!MI || S.onGround) return; var m = metHere(); if (!m) return; var ts = (m.wx || []).some(function(s){ return /TS/.test(s); }), ag = (S.alt - elevAt(S.lat, S.lon)) / FT;
-    if (!ts || ag > 20000) { MET.ws = null; return; } var sw = /\+/.test((m.wx || []).join(' ')) ? 4.5 : 2.5;      // σw orage modéré à fort [ESTIMÉ]
+  try { if (!MI || S.onGround) { MET.ws = null; return; } var m = metHere(); if (!m) return; var ts = (m.wx || []).some(function(s){ return /TS/.test(s); }), ag = (S.alt - elevAt(S.lat, S.lon)) / FT;
+    var sev = INC.on.turb ? 1.6 : 1;                                                          // incident « turbulence sévère » [ESTIMÉ]
+    if ((!ts && !INC.on.turb) || ag > 20000) { MET.ws = null; MET.tw = MET.tu = 0; return; }
+    var sw = (/\+/.test((m.wx || []).join(' ')) ? 4.5 : ts ? 2.5 : 2) * sev;                // σw orage modéré à fort [ESTIMÉ]
     var V = Math.max(S.V, 30), tau = Math.max(1, 300 / V), a = Math.exp(-dt / tau), kk = Math.sqrt(1 - a * a);
-    MET.tw = (MET.tw || 0) * a + sw * kk * rndN(); MET.tu = (MET.tu || 0) * a + sw * 0.7 * kk * rndN();
-    GUST.w += MET.tw * kk; GUST.u += MET.tu * kk;
+    MET.tw = (MET.tw || 0) * a + sw * kk * rndN(); MET.tu = (MET.tu || 0) * a + sw * 0.7 * kk * rndN();   // écart-type stable = sw
+    var ew = MET.tw, eu = MET.tu;
     /* micro-rafale (cisaillement de vent) sous un orage, en basse couche : d'abord un vent de face qui augmente (la vitesse
-       indiquée monte), puis un courant descendant et un vent arrière (la vitesse chute) sur ≈ 20 s. Ordres de grandeur des
-       micro-rafales documentées [ESTIMÉ ; principe : FAA AC 00-54, « Pilot Windshear Guide »]. */
-    if (ag > 80 && ag < 1500 && !MET.ws && performance.now() - (MET.wsLast || 0) > 180000 && Math.random() < dt / 60) { MET.ws = { t: 0 }; MET.wsLast = performance.now();
+       indiquée monte), puis un courant descendant et un vent arrière (la vitesse chute) sur ≈ 20 s. Au plus fort (orage fort) :
+       ≈ 7 m/s de descendance (≈ −1 400 ft/min) et ≈ 17 m/s (33 kt) de perte de vent de face. Ordres de grandeur des micro-rafales
+       documentées [ESTIMÉ ; principe : FAA AC 00-54, « Pilot Windshear Guide »]. Avec l'incident « micro-rafale » choisi,
+       elle arrive à coup sûr à la première occasion (entre 80 et 1 500 ft), puis au plus toutes les 3 min. */
+    var due = INC.on.ws ? performance.now() - (MET.wsLast || -1e9) > 180000 : performance.now() - (MET.wsLast || 0) > 180000 && Math.random() < dt / 60;
+    if (ts && ag > 80 && ag < 1500 && !MET.ws && due) { MET.ws = { t: 0 }; MET.wsLast = performance.now();
       flash('WINDSHEAR AHEAD [SIMULÉ] : micro-rafale sous l\'orage — manœuvre de sortie : pleine poussée, ailes à plat, assiette vers l\'avertisseur de décrochage, configuration inchangée', 'red'); }
     if (MET.ws) { var T = MET.ws.t += dt, f = /\+/.test((m.wx || []).join(' ')) ? 1.4 : 1;
-      if (T < 6) GUST.u += 7 * f * Math.sin(Math.PI * T / 6);                       // vent de face qui forcit
-      else if (T < 20) { var x = (T - 6) / 14; GUST.u -= 12 * f * Math.sin(Math.PI * x); GUST.w -= 5 * f * Math.sin(Math.PI * x); }   // vent arrière et descendance
+      if (T < 6) eu += 7 * f * Math.sin(Math.PI * T / 6);                         // vent de face qui forcit
+      else if (T < 20) { var x = (T - 6) / 14; eu -= 12 * f * Math.sin(Math.PI * x); ew -= 5 * f * Math.sin(Math.PI * x); }   // vent arrière et descendance
       else MET.ws = null; }
+    MET.ew = ew; MET.eu = eu; GUST.w += ew; GUST.u += eu;
   } catch (e) {}
 };
 
@@ -229,7 +359,9 @@ window.atcLog = function(who, st, en, fr){
 };
 
 /* Choix gardé d'une séance à l'autre */
-try { var k0 = localStorage.getItem('ps-meteo'); if (k0 && k0 !== 'reel') setTimeout(function(){ apply(k0); }, 400); } catch (e) {}
+try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.getItem('ps-wxset') || 'null');
+  if (k0 && k0 !== 'reel') setTimeout(function(){ apply(k0); }, 400);
+  else if (c0 && c0.s && wxOnly(c0.s).length) setTimeout(function(){ (c0.i || []).forEach(function(k){ INC.on[k] = 1; }); applySet(c0.s.filter(function(k){ return k !== 'jour' && k !== 'nuit'; })); }, 400); } catch (e) {}
 })();`;
 
 export function installMeteoExt(frame: HTMLIFrameElement | null): boolean {
