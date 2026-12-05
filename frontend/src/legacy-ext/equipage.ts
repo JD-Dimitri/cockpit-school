@@ -229,7 +229,7 @@ function shortAtc(t){ t = String(t || '').replace(/^SIMU \d+, /, '').replace(/^F
 var log1 = window.atcLog;
 window.atcLog = function(who, st, en, fr){
   log1.apply(this, arguments);
-  try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect/.test(en)) return;
+  try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
     var s = shortAtc(en), f = shortAtc(fr || '');
     var L = ATC.co
       ? [['OPL', 'Captain, ' + s + ' Confirm?', 'Commandant, ' + (f || s) + ' Vous confirmez ?'], ['CDB', 'Confirmed, read it back.', 'Confirmé, collationnez.']]
@@ -238,6 +238,56 @@ window.atcLog = function(who, st, en, fr){
     Q = Q.concat(L); pump();
   } catch (e) {}
 };
+
+/* ---------- 4 ter. Échanges à chaque point GPS du plan de vol (demande de l'auteur du 05/12/2026 22:02) ----------
+   « ON AJUSTE TOUTES LES DISCUSSIONS PILOTE COPILOTE TOURS DE CONTROLE SUR TOUS LES PARCOURS ALLER RETOUR POUR TOUS LES POINTS GPS. »
+   1. Le plan de vol reçoit des points intermédiaires sur les longues branches : points nommés par leurs coordonnées, comme les
+      points océaniques réels (ex. « 51N030W » à chaque méridien de 10°), ou au tiers et aux deux tiers d'une branche courte.
+      Ils sont sur l'orthodromie déjà suivie : la trajectoire ne change pas.
+   2. À chaque point passé : le copilote annonce le point, le niveau, le prochain point et son heure estimée ; le commandant vérifie.
+      Puis compte rendu de position à l'organisme de contrôle en cours (ATC.curSt) : à la radio (VHF), réponse « roger » ;
+      en liaison de données (CPDLC, régions océaniques et africaines), compte rendu ADS-C automatique.
+   Fréquences : celles déjà définies dans le simulateur pour chaque organisme ; aucune nouvelle fréquence n'est ajoutée.
+   Format du compte rendu : position, heure, niveau, prochain point et estimée (OACI Doc 4444, § 4.11) [SIMPLIFIÉ ; en espace
+   couvert par le radar, le compte rendu n'est normalement pas demandé : il est fait ici à des fins d'entraînement]. */
+var GPS = { f: null, last: -1 };
+function dms(lat, lon){ var a = Math.round(Math.abs(lat)), o = Math.round(Math.abs(lon)); return a + (lat >= 0 ? 'N' : 'S') + String(o).padStart(3, '0') + (lon >= 0 ? 'E' : 'W'); }
+function densify(F){
+  var out = [F.pts[0]], oldNext = F.pts[F.i];
+  for (var j = 1; j < F.pts.length; j++) { var A0 = F.pts[j - 1], B0 = F.pts[j], km = gcKm(A0[0], A0[1], B0[0], B0[1]), add = [];
+    if (km > 900) { var n = Math.min(14, Math.floor(km / 600)); for (var q = 1; q <= n; q++) { var p = gcFrac(A0[0], A0[1], B0[0], B0[1], q / (n + 1)); add.push([p[0], p[1], dms(p[0], p[1]), 1]); } }
+    else if (km > 250) [1 / 3, 2 / 3].forEach(function(f){ var p = gcFrac(A0[0], A0[1], B0[0], B0[1], f); add.push([p[0], p[1], dms(p[0], p[1]), 1]); });
+    out = out.concat(add); out.push(B0); }
+  F.pts = out; F.i = Math.max(1, out.indexOf(oldNext)); F.dense = 1; }
+function hhmm(ms){ var d = new Date(ms); return String(d.getUTCHours()).padStart(2, '0') + String(d.getUTCMinutes()).padStart(2, '0'); }
+function nm(p){ return (p && (p[2] || '')) || 'point'; }
+function gpsTick(){
+  try {
+    var F = window.FPLN; if (!F || !F.pts || !MI || A.kind !== 'fw') return;
+    if (GPS.f !== F) { GPS.f = F; if (!F.dense && F.pts.length >= 2) densify(F); GPS.last = F.i; return; }
+    if (F.i === GPS.last) return; var passed = F.pts[F.i - 1], next = F.pts[F.i], after = F.pts[F.i + 1]; GPS.last = F.i;
+    if (S.onGround || !passed || !next || F.i < 2) return;
+    var fl = Math.round(S.alt / FT / 100), lvl = S.alt / FT > 18000 ? 'flight level ' + fl : Math.round(S.alt / FT / 100) * 100 + ' feet', lvlFr = S.alt / FT > 18000 ? 'niveau ' + fl : Math.round(S.alt / FT / 100) * 100 + ' ft';
+    var gs = Math.max(S.V, 60), etaN = simMs + gcKm(S.lat, S.lon, next[0], next[1]) * 1000 / gs * 1000, cs = typeof CSN === 'function' ? CSN() : 'SIMU',
+        fuel = typeof S.fuel === 'number' && S.fuel > 3000 ? Math.round(S.fuel / 100) / 10 : null;
+    var L = [['OPL', 'Passing ' + nm(passed) + ', ' + lvl + ', next ' + nm(next) + ' at ' + hhmm(etaN) + (fuel != null ? ', fuel ' + fuel + ' tons' : '') + '.',
+               'Point ' + nm(passed) + ' passé, ' + lvlFr + ', prochain ' + nm(next) + ' estimé à ' + hhmm(etaN) + ' Z' + (fuel != null ? ', carburant ' + String(fuel).replace('.', ',') + ' t' : '') + '.'],
+             ['CDB', 'Checked.', 'Vérifié.']];
+    if (twoCrew()) { if (box.style.display !== 'block') head('navigation'); Q = Q.concat(L); pump(); }
+    var nx = ATC.seq && ATC.seq[ATC.i], st = ATC.curSt || (nx && (nx.st || nx.next)), S0 = st && typeof STN !== 'undefined' && STN[st];   // organisme en cours, sinon celui du prochain échange
+    if (!S0) return;
+    var rep = cs + ', position ' + nm(passed) + ' at ' + hhmm(simMs) + ', ' + lvl + ', estimating ' + nm(next) + ' ' + hhmm(etaN) + (after ? ', next ' + nm(after) : '') + '.',
+        repFr = 'Position ' + nm(passed) + ' à ' + hhmm(simMs) + ' Z, ' + lvlFr + ', estimée ' + nm(next) + ' à ' + hhmm(etaN) + ' Z' + (after ? ', ensuite ' + nm(after) : '') + '.';
+    setTimeout(function(){ try {
+      if (S0.dl) { atcLog('PIL', st, 'ADS-C position report ' + nm(passed) + ' ' + hhmm(simMs) + ' ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl) + ' / ' + nm(next) + ' ' + hhmm(etaN), 'Compte rendu ADS-C envoyé automatiquement par liaison de données. ' + repFr);
+        setTimeout(function(){ atcLog('CPDLC', st, 'ROGER. MAINTAIN ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl).toUpperCase() + '.', 'Reçu. Maintenez le ' + lvlFr + '.'); }, 2500); }
+      else { atcLog('PIL', st, S0.n + ', ' + rep, repFr); if (typeof speak === 'function' && ATC.voice !== false) try { speak(rep); } catch (e) {}
+        setTimeout(function(){ var ack = cs + ', ' + S0.n + ', roger, report ' + nm(next) + '.'; atcLog('ATC', st, ack, 'Reçu, rappelez à ' + nm(next) + '.'); try { if (typeof speak === 'function') speak(ack); } catch (e) {} }, Math.min(9000, rep.length * 60)); }
+    } catch (e) {} }, twoCrew() ? 5000 : 500);
+  } catch (e) {}
+}
+setInterval(gpsTick, 1000);
+window.__PS_GPS__ = GPS;
 
 /* ---------- 5. Le panneau Radio lance les conversations et check-lists ---------- */
 var atc0 = window.atcRender;
