@@ -319,8 +319,11 @@ setInterval(precipTick, 1000);
    Désormais l'apport de l'orage est retiré avant le calcul du moteur, puis remis une seule fois : GUST = vent du moteur + orage. */
 var gust0 = window.gustStep;
 window.gustStep = function(dt){
-  GUST.w -= MET.ew || 0; GUST.u -= MET.eu || 0; MET.ew = MET.eu = 0;
-  gust0(dt);
+  /* si GUST n'a pas été touché depuis notre dernier passage, on retire l'apport de l'orage ; s'il a été remis à zéro
+     ailleurs (réinitialisation, sol), il n'y a rien à retirer */
+  if (GUST.w === MET.gw && GUST.u === MET.gu) { GUST.w -= MET.ew || 0; GUST.u -= MET.eu || 0; }
+  MET.ew = MET.eu = 0;
+  gust0(dt); MET.gw = GUST.w; MET.gu = GUST.u;
   try { if (!MI || S.onGround) { MET.ws = null; return; } var m = metHere(); if (!m) return; var ts = (m.wx || []).some(function(s){ return /TS/.test(s); }), ag = (S.alt - elevAt(S.lat, S.lon)) / FT;
     var sev = INC.on.turb ? 1.6 : 1;                                                          // incident « turbulence sévère » [ESTIMÉ]
     if ((!ts && !INC.on.turb) || ag > 20000) { MET.ws = null; MET.tw = MET.tu = 0; return; }
@@ -340,7 +343,7 @@ window.gustStep = function(dt){
       if (T < 6) eu += 7 * f * Math.sin(Math.PI * T / 6);                         // vent de face qui forcit
       else if (T < 20) { var x = (T - 6) / 14; eu -= 12 * f * Math.sin(Math.PI * x); ew -= 5 * f * Math.sin(Math.PI * x); }   // vent arrière et descendance
       else MET.ws = null; }
-    MET.ew = ew; MET.eu = eu; GUST.w += ew; GUST.u += eu;
+    MET.ew = ew; MET.eu = eu; GUST.w += ew; GUST.u += eu; MET.gw = GUST.w; MET.gu = GUST.u;
   } catch (e) {}
 };
 
