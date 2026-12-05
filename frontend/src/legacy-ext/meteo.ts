@@ -77,7 +77,7 @@ window.wxSet = function(raw, src){
 };
 function apply(k){
   if (k === MET.k) return;
-  if (!MET.inSet) { var back = { sec: ['soleil'] }; MET.set = k === 'reel' ? [] : back[k] || [k]; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); }
+  if (!MET.inSet) { var back = { sec: ['soleil'] }; MET.set = k === 'reel' ? [] : back[k] || [k]; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); setTimeout(function(){ try { setRegions(MET.set); } catch (e) {} }, 0); }
   if (k === 'reel') {
     WXS.met = {}; if (MET.real) for (var i in MET.real) WXS.met[i] = MET.real[i];
     WXS.src = MET.realSrc || 'samples'; WXS.live = !!MET.realLive; MET.real = null; MET.k = 'reel';
@@ -191,6 +191,7 @@ function applySet(set){
     if (typeof ATC !== 'undefined') { ATC.ver++; atcRender(true); }
     if (set.indexOf('ouragan') >= 0) flash('OURAGAN [SIMULÉ] : aucun décollage ni atterrissage n\'est possible.', 'red');
   }
+  setRegions(set);
   flash(exName() + ' [SIMULÉ]', 'am');
   try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
 }
@@ -210,7 +211,70 @@ function exName(){
   if (inc.length) return 'Incidents météorologiques : ' + list(w) + n + ' — ' + list(inc);
   return 'Entraînement par temps ' + (/^[aeiouyéèh]/i.test(w[0]) ? 'd\'' : 'de ') + list(w) + n;
 }
-window.__PS_WXMOD__ = { CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+/* ---------- 1 ter. La météo choisie partout, et ses zones sur le radar, la carte et la TEMSI (05/12/2026) ----------
+   Avant : la météo d'un METAR n'agissait qu'à moins de 70 km d'un aéroport et sous 9 000 ft ; en route, un choix ne changeait
+   rien. Désormais, dès qu'une météo est choisie, elle s'applique là où se trouve l'avion, jusqu'au sommet du phénomène, et
+   des zones météo sont créées autour de l'avion, sur la route, au départ et à l'arrivée. Tailles et sommets [ESTIMÉ]. */
+var TOP = { orage: 40000, grele: 45000, tempete: 42000, ouragan: 48000, pluie: 16000, neige: 12000, givrage: 9000, brouillard: 1500, nuageux: 25000, vent: 40000 };
+function selTop(){ if (!MET.k || MET.k === 'reel') return -1; var t = -1; wxOnly(MET.set).forEach(function(k){ t = Math.max(t, TOP[k] || -1); }); return t; }
+window.__PS_WXSEL__ = function(agl){ try { if (agl > selTop()) return null; var L = metNear(S.lat, S.lon)[0]; return L ? L[1] : null; } catch (e) { return null; } };
+var COL = { orage: '#d32f2f', grele: '#8e24aa', tempete: '#b71c1c', ouragan: '#6a1b9a', pluie: '#1e88e5', neige: '#64b5f6', givrage: '#00acc1', brouillard: '#9e9e9e', vent: '#f9a825', nuageux: '#78909c' };
+var LAB = { orage: 'Orages (CB)', grele: 'Orages de grêle (CB)', tempete: 'Ligne de grains (tempête)', ouragan: 'Ouragan', pluie: 'Pluie', neige: 'Neige', givrage: 'Bruine verglaçante (givrage)', brouillard: 'Brouillard', vent: 'Vent fort', nuageux: 'Couche nuageuse' };
+function ll(lat, lon, n, e){ return [lat + n / 111320, lon + e / (111320 * Math.cos(lat * Math.PI / 180))]; }
+function regions(set){
+  var R = []; if (!MI) return R; var w = wxOnly(set || MET.set); if (!w.length || MET.k === 'reel') return R;
+  var A = [], D = APTS[ATC.dep], Z = APTS[MI.dest], h = S.psi || 0;
+  A.push(['avion', ll(S.lat, S.lon, 22000 * Math.cos(h), 22000 * Math.sin(h))]);       // devant l'avion : visible tout de suite
+  if (D) A.push(['départ', [D.lat, D.lon]]); if (Z) A.push(['arrivée', [Z.lat, Z.lon]]);
+  if (D && Z && typeof gcFrac === 'function') [0.3, 0.5, 0.7].forEach(function(f){ var q = gcFrac(D.lat, D.lon, Z.lat, Z.lon, f); A.push(['route', q]); });
+  var conv = ['ouragan', 'tempete', 'grele', 'orage'].filter(function(k){ return w.indexOf(k) >= 0; })[0];
+  var prec = ['neige', 'givrage', 'pluie'].filter(function(k){ return w.indexOf(k) >= 0; })[0];
+  A.forEach(function(a, i){ var la = a[1][0], lo = a[1][1];
+    if (conv) R.push({ k: conv, lat: la, lon: lo, r: conv === 'ouragan' ? 120 : conv === 'tempete' ? 45 : 25, at: a[0] });
+    if (prec) { var q = ll(la, lo, 9000, -12000); R.push({ k: prec, lat: q[0], lon: q[1], r: 45, at: a[0] }); }
+    if (w.indexOf('brouillard') >= 0 && a[0] !== 'route') R.push({ k: 'brouillard', lat: la, lon: lo, r: 20, at: a[0] });
+    if (w.indexOf('vent') >= 0 && !conv) R.push({ k: 'vent', lat: la, lon: lo, r: 60, at: a[0] });
+    if (w.indexOf('nuageux') >= 0 && !conv && !prec) R.push({ k: 'nuageux', lat: la, lon: lo, r: 60, at: a[0] });
+  });
+  return R;
+}
+/* cellules du radar météo (écho), des nuages 3D et de la turbulence du moteur : WXR.cells, marquées « ps » */
+function cellsFor(r){ var C = [], o = { ps: 1 };
+  if (r.k === 'orage' || r.k === 'grele') { var c1 = r.k === 'grele' ? 1 : 0.85, t1 = TOP[r.k]; C.push([r.lat, r.lon, 12, c1, t1]); var q = ll(r.lat, r.lon, 15000, 14000); C.push([q[0], q[1], 8, c1 * 0.8, t1 - 6000]); }
+  else if (r.k === 'tempete') { for (var i = -2; i <= 2; i++) { var p = ll(r.lat, r.lon, i * 14000, -i * 6000); C.push([p[0], p[1], 9, 0.95, 42000]); } }
+  else if (r.k === 'ouragan') { for (var j = 0; j < 10; j++) { var a = j / 10 * 2 * Math.PI, d = 45000 + j * 4000, p2 = ll(r.lat, r.lon, d * Math.cos(a), d * Math.sin(a)); C.push([p2[0], p2[1], 18, 0.9, 48000]); } }
+  else if (r.k === 'pluie') { C.push([r.lat, r.lon, 35, 0.4, 16000, 1]); }
+  else if (r.k === 'neige') { C.push([r.lat, r.lon, 35, 0.3, 12000, 1]); }
+  else if (r.k === 'givrage') { C.push([r.lat, r.lon, 40, 0.22, 9000, 1]); }
+  return C.map(function(c, i){ return Object.assign({ lat: c[0], lon: c[1], r: c[2], core: c[3], top: c[4], seed: 50 + i * 2.3 + r.lat, strat: !!c[5] }, o); }); }
+function placeCells(){
+  if (typeof WXR === 'undefined') return;
+  WXR.cells = WXR.cells.filter(function(c){ if (c.ps) { try { if (c.m) scene.remove(c.m); } catch (e) {} return false; } return true; });
+  (MET.regions || []).forEach(function(r){ WXR.cells.push.apply(WXR.cells, cellsFor(r)); });
+  /* incident micro-rafale : cellule de cisaillement en finale à l'arrivée, détectée par le radar (PWS) */
+  try { if (INC.on.ws && MI && MI.dest && MI.destRw && typeof rwStart === 'function') { var rw = rwStart(MI.dest, MI.destRw), H = rw.hdg * Math.PI / 180, q = ll(rw.lat, rw.lon, -6500 * Math.cos(H), -6500 * Math.sin(H));
+    WXR.cells.push({ lat: q[0], lon: q[1], r: 2.4, core: 0.45, top: 12000, seed: 7.7, ws: true, ps: 1 }); } } catch (e) {}
+}
+function setRegions(set){ MET.regions = regions(set); placeCells(); }
+var wb0 = window.wxBuild; if (typeof wb0 === 'function') window.wxBuild = function(){ var r = wb0.apply(this, arguments); try { MET.regions = regions(MET.set); placeCells(); } catch (e) {} return r; };
+/* sur la carte de position en vol (moteur : crochet ajouté dans prepare()) */
+window.__PS_MAPWX__ = function(g, P, kpp, w, h){ var R = MET.regions || []; if (!R.length) return;
+  R.forEach(function(r){ var c = P(r.lat, r.lon), rr = Math.max(4, r.r / kpp); if (c[0] + rr < 0 || c[0] - rr > w || c[1] + rr < 0 || c[1] - rr > h) return;
+    g.save(); g.globalAlpha = 0.28; g.fillStyle = COL[r.k]; g.beginPath(); g.arc(c[0], c[1], rr, 0, 2 * Math.PI); g.fill();
+    g.globalAlpha = 0.95; g.setLineDash([5, 4]); g.lineWidth = 1.6; g.strokeStyle = COL[r.k]; g.stroke(); g.setLineDash([]);
+    if (rr > 14) { g.font = '600 10px Inter,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(LAB[r.k], c[0], c[1] - Math.min(rr, 40) + 12); }
+    g.restore(); }); };
+/* sur la carte TEMSI des documents (moteur : crochet ajouté dans prepare()) */
+window.__PS_DOCWX__ = function(p, XY){ var R = MET.regions || []; if (!R.length) return '';
+  var o = '', out = {}, inn = {};
+  R.forEach(function(r){ var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
+    if (c[0] < -rx || c[0] > p.W + rx || c[1] < -ry || c[1] > p.H + ry) { out[LAB[r.k]] = 1; return; } inn[LAB[r.k]] = 1;
+    o += '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + Math.max(6, rx).toFixed(1) + '" ry="' + Math.max(6, ry).toFixed(1) + '" fill="' + COL[r.k] + '33" stroke="' + COL[r.k] + '" stroke-width="2.5" stroke-dasharray="6 4"/>'
+      + '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - Math.max(6, ry) - 4).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + COL[r.k] + '">' + LAB[r.k] + '</text>'; });
+  var leg = Object.keys(inn).concat(Object.keys(out)).filter(function(k, i, a){ return a.indexOf(k) === i; });
+  var t = 'Météo choisie [SIMULÉ] : ' + leg.join(', ') + (Object.keys(out).length ? ' — zones hors de cette carte (départ, route ou arrivée) : voir la carte de position en vol et le radar' : '');
+  return o + '<rect x="6" y="' + (p.H - 46) + '" width="' + (p.W - 12) + '" height="22" rx="4" fill="#fff" fill-opacity=".88" stroke="#c62828"/><text x="12" y="' + (p.H - 31) + '" font-size="11" font-weight="700" fill="#c62828">' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'; };
+window.__PS_WXMOD__ = { regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
@@ -231,7 +295,8 @@ window.wxBind = function(p){
 };
 
 /* ---------- 2. État de la piste et freinage ---------- */
-function metHere(){ var L = metNear(S.lat, S.lon)[0]; return L && L[0] < 30 ? L[1] : null; }
+function metHere(){ var L = metNear(S.lat, S.lon)[0]; if (!L) return null; if (L[0] < 30) return L[1];
+  try { if ((S.alt - elevAt(S.lat, S.lon)) / FT <= selTop()) return L[1]; } catch (e) {} return null; }   // météo choisie : partout, jusqu'au sommet du phénomène
 function rwyState(){
   if (INC.on.piste && S && S.onGround) return { c: 2, n: 'contaminée (incident choisi)', k: 0.35 };   // incident « piste contaminée » [ESTIMÉ]
   var m = metHere(); if (!m) return { c: 6, n: 'sèche', k: 1 };

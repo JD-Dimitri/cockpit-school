@@ -78,6 +78,12 @@ const prepare = (html: string, start = false) =>
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
+    // météo choisie (module Incidents et exercices, 05/12/2026) : appliquée là où est l'avion, pas seulement près des aéroports
+    .replace("if(near&&near[0]<70&&agl<9000){ const m=near[1];", "const SEL=window.__PS_WXSEL__?window.__PS_WXSEL__(agl):null; if(SEL||(near&&near[0]<70&&agl<9000)){ const m=SEL||near[1];")
+    .replace("for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){", "for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){")
+    // zones météo choisies sur la carte de position en vol et sur la TEMSI
+    .replace("\n  // aéroports et pistes\n", "\n  try{ if(window.__PS_MAPWX__) window.__PS_MAPWX__(g,P,kpp,w,h); }catch(e){}\n  // aéroports et pistes\n")
+    .replace("const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${inner}", "const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${inner}${title==='TEMSI'&&window.__PS_DOCWX__?window.__PS_DOCWX__(p,XY):''}")
     // Voix de synthèse externe éventuelle (TTSX) : même débit posé que les autres voix (24/11/2026)
     .replace("rate:rateV||1.05,voice:'glassy'", "rate:rateV||0.92,voice:'glassy'")
     // Check-list (demandes de l'auteur du 24/11/2026 20:53 et 20:56) : « Faire » et « Y aller → » ne ferment plus le panneau ;
