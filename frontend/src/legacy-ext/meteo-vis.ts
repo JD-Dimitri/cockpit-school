@@ -47,9 +47,28 @@ const EXT = String.raw`(function(){
   var WS_IMG = '__WS_IMG__';
   var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'ps-wxb'; btn.textContent = '🌦 Météo · incidents'; btn.title = 'Incidents et exercices : météo combinable et incidents météorologiques';
   D.body.appendChild(btn);
-  var GROUPS = [['moment', 'Moment'], ['ciel', 'Ciel'], ['precip', 'Précipitations'], ['phen', 'Phénomènes']];
+  var GROUPS = [['moment', 'Moment'], ['ciel', 'Ciel'], ['precip', 'Précipitations'], ['phen', 'Phénomènes'], ['nuages', 'Types de nuages'], ['turb', 'Turbulences']];
   var NEED = { orage: 'orage', grele: 'grêle', tempete: 'tempête', ouragan: 'ouragan', vent: 'vent fort', pluie: 'pluie', neige: 'neige', givrage: 'bruine verglaçante', brouillard: 'brouillard' };
   function esc(t){ return String(t).replace(/[&<>"]/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* mini-carte de l'emplacement : route, départ, arrivée, avion, zones météo ; un clic place la météo à cet endroit */
+  var MB = null;
+  function box(){ var D = APTS[ATC.dep], Z = MI && APTS[MI.dest], P = [[S.lat, S.lon]]; if (D) P.push([D.lat, D.lon]); if (Z) P.push([Z.lat, Z.lon]);
+    var L = window.__PS_WXMOD__.loc(); if (L) P.push([L.lat, L.lon]);
+    var la0 = Math.min.apply(0, P.map(function(p){ return p[0]; })), la1 = Math.max.apply(0, P.map(function(p){ return p[0]; })), lo0 = Math.min.apply(0, P.map(function(p){ return p[1]; })), lo1 = Math.max.apply(0, P.map(function(p){ return p[1]; }));
+    var pad = Math.max(0.6, (la1 - la0) * 0.15, (lo1 - lo0) * 0.1); la0 -= pad; la1 += pad; lo0 -= pad; lo1 += pad;
+    var cl = Math.cos((la0 + la1) / 2 * Math.PI / 180), W = 340, H = Math.max(120, Math.min(240, W * (la1 - la0) / ((lo1 - lo0) * cl)));
+    MB = { la0: la0, la1: la1, lo0: lo0, lo1: lo1, W: W, H: H, cl: cl }; return MB; }
+  function xy(b, la, lo){ return [(lo - b.lo0) / (b.lo1 - b.lo0) * b.W, (b.la1 - la) / (b.la1 - b.la0) * b.H]; }
+  function mini(){ try {
+    var b = box(), D = APTS[ATC.dep], Z = MI && APTS[MI.dest], o = '<svg id="ps-wxmap" viewBox="0 0 ' + b.W + ' ' + b.H.toFixed(0) + '" style="width:100%;background:#0b2034;border:1px solid #2b4459;border-radius:8px;cursor:crosshair;touch-action:manipulation" role="img" aria-label="Carte : touchez pour placer la météo">';
+    if (D && Z && typeof gcFrac === 'function') { var pts = []; for (var i = 0; i <= 24; i++) { var q = gcFrac(D.lat, D.lon, Z.lat, Z.lon, i / 24); pts.push(xy(b, q[0], q[1]).map(function(v){ return v.toFixed(1); }).join(',')); }
+      o += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#e04ad8" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
+    var kpx = b.W / ((b.lo1 - b.lo0) * 111.32 * b.cl);
+    (window.__PS_WXMOD__.regions() || []).forEach(function(r){ var c = xy(b, r.lat, r.lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + Math.max(3, r.r * kpx).toFixed(1) + '" fill="' + (r.k === 'tcu' ? '#ff174455' : '#ff980033') + '" stroke="' + (r.k === 'tcu' || /orage|grele|tempete/.test(r.k) ? '#ff1744' : '#ffb74d') + '" stroke-width="1"/>'; });
+    [[D, ATC.dep], [Z, MI && MI.dest]].forEach(function(a){ if (!a[0]) return; var c = xy(b, a[0].lat, a[0].lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.5" fill="#3fd0ff"/><text x="' + (c[0] + 5).toFixed(1) + '" y="' + (c[1] - 4).toFixed(1) + '" font-size="10" fill="#cfe3ff">' + esc(a[1]) + '</text>'; });
+    var ac = xy(b, S.lat, S.lon); o += '<text x="' + ac[0].toFixed(1) + '" y="' + (ac[1] + 5).toFixed(1) + '" font-size="14" text-anchor="middle" fill="#ffd166">✈</text>';
+    var L = window.__PS_WXMOD__.loc(); if (L) { var c2 = xy(b, L.lat, L.lon); o += '<path d="M' + (c2[0] - 7) + ' ' + c2[1] + 'h14M' + c2[0] + ' ' + (c2[1] - 7) + 'v14" stroke="#fff" stroke-width="2"/>'; }
+    return o + '</svg>'; } catch (e) { return ''; } }
   function closeP(){ var p = D.getElementById('ps-wxp'); if (p) p.remove(); }
   function html(){
     var M = window.__PS_WXMOD__, set = M.set(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
@@ -65,6 +84,9 @@ const EXT = String.raw`(function(){
       });
       h += '</div>';
     });
+    h += '<h4>📍 Emplacement <small>— touchez la carte pour placer la météo, ou choisissez</small></h4>' + mini() + '<div class="ch" style="margin-top:6px">'
+      + [['all', 'Tout le parcours'], ['ahead', 'Devant l\'avion'], ['dep', 'Au départ'], ['dest', 'À l\'arrivée']].map(function(b){ var L = M.loc(), on = b[0] === 'all' ? !L : L && L.k === b[0];
+          return '<button type="button" class="k' + (on ? ' on' : '') + '" data-loc="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';
     h += '<h4>⚡ Incidents météorologiques <small>— proposés selon la météo choisie</small></h4><div class="ch">';
     M.INCS.forEach(function(x){
       var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]];
@@ -90,6 +112,12 @@ const EXT = String.raw`(function(){
     if (!t.closest('#ps-wxp')) return;
     e.stopPropagation();
     var z = t.closest('[data-zoom]'); if (z) { var o = D.createElement('div'); o.id = 'ps-wximg'; o.innerHTML = '<img src="' + z.getAttribute('src') + '" alt="' + esc(z.alt) + '">'; D.body.appendChild(o); return; }
+    var mp = t.closest('#ps-wxmap'); if (mp && MB) { var pt = mp.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; var q = pt.matrixTransform(mp.getScreenCTM().inverse());
+      var la = MB.la1 - q.y / MB.H * (MB.la1 - MB.la0), lo = MB.lo0 + q.x / MB.W * (MB.lo1 - MB.lo0); try { M.setLoc({ k: 'map', lat: la, lon: lo }); } catch (er) {} openP(); return; }
+    var lc = t.closest('[data-loc]'); if (lc) { var k = lc.dataset.loc, D = APTS[ATC.dep], Z = MI && APTS[MI.dest], l = null;
+      if (k === 'ahead') { var hh = S.psi || 0; l = { k: k, lat: S.lat + 25000 * Math.cos(hh) / 111320, lon: S.lon + 25000 * Math.sin(hh) / (111320 * Math.cos(S.lat * Math.PI / 180)) }; }
+      else if (k === 'dep' && D) l = { k: k, lat: D.lat, lon: D.lon }; else if (k === 'dest' && Z) l = { k: k, lat: Z.lat, lon: Z.lon };
+      try { M.setLoc(l); } catch (er) {} openP(); return; }
     var c = t.closest('[data-chip]'); if (c) { try { M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
     if (t.closest('[data-reset]')) { try { M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }
