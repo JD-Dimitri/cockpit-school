@@ -57,15 +57,27 @@ function guardSteps(list){
 var sf0 = stepsFor; stepsFor = function(){ return guardSteps(sf0.apply(this, arguments)); };
 setInterval(function(){ try { if (GD && GD.steps) guardSteps(GD.steps); } catch (e) {} }, 1000);
 
-/* ---------- 2. le rythme choisi est respecté ---------- */
+/* ---------- 2. le rythme choisi est respecté (DUREE-VOL, 05/12/2026) ----------
+   Deux durées seulement, toujours réelles : temps réel (×1 : Paris → La Réunion ≈ 11 h réelles) ou accéléré
+   (×6 : 1 h de vol = 10 min réelles). Plus d'« Étapes courtes ». En accéléré, le ×6 n'est permis qu'avec le pilote
+   automatique en vol (pilotage à la main au-delà de ×4 impossible) ; le temps perdu à ×4 (décollage, montée à la main)
+   est rattrapé ensuite sous pilote automatique, jusqu'à ×9, pour que la durée totale reste 1 h = 10 min. */
 function allowed(r){ if (r <= 4) return r; var air = S && !S.onGround;
-  if ((AP.on && air) || (A.kind === 'rw' && air && AP.althold) || (S.onGround && Math.abs(S.V) < 0.5)) return r; return 4; }
+  if ((AP.on && air) || (A.kind === 'rw' && air && AP.althold) || AUTO.on || (S.onGround && Math.abs(S.V) < 0.5)) return r; return 4; }
+TP.realS = 0; TP.simS = 0; TP.lastT = 0; TP.lastSim = null; TP.key = null;
 setInterval(function(){
   try {
-    if (!window.DUR_ON || window.FF || paused) { TP.cap = 0; return; }
-    var want = window.RT_LOCK ? 1 : (+window.RSEL || 1), r = allowed(want);
-    TP.cap = r < want ? want : 0;
-    if (rate !== r){ rate = r; try { rateUI(true); } catch (e) { try { rateUI(); } catch (e2) {} } }
+    if (!window.DUR_ON) { window.DUR_ON = true; window.TREAL = true; if (!window.RSEL || window.RSEL > 6) window.RSEL = 1; }
+    var want = window.RT_LOCK ? 1 : (+window.RSEL === 6 ? 6 : 1), now = performance.now(), live = MI && $('menu').hidden && !paused && !window.FF;
+    var key = (MI && MI.n) + '|' + want; if (TP.key !== key) { TP.key = key; TP.realS = 0; TP.simS = 0; TP.lastSim = simMs; }
+    if (live && TP.lastT) { TP.realS += Math.min(1, (now - TP.lastT) / 1000); TP.simS += Math.max(0, (simMs - TP.lastSim) / 1000); }
+    TP.lastT = now; TP.lastSim = simMs;
+    if (window.FF || paused) { TP.cap = 0; return; }
+    var r = want;
+    if (want > 1) { var late = TP.realS * want - TP.simS;                                    // secondes de vol en retard sur 1 h = 10 min
+      if (late > 3) r = Math.min(9, want + late / 20); }
+    var ok = allowed(r); TP.cap = ok < want ? want : 0; ok = Math.round(ok * 10) / 10;
+    if (rate !== ok){ rate = ok; try { rateUI(true); } catch (e) { try { rateUI(); } catch (e2) {} } }
   } catch (e) {}
 }, 250);
 
@@ -87,14 +99,13 @@ setInterval(function(){
     if (TP.mi !== MI){ TP.mi = MI; TP.t0 = null; }
     if (!S.onGround && TP.t0 == null) TP.t0 = simMs;
     var D = APTS[MI.dest], km = gcKm(S.lat, S.lon, D.lat, D.lon), gs = Math.max(S.onGround ? 0 : S.V, 0);
-    var v = gs > 30 ? gs : cruiseMs(), simLeft = km * 1000 / v, rl = Math.max(1, rate || 1), eta = new Date(simMs + simLeft * 1000);
+    var v = km > 300 ? Math.max(gs, cruiseMs() * 0.95) : gs > 30 ? gs : cruiseMs(),   /* loin de l'arrivée : vitesse de croisière (sinon, au décollage, 11 h deviennent 16 h) */ simLeft = km * 1000 / v, rl = Math.max(1, rate || 1), eta = new Date(simMs + simLeft * 1000);
     var hud = $('hud'), r = hud && !hud.hidden ? hud.getBoundingClientRect() : null;
     bar.style.top = (r ? r.bottom + 4 : 60) + 'px';
     bar.innerHTML = '🛬 <b>' + esc(MI.dest) + '</b> · ' + Math.round(km).toLocaleString('fr-FR') + ' km · arrivée ≈ <b>' + String(eta.getUTCHours()).padStart(2, '0') + ':' + String(eta.getUTCMinutes()).padStart(2, '0') + ' Z</b>' +
-      ' · reste ≈ <b>' + hm(simLeft) + '</b>' + (rl > 1 ? ' simulées, soit ' + hm(simLeft / rl) + ' réelles (×' + rl + ')' : ' (temps réel)') +
+      ' · reste ≈ <b>' + hm(simLeft) + '</b> de vol' + (+window.RSEL === 6 && !window.RT_LOCK ? ', soit ' + hm(simLeft / 6) + ' réelles (1 h = 10 min)' : ' (temps réel)') +
       (TP.t0 != null ? ' · vol ' + hm((simMs - TP.t0) / 1000) : '') +
-      (!window.DUR_ON ? ' <span class="w">· « Étapes courtes » : raccourcis permis</span>' : '') +
-      (TP.cap ? ' <span class="w">· ×' + TP.cap + ' demandé : ×4 tant que le pilote automatique n\'est pas engagé</span>' : '');
+      (TP.cap ? ' <span class="w">· ×4 tant que le pilote automatique n\'est pas engagé, rattrapé ensuite</span>' : '');
     bar.hidden = false;
   } catch (e) {}
 }, 1000);

@@ -45,6 +45,22 @@ with sync_playwright() as p:
   check('nom : « Entraînement par temps d\'orage et grêle »', nm=="Entraînement par temps d'orage et grêle", nm)
   check('incident micro-rafale proposé, visibilité sous minima non', fr.evaluate("__PS_WXMOD__.available().includes('ws') && !__PS_WXMOD__.available().includes('minima')"))
   check('image de la micro-rafale affichée', fr.evaluate("(()=>{const i=document.querySelector('#ps-wxp [data-inc=ws] img');return !!i && i.src.startsWith('data:image/webp')})()"))
+  # zones météo : radar, carte, TEMSI ; météo appliquée en route (pas seulement près des aéroports)
+  z=fr.evaluate("""(()=>{ const R=__PS_WXMOD__.regions(), C=WXR.cells.filter(c=>c.ps);
+     const s0={lat:S.lat,lon:S.lon,alt:S.alt,g:S.onGround}; const q=gcFrac(APTS[ATC.dep].lat,APTS[ATC.dep].lon,APTS[MI.dest].lat,APTS[MI.dest].lon,0.4);
+     S.lat=q[0]; S.lon=q[1]; S.alt=elevAt(S.lat,S.lon)+8000*FT; S.onGround=false; const o=SND.wxHere(); Object.assign(S,{lat:s0.lat,lon:s0.lon,alt:s0.alt,onGround:s0.g});
+     return {R:R.length, kinds:[...new Set(R.map(r=>r.k))], C:C.length, rain:o.rain, ts:o.ts}; })()""")
+  check('zones météo créées (orage + grêle → orages de grêle)', z['R']>=5 and 'grele' in z['kinds'], z)
+  check('cellules ajoutées au radar météo et aux nuages 3D', z['C']>=10, z)
+  check('en route, loin des aéroports, à 8 000 ft : pluie et orage présents', z['rain']>0 and z['ts'], z)
+  n=fr.evaluate("(()=>{ let n=0; const f=window.__PS_MAPWX__; window.__PS_MAPWX__=function(){ n++; return f.apply(this,arguments); }; try{ if(!MAP.ST.on) MAP.toggle(); MAP.draw(); }catch(e){} window.__PS_MAPWX__=f; return n; })()")
+  check('zones dessinées sur la carte de position en vol', n>=1, n)
+  fr.evaluate("DOCS.open('temsi')"); pg.wait_for_timeout(600)
+  t=fr.evaluate("document.body.innerHTML")
+  check('TEMSI : zones et légende « Météo choisie »', 'Météo choisie' in t and 'Orages de grêle' in t)
+  fr.evaluate("DOCS.close()"); pg.wait_for_timeout(300)
+  fr.evaluate("(()=>{ try{ if(MAP.ST.on) MAP.toggle(); }catch(e){} })()")
+  if not fr.locator('#ps-wxp').count(): fr.click('#ps-wxb'); pg.wait_for_timeout(300)
   fr.click('#ps-wxp [data-inc="ws"]'); pg.wait_for_timeout(300)
   nm=fr.evaluate("__PS_WXMOD__.name()")
   check('nom : « Incidents météorologiques : orage et grêle — micro-rafale »', nm=='Incidents météorologiques : orage et grêle — micro-rafale', nm)

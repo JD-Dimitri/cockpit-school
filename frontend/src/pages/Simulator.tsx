@@ -19,6 +19,7 @@ import { installTourExt } from '../legacy-ext/tourAvion';
 import { installEquipageExt } from '../legacy-ext/equipage';
 import { ficheScript, startEarly } from '../legacy-ext/fiche';
 import { NARRATION_EXT } from '../legacy-ext/narration';
+import { PLEINECRAN_EXT } from '../legacy-ext/pleinecran';
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
@@ -74,10 +75,16 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
+    // DUREE-VOL (05/12/2026) : deux durées seulement, toujours réelles : temps réel (1 h = 1 h) ou accéléré (1 h = 10 min)
+    .replace('<option value="real">Durées réelles (×1)</option><optgroup label="Temps accéléré (durées réelles)"><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="20">×20</option><option value="30">×30</option><option value="50">×50</option></optgroup><option value="fast" selected>Étapes courtes (sans durée réelle)</option>', '<option value="real" selected>Temps réel (1 h = 1 h)</option><option value="6">Accéléré : 1 h = 10 min</option>')
+    .replace("const std=['2','5','10','20','30','50']", "const std=['6']")
+    .replace("if(!window.DUR_ON){ sel.value='fast'; return; }", "if(!window.DUR_ON){ sel.value='real'; return; }")
+    .replace("s2.value='fast'; window.DUR_ON=false; window.TREAL=false;", "s2.value='6'; window.DUR_ON=true; window.TREAL=true; window.RSEL=6; try{ setRate(6); }catch(e){}")
+    .replace("if(v==='real') flash('Durées réelles : chaque étape dure son temps réel (dossier de vol ≈ 30 min, devis ≈ 20 min…). Accélérez avec ×2 à ×50.','am'); else if(v!=='fast') flash('Temps accéléré ×'+v+' : durées réelles divisées par '+v,'am'); else flash('Étapes courtes : pas de durée réelle minimale','am');", "if(v==='real') flash('Temps réel : le vol dure sa vraie durée (Paris → La Réunion ≈ 11 h).','am'); else flash('Accéléré : 1 h de vol = 10 min réelles (Paris → La Réunion ≈ 1 h 50).','am');")
     // météo choisie (module Incidents et exercices, 05/12/2026) : appliquée là où est l'avion, pas seulement près des aéroports
     .replace("if(near&&near[0]<70&&agl<9000){ const m=near[1];", "const SEL=window.__PS_WXSEL__?window.__PS_WXSEL__(agl):null; if(SEL||(near&&near[0]<70&&agl<9000)){ const m=SEL||near[1];")
     .replace("for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){", "for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){")
@@ -195,10 +202,18 @@ export function Simulator({ action }: { action?: string }) {
       if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-calc-open') setCalc(e.data.variant === 'cours' ? 'cours' : 'simulateur');
       // Bande du site masquée en vol (C12) : signal envoyé par le moteur lui-même (l'aperçu de fichier sur téléphone
       // n'autorise pas la page à lire le cadre du moteur ; 24/11/2026)
+      // Plein écran sur PC (05/12/2026) : toute la page, pour garder la calculatrice et les fenêtres de la page
+      if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-fs') {
+        const w = frame.current?.contentWindow;
+        const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        Promise.resolve(p).catch(() => { try { w?.postMessage({ type: 'ps-fs-own' }, '*'); } catch { /* moteur fermé */ } });
+      }
       if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-vol') document.documentElement.classList.toggle('sim-vol', !!e.data.vol);
     };
     window.addEventListener('message', on);
-    return () => window.removeEventListener('message', on);
+    const fs = () => { try { frame.current?.contentWindow?.postMessage({ type: 'ps-fs-state', on: !!document.fullscreenElement }, '*'); } catch { /* moteur fermé */ } };
+    document.addEventListener('fullscreenchange', fs);
+    return () => { window.removeEventListener('message', on); document.removeEventListener('fullscreenchange', fs); };
   }, []);
   const closeCalc = () => { setCalc(null); try { frame.current?.contentWindow?.postMessage({ type: 'ps-calc-closed' }, '*'); } catch { /* moteur fermé */ } };
   useEffect(() => {
