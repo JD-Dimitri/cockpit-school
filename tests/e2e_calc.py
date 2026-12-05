@@ -42,7 +42,7 @@ def ctx_new(b, w, h):
     c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
     c.route('https://aviationweather.gov/**', lambda r: r.abort())
     c.route('https://api.frankfurter.app/**', lambda r: r.abort())
-    c.add_init_script("try { localStorage.setItem('sim-intro', '1'); localStorage.setItem('pt-user', JSON.stringify({email:'demo@cockpitschool.test'})); } catch (e) {}")
+    c.add_init_script("window.__PT_DEMO__ = true; try { localStorage.setItem('sim-intro', '1'); localStorage.setItem('pt-user', JSON.stringify({email:'demo@cockpitschool.test'})); } catch (e) {}")
     return c
 
 

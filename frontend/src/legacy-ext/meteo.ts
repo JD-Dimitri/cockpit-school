@@ -253,7 +253,10 @@ function regions(set){
   var prec = ['neige', 'givrage', 'pluie'].filter(function(k){ return w.indexOf(k) >= 0; })[0];
   var apt = function(a){ return a[0] === 'départ' || a[0] === 'arrivée' || a[0] === 'lieu' || a[0] === 'avion'; };
   A.forEach(function(a, i){ var la = a[1][0], lo = a[1][1], add = function(kk, r, o){ R.push(Object.assign({ k: kk, lat: la, lon: lo, r: r * k, at: a[0] }, o || {})); };
-    if (conv) add(conv, conv === 'ouragan' ? 120 : conv === 'tempete' ? 45 : 25);
+    /* orages au voisinage (VCTS) : décalés de ≈ 17 km des aéroports et de la route, pour qu'on les voie au radar et qu'on les contourne ;
+       à l'endroit choisi sur la carte, ils sont exactement là */
+    if (conv) { var off = a[0] === 'lieu' || conv === 'ouragan' ? [0, 0] : [14000, 10000], cq = ll(la, lo, off[0], off[1]);
+      R.push({ k: conv, lat: cq[0], lon: cq[1], r: (conv === 'ouragan' ? 120 : conv === 'tempete' ? 45 : 25) * k, at: a[0] }); }
     if (prec) { var q = ll(la, lo, 9000, -12000); R.push({ k: prec, lat: q[0], lon: q[1], r: 45 * k, at: a[0] }); }
     if (w.indexOf('brouillard') >= 0 && a[0] !== 'route') add('brouillard', 20);
     if (w.indexOf('vent') >= 0 && !conv) add('vent', 60);
