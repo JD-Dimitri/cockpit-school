@@ -18,14 +18,28 @@ import { installMeteoExt } from '../legacy-ext/meteo';
 import { installTourExt } from '../legacy-ext/tourAvion';
 import { installEquipageExt } from '../legacy-ext/equipage';
 import { ficheScript, startEarly } from '../legacy-ext/fiche';
+import { NARRATION_EXT } from '../legacy-ext/narration';
+import { PLEINECRAN_EXT } from '../legacy-ext/pleinecran';
+import { VUESOL_EXT } from '../legacy-ext/vuesol';
+import { MCP777_EXT } from '../legacy-ext/mcp777';
+import { PREP_EXT } from '../legacy-ext/preparation';
+import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
+import { installFormulesExt } from '../legacy-ext/formules-ext';
+import { installTr } from '../tr';
+import { installOeilExt } from '../legacy-ext/oeil';
+import { installCoursExt } from '../legacy-ext/cours-ext';
+import { installMeteoVisExt } from '../legacy-ext/meteo-vis';
+import { installHublotsExt } from '../legacy-ext/hublots';
 import { installCarteExt } from '../legacy-ext/carte';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 import { CalcPanel } from '../components/CalcPanel';
 
 /** Retouches d'affichage du moteur (version autonome : posées dès le chargement, sans attendre). */
-const UI_CSS = '#intro .skip{display:none!important}#c-ac .ps-pick{outline:3px solid var(--cy);outline-offset:2px}#rtprop{bottom:calc(var(--barh,56px) + 18px)!important}';
+const UI_CSS = '#intro .skip{display:none!important}#c-ac .ps-pick{outline:3px solid var(--cy);outline-offset:2px}#rtprop{bottom:calc(var(--barh,56px) + 18px)!important}' +
+  // 03/12/2026 « la boîte Infos de vol doit être fermable » : la ✕ posait hidden, mais #hud{display:grid} l'emportait
+  '#hud[hidden],#abub[hidden],#fcu[hidden]{display:none!important}';
 const UI_STYLE = '<style id="ps-ui">' + UI_CSS + '</style>';
 
 /** Indicatif radio propre à chaque appareil (F37) : le moteur d'origine donnait « SIMU 01 » au 777, à l'A350 et au C172.
@@ -44,8 +58,17 @@ const RHO_NEW = 'const isaRho=h=>isaP(Math.max(-500,h))/(287.05*isaT(Math.max(-5
 const BEEP_OLD = 'if(onApt&&walk&&t>ST.beepT){ ST.beepT=t+25+R()*40; beeper(); }';
 const DOCS_OLD = 'window.DOCS={ctx:()=>ctx(),';
 const DOCS_NEW = 'window.DOCS={D,ctx:()=>ctx(),';
+// Déroulé (02/12/2026, « la partie "Bonjour commandant, la cabine est prête…" se répète ») : l'annonce du chef de cabine
+// n'est dite qu'une fois par vol (même appareil, même mission, 30 min) ; une annonce de phase (roulage, montée, croisière,
+// descente, approche, arrivée) n'est pas répétée si la même phase revient dans les 3 minutes (sauts d'étapes, retours en arrière).
+const ONCE_OLD = "function stepHooks(t){ if(typeof GD==='undefined'";
+const ONCE_NEW = "window.__PS_ONCE__=function(k,ms){ try{ const id=(typeof ACK!=='undefined'?ACK:'')+'|'+((typeof MI!=='undefined'&&MI)?(MI.t||MI.n||MI.dest||''):'')+'|'+k, M=window.__PS_ONCEM__||(window.__PS_ONCEM__={}), now=Date.now(); if(M[id]&&now-M[id]<ms) return false; M[id]=now; return true; }catch(e){ return true; } };\nfunction stepHooks(t){ if(typeof GD==='undefined'";
+const HELLO_OLD = "if(AL()) setTimeout(()=>say('pnc','Bonjour commandant.";
+const HELLO_NEW = "if(AL()&&window.__PS_ONCE__('pnc-bonjour',1800000)) setTimeout(()=>say('pnc','Bonjour commandant.";
+const PA_OLD = 'function paEvent(ph,prev){ ';
+const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
 const prepare = (html: string, start = false) =>
-  html.replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+  patchNiveau(html).replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')
@@ -55,10 +78,22 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '</body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + PREP_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
+    // DUREE-VOL (05/12/2026) : deux durées seulement, toujours réelles : temps réel (1 h = 1 h) ou accéléré (1 h = 10 min)
+    .replace('<option value="real">Durées réelles (×1)</option><optgroup label="Temps accéléré (durées réelles)"><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="20">×20</option><option value="30">×30</option><option value="50">×50</option></optgroup><option value="fast" selected>Étapes courtes (sans durée réelle)</option>', '<option value="real" selected>Temps réel (1 h = 1 h)</option><option value="6">Accéléré : 1 h = 10 min</option>')
+    .replace("const std=['2','5','10','20','30','50']", "const std=['6']")
+    .replace("if(!window.DUR_ON){ sel.value='fast'; return; }", "if(!window.DUR_ON){ sel.value='real'; return; }")
+    .replace("s2.value='fast'; window.DUR_ON=false; window.TREAL=false;", "s2.value='6'; window.DUR_ON=true; window.TREAL=true; window.RSEL=6; try{ setRate(6); }catch(e){}")
+    .replace("if(v==='real') flash('Durées réelles : chaque étape dure son temps réel (dossier de vol ≈ 30 min, devis ≈ 20 min…). Accélérez avec ×2 à ×50.','am'); else if(v!=='fast') flash('Temps accéléré ×'+v+' : durées réelles divisées par '+v,'am'); else flash('Étapes courtes : pas de durée réelle minimale','am');", "if(v==='real') flash('Temps réel : le vol dure sa vraie durée (Paris → La Réunion ≈ 11 h).','am'); else flash('Accéléré : 1 h de vol = 10 min réelles (Paris → La Réunion ≈ 1 h 50).','am');")
+    // météo choisie (module Incidents et exercices, 05/12/2026) : appliquée là où est l'avion, pas seulement près des aéroports
+    .replace("if(near&&near[0]<70&&agl<9000){ const m=near[1];", "const SEL=window.__PS_WXSEL__?window.__PS_WXSEL__(agl):null; if(SEL||(near&&near[0]<70&&agl<9000)){ const m=SEL||near[1];")
+    .replace("for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){", "for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){")
+    // zones météo choisies sur la carte de position en vol et sur la TEMSI
+    .replace("\n  // aéroports et pistes\n", "\n  try{ if(window.__PS_MAPWX__) window.__PS_MAPWX__(g,P,kpp,w,h); }catch(e){}\n  // aéroports et pistes\n")
+    .replace("const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${inner}", "const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${inner}${title==='TEMSI'&&window.__PS_DOCWX__?window.__PS_DOCWX__(p,XY):''}")
     // Voix de synthèse externe éventuelle (TTSX) : même débit posé que les autres voix (24/11/2026)
     .replace("rate:rateV||1.05,voice:'glassy'", "rate:rateV||0.92,voice:'glassy'")
     // Check-list (demandes de l'auteur du 24/11/2026 20:53 et 20:56) : « Faire » et « Y aller → » ne ferment plus le panneau ;
@@ -70,9 +105,14 @@ const prepare = (html: string, start = false) =>
     // TPS1 (demandes de l'auteur du 26/11/2026 10:12) : la check-list ne « saute » plus (PC et téléphone) : hauteur fixe, position de
     // lecture conservée à chaque mise à jour, déplacement seulement quand l'étape change ; « Faire » fait l'action et, si l'étape en
     // cours est alors complète, lance aussitôt l'étape suivante.
-    .replace("p.innerHTML=`<div class=\"w ${bad?'bad':''}\">", "const _bd0=p.querySelector('.bd'), _y=_bd0?_bd0.scrollTop:0, _keep=!p.hidden&&p.dataset.mode==='guide'&&p._si===GD.i; p.innerHTML=`<div class=\"w ${bad?'bad':''}\">")
-    .replace("p.dataset.mode='guide'; p.hidden=false; setTimeout(()=>{ const c=p.querySelector('.st.cur'); c&&c.scrollIntoView({block:'center'}); },30); }", "p.dataset.mode='guide'; p.hidden=false; const _bd=p.querySelector('.bd'); if(_keep){ if(_bd) _bd.scrollTop=_y; } else { p._si=GD.i; setTimeout(()=>{ const c=p.querySelector('.st.cur'); if(c&&_bd) _bd.scrollTop=Math.max(0,c.getBoundingClientRect().top-_bd.getBoundingClientRect().top+_bd.scrollTop-_bd.clientHeight*0.2); },30); } }")
+    .replace("p.innerHTML=`<div class=\"w ${bad?'bad':''}\">", "const _bd0=p.querySelector('.bd'), _y=_bd0?_bd0.scrollTop:0, _keep=!p.hidden&&p.dataset.mode==='guide'&&p._si===GD.i; const _h=`<div class=\"w ${bad?'bad':''}\">")
+    .replace("p.dataset.mode='guide'; p.hidden=false; setTimeout(()=>{ const c=p.querySelector('.st.cur'); c&&c.scrollIntoView({block:'center'}); },30); }", "if(_keep&&p._h===_h) return; p._h=_h; p.innerHTML=_h; p.dataset.mode='guide'; p.hidden=false; const _bd=p.querySelector('.bd'); if(_keep){ if(_bd) _bd.scrollTop=_y; } else { p._si=GD.i; setTimeout(()=>{ const c=p.querySelector('.st.cur'); if(c&&_bd) _bd.scrollTop=Math.max(0,c.getBoundingClientRect().top-_bd.getBoundingClientRect().top+_bd.scrollTop-_bd.clientHeight*0.2); },30); } }")
     .replace("rec(); flash('Fait : '+l,'am'); refresh(); }", "rec(); flash('Fait : '+l,'am'); try{ if(m.i===GD.i&&GD.i<GD.steps.length-1&&(GD.steps[GD.i].items||[]).every((it,j)=>DONE.has(key(GD.i,j))||chk(it))) goStep(GD.i+1); }catch(e){} refresh(); setTimeout(()=>{ try{ CKL.open(); }catch(e){} },120); }")
+    // Check-list stable (03/12/2026 14:49) : plus de reconstruction toutes les 600 ms si rien n'a changé (l'œil 👁 et la traduction restent en place),
+    // une seule zone de défilement à hauteur fixe (téléphone et PC).
+    .replace(" p.innerHTML=`<div class=\"w\"><div class=\"hd\"><div><b>☑ CHECKLIST · ${A.name||ACK}", " const _rh=`<div class=\"w\"><div class=\"hd\"><div><b>☑ CHECKLIST · ${A.name||ACK}")
+    .replace("<div class=\"bd\">${body}</div><div class=\"ft\"><button type=\"button\" data-x>Fermer</button></div></div>`;", "<div class=\"bd\">${body}</div><div class=\"ft\"><button type=\"button\" data-x>Fermer</button></div></div>`; if(p.hidden||p.dataset.mode!=='ref'||p._h!==_rh){ p._h=_rh; p.innerHTML=_rh; }")
+    .replace('</head>', '<style>#ckl{overscroll-behavior:contain}#ckl .w{display:flex;flex-direction:column;max-height:calc(100dvh - 20px)}#ckl .bd{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}#ckl .hd,#ckl .ft{flex:none}</style></head>')
     // TPS1 : le rythme choisi (×1 à ×64) n'est plus écrasé par l'accélération automatique (legacy-ext/temps.ts)
     .replace("if(rate!==want&&!window.RT_LOCK){ rate=want; rateUI(); }", "if(rate!==want&&!window.RT_LOCK&&!window.DUR_ON){ rate=want; rateUI(); }")
     .replace("if(rate!==want&&AUTO.on&&!window.RT_LOCK){ rate=want; rateUI(); }", "if(rate!==want&&AUTO.on&&!window.RT_LOCK&&!window.DUR_ON){ rate=want; rateUI(); }")
@@ -165,10 +205,18 @@ export function Simulator({ action }: { action?: string }) {
       if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-calc-open') setCalc(e.data.variant === 'cours' ? 'cours' : 'simulateur');
       // Bande du site masquée en vol (C12) : signal envoyé par le moteur lui-même (l'aperçu de fichier sur téléphone
       // n'autorise pas la page à lire le cadre du moteur ; 24/11/2026)
+      // Plein écran sur PC (05/12/2026) : toute la page, pour garder la calculatrice et les fenêtres de la page
+      if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-fs') {
+        const w = frame.current?.contentWindow;
+        const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        Promise.resolve(p).catch(() => { try { w?.postMessage({ type: 'ps-fs-own' }, '*'); } catch { /* moteur fermé */ } });
+      }
       if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-vol') document.documentElement.classList.toggle('sim-vol', !!e.data.vol);
     };
     window.addEventListener('message', on);
-    return () => window.removeEventListener('message', on);
+    const fs = () => { try { frame.current?.contentWindow?.postMessage({ type: 'ps-fs-state', on: !!document.fullscreenElement }, '*'); } catch { /* moteur fermé */ } };
+    document.addEventListener('fullscreenchange', fs);
+    return () => { window.removeEventListener('message', on); document.removeEventListener('fullscreenchange', fs); };
   }, []);
   const closeCalc = () => { setCalc(null); try { frame.current?.contentWindow?.postMessage({ type: 'ps-calc-closed' }, '*'); } catch { /* moteur fermé */ } };
   useEffect(() => {
@@ -235,9 +283,17 @@ export function Simulator({ action }: { action?: string }) {
             let nx = 0;
             // F21 : choix de la météo et ses effets (piste, visibilité, précipitations, orage, foudre), voix du pilote
             // TA1 : tour avion (arrêts, flèches rouges, bilan) ; TA2 : tablette de documents et double contrôle de l'équipage
+            // 03/12/2026 (« je ne vois pas l'œil ») : chaque extension est installée séparément (une erreur dans l'une ne bloque
+            // plus les suivantes) et la vérification continue après 30 s (téléphone lent, document du moteur remplacé) : toutes
+            // les 2 s, une extension absente est réinstallée (chaque installation est sans effet si elle est déjà en place).
+            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt, installMeteoVisExt, installHublotsExt];
             const ext = () => {
-              const f = frame.current, ok = [installRadioExt(f), installMeteoExt(f), installTourExt(f), installEquipageExt(f), installTempsExt(f), installCabineExt(f), installCarteExt(f)];
-              if (ok.includes(false) && ++nx < 150) setTimeout(ext, 200);
+              const f = frame.current;
+              let all = true;
+              for (const fn of EXTS) { try { if (!fn(f)) all = false; } catch (e) { all = false; console.warn('extension', fn.name, e); } }
+              ++nx;
+              if (!all || nx > 150) setTimeout(ext, nx < 150 ? 200 : 2000);
+              else setTimeout(ext, 2000);
             };
             ext();
             // Introduction du moteur : bouton « Passer et aller au simulateur » du haut retiré (demande de l'auteur, 19/11 18:34) ;

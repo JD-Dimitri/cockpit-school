@@ -21,7 +21,7 @@ def check(name, cond, detail=''):
 CASES = [('full-fw', 'a320'), ('full-350', 'a350'), ('full-777-af', 'b777'), ('full-fw', 'lj60'), ('full-c172', 'c172'),
          ('full-rw', 'h125'), ('full-rw', 'r44'), ('full-rw', 's76')]
 if len(sys.argv) > 1: CASES = [c for c in CASES if c[1] in sys.argv[1:]]
-PRESETS = ['Réel', 'Soleil ☀️', 'Nuageux', 'Pluie', 'Brouillard', 'Neige', 'Vent fort', 'Orage', 'Tempête', 'Ouragan', 'Givrage']
+PRESETS = ['Réel', 'Soleil ☀️', 'Nuageux', 'Pluie', 'Brouillard', 'Neige', 'Vent fort', 'Orage', 'Grêle', 'Tempête', 'Ouragan', 'Givrage']
 
 def pick(fr, label):
     fr.evaluate("(() => { atcOpen(true); atcRender(true); const d = document.querySelector('#atc details.wxp'); if (d) d.open = true; })()")
@@ -57,7 +57,7 @@ with sync_playwright() as p:
         real = fr.evaluate("WXS.met[ATC.dep] ? WXS.met[ATC.dep].raw : null")
         fr.evaluate("(() => { atcOpen(true); atcRender(true); const d = document.querySelector('#atc details.wxp'); if (d) d.open = true; })()")
         labels = [t.strip() for t in fr.locator('#atc .wxpick button').all_text_contents()]
-        check(f'{tag} : 11 choix de météo dans le panneau radio (dont Soleil et Ouragan)', labels == PRESETS, str(labels))
+        check(f'{tag} : 12 choix de météo dans le panneau radio (dont Soleil, Grêle et Ouragan)', labels == PRESETS, str(labels))
 
         # Pluie : METAR simulé, ATIS, piste mouillée, freinage, pluie à l'écran, son de pluie
         pick(fr, 'Pluie')

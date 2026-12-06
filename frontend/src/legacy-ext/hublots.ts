@@ -1,0 +1,178 @@
+/**
+ * HUBLOTS, PARE-BRISE ET INTÉRIEUR VISIBLES (demande de l'auteur du 03/12/2026 13:36 : « augmenter l'apparence des hublots,
+ * moteurs et cockpit ; on doit voir à travers : zoom sur cockpit / hublot ; apparences réalistes des passagers et de
+ * l'équipage ; à l'intérieur de l'avion, marcher en vol et voir le paysage extérieur de façon réaliste à travers hublots et
+ * cockpit »).
+ *
+ * Technique : « découpe au pochoir » (stencil) dans la carte graphique. Chaque hublot et la verrière du poste sont dessinés en
+ * premier, invisibles, et marquent l'écran ; les parois (cabine) ou le fuselage (vue extérieure) ne sont pas dessinés sur ces
+ * marques. On voit donc réellement à travers :
+ *  - de l'intérieur (vue Cabine, en marchant dans l'allée, au sol comme en vol) : le paysage, le ciel, les nuages, la piste ;
+ *  - de l'extérieur : les passagers assis derrière les hublots et l'équipage dans le poste (pilote, copilote).
+ * Une vitre légèrement teintée avec son cadre se pose par-dessus (reflet discret). La nuit, la cabine éclairée se voit de dehors.
+ * Vue extérieure : boutons « 🔍 Poste », « 🔍 Hublot », « 🔍 Moteur », « ↺ Vue » pour s'approcher ; on tourne toujours autour
+ * avec le doigt ou la souris. Vue cockpit : le copilote est assis à côté.
+ */
+const EXT = String.raw`(function(){
+  if (window.__PS_HUB__ || !window.CABIN || typeof THREE === 'undefined' || typeof placeCamera !== 'function' || !window.__PS_PERSON__) return;
+  var T = THREE, REF = 1;
+  function writer(src){ var m = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
+    m.stencilWrite = true; m.stencilRef = REF; m.stencilFunc = T.AlwaysStencilFunc; m.stencilZPass = T.ReplaceStencilOp; m.stencilFail = T.KeepStencilOp; m.stencilZFail = T.KeepStencilOp; return m; }
+  function tested(m, on){ if (m.__hubOn === on) return; m.__hubOn = on; m.stencilWrite = on; m.stencilRef = REF; m.stencilFunc = on ? T.NotEqualStencilFunc : T.AlwaysStencilFunc; m.stencilZPass = T.KeepStencilOp; m.stencilWriteMask = 0x00; m.needsUpdate = true; }
+  /* vitre : cadre clair, verre bleuté presque transparent, reflet en biais */
+  function glassTex(round){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
+    g.clearRect(0, 0, 64, 96);
+    g.save(); g.beginPath(); if (round) g.ellipse(32, 48, 27, 41, 0, 0, 7); else g.rect(0, 0, 64, 96); g.clip();
+    var gr = g.createLinearGradient(0, 0, 64, 96); gr.addColorStop(0, 'rgba(190,215,235,.16)'); gr.addColorStop(0.45, 'rgba(255,255,255,.04)'); gr.addColorStop(0.55, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(150,180,205,.10)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 96); g.restore();
+    if (round) { g.lineWidth = 6; g.strokeStyle = 'rgba(214,219,224,.95)'; g.beginPath(); g.ellipse(32, 48, 28, 42, 0, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,128,136,.8)'; g.beginPath(); g.ellipse(32, 48, 25, 39, 0, 0, 7); g.stroke(); }
+    var t = new T.CanvasTexture(c); return t; }
+  var GT_IN = glassTex(true), GT_OUT = glassTex(true);
+  /* vue d'un rang de cabine derrière un hublot, vue de dehors : appui-tête, passager (cheveux et peau variés) ou siège vide */
+  function seatTex(v){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
+    var bg = g.createLinearGradient(0, 0, 0, 96); bg.addColorStop(0, '#d9dde2'); bg.addColorStop(1, '#b9c0c7'); g.fillStyle = bg; g.fillRect(0, 0, 64, 96);   // plafond et paroi opposée
+    g.fillStyle = '#7f8a96'; g.fillRect(0, 18, 64, 10);                                                                            // coffres
+    g.fillStyle = '#2f4f7a'; g.beginPath(); g.roundRect ? g.roundRect(14, 46, 36, 50, 8) : g.rect(14, 46, 36, 50); g.fill();     // dossier
+    g.fillStyle = '#e8ecef'; g.fillRect(18, 48, 28, 8);                                                                            // têtière
+    if (v > 0) { var skin = ['#f1c9a5', '#c68863', '#8d5a3b', '#e0ac84'][v % 4], hair = ['#1c1714', '#6b4a2b', '#b08a52', '#3a2a1e', '#8e8e8e'][v % 5];
+      g.fillStyle = skin; g.beginPath(); g.ellipse(32, 56, 10, 12, 0, 0, 7); g.fill();
+      g.fillStyle = hair; g.beginPath(); g.ellipse(32, 50, 11, 9, 0, Math.PI, 0); g.fill(); if (v % 2) { g.fillRect(21, 50, 5, 16); g.fillRect(38, 50, 5, 16); }
+      g.fillStyle = ['#2f5d8a', '#8a2f3d', '#3d7a4a', '#444b55'][v % 4]; g.beginPath(); g.ellipse(32, 84, 17, 14, 0, Math.PI, 0); g.fill(); }
+    return new T.CanvasTexture(c); }
+  var SEATS = [0, 1, 2, 3, 4, 5].map(seatTex);
+  function glassMat(tex, night){ return new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 }); }
+
+  /* ---------- cabine (vue intérieure) ---------- */
+  var CAB = { sig: '', wins: [], walls: [], overs: [] };
+  function prepCabin(){
+    var G = CABIN.G, sig = G.children.length ? G.children[0].uuid + G.children.length : '';
+    if (sig === CAB.sig) return; CAB.sig = sig; CAB.wins = []; CAB.walls = []; CAB.overs = [];
+    var add = [];
+    G.traverse(function(o){ if (!o.isMesh || o.__hubGlass) return; var m = o.material;
+      if (m && m.userData && m.userData.win) { CAB.wins.push(o); o.material = writer(); o.renderOrder = -10;
+        var ov = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, glassMat(GT_IN), o.count) : new T.Mesh(o.geometry, glassMat(GT_IN));
+        if (o.isInstancedMesh) { ov.instanceMatrix = o.instanceMatrix; ov.count = o.count; }
+        ov.position.copy(o.position); ov.rotation.copy(o.rotation); ov.scale.copy(o.scale); ov.renderOrder = 20; ov.__hubGlass = true; ov.frustumCulled = false; add.push([o.parent, ov]); CAB.overs.push(ov); return; }
+      var p = o.geometry && o.geometry.parameters;
+      if (o.geometry && o.geometry.type === 'BoxGeometry' && p && p.width <= 0.06 && p.depth > 1.5) { o.material = o.material.clone(); tested(o.material, true); CAB.walls.push(o); }
+    });
+    add.forEach(function(a){ a[0].add(a[1]); });
+  }
+
+  /* ---------- extérieur : hublots, verrière du poste, fuselage ---------- */
+  var EX = { model: null, fus: [], wins: [], planes: [], glass: [], dark: [], cards: [] };
+  function prepModel(){
+    if (typeof MODEL === 'undefined' || !MODEL || EX.model === MODEL) return;
+    EX = { model: MODEL, fus: [], wins: [], planes: [], glass: [], dark: [], cards: [] };
+    var adds = [];
+    MODEL.traverse(function(o){
+      if (!o.isMesh || o.__hub) return; var m = o.material;
+      /* hublots instanciés (boîtes sombres) → plans tournés vers l'extérieur, qui découpent le fuselage */
+      if (o.isInstancedMesh && m && m.color && m.color.getHex() === 0x16222e && o.geometry.type === 'BoxGeometry') {
+        var gp = o.geometry.parameters, L = [], R = [], mx = new T.Matrix4(), v = new T.Vector3();
+        for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, mx); v.setFromMatrixPosition(mx); (v.x >= 0 ? R : L).push(v.clone()); }
+        [[R, 1], [L, -1]].forEach(function(S){ if (!S[0].length) return;
+          var pg = new T.PlaneGeometry(gp.depth * 1.05, gp.height * 1.05); pg.rotateY(S[1] * Math.PI / 2);
+          var w = new T.InstancedMesh(pg, writer(), S[0].length), ov = new T.InstancedMesh(pg, glassMat(GT_OUT), S[0].length), m2 = new T.Matrix4();
+          S[0].forEach(function(p, j){ m2.makeTranslation(p.x + S[1] * (gp.width / 2 + 0.012), p.y, p.z); w.setMatrixAt(j, m2); ov.setMatrixAt(j, m2); });
+          w.renderOrder = -10; ov.renderOrder = 20; w.__hub = ov.__hub = true; w.frustumCulled = ov.frustumCulled = false; w.visible = ov.visible = false;
+          w.position.copy(o.position); ov.position.copy(o.position); adds.push([o.parent, w], [o.parent, ov]); EX.planes.push(w); EX.glass.push(ov);
+          /* intérieur vu par le hublot : une carte par hublot, 0,3 m derrière la peau (6 variantes : siège vide ou passagers) */
+          var bySeat = SEATS.map(function(){ return []; });
+          S[0].forEach(function(p, j){ bySeat[(j * 7 + (S[1] > 0 ? 3 : 0)) % SEATS.length].push(p); });
+          bySeat.forEach(function(L2, vi){ if (!L2.length) return; var cg = new T.PlaneGeometry(gp.depth * 2.2, gp.height * 2.2); cg.rotateY(S[1] * Math.PI / 2);
+            var cm = new T.InstancedMesh(cg, new T.MeshBasicMaterial({ map: SEATS[vi], side: T.DoubleSide }), L2.length), m3 = new T.Matrix4();
+            L2.forEach(function(p, j){ m3.makeTranslation(p.x - S[1] * 0.3, p.y - 0.05, p.z); cm.setMatrixAt(j, m3); });
+            cm.__hub = true; cm.visible = false; cm.frustumCulled = false; cm.position.copy(o.position); adds.push([o.parent, cm]); EX.cards.push(cm); }); });
+        EX.dark.push(o); return;
+      }
+      /* fuselage (couleurs par sommet) : découpé aux hublots ; vitres du poste extraites → découpe + verre teinté */
+      if (m && m.vertexColors && o.geometry && o.geometry.attributes.color) {
+        o.material = m.clone(); EX.fus.push(o);
+        var pos = o.geometry.attributes.position, col = o.geometry.attributes.color, idxA = o.geometry.index, tri = [];
+        var isG = function(i){ var r = col.getX(i), g = col.getY(i), b = col.getZ(i); return r < 0.12 && g < 0.16 && b < 0.2 && b > r; };
+        var n = idxA ? idxA.count : pos.count;
+        for (var t = 0; t < n; t += 3) { var a = idxA ? idxA.getX(t) : t, b2 = idxA ? idxA.getX(t + 1) : t + 1, c2 = idxA ? idxA.getX(t + 2) : t + 2;
+          if (isG(a) && isG(b2) && isG(c2)) [a, b2, c2].forEach(function(k){ tri.push(pos.getX(k), pos.getY(k), pos.getZ(k)); }); }
+        if (tri.length >= 9) { var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(tri, 3)); geo.computeVertexNormals();
+          var w2 = new T.Mesh(geo, writer()), gl = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x2c4a60, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide }));
+          [w2, gl].forEach(function(x){ x.position.copy(o.position); x.rotation.copy(o.rotation); x.scale.copy(o.scale); x.__hub = true; x.visible = false; x.frustumCulled = false; });
+          w2.renderOrder = -10; gl.renderOrder = 20; adds.push([o.parent, w2], [o.parent, gl]); EX.wins.push(w2); EX.glass.push(gl); }
+      }
+    });
+    adds.forEach(function(a){ a[0].add(a[1]); });
+  }
+
+  /* ---------- équipage du poste : pilote et copilote ---------- */
+  var CREW = { k: '', g: null, cap: null, fo: null };
+  function prepCrew(){
+    if (CREW.k === ACK && CREW.g) return;
+    if (CREW.g) scene.remove(CREW.g);
+    var e = A.eye, g = new T.Group(); g.visible = false; scene.add(g);
+    var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86, z = e[2] + 0.12;
+    var mk = function(x, cl, k, hc){ return window.__PS_PERSON__([{ x: x, y: seatY, z: z, k: k, pose: 'assis', dir: -1, crew: true, pilot: true, cl: cl, hairc: hc }], g); };   // pilote : chemise blanche, cravate, épaulettes
+    CREW.cap = mk(e[0], 0x1b2a49, 'm', 0x3a2a1e);                                       // commandant (siège de l'œil)
+    CREW.fo = A.kind === 'rw' && /r44|h125/.test(ACK) ? null : mk(-e[0], 0x1b2a49, 'f', 0x6b4a2b);   // copilote (hélicoptères légers : pilote seul)
+    CREW.g = g; CREW.k = ACK;
+  }
+
+  /* ---------- zoom de la vue extérieure ---------- */
+  var FOCUS = null, fx = new T.Vector3(), fcur = null;
+  var bar = document.createElement('div'); bar.id = 'ps-zoom';
+  bar.innerHTML = '<button type="button" data-z="ck">🔍 Poste</button><button type="button" data-z="win">🔍 Hublot</button><button type="button" data-z="eng">🔍 Moteur</button><button type="button" data-z="">↺ Vue</button>';
+  var st = document.createElement('style');
+  st.textContent = '#ps-zoom{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(var(--barh,56px) + 70px);display:none;gap:6px;flex-wrap:wrap;justify-content:center}'
+    + '#ps-zoom button{height:38px;padding:0 10px;border-radius:10px;border:1px solid #38bdf8;background:#0d1a26e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer}#ps-zoom button.on{background:#38bdf8;color:#04121c}';
+  document.head.appendChild(st); document.body.appendChild(bar);
+  bar.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; FOCUS = b.dataset.z || null; fcur = null; try { LK.ty = 0; LK.tp = 0; LK.tz = 1; } catch (er) {}
+    bar.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b && !!FOCUS); }); });
+  /* point visé et direction de la caméra, dans le repère de l'avion (x à droite, y en haut, −z vers l'avant) */
+  function focusPoint(){
+    var e = A.eye, C = CABIN.cam && CABIN.cam(), side = e[0] < 0 ? -1 : 1;
+    if (FOCUS === 'ck') return [new T.Vector3(0, e[1] - 0.15, e[2] - 0.8), new T.Vector3(side * 0.7, 0.18, -1), 11];
+    if (FOCUS === 'win') { var zc = C ? (C.zmin + C.zmax) / 2 : e[2] + 8; return [new T.Vector3(side * ((C && C.w) ? C.w / 2 : 1.9), e[1] - 0.9, zc), new T.Vector3(side, 0.1, -0.15), 7]; }
+    if (FOCUS === 'eng') { try { var F = MODEL.userData.fans; if (F && F.length) { var p = new T.Vector3(); F[0].o.getWorldPosition(p); p.applyQuaternion(qAtt.clone().invert()); return [p, new T.Vector3(Math.sign(p.x || 1) * 0.6, 0.05, -1), 8]; } } catch (er) {} return [new T.Vector3(side * 5.7, e[1] - 3.5, e[2] + 14), new T.Vector3(side * 0.5, 0.05, -1), 6]; }
+    return null;
+  }
+
+  /* ---------- chaque image ---------- */
+  var _pc = placeCamera;
+  placeCamera = function(){
+    _pc.apply(this, arguments);
+    try {
+      var v = view, inFlight = typeof MI !== 'undefined' && MI;
+      prepCabin(); prepModel(); prepCrew();
+      var ext = v === 'ext', d = camera.position.length();
+      bar.style.display = ext && inFlight && document.getElementById('menu').hidden ? 'flex' : 'none';
+      /* zoom extérieur */
+      if (ext && FOCUS) { var fp = focusPoint(); if (fp) { var tgt = fp[0].clone().applyQuaternion(qAtt);
+          var dir = fp[1].clone().normalize().applyAxisAngle(new T.Vector3(0, 1, 0), -LK.yaw); dir.y += LK.pitch * 0.8; dir.normalize();
+          var want = dir.multiplyScalar(fp[2] * LK.zoom).applyQuaternion(qAtt).add(tgt);
+          if (!fcur) fcur = camera.position.clone(); fcur.lerp(want, 0.12); camera.position.copy(fcur); fx.lerp(tgt, 0.2); camera.lookAt(fx); d = 0; } }
+      else fx.set(0, A.yOff || 0, 0);
+      /* intérieur visible de dehors quand on est près (≤ 90 m) */
+      var near = ext && d < 90;
+      CAB.wins.forEach(function(o){ o.visible = !ext; });
+      CAB.overs.forEach(function(o){ o.visible = !ext; });
+      if (near) {
+        if (window.CK3D) { try { if (CK3D.G.children.length === 0) CK3D.build(ACK); } catch (er) {} CK3D.G.visible = true; CK3D.G.quaternion.copy(qAtt); CK3D.G.position.set(0, 0, 0); }
+      } else if (v === 'cab') CAB.walls.forEach(function(w){ tested(w.material, true); });
+      EX.planes.forEach(function(o){ o.visible = near; }); EX.wins.forEach(function(o){ o.visible = near; }); EX.glass.forEach(function(o){ o.visible = ext; });
+      EX.dark.forEach(function(o){ o.visible = !near; }); EX.cards.forEach(function(o){ o.visible = near; });
+      EX.fus.forEach(function(o){ tested(o.material, near); });
+      /* équipage du poste */
+      if (CREW.g) { CREW.g.visible = (near || v === 'ck') && !!inFlight; CREW.g.quaternion.copy(qAtt); CREW.g.position.set(0, 0, 0); if (CREW.cap) CREW.cap.visible = v !== 'ck'; }
+    } catch (e) { if (!window.__PS_HUBERR__) { window.__PS_HUBERR__ = String(e); console.warn('hublots', e); } }
+  };
+  window.__PS_HUB__ = { CAB: CAB, EX: function(){ return EX; }, focus: function(z){ FOCUS = z; fcur = null; try { LK.ty = 0; LK.tp = 0; LK.tz = 1; } catch (er) {} } };
+})();`;
+
+export function installHublotsExt(frame: HTMLIFrameElement | null): boolean {
+  const d = frame?.contentDocument, w = frame?.contentWindow as any;
+  if (!d || !w || !w.CABIN || !w.THREE || !w.__PS_PERSON__) return false;
+  if (w.__PS_HUB__) return true;
+  const s = d.createElement('script');
+  s.textContent = EXT;
+  d.body.appendChild(s);
+  return !!w.__PS_HUB__;
+}

@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { enrichHtml } from '../cours-plus';
+import { glossData, makeGlossary } from '../glossaire';
+import { withFormules } from '../formules';
 import { CalcPanel } from '../components/CalcPanel';
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
@@ -64,7 +67,7 @@ function QuizBlock({ quiz }: { quiz: Quiz[] }) {
               </label>
             );
           })}
-          {ans[i] != null && q.why && <p className="why" dangerouslySetInnerHTML={safe(q.why)} />}
+          {ans[i] != null && q.why && <p className="why" dangerouslySetInnerHTML={safe(withFormules(q.q, q.why))} />}
         </fieldset>
       ))}
       {done === quiz.length && <p className="score">Score : {ok} / {quiz.length}</p>}
@@ -72,8 +75,26 @@ function QuizBlock({ quiz }: { quiz: Quiz[] }) {
   );
 }
 
+/** Souligne les termes définis dans le texte des cours et des corrections (contenu inséré en HTML, pas les nœuds React). */
+function useGlossary(dep: string) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const G = makeGlossary(window, glossData());
+    const run = () => root.querySelectorAll('.body, .why').forEach((el) => G.mark(el));
+    run();
+    let t = 0;
+    const mo = new MutationObserver(() => { clearTimeout(t); t = window.setTimeout(run, 50); });
+    mo.observe(root, { childList: true, subtree: true });
+    return () => { mo.disconnect(); clearTimeout(t); G.close(); };
+  }, [dep]);
+  return ref;
+}
+
 export function Courses({ part, mod }: { part?: string; mod?: string }) {
   const { cycles, error } = useCourses();
+  const gref = useGlossary((part || '') + '/' + (mod || '') + (cycles ? '+' : '-'));
   if (error) return <p className="page err">Données indisponibles : {error}</p>;
   if (!cycles) return <p className="page">Chargement…</p>;
   const data = allParts(cycles);
@@ -82,13 +103,13 @@ export function Courses({ part, mod }: { part?: string; mod?: string }) {
   if (P && M) {
     const i = P.mods.indexOf(M), prev = P.mods[i - 1], next = P.mods[i + 1];
     return (
-      <article className="page course">
+      <article className="page course" ref={gref}>
         <p className="crumb"><a href="#/cours">Cours</a> › <a href={'#/cours/' + P.id}>{P.n}</a> <CoursCalc /></p>
         <div className="titlebar">
           <h1>{M.t}</h1>
           <PdfButton part={P.id} mod={M.id} label="PDF du module" />
         </div>
-        <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(M.h)} />
+        <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(M.id, M.h))} />
         {M.quiz && M.quiz.length > 0 && <QuizBlock key={M.id} quiz={M.quiz} />}
         <nav className="pager" aria-label="Modules">
           {prev ? <a href={`#/cours/${P.id}/${prev.id}`}>← {prev.t}</a> : <span />}
@@ -117,7 +138,7 @@ export function Courses({ part, mod }: { part?: string; mod?: string }) {
   return (
     <section className="page">
       <h1>Cours</h1>
-      <p className="lead">Trois cycles, du plus simple au plus exigeant. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
+      <p className="lead">Quatre cycles, du plus simple au plus exigeant, jusqu'au concours le plus sélectif. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
       <p><CoursCalc /></p>
       {P ? partBlock(P) : cycles.map((c) => (
         <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>

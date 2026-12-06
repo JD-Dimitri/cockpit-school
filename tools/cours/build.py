@@ -39,3 +39,17 @@ for pid, n, d, names in PARTS2:
     if mods:
         parts2.append({'id': pid, 'n': n, 'd': d, 'mods': mods})
 write('academy-2', parts2)
+
+# Cours III · Sélection ENAC (EPL/S) : à quoi ressemble une très forte sélection (demande de l'auteur du 02/12/2026)
+mods3 = []
+for name in ['c3_concours', 'c3_maths', 'c3_physique', 'c3_anglais', 'c3_psycho']:
+    try:
+        mods3.append(importlib.import_module(name).MOD)
+    except ModuleNotFoundError:
+        pass
+write('academy-3', [{
+    'id': 'e1', 'n': 'Partie III — Concours ENAC élève pilote de ligne (EPL/S), niveau très sélectif',
+    'd': 'Ce qu\'est une très forte sélection : environ 14 places par an en EPL/S, des étapes toutes éliminatoires, un classement. '
+         'Le concours expliqué, puis des épreuves d\'entraînement au niveau réel : mathématiques et physique de classe préparatoire, anglais, tests psychotechniques.',
+    'mods': mods3,
+}])

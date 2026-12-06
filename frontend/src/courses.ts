@@ -2,7 +2,8 @@
  * Les cours en trois cycles (F42, F43) :
  * - Cours 0 · Préparation scientifique (data/academy-0.json) : sciences utiles à l'aéronautique, 30 exercices par thème ;
  * - Cours I · Initiation (data/academy.json) : les cours de l'Académie d'origine ;
- * - Cours II · Confirmé (data/academy-2.json) : mêmes thèmes, niveau très difficile (théorie de niveau ATPL).
+ * - Cours II · Confirmé (data/academy-2.json) : mêmes thèmes, niveau très difficile (théorie de niveau ATPL) ;
+ * - Cours III · Sélection ENAC (data/academy-3.json) : le concours élève pilote de ligne EPL/S et des épreuves d'entraînement (02/12/2026).
  * Un fichier absent (pas encore rédigé) donne simplement un cycle vide.
  */
 import { useEffect, useState } from 'react';
@@ -17,6 +18,8 @@ export const CYCLES: Omit<Cycle, 'parts'>[] = [
     d: 'Les bases du pilotage et de l\'aéronautique, du premier cours à la théorie du brevet de pilote.' },
   { id: 'II', file: 'academy-2', title: 'Cours II · Confirmé',
     d: 'Les mêmes thèmes au niveau très difficile : théorie de niveau ATPL, telle qu\'enseignée en école de pilotage professionnelle.' },
+  { id: 'III', file: 'academy-3', title: 'Cours III · Sélection ENAC (très sélectif)',
+    d: 'À quoi ressemble une très forte sélection : le concours public d\'élève pilote de ligne de l\'ENAC (EPL/S, environ 14 places par an, étapes toutes éliminatoires) et des épreuves d\'entraînement au niveau réel.' },
 ];
 
 export function useCourses(): { cycles: Cycle[] | null; error: string | null } {
