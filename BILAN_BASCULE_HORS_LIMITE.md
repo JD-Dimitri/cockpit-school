@@ -62,6 +62,10 @@ Demande (06/12 18:12) : ajouter, avec des bruits de pas, une étape de montée �
 - **Écran « Embarquement » (déplaçable) :** les noms apparaissent au fur et à mesure. Il s'ouvre au début de l'étape, avec l'œil 👁 ou avec le bouton dans le texte de l'étape.
 - **Code :** `frontend/src/legacy-ext/embarquement.ts`. La feuille d'équipage du moteur est exposée par `window.__PS_CREW__`.
 
+## Travail du 06/12 (suite) : sous-étape « Moteur 2 stabilisé — Attendre »
+
+Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essais, mais la ligne ne montrait rien. Elle affiche désormais l'avancement (N2 et secondes restantes) ou la condition manquante. Un appui sur la ligne corrige cette condition, ou accélère le temps jusqu'à la stabilisation du moteur. Code : `frontend/src/legacy-ext/attente.ts`, avec le drapeau `window.__PS_ACCEL__` respecté par `temps.ts`.
+
 ## Tests du 06/12/2026
 
 | Test | `main` | `cockpit-3d` | `preparation-cartes` |
@@ -70,6 +74,7 @@ Demande (06/12 18:12) : ajouter, avec des bruits de pas, une étape de montée �
 | e2e_parcours | 36/36 | 36/36 | 36/36 |
 | e2e_cartes (nouveau) | — | — | 39/39 (FMEE → LFPG, LFPO → FMEE, KJFK → LFPG) |
 | e2e_embarquement (nouveau) | — | — | 33/33 (A320, B777, H125) |
+| e2e_attente (nouveau) | — | — | 7/7 |
 | e2e_calc / e2e_systemes | — | — | 26/26 · 18/18 |
 | e2e_tour | — | échoue (délai de clic) | échoue (délai de clic) |
 | e2e_incidents | — | échoue (délai de clic) | échoue (délai de clic) |

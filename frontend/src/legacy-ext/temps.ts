@@ -68,11 +68,11 @@ TP.realS = 0; TP.simS = 0; TP.lastT = 0; TP.lastSim = null; TP.key = null;
 setInterval(function(){
   try {
     if (!window.DUR_ON) { window.DUR_ON = true; window.TREAL = true; if (!window.RSEL || window.RSEL > 6) window.RSEL = 1; }
-    var want = window.RT_LOCK ? 1 : (+window.RSEL === 6 ? 6 : 1), now = performance.now(), live = MI && $('menu').hidden && !paused && !window.FF;
+    var want = window.RT_LOCK ? 1 : (+window.RSEL === 6 ? 6 : 1), now = performance.now(), live = MI && $('menu').hidden && !paused && !window.FF && !window.__PS_ACCEL__;   /* accélération demandée pendant un démarrage moteur (attente.ts) */
     var key = (MI && MI.n) + '|' + want; if (TP.key !== key) { TP.key = key; TP.realS = 0; TP.simS = 0; TP.lastSim = simMs; }
     if (live && TP.lastT) { TP.realS += Math.min(1, (now - TP.lastT) / 1000); TP.simS += Math.max(0, (simMs - TP.lastSim) / 1000); }
     TP.lastT = now; TP.lastSim = simMs;
-    if (window.FF || paused) { TP.cap = 0; return; }
+    if (window.FF || paused || window.__PS_ACCEL__) { TP.cap = 0; return; }
     var r = want;
     if (want > 1) { var late = TP.realS * want - TP.simS;                                    // secondes de vol en retard sur 1 h = 10 min
       if (late > 3) r = Math.min(9, want + late / 20); }

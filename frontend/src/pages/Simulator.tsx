@@ -29,6 +29,7 @@ import { SYSTEMES_EXT } from '../legacy-ext/systemes';
 import { PREP_EXT } from '../legacy-ext/preparation';
 import { CARTES_EXT } from '../legacy-ext/cartes';
 import { EMB_EXT } from '../legacy-ext/embarquement';
+import { WAIT_EXT } from '../legacy-ext/attente';
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
@@ -84,7 +85,7 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
@@ -119,6 +120,9 @@ const prepare = (html: string, start = false) =>
     .replace("return [...C,...P,{ph:'Fin',t:'Mission terminée'", "return [...C,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Mission terminée'")
     .replace("return [...Cf,...P,{ph:'Fin',t:'Vol terminé'", "return [...Cf,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Vol terminé'")
     .replace("useCrew('a320');\n/* ---------- outils de parcours ---------- */", "useCrew('a320'); window.__PS_CREW__=(k)=>useCrew(k||(typeof ACK!=='undefined'?ACK:'a320'));\n/* ---------- outils de parcours ---------- */")
+    // Sous-étapes « Attendre » : avancement ou condition manquante (06/12/2026 18:34, legacy-ext/attente.ts)
+    .replace("`<button type=\"button\" class=\"it miss\" data-i=\"${m.i}\" data-j=\"${m.j}\">✗ ${l}<span class=\"go\">", "`<button type=\"button\" class=\"it miss\" data-i=\"${m.i}\" data-j=\"${m.j}\">✗ ${l}${(!m.it[3]&&!m.it[2]&&window.__PS_WAIT__)?__PS_WAIT__.hint(m):''}<span class=\"go\">")
+    .replace("if(rate!==R&&!window.FF&&S.onGround", "if(rate!==R&&!window.FF&&!window.__PS_ACCEL__&&S.onGround")
     // Cartes et météo du dossier propres au vol choisi (demande du 06/12/2026 15:45, legacy-ext/cartes.ts)
     .replace("D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c);", "const __H=()=>({XY,grid,rline,svgW,apN,metar,proj,route}); D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.route(c,p,r,__H()); if(o) return o; }catch(e){}")
     .replace("D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c);", "D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.temsi(c,p,route(c),__H()); if(o) return o; }catch(e){}")
