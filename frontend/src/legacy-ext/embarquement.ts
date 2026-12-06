@@ -48,40 +48,77 @@ function walker(c, t0, dur, who, side, base){ var heavy = who.f ? 0.25 : 0.55 + 
   if (who.bag) roll(c, t0 + 0.2, Math.min(dur, n / cad), base * 0.8, -0.5 + side * 0.4); return n; }
 
 /* ---------- déroulé ---------- */
-function start(k){ if (E.run && E.run.k === k) return; stop(); var L = k === 'crew' ? crewOf() : paxOf(); E.list[k] = L; E.on[k] = 0; E.done[k] = false;
+/* enregistrement de l'embarquement validé (par appareil et par vol) : « Terminer = valide et enregistre le document » */
+function key(){ var v = ''; try { v = sheet().vol || ''; } catch (e) {} return 'ps-emb-' + (typeof ACK !== 'undefined' ? ACK : '') + '-' + String(v).replace(/\s+/g, ''); }
+function rec(){ try { return JSON.parse(localStorage.getItem(key()) || '{}') || {}; } catch (e) { return {}; } }
+function save(k){ var r = rec(); r[k] = { n: E.list[k].length, t: new Date().toISOString() }; try { localStorage.setItem(key(), JSON.stringify(r)); } catch (e) {} return r[k]; }
+function hm(t){ try { return new Date(t).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } }
+function start(k){ var R0 = rec()[k]; if (R0) { finish(k, true); try { flash('Document déjà rempli : embarquement validé le ' + hm(R0.t) + ' (' + R0.n + ')', 'am'); } catch (e) {} return; }
+  if (E.run && E.run.k === k) return; stop(); var L = k === 'crew' ? crewOf() : paxOf(); E.list[k] = L; E.on[k] = 0; E.done[k] = false;
   var c = ctx(), N = L.length, gap = k === 'crew' ? 2.6 : Math.max(0.12, Math.min(1.4, 90 / Math.max(1, N))), walk = k === 'crew' ? 7 : 5.5, steps = 0;
   L.forEach(function(p){ p.bag = k === 'pax' && Math.random() < 0.45; });
   var conc = Math.max(1, walk / gap), base = (k === 'crew' ? 0.55 : 0.42) / Math.sqrt(conc);
   var R = E.run = { k: k, t0: Date.now(), gap: gap, walk: walk, timers: [] };
   L.forEach(function(p, i){ var dt = i * gap;
     if (c) { var tt = c.currentTime + 0.1 + dt; try { steps += walker(c, tt, walk, p, k === 'crew' ? (i < 2 ? 0.9 : 0.3) : (Math.random() < 0.5 ? 1 : 0.6), base); } catch (e) {} }
-    R.timers.push(setTimeout(function(){ if (E.run !== R) return; E.on[k] = i + 1; p.in = 1; paint(); if (i === N - 1) { E.done[k] = true; E.run = null; paint(); try { flash(k === 'crew' ? 'Équipage à bord (' + N + ')' : 'Embarquement terminé : ' + N + ' passagers à bord', 'g'); } catch (e) {} } }, (dt + walk * 0.8) * 1000)); });
+    R.timers.push(setTimeout(function(){ if (E.run !== R) return; E.on[k] = i + 1; p.in = 1; paint(); if (i === N - 1) { E.done[k] = true; E.run = null; save(k); paint(); try { flash(k === 'crew' ? 'Équipage à bord (' + N + ')' : 'Embarquement terminé : ' + N + ' passagers à bord', 'g'); } catch (e) {} } }, (dt + walk * 0.8) * 1000)); });
   if (!N) { E.done[k] = true; E.run = null; }
   E.steps = steps; open(k); paint(); }
 function stop(){ if (E.run) { E.run.timers.forEach(clearTimeout); E.run = null; } }
-function finish(k){ stop(); var L = E.list[k].length ? E.list[k] : (k === 'crew' ? crewOf() : paxOf()); E.list[k] = L; L.forEach(function(p){ p.in = 1; }); E.on[k] = L.length; E.done[k] = true; paint(); }
+function finish(k, quiet){ stop(); var L = E.list[k].length ? E.list[k] : (k === 'crew' ? crewOf() : paxOf()); E.list[k] = L; L.forEach(function(p){ p.in = 1; }); E.on[k] = L.length; E.done[k] = true; if (!quiet) { var r = save(k); try { flash((k === 'crew' ? 'Montée à bord de l\'équipage' : 'Embarquement') + ' validé et enregistré : ' + r.n + (k === 'crew' ? ' membres' : ' passagers') + ' à bord', 'g'); } catch (e) {} } paint(); }
 
 /* ---------- écran déplaçable ---------- */
-var css = document.createElement('style'); css.textContent = '#ps-emb{position:fixed;z-index:3950;right:10px;top:70px;width:min(380px,calc(100vw - 20px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#0d1a26f2;color:#e8eef2;border:2px solid #e04ad8;border-radius:14px;box-shadow:0 10px 30px #000a;font:13px/1.4 Inter,sans-serif}'
+var css = document.createElement('style'); css.textContent = '#ps-emb{position:fixed;z-index:69;right:10px;top:70px;width:min(380px,calc(100vw - 20px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:#0d1a26f2;color:#e8eef2;border:2px solid #e04ad8;border-radius:14px;box-shadow:0 10px 30px #000a;font:13px/1.4 Inter,sans-serif}'
   + '#ps-emb .hd{cursor:move;touch-action:none;padding:8px 12px;border-bottom:1px solid #2b3d50;display:flex;justify-content:space-between;align-items:center;gap:8px}#ps-emb .hd b{font:700 17px Barlow Condensed,sans-serif;letter-spacing:.05em;color:#f0abfc}'
   + '#ps-emb .ct{font:700 12px JetBrains Mono,monospace;color:#86efac}#ps-emb .bar{height:5px;background:#132232}#ps-emb .bar i{display:block;height:100%;background:#22c55e;transition:width .3s}'
   + '#ps-emb ol{list-style:none;margin:0;padding:6px 10px;overflow-y:auto;overscroll-behavior:contain;flex:1}#ps-emb li{display:flex;justify-content:space-between;gap:8px;padding:3px 6px;border-radius:6px;color:#475569}#ps-emb li.in{color:#e8eef2;background:#13223299;animation:psin .5s}#ps-emb li.in::before{content:"✓ ";color:#22c55e}'
-  + '#ps-emb li span{font:600 11px JetBrains Mono,monospace;color:#7dd3fc}#ps-emb .ft{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #2b3d50;flex-wrap:wrap}#ps-emb button{background:#132232;color:#fff;border:1px solid #2b3d50;border-radius:8px;padding:6px 10px;font:700 13px Barlow Condensed,sans-serif;text-transform:uppercase;cursor:pointer}#ps-emb .x{background:none;border:0;font-size:18px;padding:0 4px}'
+  + '#ps-emb li .st{background:none;border:1px solid #2b3d50;border-radius:6px;padding:1px 6px;font:600 11px JetBrains Mono,monospace;color:#7dd3fc;text-transform:none;cursor:pointer}#ps-emb li .st:hover{border-color:#7dd3fc}#ps-emb li span{font:600 11px JetBrains Mono,monospace;color:#7dd3fc}#ps-emb .ft{display:flex;gap:6px;padding:8px 10px;border-top:1px solid #2b3d50;flex-wrap:wrap}#ps-emb button{background:#132232;color:#fff;border:1px solid #2b3d50;border-radius:8px;padding:6px 10px;font:700 13px Barlow Condensed,sans-serif;text-transform:uppercase;cursor:pointer}#ps-emb .x{background:none;border:0;font-size:18px;padding:0 4px}'
   + '@keyframes psin{from{background:#22c55e66}to{background:#13223299}}';
 document.head.appendChild(css);
 var P = null, cur = 'pax';
-function open(k){ cur = k || cur; if (!P) { P = document.createElement('div'); P.id = 'ps-emb'; document.body.appendChild(P); drag(P);
-    P.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') P.hidden = true; else if (b.dataset.a === 'go') start(cur); else if (b.dataset.a === 'end') finish(cur); else if (b.dataset.a === 'doc') { try { DOCS.open('manifest'); } catch (er) {} } }); }
+function open(k){ cur = k || cur; try { var R = document.getElementById('ps-prep'); if (R && R.style.display === 'block') { R.style.display = 'none'; if (window.__PS_PREP__) __PS_PREP__.open = false; } } catch (e) {}   /* la salle de préparation (plein écran) ne doit pas masquer l'écran d'embarquement */
+ if (!P) { P = document.createElement('div'); P.id = 'ps-emb'; document.body.appendChild(P); drag(P);
+    P.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'x') P.hidden = true; else if (b.dataset.a === 'go') start(cur); else if (b.dataset.a === 'end') finish(cur); else if (b.dataset.a === 'doc') { try { P.hidden = true; P.dataset.doc = '1'; DOCS.open('manifest'); } catch (er) {} } else if (b.dataset.a === 'seat') seatMap(b.dataset.s); }); }
   P.hidden = false; paint(true); }
 function paint(full){ if (!P || P.hidden) return; var k = cur, L = E.list[k].length ? E.list[k] : (k === 'crew' ? crewOf() : paxOf()), n = E.on[k], vol = ''; try { var c = DOCS.ctx(); vol = (sheet().vol ? sheet().vol + ' · ' : '') + c.dep + ' → ' + c.dest; } catch (e) {}
   if (full || !P.querySelector('ol') || P.dataset.k !== k || P.querySelectorAll('li').length !== L.length) { P.dataset.k = k;
     P.innerHTML = '<div class="hd"><div><b>' + (k === 'crew' ? '👩‍✈️ Montée à bord de l\'équipage' : '🧳 Embarquement des passagers') + '</b><br><small style="color:#94a3b8">' + esc(vol) + (k === 'pax' ? ' · noms du manifeste validé en préparation' : ' · feuille d\'équipage') + '</small></div><button type="button" class="x" data-a="x" aria-label="Fermer">✕</button></div>'
-      + '<div style="padding:6px 12px" class="ct"></div><div class="bar"><i></i></div><ol>' + L.map(function(p){ return '<li' + (p.anon ? ' style="font-style:italic"' : '') + '><b style="font-weight:600">' + esc(p.n) + '</b><span>' + esc(p.s || '') + '</span></li>'; }).join('') + '</ol>'
-      + '<div class="ft"><button type="button" data-a="go">▶ ' + (E.done[k] ? 'Rejouer' : 'Lancer') + '</button><button type="button" data-a="end">⏩ Terminer</button><button type="button" data-a="doc">📄 ' + (k === 'crew' ? 'Déclaration générale' : 'Manifeste') + '</button></div>'; }
+      + '<div style="padding:6px 12px" class="ct"></div><div class="bar"><i></i></div><ol>' + L.map(function(p){ return '<li' + (p.anon ? ' style="font-style:italic"' : '') + '><b style="font-weight:600">' + esc(p.n) + '</b>' + (k === 'pax' && p.s ? '<button type="button" class="st" data-a="seat" data-s="' + esc(p.s) + '" title="Voir la place sur le plan de cabine">' + esc(p.s) + '</button>' : '<span>' + esc(p.s || '') + '</span>') + '</li>'; }).join('') + '</ol>'
+      + '<div class="ft"><button type="button" data-a="go" title="Lance le remplissage (sauf si le document est déjà rempli)">▶ Lancer</button><button type="button" data-a="end" title="Valide et enregistre le document">✔ Terminer</button><button type="button" data-a="doc">📄 ' + (k === 'crew' ? 'Déclaration générale' : 'Manifeste') + '</button></div>'; }
   var li = P.querySelectorAll('li'); L.forEach(function(p, i){ if (li[i]) li[i].classList.toggle('in', i < n || !!(E.done[k] && p.in)); });
-  var m = E.done[k] ? L.length : n; P.querySelector('.ct').textContent = m + ' / ' + L.length + (k === 'crew' ? ' membres d\'équipage à bord' : ' passagers à bord') + (E.done[k] ? ' ✓' : E.run ? ' …' : '');
+  var m = E.done[k] ? L.length : n; var R1 = rec()[k]; P.querySelector('.ct').textContent = m + ' / ' + L.length + (k === 'crew' ? ' membres d\'équipage à bord' : ' passagers à bord') + (E.done[k] ? ' ✓' : E.run ? ' …' : '') + (R1 ? ' · validé et enregistré le ' + hm(R1.t) : '');
   P.querySelector('.bar i').style.width = (L.length ? 100 * m / L.length : 100) + '%';
   var last = li[Math.max(0, m - 1)]; if (last && E.run) { var ol = P.querySelector('ol'); ol.scrollTop = Math.max(0, last.offsetTop - ol.clientHeight + 30); } }
+/* plan de cabine vu du dessus (comme dans l'atelier « feuille d'équipage ») : places du manifeste en vert, place touchée en rouge */
+function seatMap(id){ var lay = null; try { lay = window.__PS_LAY__ ? __PS_LAY__() : null; } catch (e) {} if (!lay || !lay.rows) { try { flash('Plan de cabine indisponible pour cet appareil', 'am'); } catch (e) {} return; }
+  var L = paxOf(), by = {}; L.forEach(function(p){ if (p.s) by[p.s] = p; });
+  var S = 16, gap = 3, aisle = 14, maxW = Math.max.apply(null, lay.rows.map(function(r){ return r.g.reduce(function(a, g){ return a + g.length * (S + gap); }, 0) + (r.g.length - 1) * aisle; }));
+  var W = maxW + 70, top = 90, y = top, cells = '', col = { J: '#7a2a6f', W: '#2f6db3', Y: '#3a4656', C: '#3a4656', P: '#3a4656' }, lastC = '', ySel = 0;
+  lay.rows.forEach(function(r){ if (r.c !== lastC) { y += lastC ? 14 : 4; cells += '<text x="' + W / 2 + '" y="' + y + '" text-anchor="middle" fill="#9fb3c4" font-size="9" letter-spacing="1.5">' + ({ J: 'CLASSE AFFAIRES', W: 'PREMIUM ÉCO', Y: 'ÉCONOMIQUE', C: 'CABINE', P: 'CABINE' }[r.c] || '') + '</text>'; y += 6; lastC = r.c; }
+    var rw = r.g.reduce(function(a, g){ return a + g.length * (S + gap); }, 0) + (r.g.length - 1) * aisle, x = (W - rw) / 2 + 16;
+    cells += '<text x="' + ((W - rw) / 2 - 4) + '" y="' + (y + 12) + '" fill="#9fb3c4" font-size="9" text-anchor="end">' + r.r + '</text>';
+    r.g.forEach(function(g, gi){ g.forEach(function(l){ var sid = r.r + l, occ = !!by[sid], me = sid === id; if (me) ySel = y;
+      cells += '<g class="seat" data-s="' + sid + '"><rect x="' + x + '" y="' + y + '" width="' + S + '" height="' + S + '" rx="4" fill="' + (me ? '#ff2d2d' : occ ? '#3ddc84' : col[r.c] || '#3a4656') + '" stroke="' + (me ? '#fff' : r.ex ? '#ffd166' : '#0b141c') + '" stroke-width="' + (me ? 2.5 : 1.2) + '"/><text x="' + (x + S / 2) + '" y="' + (y + 11.5) + '" text-anchor="middle" font-size="8.5" font-weight="700" fill="' + (me ? '#fff' : occ ? '#06210f' : '#c9d4de') + '">' + l + '</text></g>'; x += S + gap; }); if (gi < r.g.length - 1) x += aisle - gap; });
+    y += S + gap + (r.ex ? 4 : 0); });
+  var H = y + 70, fus = '<path d="M' + W / 2 + ' 6 C ' + W * 0.86 + ' 30, ' + (W - 6) + ' 70, ' + (W - 6) + ' ' + (top - 10) + ' L ' + (W - 6) + ' ' + (H - 60) + ' C ' + (W - 6) + ' ' + (H - 25) + ', ' + W * 0.62 + ' ' + (H - 6) + ', ' + W / 2 + ' ' + (H - 4) + ' C ' + W * 0.38 + ' ' + (H - 6) + ', 6 ' + (H - 25) + ', 6 ' + (H - 60) + ' L 6 ' + (top - 10) + ' C 6 70, ' + W * 0.14 + ' 30, ' + W / 2 + ' 6 Z" fill="#0f1c28" stroke="#5f7a92" stroke-width="2"/>';
+  var ck = '<path d="M' + (W / 2 - 24) + ' 46 Q ' + W / 2 + ' 30 ' + (W / 2 + 24) + ' 46" fill="none" stroke="#3fd0ff" stroke-width="3"/><text x="' + W / 2 + '" y="64" text-anchor="middle" fill="#9fb3c4" font-size="9">POSTE · avant</text>';
+  var w = document.getElementById('ps-seatmap'); if (w) w.remove(); w = document.createElement('div'); w.id = 'ps-seatmap';
+  w.style.cssText = 'position:fixed;inset:0;z-index:72;background:#071019f2;display:flex;flex-direction:column;align-items:center;overflow:auto;padding:10px;color:#e8eef2;font:13px Inter,sans-serif';
+  var p = by[id];
+  w.innerHTML = '<div style="width:min(560px,100%);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font:700 18px Barlow Condensed,sans-serif;letter-spacing:.05em">🪑 PLAN DE CABINE · VUE DU DESSUS</b><button type="button" data-back style="background:#132232;color:#fff;border:1px solid #2b3d50;border-radius:8px;padding:7px 12px;font:700 13px Barlow Condensed,sans-serif;text-transform:uppercase;cursor:pointer">↩ Retour</button></div>'
+    + '<div style="width:min(560px,100%);display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#9fb3c4;margin-bottom:6px"><span>' + esc(lay.n || '') + '</span><span><i style="display:inline-block;width:12px;height:12px;background:#ff2d2d;border-radius:3px"></i> place choisie</span><span><i style="display:inline-block;width:12px;height:12px;background:#3ddc84;border-radius:3px"></i> occupée (manifeste)</span><span><i style="display:inline-block;width:12px;height:12px;background:#3a4656;border-radius:3px"></i> libre</span></div>'
+    + '<div class="info" style="width:min(560px,100%);background:#0d1b28;border:1px solid #1d2f40;border-radius:8px;padding:6px 10px;margin-bottom:6px">Siège <b style="color:#ff6b6b">' + esc(id) + '</b> : ' + (p ? esc(p.n) : 'libre') + '</div>'
+    + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 1.5 + '" style="max-width:min(560px,100%);height:auto">' + fus + ck + cells + '</svg>';
+  document.body.appendChild(w);
+  w.querySelector('[data-back]').onclick = function(){ w.remove(); };
+  w.querySelectorAll('.seat').forEach(function(g){ g.style.cursor = 'pointer'; g.onclick = function(){ seatMap(g.dataset.s); }; });
+  setTimeout(function(){ try { var sv = w.querySelector('svg'), k2 = sv.getBoundingClientRect().height / H; w.scrollTop = Math.max(0, ySel * k2 - w.clientHeight / 2 + 60); } catch (e) {} }, 30); }
+/* l'écran se masque pendant la lecture du manifeste, puis revient */
+setInterval(function(){ try { if (!P || !P.dataset.doc) return; var v = document.getElementById('docv'); if (v && !v.hidden && v.offsetParent !== null) return; P.dataset.doc = ''; P.hidden = false; paint(true); } catch (e) {} }, 400);
+/* état enregistré affiché sous le manifeste */
+setInterval(function(){ try { var v = document.getElementById('docv'); if (!v || v.hidden || !window.DOCS || !DOCS.cur || DOCS.cur() !== 'manifest') return; var host = v.querySelector('.paper') || v; if (host.querySelector('.ps-embrec')) return; var r = rec(); if (!r.crew && !r.pax) return;
+  var d = document.createElement('div'); d.className = 'ps-embrec'; d.style.cssText = 'margin:10px 0;padding:8px 10px;border:1px solid #2e7d32;border-radius:8px;background:#eef8ef;color:#123d17;font:13px/1.4 Inter,sans-serif';
+  d.innerHTML = '✔ <b>Embarquement enregistré</b>' + (r.crew ? ' · équipage à bord : ' + r.crew.n + ' (validé le ' + hm(r.crew.t) + ')' : '') + (r.pax ? ' · passagers à bord : ' + r.pax.n + ' (validé le ' + hm(r.pax.t) + ')' : ''); host.appendChild(d); } catch (e) {} }, 600);
 function drag(el){ var h = null, sx, sy, x0, y0; el.addEventListener('pointerdown', function(e){ if (!e.target.closest('.hd') || e.target.closest('button')) return; var r = el.getBoundingClientRect(); h = e.pointerId; sx = e.clientX; sy = e.clientY; x0 = r.left; y0 = r.top; el.setPointerCapture(h); });
   el.addEventListener('pointermove', function(e){ if (h !== e.pointerId) return; el.style.left = Math.max(0, Math.min(innerWidth - 60, x0 + e.clientX - sx)) + 'px'; el.style.top = Math.max(0, Math.min(innerHeight - 40, y0 + e.clientY - sy)) + 'px'; el.style.right = 'auto'; });
   el.addEventListener('pointerup', function(e){ if (h === e.pointerId) h = null; }); }
@@ -97,6 +134,7 @@ function insPax(P){ try { if (!paxOf().length) return P; var i = P.findIndex(fun
 /* l'œil 👁 de l'étape ouvre l'écran correspondant */
 function eye(st){ if (!st || !st.emb) return false; cur = st.emb; open(st.emb); return true; }
 /* au début de l'étape : écran ouvert et montée à bord lancée (une seule fois par étape) */
+setTimeout(function(){ try { var r = rec(); if (r.crew) E.done.crew = true; if (r.pax) E.done.pax = true; } catch (e) {} }, 1500);
 var seen = -1; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps) return; var st = GD.steps[GD.i]; if (!st || !st.emb) { seen = -1; return; } if (seen === GD.i) return; seen = GD.i; if (!E.done[st.emb]) start(st.emb); else open(st.emb); } catch (e) {} }, 500);
-window.__PS_EMB__ = { E: E, crewStep: crewStep, paxStep: paxStep, insPax: insPax, eye: eye, open: open, start: start, finish: finish, crew: crewOf, pax: paxOf };
+window.__PS_EMB__ = { E: E, seatMap: seatMap, rec: rec, key: key, crewStep: crewStep, paxStep: paxStep, insPax: insPax, eye: eye, open: open, start: start, finish: finish, crew: crewOf, pax: paxOf };
 })();`;

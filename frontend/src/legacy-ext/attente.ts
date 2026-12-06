@@ -34,7 +34,7 @@ function act(i){ var r = missing(i), fix = r.filter(function(x){ return x[1]; })
   if (r.length) { try { flash('À faire au poste : ' + r.map(function(x){ return x[0]; }).join(' · '), 'am'); } catch (e) {} return; }
   try { window.__PS_ACCEL__ = { i: i, step: GD.i }; setRate(window.DUR_ON && S.onGround && Math.abs(S.V) < 0.5 ? 16 : 4); flash('Temps accéléré jusqu\'à la stabilisation du moteur', 'g'); } catch (e) {} }
 /* fin de l'accélération : moteur stabilisé, autre étape ou appareil en mouvement → retour au rythme choisi */
-setInterval(function(){ var A2 = window.__PS_ACCEL__; if (!A2) return; try { if ((S.eng && S.eng[A2.i]) || GD.i !== A2.step || Math.abs(S.V) > 0.5) { window.__PS_ACCEL__ = null; setRate(window.DUR_ON ? (window.RSEL || 1) : 1); } } catch (e) { window.__PS_ACCEL__ = null; } }, 500);
+setInterval(function(){ var A2 = window.__PS_ACCEL__; if (!A2) return; try { if ((!A2.dur && S.eng && S.eng[A2.i]) || GD.i !== A2.step || Math.abs(S.V) > 0.5) { window.__PS_ACCEL__ = null; setRate(window.DUR_ON ? (window.RSEL || 1) : 1); } } catch (e) { window.__PS_ACCEL__ = null; } }, 500);
 /* appui sur une ligne « Attendre » d'un démarrage moteur */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#ckl button.it.miss'); if (!b || !b.querySelector('.ps-wait')) return; try { var it = GD.steps[+b.dataset.i].items[+b.dataset.j], i = engIdx(it[0]); if (i < 0) return; e.preventDefault(); e.stopPropagation(); act(i); } catch (er) {} }, true);
 window.__PS_WAIT__ = { hint: hint, act: act, missing: missing };
