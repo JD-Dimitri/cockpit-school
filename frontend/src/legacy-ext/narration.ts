@@ -56,6 +56,7 @@ function next(tk){ if (tk !== NA.tok) return; if (!Q.length) { window.__PS_NAR_B
   var L = Q.shift(); NA.cur = L; show(L, TITLE); speak(L, function(){ next(tk); }); }
 function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); }
 window.__PS_NAR_STOP__ = stop;
+window.__PS_NAR_BRIEF__ = function(){ try { run(crewDocs(), 'Équipage · dossier de vol'); } catch (e) {} };   // briefing lancé depuis la salle de préparation
 /* ---------- 1. présentation des étapes du vol ---------- */
 function ctx(){ try { return DOCS.ctx(); } catch (e) { return {}; } }
 function acName(){ try { var a = AC[ACK] || {}; return a.name || a.n || a.nom || String(ACK).toUpperCase(); } catch (e) { return 'votre appareil'; } }
