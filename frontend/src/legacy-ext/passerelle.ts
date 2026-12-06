@@ -1,0 +1,100 @@
+/** Passerelle d'embarquement et personnages en 3D (demande de l'auteur du 06/12/2026 20:56 : « On doit voir les passagers en 3D
+ *  et les membres d'équipage. On doit voir aussi le pont qui mène de l'aéroport à l'entrée de l'avion. »)
+ *
+ *  - Avions de ligne (A320, B777, A350) au poste de stationnement : aérogare (façade vitrée), rotonde, tunnel télescopique en deux
+ *    sections avec bandeaux vitrés, cabine de passerelle avec soufflet contre la porte avant gauche (L1), portique de roulement
+ *    (jambes, bogie, roues). Repère de l'avion : axe du fuselage en y = 0, sol en y = −A.yOff, avant vers −z, gauche vers −x.
+ *  - La passerelle s'avance vers la porte au début de la montée à bord (≈ 6 s, bruit de moteur hydraulique) et se retire après
+ *    l'embarquement (étape suivante), comme en réalité avant la mise en route ; elle n'est jamais affichée en roulage ou en vol.
+ *  - Personnages : chaque membre d'équipage puis chaque passager de l'écran « Embarquement » marche de l'aérogare à la porte
+ *    (silhouettes 3D de cabine.ts : uniformes, pilotes en chemise blanche), arrive à la porte au moment où son nom apparaît,
+ *    puis entre dans l'avion. 14 marcheurs au plus à l'écran à la fois (les autres sont comptés mais non dessinés), pour garder
+ *    un rendu fluide sur téléphone. Animation : avance, orientation dans le sens de la marche, balancement et rebond du pas
+ *    (les jambes ne sont pas articulées : silhouettes sans squelette, voir le chantier R3DI).
+ *  Visible dans les vues extérieures (vue extérieure, marche autour de l'avion). */
+export const BRIDGE_EXT = String.raw`(function(){
+if (window.__PS_BRIDGE__) return;
+var B = { g: null, ac: null, dock: 0, want: 0, walkers: [], pool: [], tun: null, cab: null, geo: null, hum: null };
+var R0 = { a320: 1.98, a350: 2.99, b777: 3.1 }, DZ = { a320: 2.6, a350: 4.6, b777: 4.8 };
+function ok(){ try { return typeof THREE !== 'undefined' && typeof MODEL !== 'undefined' && MODEL && typeof A !== 'undefined' && R0[ACK]; } catch (e) { return false; } }
+function geom(){ var R = R0[ACK], yf = -0.3 * R, zd = A.eye[2] + DZ[ACK], g = -A.yOff; var xr = -R - 15, zr = zd - 11, yr = yf - 0.35;
+  return { R: R, yf: yf, zd: zd, g: g, xr: xr, zr: zr, yr: yr, zt: zr - 12 }; }
+function mat(c, o){ var m = new THREE.MeshLambertMaterial({ color: c }); if (o) { for (var k in o) m[k] = o[k]; } return m; }
+function box(w, h, d, m){ return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); }
+/* façade de l'aérogare : verre et meneaux (texture dessinée) */
+function facadeTex(){ var c = document.createElement('canvas'); c.width = 512; c.height = 128; var x = c.getContext('2d'); var gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#5d7f99'); gr.addColorStop(1, '#2c4256'); x.fillStyle = gr; x.fillRect(0, 0, 512, 128);
+  x.fillStyle = '#c9d2da'; for (var i = 0; i <= 512; i += 32) x.fillRect(i, 0, 3, 128); x.fillRect(0, 60, 512, 4); x.fillRect(0, 0, 512, 6); x.fillRect(0, 122, 512, 6);
+  x.fillStyle = 'rgba(255,240,200,.35)'; for (var j = 0; j < 14; j++) x.fillRect(Math.random() * 500, 66 + Math.random() * 40, 10, 14); var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(5, 1); return t; }
+function build(){ if (B.g) { try { MODEL.remove(B.g); } catch (e) {} } var G = B.geo = geom(), grp = new THREE.Group(); grp.name = 'ps-passerelle';
+  var grey = mat(0xb9c0c7), dark = mat(0x5c646c), glass = mat(0x22384c, { emissive: new THREE.Color(0x0c1620) }), rub = mat(0x1b1d20), conc = mat(0x9aa0a6), yel = mat(0xe8b422);
+  /* aérogare */
+  var term = new THREE.Group(); var W = 60, H = 10, Dp = 16;
+  var fac = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({ map: facadeTex(), emissive: new THREE.Color(0x0a1218) })); fac.position.set(G.xr - 6, G.g + H / 2, G.zt); term.add(fac);
+  var body = box(W, H, Dp, conc); body.position.set(G.xr - 6, G.g + H / 2, G.zt - Dp / 2 - 0.05); term.add(body);
+  var roof = box(W + 2, 0.8, Dp + 3, mat(0x6f767d)); roof.position.set(G.xr - 6, G.g + H + 0.4, G.zt - Dp / 2 + 1); term.add(roof); grp.add(term);
+  /* liaison fixe aérogare → rotonde, et rotonde sur son pilier */
+  var lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk);
+  var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot);
+  var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil);
+  /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
+  /* chaque section : plancher, toit, bas de paroi opaques et grandes vitres latérales (on voit les personnes marcher) */
+  var vit = new THREE.MeshLambertMaterial({ color: 0x9fc3dd, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
+  B.tun = [0, 1].map(function(){ var t = new THREE.Group(); [[0, -0.46, 0, 1, 0.08, 1, grey], [0, 0.45, 0, 1.04, 0.1, 1.02, grey], [-0.5, -0.3, 0, 0.02, 0.32, 1, grey], [0.5, -0.3, 0, 0.02, 0.32, 1, grey], [-0.5, 0.15, 0, 0.012, 0.6, 1, vit], [0.5, 0.15, 0, 0.012, 0.6, 1, vit]].forEach(function(q){ var m = box(q[3], q[4], q[5], q[6]); m.position.set(q[0], q[1], q[2]); t.add(m); }); grp.add(t); return t; });
+  /* cabine de passerelle + soufflet + portique */
+  var cab = B.cab = new THREE.Group(); var cb = box(2.2, 2.7, 2.6, grey); cb.position.set(-1.1, 1.3, 0); cab.add(cb);
+  var cw = box(2.22, 0.9, 2.62, glass); cw.position.set(-1.1, 1.75, 0); cab.add(cw);
+  var bel = box(0.5, 2.5, 2.4, rub); bel.position.set(0.15, 1.25, 0); cab.add(bel);
+  var bum = box(0.12, 0.25, 2.2, yel); bum.position.set(0.42, 0.05, 0); cab.add(bum);
+  grp.add(cab);
+  B.leg = new THREE.Group(); var l1 = box(0.35, 1, 0.35, dark), l2 = box(0.35, 1, 0.35, dark); l1.name = 'l1'; l2.name = 'l2'; B.leg.add(l1); B.leg.add(l2);
+  var bog = box(1.2, 0.5, 3.0, dark); bog.name = 'bog'; B.leg.add(bog);
+  [-1, 1].forEach(function(s){ var wh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.45, 16), rub); wh.rotation.z = Math.PI / 2; wh.position.set(0, 0, s * 1.0); wh.name = 'w'; B.leg.add(wh); });
+  grp.add(B.leg);
+  /* marquage au sol : ligne de guidage jaune vers le poste */
+  var line = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 40), mat(0xf2c200)); line.rotation.x = -Math.PI / 2; line.position.set(0, G.g + 0.03, -8); grp.add(line);
+  B.g = grp; B.ac = ACK; MODEL.add(grp); place(); }
+/* position du tunnel et de la cabine selon l'avancée (0 = rentrée, 1 = à la porte) */
+function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) * 4.5;
+  var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.05; B.cab.position.set(cx, cy, cz);
+  var ax = G.xr + 1.6, az = G.zr + 1.2, ay = G.yr + 1.25, bx = cx - 2.2, bz = cz, by = cy + 1.25;
+  var dx = bx - ax, dz = bz - az, dy = by - ay, L = Math.sqrt(dx * dx + dz * dz), yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, L);
+  var L1 = L * 0.55, L2 = L * 0.5;
+  [[0, 0, L1, 2.7, 2.6], [1, L - L2, L, 2.5, 2.4]].forEach(function(q){ var m = B.tun[q[0]], s0 = q[1], s1 = q[2], mid = (s0 + s1) / 2, f = mid / L;
+    m.scale.set(q[4], q[3], s1 - s0); m.position.set(ax + dx * f, ay + dy * f, az + dz * f); m.rotation.set(-pitch, yaw, 0, 'YXZ');
+ });
+  var f = 0.8, px = ax + dx * f, pz = az + dz * f, py = ay + dy * f - 1.3; B.leg.position.set(px, G.g, pz); B.leg.rotation.y = yaw;
+  var hl = py - G.g - 0.6; B.leg.children.forEach(function(c){ if (c.name === 'l1' || c.name === 'l2') { c.scale.y = Math.max(0.2, hl); c.position.set(c.name === 'l1' ? -0.6 : 0.6, 0.6 + hl / 2, 0); } else if (c.name === 'bog') c.position.set(0, 0.55, 0); else c.position.y = 0.55; });
+  B.path = [[G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
+/* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
+function wanted(){ try { if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGround || Math.abs(S.V) > 0.3) return false; var ip = GD.steps.findIndex(function(s){ return s.emb === 'pax'; }), ic = GD.steps.findIndex(function(s){ return s.emb === 'crew'; });
+  if (ic < 0) return false; if (GD.i < ic) return 'parked'; if (ip < 0) return GD.i <= ic + 1 ? 'dock' : false; return GD.i <= ip ? 'dock' : false; } catch (e) { return false; } }
+
+/* ---------- personnages ---------- */
+function person(p, crew){ if (!window.__PS_PERSON__) return null; var k = crew ? (p.f ? 'f' : 'm') : (/^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé)/i.test(String(p.n).split(/\s+/)[1] || '') ? 'f' : 'm');
+  if (!crew && /enfant|\(e\)|CHD/i.test(p.n)) k = 'c';
+  var g = window.__PS_PERSON__([{ x: 0, y: 0, z: 0, k: k, pose: 'debout', dir: -1, crew: !!crew, pilot: crew && /Commandant|Copilote/.test(p.s || ''), cl: crew ? (/Commandant|Copilote/.test(p.s || '') ? 0xf4f6f8 : 0x1b2a49) : undefined }]);
+  return g; }
+function along(P, s){ var acc = 0; for (var i = 0; i < P.length - 1; i++) { var a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (acc + l >= s || i === P.length - 2) { var t = Math.min(1, Math.max(0, (s - acc) / (l || 1))); return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), end: i === P.length - 2 && t >= 1 }; } acc += l; } return { p: P[P.length - 1], yaw: 0, end: true }; }
+function plen(P){ var L = 0; for (var i = 0; i < P.length - 1; i++) L += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]); return L; }
+var MAXW = 14;
+/* appelé par l'écran d'embarquement : chaque personne arrive à la porte au moment où son nom apparaît */
+function board(k, L, gap, walk){ if (!ok()) return; clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
+  L.forEach(function(p, i){ var arr = (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); }
+function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); }); B.walkers = []; }
+function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { MODEL.remove(B.g); B.g = null; }
+    if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.dock <= 0 && !B.walkers.length) { MODEL.remove(B.g); B.g = null; } else place(); } return; }
+    if (!B.g) build(); if (B.g.parent !== MODEL) MODEL.add(B.g);
+    var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
+    var P = B.path, Lp = plen(P), now = performance.now(), V = 1.35, shown = 0;
+    B.walkers = B.walkers.filter(function(w){ var tIn = w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) B.g.remove(w.g); return false; }
+      if (s < 0 || shown >= MAXW) { if (w.g) { w.g.visible = false; } return true; }
+      if (!w.g) { w.g = person(w.p, w.crew); if (!w.g) return true; B.g.add(w.g); }
+      shown++; var a = along(P, s), bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
+      w.g.position.set(a.p[0], a.p[1] + bob, a.p[2]); w.g.rotation.set(0, a.yaw + Math.PI, Math.sin(now / 1000 * 2.6 + w.ph) * 0.03); return true; });
+  } catch (e) {} }
+/* moteur hydraulique de la passerelle (son) pendant qu'elle se déplace */
+function hum(on){ try { var c = window.SND && SND.ctx, o = SND.n && SND.n.env; if (!c || !o) return; if (on && !B.hum) { var a = c.createOscillator(), n = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); a.type = 'sawtooth'; a.frequency.value = 118; f.type = 'lowpass'; f.frequency.value = 600; n.buffer = SND.n.buf.pink; n.loop = true; var ng = c.createGain(); ng.gain.value = 0.4; n.connect(ng); ng.connect(f); a.connect(f); f.connect(g); g.connect(o); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.05, c.currentTime + 0.6); a.start(); n.start(); B.hum = { a: a, n: n, g: g }; }
+    else if (!on && B.hum) { var h = B.hum; B.hum = null; h.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.5); setTimeout(function(){ try { h.a.stop(); h.n.stop(); } catch (e) {} }, 700); } } catch (e) {} }
+requestAnimationFrame(tick);
+window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted };
+})();`;

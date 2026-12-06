@@ -63,6 +63,7 @@ function start(k){ var R0 = rec()[k]; if (R0) { finish(k, true); try { flash('Do
     if (c) { var tt = c.currentTime + 0.1 + dt; try { steps += walker(c, tt, walk, p, k === 'crew' ? (i < 2 ? 0.9 : 0.3) : (Math.random() < 0.5 ? 1 : 0.6), base); } catch (e) {} }
     R.timers.push(setTimeout(function(){ if (E.run !== R) return; E.on[k] = i + 1; p.in = 1; paint(); if (i === N - 1) { E.done[k] = true; E.run = null; save(k); paint(); try { flash(k === 'crew' ? 'Équipage à bord (' + N + ')' : 'Embarquement terminé : ' + N + ' passagers à bord', 'g'); } catch (e) {} } }, (dt + walk * 0.8) * 1000)); });
   if (!N) { E.done[k] = true; E.run = null; }
+  try { if (window.__PS_BRIDGE__) __PS_BRIDGE__.board(k, L, gap, walk); } catch (e) {}   /* personnages 3D sur la passerelle (passerelle.ts) */
   E.steps = steps; open(k); paint(); }
 function stop(){ if (E.run) { E.run.timers.forEach(clearTimeout); E.run = null; } }
 function finish(k, quiet){ stop(); var L = E.list[k].length ? E.list[k] : (k === 'crew' ? crewOf() : paxOf()); E.list[k] = L; L.forEach(function(p){ p.in = 1; }); E.on[k] = L.length; E.done[k] = true; if (!quiet) { var r = save(k); try { flash((k === 'crew' ? 'Montée à bord de l\'équipage' : 'Embarquement') + ' validé et enregistré : ' + r.n + (k === 'crew' ? ' membres' : ' passagers') + ' à bord', 'g'); } catch (e) {} } paint(); }
