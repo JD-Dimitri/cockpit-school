@@ -1,6 +1,6 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 06/12/2026 vers 16:50 (Europe/Paris). Précédente version : 04/12/2026.
+Mis à jour le 06/12/2026 vers 19:00 (Europe/Paris). Précédente version : 04/12/2026.
 
 ## Projet
 
@@ -53,6 +53,15 @@ Demande (06/12 15:45) : les cartes du dossier de vol ne correspondaient pas au v
 - **Indicatif de type OACI :** ajouté pour le B777 (B77W) et le C172 (C172). Le sous-titre des documents affichait « undefined ».
 - **Recadrage des cartes :** marge plus grande en haut et en bas, car le titre cachait le départ.
 
+## Travail du 06/12 (suite) : montée à bord de l'équipage et embarquement
+
+Demande (06/12 18:12) : ajouter, avec des bruits de pas, une étape de montée à bord de l'équipage et une étape d'embarquement des passagers, avec un écran où apparaissent les noms du manifeste validé en préparation.
+
+- **Montée à bord de l'équipage :** nouvelle étape juste après le tour avion, pour tous les appareils. Un marcheur par membre de la feuille d'équipage.
+- **Embarquement des passagers :** nouvelle étape avant la check-list « Before Start » ou la mise en route. Un bruit de pas par passager du devis de masse.
+- **Écran « Embarquement » (déplaçable) :** les noms apparaissent au fur et à mesure. Il s'ouvre au début de l'étape, avec l'œil 👁 ou avec le bouton dans le texte de l'étape.
+- **Code :** `frontend/src/legacy-ext/embarquement.ts`. La feuille d'équipage du moteur est exposée par `window.__PS_CREW__`.
+
 ## Tests du 06/12/2026
 
 | Test | `main` | `cockpit-3d` | `preparation-cartes` |
@@ -60,14 +69,17 @@ Demande (06/12 15:45) : les cartes du dossier de vol ne correspondaient pas au v
 | e2e_front | 48/48 | 48/48 | 48/48 |
 | e2e_parcours | 36/36 | 36/36 | 36/36 |
 | e2e_cartes (nouveau) | — | — | 39/39 (FMEE → LFPG, LFPO → FMEE, KJFK → LFPG) |
+| e2e_embarquement (nouveau) | — | — | 33/33 (A320, B777, H125) |
+| e2e_calc / e2e_systemes | — | — | 26/26 · 18/18 |
+| e2e_tour | — | échoue (délai de clic) | échoue (délai de clic) |
 | e2e_incidents | — | échoue (délai de clic) | échoue (délai de clic) |
 | e2e_meteo | — | — | échoue (délai de clic) |
 
-Les échecs d'e2e_incidents et d'e2e_meteo existaient déjà sur `cockpit-3d`, avant toute modification. La salle de préparation intercepte les clics de ces tests ; c'est noté dans `docs/suivi/COCKPIT-3D.md`. Les tests sont à adapter.
+Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `cockpit-3d`, avant toute modification. La salle de préparation intercepte les clics de ces tests ; c'est noté dans `docs/suivi/COCKPIT-3D.md`. Les tests sont à adapter.
 
 ## Travaux restants
 
-1. Adapter `e2e_incidents.py` et `e2e_meteo.py` à la salle de préparation, puis les relancer.
+1. Adapter `e2e_incidents.py`, `e2e_meteo.py` et `e2e_tour.py` à la salle de préparation, puis les relancer.
 2. Valider `meteo-imprevus` (marquée « NON VÉRIFIÉ » par son auteur) ; elle est incluse dans `preparation-cartes`.
 3. Hélicoptères : les cartes restent celles de New York, car tous les vols hélicoptère se déroulent à New York.
 4. Remplacer les phénomènes de saison [ESTIMÉ] de la TEMSI et de la WINTEM par une vraie prévision. Il faudrait une source de données accessible sans clé ; Windy n'est disponible qu'en lien et en vue intégrée.
@@ -108,5 +120,5 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 
 ## Jauges
 
-- JP (cartes et météo du dossier de vol) : environ 85 %
+- JP (cartes du dossier de vol et embarquement) : environ 85 %
 - JPGLOB : environ 80 %

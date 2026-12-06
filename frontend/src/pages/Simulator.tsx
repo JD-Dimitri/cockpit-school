@@ -28,6 +28,7 @@ import { A350_EXT } from '../legacy-ext/a350poste';
 import { SYSTEMES_EXT } from '../legacy-ext/systemes';
 import { PREP_EXT } from '../legacy-ext/preparation';
 import { CARTES_EXT } from '../legacy-ext/cartes';
+import { EMB_EXT } from '../legacy-ext/embarquement';
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
@@ -83,7 +84,7 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + CARTES_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
@@ -113,6 +114,11 @@ const prepare = (html: string, start = false) =>
     .replace("const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${inner}", "const svgW=(p,inner,title)=>`<svg viewBox=\"0 0 ${p.W} ${p.H}\" role=\"img\" aria-label=\"${title}\"><rect width=\"${p.W}\" height=\"${p.H}\" fill=\"#f6fbff\"/>${(title==='TEMSI'||title==='WINTEM'||title==='Carte de route')&&window.__PS_DOCBG__?window.__PS_DOCBG__(p):''}${inner}${(title==='TEMSI'||title==='Carte de route')&&window.__PS_DOCWX__?window.__PS_DOCWX__(p,XY):''}")
     // cartes des documents recadrées sur le trajet de la mission (06/12/2026) : Paris ↔ La Réunion n'était pas dans le cadre Atlantique
     .replace("function proj(c){ return c.fw?{x0:-80,x1:6,y0:36,y1:60,W:820,H:440}:{x0:-74.08,x1:-73.74,y0:40.55,y1:40.73,W:820,H:440}; }", "function proj(c){ const NA={x0:-80,x1:6,y0:36,y1:60,W:820,H:440}; if(!c.fw) return {x0:-74.08,x1:-73.74,y0:40.55,y1:40.73,W:820,H:440}; try{ const r=route(c)||[], P=r.map(q=>typeof q[0]==='string'?[q[1],q[2]]:[q[0],q[1]]).filter(q=>isFinite(q[0])&&isFinite(q[1])); if(P.length<2) return NA; let a=Math.min(...P.map(q=>q[0])), b=Math.max(...P.map(q=>q[0])), x=Math.min(...P.map(q=>q[1])), y=Math.max(...P.map(q=>q[1])); if(a>=37&&b<=59&&x>=-79&&y<=5) return NA; const pd=Math.max(2,(b-a)*0.12,(y-x)*0.08); a-=pd*1.3; b+=pd*1.9; x-=pd; y+=pd; const cl=Math.cos((a+b)/2*Math.PI/180), w=(y-x)*cl, h=b-a, k=820/440; if(w/h<k){ const nw=h*k/cl, m=(x+y)/2; x=m-nw/2; y=m+nw/2; } else { const nh=w/k, m=(a+b)/2; a=m-nh/2; b=m+nh/2; } return {x0:x,x1:y,y0:a,y1:b,W:820,H:440}; }catch(e){ return NA; } }")
+    // Montée à bord de l'équipage et embarquement des passagers (demande du 06/12/2026 18:12, legacy-ext/embarquement.ts)
+    .replace("GD.seen.add(i));}]]},\n {ph:'Cockpit',t:'Monter à bord : poste « cold & dark »'", "GD.seen.add(i));}]]},\n ...(window.__PS_EMB__?[__PS_EMB__.crewStep()]:[]),\n {ph:'Cockpit',t:'Monter à bord : poste « cold & dark »'")
+    .replace("return [...C,...P,{ph:'Fin',t:'Mission terminée'", "return [...C,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Mission terminée'")
+    .replace("return [...Cf,...P,{ph:'Fin',t:'Vol terminé'", "return [...Cf,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Vol terminé'")
+    .replace("useCrew('a320');\n/* ---------- outils de parcours ---------- */", "useCrew('a320'); window.__PS_CREW__=(k)=>useCrew(k||(typeof ACK!=='undefined'?ACK:'a320'));\n/* ---------- outils de parcours ---------- */")
     // Cartes et météo du dossier propres au vol choisi (demande du 06/12/2026 15:45, legacy-ext/cartes.ts)
     .replace("D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c);", "const __H=()=>({XY,grid,rline,svgW,apN,metar,proj,route}); D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.route(c,p,r,__H()); if(o) return o; }catch(e){}")
     .replace("D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c);", "D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.temsi(c,p,route(c),__H()); if(o) return o; }catch(e){}")
