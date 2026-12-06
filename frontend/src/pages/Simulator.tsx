@@ -25,6 +25,7 @@ import { MCP777_EXT } from '../legacy-ext/mcp777';
 import { EXT_EXT } from '../legacy-ext/exterieur';
 import { AUTOPILOTES_EXT } from '../legacy-ext/autopilotes';
 import { A350_EXT } from '../legacy-ext/a350poste';
+import { SYSTEMES_EXT } from '../legacy-ext/systemes';
 import { PREP_EXT } from '../legacy-ext/preparation';
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
@@ -81,10 +82,14 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + PREP_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
+    // petits appareils (06/12/2026) : pompes carburant nécessaires au démarrage (Learjet : STBY PUMP ; H125 : FUEL PUMP ; S-76 : BOOST)
+    .replace("canStart=st&&!cut&&S.n2[i]>=0.1; keep=!cut; }", "canStart=st&&!cut&&S.n2[i]>=0.1&&!!SYS['stbyP'+(i?'R':'L')]; keep=!cut; }")
+    .replace("else if(ACK==='h125'){ canStart=pw&&SYS.start1&&SYS.fuelSO==='OPEN';", "else if(ACK==='h125'){ canStart=pw&&SYS.start1&&SYS.fuelSO==='OPEN'&&!!SYS.fuelPump;")
+    .replace("canStart=pw&&SYS['start'+(i+1)]&&SYS['ecl'+(i+1)]!=='OFF'&&SYS['fsv'+(i+1)]==='OPEN';", "canStart=pw&&SYS['start'+(i+1)]&&SYS['ecl'+(i+1)]!=='OFF'&&SYS['fsv'+(i+1)]==='OPEN'&&!!SYS['boost'+(i+1)];")
     // A350 : deux circuits hydrauliques (VERT, JAUNE), pas de BLEU, sur les deux pages HYD de l'écran système
     .replace("[['GREEN',E.G,0.2],['BLUE',E.B,0.5],['YELLOW',E.Y,0.8]].forEach(", "(ACK==='a350'?[['GREEN',E.G,0.3],['YELLOW',E.Y,0.7]]:[['GREEN',E.G,0.2],['BLUE',E.B,0.5],['YELLOW',E.Y,0.8]]).forEach(")
     .replace("['YELLOW',s.yP,260,'ENG 2',s.es[1]===2&&s.hEP2]].forEach(", "['YELLOW',s.yP,260,'ENG 2',s.es[1]===2&&s.hEP2]].filter(r=>ACK!=='a350'||r[0]!=='BLUE').forEach(")

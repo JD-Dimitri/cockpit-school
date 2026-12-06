@@ -2,7 +2,7 @@
 
 Usage : python3 tests/e2e_incidents.py [largeur hauteur]   (sert frontend/dist sur le port 8766)
 """
-import sys
+import os, sys
 import pathlib
 from playwright.sync_api import sync_playwright
 THREE = str(pathlib.Path(__file__).resolve().parents[2] / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js')
@@ -20,7 +20,7 @@ with sync_playwright() as p:
   c.route('https://aviationweather.gov/**',lambda r:r.abort())
   c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.removeItem('ps-meteo');localStorage.removeItem('ps-wxset')}catch(e){}")
   pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.goto('http://localhost:8766/#/simulateur/go:a320:full-fw:guide')
+  pg.goto(os.environ.get('FRONT_URL', 'http://localhost:8766/') + '#/simulateur/go:a320:full-fw:guide')
   fr=None
   for _ in range(60):
     pg.wait_for_timeout(500); fr=next((f for f in pg.frames if f!=pg.main_frame),None)

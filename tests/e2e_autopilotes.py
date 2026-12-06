@@ -33,7 +33,7 @@ with sync_playwright() as p:
         check('panneau propre à l\'appareil (' + ', '.join(need) + ')', all(x in lab for x in need), lab)
         x = lambda k: fr.evaluate(f"__PS_APX__.cmd('{k}')")
         x('ap'); check('AP au sol : refusé', fr.evaluate("AP.on") is False)
-        fr.evaluate("paused=true; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+4000*FT; S.V=70; S.vu=2.5")
+        fr.evaluate("paused=true; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+4000*FT; S.V=70; S.vu=2.5; SYS.avMaster=true; SYS.avion=true; SYS.bat1=SYS.batt1=true")   # avionique en marche (sinon pas de pilote automatique)
         x('ap'); check('AP engagé en vol (ROL + VS)', fr.evaluate("AP.on && __PS_APX__.vert==='VS'"))
         x('hdg'); check('HDG : cap sélectionné, voyant', fr.evaluate("AP.lat==='HDG' && document.querySelector('#fcu [data-x=hdg]').classList.contains('on')"))
         x('alt'); check('ALT : altitude actuelle tenue', fr.evaluate("AP.althold && Math.abs(AP.alt-S.alt/FT)<30"))
