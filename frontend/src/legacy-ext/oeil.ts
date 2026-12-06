@@ -48,6 +48,7 @@ const EXT = String.raw`(function(){
   }
   function open(i){
     if (!GD.steps || !GD.steps[i]) return;
+    try { if (window.__PS_EMB__ && __PS_EMB__.eye(GD.steps[i])) return; } catch (e) {}   /* étapes d'embarquement : écran des noms (06/12/2026) */
     var c = ckl(); if (c) c.style.visibility = 'hidden';
     var docs = []; try { docs = DOCS.forStep(GD.steps[i]) || []; } catch (e) {}
     if (docs.length) { try { DOCS.open(docs[0]); } catch (e) { sheet(i); } }

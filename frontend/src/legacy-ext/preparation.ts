@@ -50,7 +50,7 @@ function T(){
     ['meteo', '🌦 Météo du vol', 20, {
       intro: 'Choisissez la météo de l\'exercice (ou gardez la météo réelle), puis lisez le METAR du terrain de départ. Les zones choisies apparaîtront au radar, sur la carte et sur la TEMSI.',
       data: 'METAR ' + dep + ' : ' + (M.raw || '—') + '\nMETAR ' + dest + ' : ' + (met(dest).raw || '—'),
-      btn: [['🌦 Choisir la météo de l\'exercice', function(){ var b = document.getElementById('ps-wxb'); if (b) b.click(); }], ['📄 Ouvrir METAR / TAF', function(){ try { DOCS.open('metar'); } catch (e) {} }]],
+      btn: [['🌦 Choisir la météo de l\'exercice', function(){ var b = document.getElementById('ps-wxb'); if (b) b.click(); }], ['📄 Ouvrir METAR / TAF', function(){ try { DOCS.open('metar'); } catch (e) {} }], ['🌍 Vraie météo du trajet (Windy)', function(){ try { var r = DOCS.route(), W = window.__PS_CARTES__ && __PS_CARTES__.windy(DOCS.ctx(), { route: function(){ return r.pts; } }); window.open(W ? W.url : 'https://www.windy.com', '_blank', 'noopener'); } catch (e) {} }]],
       q: [['qnh', 'QNH au départ (hPa)', M.qnh, 0, 'Le QNH est le groupe « Q » du METAR (ex. Q1013 → 1013 hPa) ; aux États-Unis, « A2992 » = 29,92 inHg ≈ 1013 hPa.'],
           ['ws', 'Vitesse du vent au départ (kt)', ws, 0, 'Le vent est le groupe « dddffKT » : les 3 premiers chiffres = direction, les 2 suivants = vitesse en nœuds (G = rafales).']] }],
     ['notam', '📋 NOTAM et documents', 10, {
