@@ -110,7 +110,7 @@ const EXT = String.raw`(function(){
     if (CREW.g) scene.remove(CREW.g);
     var e = A.eye, g = new T.Group(); g.visible = false; scene.add(g);
     var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86, z = e[2] + 0.12;
-    var mk = function(x, cl, k, hc){ return window.__PS_PERSON__([{ x: x, y: seatY, z: z, k: k, pose: 'assis', dir: -1, crew: true, cl: cl, hairc: hc }], g); };
+    var mk = function(x, cl, k, hc){ return window.__PS_PERSON__([{ x: x, y: seatY, z: z, k: k, pose: 'assis', dir: -1, crew: true, pilot: true, cl: cl, hairc: hc }], g); };   // pilote : chemise blanche, cravate, épaulettes
     CREW.cap = mk(e[0], 0x1b2a49, 'm', 0x3a2a1e);                                       // commandant (siège de l'œil)
     CREW.fo = A.kind === 'rw' && /r44|h125/.test(ACK) ? null : mk(-e[0], 0x1b2a49, 'f', 0x6b4a2b);   // copilote (hélicoptères légers : pilote seul)
     CREW.g = g; CREW.k = ACK;
