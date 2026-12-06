@@ -1,6 +1,6 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 06/12/2026 vers 19:00 (Europe/Paris). Précédente version : 04/12/2026.
+Mis à jour le 06/12/2026 vers 21:50 (Europe/Paris). Précédente version : 04/12/2026.
 
 ## Projet
 
@@ -66,6 +66,18 @@ Demande (06/12 18:12) : ajouter, avec des bruits de pas, une étape de montée �
 
 Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essais, mais la ligne ne montrait rien. Elle affiche désormais l'avancement (N2 et secondes restantes) ou la condition manquante. Un appui sur la ligne corrige cette condition, ou accélère le temps jusqu'à la stabilisation du moteur. Code : `frontend/src/legacy-ext/attente.ts`, avec le drapeau `window.__PS_ACCEL__` respecté par `temps.ts`.
 
+## Travail du 06/12 (soirée)
+
+- **Étape suivante** (20:54) : le bouton passe toujours à l'étape suivante. La boîte « Durée réelle » n'est plus imposée ; quand elle est ouverte, ×n accélère vraiment et « J'attends » annule. Test `e2e_duree.py`.
+- **Écran d'embarquement** (20:59) :
+  - « Manifeste » ouvre le document enregistré ;
+  - « Terminer » valide et enregistre ;
+  - « Lancer » lance le remplissage, sauf si le document est déjà rempli ;
+  - un numéro de siège ouvre le plan de cabine vu du dessus, avec la place en rouge.
+- **Passerelle 3D et marcheurs 3D** (20:56) : `legacy-ext/passerelle.ts`. En partie fait, voir MAJ-2 PASSERELLE-3D.
+- **Croix et stabilité** (21:18) : `legacy-ext/stabilite.ts`. Test `e2e_croix.py`.
+- **Sons d'ambiance** (20:56) : à faire, voir MAJ-2 SONS-AMBIANCE.
+
 ## Tests du 06/12/2026
 
 | Test | `main` | `cockpit-3d` | `preparation-cartes` |
@@ -73,8 +85,10 @@ Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essa
 | e2e_front | 48/48 | 48/48 | 48/48 |
 | e2e_parcours | 36/36 | 36/36 | 36/36 |
 | e2e_cartes (nouveau) | — | — | 39/39 (FMEE → LFPG, LFPO → FMEE, KJFK → LFPG) |
-| e2e_embarquement (nouveau) | — | — | 33/33 (A320, B777, H125) |
+| e2e_embarquement (nouveau) | — | — | 45/45 (A320, B777, H125) |
 | e2e_attente (nouveau) | — | — | 7/7 |
+| e2e_duree (nouveau) | — | — | 3/3 |
+| e2e_croix (nouveau) | — | — | 8/8 |
 | e2e_calc / e2e_systemes | — | — | 26/26 · 18/18 |
 | e2e_tour | — | échoue (délai de clic) | échoue (délai de clic) |
 | e2e_incidents | — | échoue (délai de clic) | échoue (délai de clic) |
@@ -84,7 +98,8 @@ Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `co
 
 ## Travaux restants
 
-1. Adapter `e2e_incidents.py`, `e2e_meteo.py` et `e2e_tour.py` à la salle de préparation, puis les relancer.
+1. Sons d'ambiance manquants : véhicules de piste, coffres à bagages, annonces de l'aérogare, volumes par famille. Ensuite, passerelle : capture rapprochée des marcheurs et personnages en cabine pendant l'embarquement.
+2. Adapter `e2e_incidents.py`, `e2e_meteo.py` et `e2e_tour.py` à la salle de préparation, puis les relancer.
 2. Valider `meteo-imprevus` (marquée « NON VÉRIFIÉ » par son auteur) ; elle est incluse dans `preparation-cartes`.
 3. Hélicoptères : les cartes restent celles de New York, car tous les vols hélicoptère se déroulent à New York.
 4. Remplacer les phénomènes de saison [ESTIMÉ] de la TEMSI et de la WINTEM par une vraie prévision. Il faudrait une source de données accessible sans clé ; Windy n'est disponible qu'en lien et en vue intégrée.
