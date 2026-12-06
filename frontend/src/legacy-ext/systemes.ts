@@ -49,7 +49,10 @@ var sf0 = stepsFor; stepsFor = function(){ var st = sf0.apply(this, arguments); 
   if (ACK === 'lj60') { var a = find(/^ENG START R/); if (a) a[0].items.splice(a[1], 0, it('STBY PUMP L et R ON (pression carburant)', function(){ return SYS.stbyPL && SYS.stbyPR; }, set(['stbyPL', 'stbyPR']), '[data-sw="stbyPL"]'));
     var g = find(/^GEN L et R ON/); if (g) g[0].items.splice(g[1] + 1, 0, it('HYD PUMP L et R ON', function(){ return SYS.hydPL && SYS.hydPR; }, set(['hydPL', 'hydPR']), '[data-sw="hydPL"]'),
       it('AVIONICS ON', on('avMaster'), set(['avMaster']), '[data-sw="avMaster"]'), it('PRESS SOURCE BOTH, contrôleur AUTO', function(){ return SYS.pressSrc === 'BOTH'; }, set(['pressSrc'], 'BOTH'), '[data-sw="pressSrc"]'),
-      it('XPDR ALT', function(){ return SYS.xpdr === 'ALT'; }, function(){ SYS.xpdr = 'ALT'; try { pedSync(); } catch (e) {} }, '[data-pd="xpdr"]')); }
+      it('XPDR ALT', function(){ return SYS.xpdr === 'ALT'; }, function(){ SYS.xpdr = 'ALT'; try { pedSync(); } catch (e) {} }, '[data-pd="xpdr"]'));
+    // amortisseur de lacet engagé après le décollage (sans lui : roulis hollandais)
+    for (var q = 0; q < st.length; q++) { if (st[q].ph !== 'Décollage' && st[q].ph !== 'Montée') continue; var its = st[q].items || [], j2 = its.findIndex(function(x){ return /train|gear/i.test(x[0]); });
+      if (j2 >= 0) { its.splice(j2 + 1, 0, it('YD ON (amortisseur de lacet)', function(){ return !!SYS.yd; }, function(){ SYS.yd = true; }, '#fcu [data-x="yd"]')); break; } } }
   if (ACK === 'h125') { var h = find(/^ENG START/); if (h) h[0].items.splice(h[1], 0, it('FUEL PUMP ON', on('fuelPump'), set(['fuelPump']), '[data-sw="fuelPump"]'));
     var t = find(/^Twist grip FLIGHT/); if (t) t[0].items.splice(t[1] + 1, 0, it('AVIONICS ON', on('avMaster'), set(['avMaster']), '[data-sw="avMaster"]')); }
   if (ACK === 's76') { var s1 = find(/^START 2/); if (s1) s1[0].items.splice(s1[1], 0, it('BOOST 1 et 2 ON', function(){ return SYS.boost1 && SYS.boost2; }, set(['boost1', 'boost2']), '[data-sw="boost1"]'));
