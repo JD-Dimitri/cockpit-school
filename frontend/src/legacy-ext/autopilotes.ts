@@ -7,8 +7,10 @@
  *  - Learjet 60 : panneau de commande du directeur de vol et du pilote automatique Collins Pro Line 4 : HDG, NAV, APR, BC, ALT,
  *    VS, SPD (montée ou descente à vitesse tenue), 1/2 BANK, YD, AP, AP/YD DISC, molettes HDG, ALT SEL et VS.
  *  Chaque bouton commande le pilote automatique du simulateur ; voyants allumés quand le mode est actif.
- *  [SIMPLIFIÉ] : NAV suit la route du plan de vol ; REV et BC suivent l'axe de l'ILS à l'envers comme LOC ; SPD monte à 1 500 ft/min
- *  ou descend à 2 000 ft/min vers l'altitude affichée ; 1/2 BANK et YD sont affichés (pas de modèle de lacet séparé). */
+ *  REV / BC : suit l'axe arrière du localizer (approche par l'autre extrémité, cap de l'ILS + 180°), sans alignement de descente.
+ *  1/2 BANK : inclinaison du pilote automatique limitée à 12,5° au lieu de 25°. YD : amortisseur de lacet ; sans lui, le Learjet
+ *  entre en roulis hollandais (oscillation lacet-roulis peu amortie) dans la turbulence ou après un coup de manche [ESTIMÉ].
+ *  [SIMPLIFIÉ] : NAV suit la route du plan de vol ; SPD monte à 1 500 ft/min ou descend à 2 000 ft/min vers l'altitude affichée. */
 export const AUTOPILOTES_EXT = String.raw`(function(){
 if (window.__PS_APX__ || typeof buildFCU !== 'function') return;
 var X = window.__PS_APX__ = { vert: null, arm: false };
@@ -42,18 +44,19 @@ function cmd(c){
   if (c === 'ap') { if (!air()) { flash('AP : en vol seulement', 'am'); return; } AP.on = !AP.on;
     if (AP.on) { AP.lat = 'HDG'; X.lat = 'ROL'; AP.hdg = Math.round(wrap360(S.psi * R2D)); var vs = Math.round(S.vu / FT * 60 / 100) * 100; X.vert = 'VS'; AP.vs = Math.max(400, Math.abs(vs)); AP.alt = vs >= 0 ? Math.max(AP.alt, Math.round(S.alt / FT / 100) * 100 + 500) : Math.min(AP.alt, Math.round(S.alt / FT / 100) * 100 - 500); }
     flash(AP.on ? 'AP engagé : ROL, VS ' + (AP.vs || 0) + ' ft/min' : 'AP désengagé', 'am'); }
-  else if (c === 'disc') { AP.on = false; SYS.yd = false; flash('AP/YD DISC : pilote automatique et amortisseur de lacet désengagés', 'red'); }
+  else if (c === 'disc') { AP.on = false; AP.bc = false; SYS.yd = false; flash('AP/YD DISC : pilote automatique et amortisseur de lacet désengagés', 'red'); }
   else if (c === 'hdg') { AP.lat = 'HDG'; X.lat = 'HDG'; }
   else if (c === 'nav') { if (!window.FPLN || !FPLN.pts || FPLN.pts.length < 2) { flash('NAV : pas de route active', 'am'); return; } AP.lat = 'NAV'; X.lat = 'NAV'; }
-  else if (c === 'apr' || c === 'rev' || c === 'bc') { try { fcu320('appr'); } catch (e) { AP.appr = !AP.appr; } X.lat = AP.appr ? (c === 'apr' ? 'APR' : c.toUpperCase()) : X.lat; }
+  else if (c === 'apr' || c === 'rev' || c === 'bc') { var was = AP.appr && ((c === 'apr') === !AP.bc); if (was) { AP.appr = false; AP.bc = false; } else { AP.appr = true; AP.bc = c !== 'apr'; AP.gsCap = false; SYS.loc = true; }
+    X.lat = AP.appr ? (c === 'apr' ? 'APR' : c.toUpperCase()) : 'HDG'; if (AP.bc) flash((c === 'rev' ? 'REV' : 'BC') + ' : axe arrière du localizer, pas d\'alignement de descente (descente en VS ou ALT)', 'am'); }
   else if (c === 'alt') { AP.alt = Math.round(S.alt / FT / 20) * 20; AP.althold = true; X.vert = 'ALT'; X.arm = false; }
   else if (c === 'vs') { X.vert = 'VS'; AP.althold = false; if (!AP.vs) AP.vs = 1000; }
   else if (c === 'up' || c === 'dn') { var s2 = c === 'up' ? 1 : -1; if (X.vert === 'ALT') AP.alt += 20 * s2; else { X.vert = 'VS'; var tv = (AP.alt > S.alt / FT ? 1 : -1) * (AP.vs || 500) + s2 * 100; AP.vs = Math.max(100, Math.abs(tv)); if (tv * (AP.alt - S.alt / FT) < 0) AP.alt = Math.round(S.alt / FT / 100) * 100 + Math.sign(tv) * 1000; } }
   else if (c === 'arm') { X.arm = !X.arm; flash(X.arm ? 'ARM : capture de ' + AP.alt + ' ft armée' : 'ARM désarmé', 'am'); }
   else if (c === 'baro') { flash('BARO : calage ' + (SYS.baroL || 1013) + ' hPa (' + ((SYS.baroL || 1013) / 33.8639).toFixed(2) + ' inHg)', 'am'); }
   else if (c === 'spd') { X.vert = 'SPD'; AP.althold = false; AP.vs = AP.alt > S.alt / FT ? 1500 : 2000; X.spd = Math.round(casFromTas(S.V, S.alt) / KT); }
-  else if (c === 'half') { SYS.halfBank = !SYS.halfBank; }
-  else if (c === 'yd') { SYS.yd = !SYS.yd; }
+  else if (c === 'half') { SYS.halfBank = !SYS.halfBank; flash(SYS.halfBank ? '1/2 BANK : inclinaison limitée à 12,5°' : '1/2 BANK coupé : inclinaison jusqu\'à 25°', 'am'); }
+  else if (c === 'yd') { SYS.yd = !SYS.yd; if (SYS.yd) DR.a = DR.v = 0; }
   try { fcuSync(); } catch (e) {} sync(); }
 function sync(){ try {
   var f = $('fcu'); if (!f || !f.classList.contains('apx')) return;
@@ -67,6 +70,16 @@ function sync(){ try {
 setInterval(function(){ try { var f = $('fcu'); if (typeof ACK !== 'undefined' && (ACK === 'c172' || ACK === 'lj60') && f && !f.classList.contains('apx') && MI) build(ACK); } catch (e) {} sync(); }, 500);   // aussi si un autre module a reconstruit le panneau
 var b0 = buildFCU; buildFCU = function(){ if (typeof ACK !== 'undefined' && (ACK === 'c172' || ACK === 'lj60')) return build(ACK); var f = $('fcu'); if (f) f.classList.remove('apx'); return b0.apply(this, arguments); };
 var fs0 = fcuSync; fcuSync = function(){ var r = fs0.apply(this, arguments); sync(); return r; };
+/* roulis hollandais du Learjet 60 sans amortisseur de lacet : oscillateur lacet-roulis (période ≈ 3,5 s, amortissement 0,05 sans YD,
+   0,6 avec), excité par la turbulence et les coups de manche ; il s'ajoute au roulis et au cap [ESTIMÉ] */
+var DR = { a: 0, v: 0, lastRin: 0 };
+window.__PS_DUTCH__ = function(st, dt, a){
+  if (ACK !== 'lj60' || st.onGround || st.V < 40) { DR.a = DR.v = 0; return; }
+  var w = 2 * Math.PI / 3.5, z = SYS.yd ? 0.6 : 0.05, turb = (typeof WXR !== 'undefined' && WXR.turb) || 0, f = (Math.random() - 0.5) * (0.4 + turb * 4) * D2R;
+  var rin = (typeof IN !== 'undefined' && IN.roll) || 0; f += (rin - DR.lastRin) * 6 * D2R; DR.lastRin = rin;
+  DR.v += (-w * w * DR.a - 2 * z * w * DR.v) * dt + f; DR.a += DR.v * dt; DR.a = Math.max(-8 * D2R, Math.min(8 * D2R, DR.a));
+  st.ph += DR.v * dt * 0.8; st.psi += DR.a * 0.35 * dt; };
+X.DR = DR;
 X.cmd = cmd; X.build = build;
 try { if (typeof ACK !== 'undefined' && (ACK === 'c172' || ACK === 'lj60')) build(ACK); } catch (e) {}
 })();`;

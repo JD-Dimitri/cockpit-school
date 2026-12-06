@@ -43,6 +43,13 @@ with sync_playwright() as p:
         else:
             x('alt+'); x('alt+'); x('spd'); check('SPD : montée vers l\'altitude affichée', fr.evaluate("__PS_APX__.vert==='SPD' && AP.vs>0 && AP.alt>S.alt/FT"))
             x('yd'); x('half'); check('YD et 1/2 BANK : voyants', fr.evaluate("document.querySelector('#fcu [data-x=yd]').classList.contains('on') && document.querySelector('#fcu [data-x=half]').classList.contains('on')"))
+            # 1/2 BANK : inclinaison réelle limitée à 12,5° dans un virage commandé
+            r = fr.evaluate("""(async()=>{ AP.lat='HDG'; AP.hdg=Math.round(wrap360(S.psi*R2D+120)); paused=false; let m=0; for(let i=0;i<40;i++){ await new Promise(z=>setTimeout(z,100)); m=Math.max(m,Math.abs(S.ph*R2D)); } paused=true; return m; })()""")
+            check('1/2 BANK : inclinaison du virage ≤ 13°', 0 < r <= 13.5, r)
+            # YD : roulis hollandais amorti avec, persistant sans
+            d = fr.evaluate("""(()=>{ const f=(yd)=>{ SYS.yd=yd; const st={onGround:false,V:120,ph:0,psi:0}; __PS_APX__.DR.a=0.06; __PS_APX__.DR.v=0; const r0=Math.random; Math.random=()=>0.5; let m=0; for(let i=0;i<500;i++){ __PS_DUTCH__(st,0.02,A); if(i>=325) m=Math.max(m,Math.abs(__PS_APX__.DR.a)); } Math.random=r0; return m; };   /* amplitude sur les 3,5 dernières secondes */ return [f(false), f(true)]; })()""")
+            check('YD : sans lui le roulis hollandais persiste, avec lui il s\'amortit', d[0] > 0.02 and d[1] < 0.002, d)
+            x('bc'); check('BC : axe arrière, pas de capture d\'alignement de descente', fr.evaluate("AP.appr && AP.bc && !AP.gsCap && document.querySelector('#fcu [data-x=bc]').classList.contains('on')"))
             x('disc'); check('AP/YD DISC : tout désengagé', fr.evaluate("!AP.on && !SYS.yd"))
         fr.evaluate("S.onGround=true; S.alt=elevAt(S.lat,S.lon); paused=false")
         check('aucune erreur JavaScript', not errs, errs[:2])
