@@ -47,6 +47,7 @@ function airports(){
   var L = [];
   try { if (ATC && ATC.dep) L.push(ATC.dep); } catch (e) {}
   try { if (MI && MI.dest) L.push(MI.dest); } catch (e) {}
+  try { var cx = DOCS.ctx(); if (cx && cx.altn) L.push(cx.altn); } catch (e) {}   /* dégagement : même météo choisie (06/12/2026, cartes.ts) */
   for (var k in WXS.met) L.push(k);
   return L.filter(function(k, i){ return L.indexOf(k) === i && APTS[k]; });
 }

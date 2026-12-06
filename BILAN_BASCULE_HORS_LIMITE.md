@@ -1,104 +1,112 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 04/12/2026 (Europe/Paris). Précédente version : 03/12/2026 à 16:50, sur l'autre compte.
+Mis à jour le 06/12/2026 vers 16:50 (Europe/Paris). Précédente version : 04/12/2026.
 
 ## Projet
 
 Cockpit School : simulateur de cockpit et école de pilotage dans le navigateur. Le modèle de référence est l'A320. L'interface est en français, avec la priorité au mobile.
 
-## Dépôt et branche
+## Dépôt et branches
 
-- Dépôt : https://github.com/JD-Dimitri/cockpit-school
-- Branche de travail : `reprise-0412`, créée le 04/12 depuis `calc-convert` (c2bf8cf), avec la branche `narration` (30/11) fusionnée dedans. Aucune fusion dans `main` sans autorisation.
-- La version autonome `cockpit-school_UPGRADE_TRAD_ENAC-02-12b.html` (02/12) correspond à un état antérieur de `calc-convert` ; `calc-convert` va plus loin (03/12).
-- Dernier commit : e620102 (check-list stable et bilan). Précédent : 37d1fed.
-- État Git au moment du bilan : propre, poussé.
+Dépôt : https://github.com/JD-Dimitri/cockpit-school
+
+| Branche | État au 06/12 16:50 | Rôle |
+|---|---|---|
+| `main` | Fusion de la PR #2 (`reprise-0412`) le 06/12 à 05:22 | Base commune |
+| `cockpit-3d` | 6 commits de plus que `main` (dernier le 06/12 à 12:37) | Chantier « détails 3D et outils du cockpit ». Correspond à la version autonome `cockpit-school-06-12-cockpit-3d.html` |
+| `meteo-imprevus` | 1 commit marqué par son auteur « NON VÉRIFIÉ » | Imprévus météo en vol et premier recadrage des cartes |
+| **`preparation-cartes`** | Branche de travail de cette session : `cockpit-3d` + `meteo-imprevus` (fusion sans conflit) + correctif des cartes | Cartes et météo du dossier de vol propres au vol choisi |
+| `calc-convert`, `reprise-0412` | Entièrement incluses dans `main` | Historique |
+
+- Aucune fusion dans `main` sans autorisation.
+- Dernier commit : voir `git log -1 origin/preparation-cartes`.
 - Auteur des commits : `JD Dimitri <254750674+JD-Dimitri@users.noreply.github.com>`. Aucune ligne d'attribution à une IA.
+- Il n'y a ni `AGENTS.md` ni workflow GitHub Actions dans le dépôt, donc aucun résultat de CI.
 
 ## Architecture (rappel pour reprendre)
 
 - `frontend/` : React et esbuild. `node build.mjs` produit `dist/`.
 - `legacy/plane-trajectories.html` : le moteur, exécuté dans une iframe.
   - Il est modifié par remplacement de chaînes dans `frontend/src/pages/Simulator.tsx` (fonction prepare).
-  - Ses extensions sont dans `frontend/src/legacy-ext/*.ts`. Elles sont installées une par une, avec une relance automatique ; chacune est idempotente grâce à `window.__PS_xxx__`.
+  - Ses extensions sont dans `frontend/src/legacy-ext/*.ts`.
 - Version autonome : `python3 tools/standalone.py sortie.html --three frontend/node_modules/three/build/three.min.js`.
-- Suivi des demandes : `docs/suivi/MAJ-2.md` et `docs/suivi/MAJ2-BIS.md`.
+- Tests : servir `frontend/dist` sur le port 8766. Les tests lisent three.js dans `../plane-trajectories-simulator/tests/node_modules/three/build/three.min.js` : créer ce dossier, ou définir `THREE_PATH` (pris en compte par une partie des tests seulement).
+- Suivi : `docs/suivi/MAJ-2.md`, `docs/suivi/MAJ2-BIS.md`, `docs/suivi/COCKPIT-3D.md`.
 
-## Fonctionnalités réalisées (dernières sessions)
+## Travail du 06/12 (cette session) : cartes du dossier de vol
 
-| Fonctionnalité | Implémenté | Testé | Poussé |
+Demande (06/12 15:45) : les cartes du dossier de vol ne correspondaient pas au vol choisi. Pour un vol Réunion → Paris, la météo devait venir des boutons ou de windy.com, et toutes les étapes (METAR…) devaient figurer sur les cartes.
+
+**Cause.** Pour tous les avions :
+- la carte de route, la TEMSI et la WINTEM étaient dessinées pour New York → Paris (titre « Atlantique Nord », courant-jet et orages près de Terre-Neuve) ;
+- la SID était toujours « KJFK 31L » ;
+- les TAF étaient des exemples figés du 02/12.
+
+**Correction** (`frontend/src/legacy-ext/cartes.ts`, crochets dans `Simulator.tsx`) :
+- **Carte de route :** cadrée sur le trajet, avec les distances cumulées et les aérodromes du trajet accompagnés de leur METAR (VMC ou IMC).
+- **TEMSI :** météo choisie, aérodromes en IMC ou en orage, et phénomènes de saison selon les latitudes survolées [ESTIMÉ].
+- **WINTEM :** zone du trajet [ESTIMÉ], avec la composante de vent le long de la route.
+- **METAR et TAF :** départ, destination, dégagement et aérodromes du trajet. La TAF est [ESTIMÉE], construite à partir du METAR.
+- **SID et approche :** terrain et piste du vol choisi.
+- **Lien Windy :** vraie météo centrée sur le trajet, sous les documents météo, avec un bouton dans la salle de préparation.
+- **Dégagement :** il reçoit lui aussi la météo choisie.
+- **Indicatif de type OACI :** ajouté pour le B777 (B77W) et le C172 (C172). Le sous-titre des documents affichait « undefined ».
+- **Recadrage des cartes :** marge plus grande en haut et en bas, car le titre cachait le départ.
+
+## Tests du 06/12/2026
+
+| Test | `main` | `cockpit-3d` | `preparation-cartes` |
 |---|---|---|---|
-| Langues fr, en, de, it, es, ja, ar ; drapeaux ronds ; en-tête mobile | oui | oui | oui |
-| Tests de niveau plus difficiles et formules dans toutes les corrections | oui | oui | oui |
-| Cours III « Sélection ENAC (très sélectif) » | oui | oui | oui |
-| Cours : termes soulignés et cliquables, calculs détaillés | oui | oui | oui |
-| Œil 👁 sur chaque étape de la check-list | oui | oui (390×844, 26 sur 26) | oui |
-| Check-list stable et défilable (plus de saut) | oui | oui | oui |
-| Bouton Météo (12 situations) et pluie, neige, grêle en 3D | oui | en partie (vue extérieure seulement) | oui |
-| Caméra jamais sous le sol | oui | en partie | oui |
-| Hublots et pare-brise transparents, pilotes, passagers réalistes, zoom Poste / Hublot / Moteur | oui | en partie | oui |
-| Traduction complète (tradtot) | lot 1 seulement | lot 1 | oui |
-| Narration (30/11) : instructeur à voix masculine qui présente les étapes, commandant et copilote qui commentent le dossier de vol, sous-titres, explication de chaque document ouvert, pas et bagages synthétisés (`legacy-ext/narration.ts`) | oui | oui (A320, PC et téléphone) | oui, fusionnée le 04/12 dans `reprise-0412` |
+| e2e_front | 48/48 | 48/48 | 48/48 |
+| e2e_parcours | 36/36 | 36/36 | 36/36 |
+| e2e_cartes (nouveau) | — | — | 39/39 (FMEE → LFPG, LFPO → FMEE, KJFK → LFPG) |
+| e2e_incidents | — | échoue (délai de clic) | échoue (délai de clic) |
+| e2e_meteo | — | — | échoue (délai de clic) |
 
-Rien n'est déployé en production.
-
-## Tests du 04/12/2026
-
-- Après la fusion de `narration` dans `reprise-0412` : la compilation (`node build.mjs`) réussit, sans conflit de fusion.
-- `e2e_front.py` et `e2e_parcours.py` ont été lancés puis arrêtés à la demande de l'auteur : **pas de résultat**. Ils sont à relancer en premier lors de la reprise.
-- three.js r128 s'obtient par `npm pack three@0.128.0` (le registre npm répondait le 04/12).
-
-## Tests exécutés (03/12/2026)
-
-- `tests/e2e_front.py` : 48 vérifications sur 48 réussies.
-- `tests/e2e_parcours.py` : 36 vérifications sur 36 réussies.
-- Test de la check-list sur téléphone (Playwright, 390×844, A320, étape 11) : 0 reconstruction en 6 s, position de lecture stable, 26 œils pour 26 étapes.
-- `tests/e2e_meteo.py` (176 vérifications, environ 15 min) : pas relancé depuis le passage à la 3D.
-- `tests/e2e_radio.py` : 5 échecs « Répéter », présents depuis longtemps et sans lien avec ces changements.
-
-Pour lancer les tests, servir `frontend/dist` sur le port 8766 : `cd frontend/dist && python3 -m http.server 8766`.
-
-## Résultats CI
-
-Aucun résultat GitHub Actions n'a été consulté pendant cette session. Ils sont à vérifier lors de la reprise.
+Les échecs d'e2e_incidents et d'e2e_meteo existaient déjà sur `cockpit-3d`, avant toute modification. La salle de préparation intercepte les clics de ces tests ; c'est noté dans `docs/suivi/COCKPIT-3D.md`. Les tests sont à adapter.
 
 ## Travaux restants
 
-1. Vérifier en vol que rien ne traverse le cockpit, et que le paysage se voit par les hublots depuis la cabine.
-2. Valider les vues zoom « Hublot » et « Poste » sur téléphone (distances : poste 11 m, hublot 7 m, moteur 8 m, dans `legacy-ext/hublots.ts`).
-3. Relancer `tests/e2e_meteo.py` après le passage à la 3D.
-4. tradtot : traduire le reste du projet (vol, Académie, QCM, documents). Seul le lot 1, environ 340 clés par langue, est fait.
-5. Ajouter un encadré « Détail du calcul » aux formules générales des cours qui n'en ont pas encore.
-6. Éventuellement, afficher l'aile depuis la cabine.
-
-## Raccourcis
-
-« ->pcic » : prends en compte ce que j'ai dit, implémente, continue. « ->bil_hlim » : mettre à jour ce fichier. Liste complète : `docs/suivi/MAJ-2.md`.
+1. Adapter `e2e_incidents.py` et `e2e_meteo.py` à la salle de préparation, puis les relancer.
+2. Valider `meteo-imprevus` (marquée « NON VÉRIFIÉ » par son auteur) ; elle est incluse dans `preparation-cartes`.
+3. Hélicoptères : les cartes restent celles de New York, car tous les vols hélicoptère se déroulent à New York.
+4. Remplacer les phénomènes de saison [ESTIMÉ] de la TEMSI et de la WINTEM par une vraie prévision. Il faudrait une source de données accessible sans clé ; Windy n'est disponible qu'en lien et en vue intégrée.
+5. **R3DI (immersion 3D réaliste), cahier des charges du 06/12 15:29.** Audit fait : Three.js r128, tout en formes simples, aucun glTF, aucun squelette, son sans spatialisation. Aucun développement R3DI n'est fait. La branche à créer est `realistic-3d-immersion`, à partir de `cockpit-3d` (ou de `preparation-cartes` si cette branche est validée).
+6. Reprises plus anciennes :
+   - vérifier en vol que rien ne traverse le cockpit ;
+   - valider les vues zoom sur téléphone ;
+   - poursuivre tradtot (seul le lot 1 est traduit).
 
 ## Blocages
 
-Aucun blocage technique. La seule contrainte est le quota d'usage : environ 90 % du quota hebdomadaire était consommé à 14:57.
+Aucun blocage technique.
 
 ## Décisions attendues de l'utilisateur
 
+- Fusionner `cockpit-3d`, `meteo-imprevus` et `preparation-cartes` dans `main` : oui ou non.
+- Point de départ de R3DI et accord pour créer `realistic-3d-immersion`.
 - Sons de moteur propres à chaque appareil : oui ou non.
 - Google 3D Tiles pour la version Pro : oui ou non.
 
+## Raccourcis
+
+- « ->pcic » : prends en compte ce que j'ai dit, implémente, continue.
+- « ->bil_hlim » : mettre à jour ce fichier.
+- Liste complète : `docs/suivi/MAJ-2.md`.
+
 ## Prochaine action concrète
 
-Le 04/12, l'auteur a mis ce projet en pause pour un autre projet prioritaire. À la reprise, relancer d'abord `e2e_front.py` et `e2e_parcours.py` sur `reprise-0412`, puis vérifier la narration (début d'un vol guidé A320). Ensuite :
-
-
-Ouvrir `#/simulateur/go:a320:full-fw:guide`, passer en vol, marcher en cabine (vue walk), puis vérifier les hublots et le pare-brise sous la pluie. Corriger ce qui traverse encore, puis relancer `tests/e2e_meteo.py`.
+Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Choisir « Air France · La Réunion → Paris-CDG », puis ouvrir la salle de préparation et le dossier de vol (Carte de route, TEMSI, WINTEM, METAR). Vérifier que les cartes changent avec le vol choisi et avec la météo choisie par le bouton.
 
 ## Comptes IA
 
 | Environnement | Statut |
 |---|---|
-| Claude (cette session) | ACTIF, proche de la limite hebdomadaire. Date de réinitialisation non communiquée. |
+| Claude (cette session) | ACTIF |
+| Autre compte (chantier `cockpit-3d`) | Actif le 06/12 jusqu'à 12:37 ; statut actuel À VÉRIFIER |
 | ChatGPT, Codex, Z.AI | À VÉRIFIER |
 
 ## Jauges
 
-- JP (vue 3D, météo, check-list) : environ 75 %
-- JPGLOB (projet entier) : environ 78 %
+- JP (cartes et météo du dossier de vol) : environ 85 %
+- JPGLOB : environ 80 %
