@@ -24,6 +24,7 @@ import { VUESOL_EXT } from '../legacy-ext/vuesol';
 import { MCP777_EXT } from '../legacy-ext/mcp777';
 import { EXT_EXT } from '../legacy-ext/exterieur';
 import { AUTOPILOTES_EXT } from '../legacy-ext/autopilotes';
+import { A350_EXT } from '../legacy-ext/a350poste';
 import { PREP_EXT } from '../legacy-ext/preparation';
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
@@ -80,10 +81,13 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + PREP_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + PREP_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
+    // A350 : deux circuits hydrauliques (VERT, JAUNE), pas de BLEU, sur les deux pages HYD de l'écran système
+    .replace("[['GREEN',E.G,0.2],['BLUE',E.B,0.5],['YELLOW',E.Y,0.8]].forEach(", "(ACK==='a350'?[['GREEN',E.G,0.3],['YELLOW',E.Y,0.7]]:[['GREEN',E.G,0.2],['BLUE',E.B,0.5],['YELLOW',E.Y,0.8]]).forEach(")
+    .replace("['YELLOW',s.yP,260,'ENG 2',s.es[1]===2&&s.hEP2]].forEach(", "['YELLOW',s.yP,260,'ENG 2',s.es[1]===2&&s.hEP2]].filter(r=>ACK!=='a350'||r[0]!=='BLUE').forEach(")
     // pilotes automatiques (06/12/2026) : axe arrière du localizer (REV / BC), demi-inclinaison (1/2 BANK), amortisseur de lacet (YD)
     .replace("if(IL2&&IL2.d<40000) tgt=", "if(IL2&&AP.bc&&IL2.d<40000){ const R0=rwStart(MI.dest,MI.destRw), lb=wrapPi((brg(st.lat,st.lon,R0.lat,R0.lon)-wrap360(IL2.crs+180))*D2R)*R2D; tgt=wrap360(IL2.crs+180+clamp(lb*3.5,-35,35)); } else if(IL2&&IL2.d<40000) tgt=")
     .replace("phT=clamp(e*1.6,nearG?-3:-25,nearG?3:25)*D2R", "BLIM=(typeof SYS!=='undefined'&&SYS.halfBank?12.5:25), phT=clamp(e*1.6,nearG?-3:-BLIM,nearG?3:BLIM)*D2R")
