@@ -21,7 +21,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replac
 /* feuille d'équipage et manifeste validés pendant la préparation (par appareil, enregistrés par le moteur) */
 function sheet(){ try { if (window.__PS_CREW__) return __PS_CREW__() || {}; } catch (e) {} try { return DOCS.ctx().crew || {}; } catch (e) { return {}; } }
 function crewOf(){ var c = sheet(); var L = [];
-  [['cdb', 'Commandant de bord'], ['opl', 'Copilote (OPL)'], ['cc', 'Chef de cabine'], ['pnc2', c.g2 || 'PNC'], ['pnc3', c.g3 || 'PNC'], ['pnc4', c.g4 || 'PNC']].forEach(function(r){ var n = String(c[r[0]] || '').trim(); if (n) L.push({ n: n, s: r[1], f: /Hôtesse|Chef de cabine/.test(r[1]) && /a$|e$/i.test(n.split(/\s+/)[0]) }); });
+  [['cdb', 'Commandant de bord'], ['opl', 'Copilote (OPL)'], ['cc', 'Chef de cabine'], ['pnc2', c.g2 || 'PNC'], ['pnc3', c.g3 || 'PNC'], ['pnc4', c.g4 || 'PNC']].forEach(function(r){ var n = String(c[r[0]] || '').trim(); if (n) L.push({ n: n, s: r[1], f: window.__PS_SEXE__ ? /f$/.test(__PS_SEXE__(n)) : (/Hôtesse|Chef de cabine/.test(r[1]) && /a$|e$/i.test(n.split(/\s+/)[0])) }   /* sexe du personnage = sexe du prénom, pilotes compris (07/12/2026 14:35) */); });
   if (!L.length) L.push({ n: 'Pilote', s: 'Commandant de bord' }); return L; }
 function paxOf(){ var c = sheet(), L = String(c.paxl || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){ var p = l.split(/\s*[·|;]\s*/); return { n: p[0], s: (p[1] || '').toUpperCase() }; });
   /* nombre de passagers du devis de masse supérieur à la liste nominative : les autres sont comptés (un bruit de pas chacun) sans nom */

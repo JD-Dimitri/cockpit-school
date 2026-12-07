@@ -85,7 +85,10 @@ export const SALLE3D_EXT = String.raw`(function(){
       cv.onclick = function(){ SL.cam = (SL.cam + 1) % VIEWS.length; lastT = 0; }; cx = cv.getContext('2d'); img = cx.createImageData(W, H); buf = new Uint8Array(W * H * 4); }
     if (cv.parentNode !== room) room.insertBefore(cv, room.firstChild);
     var now = performance.now(); if (now - lastT < 160) return; lastT = now;
-    if (!SL.built || (!h && window.__PS_HUMAN__ && __PS_HUMAN__.ready())) { if (rt) rt.dispose(); SL.built = false; build(); }
+    // commandant changé dans la fiche équipage (ou son sexe) → la scène est refaite : pilote = femme → personnage = femme, sinon homme
+    var cdbNow = ''; if (now - (SL.crewT || 0) > 2000) { SL.crewT = now; try { cdbNow = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} }
+    var crewChanged = cdbNow && SL.pilot && cdbNow !== SL.pilot.name;
+    if (!SL.built || crewChanged || (!h && window.__PS_HUMAN__ && __PS_HUMAN__.ready())) { if (rt) rt.dispose(); if (h && window.__PS_HUMAN__) { try { __PS_HUMAN__.drop(h); } catch (e) {} } h = null; SL.built = false; build(); }
     var v = VIEWS[SL.cam]; cam.position.set(v[0], v[1], v[2]); cam.lookAt(v[3], v[4], v[5]);
     var prev = renderer.getRenderTarget(), oldBg = null;
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); renderer.setRenderTarget(prev);

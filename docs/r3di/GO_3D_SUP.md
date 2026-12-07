@@ -89,6 +89,8 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 | S6.3 | Écrans au dos des sièges (selon l'avion) | AB | À FAIRE |
 | S6.4 | Hublots ovales épais avec vue réelle sur l'aile et les nuages | J | À FAIRE |
 
+| S6.V | Vu de dehors : passagers articulés animés derrière les hublots proches, hublots ronds, pilotes animés derrière le pare-brise (`hublots.ts`) | 14:40 | FAIT + TESTÉ (`e2e_vivants` 14/14) ; pare-brise vu de face encore simplifié (forme du maillage) : À AMÉLIORER |
+
 ## Lot S7 — Alertes visibles et scènes d'incident
 
 | Id | Implémentation | Réf. | Statut |
