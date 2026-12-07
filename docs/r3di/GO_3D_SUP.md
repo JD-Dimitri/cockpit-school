@@ -6,6 +6,24 @@ Règles : l'A320 est la référence et tout s'applique à tous les avions ; on n
 mode allégé sur téléphone ; un lot = code + test automatique + capture + commit signé JD Dimitri + push.
 Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
+## Règle d'avancement : un aéronef à la fois (demande de l'auteur, 07/12/2026 14:02)
+
+« Une fois que 100 % de la 3D est fait pour un avion (ex. : A350 ou A320), on passe à l'aéronef suivant. »
+
+- Aéronef en cours : **A320** (avion de référence du projet). Tous les lots S1 à S9 sont menés à 100 % sur l'A320,
+  testés et capturés, avant de passer au suivant.
+- Ordre proposé ensuite : A350 → B777 → Learjet 60 → C172 → S-76 → H125 → R44 (modifiable par l'auteur).
+- Un élément déjà commun à tous les appareils (ex. : lune, pilote qui marche) reste actif partout, mais il n'est compté
+  « fait » pour un aéronef qu'après vérification sur cet aéronef (test + capture).
+- Suivi par aéronef : tableau ci-dessous, mis à jour à chaque lot.
+
+| Aéronef | Statut 3D | Éléments faits / total |
+|---------|-----------|------------------------|
+| A320 | EN COURS | 4 / 47 |
+| A350 | EN ATTENTE | 0 / 47 |
+| B777 | EN ATTENTE (S5.0, S1.2, marche vérifiés au passage) | — |
+| Learjet 60, C172, S-76, H125, R44 | EN ATTENTE | — |
+
 ## Lot S1 — Lumière et ambiance de nuit (socle de tout le reste)
 
 | Id | Implémentation | Réf. | Statut |
