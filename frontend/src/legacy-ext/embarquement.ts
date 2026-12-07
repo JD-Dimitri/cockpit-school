@@ -134,10 +134,10 @@ function paxStep(){ var L = paxOf(), n = L.length; return { ph: 'Cabine', t: 'Em
   items: [['Passagers à bord (' + n + ')', function(){ return E.done.pax || !n; }, function(){ finish('pax'); }]] }; }
 function insPax(P){ try { if (!paxOf().length) return P; var i = P.findIndex(function(s){ return /Before Start/i.test(s.t || ''); }); if (i < 0) i = P.findIndex(function(s){ return s.ph === 'Mise en route'; }); if (i < 0) i = 0; return P.slice(0, i).concat([paxStep()], P.slice(i)); } catch (e) { return P; } }
 /* l'œil 👁 de l'étape ouvre l'écran correspondant */
-function eye(st){ if (!st || !st.emb) return false; cur = st.emb; open(st.emb); return true; }
+function eye(st){ if (!st || !st.emb || st.emb === 'deb') return false; cur = st.emb; open(st.emb); return true; }
 /* au début de l'étape : écran ouvert et montée à bord lancée (une seule fois par étape) */
 setTimeout(function(){ try { var r = rec(); if (r.crew) E.done.crew = true; if (r.pax) E.done.pax = true; } catch (e) {} }, 1500);
-var seen = -1; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps) return; var st = GD.steps[GD.i]; if (!st || !st.emb) { seen = -1; return; } if (seen === GD.i) return; seen = GD.i; if (!E.done[st.emb]) start(st.emb); else open(st.emb); } catch (e) {} }, 500);
+var seen = -1; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps) return; var st = GD.steps[GD.i]; if (!st || !st.emb || st.emb === 'deb') { seen = -1; return; }   /* le débarquement a sa propre logique (plus bas) */ if (seen === GD.i) return; seen = GD.i; if (!E.done[st.emb]) start(st.emb); else open(st.emb); } catch (e) {} }, 500);
 /* devis de masse : répartition nominative des passagers par zone de cabine (noms du manifeste sur tous les documents, 07/12/2026) */
 window.__PS_PAXDOC__ = function(c){ try { var L = String((c.crew && c.crew.paxl) || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean); if (!L.length) return '';
   var rows = L.map(function(l){ var s = (l.split(/\s*[·|;]\s*/)[1] || ''), r = parseInt(s, 10); return isFinite(r) ? r : 0; }), mx = Math.max.apply(null, rows.concat([1])), Z = [[], [], []];
@@ -151,11 +151,11 @@ setInterval(function(){ try { if (!P || P.hidden || E.run) { autoT = 0; return; 
   if (!autoT) autoT = Date.now(); if (Date.now() - autoT > 3000 && Date.now() - lastTouch > 3000) { P.hidden = true; autoT = 0; } } catch (e) {} }, 300);
 /* ---------- débarquement à l'arrivée (« à la fin de l'atterrissage on doit voir les passagers sortir ») ----------
    À la dernière étape du parcours, avion arrêté au sol : les passagers du manifeste sortent (passerelle ou à pied), avec leurs pas. */
-E.deb = ''; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps || !GD.steps.length) return; var last = GD.i >= GD.steps.length - 1, k = (typeof ACK !== 'undefined' ? ACK : '') + ':' + (typeof MI !== 'undefined' && MI ? MI.dest : '');
+E.deb = ''; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps || !GD.steps.length) return; var cs = GD.steps[GD.i] || {}, hasDeb = GD.steps.some(function(s){ return s.emb === 'deb'; }), last = hasDeb ? cs.emb === 'deb' : GD.i >= GD.steps.length - 1, k = (typeof ACK !== 'undefined' ? ACK : '') + ':' + (typeof MI !== 'undefined' && MI ? MI.dest : '');
   if (!last) { if (E.deb === k) E.deb = ''; return; } if (E.deb === k || !S.onGround || Math.abs(S.V) > 0.3) return;
-  var L = E.list.pax.length ? E.list.pax : paxOf(); E.deb = k; if (!L.length) return;
+  var L = E.list.pax.length ? E.list.pax : paxOf(); E.deb = k; if (!L.length) { E.debDone = true; return; }
   var how = window.__PS_BRIDGE__ && __PS_BRIDGE__.deplane ? __PS_BRIDGE__.deplane(L, 1.6) : '';
-  E.debN = L.length; E.debHow = how; try { flash('Débarquement : ' + L.length + ' passager' + (L.length > 1 ? 's' : '') + ' quittent l\'appareil' + (how === 'passerelle' ? ' par la passerelle' : ''), 'am'); } catch (e) {}
+  E.debN = L.length; E.debHow = how; E.debDone = false; setTimeout(function(){ E.debDone = true; try { flash('Débarquement terminé : cabine vide', 'am'); } catch (e) {} }, (how === 'passerelle' ? 9000 : 3000) + L.length * 1600 + 8000); try { flash('Débarquement : ' + L.length + ' passager' + (L.length > 1 ? 's' : '') + ' quittent l\'appareil' + (how === 'passerelle' ? ' par la passerelle' : ''), 'am'); } catch (e) {}
   try { var c = window.SND && SND.ctx; if (c) { var t = c.currentTime + 0.2; L.slice(0, 40).forEach(function(p, i){ try { walker(c, t + 7 + i * 1.6, 9, p, 0.6, 0.35); } catch (e) {} }); } } catch (e) {} } catch (e) {} }, 700);
 window.__PS_EMB__ = { E: E, seatMap: seatMap, rec: rec, key: key, crewStep: crewStep, paxStep: paxStep, insPax: insPax, eye: eye, open: open, start: start, finish: finish, crew: crewOf, pax: paxOf };
 })();`;

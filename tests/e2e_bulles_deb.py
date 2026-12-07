@@ -40,7 +40,7 @@ with sync_playwright() as p:
     fr.evaluate("__PS_EMB__.open('crew'); document.querySelector('#ps-emb [data-a=x]').click();")
     check(fr.evaluate("document.getElementById('ps-emb').hidden"), 'le × ferme la boîte')
     # débarquement A320 (passerelle)
-    fr.evaluate("__PS_HUMAN__.load(); goStep(GD.steps.length-1); S.onGround=true; S.V=0;"); pg.wait_for_timeout(3000)
+    fr.evaluate("__PS_HUMAN__.load(); goStep(GD.steps.findIndex(s=>s.emb==='deb')); S.onGround=true; S.V=0;"); pg.wait_for_timeout(3000)
     d = fr.evaluate("({how:__PS_EMB__.E.debHow, n:__PS_EMB__.E.debN, out:__PS_BRIDGE__.B.walkers.filter(w=>w.out).length, want:__PS_BRIDGE__.wanted()})")
     check(d['how'] == 'passerelle' and d['out'] > 0 and d['want'] == 'dock', f'A320 : débarquement par la passerelle ({d})')
     pg.wait_for_timeout(14000)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     fr = [f for f in pg.frames if f != pg.main_frame][0]
     ok44 = fr.evaluate("typeof GD!=='undefined' && GD.on && ACK==='r44'")
     if ok44:
-        fr.evaluate("(()=>{ const R=document.getElementById('ps-prep'); if(R) R.style.display='none'; __PS_HUMAN__.load(); goStep(GD.steps.length-1); S.onGround=true; S.V=0; })()"); pg.wait_for_timeout(9000)
+        fr.evaluate("(()=>{ const R=document.getElementById('ps-prep'); if(R) R.style.display='none'; __PS_HUMAN__.load(); goStep(GD.steps.findIndex(s=>s.emb==='deb')); S.onGround=true; S.V=0; })()"); pg.wait_for_timeout(9000)
         g = fr.evaluate("({how:__PS_EMB__.E.debHow, n:__PS_EMB__.E.debN, gw:__PS_BRIDGE__.ground().length, vis:__PS_BRIDGE__.ground().filter(w=>w.g&&w.g.visible).length})")
         check(g['how'] == 'sol' and (g['gw'] > 0 or not g['n']), f'R44 : les passagers descendent et s\'éloignent à pied ({g})')
     else:
