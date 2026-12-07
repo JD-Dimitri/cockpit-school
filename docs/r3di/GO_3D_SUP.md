@@ -10,10 +10,10 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S1.1 | Mode nuit réel : ciel noir-bleu, intensité de la scène réglée sur l'heure du vol, contraste fort | A, V | À FAIRE |
-| S1.2 | Cockpit éclairé par ses écrans : lumière froide des dalles, ambre de l'overhead et du FCU, glareshield | A, O, V | À FAIRE |
+| S1.1 | Mode nuit réel : ciel noir-bleu, intensité de la scène réglée sur l'heure du vol, contraste fort | A, V | EXISTANT (moteur : vraie position du soleil, étoiles, lumières au sol) — contraste à renforcer |
+| S1.2 | Cockpit éclairé par ses écrans : lumière froide des dalles, ambre de l'overhead et du FCU, glareshield | A, O, V | FAIT + TESTÉ (`sup3d.ts` : teinte froide de nuit, éléments rétroéclairés ambrés, halo bleuté autour de chaque écran) |
 | S1.3 | Halos et éblouissement léger autour des sources (sprites additifs, pas de post-traitement lourd) | D, E | À FAIRE |
-| S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | À FAIRE |
+| S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | PARTIEL : étoiles et crépuscule existants ; lune FAIT + TESTÉ (`sup3d.ts`) ; nuages éclairés par la lune À FAIRE |
 | S1.5 | Villes éclairées vues d'en haut (points lumineux selon la densité, brume) | E, X | À FAIRE |
 
 ## Lot S2 — Pluie, orage, météo visible
@@ -49,8 +49,13 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
 ## Lot S5 — Cockpit détaillé et équipage
 
+Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE SUPÉRIEUR EN RENDU VISUEL ».
+
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
+| S5.0 | Correctif : en mode POSTE 3D, la planche simplifiée (CK3D) cachait les vrais écrans PFD/ND/ECAM ; elle est masquée devant les écrans, montants, casquette et FCU conservés | V | FAIT + TESTÉ (A320, B777) |
+| S5.6 | Planche 2D (instruments dessinés) : rendu supérieur (dalles plus nettes, reflets, éclairage de nuit) | A, Y | À FAIRE |
+| S5.7 | Poste 3D : matières (planche texturée, vis, boutons en relief), sièges pilotes, vitres avec reflets | A, V | À FAIRE |
 | S5.1 | Deux pilotes assis dans le cockpit (personnages articulés), uniforme, galons 4 / 3, casque et micro | A, W | À FAIRE |
 | S5.2 | Gestes : main sur les manettes, sur le manche, sur le FCU, désigner le radar météo | Z, C | À FAIRE |
 | S5.3 | Manettes de poussée, levier de volets et trim animés selon l'état réel de l'avion | Z, U | À FAIRE |
