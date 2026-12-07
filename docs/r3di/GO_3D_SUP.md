@@ -103,7 +103,8 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
 | S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | PARTIEL : pilote qui marche pendant le tour avion FAIT + TESTÉ (`marche.ts`) ; valise et tracteur À FAIRE |
-| S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | À FAIRE |
+| S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | PARTIEL : tablette EFB posée sur le bureau de la salle 3D (S8.3) ; au cockpit À FAIRE |
+| S8.3 | Salle de préparation en 3D : commandant assis au bureau (animation assise), OFP / NOTAM / carte de route / dossier météo tirés du vol réel, tablette EFB, calculatrice, café, casquette, écran METAR/TAF, horloge UTC, baie sur l'aire de trafic ; 3 vues au toucher (`salle3d.ts`) | 14:04 | FAIT + TESTÉ (`e2e_salle3d` 10/10, A320 et B777) |
 
 ## Lot S9 — Relief réel (normes OGC, « ressources planète »)
 
