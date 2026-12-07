@@ -16,7 +16,7 @@ SNAP = """(o)=>{ const W=__PS_BRIDGE__.B.walkers.filter(w=>w.g&&w.g.visible); co
   const hid=[]; scene.traverse(q=>{ if(q.isSprite&&q.visible){ q.visible=false; hid.push(q); } }); const amb=new THREE.AmbientLight(0xffffff, o.boost||0); scene.add(amb);
   renderer.setRenderTarget(null); renderer.clear(); renderer.render(skyScene,cam); renderer.clearDepth(); renderer.render(scene,cam); const url=renderer.domElement.toDataURL('image/jpeg',0.9); hid.forEach(q=>q.visible=true); scene.remove(amb); return url; }"""
 def save(d, n):
-    if d: open(ff'{OUT}/{n}.jpg','wb').write(base64.b64decode(d.split(',')[1])); print('ok', n)
+    if d: open(f'{OUT}/{n}.jpg','wb').write(base64.b64decode(d.split(',')[1])); print('ok', n)
     else: print('rien', n)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
