@@ -26,6 +26,10 @@ function kind(name){
   return 'n';
 }
 CB.kind = kind;
+/* sexe affiché partout (plan de cabine, embarquement, personnages 3D) : prénoms neutres (Camille, Sacha, Linh…) départagés de façon
+   stable par le nom complet, pour que la cabine 3D corresponde exactement au plan (07/12/2026 08:46) */
+function sexe(name){ var k = kind(name); if (k === 'n' || k === 'cn') { var h = 7, t = String(name || ''); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; var f = h % 2 === 0; return k === 'cn' ? (f ? 'cf' : 'cm') : (f ? 'f' : 'm'); } return k; }
+CB.sexe = sexe; window.__PS_SEXE__ = sexe;
 function paxList(){ var k = ACK, txt = '';
   try { txt = window.PAXOF ? PAXOF(k) : ''; } catch (e) {}
   return String(txt || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){ var p = l.split(/\s*[·|;]\s*/); return { n:p[0], s:(p[1] || '').toUpperCase().replace(/\s/g, '') }; }); }
@@ -124,9 +128,10 @@ window.__PS_PERSON__ = PERSON;
 function people(k, seats, floor, g){
   if (CB.people && CB.people.parent) CB.people.parent.remove(CB.people);
   var L = paxList(), by = {}; seats.forEach(function(s){ if (s.id) by[s.id] = s; });
-  var list = L.filter(function(p){ return p.s && by[p.s]; }).map(function(p){ return { s:by[p.s], k:kind(p.n), n:p.n }; });
+  var list = L.filter(function(p){ return p.s && by[p.s]; }).map(function(p){ return { s:by[p.s], k:sexe(p.n), n:p.n, id:p.s }; });
+  CB.list = list; var skip = CB.skip || {};
   CB.count = list.length; CB.stats = { m:0, f:0, c:0, n:0 };
-  var pl = list.map(function(p){ var child = p.k.charAt(0) === 'c'; CB.stats[child ? 'c' : p.k === 'n' ? 'n' : p.k]++;
+  var pl = list.filter(function(p){ var child = p.k.charAt(0) === 'c'; CB.stats[child ? 'c' : p.k === 'n' ? 'n' : p.k]++; return !skip[p.id]; }).map(function(p){
     return { x: p.s.x, y: floor + 0.5, z: p.s.z + 0.1, k: p.k, pose: 'assis', dir: -1 }; });
   // équipage de cabine : debout dans les offices avant et arrière, tourné vers la cabine
   try { var C = CABIN.cam && CABIN.cam(); if (C && C.w) { var off = C.w / 4;
@@ -159,6 +164,23 @@ function seatDetails(k, seats, floor, g){
     for (var j = 0; j < n; j++) [-1, 1].forEach(function(u, q){ mx.makeTranslation(ax + u * 0.27, floor + 0.012, L0 + (L1 - L0) * j / (n - 1)); lamp.setMatrixAt(j * 2 + q, mx); });
     lamp.instanceMatrix.needsUpdate = true; } } catch (e) {}
 }
+/* R3DI : passagers assis articulés (Universal Base Characters) aux sièges les plus proches de la caméra, même sexe et même siège que
+   le plan de cabine ; les autres sièges gardent la silhouette légère (performances). Vue « Cabine » seulement. */
+CB.art = {}; CB.skip = {};
+function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S2 || !CB.list) return;
+  var on = typeof view !== 'undefined' && view === 'cab'; if (!on) { if (Object.keys(CB.art).length) { clearArt(); people(S2.k, S2.seats, S2.floor, S2.g); } return; }
+  if (!HU) return; if (!HU.ready()) { HU.load(); return; }
+  var g = S2.g, cp = g.worldToLocal(camera.position.clone()), K = HU.LOWMEM ? 10 : 24;
+  var near = CB.list.slice().sort(function(a, b){ return Math.hypot(a.s.x - cp.x, a.s.z - cp.z) - Math.hypot(b.s.x - cp.x, b.s.z - cp.z); }).slice(0, K);
+  var want = {}; near.forEach(function(p){ want[p.id] = p; }); var changed = false;
+  Object.keys(CB.art).forEach(function(id){ if (!want[id]) { var a = CB.art[id]; g.remove(a.obj); HU.drop(a); delete CB.art[id]; changed = true; } });
+  near.forEach(function(p){ if (CB.art[p.id]) return; var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: (function(t){ var x = 7; for (var i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) % 100003; return x / 100003; })(p.n + '|' + p.id) });
+    if (!h) return; h.play(['Sitting_Idle_Loop', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Sitting_Nodding_Loop'][p.n.length % 4], 0); h.obj.position.set(p.s.x, S2.floor + (CB.sitDy || 0), p.s.z + (CB.sitDz != null ? CB.sitDz : 0.42)); h.obj.rotation.y = CB.sitRy != null ? CB.sitRy : 0; h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; g.add(h.obj); CB.art[p.id] = h; changed = true; });
+  if (changed) { CB.skip = {}; Object.keys(CB.art).forEach(function(id){ CB.skip[id] = 1; }); people(S2.k, S2.seats, S2.floor, S2.g); }
+} catch (e) { console.warn('cabine R3DI', e); } }
+function clearArt(){ var HU = window.__PS_HUMAN__, g = CB.seats && CB.seats.g; Object.keys(CB.art).forEach(function(id){ var a = CB.art[id]; if (g) g.remove(a.obj); if (HU) HU.drop(a); }); CB.art = {}; CB.skip = {}; }
+setInterval(seatedTick, 1200);
+CB.seatedTick = seatedTick;
 window.__CAB_ONBUILD__ = function(k, seats, floor, g){ try { seatDetails(k, seats, floor, g); } catch (e) { console.warn('cabine', e); } try { people(k, seats, floor, g); CB.seats = { k:k, seats:seats, floor:floor, g:g }; CB.sig = k + '|' + (window.PAXOF ? PAXOF(k) : ''); } catch (e) { console.warn('passagers', e); } };
 // le manifeste a changé (liste nominative, sièges) : on replace les passagers
 setInterval(function(){ try { if (typeof view === 'undefined' || view !== 'cab' || !CB.seats || CB.seats.k !== ACK) return;

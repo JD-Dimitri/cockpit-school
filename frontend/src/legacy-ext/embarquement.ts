@@ -91,6 +91,7 @@ function paint(full){ if (!P || P.hidden) return; var k = cur, L = E.list[k].len
   P.querySelector('.bar i').style.width = (L.length ? 100 * m / L.length : 100) + '%';
   var last = li[Math.max(0, m - 1)]; if (last && E.run) { var ol = P.querySelector('ol'); ol.scrollTop = Math.max(0, last.offsetTop - ol.clientHeight + 30); } }
 /* plan de cabine vu du dessus (comme dans l'atelier « feuille d'équipage ») : places du manifeste en vert, place touchée en rouge */
+function sx(n){ try { var k = window.__PS_SEXE__ ? __PS_SEXE__(n) : ''; return k ? ' · ' + ({ f: '♀ femme', m: '♂ homme', cf: '♀ enfant (fille)', cm: '♂ enfant (garçon)' }[k] || '') : ''; } catch (e) { return ''; } }
 function seatMap(id){ var lay = null; try { lay = window.__PS_LAY__ ? __PS_LAY__() : null; } catch (e) {} if (!lay || !lay.rows) { try { flash('Plan de cabine indisponible pour cet appareil', 'am'); } catch (e) {} return; }
   var L = paxOf(), by = {}; L.forEach(function(p){ if (p.s) by[p.s] = p; });
   var S = 16, gap = 3, aisle = 14, maxW = Math.max.apply(null, lay.rows.map(function(r){ return r.g.reduce(function(a, g){ return a + g.length * (S + gap); }, 0) + (r.g.length - 1) * aisle; }));
@@ -108,7 +109,7 @@ function seatMap(id){ var lay = null; try { lay = window.__PS_LAY__ ? __PS_LAY__
   var p = by[id];
   w.innerHTML = '<div style="width:min(560px,100%);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b style="font:700 18px Barlow Condensed,sans-serif;letter-spacing:.05em">🪑 PLAN DE CABINE · VUE DU DESSUS</b><button type="button" data-back style="background:#132232;color:#fff;border:1px solid #2b3d50;border-radius:8px;padding:7px 12px;font:700 13px Barlow Condensed,sans-serif;text-transform:uppercase;cursor:pointer">↩ Retour</button></div>'
     + '<div style="width:min(560px,100%);display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#9fb3c4;margin-bottom:6px"><span>' + esc(lay.n || '') + '</span><span><i style="display:inline-block;width:12px;height:12px;background:#ff2d2d;border-radius:3px"></i> place choisie</span><span><i style="display:inline-block;width:12px;height:12px;background:#3ddc84;border-radius:3px"></i> occupée (manifeste)</span><span><i style="display:inline-block;width:12px;height:12px;background:#3a4656;border-radius:3px"></i> libre</span></div>'
-    + '<div class="info" style="width:min(560px,100%);background:#0d1b28;border:1px solid #1d2f40;border-radius:8px;padding:6px 10px;margin-bottom:6px">Siège <b style="color:#ff6b6b">' + esc(id) + '</b> : ' + (p ? esc(p.n) : 'libre') + '</div>'
+    + '<div class="info" style="width:min(560px,100%);background:#0d1b28;border:1px solid #1d2f40;border-radius:8px;padding:6px 10px;margin-bottom:6px">Siège <b style="color:#ff6b6b">' + esc(id) + '</b> : ' + (p ? esc(p.n) + sx(p.n) : 'libre') + '</div>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W * 1.5 + '" style="max-width:min(560px,100%);height:auto">' + fus + ck + cells + '</svg>';
   document.body.appendChild(w);
   w.querySelector('[data-back]').onclick = function(){ w.remove(); };
