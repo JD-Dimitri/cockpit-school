@@ -41,3 +41,7 @@ Depuis le 07/12 07:30, les personnages ont visage, yeux et cheveux (Universal Ba
 
 - `tests/e2e_humains.py` : chargement des modèles, animations, personnages articulés sur la passerelle.
 - `tests/e2e_embarquement.py`, `tests/e2e_ambiance.py`, `tests/e2e_croix.py`.
+
+## Planche de références n° 2 (07/12/2026)
+
+60 captures de nuit, pluie, radar météo, balisage, TCAS, EGPWS, ATC, extérieur et cabine : analyse dans [REFERENCES_2.md](REFERENCES_2.md) (images non versionnées, droits de tiers).
