@@ -214,3 +214,10 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 `->go_ss_aut` = enchaîner tous les lots S du registre `docs/r3di/GO_3D_SUP.md` (S1 à S10, aéronef par aéronef, A320 d'abord),
 avec tests, commits et poussées sur la branche de travail, sans s'arrêter pour rendre compte ; arrêt uniquement pour une
 décision réservée à l'auteur (fusion dans main, déploiement, suppression, licence payante, clé d'API, opération destructive).
+
+## Cible : ordinateur (07/12/2026 19:09)
+
+« Ne fais pas les corrections sur TEL, car ce COCKPIT SCHOOL est destiné aux ordinateurs. »
+Règle permanente : interface pensée pour l'ordinateur (écran large, souris, clavier) ; plus de « mobile first ».
+Pas de correctifs propres au téléphone. Vérifications d'ergonomie et captures au format ordinateur.
+À venir : informations tirées de vidéos de vrais pilotes, à intégrer au registre `docs/r3di/GO_3D_SUP.md` dès réception.

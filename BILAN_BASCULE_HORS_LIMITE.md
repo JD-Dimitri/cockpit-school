@@ -174,3 +174,11 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Projet d'exemple Hiroshima : inventaire des reprises possibles = lot S10 de `docs/r3di/GO_3D_SUP.md` (arme et effets exclus).
 - Prochaine action : S10.3 végétation autour des aéroports ou reprise go_3d_sup A320 (S5.7 matériaux du poste 3D).
 - Décisions attendues : Google Maps (clé payante) ou Leaflet seul ; licence Esri pour l'imagerie satellite ; fusion dans main.
+
+## Mise à jour 07/12/2026 19:10 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`, dernier commit fonctionnel 0409c2b (poussé).
+- ->go_ss_aut en cours : faits et testés S4 (gouvernes, train, feux, caméras), S3 (balisage, PAPI), S5 partiel (poste 3D ombré, manettes, pilotes), S6 (éclairage cabine), S2 (pluie, essuie-glaces, cumulonimbus), S1 (villes de nuit, nuages).
+- Décision de l'auteur : cible ordinateur, pas de correctifs téléphone.
+- Attendu : informations de vidéos de pilotes à intégrer.
+- Prochaine action : S7 (alertes : relief EGPWS sur le ND…), puis S8, S9, S10, retour sur S5.
