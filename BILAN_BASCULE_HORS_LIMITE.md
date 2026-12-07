@@ -156,3 +156,12 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 
 - JP (cartes du dossier de vol et embarquement) : environ 85 %
 - JPGLOB : environ 80 %
+
+## Mise à jour 07/12/2026 13:30 (Europe/Paris) — go_3d_sup lancé
+
+- Branche `realistic-3d-immersion`, dernier commit a33f2ee (poussé). Aucune fusion dans main.
+- Nouveaux raccourcis : `->go_3d_sup` (registre `docs/r3di/GO_3D_SUP.md`, 9 lots, 47 éléments), cap_ec étendu (avion, cabine, cockpit).
+- Fait et testé : S5.0 (écrans du poste 3D visibles), S1.2 (cockpit éclairé par ses écrans), S1.4 (lune). Test `tests/e2e_sup3d.py` 15/15 ; non-régression cabine3d, humains, embarquement, a350poste, front, parcours : tout vert.
+- Priorité de l'auteur : cockpit 2D et 3D au rendu supérieur (S5.6 planche 2D, S5.7 matières du poste 3D, S5.1 pilotes).
+- Prochaine action concrète : S5.7 puis S5.6, ensuite S2 (pluie, essuie-glaces, radar météo).
+- JP go_3d_sup ≈ 7 % (3 éléments sur 47) ; JPGLOB ≈ 80 %.
