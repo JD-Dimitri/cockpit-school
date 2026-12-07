@@ -95,17 +95,17 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S7.1 | Relief en face de nuit + affichage terrain rouge sur le ND (EGPWS) | G | À FAIRE |
-| S7.2 | Trafic en conflit + affichage TCAS | F | À FAIRE |
-| S7.3 | Écran radar du contrôle aérien (futur module ATC) | H | À FAIRE |
-| S7.4 | Débriefing de crash simulé : vue sobre de l'épave, coupure de presse fictive (journal et compagnie inventés, aucune victime montrée) | N, T | À FAIRE |
+| S7.1 | Relief en face de nuit + affichage terrain rouge sur le ND (EGPWS) | G | FAIT + TESTÉ (`alertes3d.ts`) : relief EGPWS sur le ND avec TERR ON ND (rouge / jaune / vert selon l'écart d'altitude) ; relief de nuit en 3D : voir S9 |
+| S7.2 | Trafic en conflit + affichage TCAS | F | EXISTANT (moteur : TCAS, avis de trafic et de résolution, avions en 3D) + feux du trafic (`exterieur3d.ts`) |
+| S7.3 | Écran radar du contrôle aérien (futur module ATC) | H | MODULE FUTUR (contrôle aérien) : hors du périmètre 3D |
+| S7.4 | Débriefing de crash simulé : vue sobre de l'épave, coupure de presse fictive (journal et compagnie inventés, aucune victime montrée) | N, T | FAIT + TESTÉ : épave couchée avec fumée, vue extérieure lointaine, coupure de presse fictive (journal inventé, aucune victime), cause notée par le moteur |
 
 ## Lot S8 — Sol et préparation
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | PARTIEL : pilote qui marche pendant le tour avion FAIT + TESTÉ (`marche.ts`) ; valise et tracteur À FAIRE |
-| S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | PARTIEL : tablette EFB posée sur le bureau de la salle 3D (S8.3) ; au cockpit À FAIRE |
+| S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | FAIT + TESTÉ : pilote qui marche pendant le tour avion (`marche.ts`), équipage avec valise cabine (`embarquement.ts`), tracteur de repoussage (`alertes3d.ts`) |
+| S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | FAIT + TESTÉ : tablette EFB sur le bureau de la salle 3D et fixée à la fenêtre latérale du poste, carte d'approche [SIMULÉ] (`alertes3d.ts`) |
 | S8.3 | Salle de préparation en 3D : commandant assis au bureau (animation assise), OFP / NOTAM / carte de route / dossier météo tirés du vol réel, tablette EFB, calculatrice, café, casquette, écran METAR/TAF, horloge UTC, baie sur l'aire de trafic ; 3 vues au toucher (`salle3d.ts`) | 14:04 | FAIT + TESTÉ (`e2e_salle3d` 10/10, A320 et B777) |
 
 ## Lot S9 — Relief réel (normes OGC, « ressources planète »)
@@ -120,7 +120,7 @@ le relief 3D du moteur est encore fait de dômes gaussiens (`RELIEF`, [SIMPLIFI�
 | S9.2 | Relief embarqué hors ligne autour des aéroports des parcours (CDG, Orly, Toussus, New York, La Réunion, Alpes) : petites cartes d'altitude pré-calculées, intégrées au fichier | Copernicus DEM GLO-30 / GLO-90 (gratuit, mention obligatoire) ; SRTM (domaine public) | À FAIRE |
 | S9.3 | Relief en ligne à la demande, par tuiles XYZ / WMTS, avec repli sur S9.2 hors ligne | Terrain Tiles « terrarium » (AWS Open Data) ; IGN RGE ALTI via la Géoplateforme (Etalab 2.0) pour la France | À FAIRE |
 | S9.4 | Habillage du relief : imagerie satellite sur le terrain 3D (mêmes couches que la carte 2D) | EOX Sentinel-2 cloudless 2016 (CC BY 4.0), orthophotos IGN | À FAIRE |
-| S9.5 | Affichage terrain sur le ND (EGPWS, couleurs selon l'écart avec l'altitude de l'avion), branché sur S9.1 | — | À FAIRE |
+| S9.5 | Affichage terrain sur le ND (EGPWS, couleurs selon l'écart avec l'altitude de l'avion), branché sur S9.1 | — | FAIT + TESTÉ : relief sur le ND branché sur la fonction d'altitude du moteur (elevAt) ; suivra S9.1 |
 | S9.6 | Crédits affichés en permanence (Copernicus, IGN, EOX) et inscription au registre `RESSOURCES.md` | — | À FAIRE |
 
 Option version Pro (payante, clé API) : Google Photorealistic 3D Tiles ou Cesium ion (format OGC 3D Tiles). Décision en attente.

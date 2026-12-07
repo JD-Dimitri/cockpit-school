@@ -56,7 +56,7 @@ function hm(t){ try { return new Date(t).toLocaleString('fr-FR', { day: '2-digit
 function start(k){ var R0 = rec()[k]; if (R0) { finish(k, true); try { flash('Document déjà rempli : embarquement validé le ' + hm(R0.t) + ' (' + R0.n + ')', 'am'); } catch (e) {} return; }
   if (E.run && E.run.k === k) return; stop(); var L = k === 'crew' ? crewOf() : paxOf(); E.list[k] = L; E.on[k] = 0; E.done[k] = false;
   var c = ctx(), N = L.length, gap = k === 'crew' ? 2.6 : Math.max(0.12, Math.min(1.4, 90 / Math.max(1, N))), walk = k === 'crew' ? 7 : 5.5, steps = 0;
-  L.forEach(function(p){ p.bag = k === 'pax' && Math.random() < 0.45; });
+  L.forEach(function(p){ p.bag = k === 'pax' ? Math.random() < 0.45 : true;   /* l'équipage roule toujours sa valise cabine (S8.1) */ });
   var conc = Math.max(1, walk / gap), base = (k === 'crew' ? 0.55 : 0.42) / Math.sqrt(conc);
   var R = E.run = { k: k, t0: Date.now(), gap: gap, walk: walk, timers: [] };
   L.forEach(function(p, i){ var dt = i * gap;

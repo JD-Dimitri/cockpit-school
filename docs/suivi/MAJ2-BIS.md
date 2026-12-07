@@ -221,3 +221,9 @@ décision réservée à l'auteur (fusion dans main, déploiement, suppression, l
 Règle permanente : interface pensée pour l'ordinateur (écran large, souris, clavier) ; plus de « mobile first ».
 Pas de correctifs propres au téléphone. Vérifications d'ergonomie et captures au format ordinateur.
 À venir : informations tirées de vidéos de vrais pilotes, à intégrer au registre `docs/r3di/GO_3D_SUP.md` dès réception.
+
+## Cible : téléphone ET ordinateur (07/12/2026 19:34) — remplace la règle de 19:09
+
+« On rétrograde : on adapte le projet en MOBILE FRIENDLY ET DESKTOP FRIENDLY. »
+Règle permanente : chaque écran doit fonctionner sur téléphone (portrait, tactile) et sur ordinateur (souris, clavier).
+Tests et captures aux deux formats (412 × 860 tactile et 1280 × 720).
