@@ -69,14 +69,56 @@ export const POSTE3DRENDU_EXT = String.raw`(function(){
     if (R.sb) { var sp = S.spoil ? 1 : 0; R.sb.rotation.x = -0.35 + sp * 0.7; R.sb.position.y = R.levers[0].p0.y - 0.03 + sp * 0.015; }
     R.state = { thr: +thr.toFixed(2), lever: R.levers[0] ? +R.levers[0].l.rotation.x.toFixed(3) : null, flap: R.flap ? +R.flap.position.z.toFixed(3) : null, sb: R.sb ? +R.sb.rotation.x.toFixed(2) : null };
   }
+
+  /* ---------- équipements 3D réalistes (07/12/2026 20:30) : mini-manches Airbus ou manches à cornes, vitre des écrans ---------- */
+  function lam(c){ return new T.MeshLambertMaterial({ color: c }); }
+  function sidestick(){ var g = new T.Group(), blk = lam(0x1a1c1f), gry = lam(0x3b4046);
+    var boot = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 0.04, 16), blk); g.add(boot);
+    var grip = new T.Group(); grip.position.y = 0.02; g.add(grip); g.userData.grip = grip;
+    var stem = new T.Mesh(new T.CylinderGeometry(0.016, 0.019, 0.07, 12), gry); stem.position.y = 0.035; grip.add(stem);
+    var hand = new T.Mesh(new T.CylinderGeometry(0.022, 0.026, 0.085, 14), blk); hand.position.set(0, 0.105, 0.006); hand.rotation.x = -0.18; grip.add(hand);
+    var top = new T.Mesh(new T.SphereGeometry(0.023, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), blk); top.position.set(0, 0.148, -0.002); grip.add(top);
+    var red = new T.Mesh(new T.CylinderGeometry(0.007, 0.007, 0.006, 10), new T.MeshBasicMaterial({ color: 0xd11a1a })); red.position.set(0.008, 0.162, -0.006); grip.add(red);
+    var trig = new T.Mesh(new T.BoxGeometry(0.012, 0.025, 0.01), gry); trig.position.set(0, 0.12, -0.03); grip.add(trig);
+    var plate = new T.Mesh(new T.BoxGeometry(0.11, 0.008, 0.13), lam(0x2a2e33)); plate.position.y = -0.02; g.add(plate);
+    return g; }
+  function yoke(){ var g = new T.Group(), blk = lam(0x1c1e21), gry = lam(0x4a4f55);
+    var col = new T.Mesh(new T.CylinderGeometry(0.03, 0.035, 0.55, 12), gry); col.position.y = -0.28; g.add(col);
+    var wheel = new T.Group(); g.add(wheel); g.userData.wheel = wheel;
+    var hub = new T.Mesh(new T.BoxGeometry(0.12, 0.06, 0.05), blk); wheel.add(hub);
+    [-1, 1].forEach(function(sd){ var arm = new T.Mesh(new T.BoxGeometry(0.12, 0.025, 0.03), blk); arm.position.set(sd * 0.11, 0.0, 0); wheel.add(arm);
+      var horn = new T.Mesh(new T.CylinderGeometry(0.018, 0.02, 0.13, 10), blk); horn.position.set(sd * 0.17, 0.045, 0); horn.rotation.z = sd * 0.15; wheel.add(horn);
+      var ptt = new T.Mesh(new T.BoxGeometry(0.012, 0.012, 0.012), new T.MeshBasicMaterial({ color: 0xc9b037 })); ptt.position.set(sd * 0.17, 0.115, -0.012); wheel.add(ptt); });
+    var chrono = new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.012, 16), new T.MeshBasicMaterial({ color: 0x0c0e10 })); chrono.rotation.x = Math.PI / 2; chrono.position.set(0, 0.0, -0.028); wheel.add(chrono);
+    return g; }
+  var glassTex = (function(){ var c = document.createElement('canvas'); c.width = 128; c.height = 128; var q = c.getContext('2d'), lg = q.createLinearGradient(0, 0, 128, 128);
+    lg.addColorStop(0, 'rgba(255,255,255,.5)'); lg.addColorStop(0.42, 'rgba(255,255,255,.12)'); lg.addColorStop(0.43, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = lg; q.fillRect(0, 0, 128, 128); return new T.CanvasTexture(c); })();
+  R.eq = { sticks: [], yokes: [], glass: [] };
+  function equip(){
+    R.eq.sticks.concat(R.eq.yokes).forEach(function(o){ if (o.parent) o.parent.remove(o); }); R.eq.sticks = []; R.eq.yokes = []; R.eq.glass = [];
+    var g = P3D.P.children[0]; if (!g || typeof A === 'undefined' || A.kind !== 'fw') return; var cx = -A.eye[0], k = typeof ACK !== 'undefined' ? ACK : '';
+    if (k === 'a320' || k === 'a350' || (typeof AL === 'function' && AL() && k !== 'b777')) [-1, 1].forEach(function(sd){ var st = sidestick(); st.position.set(cx + sd * 0.92, -0.54, -0.33); g.add(st); R.eq.sticks.push(st); });
+    else [0, 2 * cx].forEach(function(x){ var y = yoke(); y.position.set(x, -0.5, -0.6); g.add(y); R.eq.yokes.push(y); });
+    glassUp();
+  }
+  function glassUp(){
+    try { (P3D.screens() || []).forEach(function(Sc){ if (!Sc.m) return; if (Sc.m.userData.p3rGlass) { if (R.eq.glass.indexOf(Sc.m.userData.p3rGlass) < 0) R.eq.glass.push(Sc.m.userData.p3rGlass); return; } var w = Sc.m.geometry.parameters.width || 0.2, h = Sc.m.geometry.parameters.height || 0.2;
+      var gl = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map: glassTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.12 }));
+      gl.position.z = 0.002; gl.renderOrder = 3; Sc.m.add(gl); Sc.m.userData.p3rGlass = gl; R.eq.glass.push(gl); }); } catch (e) {}
+  }
+  function equipAnim(){ if (!R.eq.glass.length || (R.tk = (R.tk || 0) + 1) % 60 === 0) glassUp(); var rl = (typeof IN !== 'undefined' && IN.roll) || 0, pt = (typeof IN !== 'undefined' && IN.pitch) || 0;
+    if (typeof AP !== 'undefined' && AP.on && typeof S !== 'undefined') { rl = Math.max(-1, Math.min(1, (S.ph || 0) * 0.6)); }
+    R.eq.sticks.forEach(function(st){ var gp = st.userData.grip; gp.rotation.z = -rl * 0.28; gp.rotation.x = pt * 0.28; });
+    R.eq.yokes.forEach(function(y){ y.userData.wheel.rotation.z = -rl * 0.9; y.position.z = -0.6 + pt * 0.06; });
+    var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0; R.eq.glass.forEach(function(gl){ gl.material.opacity = 0.12 * (1 - night * 0.85); }); }
   var _pc = placeCamera;
   placeCamera = function(){
     _pc.apply(this, arguments);
     try {
       if (!P3D.P.visible) return;
       var sig = P3D.P.children.length + ':' + (typeof ACK !== 'undefined' ? ACK : '');
-      if (sig !== R.sig) { R.sig = sig; R.meshes = 0; R.edges = 0; enhance(); levers(); }
-      animate();
+      if (sig !== R.sig) { R.sig = sig; enhance(); levers(); equip(); var nm = 0, ne = 0; P3D.P.traverse(function(o){ if (o.userData && o.userData.__p3r) { if (o.isLineSegments) ne++; else if (o.isMesh) nm++; } }); R.meshes = nm; R.edges = ne; }   // totaux réels (le poste peut être reconstruit)
+      animate(); equipAnim();
     } catch (e) { if (!R.err) R.err = String(e && e.message || e); }
   };
 })();`;

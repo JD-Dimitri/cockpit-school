@@ -72,7 +72,7 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
 | S5.0 | Correctif : en mode POSTE 3D, la planche simplifiée (CK3D) cachait les vrais écrans PFD/ND/ECAM ; elle est masquée devant les écrans, montants, casquette et FCU conservés | V | FAIT + TESTÉ (A320, B777) |
-| S5.6 | Planche 2D (instruments dessinés) : rendu supérieur (dalles plus nettes, reflets, éclairage de nuit) | A, Y | À FAIRE |
+| S5.6 | Planche 2D (instruments dessinés) : rendu supérieur (dalles plus nettes, reflets, éclairage de nuit) | A, Y | FAIT + TESTÉ (`rendu2d.ts`) : cadres d'écran en relief, vis, touches de cadre, lunettes chromées, grain de tôle, joints, reflets de vitre |
 | S5.7 | Poste 3D : matières (planche texturée, vis, boutons en relief), sièges pilotes, vitres avec reflets | A, V | PARTIEL + TESTÉ (`poste3drendu.ts`) : ombrage par face, occlusion simple, grain de matière, arêtes ; vis, boutons en relief, reflets des vitres À FAIRE |
 | S5.1 | Deux pilotes assis dans le cockpit (personnages articulés), uniforme, galons 4 / 3, casque et micro | A, W | FAIT + TESTÉ : commandant et copilote articulés assis dans leur siège (sexe selon la fiche), casque-micro, galons 4 / 3 (`hublots.ts`) |
 | S5.2 | Gestes : main sur les manettes, sur le manche, sur le FCU, désigner le radar météo | Z, C | PARTIEL : gestes assis animés (parle, hoche la tête) ; mains sur les commandes À FAIRE |
