@@ -3,7 +3,9 @@
  * - Cours 0 · Préparation scientifique (data/academy-0.json) : sciences utiles à l'aéronautique, 30 exercices par thème ;
  * - Cours I · Initiation (data/academy.json) : les cours de l'Académie d'origine ;
  * - Cours II · Confirmé (data/academy-2.json) : mêmes thèmes, niveau très difficile (théorie de niveau ATPL) ;
- * - Cours III · Sélection ENAC (data/academy-3.json) : le concours élève pilote de ligne EPL/S et des épreuves d'entraînement (02/12/2026).
+ * - Cours III · Sélection ENAC (data/academy-3.json) : le concours élève pilote de ligne EPL/S et des épreuves d'entraînement (02/12/2026) ;
+ * - Cours IV · Le vol de A à Z (data/academy-4.json, généré par tools/cours_vol.py) : les étapes numérotées de 0 à 28, un chapitre par document
+ *   et un chapitre par équipement, tous les sigles expliqués (07/12/2026).
  * Un fichier absent (pas encore rédigé) donne simplement un cycle vide.
  */
 import { useEffect, useState } from 'react';
@@ -20,6 +22,8 @@ export const CYCLES: Omit<Cycle, 'parts'>[] = [
     d: 'Les mêmes thèmes au niveau très difficile : théorie de niveau ATPL, telle qu\'enseignée en école de pilotage professionnelle.' },
   { id: 'III', file: 'academy-3', title: 'Cours III · Sélection ENAC (très sélectif)',
     d: 'À quoi ressemble une très forte sélection : le concours public d\'élève pilote de ligne de l\'ENAC (EPL/S, environ 14 places par an, étapes toutes éliminatoires) et des épreuves d\'entraînement au niveau réel.' },
+  { id: 'IV', file: 'academy-4', title: 'Cours IV · Le vol de A à Z : étapes, documents, équipements',
+    d: 'Le vol complet en 29 étapes numérotées de 0 (salle de préparation) à 28 (débarquement et débriefing) ; un chapitre par document du vol et un chapitre par équipement du poste, avec tous les sigles expliqués et des questions corrigées.' },
 ];
 
 export function useCourses(): { cycles: Cycle[] | null; error: string | null } {

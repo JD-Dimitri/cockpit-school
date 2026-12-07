@@ -27,7 +27,7 @@ final class PdfController extends AbstractController
     {
         // Cours 0 (préparation), Cours I (initiation), Cours II (confirmé) : un fichier par cycle
         $academy = [];
-        foreach (['academy-0', 'academy', 'academy-2'] as $f) {
+        foreach (['academy-0', 'academy', 'academy-2', 'academy-4'] as $f) {
             if (is_file($this->dataDir.'/'.$f.'.json')) {
                 $academy = array_merge($academy, json_decode((string) file_get_contents($this->dataDir.'/'.$f.'.json'), true, 512, \JSON_THROW_ON_ERROR));
             }
