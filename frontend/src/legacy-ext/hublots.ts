@@ -165,8 +165,27 @@ const EXT = String.raw`(function(){
     var art = { k: CREW.k };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
       var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2] }); if (!h) return;
-      h.obj.position.set(P[0], P[1] - 0.45, P[2]); h.obj.rotation.y = Math.PI; CREW.g.add(h.obj); cycle(h); art[r[0]] = h; });
+      h.obj.position.set(P[0], P[1] - 0.45, P[2] - 0.42); h.obj.rotation.y = Math.PI; CREW.g.add(h.obj); cycle(h); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
+      try { kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
     if (art.cap || art.fo) CREW.art = art;
+  }
+
+  /* casque-micro et galons (4 pour le commandant, 3 pour le copilote), accrochés aux os du personnage */
+  var stripeTex = {};
+  function stripes(n){ if (stripeTex[n]) return stripeTex[n]; var c = document.createElement('canvas'); c.width = 64; c.height = 32; var g = c.getContext('2d');
+    g.fillStyle = '#10151f'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#d4af37'; for (var i = 0; i < n; i++) g.fillRect(6 + i * (52 / n), 3, 52 / n - 5, 26);
+    return (stripeTex[n] = new T.CanvasTexture(c)); }
+  function bone(h, name){ var b = null; h.obj.traverse(function(o){ if (!b && o.isBone && o.name === name) b = o; }); return b; }
+  function attach(b, mesh, off){ if (!b) return; b.updateMatrixWorld(true); var s = new T.Vector3(); b.getWorldScale(s); var k = 1 / (s.x || 1);
+    var g = new T.Group(); g.scale.setScalar(k); g.add(mesh); if (off) mesh.position.copy(off); b.add(g); }
+  function kit(h, n){
+    var hd = bone(h, 'Head'); if (hd) { var M = new T.MeshLambertMaterial({ color: 0x1b1d22 }), hs = new T.Group();
+      var band = new T.Mesh(new T.TorusGeometry(0.105, 0.009, 6, 18, Math.PI), M); band.position.y = 0.11; hs.add(band);
+      [-1, 1].forEach(function(sd){ var cup = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 0.03, 14), M); cup.rotation.z = Math.PI / 2; cup.position.set(sd * 0.1, 0.1, 0); hs.add(cup); });
+      var boom = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.13, 6), M); boom.rotation.x = Math.PI / 2; boom.rotation.z = 0.5; boom.position.set(-0.08, 0.05, 0.07); hs.add(boom);
+      attach(hd, hs, new T.Vector3(0, 0, 0)); }
+    ['upperarm_l', 'upperarm_r'].forEach(function(nm){ var b = bone(h, nm); if (!b) return;
+      var ep = new T.Mesh(new T.BoxGeometry(0.05, 0.012, 0.11), new T.MeshLambertMaterial({ map: stripes(n) })); attach(b, ep, new T.Vector3(0, 0.03, 0)); });
   }
   var LIVE = { on: [], pool: [], zero: new T.Matrix4().makeScale(0, 0, 0), bgTex: null, lastSel: 0 };
   function liveClear(){ var HU = window.__PS_HUMAN__; LIVE.on.forEach(function(a){ release(a, HU); }); LIVE.on = []; }

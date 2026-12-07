@@ -27,4 +27,6 @@ with sync_playwright() as p:
     save(fr.evaluate(CUR, {'pitch': 0, 'yaw': 0}), '2_poste3d_face')
     save(fr.evaluate(CUR, {'pitch': -0.35, 'yaw': 0}), '3_poste3d_planche')
     save(fr.evaluate(CUR, {'pitch': 0.35, 'yaw': 2.6}), '4_ciel_lune')
+    save(fr.evaluate(CUR, {'pitch': -0.25, 'yaw': -1.0}), '5_copilote')
+    save(fr.evaluate(CUR, {'pitch': -0.7, 'yaw': -0.35}), '6_piedestal')
     b.close()
