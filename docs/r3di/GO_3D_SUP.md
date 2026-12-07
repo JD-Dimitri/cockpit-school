@@ -82,10 +82,27 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 | S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | À FAIRE |
 | S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | À FAIRE |
 
+## Lot S9 — Relief réel (normes OGC, « ressources planète »)
+
+Demande du 07/12/2026 09:52 : « De même pour les reliefs on avait OGC (ressources planète) à intégrer ».
+Existant : la carte 2D (Leaflet, `carte.ts`) lit déjà des tuiles aux normes OGC WMTS / XYZ (EOX Sentinel-2 2016, IGN) ;
+le relief 3D du moteur est encore fait de dômes gaussiens (`RELIEF`, [SIMPLIFIÉ]).
+
+| Id | Implémentation | Source envisagée (licence à revérifier avant intégration) | Statut |
+|----|----------------|-----------|--------|
+| S9.1 | Fonction d'altitude unique du terrain (remplace les dômes, mêmes appels : sol, GPWS/EGPWS, caméra) | — | À FAIRE |
+| S9.2 | Relief embarqué hors ligne autour des aéroports des parcours (CDG, Orly, Toussus, New York, La Réunion, Alpes) : petites cartes d'altitude pré-calculées, intégrées au fichier | Copernicus DEM GLO-30 / GLO-90 (gratuit, mention obligatoire) ; SRTM (domaine public) | À FAIRE |
+| S9.3 | Relief en ligne à la demande, par tuiles XYZ / WMTS, avec repli sur S9.2 hors ligne | Terrain Tiles « terrarium » (AWS Open Data) ; IGN RGE ALTI via la Géoplateforme (Etalab 2.0) pour la France | À FAIRE |
+| S9.4 | Habillage du relief : imagerie satellite sur le terrain 3D (mêmes couches que la carte 2D) | EOX Sentinel-2 cloudless 2016 (CC BY 4.0), orthophotos IGN | À FAIRE |
+| S9.5 | Affichage terrain sur le ND (EGPWS, couleurs selon l'écart avec l'altitude de l'avion), branché sur S9.1 | — | À FAIRE |
+| S9.6 | Crédits affichés en permanence (Copernicus, IGN, EOX) et inscription au registre `RESSOURCES.md` | — | À FAIRE |
+
+Option version Pro (payante, clé API) : Google Photorealistic 3D Tiles ou Cesium ion (format OGC 3D Tiles). Décision en attente.
+
 ## Ordre de réalisation proposé
 
 S1 (lumière de nuit, tout en dépend) → S2 (pluie, orage, radar) → S3 (balisage) → S5 (pilotes et cockpit)
-→ S4 (extérieur) → S6 (cabine) → S7 (alertes) → S8 (sol). Les étapes R3DI 2 à 6 déjà prévues restent valables :
+→ S9 (relief réel, avant S7 car EGPWS en dépend) → S4 (extérieur) → S6 (cabine) → S7 (alertes) → S8 (sol). Les étapes R3DI 2 à 6 déjà prévues restent valables :
 ce registre les complète, il ne les remplace pas.
 
 ## Limites
