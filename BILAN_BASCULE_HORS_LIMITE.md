@@ -118,6 +118,8 @@ Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `co
 
 - **Développement futur (07/12 08:23) :** réservations de billets simulées par clic sur une ville ou une région dans un rayon de 200 km autour de l'aéroport. Elles alimenteront les noms des passagers (voir MAJ-2 BILLETS-200KM).
 
+- **Développement futur (07/12 08:34) :** identités fictives des passagers (prénoms et noms tirés au hasard dans des listes publiques, adresses fictives), puis un module « parcours du passager » avec des contrôles simulés (voir MAJ-2 NOMS-ALEATOIRES).
+
 ## Blocages
 
 Aucun blocage technique.
