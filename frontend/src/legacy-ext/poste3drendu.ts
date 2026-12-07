@@ -111,6 +111,32 @@ export const POSTE3DRENDU_EXT = String.raw`(function(){
     R.eq.sticks.forEach(function(st){ var gp = st.userData.grip; gp.rotation.z = -rl * 0.28; gp.rotation.x = pt * 0.28; });
     R.eq.yokes.forEach(function(y){ y.userData.wheel.rotation.z = -rl * 0.9; y.position.z = -0.6 + pt * 0.06; });
     var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0; R.eq.glass.forEach(function(gl){ gl.material.opacity = 0.12 * (1 - night * 0.85); }); }
+
+  /* ---------- manettes 3D tactiles (07/12/2026 21:45 : « les manettes, écrans et boutons doivent être absolument tactiles, mobiles et
+     réactifs ») : on saisit au doigt ou à la souris la manette de poussée (glisser vers l'avant = plus de poussée), le levier de volets
+     (glisser de cran en cran) ; un toucher sur le levier d'aérofreins le sort ou le rentre. Le regard ne bouge pas pendant la saisie. */
+  var ray = new T.Raycaster(), nd2 = new T.Vector2(), DR = null; R.drags = 0;
+  function grabbables(){ var L = []; R.levers.forEach(function(q){ L.push([q.l, 'thr']); if (q.h) L.push([q.h, 'thr']); });
+    if (R.flap) R.flap.traverse(function(o){ if (o.isMesh) L.push([o, 'flap']); }); if (R.sb) R.sb.traverse(function(o){ if (o.isMesh) L.push([o, 'sb']); }); return L; }
+  function hitLever(x, y){ if (!P3D.active || !P3D.active()) return null; var G = grabbables(); if (!G.length) return null;
+    nd2.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); camera.updateMatrixWorld(); ray.setFromCamera(nd2, camera);
+    var hits = ray.intersectObjects(G.map(function(g){ return g[0]; }), false); if (!hits.length) {
+      // tolérance tactile : on cherche la manette la plus proche du doigt à l'écran (≤ 44 px)
+      var best = null, bd = 44, v = new T.Vector3(); G.forEach(function(g){ g[0].getWorldPosition(v); v.project(camera); var sx = (v.x + 1) / 2 * innerWidth, sy = (1 - v.y) / 2 * innerHeight, d = Math.hypot(sx - x, sy - y); if (v.z < 1 && d < bd) { bd = d; best = g; } });
+      return best ? best[1] : null; }
+    var o = hits[0].object; for (var i = 0; i < G.length; i++) if (G[i][0] === o) return G[i][1]; return null; }
+  function haptic(){ try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+  function flapTo(i){ try { var n = A.flaps.length - 1; i = Math.max(0, Math.min(n, i)); if (i === S.flap) return; if (typeof pedSet === 'function') pedSet('flapL', A.flaps[i].n); else S.flap = i; if (S.flap !== i) S.flap = i; try { pedSync(); } catch (e) {} haptic(); } catch (e) {} }
+  var cv = renderer.domElement;
+  function onScene(t){ return t && (t === cv || t.tagName === 'CANVAS' || t.id === 'stage' || t.id === 'ps-wx'); }   // la vue 3D (des calques transparents peuvent la recouvrir)
+  addEventListener('pointerdown', function(e){ if (!onScene(e.target)) return; var k = hitLever(e.clientX, e.clientY); if (!k) return; e.stopImmediatePropagation(); e.preventDefault();
+    R.lastK = k; DR = { k: k, id: e.pointerId, y: e.clientY, thr: S.thr || 0, flap: S.flap || 0, moved: false }; haptic(); R.drags++; }, true);
+  addEventListener('pointermove', function(e){ if (!DR || e.pointerId !== DR.id) return; e.stopImmediatePropagation(); var dy = DR.y - e.clientY; if (Math.abs(dy) > 4) DR.moved = true;
+    if (DR.k === 'thr') { S.thr = Math.max(0, Math.min(1, DR.thr + dy / 160)); if (typeof AP !== 'undefined' && AP.ath && Math.abs(dy) > 8) { /* reprise manuelle : l'automanette reste armée mais la poussée suit la main */ } }
+    else if (DR.k === 'flap') flapTo(DR.flap + Math.round(-dy / 45)); }, true);
+  function up(e){ if (!DR || e.pointerId !== DR.id) return; e.stopImmediatePropagation(); if (DR.k === 'sb' && !DR.moved) { S.spoil = !S.spoil; try { pedSync(); } catch (er) {} haptic(); } DR = null; }
+  addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
+  R.hitLever = hitLever; R.flapTo = flapTo;
   var _pc = placeCamera;
   placeCamera = function(){
     _pc.apply(this, arguments);

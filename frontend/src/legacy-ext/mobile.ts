@@ -41,6 +41,19 @@ export const MOBILE_EXT = String.raw`(function(){
     'html.ps-mob #ps-prep h2,html.ps-mob #ps-prep h1{font-size:22px!important;padding-right:96px}'
   ].join('\n');
   document.head.appendChild(css);
+  /* commandes tactiles et réactives partout (téléphone et ordinateur) : pas de délai de 300 ms, retour visuel immédiat à l'appui,
+     cibles d'au moins 40 px au doigt sur le plafonnier, le pédestal, le FCU et les écrans de commande */
+  var tc = document.createElement('style'); tc.id = 'ps-touch-css';
+  tc.textContent = [
+    'button,select,[data-sw],[data-pd],.sw,.pb,#ovh *,#ped *,#fcu *,#mcdu *,#bar *{touch-action:manipulation;-webkit-tap-highlight-color:transparent}',
+    '#ovh button:active,#ped button:active,#fcu button:active,#mcdu button:active,[data-sw]:active,[data-pd]:active,.sw:active{transform:scale(.93);filter:brightness(1.35);transition:transform .04s}',
+    '#ovh button,#ped button,#fcu button,[data-sw],[data-pd]{transition:transform .08s,filter .08s}',
+    'html.ps-mob #ovh button,html.ps-mob #ped button,html.ps-mob #fcu button,html.ps-mob #mcdu button,html.ps-mob #ovh select,html.ps-mob #ped select{min-height:40px;min-width:40px;font-size:13px!important}',
+    'html.ps-mob #ovh,html.ps-mob #ped{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}',
+    'html.ps-mob #ovh [data-sw],html.ps-mob #ped [data-pd]{min-height:40px}'
+  ].join('\n'); document.head.appendChild(tc);
+  /* petit retour vibrant (Android) à chaque appui sur une commande du poste */
+  document.addEventListener('pointerdown', function(e){ try { if (e.pointerType !== 'touch' || !navigator.vibrate) return; if (e.target.closest && e.target.closest('#ovh button,#ped button,#fcu button,#mcdu button,[data-sw],[data-pd],.sw')) navigator.vibrate(8); } catch (er) {} }, { capture: true, passive: true });
 
   function isMob(){ var w = innerWidth, h = innerHeight; return w <= 760 || (matchMedia && matchMedia('(pointer:coarse)').matches && w < 900 && h > w); }
   function vis(e){ if (!e || e.hidden) return false; var s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity < 0.05) return false; var r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4; }
