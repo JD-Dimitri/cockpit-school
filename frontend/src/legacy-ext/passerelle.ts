@@ -66,7 +66,8 @@ function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) *
   var hl = py - G.g - 0.6; B.leg.children.forEach(function(c){ if (c.name === 'l1' || c.name === 'l2') { c.scale.y = Math.max(0.2, hl); c.position.set(c.name === 'l1' ? -0.6 : 0.6, 0.6 + hl / 2, 0); } else if (c.name === 'bog') c.position.set(0, 0.55, 0); else c.position.y = 0.55; });
   B.path = [[G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
 /* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
-function wanted(){ try { if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGround || Math.abs(S.V) > 0.3) return false; var ip = GD.steps.findIndex(function(s){ return s.emb === 'pax'; }), ic = GD.steps.findIndex(function(s){ return s.emb === 'crew'; });
+function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* débarquement à l'arrivée */
+  if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGround || Math.abs(S.V) > 0.3) return false; var ip = GD.steps.findIndex(function(s){ return s.emb === 'pax'; }), ic = GD.steps.findIndex(function(s){ return s.emb === 'crew'; });
   if (ic < 0) return false; if (GD.i < ic) return 'parked'; if (ip < 0) return GD.i <= ic + 1 ? 'dock' : false; return GD.i <= ip ? 'dock' : false; } catch (e) { return false; } }
 
 /* ---------- personnages ---------- */
@@ -96,15 +97,29 @@ function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = 
     if (!B.g) build(); if (B.g.parent !== MODEL) MODEL.add(B.g);
     var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
     var P = B.path, Lp = plen(P), now = performance.now(), V = 1.35, shown = 0;
-    B.walkers = B.walkers.filter(function(w){ var tIn = w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
+    B.walkers = B.walkers.filter(function(w){ var tIn = w.out ? w.dep : w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
       if (s < 0 || shown >= MAXW) { if (w.g) { w.g.visible = false; } return true; }
       if (!w.g) { w.g = person(w.p, w.crew); if (!w.g) return true; B.g.add(w.g); }
-      shown++; var a = along(P, s), bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
+      shown++; var a = along(P, w.out ? Math.max(0, Lp - s) : s); if (w.out) a.yaw += Math.PI; var _o = 0, bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
       if (w.g.userData.h) { w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw, 0); } else { w.g.position.set(a.p[0], a.p[1] + bob, a.p[2]); w.g.rotation.set(0, a.yaw + Math.PI, Math.sin(now / 1000 * 2.6 + w.ph) * 0.03); } return true; });
   } catch (e) {} }
 /* moteur hydraulique de la passerelle (son) pendant qu'elle se déplace */
 function hum(on){ try { var c = window.SND && SND.ctx, o = SND.n && SND.n.env; if (!c || !o) return; if (on && !B.hum) { var a = c.createOscillator(), n = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); a.type = 'sawtooth'; a.frequency.value = 118; f.type = 'lowpass'; f.frequency.value = 600; n.buffer = SND.n.buf.pink; n.loop = true; var ng = c.createGain(); ng.gain.value = 0.4; n.connect(ng); ng.connect(f); a.connect(f); f.connect(g); g.connect(o); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.05, c.currentTime + 0.6); a.start(); n.start(); B.hum = { a: a, n: n, g: g }; }
     else if (!on && B.hum) { var h = B.hum; B.hum = null; h.g.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.5); setTimeout(function(){ try { h.a.stop(); h.n.stop(); } catch (e) {} }, 700); } } catch (e) {} }
 requestAnimationFrame(tick);
-window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted };
+/* ---------- débarquement à l'arrivée (demande de l'auteur, 07/12/2026 20:29 : « à la fin de l'atterrissage on doit voir les passagers sortir ») ----------
+   Avec passerelle : elle s'avance, les passagers sortent par la porte avant et marchent jusqu'à l'aérogare (chemin d'embarquement parcouru à l'envers).
+   Sans passerelle (hélicoptères, avions légers, d'affaires) : ils descendent par la porte et s'éloignent à pied de l'appareil, en évitant le rotor. */
+var GW = [];
+function deplane(L, gap){ gap = gap || 1.6; var t0 = performance.now(); B.deb = (B.deb || 0) + 1;
+  if (ok()) { clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; B.debUntil = t0 + 8000 + (L.length * gap + 40) * 1000;
+    L.forEach(function(p, i){ B.walkers.push({ p: p, crew: false, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
+  groundClear(); L.forEach(function(p, i){ GW.push({ p: p, dep: t0 + 1500 + i * gap * 1000, g: null, sd: i % 2 ? 1 : -1 }); }); return 'sol'; }
+function groundClear(){ GW.forEach(function(w){ if (w.g && w.g.parent) w.g.parent.remove(w.g); if (w.g && w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); }); GW = []; }
+function groundTick(){ if (!GW.length || typeof MODEL === 'undefined' || !MODEL || typeof A === 'undefined') return; var now = performance.now(), g = -A.yOff, e = A.eye, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2));
+  GW = GW.filter(function(w){ var s = (now - w.dep) / 1000 * 1.3; if (s < 0) { if (w.g) w.g.visible = false; return true; }
+    var P = [[w.sd * half, g, e[2] + 0.6], [w.sd * (half + 6), g, e[2] + 2], [w.sd * (half + 22), g, e[2] + 9]], Lp = plen(P); if (s > Lp) { if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
+    if (!w.g) { w.g = person(w.p, false); if (!w.g) return true; MODEL.add(w.g); } var a = along(P, s); w.g.visible = true; w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw + (w.g.userData.h ? 0 : Math.PI), 0); return true; }); }
+setInterval(function(){ try { groundTick(); } catch (e) {} }, 50);
+window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, ground: function(){ return GW; } };
 })();`;

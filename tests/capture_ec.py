@@ -33,9 +33,10 @@ with sync_playwright() as p:
     G = fr.evaluate("(()=>{ const g=__PS_BRIDGE__.B.geo; return g; })()"); print(G)
     # vue d'ensemble : de face-gauche, au-dessus du tarmac
     save(fr.evaluate(SNAP, {'mode':'pt','tx':G['xr']*0.5,'ty':G['yf'],'tz':G['zd']-5,'cx':G['xr']-14,'cy':G['g']+9,'cz':G['zd']+16,'fov':55,'boost':0.35}), '1_passerelle_ensemble')
-    for k in range(3):
-        save(fr.evaluate(SNAP, {'mode':'walker','i':k,'back':2.4,'up':1.55,'side':0.35,'fov':55,'boost':0.3}), f'2_equipage_marche_{k}')
-        pg.wait_for_timeout(1500)
+    # montée de l'équipage : le premier marcheur suivi dans la passerelle, de face puis de dos, à quelques secondes d'intervalle
+    for k, back in enumerate((-2.6, 2.6, -2.6)):
+        pg.wait_for_timeout(5000)
+        save(fr.evaluate(SNAP, {'mode':'walker','i':0,'back':back,'up':1.55,'side':0.35,'fov':58,'boost':0.3}), f'2_equipage_marche_{k}')
     save(fr.evaluate(SNAP, {'mode':'pt','tx':-G['R'],'ty':G['yf']+1,'tz':G['zd'],'cx':G['xr']*0.35,'cy':G['g']+2.2,'cz':G['zd']+9,'fov':45,'boost':0.35}), '3_cabine_passerelle_porte')
     fr.evaluate("(()=>{ const ip=GD.steps.findIndex(s=>s.emb==='pax'); goStep(ip); })()"); pg.wait_for_timeout(12000)
     for k in range(2):
