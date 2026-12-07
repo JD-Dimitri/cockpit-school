@@ -84,7 +84,7 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | À FAIRE |
+| S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | PARTIEL : pilote qui marche pendant le tour avion FAIT + TESTÉ (`marche.ts`) ; valise et tracteur À FAIRE |
 | S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | À FAIRE |
 
 ## Lot S9 — Relief réel (normes OGC, « ressources planète »)

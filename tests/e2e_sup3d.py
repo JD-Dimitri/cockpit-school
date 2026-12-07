@@ -9,13 +9,13 @@ def chk(c, m):
     global ok, tot; tot += 1; ok += bool(c); print(('  ✔ ' if c else '  ✘ ') + m)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
-    for ac in ['a320', 'b777']:
+    for ac, mi in (('a320', 'full-fw'), ('b777', 'full-777-af')):
         c = b.new_context(viewport={'width': 1280, 'height': 720})
         c.route('https://cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
         c.route('https://aviationweather.gov/**', lambda r: r.abort())
         c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}")
         pg = c.new_page(); pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(f'http://localhost:8766/#/simulateur/go:{ac}:full-fw:guide'); pg.wait_for_timeout(15000)
+        pg.goto(f'http://localhost:8766/#/simulateur/go:{ac}:{mi}:guide'); pg.wait_for_timeout(15000)
         fr = [f for f in pg.frames if f != pg.main_frame][0]
         chk(fr.evaluate("!!window.__PS_SUP3D__"), f'{ac} : extension go_3d_sup chargée')
         fr.evaluate("(()=>{ goStep(15); SYS.extAvail=true; SYS.extPwr=true; setView('ck'); const m=document.getElementById('menu'); if(m) m.hidden=true; })()"); pg.wait_for_timeout(14000)
