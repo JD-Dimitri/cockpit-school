@@ -116,6 +116,8 @@ Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `co
    - valider les vues zoom sur téléphone ;
    - poursuivre tradtot (seul le lot 1 est traduit).
 
+- **Développement futur (07/12 08:23) :** réservations de billets simulées par clic sur une ville ou une région dans un rayon de 200 km autour de l'aéroport. Elles alimenteront les noms des passagers (voir MAJ-2 BILLETS-200KM).
+
 ## Blocages
 
 Aucun blocage technique.
