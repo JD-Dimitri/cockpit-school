@@ -201,3 +201,9 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 ## Commande ->trav_co_nouv_dem (07/12/2026 07:36)
 
 « Continue le travail en cours puis prends en compte cette nouvelle demande » : terminer, tester et pousser le travail en cours, puis traiter la nouvelle demande jointe.
+
+
+## Commande ->go_3d_sup (07/12/2026 09:33)
+
+« Ces images sont des objectifs, des visuels que nous devons intégrer dans la simulation. Prends tout en compte dans le go_3d_sup. Dans go_3d_sup tu regroupes toutes les implémentations 3D supplémentaires. »
+`->go_3d_sup` = réaliser, tester, committer et pousser, lot par lot, toutes les implémentations 3D supplémentaires listées dans `docs/r3di/GO_3D_SUP.md` (issues de la planche de références n° 2, 100 images, `docs/r3di/REFERENCES_2.md`). Toute nouvelle implémentation 3D supplémentaire demandée plus tard s'ajoute à ce registre.

@@ -1,6 +1,6 @@
 # R3DI — Planche de références n° 2 (07/12/2026)
 
-80 captures fournies le 07/12/2026 (envois de 09:28 à 09:31) (vidéos en ligne, photos de simulateurs, images de synthèse).
+100 captures fournies le 07/12/2026 (envois de 09:28 à 09:33) (vidéos en ligne, photos de simulateurs, images de synthèse).
 Les images ne sont **pas** versionnées dans le dépôt : ce sont des captures de vidéos de tiers
 (droits d'auteur, visages de personnes réelles). Seule leur analyse est conservée ici.
 Elles servent de **cibles de rendu**, pas de textures : rien n'est copié.
@@ -36,6 +36,19 @@ Elles servent de **cibles de rendu**, pas de textures : rien n'est copié.
 | S | Ciel nocturne | Lune, étoiles, nuages éclairés par la lune | 6 (extérieur) |
 | T | Conséquence d'un accident | Avion accidenté sur une route de nuit (images de synthèse) : réservé au débriefing d'un crash simulé, sobre, sans victime montrée | débriefing |
 | U | Détails pilotage de jour | Manettes de poussée, pupitre central, levier de volets, galons de profil | 6 |
+
+
+## 1 ter. Complément (20 images, 09:33)
+
+| # | Thème | Ce qu'on retient | Étape R3DI |
+|---|-------|------------------|-----------|
+| V | Cockpit A320 de nuit, vue centrale | Poste presque noir, 6 dalles allumées, FCU ambre, sièges à peine visibles, bande orange du crépuscule à l'horizon : cadrage de référence de nuit | 6 |
+| W | Pilote de profil, de jour et au crépuscule | Pilote au manche, voyant AP/A-T, mer de nuages, lumière rasante sur le visage | 6 |
+| X | Cockpit de nuit au-dessus d'une ville | Ville éclairée sous des nuages épars, pilotes concentrés, dalles vertes | 6 |
+| Y | PFD et instruments en gros plan | Horizon artificiel, badin à aiguille, vario, altimètre ; tableau ancien (instruments ronds) | 6 + C172 |
+| Z | Manettes et volets | Main sur les manettes de poussée, levier FLAP, roue de trim | 6 |
+| AA | Décollage et atterrissage | Décollage au coucher du soleil, toucher des roues avec fumée des pneus, avion en croisière face caméra au-dessus des nuages, virage de nuit avec feux de navigation | 6 (extérieur) |
+| AB | Cabine de jour | Allée, écrans au dos des sièges, passagers assis vus de côté depuis la porte de l'office | 4 |
 
 ## 2. Principes de rendu tirés de la planche
 

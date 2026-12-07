@@ -1,0 +1,94 @@
+# `->go_3d_sup` — Registre des implémentations 3D supplémentaires
+
+Créé le 07/12/2026 à 09:33. Ce registre regroupe toutes les implémentations 3D supplémentaires demandées
+(cibles visuelles : planche n° 2, 100 images, analysée dans `REFERENCES_2.md`).
+Règles : l'A320 est la référence et tout s'applique à tous les avions ; on ne casse rien de l'existant ;
+mode allégé sur téléphone ; un lot = code + test automatique + capture + commit signé JD Dimitri + push.
+Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
+
+## Lot S1 — Lumière et ambiance de nuit (socle de tout le reste)
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S1.1 | Mode nuit réel : ciel noir-bleu, intensité de la scène réglée sur l'heure du vol, contraste fort | A, V | À FAIRE |
+| S1.2 | Cockpit éclairé par ses écrans : lumière froide des dalles, ambre de l'overhead et du FCU, glareshield | A, O, V | À FAIRE |
+| S1.3 | Halos et éblouissement léger autour des sources (sprites additifs, pas de post-traitement lourd) | D, E | À FAIRE |
+| S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | À FAIRE |
+| S1.5 | Villes éclairées vues d'en haut (points lumineux selon la densité, brume) | E, X | À FAIRE |
+
+## Lot S2 — Pluie, orage, météo visible
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S2.1 | Pluie sur le pare-brise : gouttes et filets qui ruissellent (shader sur le plan de vitre) | B | À FAIRE |
+| S2.2 | Essuie-glaces animés, commandés depuis le cockpit | B, E | À FAIRE |
+| S2.3 | Éclairs : flash qui illumine le cockpit et les nuages, son de tonnerre décalé | B, P | À FAIRE |
+| S2.4 | Cumulonimbus et nuages lourds (volumes simples, couleurs violacées en orage) | P, O | À FAIRE |
+| S2.5 | Radar météo sur le ND : échos vert/jaune/rouge/magenta reliés à la météo du scénario | C, Q | À FAIRE |
+| S2.6 | Pluie sur les hublots de la cabine | B, J | À FAIRE |
+
+## Lot S3 — Aéroport et balisage
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S3.1 | Balisage de piste réglementaire : rampe d'approche, seuil vert, bords blancs puis ambre, fin de piste rouge, axe | D | À FAIRE |
+| S3.2 | PAPI (4 feux rouges/blancs selon la pente) | D | À FAIRE |
+| S3.3 | Taxiways : bords bleus, axe vert, barres d'arrêt rouges | D | À FAIRE |
+| S3.4 | Sol mouillé et reflets des feux | D, T | À FAIRE |
+| S3.5 | Approche finale de nuit : piste qui apparaît, ville autour, avion devant en courte finale | E | À FAIRE |
+
+## Lot S4 — Avion vu de l'extérieur
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S4.1 | Feux de navigation (rouge gauche, vert droite, blanc arrière), anticollision, strobes, phares, hublots éclairés | F, AA | À FAIRE |
+| S4.2 | Gouvernes animées : volets, becs, spoilers et aérofreins à l'atterrissage | I | À FAIRE |
+| S4.3 | Train qui sort et rentre ; fumée des pneus au toucher | AA | À FAIRE |
+| S4.4 | Caméras cinéma : vue de côté au coucher du soleil, face caméra en croisière, vue sous l'aile depuis le hublot | AA, I, J | À FAIRE |
+| S4.5 | Trafic : autres avions visibles avec leurs feux (relié aux incidents TCAS) | F | À FAIRE |
+
+## Lot S5 — Cockpit détaillé et équipage
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S5.1 | Deux pilotes assis dans le cockpit (personnages articulés), uniforme, galons 4 / 3, casque et micro | A, W | À FAIRE |
+| S5.2 | Gestes : main sur les manettes, sur le manche, sur le FCU, désigner le radar météo | Z, C | À FAIRE |
+| S5.3 | Manettes de poussée, levier de volets et trim animés selon l'état réel de l'avion | Z, U | À FAIRE |
+| S5.4 | Gros plans instruments (PFD, ND, badin, vario) avec mise au point (flou de profondeur léger) | Y | À FAIRE |
+| S5.5 | Tableau à instruments ronds pour le C172 et le mode secours | M, Y | À FAIRE |
+
+## Lot S6 — Cabine
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S6.1 | Éclairage d'ambiance par phase : blanc à l'embarquement, violet/orange de nuit, tamisé au décollage | R, K | À FAIRE |
+| S6.2 | Liseuses, consignes ceinture et non-fumeur allumées | R, AB | À FAIRE |
+| S6.3 | Écrans au dos des sièges (selon l'avion) | AB | À FAIRE |
+| S6.4 | Hublots ovales épais avec vue réelle sur l'aile et les nuages | J | À FAIRE |
+
+## Lot S7 — Alertes visibles et scènes d'incident
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S7.1 | Relief en face de nuit + affichage terrain rouge sur le ND (EGPWS) | G | À FAIRE |
+| S7.2 | Trafic en conflit + affichage TCAS | F | À FAIRE |
+| S7.3 | Écran radar du contrôle aérien (futur module ATC) | H | À FAIRE |
+| S7.4 | Débriefing de crash simulé : vue sobre de l'épave, coupure de presse fictive (journal et compagnie inventés, aucune victime montrée) | N, T | À FAIRE |
+
+## Lot S8 — Sol et préparation
+
+| Id | Implémentation | Réf. | Statut |
+|----|----------------|------|--------|
+| S8.1 | Équipage qui marche vers l'avion de nuit avec valise, tracteur de repoussage | L | À FAIRE |
+| S8.2 | EFB (tablette) avec carte d'approche dans la salle de préparation et au cockpit | L | À FAIRE |
+
+## Ordre de réalisation proposé
+
+S1 (lumière de nuit, tout en dépend) → S2 (pluie, orage, radar) → S3 (balisage) → S5 (pilotes et cockpit)
+→ S4 (extérieur) → S6 (cabine) → S7 (alertes) → S8 (sol). Les étapes R3DI 2 à 6 déjà prévues restent valables :
+ce registre les complète, il ne les remplace pas.
+
+## Limites
+
+Rendu navigateur sur téléphone : pas de lancer de rayons ni de nuages volumétriques lourds. Le niveau visé
+est atteint par la lumière, la nuit, les halos et les animations. Sur téléphone, chaque effet a une version allégée.
