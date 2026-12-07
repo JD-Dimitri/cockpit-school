@@ -59,11 +59,11 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S4.1 | Feux de navigation (rouge gauche, vert droite, blanc arrière), anticollision, strobes, phares, hublots éclairés | F, AA | À FAIRE |
-| S4.2 | Gouvernes animées : volets, becs, spoilers et aérofreins à l'atterrissage | I | À FAIRE |
-| S4.3 | Train qui sort et rentre ; fumée des pneus au toucher | AA | À FAIRE |
-| S4.4 | Caméras cinéma : vue de côté au coucher du soleil, face caméra en croisière, vue sous l'aile depuis le hublot | AA, I, J | À FAIRE |
-| S4.5 | Trafic : autres avions visibles avec leurs feux (relié aux incidents TCAS) | F | À FAIRE |
+| S4.1 | Feux de navigation (rouge gauche, vert droite, blanc arrière), anticollision, strobes, phares, hublots éclairés | F, AA | FAIT + TESTÉ (`exterieur3d.ts`) : feux allumés de jour aussi (plus petits), faisceau des phares la nuit, hublots éclairés la nuit, feux du trafic |
+| S4.2 | Gouvernes animées : volets, becs, spoilers et aérofreins à l'atterrissage | I | FAIT + TESTÉ : volets Fowler (cran réel), becs, spoilers (vol / sol), ailerons au manche, posés sur l'aile réelle du modèle |
+| S4.3 | Train qui sort et rentre ; fumée des pneus au toucher | AA | FAIT + TESTÉ : train qui rentre / sort en ~8 s ; fumée des pneus au toucher |
+| S4.4 | Caméras cinéma : vue de côté au coucher du soleil, face caméra en croisière, vue sous l'aile depuis le hublot | AA, I, J | FAIT + TESTÉ : bouton « 🎬 Caméra » (côté, face, trois-quarts arrière, plongée, l'aile par le hublot) |
+| S4.5 | Trafic : autres avions visibles avec leurs feux (relié aux incidents TCAS) | F | EXISTANT (moteur : avions TCAS en 3D) + feux allumés (`exterieur3d.ts`) |
 
 ## Lot S5 — Cockpit détaillé et équipage
 
