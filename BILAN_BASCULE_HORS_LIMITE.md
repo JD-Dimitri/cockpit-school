@@ -165,3 +165,12 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Priorité de l'auteur : cockpit 2D et 3D au rendu supérieur (S5.6 planche 2D, S5.7 matières du poste 3D, S5.1 pilotes).
 - Prochaine action concrète : S5.7 puis S5.6, ensuite S2 (pluie, essuie-glaces, radar météo).
 - JP go_3d_sup ≈ 7 % (3 éléments sur 47) ; JPGLOB ≈ 80 %.
+
+## Mise à jour 07/12/2026 15:30 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Commits : db06515 (salle de préparation 3D, captures avion), puis physique du marcheur (S10.1).
+- Fait + testé : salle de préparation 3D (`salle3d.ts`, e2e_salle3d 10/10) ; physique du marcheur (`physique.ts`, e2e_physique 12/12).
+- Non-régression : sup3d 15/15, marche 21/21, humains 5/5, cabine3d 10/10, embarquement 45/45, ressources 15/15, parcours 36/36, front 48/48.
+- Projet d'exemple Hiroshima : inventaire des reprises possibles = lot S10 de `docs/r3di/GO_3D_SUP.md` (arme et effets exclus).
+- Prochaine action : S10.3 végétation autour des aéroports ou reprise go_3d_sup A320 (S5.7 matériaux du poste 3D).
+- Décisions attendues : Google Maps (clé payante) ou Leaflet seul ; licence Esri pour l'imagerie satellite ; fusion dans main.

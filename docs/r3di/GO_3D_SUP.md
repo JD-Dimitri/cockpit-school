@@ -123,6 +123,28 @@ le relief 3D du moteur est encore fait de dômes gaussiens (`RELIEF`, [SIMPLIFI�
 
 Option version Pro (payante, clé API) : Google Photorealistic 3D Tiles ou Cesium ion (format OGC 3D Tiles). Décision en attente.
 
+## Lot S10 — Reprises du projet d'exemple « Hiroshima » (demande du 07/12/2026 14:06 et 14:10)
+
+Demande : « TU PEUX RÉCUPÉRER LA PHYSIQUE DES PERSONNAGES, LES VUES DE LA NATURE, LA PLANÈTE, ETC.. MAIS PAS LA BOMBE ELLE-MÊME » ;
+« on ajoute google maps / leaflet » ; « sans prendre tout le projet ».
+Fichier d'exemple : `atomic-reaction-v83.html` (non versionné ici). Il utilise three.js r170 en modules ES ; le moteur du simulateur
+est en r128 : chaque reprise est **réécrite** pour r128 (pas de copier-coller), dans une extension `legacy-ext/*.ts`.
+
+**Exclu définitivement** : tout ce qui touche à l'arme et à ses effets (largage, explosion, éclair, champignon, onde de choc,
+souffle, débris, gravats, incendies, pluie noire, carte avant/après, sous-titres historiques, police et combats).
+
+| Id | Reprise (section d'origine) | Usage dans le simulateur | Statut |
+|----|-----------------------------|--------------------------|--------|
+| S10.1 | Physique du marcheur (corps 30 cm, obstacles en boîtes, sortie au plus court) | Tour avion : train, moteurs, jambes de passerelle, aérogare bloquants ; passage sous fuselage et ailes (`physique.ts`) | FAIT + TESTÉ (`e2e_physique` 12/12, A320 et B777) |
+| S10.2 | Manette virtuelle tactile (joystick) | Tour avion sur téléphone (le moteur a déjà un glisser tactile : à comparer avant ajout) | À FAIRE |
+| S10.3 | Arbres par espèces, instanciés, feuillage qui ondule au vent (shader) | Végétation autour des aéroports, hors pistes et voies (vent = vent réel du METAR) | À FAIRE |
+| S10.4 | Cailloux, herbes, mottes autour de l'observateur (cases de 1 m, tirage fixe) | Accotements herbeux près du marcheur (pas sur le béton de l'aire de trafic) | À FAIRE |
+| S10.5 | Eau : normales de vaguelettes sans couture, deux couches | Mer et lacs vus en approche (Nice, Ajaccio…) | À FAIRE |
+| S10.6 | Roche granite, détail du sol de près (shader du terrain) | Relief proche en vol à basse altitude, hélicoptères | À FAIRE |
+| S10.7 | Globe : tuiles d'imagerie (ArcGIS World Imagery) + altitudes « terrarium » (tuiles PNG RGB → mètres) | Relief réel 3D : complète S9 (OGC) ; vue planète depuis la croisière | À FAIRE (licences à vérifier : Esri = attribution et usage non commercial gratuit limité ; terrarium = données ouvertes, attribution) |
+| S10.8 | Fond de carte OpenStreetMap, rivières via Overpass | Carte Leaflet : **existe déjà** (`carte.ts`, tuiles OGC) ; ajout éventuel d'un calque OSM et d'un calque satellite au choix | À VÉRIFIER (Google Maps : clé d'API payante et conditions restrictives, non retenu sans décision de l'auteur) |
+| S10.9 | Sons de synthèse Web Audio (bruit brun, sans fichier) | Vent, pluie, pas sur le béton pendant le tour avion | À FAIRE |
+
 ## Ordre de réalisation proposé
 
 S1 (lumière de nuit, tout en dépend) → S2 (pluie, orage, radar) → S3 (balisage) → S5 (pilotes et cockpit)
