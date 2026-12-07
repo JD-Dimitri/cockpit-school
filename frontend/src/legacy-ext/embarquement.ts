@@ -137,5 +137,10 @@ function eye(st){ if (!st || !st.emb) return false; cur = st.emb; open(st.emb); 
 /* au début de l'étape : écran ouvert et montée à bord lancée (une seule fois par étape) */
 setTimeout(function(){ try { var r = rec(); if (r.crew) E.done.crew = true; if (r.pax) E.done.pax = true; } catch (e) {} }, 1500);
 var seen = -1; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps) return; var st = GD.steps[GD.i]; if (!st || !st.emb) { seen = -1; return; } if (seen === GD.i) return; seen = GD.i; if (!E.done[st.emb]) start(st.emb); else open(st.emb); } catch (e) {} }, 500);
+/* devis de masse : répartition nominative des passagers par zone de cabine (noms du manifeste sur tous les documents, 07/12/2026) */
+window.__PS_PAXDOC__ = function(c){ try { var L = String((c.crew && c.crew.paxl) || '').split('\n').map(function(l){ return l.trim(); }).filter(Boolean); if (!L.length) return '';
+  var rows = L.map(function(l){ var s = (l.split(/\s*[·|;]\s*/)[1] || ''), r = parseInt(s, 10); return isFinite(r) ? r : 0; }), mx = Math.max.apply(null, rows.concat([1])), Z = [[], [], []];
+  L.forEach(function(l, i){ var r = rows[i], z = r <= mx / 3 ? 0 : r <= 2 * mx / 3 ? 1 : 2; Z[z].push(l); });
+  return '\n\nRÉPARTITION NOMINATIVE DES PASSAGERS (' + L.length + ')\n' + ['ZONE OA (avant)', 'ZONE OB (milieu)', 'ZONE OC (arrière)'].map(function(t, z){ return t + ' — ' + Z[z].length + ' pax\n' + Z[z].map(function(x){ return '  ' + x; }).join('\n'); }).join('\n'); } catch (e) { return ''; } };
 window.__PS_EMB__ = { E: E, seatMap: seatMap, rec: rec, key: key, crewStep: crewStep, paxStep: paxStep, insPax: insPax, eye: eye, open: open, start: start, finish: finish, crew: crewOf, pax: paxOf };
 })();`;
