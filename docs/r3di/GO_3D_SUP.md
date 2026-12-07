@@ -84,10 +84,10 @@ Priorité de l'auteur (07/12/2026 10:02) : « Le cockpit en 2D et 3D DOIT ÊTRE 
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S6.1 | Éclairage d'ambiance par phase : blanc à l'embarquement, violet/orange de nuit, tamisé au décollage | R, K | À FAIRE |
-| S6.2 | Liseuses, consignes ceinture et non-fumeur allumées | R, AB | À FAIRE |
-| S6.3 | Écrans au dos des sièges (selon l'avion) | AB | À FAIRE |
-| S6.4 | Hublots ovales épais avec vue réelle sur l'aile et les nuages | J | À FAIRE |
+| S6.1 | Éclairage d'ambiance par phase : blanc à l'embarquement, violet/orange de nuit, tamisé au décollage | R, K | FAIT + TESTÉ (`cabinelum.ts`) : blanc à l'embarquement, tamisé bleuté de nuit au sol et sous 10 000 ft, ambiance de nuit en croisière (violet A350/B777, ambré ailleurs), bandeaux de coffres ; coffres encore trop clairs la nuit : À AMÉLIORER |
+| S6.2 | Liseuses, consignes ceinture et non-fumeur allumées | R, AB | FAIT + TESTÉ : consignes ceinture / non-fumeur selon SIGNS, liseuses (~1 passager sur 5) de nuit en croisière |
+| S6.3 | Écrans au dos des sièges (selon l'avion) | AB | EXISTANT (`cabine.ts` : écrans au dos des sièges des gros porteurs) |
+| S6.4 | Hublots ovales épais avec vue réelle sur l'aile et les nuages | J | EXISTANT (`hublots.ts` : hublots ronds avec cadre, vue réelle par découpe) ; pluie sur les hublots : voir S2.6 |
 
 | S6.V | Vu de dehors : passagers articulés animés derrière les hublots proches, hublots ronds, pilotes animés derrière le pare-brise (`hublots.ts`) | 14:40 | FAIT + TESTÉ (`e2e_vivants` 14/14) ; pare-brise vu de face encore simplifié (forme du maillage) : À AMÉLIORER |
 
