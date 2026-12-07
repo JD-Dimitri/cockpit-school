@@ -30,7 +30,7 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 |----|----------------|------|--------|
 | S1.1 | Mode nuit réel : ciel noir-bleu, intensité de la scène réglée sur l'heure du vol, contraste fort | A, V | EXISTANT (moteur : vraie position du soleil, étoiles, lumières au sol) — contraste à renforcer |
 | S1.2 | Cockpit éclairé par ses écrans : lumière froide des dalles, ambre de l'overhead et du FCU, glareshield | A, O, V | FAIT + TESTÉ (`sup3d.ts` : teinte froide de nuit, éléments rétroéclairés ambrés, halo bleuté autour de chaque écran) |
-| S1.3 | Halos et éblouissement léger autour des sources (sprites additifs, pas de post-traitement lourd) | D, E | À FAIRE |
+| S1.3 | Halos et éblouissement léger autour des sources (sprites additifs, pas de post-traitement lourd) | D, E | FAIT + TESTÉ (feux au sol : halos additifs `aeroport3d.ts`) ; halos des feux de l'avion : sprites existants |
 | S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | PARTIEL : étoiles et crépuscule existants ; lune FAIT + TESTÉ (`sup3d.ts`) ; nuages éclairés par la lune À FAIRE |
 | S1.5 | Villes éclairées vues d'en haut (points lumineux selon la densité, brume) | E, X | À FAIRE |
 
@@ -49,10 +49,10 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S3.1 | Balisage de piste réglementaire : rampe d'approche, seuil vert, bords blancs puis ambre, fin de piste rouge, axe | D | À FAIRE |
-| S3.2 | PAPI (4 feux rouges/blancs selon la pente) | D | À FAIRE |
-| S3.3 | Taxiways : bords bleus, axe vert, barres d'arrêt rouges | D | À FAIRE |
-| S3.4 | Sol mouillé et reflets des feux | D, T | À FAIRE |
+| S3.1 | Balisage de piste réglementaire : rampe d'approche, seuil vert, bords blancs puis ambre, fin de piste rouge, axe | D | FAIT + TESTÉ (`aeroport3d.ts`) : seuil vert, fin rouge, axe 15 m (rouge/blanc puis rouge en bout), zone de toucher, rampe d'approche à barrettes + barre à 300 m + éclats séquentiels ; bords existants conservés |
+| S3.2 | PAPI (4 feux rouges/blancs selon la pente) | D | FAIT + TESTÉ : PAPI 4 feux à 300 m, blanc/rouge selon l'angle réel de vue (3°30′/3°10′/2°50′/2°30′), visible de jour |
+| S3.3 | Taxiways : bords bleus, axe vert, barres d'arrêt rouges | D | FAIT + TESTÉ : axe vert ajouté ; bords bleus et barres d'arrêt EXISTANTS |
+| S3.4 | Sol mouillé et reflets des feux | D, T | PARTIEL + TESTÉ : halos des feux élargis sous la pluie ; vrais reflets sur la piste À FAIRE |
 | S3.5 | Approche finale de nuit : piste qui apparaît, ville autour, avion devant en courte finale | E | À FAIRE |
 
 ## Lot S4 — Avion vu de l'extérieur
