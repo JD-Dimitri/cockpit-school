@@ -182,3 +182,13 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Décision de l'auteur : cible ordinateur, pas de correctifs téléphone.
 - Attendu : informations de vidéos de pilotes à intégrer.
 - Prochaine action : S7 (alertes : relief EGPWS sur le ND…), puis S8, S9, S10, retour sur S5.
+
+## Mise à jour 07/12/2026 22:30 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Commits depuis 19:10 : 2391559, 5a4973e (S7/S8), 3cf3919 (mobile), 5cbb53b (bulles 3 s, débarquement), bfd7cd4 (rendu cockpit), 41b3619 (étape débarquement), 5d7673e (tactile), 0831e45 (Cours IV), puis le MCDU réaliste.
+- Décision de l'auteur (19:34) : projet adapté ordinateur ET téléphone.
+- MCDU réaliste (`frontend/src/legacy-ext/mcdu.ts`) : écran 14 × 24 en couleurs Airbus, INIT A/B, F-PLN réel (plan suivi par le pilote automatique), LAT REV, plan temporaire, DIR TO, PERF par phase, PROG, FUEL PRED, RAD NAV, DATA, SEC F-PLN, ATC COMM [SIMULÉ]. Test e2e_mcdu 46/46.
+- Non-régression : front 48/48 (attentes mises à jour pour le Cours IV), tactile 13/13, bulles_deb 12/12, parcours 36/36.
+- Reste : autres équipements « comme en réalité » (FCU, RMP, transpondeur, radar, ECP) ; défauts vus en cap_ec (pilotes absents de la passerelle, bagages, uniformes) ; lots S restants ; informations des vidéos de pilotes (non reçues).
+- Prochaine action : RMP et transpondeur réalistes, puis FCU.
+- JPGLOB ≈ 84 %.
