@@ -89,7 +89,7 @@ export const AEROPORT3D_EXT = String.raw`(function(){
       var ph = (now / 1000 * 2) % 1;
       AP.seq.forEach(function(S2){ var col = S2.p.geometry.attributes.color, n = S2.n / 2, on = Math.floor(ph * n);
         for (var i = 0; i < S2.n; i++) { var k = i % n, b = (n - 1 - k) === on ? 1 : 0; col.setXYZ(i, b, b, b); } col.needsUpdate = true; });
-      var wet = false; try { var wx = typeof wxHere === 'function' ? wxHere() : null; wet = !!(wx && (wx.rain > 0.15 || wx.ts)); } catch (e) {}
+      var wet = false; try { var wx = typeof wxHere === 'function' ? wxHere() : (typeof SND !== 'undefined' && SND.wxHere ? SND.wxHere() : null); wet = !!(wx && (wx.rain > 0.15 || wx.ts)); } catch (e) {}
       AP.wet = wet; AP.halos.forEach(function(h){ h.material.size = wet ? 22 : 12; h.material.opacity = wet ? 0.5 : 0.32; });
     } catch (e) { if (!AP.err) AP.err = String(e && e.message || e); }
   };

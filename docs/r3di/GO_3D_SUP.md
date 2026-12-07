@@ -38,12 +38,12 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 
 | Id | Implémentation | Réf. | Statut |
 |----|----------------|------|--------|
-| S2.1 | Pluie sur le pare-brise : gouttes et filets qui ruissellent (shader sur le plan de vitre) | B | À FAIRE |
-| S2.2 | Essuie-glaces animés, commandés depuis le cockpit | B, E | À FAIRE |
-| S2.3 | Éclairs : flash qui illumine le cockpit et les nuages, son de tonnerre décalé | B, P | À FAIRE |
-| S2.4 | Cumulonimbus et nuages lourds (volumes simples, couleurs violacées en orage) | P, O | À FAIRE |
-| S2.5 | Radar météo sur le ND : échos vert/jaune/rouge/magenta reliés à la météo du scénario | C, Q | À FAIRE |
-| S2.6 | Pluie sur les hublots de la cabine | B, J | À FAIRE |
+| S2.1 | Pluie sur le pare-brise : gouttes et filets qui ruissellent (shader sur le plan de vitre) | B | FAIT + TESTÉ (`meteo3d.ts`) : gouttes sur la vitre en vue cockpit, glissent au sol, filent en vol, sèchent par temps sec |
+| S2.2 | Essuie-glaces animés, commandés depuis le cockpit | B, E | FAIT + TESTÉ : essuie-glaces visibles selon l'interrupteur (lent / rapide), balayent et effacent les gouttes ; son EXISTANT |
+| S2.3 | Éclairs : flash qui illumine le cockpit et les nuages, son de tonnerre décalé | B, P | FAIT + TESTÉ : foudre et tonnerre EXISTANTS (`meteo-vis.ts`) + éclair qui illumine le poste et la cabine |
+| S2.4 | Cumulonimbus et nuages lourds (volumes simples, couleurs violacées en orage) | P, O | FAIT + TESTÉ : cumulonimbus en image (tour + enclume), sombres sous l'orage, lueurs internes la nuit |
+| S2.5 | Radar météo sur le ND : échos vert/jaune/rouge/magenta reliés à la météo du scénario | C, Q | EXISTANT (moteur : radar météo sur le ND, échos vert / jaune / rouge / magenta) |
+| S2.6 | Pluie sur les hublots de la cabine | B, J | FAIT + TESTÉ : gouttes sur les hublots de la cabine sous la pluie |
 
 ## Lot S3 — Aéroport et balisage
 

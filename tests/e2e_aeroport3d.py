@@ -36,6 +36,7 @@ with sync_playwright() as p:
     check(n['night'] > 0.4 and n['vis'] > st['rw'] * 4, f'balisage allumé la nuit ({n})')
     s1 = fr.evaluate("(()=>{ const c=__PS_APT3D__.seq[0].p.geometry.attributes.color.array; let k=0; for(let i=0;i<c.length;i+=3) if(c[i]>0.5) k++; return k; })()")
     check(s1 >= 1, f'éclats séquentiels de la rampe allumés ({s1})')
+    fr.evaluate("wxHere=function(){ return {rain:0, ts:false}; }"); pg.wait_for_timeout(800)
     h0 = fr.evaluate("__PS_APT3D__.halos[0].material.size")
     fr.evaluate("wxHere=function(){ return {rain:1, ts:false}; }"); pg.wait_for_timeout(800)
     h1 = fr.evaluate("({s:__PS_APT3D__.halos[0].material.size, wet:__PS_APT3D__.wet})")

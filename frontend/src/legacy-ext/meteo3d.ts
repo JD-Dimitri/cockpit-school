@@ -1,0 +1,97 @@
+/**
+ * GO_3D_SUP — LOT S2 « Pluie, orage, météo visible » (->go_ss_aut, 07/12/2026).
+ *
+ * Existant conservé : pluie, neige, grêle en particules dans la scène, foudre en 3D, tonnerre retardé (meteo-vis.ts) ;
+ * radar météo sur le ND (moteur, wxDraw) ; son des essuie-glaces (moteur).
+ * Ajouts :
+ *  S2.1 Pluie SUR le pare-brise en vue cockpit : gouttes qui s'accumulent, glissent au sol, filent en traînées vers le haut et
+ *       les côtés en vol (vent relatif) ; le tableau de bord les cache (elles sont sur la vitre, devant les yeux).
+ *  S2.2 Essuie-glaces visibles et animés selon leur interrupteur (lent / rapide) : ils balayent et effacent les gouttes.
+ *  S2.3 Éclair : le poste et la cabine s'illuminent un instant (le poste n'est pas éclairé par les lumières de la scène).
+ *  S2.4 Cumulonimbus visibles de loin : grande tour nuageuse avec enclume (image dessinée, toujours face à la caméra), sombre
+ *       sous l'orage, lueurs internes la nuit — à la place des « boules » retirées autrefois du décor.
+ *  S2.6 Gouttes sur les hublots de la cabine sous la pluie.
+ */
+export const METEO3D_EXT = String.raw`(function(){
+  if (window.__PS_WX3D__ || typeof THREE === 'undefined' || typeof placeCamera !== 'function') return;
+  function WXH(){ try { if (typeof wxHere === 'function') return wxHere() || {}; if (typeof SND !== 'undefined' && SND.wxHere) return SND.wxHere() || {}; } catch (e) {} return {}; }
+  var T = THREE, W = window.__PS_WX3D__ = { drops: 0, wiper: 0, ang: 0, flash: 0, cb: 0, err: '', rain: 0 };
+  /* ---------- S2.1 / S2.2 : vitre du poste ---------- */
+  var CW = 512, CH = 200, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; var g = cv.getContext('2d');
+  var tex = new T.CanvasTexture(cv), glass = new T.Mesh(new T.PlaneGeometry(1.9, 0.75), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  glass.renderOrder = 30; var GG = new T.Group(); GG.add(glass); GG.visible = false; scene.add(GG);
+  var D = [], last = performance.now(), wPhase = 0, prevA = [0, 0];
+  function wiperRate(){ var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
+  function draw(dt, rain, V){
+    g.clearRect(0, 0, CW, CH);
+    var add = rain * 140 * dt; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1 + Math.random() * 2.6, t: 0 }); add -= 1; }
+    if (D.length > 900) D.splice(0, D.length - 900);
+    if (rain < 0.02 && D.length) D.splice(0, Math.max(1, Math.round(D.length * 0.18 * dt)));   // temps sec : les gouttes sèchent ou ruissellent peu à peu
+    var air = V > 35, sp = air ? Math.min(900, V * 5) : 0;
+    /* essuie-glaces : deux bras pivotant en bas de chaque moitié, balayage ±70° */
+    var rate = wiperRate(); W.wiper = rate; wPhase += dt * rate * Math.PI; var a = rate ? Math.sin(wPhase) * 1.22 : -1.22; W.ang = a;
+    var piv = [[CW * 0.26, CH + 8], [CW * 0.74, CH + 8]], L = CH * 1.05;
+    D = D.filter(function(d){ d.t += dt;
+      if (air) { var cx = d.x < CW / 2 ? -1 : 1; d.y -= sp * dt * (0.6 + d.r * 0.15); d.x += cx * sp * dt * 0.25; } else d.y += (d.r > 2.6 ? 20 : 2) * dt;
+      if (d.y < -10 || d.y > CH + 10 || d.x < -10 || d.x > CW + 10) return false;
+      if (rate) for (var k = 0; k < 2; k++) { var dx = d.x - piv[k][0], dy = piv[k][1] - d.y, dist = Math.hypot(dx, dy); if (dist > L) continue;
+        var ang = Math.atan2(dx, dy), a0 = Math.min(prevA[k], a), a1 = Math.max(prevA[k], a); if (ang >= a0 - 0.05 && ang <= a1 + 0.05) return false; }
+      return true; });
+    prevA = [a, a];
+    D.forEach(function(d){ g.strokeStyle = 'rgba(210,225,240,.55)'; g.fillStyle = 'rgba(220,232,245,.42)';
+      if (air) { g.lineWidth = d.r * 0.8; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x + (d.x < CW / 2 ? 6 : -6), d.y + 10 + d.r * 4); g.stroke(); }
+      else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
+    if (rate || rain > 0) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
+      g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#2a2e33'; g.lineWidth = 2; g.stroke(); }
+    W.drops = D.length; tex.needsUpdate = true;
+  }
+  /* ---------- S2.3 : éclair dans le poste et la cabine ---------- */
+  var fl = document.createElement('div'); fl.id = 'ps-flash'; fl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:4;background:#dfe7ff;opacity:0;transition:opacity .35s ease-out';
+  document.body.appendChild(fl);
+  function flash(){ if (typeof view === 'undefined' || (view !== 'ck' && view !== 'cab')) return; W.flash++; fl.style.transition = 'none'; fl.style.opacity = '0.55';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ fl.style.transition = 'opacity .45s ease-out'; fl.style.opacity = '0'; }); }); }
+  function hookStrike(){ var X = window.__PS_WXV__; if (!X || X.__ps3) return; X.__ps3 = true; var o = X.strike; X.strike = function(){ var r = o && o.apply(this, arguments); try { flash(); } catch (e) {} return r; }; }
+  W.flashNow = flash;
+  /* ---------- S2.4 : cumulonimbus en image ---------- */
+  var cbTex = (function(){ var c = document.createElement('canvas'); c.width = 512; c.height = 512; var q = c.getContext('2d'), rnd = 11; var R = function(){ rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; };
+    function puff(x, y, r, sh){ var gr = q.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,' + (0.95 * sh) + ')'); gr.addColorStop(0.7, 'rgba(205,210,220,' + (0.9 * sh) + ')'); gr.addColorStop(1, 'rgba(160,168,180,0)');
+      q.fillStyle = gr; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); }
+    for (var i = 0; i < 70; i++) { var t = R(), y = 480 - t * 330, w = 70 + t * 30; puff(256 + (R() - 0.5) * w * 1.6, y, 34 + R() * 30, 1); }       // tour
+    for (var j = 0; j < 46; j++) { var x = 40 + R() * 432; puff(x, 130 + (R() - 0.5) * 34 - Math.abs(x - 256) * 0.08, 26 + R() * 22, 0.95); }    // enclume
+    for (var k = 0; k < 40; k++) puff(256 + (R() - 0.5) * 300, 470 + R() * 30, 30 + R() * 20, 0.8);                                         // base
+    var gb = q.createLinearGradient(0, 300, 0, 512); gb.addColorStop(0, 'rgba(40,46,56,0)'); gb.addColorStop(1, 'rgba(40,46,56,.55)'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = gb; q.fillRect(0, 0, 512, 512);
+    return new T.CanvasTexture(c); })();
+  if (typeof cbModel === 'function') {
+    cbModel = function(c){ var gp = new T.Group(), R = c.r * 1000, Tp = c.top * FT, mat = new T.MeshLambertMaterial({ color: 0xffffff });
+      var sp = new T.Sprite(new T.SpriteMaterial({ map: cbTex, transparent: true, depthWrite: false, fog: true })); sp.scale.set(R * 2.8, Tp * 1.15, 1); sp.position.y = Tp * 0.55; gp.add(sp);
+      gp.userData.mat = mat; gp.userData.sp = sp; scene.add(gp); W.cb++; return gp; };
+  }
+  function cbTick(night){ try { (WXR.cells || []).forEach(function(c){ if (!c.m || !c.m.userData.sp) return; var m = c.m.userData.mat, s = c.m.userData.sp.material;
+      s.color.copy(m.color); if (m.emissive && m.emissive.r > 0.1) s.color.setRGB(0.95, 0.95, 1.0); s.opacity = 0.96; }); } catch (e) {} }
+  /* ---------- S2.6 : gouttes sur les hublots ---------- */
+  var rainyWin = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var q = c.getContext('2d');
+    q.save(); q.beginPath(); q.ellipse(32, 48, 27, 41, 0, 0, 7); q.clip(); q.fillStyle = 'rgba(190,210,230,.12)'; q.fillRect(0, 0, 64, 96);
+    for (var i = 0; i < 40; i++) { var x = Math.random() * 64, y = Math.random() * 96, r = 0.8 + Math.random() * 1.8; q.fillStyle = 'rgba(225,235,245,.6)'; q.beginPath(); q.ellipse(x, y, r, r * 1.3, 0, 0, 7); q.fill();
+      if (Math.random() < 0.3) { q.strokeStyle = 'rgba(225,235,245,.35)'; q.lineWidth = 1; q.beginPath(); q.moveTo(x, y); q.lineTo(x - 6, y - 14); q.stroke(); } }
+    q.restore(); q.lineWidth = 6; q.strokeStyle = 'rgba(214,219,224,.95)'; q.beginPath(); q.ellipse(32, 48, 28, 42, 0, 0, 7); q.stroke(); return new T.CanvasTexture(c); })();
+  var winRainy = null;
+  function cabinWindows(rain){ try { var H = window.__PS_HUB__; if (!H || !H.CAB || !H.CAB.overs.length) return; var want = rain > 0.15;
+      if (winRainy === want && H.CAB.overs[0].material.__ps3 === want) return; winRainy = want;
+      H.CAB.overs.forEach(function(o){ var m = o.material; if (!m.__psDry) m.__psDry = m.map; m.map = want ? rainyWin : m.__psDry; m.__ps3 = want; m.needsUpdate = true; }); W.cabRain = want; } catch (e) {} }
+
+  var _pc = placeCamera;
+  placeCamera = function(){
+    _pc.apply(this, arguments);
+    try {
+      hookStrike();
+      var now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now;
+      var wx = WXH(), rain = Math.min(1.5, (wx.rain || 0) + (wx.ts ? 0.4 : 0) + (wx.hail ? 0.3 : 0)); W.rain = rain;
+      var ck = typeof view !== 'undefined' && view === 'ck';
+      GG.visible = ck && (rain > 0.02 || wiperRate() > 0 || D.length > 0);
+      if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6, 0.06, -0.92); draw(dt, rain, S.V || 0); }
+      else if (D.length && !ck) D.length = Math.max(0, D.length - 5);
+      var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0;
+      cbTick(night); cabinWindows(rain);
+    } catch (e) { if (!W.err) W.err = String(e && e.message || e); }
+  };
+})();`;
