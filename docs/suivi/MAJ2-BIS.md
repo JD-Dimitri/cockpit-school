@@ -191,3 +191,8 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 ## Commande ->go_all (07/12/2026 02:31)
 
 « Go 1 à 6, Go commits, Go tests, Go 3D » : poursuivre tout le chantier en cours, dans l'ordre des vues de référence (1 à 6), en testant puis en committant et poussant chaque incrément, y compris la 3D réaliste (R3DI).
+
+
+## Commande ->cap_ec (07/12/2026 06:28)
+
+« Fais capture écran passerelle et équipage » : produire les captures d'écran de la passerelle et de l'équipage (et des passagers) qui embarquent. Script : `tests/capture_ec.py` (vue d'ensemble, équipage dans le tunnel, cabine de passerelle à la porte, passagers avec valise ; repères du tour avion masqués, éclairage d'appoint pour la capture seulement).

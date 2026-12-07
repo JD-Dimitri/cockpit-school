@@ -132,6 +132,7 @@ Aucun blocage technique.
 - « ->pcic » : prends en compte ce que j'ai dit, implémente, continue.
 - « ->bil_hlim » : mettre à jour ce fichier.
 - « ->go_all » : tout poursuivre (vues 1 à 6, tests, commits, 3D).
+- « ->cap_ec » : captures d'écran de la passerelle et de l'équipage (`tests/capture_ec.py`).
 - Liste complète : `docs/suivi/MAJ-2.md`.
 
 ## Prochaine action concrète
