@@ -186,3 +186,8 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 - FAIT et testé : calculateur (CALC1, e2e_calc 26/26), « Formulaires de calculs du vol », bande masquée en vol sur téléphone (BANDE2), voix posées (VOIX2) ; non-régression front 48/48, parcours 36/36, tour 114/114.
 - **I18N** (demandé « go » le 24/11 19:27) : drapeaux et sélecteur rangés ; RESTE : traduction complète (site, moteur, cours, QCM, PDF, documents) en 10 langues ; à confier à ChatGPT depuis `calc-convert` ou à reprendre après la réinitialisation de vendredi.
 - Fusion : `calc-convert` + `f21-meteo` + travail local de ChatGPT (`develop-modifications-20261121`, non envoyé) → à faire au point avec ChatGPT.
+
+
+## Commande ->go_all (07/12/2026 02:31)
+
+« Go 1 à 6, Go commits, Go tests, Go 3D » : poursuivre tout le chantier en cours, dans l'ordre des vues de référence (1 à 6), en testant puis en committant et poussant chaque incrément, y compris la 3D réaliste (R3DI).

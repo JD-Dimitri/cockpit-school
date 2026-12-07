@@ -1,6 +1,6 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 06/12/2026 vers 21:50 (Europe/Paris). Précédente version : 04/12/2026.
+Mis à jour le 07/12/2026 vers 05:00 (Europe/Paris). Précédente version : 04/12/2026.
 
 ## Projet
 
@@ -15,6 +15,7 @@ Dépôt : https://github.com/JD-Dimitri/cockpit-school
 | `main` | Fusion de la PR #2 (`reprise-0412`) le 06/12 à 05:22 | Base commune |
 | `cockpit-3d` | 6 commits de plus que `main` (dernier le 06/12 à 12:37) | Chantier « détails 3D et outils du cockpit ». Correspond à la version autonome `cockpit-school-06-12-cockpit-3d.html` |
 | `meteo-imprevus` | 1 commit marqué par son auteur « NON VÉRIFIÉ » | Imprévus météo en vol et premier recadrage des cartes |
+| **`realistic-3d-immersion`** | Branche de travail depuis le 07/12 : part de `preparation-cartes` ; personnages articulés glTF | Chantier R3DI (`docs/r3di/R3DI.md`) |
 | **`preparation-cartes`** | Branche de travail de cette session : `cockpit-3d` + `meteo-imprevus` (fusion sans conflit) + correctif des cartes | Cartes et météo du dossier de vol propres au vol choisi |
 | `calc-convert`, `reprise-0412` | Entièrement incluses dans `main` | Historique |
 
@@ -78,6 +79,12 @@ Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essa
 - **Croix et stabilité** (21:18) : `legacy-ext/stabilite.ts`. Test `e2e_croix.py`.
 - **Sons d'ambiance** (20:56) : à faire, voir MAJ-2 SONS-AMBIANCE.
 
+## Travail du 07/12 (R3DI)
+
+- **Sons d'ambiance :** faits (commit b492e44 sur `preparation-cartes`).
+- **Personnages articulés glTF :** Quaternius UAL, CC0, 19 animations. Ils sont branchés sur la passerelle. Test `e2e_humains.py` 5/5. Branche `realistic-3d-immersion`.
+- **Écart avec la référence :** les mannequins n'ont ni visage ni cheveux. Il faut le pack « Universal Base Characters » (CC0), que l'auteur doit joindre, ou d'autres modèles.
+
 ## Tests du 06/12/2026
 
 | Test | `main` | `cockpit-3d` | `preparation-cartes` |
@@ -124,6 +131,7 @@ Aucun blocage technique.
 
 - « ->pcic » : prends en compte ce que j'ai dit, implémente, continue.
 - « ->bil_hlim » : mettre à jour ce fichier.
+- « ->go_all » : tout poursuivre (vues 1 à 6, tests, commits, 3D).
 - Liste complète : `docs/suivi/MAJ-2.md`.
 
 ## Prochaine action concrète

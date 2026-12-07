@@ -70,7 +70,17 @@ function wanted(){ try { if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGrou
   if (ic < 0) return false; if (GD.i < ic) return 'parked'; if (ip < 0) return GD.i <= ic + 1 ? 'dock' : false; return GD.i <= ip ? 'dock' : false; } catch (e) { return false; } }
 
 /* ---------- personnages ---------- */
-function person(p, crew){ if (!window.__PS_PERSON__) return null; var k = crew ? (p.f ? 'f' : 'm') : (/^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé)/i.test(String(p.n).split(/\s+/)[1] || '') ? 'f' : 'm');
+/* R3DI : personnage articulé (humains.ts) s'il est chargé, sinon silhouette de cabine.ts */
+function femme(n){ return /^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé|Yasmine|Amina|Hana|Elena|Maria|Lucie|Manon)/i.test(String(n || '').split(/\s+/)[1] || ''); }
+function human(p, crew){ var HU = window.__PS_HUMAN__; if (!HU) return null; if (!HU.ready()) { HU.load(); return null; }
+  var pil = crew && /Commandant|Copilote/.test(p.s || ''), h = HU.make({ sex: crew ? (p.f ? 'f' : 'm') : (femme(p.n) ? 'f' : 'm'), crew: crew, pilot: pil, child: !crew && /enfant|CHD/i.test(p.n), seed: (String(p.n).length * 0.137 + (p.s || '').length * 0.071) % 1 });
+  if (!h) return null; h.play(crew ? 'Walk_Formal_Loop' : 'Walk_Loop', 0); var g = new THREE.Group(); g.add(h.obj); g.userData.h = h;
+  if (p.bag) { var bg = new THREE.Group(), cl = [0x1d2b4f, 0x7a1f2b, 0x2b2b2b, 0x3d5a40][String(p.n).length % 4], bm = new THREE.MeshStandardMaterial({ color: cl, roughness: 0.5 }); var body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.22), bm); body.position.y = 0.38; bg.add(body);
+    var hd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.45, 0.02), new THREE.MeshStandardMaterial({ color: 0x999999, metalness: 0.6, roughness: 0.3 })); hd.position.set(0, 0.85, -0.08); bg.add(hd);
+    [-0.13, 0.13].forEach(function(x){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(x, 0.05, -0.08); bg.add(w); });
+    bg.position.set(0.32, 0, -0.55); bg.rotation.x = -0.35; g.add(bg); }
+  return g; }
+function person(p, crew){ var hg = human(p, crew); if (hg) return hg; if (!window.__PS_PERSON__) return null; var k = crew ? (p.f ? 'f' : 'm') : (/^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé)/i.test(String(p.n).split(/\s+/)[1] || '') ? 'f' : 'm');
   if (!crew && /enfant|\(e\)|CHD/i.test(p.n)) k = 'c';
   var g = window.__PS_PERSON__([{ x: 0, y: 0, z: 0, k: k, pose: 'debout', dir: -1, crew: !!crew, pilot: crew && /Commandant|Copilote/.test(p.s || ''), cl: crew ? (/Commandant|Copilote/.test(p.s || '') ? 0xf4f6f8 : 0x1b2a49) : undefined }]);
   return g; }
@@ -86,11 +96,11 @@ function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = 
     if (!B.g) build(); if (B.g.parent !== MODEL) MODEL.add(B.g);
     var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
     var P = B.path, Lp = plen(P), now = performance.now(), V = 1.35, shown = 0;
-    B.walkers = B.walkers.filter(function(w){ var tIn = w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) B.g.remove(w.g); return false; }
+    B.walkers = B.walkers.filter(function(w){ var tIn = w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
       if (s < 0 || shown >= MAXW) { if (w.g) { w.g.visible = false; } return true; }
       if (!w.g) { w.g = person(w.p, w.crew); if (!w.g) return true; B.g.add(w.g); }
       shown++; var a = along(P, s), bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
-      w.g.position.set(a.p[0], a.p[1] + bob, a.p[2]); w.g.rotation.set(0, a.yaw + Math.PI, Math.sin(now / 1000 * 2.6 + w.ph) * 0.03); return true; });
+      if (w.g.userData.h) { w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw, 0); } else { w.g.position.set(a.p[0], a.p[1] + bob, a.p[2]); w.g.rotation.set(0, a.yaw + Math.PI, Math.sin(now / 1000 * 2.6 + w.ph) * 0.03); } return true; });
   } catch (e) {} }
 /* moteur hydraulique de la passerelle (son) pendant qu'elle se déplace */
 function hum(on){ try { var c = window.SND && SND.ctx, o = SND.n && SND.n.env; if (!c || !o) return; if (on && !B.hum) { var a = c.createOscillator(), n = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); a.type = 'sawtooth'; a.frequency.value = 118; f.type = 'lowpass'; f.frequency.value = 600; n.buffer = SND.n.buf.pink; n.loop = true; var ng = c.createGain(); ng.gain.value = 0.4; n.connect(ng); ng.connect(f); a.connect(f); f.connect(g); g.connect(o); g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.linearRampToValueAtTime(0.05, c.currentTime + 0.6); a.start(); n.start(); B.hum = { a: a, n: n, g: g }; }
