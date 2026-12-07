@@ -167,7 +167,8 @@ setInterval(function(){ try {
   if (!NA.done[f] && GD.i === 0) { NA.done[f] = 1; ambience('crew', 14); run(intro(), 'Présentation du vol', function(){ var c = ctx(); if (/Briefing|dossier/i.test(curT())) run(crewDocs(), 'Équipage · dossier de vol'); }); return; }
   var t = curT(), key = f + '|' + GD.i;
   if (NA.amb !== key) { NA.amb = key;
-    if (/Au sol, à pied|Arrivée au parking|Tour avion/i.test(t)) ambience('crew', 10);
+    var stE = GD.steps && GD.steps[GD.i]; if (stE && stE.emb) { /* étapes d'embarquement : leurs propres pas (embarquement.ts), pas de doublon (07/12/2026) */ }
+    else if (/Au sol, à pied|Arrivée au parking|Tour avion/i.test(t)) ambience('crew', 10);
     else if (/Monter à bord|embarquement|passagers|cabine|Installation/i.test(t)) ambience('pax', 40); }
 } catch (e) {} }, 800);
 })();`;
