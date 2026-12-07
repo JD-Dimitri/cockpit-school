@@ -1,4 +1,4 @@
-"""Commande ->cap_ec (07/12/2026) : captures d'écran de la passerelle et de l'équipage / des passagers qui embarquent (A320).
+"""Commande ->cap_ec (07/12/2026) : captures d'écran de la passerelle, de l'équipage, des passagers (marche et assis), de l'avion et du cockpit (A320).
 Usage : servir frontend/dist sur le port 8766, puis python3 tests/capture_ec.py [dossier]  (par défaut /tmp/cs/cap)
 """
 import sys, os
@@ -15,6 +15,9 @@ SNAP = """(o)=>{ const W=__PS_BRIDGE__.B.walkers.filter(w=>w.g&&w.g.visible); co
   else { MODEL.localToWorld(v.set(o.cx,o.cy,o.cz)); cam.position.copy(v); cam.lookAt(t); }
   const hid=[]; scene.traverse(q=>{ if(q.isSprite&&q.visible){ q.visible=false; hid.push(q); } }); const amb=new THREE.AmbientLight(0xffffff, o.boost||0); scene.add(amb);
   renderer.setRenderTarget(null); renderer.clear(); renderer.render(skyScene,cam); renderer.clearDepth(); renderer.render(scene,cam); const url=renderer.domElement.toDataURL('image/jpeg',0.9); hid.forEach(q=>q.visible=true); scene.remove(amb); return url; }"""
+CANV = """()=>{ renderer.setRenderTarget(null); renderer.clear(); renderer.render(skyScene,camera); renderer.clearDepth(); renderer.render(scene,camera); return renderer.domElement.toDataURL('image/jpeg',0.9); }"""
+CUR = """(boost)=>{ const amb=new THREE.AmbientLight(0xffffff, boost||0); scene.add(amb); renderer.setRenderTarget(null); renderer.clear();
+  renderer.render(skyScene,camera); renderer.clearDepth(); renderer.render(scene,camera); const url=renderer.domElement.toDataURL('image/jpeg',0.9); scene.remove(amb); return url; }"""
 def save(d, n):
     if d: open(f'{OUT}/{n}.jpg','wb').write(base64.b64decode(d.split(',')[1])); print('ok', n)
     else: print('rien', n)
@@ -33,8 +36,20 @@ with sync_playwright() as p:
     for k in range(3):
         save(fr.evaluate(SNAP, {'mode':'walker','i':k,'back':2.4,'up':1.55,'side':0.35,'fov':55,'boost':0.3}), f'2_equipage_marche_{k}')
         pg.wait_for_timeout(1500)
-    save(fr.evaluate(SNAP, {'mode':'pt','tx':-G['R'],'ty':G['yf']+1,'tz':G['zd'],'cx':-G['R']-6,'cy':G['yf']+2.5,'cz':G['zd']+7,'fov':50,'boost':0.35}), '3_cabine_passerelle_porte')
+    save(fr.evaluate(SNAP, {'mode':'pt','tx':-G['R'],'ty':G['yf']+1,'tz':G['zd'],'cx':G['xr']*0.35,'cy':G['g']+2.2,'cz':G['zd']+9,'fov':45,'boost':0.35}), '3_cabine_passerelle_porte')
     fr.evaluate("(()=>{ const ip=GD.steps.findIndex(s=>s.emb==='pax'); goStep(ip); })()"); pg.wait_for_timeout(12000)
     for k in range(2):
         save(fr.evaluate(SNAP, {'mode':'walker','i':k*3,'back':-2.2,'up':1.5,'side':0.3,'fov':55,'boost':0.3}), f'4_passagers_marche_{k}')
         pg.wait_for_timeout(2000)
+    # avion entier vu de l'extérieur (trois quarts avant gauche, à hauteur d'homme)
+    save(fr.evaluate(SNAP, {'mode':'pt','tx':0,'ty':G['g']+3,'tz':0,'cx':-30,'cy':G['g']+4,'cz':38,'fov':50,'boost':0.3}), '5_avion_exterieur')
+    # passagers assis dans la cabine (conformes au plan de cabine)
+    fr.evaluate("setView('cab')")
+    for _ in range(30):
+        pg.wait_for_timeout(1000)
+        if fr.evaluate("Object.keys((window.__PS_CAB2__||{}).art||{}).length > 0"): break
+    pg.wait_for_timeout(2500); save(fr.evaluate(CANV), '6_cabine_passagers_assis')
+    # cockpit
+    fr.evaluate("setView('ck')"); pg.wait_for_timeout(4000)
+    save(fr.evaluate(CANV), '7_cockpit')
+    b.close()
