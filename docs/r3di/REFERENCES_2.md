@@ -1,6 +1,6 @@
 # R3DI — Planche de références n° 2 (07/12/2026)
 
-60 captures fournies le 07/12/2026 (vidéos en ligne, photos de simulateurs, images de synthèse).
+80 captures fournies le 07/12/2026 (envois de 09:28 à 09:31) (vidéos en ligne, photos de simulateurs, images de synthèse).
 Les images ne sont **pas** versionnées dans le dépôt : ce sont des captures de vidéos de tiers
 (droits d'auteur, visages de personnes réelles). Seule leur analyse est conservée ici.
 Elles servent de **cibles de rendu**, pas de textures : rien n'est copié.
@@ -24,6 +24,19 @@ Elles servent de **cibles de rendu**, pas de textures : rien n'est copié.
 | M | Avion léger / instruments classiques | 3 | Tableau à instruments ronds (badin, horizon, altimètre, vario), écran G1000 de nuit | C172 |
 | N | Une de journal fictive | 1 | Idée de « coupure de presse » fictive dans le débriefing après un accident simulé | débriefing (idée) |
 
+
+## 1 bis. Complément (20 images, 09:31)
+
+| # | Thème | Ce qu'on retient | Étape R3DI |
+|---|-------|------------------|-----------|
+| O | Cockpit A320 vide sous l'orage | Vue centrale du poste éteint, seules les dalles et le FCU allumés, nuages lourds derrière les trois vitres : cadrage de référence de la vue cockpit A320 | 6 |
+| P | Orage vu du hublot et de l'extérieur | Éclairs ramifiés sous l'aile, cumulonimbus violacés, avion qui longe la cellule | 4 + 6 + météo imprévue |
+| Q | Radar météo de nuit (couleurs fortes) | Cellule rouge/violette au centre du ND, écran plein dans un cockpit noir ; antenne radar dans le nez (vue atelier, pour le module systèmes) | 6 + systèmes |
+| R | Ambiance cabine de nuit | Éclairage d'ambiance violet au plafond, orange sur les parois, liseuses ponctuelles, passagers dans la pénombre | 4 (cabine) |
+| S | Ciel nocturne | Lune, étoiles, nuages éclairés par la lune | 6 (extérieur) |
+| T | Conséquence d'un accident | Avion accidenté sur une route de nuit (images de synthèse) : réservé au débriefing d'un crash simulé, sobre, sans victime montrée | débriefing |
+| U | Détails pilotage de jour | Manettes de poussée, pupitre central, levier de volets, galons de profil | 6 |
+
 ## 2. Principes de rendu tirés de la planche
 
 1. **Nuit = contraste** : fond presque noir, sources lumineuses ponctuelles et saturées (écrans, feux, ville). Pas d'éclairage d'ambiance uniforme.
@@ -31,7 +44,8 @@ Elles servent de **cibles de rendu**, pas de textures : rien n'est copié.
 3. **La pluie se voit sur la vitre**, pas dans l'air : couche de gouttes et de filets sur le pare-brise, déformation de ce qu'on voit derrière.
 4. **Les lumières de piste sont codées** (couleurs réglementaires) : c'est aussi un contenu pédagogique PPL/ATPL.
 5. **Le flou et l'éblouissement** (halo, effet étoile) donnent le côté « caméra réelle ».
-6. **Les gens donnent l'échelle** : pilotes de dos, passagers dans l'allée, équipage sur le tarmac.
+6. **La cabine de nuit a une ambiance colorée** (violet au plafond, orange aux parois) qui change selon la phase du vol.
+7. **Les gens donnent l'échelle** : pilotes de dos, passagers dans l'allée, équipage sur le tarmac.
 
 ## 3. Ordre proposé (sans changer l'ordre R3DI déjà validé)
 

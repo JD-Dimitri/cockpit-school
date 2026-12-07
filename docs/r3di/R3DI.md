@@ -44,4 +44,4 @@ Depuis le 07/12 07:30, les personnages ont visage, yeux et cheveux (Universal Ba
 
 ## Planche de références n° 2 (07/12/2026)
 
-60 captures de nuit, pluie, radar météo, balisage, TCAS, EGPWS, ATC, extérieur et cabine : analyse dans [REFERENCES_2.md](REFERENCES_2.md) (images non versionnées, droits de tiers).
+80 captures de nuit, pluie, radar météo, balisage, TCAS, EGPWS, ATC, extérieur et cabine : analyse dans [REFERENCES_2.md](REFERENCES_2.md) (images non versionnées, droits de tiers).
