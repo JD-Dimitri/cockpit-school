@@ -38,7 +38,7 @@ with sync_playwright() as p:
     need = ['Walk_Loop', 'Walk_Formal_Loop', 'Idle_Loop', 'Sitting_Idle_Loop', 'Sitting_Enter', 'Walk_Carry_Loop', 'Idle_TalkingPhone_Loop']
     miss = fr.evaluate(f"{need}.filter(k=>!__PS_HUMAN__.H.clips[k])")
     check(f'animations disponibles ({n}), dont marche, attente, assis, téléphone', n >= 18 and not miss, miss)
-    r = fr.evaluate("""(()=>{ const h=__PS_HUMAN__.make({sex:'f', crew:true}); let sk=null; h.obj.traverse(o=>{ if(o.isSkinnedMesh) sk=o; }); h.play('Walk_Loop',0);
+    r = fr.evaluate("""(()=>{ const h=__PS_HUMAN__.make({sex:'f', crew:true}); let sk=null; h.obj.traverse(o=>{ if(o.isSkinnedMesh&&o.userData.body) sk=o; }); h.play('Walk_Loop',0);
       const bone=sk.skeleton.bones.find(b=>/thigh|upperleg/i.test(b.name)) || sk.skeleton.bones[5]; const q0=bone.quaternion.clone(); h.mixer.update(0.35); const moved=1-Math.abs(q0.dot(bone.quaternion));
       return {bones:sk.skeleton.bones.length, reg:!!sk.geometry.attributes.aReg, moved:moved, skin:sk.material.skinning}; })()""")
     check('personnage cloné : squelette, régions colorées, animation qui fait bouger les jambes', r['bones'] > 40 and r['reg'] and r['moved'] > 1e-4 and r['skin'], r)

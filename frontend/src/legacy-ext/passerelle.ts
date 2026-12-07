@@ -86,7 +86,7 @@ function person(p, crew){ var hg = human(p, crew); if (hg) return hg; if (!windo
   return g; }
 function along(P, s){ var acc = 0; for (var i = 0; i < P.length - 1; i++) { var a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (acc + l >= s || i === P.length - 2) { var t = Math.min(1, Math.max(0, (s - acc) / (l || 1))); return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), end: i === P.length - 2 && t >= 1 }; } acc += l; } return { p: P[P.length - 1], yaw: 0, end: true }; }
 function plen(P){ var L = 0; for (var i = 0; i < P.length - 1; i++) L += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]); return L; }
-var MAXW = 14;
+var MAXW = (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM) || (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 8 : 14;   /* téléphone : moins de marcheurs dessinés */
 /* appelé par l'écran d'embarquement : chaque personne arrive à la porte au moment où son nom apparaît */
 function board(k, L, gap, walk){ if (!ok()) return; clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
   L.forEach(function(p, i){ var arr = (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); }

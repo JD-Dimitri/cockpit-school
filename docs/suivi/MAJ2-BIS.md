@@ -196,3 +196,8 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 ## Commande ->cap_ec (07/12/2026 06:28)
 
 « Fais capture écran passerelle et équipage » : produire les captures d'écran de la passerelle et de l'équipage (et des passagers) qui embarquent. Script : `tests/capture_ec.py` (vue d'ensemble, équipage dans le tunnel, cabine de passerelle à la porte, passagers avec valise ; repères du tour avion masqués, éclairage d'appoint pour la capture seulement).
+
+
+## Commande ->trav_co_nouv_dem (07/12/2026 07:36)
+
+« Continue le travail en cours puis prends en compte cette nouvelle demande » : terminer, tester et pousser le travail en cours, puis traiter la nouvelle demande jointe.

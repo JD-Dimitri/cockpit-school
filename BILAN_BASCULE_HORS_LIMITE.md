@@ -1,6 +1,6 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 07/12/2026 vers 05:00 (Europe/Paris). Précédente version : 04/12/2026.
+Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.
 
 ## Projet
 
@@ -133,6 +133,7 @@ Aucun blocage technique.
 - « ->bil_hlim » : mettre à jour ce fichier.
 - « ->go_all » : tout poursuivre (vues 1 à 6, tests, commits, 3D).
 - « ->cap_ec » : captures d'écran de la passerelle et de l'équipage (`tests/capture_ec.py`).
+- « ->trav_co_nouv_dem » : finir le travail en cours, puis traiter la nouvelle demande.
 - Liste complète : `docs/suivi/MAJ-2.md`.
 
 ## Prochaine action concrète

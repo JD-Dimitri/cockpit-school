@@ -15,7 +15,7 @@ Chaque incrément est jugé contre la vue correspondante. Ce niveau est photoré
 
 | N° | Vue de référence | État au 07/12/2026 |
 |---|---|---|
-| 1 | Personnages et équipage | EN COURS : personnages articulés (Quaternius UAL, CC0) — marche, attente, assis, uniformes, casquette, cravate / foulard |
+| 1 | Personnages et équipage | EN COURS : Universal Base Characters (visage, yeux, cheveux, barbe) + animations UAL (CC0) ; vêtements colorés par région, cravate / foulard |
 | 2 | Embarquement et passerelle | EN COURS : passerelle 3D (06/12) et marcheurs articulés avec valises à roulettes |
 | 3 | Bagages et rangements | À FAIRE |
 | 4 | Cabine (sièges, écrans, lumière, pluie sur les hublots) | À FAIRE |
@@ -24,7 +24,7 @@ Chaque incrément est jugé contre la vue correspondante. Ce niveau est photoré
 
 ## Écart avec la référence (honnête)
 
-Les mannequins Quaternius n'ont ni visage, ni cheveux, ni vêtements séparés. Le simulateur colore les régions du corps selon l'os qui porte chaque sommet (haut, bas, peau, chaussures) et ajoute cheveux, casquette et cravate ou foulard. Pour se rapprocher de la planche (visages, cheveux, tissus), il faudra des personnages plus détaillés, par exemple Quaternius « Universal Base Characters » (CC0, non disponible dans les dépôts accessibles depuis l'atelier : à joindre par l'auteur) ou des modèles payants (aucun achat sans autorisation).
+Depuis le 07/12 07:30, les personnages ont visage, yeux et cheveux (Universal Base Characters). Le kit gratuit n'a pas de tenues modernes : les vêtements sont colorés sur le corps (moulants). Le simulateur colore les régions du corps selon l'os qui porte chaque sommet (haut, bas, peau, chaussures) et ajoute cheveux, casquette et cravate ou foulard. Pour se rapprocher de la planche (visages, cheveux, tissus), il faudra des personnages plus détaillés, par exemple Quaternius « Universal Base Characters » (CC0, non disponible dans les dépôts accessibles depuis l'atelier : à joindre par l'auteur) ou des modèles payants (aucun achat sans autorisation).
 
 ## Architecture (rattachée à l'existant)
 
