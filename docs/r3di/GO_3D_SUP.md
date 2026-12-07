@@ -31,8 +31,8 @@ Statuts : À FAIRE · EN COURS · FAIT (implémenté) · TESTÉ · POUSSÉ.
 | S1.1 | Mode nuit réel : ciel noir-bleu, intensité de la scène réglée sur l'heure du vol, contraste fort | A, V | EXISTANT (moteur : vraie position du soleil, étoiles, lumières au sol) — contraste à renforcer |
 | S1.2 | Cockpit éclairé par ses écrans : lumière froide des dalles, ambre de l'overhead et du FCU, glareshield | A, O, V | FAIT + TESTÉ (`sup3d.ts` : teinte froide de nuit, éléments rétroéclairés ambrés, halo bleuté autour de chaque écran) |
 | S1.3 | Halos et éblouissement léger autour des sources (sprites additifs, pas de post-traitement lourd) | D, E | FAIT + TESTÉ (feux au sol : halos additifs `aeroport3d.ts`) ; halos des feux de l'avion : sprites existants |
-| S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | PARTIEL : étoiles et crépuscule existants ; lune FAIT + TESTÉ (`sup3d.ts`) ; nuages éclairés par la lune À FAIRE |
-| S1.5 | Villes éclairées vues d'en haut (points lumineux selon la densité, brume) | E, X | À FAIRE |
+| S1.4 | Ciel nocturne : étoiles, lune, nuages éclairés par la lune ; bande orange au crépuscule | S, V | FAIT + TESTÉ : étoiles et crépuscule EXISTANTS ; lune (`sup3d.ts`) ; champ de cumulus selon la nébulosité, rosé au crépuscule, éclairé par la lune (`ciel3d.ts`) |
+| S1.5 | Villes éclairées vues d'en haut (points lumineux selon la densité, brume) | E, X | FAIT + TESTÉ (`ciel3d.ts`) : lumières des villes autour des aéroports, d'après la carte des lumières nocturnes (villes et routes, mer noire) ; carte nocturne du globe EXISTANTE |
 
 ## Lot S2 — Pluie, orage, météo visible
 
