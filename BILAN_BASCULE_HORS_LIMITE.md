@@ -192,3 +192,12 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Reste : autres équipements « comme en réalité » (FCU, RMP, transpondeur, radar, ECP) ; défauts vus en cap_ec (pilotes absents de la passerelle, bagages, uniformes) ; lots S restants ; informations des vidéos de pilotes (non reçues).
 - Prochaine action : RMP et transpondeur réalistes, puis FCU.
 - JPGLOB ≈ 84 %.
+
+## Mise à jour 08/12/2026 05:00 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Nouveau : `frontend/src/legacy-ext/equipements.ts` (FCU Airbus réaliste, FMA, RMP, ATC/TCAS, ECP), test e2e_equipements 52/52 (ordinateur + téléphone).
+- Non-régression : mcdu 46/46 (le test fixe désormais une route océanique : le plan généré dépend de l'heure), front 48/48, tactile 13/13, parcours 36/36, autopilotes et mcp777 sans échec.
+- e2e_radio : le test était bloqué par la salle de préparation 3D (corrigé dans le test) ; reste un échec « Répéter » sur tous les appareils, y compris le Learjet (hors de cette modification, minuterie en rendu logiciel) — à examiner.
+- Reste (équipements) : plafonnier panneau par panneau, ACP, options EFIS du ND, ISIS, horloge.
+- Prochaine action : plafonnier A320 « comme en réalité » (séquences ELEC / ADIRS / APU / démarrage), puis ACP et EFIS.
+- JPGLOB ≈ 85 %.

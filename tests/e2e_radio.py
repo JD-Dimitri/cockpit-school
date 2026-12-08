@@ -48,6 +48,7 @@ with sync_playwright() as p:
             check(f'{tag} : moteur chargé', False); b.close(); continue
         # comme l'élève : « Passer le dossier et voler ▸ » ; puis radio alimentée (avion déjà sous tension) et panneau Radio ouvert
         pg.wait_for_timeout(1500)
+        fr.evaluate("(() => { const R = document.getElementById('ps-prep'); if (R) R.style.display = 'none'; })()")   # comme l'élève : sortir de la salle de préparation 3D (ajoutée le 07/12)
         fr.evaluate("(() => { for (const id of ['br-skip', 'br-go']) { const b = document.getElementById(id); if (b && b.offsetParent && !b.hidden) { b.click(); return id; } } return null; })()")
         pg.wait_for_timeout(800)
         fr.evaluate("(() => { ATC.voice = false; ATC.snd = false; hasPower = () => true; radioPowered = () => true; paused = false; atcOpen(true); atcRender(true); })()")
