@@ -46,7 +46,8 @@ with sync_playwright() as p:
         r = fr.evaluate("({open:!!document.querySelector('#ps-emb:not([hidden])'), li:document.querySelectorAll('#ps-emb li').length, run:!!__PS_EMB__.E.run, k:document.querySelector('#ps-emb')&&document.querySelector('#ps-emb').dataset.k})")
         check(f'équipage : écran ouvert au début de l\'étape, {ncrew} noms, montée lancée', r['open'] and r['li'] == ncrew and r['k'] == 'crew' and r['run'], r)
         check('équipage : un marcheur par membre (pas synthétisés)', fr.evaluate("(__PS_EMB__.E.steps||0)") >= 4 * ncrew, fr.evaluate("__PS_EMB__.E.steps"))
-        pg.wait_for_timeout(int((ncrew - 1) * 2600 + 7000))
+        dly = fr.evaluate("(__PS_EMB__.E.run && __PS_EMB__.E.run.delay) || 0")   # 08/12 : l'équipage part du début de la passerelle (temps de marche avant la porte)
+        pg.wait_for_timeout(int((ncrew - 1) * 2600 + 7000 + dly * 1000))
         r = fr.evaluate("({inn:document.querySelectorAll('#ps-emb li.in').length, done:__PS_EMB__.E.done.crew, ct:document.querySelector('#ps-emb .ct').textContent})")
         check('équipage : tous les noms apparaissent, étape cochée', r['inn'] == ncrew and r['done'], r)
         if npax:

@@ -70,7 +70,7 @@ export const SALLE3D_EXT = String.raw`(function(){
     // le commandant de bord, assis face au dossier
     var HU = window.__PS_HUMAN__;
     if (HU && HU.ready()) { var cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(), f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn)));
-      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37 });
+      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: 4 });
       if (h) { h.play('Sitting_Idle_Loop', 0); var pg = new THREE.Group(); pg.add(h.obj); pg.position.set(0, 0, 0.72 - 0.02); pg.rotation.y = Math.PI; g.add(pg); SL.pilot = { name: cn, sex: f ? 'f' : 'm' }; } }
     else if (HU) HU.load();
     cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 30);

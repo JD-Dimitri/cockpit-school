@@ -102,9 +102,11 @@ with sync_playwright() as p:
         check(f'{tag} : Standby annoncé', any(x == f'PIL|{cs}, standby' for x in log(fr)))
         last = [x for x in log(fr) if x.startswith('ATC|')][-1][4:]
         fr.evaluate('paused = true')   # rendu logiciel (swiftshader) de l'aéroport : les minuteries passent après les images ; simulation en pause pendant l'échange (la radio ne dépend pas du vol)
+        n1 = len(log(fr))   # 08/12 : seuls les messages arrivés après ce clic comptent (un « I say again » de l'ATIS, plus tôt, faisait sortir la boucle tout de suite)
         fr.click('#atc [data-x=again]')
-        for _ in range(100):   # réponse du contrôle après 1,4 à 2,2 s (délai aléatoire du moteur) ; rendu logiciel (swiftshader) de l'aéroport : plusieurs secondes par image
-            pg.wait_for_timeout(200); L = log(fr)
+        for _ in range(100):
+            # réponse du contrôle après 1,4 à 2,2 s (délai aléatoire du moteur) ; rendu logiciel (swiftshader) de l'aéroport : plusieurs secondes par image
+            pg.wait_for_timeout(200); L = log(fr)[n1:]
             if any(x.startswith(f'ATC|{cs}, I say again') for x in L): break
         body = last[len(cs) + 2:] if last.startswith(cs + ', ') else last
         check(f'{tag} : Répéter → « say again » puis message répété à l\'identique, indicatif dit une seule fois', any(x.endswith(', say again') for x in L) and any(x == f'ATC|{cs}, I say again, {body}' for x in L), str(L[-2:]))

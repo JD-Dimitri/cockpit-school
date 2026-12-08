@@ -74,23 +74,40 @@ function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[
 /* R3DI : personnage articulé (humains.ts) s'il est chargé, sinon silhouette de cabine.ts */
 function femme(n){ return /^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé|Yasmine|Amina|Hana|Elena|Maria|Lucie|Manon)/i.test(String(n || '').split(/\s+/)[1] || ''); }
 function human(p, crew){ var HU = window.__PS_HUMAN__; if (!HU) return null; if (!HU.ready()) { HU.load(); return null; }
-  var pil = crew && /Commandant|Copilote/.test(p.s || ''), h = HU.make({ sex: crew ? (p.f ? 'f' : 'm') : ((window.__PS_SEXE__ ? /f$/.test(__PS_SEXE__(p.n)) : femme(p.n)) ? 'f' : 'm'), crew: crew, pilot: pil, child: !crew && (/enfant|CHD/i.test(p.n) || (window.__PS_SEXE__ && /^c/.test(__PS_SEXE__(p.n)))), seed: (function(t){ var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; return h / 100003; })(String(p.n) + '|' + (p.s || '')) });   /* variété : graine tirée du nom et du siège */
+  var pil = crew && /Commandant|Copilote/.test(p.s || ''), h = HU.make({ sex: crew ? (p.f ? 'f' : 'm') : ((window.__PS_SEXE__ ? /f$/.test(__PS_SEXE__(p.n)) : femme(p.n)) ? 'f' : 'm'), crew: crew, pilot: pil, rank: crew && /Commandant/.test(p.s || '') ? 4 : 3, child: !crew && (/enfant|CHD/i.test(p.n) || (window.__PS_SEXE__ && /^c/.test(__PS_SEXE__(p.n)))), seed: (function(t){ var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; return h / 100003; })(String(p.n) + '|' + (p.s || '')) });   /* variété : graine tirée du nom et du siège */
   if (!h) return null; h.play(crew ? 'Walk_Formal_Loop' : 'Walk_Loop', 0); var g = new THREE.Group(); g.add(h.obj); g.userData.h = h;
-  if (p.bag) { var bg = new THREE.Group(), cl = [0x1d2b4f, 0x7a1f2b, 0x2b2b2b, 0x3d5a40, 0x8a6d3b, 0x4a4f57][(String(p.n).charCodeAt(0) + String(p.n).length) % 6], bm = new THREE.MeshStandardMaterial({ color: cl, roughness: 0.5 }); var body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.22), bm); body.position.y = 0.38; bg.add(body);
-    var hd = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.45, 0.02), new THREE.MeshStandardMaterial({ color: 0x999999, metalness: 0.6, roughness: 0.3 })); hd.position.set(0, 0.85, -0.08); bg.add(hd);
-    [-0.13, 0.13].forEach(function(x){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 10), new THREE.MeshStandardMaterial({ color: 0x111111 })); w.rotation.z = Math.PI / 2; w.position.set(x, 0.05, -0.08); bg.add(w); });
-    bg.position.set(0.32, 0, -0.55); bg.rotation.x = -0.35; g.add(bg); }
+  if (p.bag) g.add(bagOf(p));
   return g; }
+/* valise cabine à roulettes (08/12/2026, défaut vu en cap_ec : « bagages incomplets ») : coque, coins arrondis, fermeture éclair,
+   poignée télescopique à deux tubes et barre de préhension à hauteur de main, poignée latérale, deux roues ; tirée en biais derrière la personne.
+   L'équipage a la valise noire réglementaire, les passagers une couleur variée. Aussi pour les silhouettes de secours (avant le chargement). */
+function bagOf(p){ var bg = new THREE.Group(), crewBag = /Commandant|Copilote|cabine|PNC/i.test(p.s || ''), cl = crewBag ? 0x15171c : [0x1d2b4f, 0x7a1f2b, 0x2b2b2b, 0x3d5a40, 0x8a6d3b, 0x4a4f57][(String(p.n).charCodeAt(0) + String(p.n).length) % 6];
+  var bm = new THREE.MeshStandardMaterial({ color: cl, roughness: 0.45, metalness: 0.05 }), al = new THREE.MeshStandardMaterial({ color: 0xa9adb3, metalness: 0.8, roughness: 0.3 }), bk = new THREE.MeshStandardMaterial({ color: 0x0c0c0c, roughness: 0.7 });
+  var body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.2), bm); body.position.y = 0.33; bg.add(body);
+  [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function(c){ var e = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.52, 8), bm); e.position.set(c[0] * 0.17, 0.33, c[1] * 0.09); bg.add(e); });   /* arêtes arrondies */
+  var zip = new THREE.Mesh(new THREE.BoxGeometry(0.372, 0.008, 0.205), bk); zip.position.y = 0.33; zip.rotation.z = Math.PI / 2; zip.scale.set(1.4, 1, 1); bg.add(zip);
+  [-0.09, 0.09].forEach(function(x){ var t = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 8), al); t.position.set(x, 0.77, -0.09); bg.add(t); });   /* tubes télescopiques */
+  var grip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.03), bk); grip.position.set(0, 0.955, -0.09); bg.add(grip);
+  var side = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.03, 0.1), bk); side.position.set(0.19, 0.45, 0); bg.add(side);
+  [-0.13, 0.13].forEach(function(x){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), bk); w.rotation.z = Math.PI / 2; w.position.set(x, 0.04, -0.08); bg.add(w); });
+  if (crewBag) { var tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.004), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.5 })); tag.position.set(0.2, 0.5, 0.05); tag.rotation.y = Math.PI / 2; bg.add(tag); }
+  bg.position.set(0.3, 0, -0.5); bg.rotation.x = -0.42; bg.userData.bag = 1; return bg; }
 function person(p, crew){ var hg = human(p, crew); if (hg) return hg; if (!window.__PS_PERSON__) return null; var k = crew ? (p.f ? 'f' : 'm') : (/^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé)/i.test(String(p.n).split(/\s+/)[1] || '') ? 'f' : 'm');
   if (!crew && /enfant|\(e\)|CHD/i.test(p.n)) k = 'c';
   var g = window.__PS_PERSON__([{ x: 0, y: 0, z: 0, k: k, pose: 'debout', dir: -1, crew: !!crew, pilot: crew && /Commandant|Copilote/.test(p.s || ''), cl: crew ? (/Commandant|Copilote/.test(p.s || '') ? 0xf4f6f8 : 0x1b2a49) : undefined }]);
+  if (g && p.bag) { var bb = bagOf(p); bb.rotation.y = Math.PI; bb.position.set(-0.32, 0, 0.55); g.add(bb); }
   return g; }
 function along(P, s){ var acc = 0; for (var i = 0; i < P.length - 1; i++) { var a = P[i], b = P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (acc + l >= s || i === P.length - 2) { var t = Math.min(1, Math.max(0, (s - acc) / (l || 1))); return { p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], yaw: Math.atan2(b[0] - a[0], b[2] - a[2]), end: i === P.length - 2 && t >= 1 }; } acc += l; } return { p: P[P.length - 1], yaw: 0, end: true }; }
 function plen(P){ var L = 0; for (var i = 0; i < P.length - 1; i++) L += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]); return L; }
 var MAXW = (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM) || (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 8 : 14;   /* téléphone : moins de marcheurs dessinés */
 /* appelé par l'écran d'embarquement : chaque personne arrive à la porte au moment où son nom apparaît */
-function board(k, L, gap, walk){ if (!ok()) return; clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
-  L.forEach(function(p, i){ var arr = (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); }
+function board(k, L, gap, walk){ if (!ok()) return 0; clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
+  /* 08/12/2026 (cap_ec : « pilotes absents de la passerelle ») : les premiers marcheurs (commandant, copilote) partaient déjà au milieu ou
+     au bout de la passerelle, donc invisibles. Chacun part maintenant du début de la passerelle, une fois celle-ci à la porte ; le délai
+     est renvoyé à l'écran d'embarquement, qui décale d'autant l'apparition des noms et les bruits de pas. Passagers : la file d'attente
+     est déjà dans la passerelle à l'ouverture de l'embarquement (pas de délai). */
+  var Lp = B.path ? plen(B.path) : 0, D = k !== 'crew' ? 0 : Math.max(0, (Lp - 1.8) / V * 1000 - walk * 0.8 * 1000) + Math.max(0, 1 - (B.dock || 0)) * 6000;
+  L.forEach(function(p, i){ var arr = D + (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); B.delay = D; return D; }
 function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); }); B.walkers = []; }
 function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { MODEL.remove(B.g); B.g = null; }
     if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.dock <= 0 && !B.walkers.length) { MODEL.remove(B.g); B.g = null; } else place(); } return; }

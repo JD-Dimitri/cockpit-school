@@ -26,7 +26,7 @@ export const MARCHE_EXT = String.raw`(function(){
     var sx = capSex();
     if (MW.g && MW.sex === sx) { if (!MW.g.parent) scene.add(MW.g); return true; }
     drop();
-    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37 }); if (!h) return false;
+    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: 4 }); if (!h) return false;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
     MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }

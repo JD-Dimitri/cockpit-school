@@ -201,3 +201,12 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Reste (équipements) : plafonnier panneau par panneau, ACP, options EFIS du ND, ISIS, horloge.
 - Prochaine action : plafonnier A320 « comme en réalité » (séquences ELEC / ADIRS / APU / démarrage), puis ACP et EFIS.
 - JPGLOB ≈ 85 %.
+
+## Mise à jour 08/12/2026 (soir, Europe/Paris) — « go pour tout »
+
+- Branche `realistic-3d-immersion`. Nouveaux : `plafonnier.ts` (APU, démarrage moteur, ADIRS) et `instruments.ts` (ACP, EFIS / ND, ISIS, horloge) ; uniformes et valises (`humains.ts`, `passerelle.ts`) ; équipage visible sur toute la passerelle (`passerelle.ts`, `embarquement.ts`).
+- Tests : e2e_plafonnier_instr 50/50 (nouveau), radio 112/112 (test corrigé : il s'arrêtait sur un « I say again » plus ancien), embarquement 45/45 (attente du trajet de l'équipage), equipements 52/52, mcdu 46/46, front 48/48, tactile 13/13, parcours 36/36, autopilotes 20/20, mcp777 16/16, salle3d 10/10, bulles_deb 12/12, vivants 14/14, sexe_pilote 10/10, humains 5/5.
+- Équipements « comme en réalité » : faits pour le poste Airbus. Reste possible : autres appareils (777, Learjet…) au même niveau, informations des vidéos de pilotes (non reçues).
+- Remarque : en rendu logiciel (tests), la scène 3D tourne à moins de 2 images/s ; sans effet sur un vrai processeur graphique.
+- Prochaine action : appliquer le même niveau de réalisme aux postes 777 et Learjet ; captures cap_ec des nouveaux uniformes.
+- JPGLOB ≈ 87 %.

@@ -164,7 +164,7 @@ const EXT = String.raw`(function(){
     if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h && now > h.__next) cycle(h, now); }); return; }
     var art = { k: CREW.k };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
-      var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2] }); if (!h) return;
+      var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3 }); if (!h) return;
       h.obj.position.set(P[0], P[1] - 0.45, P[2] - 0.42); h.obj.rotation.y = Math.PI; CREW.g.add(h.obj); cycle(h); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
       try { kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
     if (art.cap || art.fo) CREW.art = art;

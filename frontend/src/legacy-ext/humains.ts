@@ -56,16 +56,45 @@ function prep(root){ root.traverse(function(o){ if (!o.isSkinnedMesh) return; o.
         root.userData.head = { name: hd.name, r: rW, topW: topW.clone() }; } } } catch (e) { console.warn('R3DI tête', e); }
   }); return root; }
 function mat(base, c){ var m = base.clone(); m.skinning = true; m.userData.cols = [new THREE.Color(c.top), new THREE.Color(c.pants), new THREE.Color(c.skin), new THREE.Color(c.shoes)];
-  m.onBeforeCompile = function(sh){ sh.uniforms.uCols = { value: m.userData.cols };
+  m.onBeforeCompile = function(sh){ sh.uniforms.uCols = { value: m.userData.cols }; sh.uniforms.uFab = { value: c.fab ? 1 : 0 };
     sh.vertexShader = 'attribute float aReg;\nvarying float vReg;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvReg = aReg;');
-    sh.fragmentShader = 'uniform vec3 uCols[4];\nvarying float vReg;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\nif (vReg > 1.5 && vReg < 2.5) { diffuseColor.rgb *= uCols[2] / vec3(0.62, 0.40, 0.26); }\nelse { vec3 cc = vReg < 0.5 ? uCols[0] : vReg < 1.5 ? uCols[1] : uCols[3]; diffuseColor.rgb = vReg > 2.5 ? cc * (0.8 + 0.25 * lu) : cc * (0.82 + 0.35 * lu); }'); };
+    sh.fragmentShader = 'uniform vec3 uCols[4];\nuniform float uFab;\nvarying float vReg;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (uFab > 0.5 && vReg < 1.5) { normal = normalize(mix(normal, normalize(vNormal), 0.9)); }').replace('#include <map_fragment>', '#include <map_fragment>\nfloat lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\nif (vReg > 1.5 && vReg < 2.5) { diffuseColor.rgb *= uCols[2] / vec3(0.62, 0.40, 0.26); }\nelse { vec3 cc = vReg < 0.5 ? uCols[0] : vReg < 1.5 ? uCols[1] : uCols[3]; diffuseColor.rgb = vReg > 2.5 ? cc * (0.8 + 0.25 * lu) : (uFab > 0.5 ? cc * (0.95 + 0.08 * lu) : cc * (0.82 + 0.35 * lu)); }'); };   /* équipage : tissu (relief musculaire du mannequin gommé) */
   return m; }
 var SKINS = [0xf1c9a5, 0xe0ac69, 0xc68642, 0x8d5524, 0x5c3a21, 0xffdbac], TOPS = [0x2f4f7f, 0x7a1f2b, 0x3d6b45, 0x6b4c9a, 0xd9d4c7, 0x22262b, 0xb85c1e, 0x4f6d7a, 0x9a8f2b], PANTS = [0x23314a, 0x2b2b2b, 0x5b4636, 0x3b4f63, 0x6d6a63], HAIRS = [0x1b120c, 0x3b2414, 0x6a4a2a, 0xa07a4a, 0xd9c6a0, 0x8c8c8c, 0x101010];
 function pick(a, r){ return a[Math.floor(r * a.length) % a.length]; }
 function bone(root, re){ var b = null; root.traverse(function(o){ if (!b && o.isBone && re.test(o.name)) b = o; }); return b; }
+/* ---------- uniforme de l'équipage (08/12/2026, défaut vu en cap_ec : « tenue façon combinaison ») ----------
+   Posé en pose de liaison dans le repère du modèle puis rattaché aux os (suit les mouvements) :
+   pilotes = galons d'épaule (4 barrettes or pour le commandant, 3 pour le copilote), ailes dorées sur la poitrine, cravate sombre ;
+   PNC = col de chemisier blanc, foulard rouge (femme) ou cravate (homme), boutons dorés ; tous = ceinture sombre. */
+var STRIPES = {};
+function stripeTex(n){ if (STRIPES[n]) return STRIPES[n]; var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d'); g.fillStyle = '#0d1018'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#d4af37';
+  for (var k = 0; k < n; k++) g.fillRect(70 - k * 15, 4, 8, 24); var t = new THREE.CanvasTexture(c); STRIPES[n] = t; return t; }
+function pin(obj, b, wp, wq, mesh){ var bq = new THREE.Quaternion(), bs = new THREE.Vector3(); b.updateMatrixWorld(true); b.getWorldQuaternion(bq); b.getWorldScale(bs); mesh.position.copy(b.worldToLocal(wp.clone())); mesh.quaternion.copy(bq.invert().multiply(wq || new THREE.Quaternion())); mesh.scale.set(1 / bs.x, 1 / bs.y, 1 / bs.z); b.add(mesh); }
+function uniform(obj, tpl, body, f, pilot, rank, s){ if (!body) return; var B = function(n){ return bone(obj, new RegExp('^' + n + '$', 'i')); };
+  /* surfaces estimées à partir des os (le maillage est quantifié) : poitrine ≈ 11 à 12 cm devant spine_03, cou ≈ 6 cm devant neck_01 [ESTIMÉ] */
+  obj.updateMatrixWorld(true);   /* pose de repos des nœuds glTF (skeleton.pose() est faux ici : matrices inverses du maillage quantifié) */
+  var W = function(x, y, z){ return new THREE.Vector3(x * s, y * s, z * s).applyMatrix4(obj.matrixWorld); }, gold = new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.7, roughness: 0.3 }), wq = new THREE.Quaternion();
+  var sp3 = B('spine_03') || B('spine_02'), neck = B('neck_01'), pel = B('pelvis') || B('spine_01');
+  var inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), loc = function(b){ var v = new THREE.Vector3(); b.getWorldPosition(v); return v.applyMatrix4(inv).divideScalar(s); };
+  if (pilot) ['l', 'r'].forEach(function(sd){ var cl = B('clavicle_' + sd), ua = B('upperarm_' + sd); if (!cl || !ua) return; var a = loc(cl), b = loc(ua), c = a.clone().lerp(b, 0.62);
+    var dir = new THREE.Vector3(b.x - a.x, 0, b.z - a.z).normalize(), len = Math.max(0.1, Math.hypot(b.x - a.x, b.z - a.z) * 0.85), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
+    var ep = new THREE.Mesh(new THREE.BoxGeometry(len, 0.014, 0.06), new THREE.MeshStandardMaterial({ map: stripeTex(rank), roughness: 0.5 }));
+    pin(obj, cl, W(c.x, c.y + (f ? 0.062 : 0.072), c.z - 0.005), q, ep); });
+  var ch = sp3 ? loc(sp3) : null, zc = ch ? ch.z + (f ? 0.125 : 0.115) : 0;
+  if (ch) { if (pilot) { var wing = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.016, 0.006), gold); pin(obj, sp3, W(-0.085, ch.y + 0.07, zc - 0.005), wq, wing); var bdg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.015, 0.005), new THREE.MeshStandardMaterial({ color: 0x1b2a49 })); pin(obj, sp3, W(0.085, ch.y + 0.07, zc - 0.005), wq, bdg); }
+    else [0, 1, 2].forEach(function(k){ var bt = new THREE.Mesh(new THREE.SphereGeometry(0.009, 8, 6), gold); pin(obj, sp3, W(0.012, ch.y - 0.04 - k * 0.075, zc + 0.008 - k * 0.012), wq, bt); }); }
+  if (neck && ch) { var nk = loc(neck), zn = nk.z + 0.07;
+    [-1, 1].forEach(function(sd){ var col = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.045, 0.008), new THREE.MeshStandardMaterial({ color: 0xf6f7f9, roughness: 0.8 })); pin(obj, sp3, W(sd * 0.03, nk.y - 0.045, ch.z + (f ? 0.115 : 0.105)), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.25, 0, sd * 0.55)), col); });   /* col de chemise en V */
+    var scarf = f && !pilot, tie = new THREE.Mesh(new THREE.BoxGeometry(scarf ? 0.085 : 0.032, scarf ? 0.05 : 0.21, 0.01), new THREE.MeshStandardMaterial({ color: scarf ? 0xb3122e : 0x141a26, roughness: 0.6 }));
+    pin(obj, sp3, W(0, scarf ? nk.y - 0.07 : ch.y + 0.07, scarf ? ch.z + (f ? 0.125 : 0.115) : zc + 0.006), new THREE.Quaternion().setFromEuler(new THREE.Euler(scarf ? -0.3 : -0.12, 0, 0)), tie); }
+  if (pel) { var pp = loc(pel), yp = pp.y + 0.09, rx = f ? 0.168 : 0.178, rz = f ? 0.13 : 0.135;
+    var belt = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.035, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.5, side: THREE.DoubleSide })); belt.scale.set(rx, 1, rz);
+    var hold = new THREE.Group(); hold.add(belt); var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.028, 0.006), gold); buckle.position.set(0, 0, rz + 0.004); hold.add(buckle); pin(obj, pel, W(0, yp, pp.z + 0.01), wq, hold); hold.scale.multiplyScalar(s); }
+  obj.userData.uniform = { pilot: pilot, rank: rank }; }
 var LOWMEM = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (Math.min(screen.width, screen.height) < 500);   /* téléphone : textures allégées */
 function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = o.seed != null ? o.seed : Math.random(), f = o.sex === 'f', tpl = H.tpl[f ? 'f' : 'm'];
-  var crew = !!o.crew, pilot = !!o.pilot, c = { top: o.top != null ? o.top : crew ? (pilot ? 0xf4f6f8 : 0x1b2a49) : pick(TOPS, r * 7.3), pants: o.pants != null ? o.pants : crew ? 0x161d2c : pick(PANTS, r * 3.1), skin: o.skin != null ? o.skin : pick(SKINS, r * 5.7), shoes: crew ? 0x0d0d0d : pick([0x1a1a1a, 0x3a2a1a, 0xe8e8e8, 0x22303a], r * 2.3) };
+  var crew = !!o.crew, pilot = !!o.pilot, c = { top: o.top != null ? o.top : crew ? (pilot ? 0xf4f6f8 : 0x22356b) : pick(TOPS, r * 7.3), pants: o.pants != null ? o.pants : crew ? (pilot ? 0x141a28 : 0x0a0d14) : pick(PANTS, r * 3.1), skin: o.skin != null ? o.skin : pick(SKINS, r * 5.7), shoes: crew ? 0x0d0d0d : pick([0x1a1a1a, 0x3a2a1a, 0xe8e8e8, 0x22303a], r * 2.3), fab: crew };
   var obj = THREE.SkeletonUtils.clone(tpl), m = null, body = null; obj.traverse(function(q){ if (!q.isSkinnedMesh) return; q.castShadow = !LOWMEM; if (q.userData.body) { body = q; m = q.material = mat(q.material, c); } if (LOWMEM && q.material) { q.material.normalMap = null; q.material.roughnessMap = null; } });
   /* cheveux (et barbe) : maillage des packs Quaternius relié aux os du corps cloné */
   var hk = o.hairStyle || (f ? pick(['long', 'buns', 'buns', 'buzzedfemale', 'long'], r * 9.1) : pick(['simpleparted', 'buzzed', 'simpleparted', 'buzzed'], r * 9.1)), HT = H.hair && H.hair[hk];
@@ -88,7 +117,8 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
       var band = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.06, R * 1.06, R * 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.6, roughness: 0.35 })); band.position.set(0, R * 0.25, 0); hg.add(band);
       var visor = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.95, R * 0.95, R * 0.08, 16, 1, false, -Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: 0x050505, metalness: 0.4, roughness: 0.3 })); visor.position.set(0, R * 0.12, R * 0.35); hg.add(visor); } }
   var chest = bone(obj, /spine.?0?3|chest|upperchest|spine2/i) || bone(obj, /spine/i);
-  if (crew && chest) { var tie = new THREE.Mesh(new THREE.BoxGeometry(f ? 0.09 : 0.035, f ? 0.06 : 0.22, 0.012), new THREE.MeshStandardMaterial({ color: f ? 0xb3122e : 0x141a26 })); tie.position.set(0, f ? 0.12 : 0.02, 0.12); chest.add(tie); }
+  if (crew) { try { uniform(obj, tpl, body, f, pilot, o.rank || 3, s); } catch (e) { console.warn('R3DI uniforme', e); } }
+  else if (false && chest) {}
   var mixer = new THREE.AnimationMixer(obj), cur = null;
   function play(n, fade){ var cl = H.clips[n]; if (!cl) return; var a = mixer.clipAction(cl); if (cur === a) return; a.reset(); a.enabled = true; a.setLoop(/_Loop$/.test(n) ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.time = (r * 17) % (cl.duration || 1); a.play(); if (cur) cur.crossFadeTo(a, fade == null ? 0.3 : fade, false); cur = a; }
   var h = { obj: obj, mixer: mixer, play: play, mat: m }; H.mix.push(h); obj.userData.psHuman = h; return h; }
