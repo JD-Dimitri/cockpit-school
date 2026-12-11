@@ -240,7 +240,7 @@ function exName(){
    des zones météo sont créées autour de l'avion, sur la route, au départ et à l'arrivée. Tailles et sommets [ESTIMÉ]. */
 var TOP = { cu: 8000, tcu: 30000, st: 2000, sc: 8000, ac: 20000, ci: 40000, lent: 40000, cat: 41000, meca: 3000, therm: 8000, sillage: 3000, orage: 40000, grele: 45000, tempete: 42000, ouragan: 48000, pluie: 16000, neige: 12000, givrage: 9000, brouillard: 1500, nuageux: 25000, vent: 40000 };
 function selTop(){ if (!MET.k || MET.k === 'reel') return -1; var t = -1; var all = wxOnly(MET.set); (MET.extra || []).forEach(function(e){ all = uni(all, e.set); }); all.forEach(function(k){ t = Math.max(t, TOP[k] || -1); }); return t; }
-function inZone(lat, lon){ if (!MET.loc) return true; var R = MET.regions || [], d = gcKm(lat, lon, MET.loc.lat, MET.loc.lon), m = 0; R.forEach(function(r){ if (!r.ex) m = Math.max(m, r.r); }); return d < m * 1.1; }
+function inZone(lat, lon){ if (!MET.loc) return true; var R = MET.regions || [], d = gcKm(lat, lon, MET.loc.lat, MET.loc.lon), m = 0, P = false; R.forEach(function(r){ if (r.ex) return; if (r.pays) { if (hit(r, lat, lon)) P = true; } else m = Math.max(m, r.r); }); return P || d < m * 1.1; }
 /* METAR « sur place » dans la zone d'un imprévu, loin des aéroports : METAR composé, lu par le moteur (pluie, orage, vent) */
 var EXC = {};
 function exMet(agl){ var ex = exAt(S.lat, S.lon); if (!ex.length) return null; var u = inZone(S.lat, S.lon) ? wxOnly(MET.set) : [], I = {}, t = -1;
@@ -278,15 +278,48 @@ function regionsFor(set, LOC, force){
     if (w.indexOf('therm') >= 0 && apt(a)) add('therm', 40);
     if (w.indexOf('sillage') >= 0 && (a[0] === 'départ' || a[0] === 'arrivée' || a[0] === 'lieu')) add('sillage', 8);
   });
+  if (!force) paysFor(w, LOC).forEach(function(r){ R.unshift(r); });
   return R;
 }
+/* météo à l'échelle du pays (demande du 06/12/2026 15:35 : « la météo doit être sur une grande partie de la carte de France, ou du pays
+   duquel décolle ou atterrit l'avion ») : en plus des zones locales, une zone couvre le pays de départ et celui d'arrivée.
+   France métropolitaine : contour simplifié [ESTIMÉ, ≈ 24 points] ; autres pays : disque centré sur le pays [ESTIMÉ] ;
+   États-Unis et pays inconnus : disque de 400 à 450 km autour de l'aéroport (pays trop grand ou non répertorié). */
+var FR_POLY = [[51.09, 2.54], [50.1, 4.2], [49.5, 5.9], [49.0, 8.2], [47.6, 7.6], [46.4, 6.1], [45.9, 7.0], [44.1, 7.7], [43.8, 7.5], [43.1, 6.0], [43.5, 3.4], [42.4, 3.2],
+  [42.8, 0.7], [43.3, -1.8], [44.6, -1.25], [46.2, -1.2], [47.3, -2.5], [47.8, -4.4], [48.6, -4.8], [48.8, -3.0], [48.6, -1.5], [49.7, -1.9], [49.4, 0.1], [50.0, 1.4], [50.9, 1.6]];
+var PAYS = { LF: ['France', 46.6, 2.4, 520, FR_POLY], FM: ['La Réunion', -21.12, 55.53, 110], LI: ['Italie', 42.8, 12.5, 520], LS: ['Suisse', 46.8, 8.2, 190],
+  LE: ['Espagne', 40.2, -3.6, 520], ED: ['Allemagne', 51.1, 10.4, 420], EG: ['Royaume-Uni', 53.8, -2.4, 420], EB: ['Belgique', 50.6, 4.6, 130], K: ['États-Unis (région)', 0, 0, 450] };
+var PAYS_K = ['ouragan', 'tempete', 'grele', 'orage', 'neige', 'givrage', 'pluie', 'brouillard', 'nuageux', 'st', 'sc', 'cu', 'ac', 'ci', 'vent'];
+function paysOf(icao){ var a = APTS[icao]; if (!a) return null; var P = PAYS[String(icao).slice(0, 2)] || (/^K/.test(icao) ? PAYS.K : null);
+  if (!P) return { n: 'Région de ' + icao, lat: a.lat, lon: a.lon, r: 400, id: icao };
+  if (P === PAYS.K) return { n: P[0], lat: a.lat, lon: a.lon, r: P[3], id: 'K' };
+  return { n: P[0], lat: P[1], lon: P[2], r: P[3], poly: P[4] || null, id: String(icao).slice(0, 2) }; }
+function paysFor(w, LOC){ var ks = PAYS_K.filter(function(k){ return w.indexOf(k) >= 0; }); if (!ks.length || !MI) return [];
+  var ic = LOC ? (LOC.k === 'dep' ? [ATC.dep] : LOC.k === 'dest' ? [MI.dest] : []) : [ATC.dep, MI.dest], seen = {}, R = [];
+  ic.forEach(function(c){ var p = c && paysOf(c); if (!p || seen[p.id]) return; seen[p.id] = 1;
+    R.push({ k: ks[0], ks: ks, lat: p.lat, lon: p.lon, r: p.r, poly: p.poly, pays: p.n, at: 'pays' }); });
+  return R; }
+function pip(P, la, lo){ var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j];
+  if ((a[0] > la) !== (b[0] > la) && lo < (b[1] - a[1]) * (la - a[0]) / (b[0] - a[0]) + a[1]) c = !c; } return c; }
+function hit(r, la, lo){ return r.poly ? pip(r.poly, la, lo) : gcKm(la, lo, r.lat, r.lon) < r.r; }
+window.__PS_PAYS__ = { of: paysOf, hit: hit, poly: FR_POLY };
 /* zones de la météo choisie + zones des imprévus ajoutés en vol (06/12/2026) */
 function regions(set){ var R = regionsFor(set || MET.set, MET.loc); (MET.extra || []).forEach(function(e){ regionsFor(e.set, e.loc, true).forEach(function(r){ r.ex = e.id; R.push(r); }); }); return R; }
 function exAt(lat, lon){ return (MET.extra || []).filter(function(e){ return gcKm(lat, lon, e.loc.lat, e.loc.lon) < e.r * 1.1; }); }
 function uni(a, b){ var o = a.slice(); b.forEach(function(k){ if (o.indexOf(k) < 0) o.push(k); }); return o; }
 /* cellules du radar météo (écho), des nuages 3D et de la turbulence du moteur : WXR.cells, marquées « ps » */
-function cellsFor(r){ var C = [], o = { ps: 1 };
-  if (r.k === 'orage' || r.k === 'grele') { var c1 = r.k === 'grele' ? 1 : 0.85, t1 = TOP[r.k]; C.push([r.lat, r.lon, 12, c1, t1]); var q = ll(r.lat, r.lon, 15000, 14000); C.push([q[0], q[1], 8, c1 * 0.8, t1 - 6000]); }
+function cellsPays(r){ var C = [], seed = 0, i, n = 0, ks = r.ks || [r.k]; for (i = 0; i < r.pays.length; i++) seed = (seed * 31 + r.pays.charCodeAt(i)) >>> 0;
+  var rnd = function(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, la0, la1, lo0, lo1;
+  if (r.poly) { la0 = 90; la1 = -90; lo0 = 180; lo1 = -180; r.poly.forEach(function(q){ la0 = Math.min(la0, q[0]); la1 = Math.max(la1, q[0]); lo0 = Math.min(lo0, q[1]); lo1 = Math.max(lo1, q[1]); }); }
+  else { var dl = r.r / 111.32, dn = dl / Math.cos(r.lat * Math.PI / 180); la0 = r.lat - dl; la1 = r.lat + dl; lo0 = r.lon - dn; lo1 = r.lon + dn; }
+  var pt = function(){ for (var t = 0; t < 40; t++) { var la = la0 + rnd() * (la1 - la0), lo = lo0 + rnd() * (lo1 - lo0); if (hit(r, la, lo)) return [la, lo]; } return [r.lat, r.lon]; };
+  var conv = ['ouragan', 'tempete', 'grele', 'orage'].filter(function(k){ return ks.indexOf(k) >= 0; })[0], prec = ['neige', 'givrage', 'pluie'].filter(function(k){ return ks.indexOf(k) >= 0; })[0];
+  var sc = Math.max(0.35, Math.min(1, r.r / 520));
+  if (conv) { n = Math.round(14 * sc); for (i = 0; i < n; i++) { var p = pt(); C.push([p[0], p[1], 9 + rnd() * 7, conv === 'grele' ? 1 : 0.75 + rnd() * 0.2, (TOP[conv] || 40000) - rnd() * 8000]); } }
+  if (prec) { n = Math.round(10 * sc); for (i = 0; i < n; i++) { var q = pt(); C.push([q[0], q[1], 30 + rnd() * 20, prec === 'pluie' ? 0.4 : prec === 'neige' ? 0.3 : 0.22, prec === 'givrage' ? 9000 : 14000, 1]); } }
+  return C; }
+function cellsFor(r){ var C = r.pays ? cellsPays(r) : [], o = { ps: 1 };
+  if (r.pays) {} else if (r.k === 'orage' || r.k === 'grele') { var c1 = r.k === 'grele' ? 1 : 0.85, t1 = TOP[r.k]; C.push([r.lat, r.lon, 12, c1, t1]); var q = ll(r.lat, r.lon, 15000, 14000); C.push([q[0], q[1], 8, c1 * 0.8, t1 - 6000]); }
   else if (r.k === 'tempete') { for (var i = -2; i <= 2; i++) { var p = ll(r.lat, r.lon, i * 14000, -i * 6000); C.push([p[0], p[1], 9, 0.95, 42000]); } }
   else if (r.k === 'ouragan') { for (var j = 0; j < 10; j++) { var a = j / 10 * 2 * Math.PI, d = 45000 + j * 4000, p2 = ll(r.lat, r.lon, d * Math.cos(a), d * Math.sin(a)); C.push([p2[0], p2[1], 18, 0.9, 48000]); } }
   else if (r.k === 'pluie') { C.push([r.lat, r.lon, 35, 0.4, 16000, 1]); }
@@ -308,8 +341,15 @@ function placeCells(){
 function setRegions(set){ MET.regions = regions(set); placeCells(); }
 var wb0 = window.wxBuild; if (typeof wb0 === 'function') window.wxBuild = function(){ var r = wb0.apply(this, arguments); try { MET.regions = regions(MET.set); placeCells(); } catch (e) {} return r; };
 /* sur la carte de position en vol (moteur : crochet ajouté dans prepare()) */
+function paysLab(r){ return 'Météo ' + r.pays + ' : ' + (r.ks || [r.k]).map(function(k){ return LAB[k] || k; }).join(', ') + ' [SIMULÉ]'; }
 window.__PS_MAPWX__ = function(g, P, kpp, w, h){ var R = MET.regions || []; if (!R.length) return;
-  R.forEach(function(r){ var c = P(r.lat, r.lon), rr = Math.max(4, r.r / kpp); if (c[0] + rr < 0 || c[0] - rr > w || c[1] + rr < 0 || c[1] - rr > h) return;
+  R.forEach(function(r){ if (!r.pays) return; var c = P(r.lat, r.lon), rr = r.r / kpp; g.save(); g.beginPath();
+    if (r.poly) r.poly.forEach(function(q, i){ var z = P(q[0], q[1]); if (i) g.lineTo(z[0], z[1]); else g.moveTo(z[0], z[1]); }), g.closePath(); else g.arc(c[0], c[1], rr, 0, 2 * Math.PI);
+    g.globalAlpha = 0.2; g.fillStyle = COL[r.k]; g.fill(); g.globalAlpha = 0.9; g.setLineDash([8, 5]); g.lineWidth = 2; g.strokeStyle = COL[r.k]; g.stroke(); g.setLineDash([]);
+    if (rr > 30) { g.font = '700 11px Inter,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; var t = paysLab(r), y = c[1] + Math.min(rr * 0.5, h * 0.3);
+      g.strokeText(t, c[0], y); g.fillStyle = '#fff'; g.fillText(t, c[0], y); }
+    g.restore(); });
+  R.forEach(function(r){ if (r.pays) return; var c = P(r.lat, r.lon), rr = Math.max(4, r.r / kpp); if (c[0] + rr < 0 || c[0] - rr > w || c[1] + rr < 0 || c[1] - rr > h) return;
     g.save(); g.globalAlpha = 0.28; g.fillStyle = COL[r.k]; g.beginPath(); g.arc(c[0], c[1], rr, 0, 2 * Math.PI); g.fill();
     g.globalAlpha = 0.95; g.setLineDash([5, 4]); g.lineWidth = 1.6; g.strokeStyle = COL[r.k]; g.stroke(); g.setLineDash([]);
     if (rr > 14) { g.font = '600 10px Inter,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(LAB[r.k], c[0], c[1] - Math.min(rr, 40) + 12); }
@@ -327,7 +367,13 @@ window.__PS_DOCBG__ = function(p){ try { if (!(p.x1 - p.x0 > 4)) return ''; var 
 /* sur la carte TEMSI des documents (moteur : crochet ajouté dans prepare()) */
 window.__PS_DOCWX__ = function(p, XY){ var R = MET.regions || []; if (!R.length) return '';
   var o = '', out = {}, inn = {};
-  R.forEach(function(r){ var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
+  R.forEach(function(r){ if (!r.pays) return; var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
+    if (c[0] < -rx || c[0] > p.W + rx || c[1] < -ry || c[1] > p.H + ry) { out[paysLab(r)] = 1; return; } inn[paysLab(r)] = 1;
+    var sh = r.poly ? '<path d="' + r.poly.map(function(q, i){ var z = XY(p, q[1], q[0]); return (i ? 'L' : 'M') + z[0].toFixed(1) + ' ' + z[1].toFixed(1); }).join('') + 'Z"'
+      : '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '"';
+    o += sh + ' class="ps-pays" fill="' + COL[r.k] + '26" stroke="' + COL[r.k] + '" stroke-width="2" stroke-dasharray="9 5"/>'
+      + '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + Math.min(ry * 0.5, p.H * 0.3)).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + COL[r.k] + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + paysLab(r).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'; });
+  R.forEach(function(r){ if (r.pays) return; var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
     if (c[0] < -rx || c[0] > p.W + rx || c[1] < -ry || c[1] > p.H + ry) { out[LAB[r.k]] = 1; return; } inn[LAB[r.k]] = 1;
     o += '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + Math.max(6, rx).toFixed(1) + '" ry="' + Math.max(6, ry).toFixed(1) + '" fill="' + COL[r.k] + '33" stroke="' + COL[r.k] + '" stroke-width="2.5" stroke-dasharray="6 4"/>'
       + '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - Math.max(6, ry) - 4).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + COL[r.k] + '">' + LAB[r.k] + '</text>'; });
@@ -473,7 +519,7 @@ var TURB = { cat: [3.5, 28000, 41000, 'TURBULENCE EN AIR CLAIR [SIMULÉ] : invis
   tcu: [3, -1, 40000, 'CUMULUS À CROISSANCE EXPLOSIVE [SIMULÉ] : écho qui grossit au radar. Contourner à plus de 20 NM'],
   cu: [1.2, -1, 8000, '']};
 function turbHere(ag, alt){ var o = { s: 0, k: null }; (MET.regions || []).forEach(function(r){ var T = TURB[r.k]; if (!T) return; var inBand = T[1] < 0 ? ag < T[2] : alt > T[1] && alt < T[2];
-    if (inBand && gcKm(S.lat, S.lon, r.lat, r.lon) < r.r && T[0] > o.s) { o.s = T[0]; o.k = r.k; } });
+    if (inBand && hit(r, S.lat, S.lon) && T[0] > o.s) { o.s = T[0]; o.k = r.k; } });
   if (o.k && o.k !== MET.tzk && TURB[o.k][3]) flash(TURB[o.k][3], o.k === 'cu' || o.k === 'therm' ? 'am' : 'red'); MET.tzk = o.k; return o; }
 var gust0 = window.gustStep;
 window.gustStep = function(dt){

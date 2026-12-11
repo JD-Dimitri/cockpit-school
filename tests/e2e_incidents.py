@@ -5,8 +5,10 @@ Usage : python3 tests/e2e_incidents.py [largeur hauteur]   (sert frontend/dist s
 import os, sys
 import pathlib
 from playwright.sync_api import sync_playwright
-THREE = str(pathlib.Path(__file__).resolve().parents[2] / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js')
+THREE = os.environ.get('THREE_PATH', str(pathlib.Path(__file__).resolve().parents[2] / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js'))
 ok=ko=0
+# salle de préparation (07/12) : on la quitte comme l'élève, par son bouton Fermer, dès qu'elle s'ouvre
+PREP_EXIT = "setInterval(function(){ try { if (window.__PS_PREP__ && __PS_PREP__.open) { var b = document.querySelector('#ps-prep [data-close]'); if (b) b.click(); } } catch (e) {} }, 300);"
 def check(n,c,d=''):
   global ok,ko
   if c: ok+=1; print('  ✔',n)
@@ -18,6 +20,7 @@ with sync_playwright() as p:
   c.route('https://cdnjs.cloudflare.com/**',lambda r:r.fulfill(path=THREE,content_type='application/javascript'))
   c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
   c.route('https://aviationweather.gov/**',lambda r:r.abort())
+  c.add_init_script(PREP_EXIT)
   c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.removeItem('ps-meteo');localStorage.removeItem('ps-wxset')}catch(e){}")
   pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto(os.environ.get('FRONT_URL', 'http://localhost:8766/') + '#/simulateur/go:a320:full-fw:guide')
@@ -67,8 +70,8 @@ with sync_playwright() as p:
   check('bandeau du panneau = nom de l\'exercice', nm in fr.inner_text('#ps-wxp .ex'))
   # emplacement, nuages et turbulences (05/12/2026 22:16)
   fr.click('#ps-wxp [data-loc="dest"]'); pg.wait_for_timeout(500)
-  z=fr.evaluate("(()=>{ const R=__PS_WXMOD__.regions(), Z=APTS[MI.dest], D=APTS[ATC.dep]; return {n:R.length, near:R.every(r=>gcKm(r.lat,r.lon,Z.lat,Z.lon)<200), dep:(WXS.met[ATC.dep]||{}).raw||'', dest:(WXS.met[MI.dest]||{}).raw||'', name:__PS_WXMOD__.name()}; })()")
-  check('emplacement « à l\'arrivée » : zones seulement à l\'arrivée', z['n']>=1 and z['near'], z)
+  z=fr.evaluate("(()=>{ const R=__PS_WXMOD__.regions(), Z=APTS[MI.dest], D=APTS[ATC.dep]; return {n:R.length, near:R.filter(r=>!r.pays).every(r=>gcKm(r.lat,r.lon,Z.lat,Z.lon)<200), pays:R.filter(r=>r.pays).every(r=>__PS_PAYS__.hit(r,Z.lat,Z.lon)), dep:(WXS.met[ATC.dep]||{}).raw||'', dest:(WXS.met[MI.dest]||{}).raw||'', name:__PS_WXMOD__.name()}; })()")
+  check('emplacement « à l\'arrivée » : zones locales à l\'arrivée, zone pays = pays d\'arrivée (11/12)', z['n']>=1 and z['near'] and z['pays'], z)
   check('METAR : orage à l\'arrivée, départ inchangé', 'TS' in z['dest'] and 'TS' not in z['dep'], z)
   check('nom de l\'exercice : « à l\'arrivée »', "à l'arrivée" in z['name'], z['name'])
   svg=fr.evaluate("(()=>{ const m=document.getElementById('ps-wxmap'); return m? m.getBoundingClientRect().toJSON():null; })()")

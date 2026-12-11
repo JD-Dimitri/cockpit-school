@@ -53,7 +53,7 @@ export const INSTRUMENTS_EXT = String.raw`(function(){
     f.querySelectorAll('.efis').forEach(function(e, i){ if (e.querySelector('.in-adf')) return; var s = i === 0 ? 'L' : 'R'; var d = document.createElement('div'); d.className = 'w in-adf';
       d.innerHTML = [1, 2].map(function(n){ return '<i>ADF' + n + ' / VOR' + n + '</i><select data-adf="adf' + n + s + '"><option>ADF</option><option>OFF</option><option>VOR</option></select>'; }).join('');
       e.appendChild(d); d.querySelectorAll('select').forEach(function(sel){ sel.value = SYS[sel.dataset.adf] || 'OFF'; sel.onchange = function(){ SYS[sel.dataset.adf] = sel.value; }; }); }); }
-  function navSrc(n, side){ var sel = SYS['adf' + n + side] || 'OFF'; if (sel === 'OFF') return null; var f = (S320.mcdu && S320.mcdu.f) || {}, R = window.__PS_EQ__ && __PS_EQ__.rmp;
+  function navSrc(n, side){ var sel = SYS['adf' + n + side] || 'OFF'; if (sel === 'OFF') return null; var f = (S320.mcdu && S320.mcdu.f) || {}, R = window.__PS_EQP__ && __PS_EQP__.rmp;
     if (sel === 'VOR') { var v = f['vor' + n]; if (!v) return { k: 'VOR', lab: 'VOR' + n, id: '', pos: null };
       var p = null; try { if (/^[A-Z]{2,4}$/.test(v) && window.__PS_MCDU__) p = __PS_MCDU__.resolve(v); } catch (e) {} return { k: 'VOR', lab: 'VOR' + n, id: v, pos: p }; }
     var fq = R && R.nv && R.nv.ADF ? R.nv.ADF[0] : null; return { k: 'ADF', lab: 'ADF' + n, id: fq ? Number(fq).toFixed(1) : '', pos: null }; }

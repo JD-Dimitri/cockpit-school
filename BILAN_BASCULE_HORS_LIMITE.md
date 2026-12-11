@@ -210,3 +210,18 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Remarque : en rendu logiciel (tests), la scène 3D tourne à moins de 2 images/s ; sans effet sur un vrai processeur graphique.
 - Prochaine action : appliquer le même niveau de réalisme aux postes 777 et Learjet ; captures cap_ec des nouveaux uniformes.
 - JPGLOB ≈ 87 %.
+
+## Mise à jour 11/12/2026 15:40 (Europe/Paris) — reprise de la totalité du projet dans une seule session
+
+- **Décision de l'auteur (11/12 14:42)** : « il faut pouvoir prendre la totalité du projet de l'autre compte et continuer ici ». Une seule session porte désormais tout le projet (fin du partage « chacun son chantier »).
+- **Branche de travail : `meteo-pays`**, créée depuis `realistic-3d-immersion` (2932bd2, dernier travail de l'autre session) : elle contient tout `main` + `cockpit-3d` + `meteo-imprevus` + `preparation-cartes` + `realistic-3d-immersion`. Seul reste local non poussé de l'autre session : `tests/e2e_preparation.py` (ajouté).
+- **Fait** :
+  - Météo à l'échelle du pays (demande du 06/12 15:35) : zone du pays de départ et d'arrivée (France : contour ; autres : disque [ESTIMÉ]), cellules radar réparties, carte en vol, mini-carte, TEMSI ; test `e2e_meteo_pays.py` 32/32.
+  - Corrigé : `equipements.ts` partageait le nom global `__PS_EQ__` avec l'équipage → annonces, comptes rendus GPS et 📱 Tablette bloqués depuis le 07/12 (renommé `__PS_EQP__`).
+  - Corrigé : `meteo-vis.ts`, deux `inFlight` dans la même portée → le bouton météo de la salle de préparation ouvrait les imprévus.
+  - Corrigé : sous-titres de narration transparents aux clics (« Point suivant ▸ »).
+  - Tests météo, incidents et tour avion adaptés à la salle de préparation (fermée par son bouton, comme l'élève).
+- **Tests du 11/12 (branche `meteo-pays`, exécutés)** : front 48/48, parcours 36/36, calc 26/26, equipements 52/52, gps 15/15, cartes 39/39, systemes 18/18, autopilotes 20/20, a350poste 9/9, mcp777 16/16, vuesol 10/10, duree 3/3, embarquement 45/45, plafonnier_instr 50/50, mcdu 46/46, radio 112/112, tour 110/110, sup3d 15/15, salle3d 10/10, meteo_pays 32/32, incidents 33/33, meteo 176/176, preparation 20/20.
+- **CI** : toujours aucun workflow GitHub Actions dans le dépôt ; résultats ci-dessus = exécutions locales (Playwright, rendu logiciel).
+- **Décisions attendues** : fusion dans `main` de `preparation-cartes`, `realistic-3d-immersion` et `meteo-pays` (inclut les deux autres) ; création d'une CI GitHub Actions ; contours des autres pays (disques aujourd'hui).
+- **Prochaine action concrète** : ouvrir la version autonome `cockpit-school-11-12-meteo-pays.html`, vol A350 Orly → La Réunion, salle de préparation → « Choisir la météo » → Orage + Pluie, puis Carte : la France entière est couverte. Ensuite : postes 777 et Learjet au niveau de réalisme de l'A320 (go_3d_sup, un aéronef à la fois).

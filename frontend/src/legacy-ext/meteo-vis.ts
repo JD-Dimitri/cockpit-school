@@ -65,7 +65,8 @@ const EXT = String.raw`(function(){
     if (D && Z && typeof gcFrac === 'function') { var pts = []; for (var i = 0; i <= 24; i++) { var q = gcFrac(D.lat, D.lon, Z.lat, Z.lon, i / 24); pts.push(xy(b, q[0], q[1]).map(function(v){ return v.toFixed(1); }).join(',')); }
       o += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#e04ad8" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
     var kpx = b.W / ((b.lo1 - b.lo0) * 111.32 * b.cl);
-    (window.__PS_WXMOD__.regions() || []).forEach(function(r){ var c = xy(b, r.lat, r.lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + Math.max(3, r.r * kpx).toFixed(1) + '" fill="' + (r.k === 'tcu' ? '#ff174455' : '#ff980033') + '" stroke="' + (r.k === 'tcu' || /orage|grele|tempete/.test(r.k) ? '#ff1744' : '#ffb74d') + '" stroke-width="1"/>'; });
+    (window.__PS_WXMOD__.regions() || []).forEach(function(r){ if (r.pays && r.poly) { o += '<path class="ps-pays" d="' + r.poly.map(function(q, i){ var z = xy(b, q[0], q[1]); return (i ? 'L' : 'M') + z[0].toFixed(1) + ' ' + z[1].toFixed(1); }).join('') + 'Z" fill="#ff980026" stroke="#ff9800" stroke-width="1.5" stroke-dasharray="6 4"/>'; return; }
+      var c = xy(b, r.lat, r.lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + Math.max(3, r.r * kpx).toFixed(1) + '" fill="' + (r.k === 'tcu' ? '#ff174455' : '#ff980033') + '" stroke="' + (r.k === 'tcu' || /orage|grele|tempete/.test(r.k) ? '#ff1744' : '#ffb74d') + '" stroke-width="1"/>'; });
     [[D, ATC.dep], [Z, MI && MI.dest]].forEach(function(a){ if (!a[0]) return; var c = xy(b, a[0].lat, a[0].lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.5" fill="#3fd0ff"/><text x="' + (c[0] + 5).toFixed(1) + '" y="' + (c[1] - 4).toFixed(1) + '" font-size="10" fill="#cfe3ff">' + esc(a[1]) + '</text>'; });
     var ac = xy(b, S.lat, S.lon); o += '<text x="' + ac[0].toFixed(1) + '" y="' + (ac[1] + 5).toFixed(1) + '" font-size="14" text-anchor="middle" fill="#ffd166">✈</text>';
     var L = window.__PS_WXMOD__.loc(); if (L) { var c2 = xy(b, L.lat, L.lon); o += '<path d="M' + (c2[0] - 7) + ' ' + c2[1] + 'h14M' + c2[0] + ' ' + (c2[1] - 7) + 'v14" stroke="#fff" stroke-width="2"/>'; }
@@ -169,7 +170,9 @@ const EXT = String.raw`(function(){
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', size); size();
   function rnd(a, b){ return a + Math.random() * (b - a); }
-  function inFlight(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
+  /* simulateur lancé (pluie, neige, éclairs) ; distinct d'inFlight() ci-dessus (en vol = étape hors préparation) : même nom avant le 11/12, la seconde
+     déclaration remplaçait la première, et le bouton de la salle de préparation ouvrait les imprévus au lieu du choix de la météo */
+  function simOn(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
   function groundY(){ try { return elevAt(S.lat, S.lon) - S.alt; } catch (e) { return -2; } }
   function strike(storm){
     var cloudOnly = Math.random() < 0.45, dist = rnd(1.5, storm ? 5 : 9);   // km [SIMULÉ]
@@ -210,7 +213,7 @@ const EXT = String.raw`(function(){
     if (now - wxT > 500) { wxT = now; try { wx = SND.wxHere(); } catch (e) { wx = null; } }
     btn.style.display = typeof MI !== 'undefined' && MI ? '' : 'none';
     g.clearRect(0, 0, W, H);
-    var on = !!wx && inFlight();
+    var on = !!wx && simOn();
     var rainA = on ? (wx.rain || 0) : 0, snowA = on ? (wx.snow || 0) : 0, hail = on && !!wx.hail;
     rain.visible = rainA > 0.05; snow.visible = snowA > 0.05 || hail;
     if (!on) { glow = 0; return; }

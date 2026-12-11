@@ -25,8 +25,9 @@
  * Tout est tactile (boutons d'au moins 34 px, retour visuel immédiat) et la mise en page reste valable sur téléphone.
  */
 export const EQUIPEMENTS_EXT = String.raw`(function(){
-  if (window.__PS_EQ__ || typeof fcu320 !== 'function' || typeof SYS === 'undefined') return;
-  var EQ = window.__PS_EQ__ = { err: '', fx: null, rmp: null, atc: null };
+  if (window.__PS_EQP__ || typeof fcu320 !== 'function' || typeof SYS === 'undefined') return;
+  /* __PS_EQP__ (et non __PS_EQ__, déjà pris par l'extension de l'équipage : le même nom bloquait annonces, comptes rendus GPS et tablette ; corrigé le 11/12) */
+  var EQ = window.__PS_EQP__ = { err: '', fx: null, rmp: null, atc: null };
   function isAB(){ try { return AL() && (function(f){ return f && f.classList.contains('fcu320') && !f.classList.contains('mcp777'); })(document.getElementById('fcu')); } catch (e) { return false; } }
   function now(){ return performance.now(); }
   function p3(n){ return String(Math.round(n)).padStart(3, '0'); }
