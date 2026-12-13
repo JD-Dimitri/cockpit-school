@@ -225,3 +225,10 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - **CI** : toujours aucun workflow GitHub Actions dans le dépôt ; résultats ci-dessus = exécutions locales (Playwright, rendu logiciel).
 - **Décisions attendues** : fusion dans `main` de `preparation-cartes`, `realistic-3d-immersion` et `meteo-pays` (inclut les deux autres) ; création d'une CI GitHub Actions ; contours des autres pays (disques aujourd'hui).
 - **Prochaine action concrète** : ouvrir la version autonome `cockpit-school-11-12-meteo-pays.html`, vol A350 Orly → La Réunion, salle de préparation → « Choisir la météo » → Orage + Pluie, puis Carte : la France entière est couverte. Ensuite : postes 777 et Learjet au niveau de réalisme de l'A320 (go_3d_sup, un aéronef à la fois).
+
+## Mise à jour 13/12/2026 (Europe/Paris) — boîte d'embarquement, bouton « Voir », météo 50 km
+
+- Branche `meteo-pays`. Détail dans `docs/suivi/MAJ-2.md` (EMB-FERMER-VOIR, METEO-50KM).
+- Fait : × et « Terminer » ferment vraiment la boîte d'embarquement ; « 👁 Voir » (boîte et fiche passagers) : personnages 3D vus entrant dans l'appareil (passerelle en transparence, ou à pied sans passerelle) ; toute météo couvre au moins 50 km autour de l'avion (zone centrée qui le suit, orages du moteur retirés si aucun orage choisi) ; neige cohérente (pas de pluie ni de gouttes par température négative, flocons fins hors de l'œil, ciel couvert gris, visibilité réduite).
+- Tests exécutés le 13/12 : emb_voir 42/42 (nouveau), meteo_50km 12/12 (nouveau), embarquement 45/45, meteo_pays 32/32, incidents 33/33, meteo 176/176, front 48/48, parcours 36/36, preparation 20/20, tour 110/110, sup3d 15/15, salle3d 10/10, plafonnier_instr 50/50, vuesol 10/10, gps 15/15. CI GitHub : toujours aucune.
+- Prochaine action : retour de l'auteur sur la version autonome du 13/12 ; puis postes 777 et Learjet au niveau de l'A320.

@@ -40,7 +40,9 @@ export const CIEL3D_EXT = String.raw`(function(){
     return new T.CanvasTexture(c); })();
   var CU = { g: null, at: null, n: 0 };
   function cover(){ try { var wx = typeof wxHere === 'function' ? wxHere() : (typeof SND !== 'undefined' && SND.wxHere ? SND.wxHere() : {}); var k = (window.__PS_MET__ || {}).k;
-      if (k === 'sec') return 0; if (k === 'nuageux' || k === 'pluie' || k === 'orage') return 1; if (wx.cloud || wx.rain > 0.2) return 0.8; return 0.25; } catch (e) { return 0.25; } }
+      if ((wx.snow || 0) > 0.05 || wx.rain > 0.15 || wx.ts) return 1;   /* 13/12 : précipitations à l'avion → ciel couvert, même si la météo choisie est « soleil » ailleurs */
+      if (k === 'sec') return 0; if (k === 'nuageux' || k === 'pluie' || k === 'orage' || k === 'neige') return 1; if (wx.cloud || wx.rain > 0.2) return 0.8; return 0.25; } catch (e) { return 0.25; } }
+  function wet(){ try { var wx = typeof wxHere === 'function' ? wxHere() : (typeof SND !== 'undefined' && SND.wxHere ? SND.wxHere() : {}); return (wx.snow || 0) > 0.05 ? 0.6 : wx.ts ? 0.45 : (wx.rain || 0) > 0.15 ? 0.6 : 1; } catch (e) { return 1; } }
   function buildClouds(){
     if (CU.g) { world.remove(CU.g); CU.g.traverse(function(o){ if (o.material) o.material.dispose(); }); }
     var dens = cover(); CU.dens = dens; var g = new T.Group(), base = 1500 + (window.__PS_MET__ && __PS_MET__.base ? __PS_MET__.base : 0); CU.n = 0;
@@ -59,6 +61,7 @@ export const CIEL3D_EXT = String.raw`(function(){
     if (night >= 0.6) { col.setRGB(moon ? 0.34 : 0.07, moon ? 0.37 : 0.08, moon ? 0.47 : 0.1); C3.mode = moon ? 'clair de lune' : 'nuit sans lune'; }
     else if (dusk) { col.setRGB(1, 0.72, 0.62).lerp(new T.Color(0.3, 0.32, 0.4), (night - 0.15) / 0.45); C3.mode = 'crépuscule'; }
     else { col.setRGB(1, 1, 1).multiplyScalar(0.85 + 0.15 * sunUp); C3.mode = 'jour'; }
+    var wt = wet(); if (wt < 1) { col.multiplyScalar(wt); C3.wet = wt; } else C3.wet = 1;   /* nuages de neige ou de pluie : gris, pas de cumulus blancs éclatants */
     if (CU.g) CU.g.children.forEach(function(s){ s.material.color.copy(col); });
     try { (WXR.cells || []).forEach(function(c){ if (c.m && c.m.userData.sp && night > 0.6 && moon) c.m.userData.sp.material.color.lerp(new T.Color(0.4, 0.43, 0.55), 0.6); }); } catch (e) {}
     C3.color = col.getHexString();

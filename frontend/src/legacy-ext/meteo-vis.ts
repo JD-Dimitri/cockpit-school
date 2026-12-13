@@ -196,10 +196,12 @@ const EXT = String.raw`(function(){
     try {
       if (!wx) return;
       var k = (window.__PS_MET__ || {}).k, storm = k === 'tempete' || k === 'ouragan', bad = (wx.ts ? 0.45 : 0) + (storm ? 0.2 : 0) + Math.min(0.35, (wx.rain || 0) * 0.4) + ((wx.snow || 0) > 0.05 ? 0.3 : 0) + (k === 'nuageux' ? 0.25 : 0) + (k === 'brouillard' || k === 'givrage' ? 0.4 : 0);
+      /* 13/12 : ciel cohérent avec les précipitations à l'avion (neige → ciel couvert gris, pas de ciel bleu ; pluie → gris) */
+      var sn = wx.snow || 0; if (sn > 0.05) bad = Math.max(bad, 0.62 + Math.min(0.15, sn * 0.15)); if ((wx.rain || 0) > 0.15) bad = Math.max(bad, 0.45 + Math.min(0.2, wx.rain * 0.15)); if (wx.ts) bad = Math.max(bad, 0.6);
       bad = Math.min(0.85, bad);
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
       if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
-        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }
+        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
       var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
       sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
       scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });
@@ -240,8 +242,11 @@ const EXT = String.raw`(function(){
         if (j >= nS) { snowP[q + 1] = -1e5; continue; }
         f[3] += dt * 1.7; f[0] += (vs.x + (hail ? 0 : Math.sin(f[3]) * 0.6)) * dt; f[1] += vs.y * dt; f[2] += (vs.z + (hail ? 0 : Math.cos(f[3] * 0.8) * 0.6)) * dt;
         for (var a3 = 0; a3 < 3; a3++) { if (f[a3] < -R3) f[a3] += 2 * R3; else if (f[a3] > R3) f[a3] -= 2 * R3; }
+        /* 13/12 (capture de l'auteur : flocons en grosses « bulles ») : aucun flocon à moins de 9 m de l'œil, donc jamais collé
+           au pare-brise ni dans le poste ; flocons plus fins (≈ 4 à 6 cm à l'écran selon la distance) */
+        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < 81) { snowP[q + 1] = -1e5; continue; }
         snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
-      snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.06 : 0.1;
+      snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.04 : 0.055;
     }
     /* foudre et éclairs */
     if (wx.ts) { if (!nextStrike) nextStrike = now + rnd(2000, 6000); if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); } } else nextStrike = 0;

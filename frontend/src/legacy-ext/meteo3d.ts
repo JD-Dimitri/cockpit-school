@@ -22,23 +22,26 @@ export const METEO3D_EXT = String.raw`(function(){
   glass.renderOrder = 30; var GG = new T.Group(); GG.add(glass); GG.visible = false; scene.add(GG);
   var D = [], last = performance.now(), wPhase = 0, prevA = [0, 0];
   function wiperRate(){ var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
+  var SNOW = 0;
   function draw(dt, rain, V){
     g.clearRect(0, 0, CW, CH);
-    var add = rain * 140 * dt; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: 1 + Math.random() * 2.6, t: 0 }); add -= 1; }
+    var add = rain * 140 * dt; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
     if (D.length > 900) D.splice(0, D.length - 900);
+    if (SNOW && D.length > 260) D.splice(0, D.length - 260);   /* flocons posés : ils fondent au contact de la vitre chauffée, pas d'accumulation qui masque la vue */
     if (rain < 0.02 && D.length) D.splice(0, Math.max(1, Math.round(D.length * 0.18 * dt)));   // temps sec : les gouttes sèchent ou ruissellent peu à peu
     var air = V > 35, sp = air ? Math.min(900, V * 5) : 0;
     /* essuie-glaces : deux bras pivotant en bas de chaque moitié, balayage ±70° */
     var rate = wiperRate(); W.wiper = rate; wPhase += dt * rate * Math.PI; var a = rate ? Math.sin(wPhase) * 1.22 : -1.22; W.ang = a;
     var piv = [[CW * 0.26, CH + 8], [CW * 0.74, CH + 8]], L = CH * 1.05;
     D = D.filter(function(d){ d.t += dt;
-      if (air) { var cx = d.x < CW / 2 ? -1 : 1; d.y -= sp * dt * (0.6 + d.r * 0.15); d.x += cx * sp * dt * 0.25; } else d.y += (d.r > 2.6 ? 20 : 2) * dt;
+      if (air) { var cx = d.x < CW / 2 ? -1 : 1; d.y -= sp * dt * (0.6 + d.r * 0.15); d.x += cx * sp * dt * 0.25; } else if (!d.sn) d.y += (d.r > 2.6 ? 20 : 2) * dt;
       if (d.y < -10 || d.y > CH + 10 || d.x < -10 || d.x > CW + 10) return false;
       if (rate) for (var k = 0; k < 2; k++) { var dx = d.x - piv[k][0], dy = piv[k][1] - d.y, dist = Math.hypot(dx, dy); if (dist > L) continue;
         var ang = Math.atan2(dx, dy), a0 = Math.min(prevA[k], a), a1 = Math.max(prevA[k], a); if (ang >= a0 - 0.05 && ang <= a1 + 0.05) return false; }
       return true; });
     prevA = [a, a];
-    D.forEach(function(d){ g.strokeStyle = 'rgba(210,225,240,.55)'; g.fillStyle = 'rgba(220,232,245,.42)';
+    D.forEach(function(d){ if (d.sn) { g.fillStyle = 'rgba(250,252,255,.85)'; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill(); return; }   /* flocon posé : petit point blanc qui ne coule pas */
+      g.strokeStyle = 'rgba(210,225,240,.55)'; g.fillStyle = 'rgba(220,232,245,.42)';
       if (air) { g.lineWidth = d.r * 0.8; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x + (d.x < CW / 2 ? 6 : -6), d.y + 10 + d.r * 4); g.stroke(); }
       else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
     if (rate || rain > 0) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
@@ -85,7 +88,8 @@ export const METEO3D_EXT = String.raw`(function(){
     try {
       hookStrike();
       var now = performance.now(), dt = Math.min(0.2, (now - last) / 1000); last = now;
-      var wx = WXH(), rain = Math.min(1.5, (wx.rain || 0) + (wx.ts ? 0.4 : 0) + (wx.hail ? 0.3 : 0)); W.rain = rain;
+      var wx = WXH(), rain = Math.min(1.5, (wx.rain || 0) + (wx.ts ? 0.4 : 0) + (wx.hail ? 0.3 : 0)); W.rain = rain; W.snow = SNOW = (wx.snow || 0) > 0.05 && (wx.temp == null || wx.temp <= 1) ? wx.snow : 0;   /* neige : flocons fins collés à la vitre (13/12) */
+      if (SNOW) rain = Math.max(rain, SNOW * 0.5);
       var ck = typeof view !== 'undefined' && view === 'ck';
       GG.visible = ck && (rain > 0.02 || wiperRate() > 0 || D.length > 0);
       if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6, 0.06, -0.92); draw(dt, rain, S.V || 0); }

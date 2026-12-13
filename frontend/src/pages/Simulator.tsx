@@ -83,6 +83,13 @@ const CSN_NEW = "{a320:'320',b777:'777',a350:'350',c172:'172',lj60:'60',s76:'76'
  *  à la position de l'avion, éclair, tonnerre. Ajout au chargement, fichier d'origine inchangé. */
 const SND_OLD = 'SND.panel=sndPanel;';
 const SND_NEW = 'SND.panel=sndPanel; SND.wxHere=wxHere; SND.lightning=lightning; SND.thunder=thunder;';
+/* Météo à l'avion cohérente (13/12/2026, capture de l'auteur : grosses gouttes sur le pare-brise par −2 °C sous la neige) :
+   la turbulence n'ajoute plus de « pluie » quand il neige par température négative ou nulle, et les cellules de précipitations
+   stratiformes (pluie, neige continues) ne comptent plus comme orages (pas d'éclairs ni de tonnerre sous une simple averse de neige). */
+const WXH_OLD1 = 'if(WXR.turb>0.05){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
+const WXH_NEW1 = 'if(WXR.turb>0.05&&!(o.snow>0.05&&o.temp<=1)){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
+const WXH_OLD2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){';
+const WXH_NEW2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){';
 /** TA1 : plus de bip de recul de véhicule (« signal sonore ») pendant la visite à pied. TA2 : documents du dossier de vol
  *  accessibles à la tablette (DOCS.D). Ajouts au chargement, fichier d'origine inchangé. */
 /** MET2 : densité de l'air réelle (température et QNH du METAR), voir legacy-ext/meteo.ts (__PS_RHOK__). */
@@ -101,7 +108,7 @@ const HELLO_NEW = "if(AL()&&window.__PS_ONCE__('pnc-bonjour',1800000)) setTimeou
 const PA_OLD = 'function paEvent(ph,prev){ ';
 const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
 const prepare = (html: string, start = false) =>
-  patchNiveau(html).replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+  patchNiveau(html).replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')

@@ -67,6 +67,7 @@ function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) *
   B.path = [[G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
 /* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
 function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* débarquement à l'arrivée */
+  if (B.replayUntil && performance.now() < B.replayUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* « 👁 Voir » : montée à bord rejouée (13/12) */
   if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGround || Math.abs(S.V) > 0.3) return false; var ip = GD.steps.findIndex(function(s){ return s.emb === 'pax'; }), ic = GD.steps.findIndex(function(s){ return s.emb === 'crew'; });
   if (ic < 0) return false; if (GD.i < ic) return 'parked'; if (ip < 0) return GD.i <= ic + 1 ? 'dock' : false; return GD.i <= ip ? 'dock' : false; } catch (e) { return false; } }
 
@@ -101,7 +102,7 @@ function along(P, s){ var acc = 0; for (var i = 0; i < P.length - 1; i++) { var 
 function plen(P){ var L = 0; for (var i = 0; i < P.length - 1; i++) L += Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1], P[i + 1][2] - P[i][2]); return L; }
 var MAXW = (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM) || (navigator.deviceMemory && navigator.deviceMemory <= 4) ? 8 : 14;   /* téléphone : moins de marcheurs dessinés */
 /* appelé par l'écran d'embarquement : chaque personne arrive à la porte au moment où son nom apparaît */
-function board(k, L, gap, walk){ if (!ok()) return 0; clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
+function board(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 0; } clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
   /* 08/12/2026 (cap_ec : « pilotes absents de la passerelle ») : les premiers marcheurs (commandant, copilote) partaient déjà au milieu ou
      au bout de la passerelle, donc invisibles. Chacun part maintenant du début de la passerelle, une fois celle-ci à la porte ; le délai
      est renvoyé à l'écran d'embarquement, qui décale d'autant l'apparition des noms et les bruits de pas. Passagers : la file d'attente
@@ -132,11 +133,32 @@ function deplane(L, gap){ gap = gap || 1.6; var t0 = performance.now(); B.deb = 
   if (ok()) { clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; B.debUntil = t0 + 8000 + (L.length * gap + 40) * 1000;
     L.forEach(function(p, i){ B.walkers.push({ p: p, crew: false, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
   groundClear(); L.forEach(function(p, i){ GW.push({ p: p, dep: t0 + 1500 + i * gap * 1000, g: null, sd: i % 2 ? 1 : -1 }); }); return 'sol'; }
+/* montée à bord sans passerelle (avions légers, d'affaires, hélicoptères ; 13/12) : chacun arrive à la porte quand son nom apparaît */
+function groundBoard(L, gap, walk){ groundClear(); var t0 = performance.now(), Lp = 23.7;
+  L.forEach(function(p, i){ var arr = t0 + (i * gap + walk * 0.8) * 1000; GW.push({ p: p, inb: true, dep: arr - Lp / 1.3 * 1000, g: null, sd: -1 }); }); }
 function groundClear(){ GW.forEach(function(w){ if (w.g && w.g.parent) w.g.parent.remove(w.g); if (w.g && w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); }); GW = []; }
 function groundTick(){ if (!GW.length || typeof MODEL === 'undefined' || !MODEL || typeof A === 'undefined') return; var now = performance.now(), g = -A.yOff, e = A.eye, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2));
   GW = GW.filter(function(w){ var s = (now - w.dep) / 1000 * 1.3; if (s < 0) { if (w.g) w.g.visible = false; return true; }
-    var P = [[w.sd * half, g, e[2] + 0.6], [w.sd * (half + 6), g, e[2] + 2], [w.sd * (half + 22), g, e[2] + 9]], Lp = plen(P); if (s > Lp) { if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
+    var P = [[w.sd * half, g, e[2] + 0.6], [w.sd * (half + 6), g, e[2] + 2], [w.sd * (half + 22), g, e[2] + 9]], Lp = plen(P); if (w.inb) P = P.slice().reverse();   /* montée à bord sans passerelle : même chemin, vers la porte */ if (s > Lp) { if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
     if (!w.g) { w.g = person(w.p, false); if (!w.g) return true; MODEL.add(w.g); } var a = along(P, s); w.g.visible = true; w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw + (w.g.userData.h ? 0 : Math.PI), 0); return true; }); }
 setInterval(function(){ try { groundTick(); } catch (e) {} }, 50);
-window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, ground: function(){ return GW; } };
+/* « 👁 Voir » (demande de l'auteur du 13/12/2026 11:00 : « un bouton Voir pour voir les personnages entrer dans l'avion ») :
+   replay() rejoue la montée à bord en 3D sans toucher à ce qui est validé ; la vue « emb » place la caméra à l'extérieur, au-dessus
+   de la passerelle (ou devant l'appareil sans passerelle), tournée vers la porte avant gauche. */
+function replay(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 0; } B.replayUntil = performance.now() + 4e5; var D = board(k, L, gap, walk);
+  B.replayUntil = performance.now() + D + (L.length * gap + walk + 12) * 1000; return D; }
+function camLocal(){ var por = (typeof camera !== 'undefined' && camera.aspect < 1) ? 0.9 : 1;   /* téléphone en portrait : plus de recul pour voir toute la passerelle */
+  if (ok() && B.g && B.geo) { var G = B.geo; return { c: [-G.R - 8 - 13 * por, G.yf + 4 + 4 * por, G.zd + 4 + 13 * por], t: [-G.R - 8, G.yf - 1, G.zd - 5], g: B.g }; }
+  var e = A.eye, gy = -A.yOff, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2)); return { c: [-half - 16, gy + 4, e[2] + 22], t: [-half - 4, gy + 1, e[2] + 3], g: MODEL }; }
+if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
+function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
+    if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
+    else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
+placeCamera = function(){ xray(view === 'emb'); if (view !== 'emb') return _pcE.apply(this, arguments);
+  view = 'ext'; var r; try { r = _pcE.apply(this, arguments); } finally { view = 'emb'; }
+  try { var q = camLocal(); q.g.updateMatrixWorld(true); var c = q.g.localToWorld(new THREE.Vector3(q.c[0], q.c[1], q.c[2])), t = q.g.localToWorld(new THREE.Vector3(q.t[0], q.t[1], q.t[2]));
+    camera.position.copy(c); camera.up.set(0, 1, 0); camera.lookAt(t); var asp = camera.aspect || 1, f = Math.min(85, Math.max(50, 2 * Math.atan(Math.tan(22.5 * Math.PI / 180) / asp) * 180 / Math.PI)) * (LK.zoom || 1);   /* au moins 45° de champ horizontal */ if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+    SKY.mesh.position.copy(camera.position); SKY.stars.position.copy(camera.position); } catch (e) {}
+  return r; }; })();
+window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, replay: replay, camLocal: camLocal, ground: function(){ return GW; } };
 })();`;
