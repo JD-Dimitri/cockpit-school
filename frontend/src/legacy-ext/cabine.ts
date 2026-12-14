@@ -135,7 +135,7 @@ function people(k, seats, floor, g){
     return { x: p.s.x, y: floor + 0.5, z: p.s.z + 0.1, k: p.k, pose: 'assis', dir: -1 }; });
   // équipage de cabine : debout dans les offices avant et arrière, tourné vers la cabine
   try { var C = CABIN.cam && CABIN.cam(); if (C && C.w) { var off = C.w / 4;
-    pl.push({ x: -off, y: floor, z: C.zmin + 0.25, k: 'f', pose: 'debout', dir: 1, crew: true, cl: 0x1b2a49, hairc: 0x2a1d14 });
+    pl.push({ x: (C.x != null ? C.x : -off) + 0.85, y: floor, z: C.zmin + 0.25, k: 'f', pose: 'debout', dir: 1, crew: true, cl: 0x1b2a49, hairc: 0x2a1d14 });   /* 14/12 : à côté de l'allée (elle bouchait l'accès à la porte du poste) */
     if (!(C.zmax - C.zmin < 4)) pl.push({ x: off, y: floor, z: C.zmax + 0.2, k: 'm', pose: 'debout', dir: -1, crew: true, cl: 0x1b2a49, hairc: 0x1c1714 }); } } catch (e) {}
   var P = PERSON(pl, g); P.name = 'passagers'; CB.people = P;
 }
@@ -175,7 +175,7 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
   var want = {}; near.forEach(function(p){ want[p.id] = p; }); var changed = false;
   Object.keys(CB.art).forEach(function(id){ if (!want[id]) { var a = CB.art[id]; g.remove(a.obj); HU.drop(a); delete CB.art[id]; changed = true; } });
   near.forEach(function(p){ if (CB.art[p.id]) return; var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: (function(t){ var x = 7; for (var i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) % 100003; return x / 100003; })(p.n + '|' + p.id) });
-    if (!h) return; h.play(['Sitting_Idle_Loop', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Sitting_Nodding_Loop'][p.n.length % 4], 0); h.obj.position.set(p.s.x, S2.floor + (CB.sitDy || 0), p.s.z + (CB.sitDz != null ? CB.sitDz : 0.42)); h.obj.rotation.y = CB.sitRy != null ? CB.sitRy : 0; h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; g.add(h.obj); CB.art[p.id] = h; changed = true; });
+    if (!h) return; h.play(['Sitting_Idle_Loop', 'Sitting_Idle_Loop', 'Sitting_Talking_Loop', 'Sitting_Nodding_Loop'][p.n.length % 4], 0); h.obj.position.set(p.s.x, S2.floor + (CB.sitDy || 0), p.s.z + (CB.sitDz != null ? CB.sitDz : 0)); h.obj.rotation.y = CB.sitRy != null ? CB.sitRy : Math.PI;   /* 14/12 : face à l'avant, sur l'assise (ils regardaient le dossier) */ h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; g.add(h.obj); CB.art[p.id] = h; changed = true; });
   if (changed) { CB.skip = {}; Object.keys(CB.art).forEach(function(id){ CB.skip[id] = 1; }); people(S2.k, S2.seats, S2.floor, S2.g); }
 } catch (e) { console.warn('cabine R3DI', e); } }
 function clearArt(){ var HU = window.__PS_HUMAN__, g = CB.seats && CB.seats.g; Object.keys(CB.art).forEach(function(id){ var a = CB.art[id]; if (g) g.remove(a.obj); if (HU) HU.drop(a); }); CB.art = {}; CB.skip = {}; }
@@ -189,7 +189,10 @@ setInterval(function(){ try { if (typeof view === 'undefined' || view !== 'cab' 
 /* ---------- 2. parcours de toute la longueur ---------- */
 var css = document.createElement('style');
 css.textContent = '#cabnav[hidden]{display:none!important}#cabnav .h2{display:flex;gap:6px}#cabnav .h2 button{width:auto;min-width:46px;padding:0 10px;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.04em}' +
-  '#cabnav .where{max-width:150px;text-align:center;color:#e8eef2!important;font-size:12px!important}#cabnav .pax{max-width:150px;text-align:center}';
+  '#cabnav .where{max-width:150px;text-align:center;color:#e8eef2!important;font-size:12px!important}#cabnav .pax{max-width:150px;text-align:center}' +
+  /* 14/12 (capture téléphone : boutons Avant / Arrière cachés sous le panneau d'étape) : commandes de cabine au-dessus de tout ; sur téléphone en haut à droite */
+  '#cabnav{z-index:78!important}#cabnav .h2 button[data-door]{border-color:#e0b34a;color:#ffd77a}' +
+  '@media (max-width:760px){#cabnav{top:calc(150px + env(safe-area-inset-top))!important;bottom:auto!important;right:8px!important;flex-direction:column}#cabnav>button{width:40px!important;height:40px!important}#cabnav .h2{flex-wrap:wrap;justify-content:flex-end;max-width:190px}#cabnav .h2 button{min-height:40px}#cabnav .pax,#cabnav .csrc{display:none}}';
 document.head.appendChild(css);
 var anim = null;
 function cam(){ try { return CABIN.cam(); } catch (e) { return null; } }
@@ -219,13 +222,14 @@ function ui(){
   extend();
   if (!n.querySelector('.h2')){
     var h = document.createElement('div'); h.className = 'h2';
-    h.innerHTML = '<button type="button" data-s="1" title="Avancer d\'un rang vers le poste de pilotage">‹ Avant</button><button type="button" data-s="-1" title="Reculer d\'un rang vers l\'arrière">Arrière ›</button><button type="button" data-turn title="Se retourner">⟲</button>';
+    h.innerHTML = '<button type="button" data-s="1" title="Avancer d\'un rang vers le poste de pilotage">‹ Avant</button><button type="button" data-s="-1" title="Reculer d\'un rang vers l\'arrière">Arrière ›</button><button type="button" data-turn title="Se retourner">⟲</button><button type="button" data-door title="Aller jusqu\'à la porte du poste, l\'ouvrir et entrer dans le poste de pilotage">🚪 Poste</button>';
     n.appendChild(h);
     h.querySelectorAll('[data-s]').forEach(function(b){ var d = +b.dataset.s, hold = null;
       b.addEventListener('click', function(){ stepTo(d); });
       b.addEventListener('pointerdown', function(){ hold = setTimeout(function(){ /* vers l'avant = z décroissant */ window.CAB_MV = -d; }, 380); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function(t){ b.addEventListener(t, function(){ clearTimeout(hold); window.CAB_MV = 0; }); }); });
     h.querySelector('[data-turn]').onclick = function(){ var C = cam(); if (C){ C.back = !C.back; } };
+    h.querySelector('[data-door]').onclick = function(){ cockpitDoor(); };
     var w = document.createElement('span'); w.className = 'where'; n.appendChild(w);
     var px = document.createElement('span'); px.className = 'pax'; n.appendChild(px);
   }
@@ -233,6 +237,53 @@ function ui(){
   var s = CB.stats; n.querySelector('.pax').textContent = CB.count ? CB.count + ' passagers : ' + s.m + ' H · ' + s.f + ' F · ' + s.c + ' enf.' + (s.n ? ' · ' + s.n + ' ?' : '') : 'manifeste : aucun passager nommé';
 }
 setInterval(ui, 400);
+/* 14/12/2026 17:06 (« un bouton pour ouvrir la porte du cockpit afin d'y entrer ») : porte du poste sur la cloison avant de la cabine ;
+   « 🚪 Poste » : on remonte l'allée jusqu'à la porte, on se tourne vers l'avant, la porte s'ouvre (bruit de porte), puis vue Cockpit.
+   Porte [SIMULÉ] : 0,80 × 1,95 m, gris clair, hublot de contrôle ; refermée en revenant en cabine. */
+var DOOR = null;
+function wallZ(S2, C){ try { var g = S2.g, z1 = C.rows && C.rows.length ? C.rows[0].z + 0.3 : C.zmin + 1.5, o = g.localToWorld(new THREE.Vector3(C.x || 0, S2.floor + 1.5, z1)),
+    t = g.localToWorld(new THREE.Vector3(C.x || 0, S2.floor + 1.5, z1 - 6)), dir = t.sub(o).normalize(), rc = new THREE.Raycaster(o, dir, 0.05, 7), obst = [], seen = {};
+    var hits = rc.intersectObjects(g.children, true).filter(function(h){ var p = h.object; while (p) { if (p.name === 'ps-porte-poste' || p.name === 'ps-cloison-poste') return false; p = p.parent; } return h.object.visible && h.object.isMesh; });
+    for (var k = 0; k < hits.length; k++) { var ob = hits[k].object, w = 0; try { ob.geometry.computeBoundingBox(); var bb = ob.geometry.boundingBox; w = (bb.max.x - bb.min.x) * ob.scale.x; } catch (e) {}
+      if (w >= (C.w || 4) * 0.75) return { z: z1 - hits[k].distance, obst: obst };   /* cloison pleine largeur */
+      if (!seen[ob.uuid]) { seen[ob.uuid] = 1; obst.push(ob); } }   /* office, rideau… entre l'allée et la cloison */
+    return hits.length ? { z: z1 - hits[hits.length - 1].distance, obst: obst.slice(0, -1) } : null; } catch (e) { return null; } }   /* cloison avant réelle du modèle de cabine */
+function doorMesh(){ var S2 = CB.seats, C = cam(); if (!S2 || !C || !S2.g) return null; if (DOOR && DOOR.k === ACK && DOOR.h.parent === S2.g) return DOOR;
+  var WZ = wallZ(S2, C), z0 = WZ ? WZ.z + 0.1 : (C.rows && C.rows.length ? C.rows[0].z - 1.6 : C.zmin) - 0.9;
+  if (DOOR && DOOR.h.parent) { DOOR.h.parent.remove(DOOR.h); if (DOOR.fr.parent) DOOR.fr.parent.remove(DOOR.fr); }
+  var ax = C.x || 0;   /* face à l'allée où se tient l'élève (deux allées sur les gros porteurs) */
+  var h = new THREE.Group(); h.name = 'ps-porte-poste'; h.position.set(ax - 0.4, S2.floor, z0);
+  var m = new THREE.MeshLambertMaterial({ color: 0x5b6573 }), p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.95, 0.05), m);   /* porte blindée foncée, bien visible sur la cloison claire */ p.position.set(0.4, 0.975, 0); h.add(p);
+  var w = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.06), new THREE.MeshBasicMaterial({ color: 0x223040 })); w.position.set(0.4, 1.55, -0.03); h.add(w);   // judas
+  var hd = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.05), new THREE.MeshLambertMaterial({ color: 0x55595f })); hd.position.set(0.7, 1.0, 0.04); h.add(hd);   // poignée
+  var fr = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, 0.04), new THREE.MeshLambertMaterial({ color: 0xe6e3dc })); fr.position.set(0.4, 1.05, -0.06); fr.material.side = THREE.DoubleSide;
+  fr.position.add(h.position);
+  var ct = new THREE.Mesh(new THREE.BoxGeometry(0.98, 2.08, 0.04), new THREE.MeshLambertMaterial({ color: 0x9aa3ad })); ct.position.set(0, 1.0, 0.02);   /* chambranle */
+  /* cloison avant pleine largeur avec l'ouverture de la porte, et couloir sombre derrière (on ne voit plus le dehors) */
+  var wm = new THREE.MeshLambertMaterial({ color: 0xe6e3dc, side: THREE.DoubleSide }), W = 7, H = 2.6, wall = new THREE.Group();
+  [[-(W / 2 + 0.45) / 2 - 0.0, (W / 2 - 0.45)], [(W / 2 + 0.45) / 2, (W / 2 - 0.45)]].forEach(function(q, i){ var m2 = new THREE.Mesh(new THREE.BoxGeometry(W / 2 - 0.45, H, 0.06), wm); m2.position.set(i ? 0.45 + (W / 2 - 0.45) / 2 : -0.45 - (W / 2 - 0.45) / 2, H / 2, 0); wall.add(m2); });
+  var top = new THREE.Mesh(new THREE.BoxGeometry(0.9, H - 2.0, 0.06), wm); top.position.set(0, 2.0 + (H - 2.0) / 2, 0); wall.add(top);
+  var cor = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 2.0), new THREE.MeshBasicMaterial({ color: 0x0e1217, side: THREE.DoubleSide })); cor.position.set(0, 1.0, -0.03); wall.add(cor);   /* passage sombre vers le poste */
+  wall.name = 'ps-cloison-poste';
+  var ctl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.08, 0.08), ct.material), ctr = ctl.clone(), ctt = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.08), ct.material); ctl.position.set(-0.47, 1.0, 0.03); ctr.position.set(0.47, 1.0, 0.03); ctt.position.set(0, 2.03, 0.03); wall.add(ctl); wall.add(ctr); wall.add(ctt);
+  wall.position.set(ax, S2.floor, z0 - 0.04); S2.g.add(wall); fr.visible = false;
+  S2.g.add(h); DOOR = { h: h, fr: wall, k: ACK, z: z0, open: 0, obst: WZ ? WZ.obst : [] }; return DOOR; }   /* cloison + porte sur charnière */
+function cockpitDoor(){ var C = cam(), D = doorMesh(), S2y = CB.seats ? CB.seats.floor : 0; if (!C || !D || !CABIN.setPos) { try { setView('ck'); } catch (e) {} return; }
+  /* l'équipage debout devant la porte s'écarte (masqué le temps du passage, rendu en revenant en cabine) */
+  try { var ax0 = C.x || 0, G0 = CB.seats.g, v = new THREE.Vector3(), skip = function(o){ return o === D.h || o === D.fr; };
+    (function walk(o){ o.children.slice().forEach(function(c){ if (skip(c) || !c.visible) return; if (c.isGroup || c.type === 'Object3D') { c.getWorldPosition(v); G0.worldToLocal(v);
+        if (Math.abs(v.z - (D.z + 0.8)) < 1.4 && Math.abs(v.x - ax0) < 0.8 && v.y < S2y + 2.2 && v.y > S2y - 0.5 && c.children.length && c !== G0) { c.visible = false; (D.hid = D.hid || []).push(c); return; } }
+      else if (c.isMesh || c.isSkinnedMesh) { c.getWorldPosition(v); G0.worldToLocal(v); if (Math.abs(v.z - (D.z + 0.8)) < 1.2 && Math.abs(v.x - ax0) < 0.6 && v.y < S2y + 2.1 && v.y > S2y + 0.05) { c.visible = false; (D.hid = D.hid || []).push(c); return; } }   /* silhouettes faites de pièces posées à l'origine du groupe */
+      walk(c); }); })(CABIN.G || G0); } catch (e) {}
+  D.busy = true; (D.obst || []).forEach(function(o){ if (o.visible) { o.visible = false; (D.hid = D.hid || []).push(o); } });   /* on contourne l'office avant */
+  C.back = false; var a = CABIN.pos(), tgt = D.z + 1.35, t0 = performance.now(), dur = Math.min(9000, Math.abs(a - tgt) * 480 + 400); if (anim) cancelAnimationFrame(anim);   /* au pas (≈ 2 m/s) */
+  (function f(){ var k = Math.min(1, (performance.now() - t0) / dur); CABIN.setPos(a + (tgt - a) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) { anim = requestAnimationFrame(f); return; }
+    setTimeout(function(){ try { if (typeof door === 'function') door('ck'); } catch (e) {}
+    var t1 = performance.now(); (function o(){ var q = Math.min(1, (performance.now() - t1) / 1600); D.h.rotation.y = 1.75 * (1 - Math.pow(1 - q, 2));   /* s'ouvre vers le poste */ D.open = q;
+      if (q < 1) requestAnimationFrame(o); else setTimeout(function(){ D.busy = false; try { setView('ck'); } catch (e) {} }, 900); })(); }, 600); })(); }   /* arrêt devant la porte, ouverture, puis on entre */
+setInterval(function(){ try { if (typeof view === 'undefined') return; if (view === 'cab') { doorMesh(); if (DOOR && DOOR.hid && !DOOR.open && !DOOR.busy) { DOOR.hid.forEach(function(o){ o.visible = true; }); DOOR.hid = null; } } else if (DOOR && DOOR.open) { DOOR.h.rotation.y = 0; DOOR.open = 0; } } catch (e) {} }, 1000);
+CB.cockpitDoor = cockpitDoor; CB.door = function(){ return DOOR; };
 // toucher le haut / le bas de la vue : un rang vers l'avant / l'arrière (sans gêner le regard à la souris : simple toucher, sans glisser)
 var down = null;
 addEventListener('pointerdown', function(e){ if (typeof view === 'undefined' || view !== 'cab' || e.target.tagName !== 'CANVAS') { down = null; return; } down = { x:e.clientX, y:e.clientY, t:performance.now() }; }, true);

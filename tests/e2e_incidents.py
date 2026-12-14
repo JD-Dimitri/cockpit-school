@@ -21,7 +21,7 @@ with sync_playwright() as p:
   c.route('https://fonts.googleapis.com/**',lambda r:r.fulfill(body='',content_type='text/css'))
   c.route('https://aviationweather.gov/**',lambda r:r.abort())
   c.add_init_script(PREP_EXIT)
-  c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.removeItem('ps-meteo');localStorage.removeItem('ps-wxset');localStorage.setItem('ps-wx-reel','1')}catch(e){}")   # tests partis de la météo réelle (ciel dégagé par défaut depuis le 14/12)
+  c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.removeItem('ps-meteo');localStorage.removeItem('ps-wxset');}catch(e){}"); c.add_init_script("var __reel = setInterval(function(){ try { if (window.__PS_WXMOD__ && __PS_WXMOD__.defaut()) { clearInterval(__reel); __PS_WXMOD__.applySet([]); window.__PS_METEO_APPLY__('reel'); } } catch (e) {} }, 200);")   # tests partis de la météo réelle : choisie à l'ouverture comme le ferait l'élève (ciel dégagé par défaut depuis le 14/12)
   pg=c.new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
   pg.goto(os.environ.get('FRONT_URL', 'http://localhost:8766/') + '#/simulateur/go:a320:full-fw:guide')
   fr=None

@@ -3,7 +3,7 @@ Par défaut le temps doit être ensoleillé, jour ou nuit dégagée ».
 
 Vérifie : aérogare et passerelle fixées au sol (si l'avion recule de 60 m et tourne de 30°, elles ne bougent pas dans le monde) ;
 collisions de la marche à pied toujours actives sur l'aérogare ; sans choix de l'élève, ciel dégagé (Soleil de jour) et pas de pluie
-ni de gouttes sur le pare-brise ; « ↺ Météo réelle » reste possible et est retenu.
+ni de gouttes sur le pare-brise ; chaque nouveau vol repart sous ciel dégagé (14/12 17:04).
 Usage : FRONT_URL=http://localhost:8767/ THREE_PATH=… python3 tests/e2e_ancrage_defaut.py
 """
 import os, pathlib, sys, math
@@ -60,9 +60,16 @@ with sync_playwright() as p:
     dm = math.hypot((t1['lat'] - t0['lat']) * 111320, (t1['lon'] - t0['lon']) * 111320 * math.cos(math.radians(t0['lat']))) if t0 and t1 else 999
     check('avion déplacé de 60 m et tourné de 30° : l\'aérogare reste à sa place (écart < 1 m)', dm < 1.0, round(dm, 2))
     # (collisions de la marche : l'aérogare (> 4000 m²) et le tunnel surélevé étaient déjà hors du filtre de physique.ts avant l'ancrage ; rien à vérifier ici)
-    # météo réelle demandée par l'élève : retenue
-    fr.evaluate("localStorage.setItem('ps-wx-reel','1'); __PS_WXMOD__.applySet([])"); pg.wait_for_timeout(300)
-    check('« Météo réelle » choisie : retenue pour la prochaine séance (pas de ciel dégagé imposé)', fr.evaluate("localStorage.getItem('ps-wx-reel')") == '1' and fr.evaluate("__PS_WXMOD__.set().filter(k=>k!=='jour'&&k!=='nuit').length") == 0)
+    # 14/12 17:04 : chaque nouveau vol repart sous ciel dégagé, même après un autre choix (ici neige) lors de la séance précédente
+    fr.evaluate("__PS_WXMOD__.applySet(['neige'])"); pg.wait_for_timeout(500)
+    pg.reload()
+    for _ in range(80):
+        pg.wait_for_timeout(500); fr = next((f for f in pg.frames if f != pg.main_frame), None)
+        try:
+            if fr and fr.evaluate("!!window.__PS_WXMOD__ && __PS_WXMOD__.defaut()"): break
+        except Exception: pass
+    s2 = fr.evaluate("__PS_WXMOD__.set()")
+    check('nouveau vol après un choix « neige » : de nouveau ciel dégagé par défaut', ('degage' in s2 or 'soleil' in s2) and 'neige' not in s2, s2)
     check('aucune erreur JavaScript', not errs, errs[:3])
     b.close()
 print(f'\n{ok}/{ok + ko} vérifications')

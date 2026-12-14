@@ -428,7 +428,7 @@ function imprevu(id){ var d = IMP.filter(function(x){ return x[0] === id; })[0];
   EXC = {}; applySet(MET.set);
   flash('IMPRÉVU MÉTÉO [SIMULÉ] : ' + d[1] + '. À décider : ' + d[6] + '.', 'red'); return e; }
 function clearImprevus(){ MET.extra = []; EXC = {}; applySet(MET.set); }
-window.__PS_WXMOD__ = { skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+window.__PS_WXMOD__ = { defaut: function(){ return !!MET.defaut; }, skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
@@ -593,8 +593,11 @@ window.atcLog = function(who, st, en, fr){
 
 /* Choix gardé d'une séance à l'autre */
 try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.getItem('ps-wxset') || 'null');
-  if (k0 && k0 !== 'reel') setTimeout(function(){ apply(k0); }, 400);
-  else if (c0 && c0.s && wxOnly(c0.s).length) setTimeout(function(){ (c0.i || []).forEach(function(k){ INC.on[k] = 1; }); applySet(c0.s.filter(function(k){ return k !== 'jour' && k !== 'nuit'; })); }, 400);
+  /* 14/12/2026 17:04 (« la météo doit être dégagée, ensoleillée le jour, par défaut, et dégagée les nuits, par défaut ») : chaque nouveau vol
+     commence sous ciel dégagé ; un choix fait lors d'une séance précédente (neige, orage, météo réelle…) n'est plus repris au lancement.
+     L'élève choisit sa météo en salle de préparation ou en vol, pour le vol en cours. */
+  k0 = null; c0 = null; try { localStorage.removeItem('ps-meteo'); localStorage.removeItem('ps-wxset'); localStorage.removeItem('ps-wx-reel'); } catch (e) {}
+  if (false) {}
   /* 13/12/2026 18:08 : « par défaut le temps doit être ensoleillé, jour ou nuit dégagée » — sans choix de l'élève (ni météo réelle
      demandée par « ↺ Météo réelle »), le vol commence sous un ciel dégagé : Soleil de jour, Ciel dégagé de nuit */
   else if (localStorage.getItem('ps-wx-reel') !== '1') { var defT = 0, def = setInterval(function(){ try { if (++defT > 60) { clearInterval(def); return; } if (typeof MI === 'undefined' || !MI || typeof SKY === 'undefined' || !SKY.u) return;

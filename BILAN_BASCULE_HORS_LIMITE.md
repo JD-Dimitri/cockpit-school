@@ -240,3 +240,11 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Tests exécutés le 14/12 : ancrage_defaut 9/9 (nouveau), embarquement 54/54, emb_voir 48/48, meteo_50km 13/13, meteo_pays 32/32, incidents 33/33, meteo 176/176, front 48/48, parcours 36/36, preparation 20/20, tour 110/110, sup3d 15/15, salle3d 10/10, vuesol 10/10, gps 15/15, plafonnier_instr 50/50. CI GitHub : toujours aucune.
 - À noter : l'aérogare (> 4000 m²) et le tunnel surélevé ne sont pas des obstacles pour la marche à pied (filtre de `physique.ts`, déjà le cas avant).
 - Prochaine action : retour de l'auteur sur la version autonome du 14/12 ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 14/12/2026 soir (Europe/Paris) — atelier aligné sur le vol guidé, passagers, cabine, porte du poste, ciel dégagé à chaque vol
+
+- Branche `meteo-pays`. Détail dans `docs/suivi/MAJ-2.md` (ATELIER-VOL-COMPLET, CABINE-PASSAGERS-SENS, CIEL-DEFAUT rappel, CABINE-AVANCER-PORTE).
+- Nouveau module : `frontend/src/legacy-ext/ateliervol.ts` (injecté au chargement, après `preparation`).
+- Tests exécutés le 14/12 : atelier_vol 20/20 (nouveau), cabine_porte 11/11 (nouveau), cabine3d 10/10, cabinelum 10/10, ancrage_defaut 9/9, embarquement 54/54, emb_voir 48/48, meteo_50km 13/13, incidents 33/33, front 48/48, parcours 36/36, tour 109/110 puis A320 seul 28/28 (aléa de rythme), sup3d 15/15, salle3d 10/10, meteo 176/176. CI GitHub : toujours aucune.
+- Limite connue : en rendu logiciel (tests), la cabine avec 24 passagers articulés tourne à ≈ 1 image/s ; sur un vrai téléphone avec GPU, non mesuré.
+- Prochaine action : retour de l'auteur sur la version autonome ; puis postes 777 et Learjet au niveau de l'A320.
