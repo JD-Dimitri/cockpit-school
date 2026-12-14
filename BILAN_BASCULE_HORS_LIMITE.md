@@ -248,3 +248,10 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Tests exécutés le 14/12 : atelier_vol 20/20 (nouveau), cabine_porte 11/11 (nouveau), cabine3d 10/10, cabinelum 10/10, ancrage_defaut 9/9, embarquement 54/54, emb_voir 48/48, meteo_50km 13/13, incidents 33/33, front 48/48, parcours 36/36, tour 109/110 puis A320 seul 28/28 (aléa de rythme), sup3d 15/15, salle3d 10/10, meteo 176/176. CI GitHub : toujours aucune.
 - Limite connue : en rendu logiciel (tests), la cabine avec 24 passagers articulés tourne à ≈ 1 image/s ; sur un vrai téléphone avec GPU, non mesuré.
 - Prochaine action : retour de l'auteur sur la version autonome ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 14/12/2026 (nuit, Europe/Paris) — silhouettes et vêtements
+
+- Branche `meteo-pays` (reprise depuis GitHub : f358ce3). Fait : personnages moins « bodybuildés », femmes plus fines, vêtements décollés du corps, sans nouveaux modèles (`humains.ts`, voir MAJ-2 SILHOUETTES-VETEMENTS).
+- Tests exécutés : humains 5/5, vivants 14/14, sexe_pilote 10/10, emb_voir 48/48. CI GitHub Actions : toujours aucun workflow.
+- Décisions attendues : fusion dans `main` (`meteo-pays` contient `preparation-cartes` et `realistic-3d-immersion`) ; création d'une CI.
+- Prochaine action : retour de l'auteur sur les silhouettes ; puis postes 777 et Learjet au niveau de l'A320.
