@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 THREE = os.environ.get('THREE_PATH', str(pathlib.Path(__file__).resolve().parents[2] / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js'))
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/')
 SHOT = os.environ.get('SHOT')
-PREP_EXIT = "setInterval(function(){ try { if (window.__PS_PREP__ && __PS_PREP__.open) { var b = document.querySelector('#ps-prep [data-close]'); if (b) b.click(); } } catch (e) {} }, 300);"
+PREP_EXIT = "setInterval(function(){ try { if (window.__PS_PREP__ && __PS_PREP__.open) { var b = document.querySelector('#ps-prep [data-close]'); if (b) b.click(); } var x = document.querySelector('#rtprop .x'); if (x) x.click(); } catch (e) {} }, 300);"   # + proposition « trajet temps réel » fermée par sa croix
 ok = ko = 0
 def check(n, c, d=''):
     global ok, ko
@@ -38,7 +38,10 @@ with sync_playwright() as p:
             except Exception: pass
         print(f'— {ac} {W}×{H}', flush=True)
         ic = fr.evaluate("GD.steps.findIndex(s=>s.emb==='crew')")
-        fr.evaluate(f"goStep({ic})"); pg.wait_for_timeout(1500)
+        fr.evaluate("window.RSEL=6"); fr.evaluate(f"goStep({ic})"); pg.wait_for_timeout(1500)
+        fr.evaluate("window.RSEL=6")
+        check('étape équipage : vue automatique sur la porte', fr.evaluate("view==='emb'"))
+        fr.evaluate("__PS_EMB__.open('crew')"); pg.wait_for_timeout(300)
         check('étape équipage : boîte affichée', fr.evaluate(VISIBLE, '#ps-emb'), fr.evaluate("(()=>{const e=document.querySelector('#ps-emb'); return [GD.i, !!e, e&&e.hidden, e&&e.getBoundingClientRect().height, !!__PS_EMB__.E.run, view, (window.__PS_PREP__||{}).open]})()"))
         fr.locator('#ps-emb [data-a=x]').click(); pg.wait_for_timeout(400)
         check('× : la boîte disparaît vraiment de l\'écran', not fr.evaluate(VISIBLE, '#ps-emb'), fr.evaluate("document.querySelector('#ps-emb').getBoundingClientRect().height"))
@@ -62,6 +65,13 @@ with sync_playwright() as p:
             if best['inView'] >= 2: break
         check('Voir (équipage déjà validé) : montée à bord rejouée, personnages 3D dans le champ de la caméra', best['inView'] >= 1, best)
         check('rejouer ne change pas la validation', fr.evaluate("__PS_EMB__.E.done.crew && !!__PS_EMB__.rec().crew"))
+        d0 = fr.evaluate("camera.position.distanceTo(new THREE.Vector3())")
+        p0 = fr.evaluate("camera.position.toArray()")
+        fr.locator('#ps-embv [data-z=glass]').click(); pg.wait_for_timeout(2500)
+        p1 = fr.evaluate("camera.position.toArray()")
+        import math
+        check('🪟 Vitres : la caméra s\'approche de la passerelle (zoom)', math.dist(p0, p1) > 3, (p0, p1))
+        fr.locator('#ps-embv [data-z=out]').click(); pg.wait_for_timeout(1500)
         if SHOT: pathlib.Path(SHOT).mkdir(parents=True, exist_ok=True); pg.screenshot(path=f'{SHOT}/voir_{ac}.png')
         fr.locator('#ps-embv [data-v=back]').click(); pg.wait_for_timeout(500)
         check('↩ Revenir : vue d\'avant, barre retirée', fr.evaluate("view!=='emb' && !document.querySelector('#ps-embv')"), fr.evaluate("view"))

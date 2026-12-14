@@ -195,7 +195,7 @@ function metarCombo(icao, set, I){
   return ['METAR', icao, stamp(), D + pad(sp) + (gu > sp ? 'G' + pad(gu) : '') + 'KT', cavok ? 'CAVOK' : pad(vis, 4), wx.join(' '), cavok ? '' : clouds, tmp(t) + '/' + tmp(Math.min(dp, t)), Q].filter(Boolean).join(' ');
 }
 function applySet(set){
-  set = set.filter(function(k, i){ return set.indexOf(k) === i; });
+  set = set.filter(function(k, i){ return set.indexOf(k) === i; }); if (wxOnly(set).length) { try { localStorage.removeItem('ps-wx-reel'); } catch (e) {} }
   if (set.indexOf('nuit') >= 0) setDayNight(true); else if (set.indexOf('jour') >= 0) setDayNight(false);
   var av = inc0(set); Object.keys(INC.on).forEach(function(k){ if (av.indexOf(k) < 0) delete INC.on[k]; });
   MET.set = set;
@@ -220,9 +220,12 @@ function applySet(set){
 function toggle(k){
   var set = MET.set.slice(), i = set.indexOf(k);
   if (i >= 0) set.splice(i, 1);
-  else { var w = why(k, set); if (w) { flash('Impossible : ' + w, 'red'); return w; } set.push(k); }
+  else { var w = why(k, set); if (w && skyOnly(k, set)) { set = set.filter(function(x){ return SKY_K.indexOf(x) < 0; }); w = ''; }   /* 14/12 : orage, pluie… remplacent le ciel dégagé (par défaut ou choisi) */
+    if (w) { flash('Impossible : ' + w, 'red'); return w; } set.push(k); }
   applySet(set); return '';
 }
+var SKY_K = ['soleil', 'degage'];
+function skyOnly(k, set){ return !!why(k, set) && !why(k, set.filter(function(x){ return SKY_K.indexOf(x) < 0; })); }
 function incToggle(k){ var av = inc0(MET.set); if (av.indexOf(k) < 0) return; if (INC.on[k]) delete INC.on[k]; else { INC.on[k] = 1; if (k === 'ws') MET.wsLast = -1e9; if (k === 'foudre') MET.lastStrike = 0; } applySet(MET.set); }
 var NAMES = { cu: 'cumulus', tcu: 'cumulus à croissance explosive', st: 'stratus', sc: 'stratocumulus', ac: 'nuages moyens', ci: 'cirrus', lent: 'nuages lenticulaires', cat: 'turbulence en air clair', meca: 'turbulence mécanique', therm: 'turbulence thermique', sillage: 'turbulence de sillage', soleil: 'soleil', degage: 'ciel dégagé', nuageux: 'nuages', pluie: 'pluie', neige: 'neige', grele: 'grêle', givrage: 'bruine verglaçante', orage: 'orage', brouillard: 'brouillard', vent: 'vent fort', tempete: 'tempête', ouragan: 'ouragan' };
 function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
@@ -284,23 +287,26 @@ function regionsFor(set, LOC, force){
   return R;
 }
 var RMIN = 50;
-/* … « dont l'avion est le centre » : tant que l'avion est sous la météo choisie, une zone de 50 km centrée sur lui le suit
+/* … « dont l'avion est le centre » ; précision de l'auteur (13/12/2026 17:32) : le centre est la position de l'avion AU MOMENT où la
+   météo est choisie, puis la zone reste fixe au sol : si l'avion se déplace, il quitte le centre et la météo agit comme en situation réelle
    (pas de cellule radar propre : les orages restent ceux des zones) */
-function followReg(R, set){ try { if (!MI || MET.k === 'reel') return null; var w = wxOnly(set || MET.set || []).filter(function(k){ return k !== 'sillage'; }); if (!w.length) return null;
-  var inside = !MET.loc || R.some(function(r){ return !r.ex && !r.follow && hit(r, S.lat, S.lon); }); if (!inside) return null;
+function followReg(R, set){ try { if (!MI || MET.k === 'reel') { MET.anc = null; return null; } var w = wxOnly(set || MET.set || []).filter(function(k){ return k !== 'sillage'; }); if (!w.length) { MET.anc = null; return null; }
+  var key0 = (set || MET.set || []).join(',') + '|' + JSON.stringify(MET.loc || null), anc = MET.anc && MET.anc.key === key0 ? MET.anc : null;
+  var inside = !MET.loc || R.some(function(r){ return !r.ex && !r.follow && hit(r, anc ? anc.lat : S.lat, anc ? anc.lon : S.lon); }); if (!inside) return null;
   var ks = PAYS_K.filter(function(k){ return w.indexOf(k) >= 0; }); if (!ks.length) ks = w.slice(0, 3);
-  return { k: ks[0], ks: ks, lat: S.lat, lon: S.lon, r: RMIN, at: 'avion (centre)', follow: true }; } catch (e) { return null; } }
-/* … et dans ces 50 km, la météo choisie seule : sans orage choisi, les cellules orageuses propres au moteur (hors zones choisies)
-   sont retirées autour de l'avion (rendues avec la météo réelle ou au-delà de 60 km) */
+  var key = (set || MET.set || []).join(',') + '|' + JSON.stringify(MET.loc || null); if (!MET.anc || MET.anc.key !== key) MET.anc = { key: key, lat: S.lat, lon: S.lon };   /* ancrage au choix */
+  return { k: ks[0], ks: ks, lat: MET.anc.lat, lon: MET.anc.lon, r: RMIN, at: 'avion au choix de la météo (centre fixe)', follow: true }; } catch (e) { return null; } }
+/* … et dans ces 50 km, la météo choisie seule : sans orage choisi, les cellules orageuses propres au moteur sont retirées de la zone
+   fixe (rendues avec la météo réelle ou quand la zone change) */
 var STASH = [];
 function stormFree(){ if (typeof WXR === 'undefined' || !WXR.cells) return; var keep = MET.k === 'reel' || !MI || wxOnly(MET.set || []).some(function(k){ return ['ouragan', 'tempete', 'grele', 'orage', 'tcu'].indexOf(k) >= 0; });
   if (keep) { if (STASH.length) { WXR.cells.push.apply(WXR.cells, STASH); STASH = []; } return; }
-  WXR.cells = WXR.cells.filter(function(c){ if (c.ps || c.strat) return true; if (gcKm(c.lat, c.lon, S.lat, S.lon) < RMIN + c.r) { if (c.m) c.m.visible = false; STASH.push(c); return false; } return true; });
-  STASH = STASH.filter(function(c){ if (gcKm(c.lat, c.lon, S.lat, S.lon) > RMIN + c.r + 10) { WXR.cells.push(c); return false; } return true; }); }
+  var F = (MET.regions || []).find(function(r){ return r.follow; }); if (!F) { if (STASH.length) { WXR.cells.push.apply(WXR.cells, STASH); STASH = []; } return; }   /* zone fixe : centre = avion au choix */
+  WXR.cells = WXR.cells.filter(function(c){ if (c.ps || c.strat) return true; if (gcKm(c.lat, c.lon, F.lat, F.lon) < RMIN + c.r) { if (c.m) c.m.visible = false; STASH.push(c); return false; } return true; });
+  STASH = STASH.filter(function(c){ if (gcKm(c.lat, c.lon, F.lat, F.lon) >= RMIN + c.r) { WXR.cells.push(c); return false; } return true; }); }
 var wbS = window.wxBuild; if (typeof wbS === 'function') window.wxBuild = function(){ STASH = []; return wbS.apply(this, arguments); };
 setInterval(function(){ try { stormFree(); } catch (e) {} }, 1000);
-setInterval(function(){ try { var R = MET.regions; if (!R) return; var i = R.findIndex(function(r){ return r.follow; }), f = followReg(R);
-  if (!f) { if (i >= 0) R.splice(i, 1); return; } if (i < 0) { R.push(f); return; } var o = R[i]; if (gcKm(o.lat, o.lon, S.lat, S.lon) > 2 || o.k !== f.k) R[i] = f; } catch (e) {} }, 2000);
+/* (13/12 17:32) plus de recentrage sur l'avion en mouvement : la zone est recalculée seulement quand la météo ou son emplacement change */
 /* météo à l'échelle du pays (demande du 06/12/2026 15:35 : « la météo doit être sur une grande partie de la carte de France, ou du pays
    duquel décolle ou atterrit l'avion ») : en plus des zones locales, une zone couvre le pays de départ et celui d'arrivée.
    France métropolitaine : contour simplifié [ESTIMÉ, ≈ 24 points] ; autres pays : disque centré sur le pays [ESTIMÉ] ;
@@ -422,7 +428,7 @@ function imprevu(id){ var d = IMP.filter(function(x){ return x[0] === id; })[0];
   EXC = {}; applySet(MET.set);
   flash('IMPRÉVU MÉTÉO [SIMULÉ] : ' + d[1] + '. À décider : ' + d[6] + '.', 'red'); return e; }
 function clearImprevus(){ MET.extra = []; EXC = {}; applySet(MET.set); }
-window.__PS_WXMOD__ = { IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+window.__PS_WXMOD__ = { skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
@@ -588,7 +594,11 @@ window.atcLog = function(who, st, en, fr){
 /* Choix gardé d'une séance à l'autre */
 try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.getItem('ps-wxset') || 'null');
   if (k0 && k0 !== 'reel') setTimeout(function(){ apply(k0); }, 400);
-  else if (c0 && c0.s && wxOnly(c0.s).length) setTimeout(function(){ (c0.i || []).forEach(function(k){ INC.on[k] = 1; }); applySet(c0.s.filter(function(k){ return k !== 'jour' && k !== 'nuit'; })); }, 400); } catch (e) {}
+  else if (c0 && c0.s && wxOnly(c0.s).length) setTimeout(function(){ (c0.i || []).forEach(function(k){ INC.on[k] = 1; }); applySet(c0.s.filter(function(k){ return k !== 'jour' && k !== 'nuit'; })); }, 400);
+  /* 13/12/2026 18:08 : « par défaut le temps doit être ensoleillé, jour ou nuit dégagée » — sans choix de l'élève (ni météo réelle
+     demandée par « ↺ Météo réelle »), le vol commence sous un ciel dégagé : Soleil de jour, Ciel dégagé de nuit */
+  else if (localStorage.getItem('ps-wx-reel') !== '1') { var defT = 0, def = setInterval(function(){ try { if (++defT > 60) { clearInterval(def); return; } if (typeof MI === 'undefined' || !MI || typeof SKY === 'undefined' || !SKY.u) return;
+      clearInterval(def); if (MET.k && MET.k !== 'reel') return; applySet([isNight() ? 'degage' : 'soleil']); MET.defaut = true; } catch (e) {} }, 500); } } catch (e) {}
 })();`;
 
 export function installMeteoExt(frame: HTMLIFrameElement | null): boolean {

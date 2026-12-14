@@ -94,6 +94,7 @@ export const METEO3D_EXT = String.raw`(function(){
       GG.visible = ck && (rain > 0.02 || wiperRate() > 0 || D.length > 0);
       if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6, 0.06, -0.92); draw(dt, rain, S.V || 0); }
       else if (D.length && !ck) D.length = Math.max(0, D.length - 5);
+      W.drops = D.length;   /* compteur toujours à jour (il restait figé quand la vitre était sèche) */
       var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0;
       cbTick(night); cabinWindows(rain);
     } catch (e) { if (!W.err) W.err = String(e && e.message || e); }

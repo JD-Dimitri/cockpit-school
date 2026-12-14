@@ -25,7 +25,14 @@ function box(w, h, d, m){ return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), 
 function facadeTex(){ var c = document.createElement('canvas'); c.width = 512; c.height = 128; var x = c.getContext('2d'); var gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#5d7f99'); gr.addColorStop(1, '#2c4256'); x.fillStyle = gr; x.fillRect(0, 0, 512, 128);
   x.fillStyle = '#c9d2da'; for (var i = 0; i <= 512; i += 32) x.fillRect(i, 0, 3, 128); x.fillRect(0, 60, 512, 4); x.fillRect(0, 0, 512, 6); x.fillRect(0, 122, 512, 6);
   x.fillStyle = 'rgba(255,240,200,.35)'; for (var j = 0; j < 14; j++) x.fillRect(Math.random() * 500, 66 + Math.random() * 40, 10, 14); var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(5, 1); return t; }
-function build(){ if (B.g) { try { MODEL.remove(B.g); } catch (e) {} } var G = B.geo = geom(), grp = new THREE.Group(); grp.name = 'ps-passerelle';
+/* 13/12/2026 18:08 (« tout le bâtiment et la passerelle se déplacent devant l'avion ! ») : aérogare, passerelle et personnages ne sont
+   plus attachés au modèle de l'avion mais à un repère fixe au sol (position et cap de l'avion au moment où ils sont posés) ;
+   si l'avion bouge (repoussage, roulage), ils restent en place. */
+var ANC = null;
+function anc(){ if (!ANC) { ANC = new THREE.Group(); ANC.name = 'ps-ancrage-sol'; } if (ANC.parent !== scene) scene.add(ANC); return ANC; }
+function anchorHere(){ var a = anc(); a.userData.lat = S.lat; a.userData.lon = S.lon; a.userData.alt = S.alt; a.quaternion.copy(MODEL.quaternion); a.scale.copy(MODEL.scale); syncAnc(); }
+function syncAnc(){ if (!ANC || ANC.userData.lat == null) return; var p = llRel(ANC.userData.lat, ANC.userData.lon); ANC.position.set(p[0], A.yOff + (ANC.userData.alt - S.alt), -p[1]); ANC.updateMatrixWorld(true); }
+function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch (e) {} } anchorHere(); var G = B.geo = geom(), grp = new THREE.Group(); grp.name = 'ps-passerelle';
   var grey = mat(0xb9c0c7), dark = mat(0x5c646c), glass = mat(0x22384c, { emissive: new THREE.Color(0x0c1620) }), rub = mat(0x1b1d20), conc = mat(0x9aa0a6), yel = mat(0xe8b422);
   /* aérogare */
   var term = new THREE.Group(); var W = 60, H = 10, Dp = 16;
@@ -52,7 +59,7 @@ function build(){ if (B.g) { try { MODEL.remove(B.g); } catch (e) {} } var G = B
   grp.add(B.leg);
   /* marquage au sol : ligne de guidage jaune vers le poste */
   var line = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 40), mat(0xf2c200)); line.rotation.x = -Math.PI / 2; line.position.set(0, G.g + 0.03, -8); grp.add(line);
-  B.g = grp; B.ac = ACK; MODEL.add(grp); place(); }
+  B.g = grp; B.ac = ACK; anc().add(grp); place(); }
 /* position du tunnel et de la cabine selon l'avancée (0 = rentrée, 1 = à la porte) */
 function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) * 4.5;
   var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.05; B.cab.position.set(cx, cy, cz);
@@ -67,7 +74,8 @@ function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) *
   B.path = [[G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
 /* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
 function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* débarquement à l'arrivée */
-  if (B.replayUntil && performance.now() < B.replayUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* « 👁 Voir » : montée à bord rejouée (13/12) */
+  if (B.replayUntil && performance.now() < B.replayUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';
+  try { if (window.__PS_EMB__ && __PS_EMB__.E.run && __PS_EMB__.E.run.k !== 'deb' && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock'; } catch (e) {}   /* 13/12 17:30 : la passerelle reste tant que la montée à bord n'est pas finie, même si l'élève passe à l'étape suivante */   /* « 👁 Voir » : montée à bord rejouée (13/12) */
   if (!R0[ACK] || !GD || !GD.on || !GD.steps || !S.onGround || Math.abs(S.V) > 0.3) return false; var ip = GD.steps.findIndex(function(s){ return s.emb === 'pax'; }), ic = GD.steps.findIndex(function(s){ return s.emb === 'crew'; });
   if (ic < 0) return false; if (GD.i < ic) return 'parked'; if (ip < 0) return GD.i <= ic + 1 ? 'dock' : false; return GD.i <= ip ? 'dock' : false; } catch (e) { return false; } }
 
@@ -110,9 +118,9 @@ function board(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 
   var Lp = B.path ? plen(B.path) : 0, D = k !== 'crew' ? 0 : Math.max(0, (Lp - 1.8) / V * 1000 - walk * 0.8 * 1000) + Math.max(0, 1 - (B.dock || 0)) * 6000;
   L.forEach(function(p, i){ var arr = D + (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); B.delay = D; return D; }
 function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); }); B.walkers = []; }
-function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { MODEL.remove(B.g); B.g = null; }
-    if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.dock <= 0 && !B.walkers.length) { MODEL.remove(B.g); B.g = null; } else place(); } return; }
-    if (!B.g) build(); if (B.g.parent !== MODEL) MODEL.add(B.g);
+function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { B.g.parent && B.g.parent.remove(B.g); B.g = null; }
+    if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.dock <= 0 && !B.walkers.length) { B.g.parent && B.g.parent.remove(B.g); B.g = null; } else place(); } return; }
+    if (!B.g) build(); if (B.g.parent !== anc()) anc().add(B.g);
     var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
     var P = B.path, Lp = plen(P), now = performance.now(), V = 1.35, shown = 0;
     B.walkers = B.walkers.filter(function(w){ var tIn = w.out ? w.dep : w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
@@ -132,15 +140,15 @@ var GW = [];
 function deplane(L, gap){ gap = gap || 1.6; var t0 = performance.now(); B.deb = (B.deb || 0) + 1;
   if (ok()) { clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; B.debUntil = t0 + 8000 + (L.length * gap + 40) * 1000;
     L.forEach(function(p, i){ B.walkers.push({ p: p, crew: false, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
-  groundClear(); L.forEach(function(p, i){ GW.push({ p: p, dep: t0 + 1500 + i * gap * 1000, g: null, sd: i % 2 ? 1 : -1 }); }); return 'sol'; }
+  groundClear(); anchorHere(); L.forEach(function(p, i){ GW.push({ p: p, dep: t0 + 1500 + i * gap * 1000, g: null, sd: i % 2 ? 1 : -1 }); }); return 'sol'; }
 /* montée à bord sans passerelle (avions légers, d'affaires, hélicoptères ; 13/12) : chacun arrive à la porte quand son nom apparaît */
-function groundBoard(L, gap, walk){ groundClear(); var t0 = performance.now(), Lp = 23.7;
+function groundBoard(L, gap, walk){ groundClear(); anchorHere(); var t0 = performance.now(), Lp = 23.7;
   L.forEach(function(p, i){ var arr = t0 + (i * gap + walk * 0.8) * 1000; GW.push({ p: p, inb: true, dep: arr - Lp / 1.3 * 1000, g: null, sd: -1 }); }); }
 function groundClear(){ GW.forEach(function(w){ if (w.g && w.g.parent) w.g.parent.remove(w.g); if (w.g && w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); }); GW = []; }
 function groundTick(){ if (!GW.length || typeof MODEL === 'undefined' || !MODEL || typeof A === 'undefined') return; var now = performance.now(), g = -A.yOff, e = A.eye, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2));
   GW = GW.filter(function(w){ var s = (now - w.dep) / 1000 * 1.3; if (s < 0) { if (w.g) w.g.visible = false; return true; }
     var P = [[w.sd * half, g, e[2] + 0.6], [w.sd * (half + 6), g, e[2] + 2], [w.sd * (half + 22), g, e[2] + 9]], Lp = plen(P); if (w.inb) P = P.slice().reverse();   /* montée à bord sans passerelle : même chemin, vers la porte */ if (s > Lp) { if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
-    if (!w.g) { w.g = person(w.p, false); if (!w.g) return true; MODEL.add(w.g); } var a = along(P, s); w.g.visible = true; w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw + (w.g.userData.h ? 0 : Math.PI), 0); return true; }); }
+    if (!w.g) { w.g = person(w.p, false); if (!w.g) return true; anc().add(w.g); } var a = along(P, s); w.g.visible = true; w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw + (w.g.userData.h ? 0 : Math.PI), 0); return true; }); }
 setInterval(function(){ try { groundTick(); } catch (e) {} }, 50);
 /* « 👁 Voir » (demande de l'auteur du 13/12/2026 11:00 : « un bouton Voir pour voir les personnages entrer dans l'avion ») :
    replay() rejoue la montée à bord en 3D sans toucher à ce qui est validé ; la vue « emb » place la caméra à l'extérieur, au-dessus
@@ -149,16 +157,22 @@ function replay(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return
   B.replayUntil = performance.now() + D + (L.length * gap + walk + 12) * 1000; return D; }
 function camLocal(){ var por = (typeof camera !== 'undefined' && camera.aspect < 1) ? 0.9 : 1;   /* téléphone en portrait : plus de recul pour voir toute la passerelle */
   if (ok() && B.g && B.geo) { var G = B.geo; return { c: [-G.R - 8 - 13 * por, G.yf + 4 + 4 * por, G.zd + 4 + 13 * por], t: [-G.R - 8, G.yf - 1, G.zd - 5], g: B.g }; }
-  var e = A.eye, gy = -A.yOff, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2)); return { c: [-half - 16, gy + 4, e[2] + 22], t: [-half - 4, gy + 1, e[2] + 3], g: MODEL }; }
+  var e = A.eye, gy = -A.yOff, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2)); return { c: [-half - 16, gy + 4, e[2] + 22], t: [-half - 4, gy + 1, e[2] + 3], g: ANC && ANC.userData.lat != null ? ANC : MODEL }; }
 if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
 function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
     if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
     else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
-placeCamera = function(){ xray(view === 'emb'); if (view !== 'emb') return _pcE.apply(this, arguments);
+placeCamera = function(){ syncAnc(); xray(view === 'emb'); if (view !== 'emb') return _pcE.apply(this, arguments);
   view = 'ext'; var r; try { r = _pcE.apply(this, arguments); } finally { view = 'emb'; }
   try { var q = camLocal(); q.g.updateMatrixWorld(true); var c = q.g.localToWorld(new THREE.Vector3(q.c[0], q.c[1], q.c[2])), t = q.g.localToWorld(new THREE.Vector3(q.t[0], q.t[1], q.t[2]));
-    camera.position.copy(c); camera.up.set(0, 1, 0); camera.lookAt(t); var asp = camera.aspect || 1, f = Math.min(85, Math.max(50, 2 * Math.atan(Math.tan(22.5 * Math.PI / 180) / asp) * 180 / Math.PI)) * (LK.zoom || 1);   /* au moins 45° de champ horizontal */ if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
+    /* 13/12 17:30 : glisser = tourner autour de la passerelle, pincer / molette / 🔍 = s'approcher jusqu'aux vitres (regard LK du moteur) */
+    var vx = c.x - t.x, vy = c.y - t.y, vz = c.z - t.z, r0 = Math.hypot(vx, vy, vz) || 1, rr = r0 * Math.max(0.22, Math.min(2.5, LK.zoom || 1));
+    var el = Math.max(0.04, Math.min(1.35, Math.asin(vy / r0) - (LK.pitch || 0) * 0.6)), az = Math.atan2(vx, vz) - (LK.yaw || 0);
+    camera.position.set(t.x + rr * Math.cos(el) * Math.sin(az), t.y + rr * Math.sin(el), t.z + rr * Math.cos(el) * Math.cos(az)); camera.up.set(0, 1, 0); camera.lookAt(t);
+    var asp = camera.aspect || 1, f = Math.min(85, Math.max(50, 2 * Math.atan(Math.tan(22.5 * Math.PI / 180) / asp) * 180 / Math.PI));   /* au moins 45° de champ horizontal */
+    if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
     SKY.mesh.position.copy(camera.position); SKY.stars.position.copy(camera.position); } catch (e) {}
   return r; }; })();
-window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, replay: replay, camLocal: camLocal, ground: function(){ return GW; } };
+function zoom(z){ try { if (z === 'in') LK.tz = Math.max(0.22, LK.tz * 0.7); else if (z === 'out') LK.tz = Math.min(2.5, LK.tz * 1.4); else if (z === 'glass') { LK.tz = 0.3; LK.ty = 0.35; LK.tp = 0.25; } else if (z === 'reset') { LK.ty = LK.tp = 0; LK.tz = 1; } } catch (e) {} }
+window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, replay: replay, camLocal: camLocal, zoom: zoom, anc: function(){ return ANC; }, ground: function(){ return GW; } };
 })();`;

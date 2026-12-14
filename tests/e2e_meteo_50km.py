@@ -1,7 +1,7 @@
 """Test : « toute situation météo doit couvrir au minimum un rayon de 50 km dont l'avion est le centre » et visualisation cohérente
 (demande de l'auteur du 13/12/2026 11:08, capture : neige par −2 °C avec grosses gouttes sur le pare-brise, ciel bleu, cumulonimbus).
 
-Vérifie : rayon minimal 50 km de toutes les zones ; zone de 50 km centrée sur l'avion qui le suit ; absente si l'avion est hors de
+Vérifie : rayon minimal 50 km de toutes les zones ; zone de 50 km centrée sur l'avion au moment du choix, puis fixe au sol (17:32) ; absente si l'avion est hors de
 la météo choisie ; sans orage choisi, aucune cellule orageuse du moteur à moins de 50 km (rendues avec la météo réelle) ; à l'avion :
 neige sans pluie ni orage ; ciel couvert et nuages gris ; flocons posés (pas de gouttes) sur le pare-brise ; aucun flocon à moins de 9 m.
 Usage : FRONT_URL=http://localhost:8767/ THREE_PATH=… python3 tests/e2e_meteo_50km.py
@@ -36,16 +36,19 @@ with sync_playwright() as p:
             if fr and fr.evaluate("!!window.__PS_WXMOD__ && !!window.__PS_PAYS__ && !!MI && GD.steps.length>5"): break
         except Exception: pass
     i = fr.evaluate("GD.steps.findIndex(s=>/Démarrage du moteur 1/.test(s.t))"); fr.evaluate(f"goStep({i})"); pg.wait_for_timeout(1500)
-    n0 = fr.evaluate("WXR.cells.filter(c=>!c.ps&&!c.strat).length")
+    n0 = fr.evaluate("WXR.cells.filter(c=>!c.ps&&!c.strat).length + __PS_PAYS__.stash().length")   # ciel dégagé par défaut (14/12) : certaines cellules sont déjà mises de côté
     fr.evaluate(SET, ['neige']); pg.wait_for_timeout(2500)
     R = fr.evaluate("__PS_WXMOD__.regions().map(r=>({k:r.k,r:r.r,at:r.at}))")
     check('toutes les zones (hors sillage) ont au moins 50 km de rayon', all(r['r'] >= 50 for r in R if r['k'] != 'sillage'), R)
     f = fr.evaluate(FOL)
     check('zone de 50 km centrée sur l\'avion (neige)', f and f['r'] == 50 and f['d'] < 1 and f['k'] == 'neige', f)
-    fr.evaluate("S.lat += 0.27"); pg.wait_for_timeout(2600)
+    fr.evaluate("S.lat += 0.225"); pg.wait_for_timeout(2600)   # ≈ 25 km vers le nord
     f = fr.evaluate(FOL)
-    check('l\'avion se déplace de 30 km : la zone le suit (toujours centrée)', f and f['d'] < 2.5, f)
-    fr.evaluate("S.lat -= 0.27"); pg.wait_for_timeout(2600)
+    check('l\'avion se déplace de 25 km : la zone reste fixe au sol, l\'avion quitte son centre (précision du 13/12 17:32)', f and 24 < f['d'] < 26, f)
+    fr.evaluate("__PS_WXMOD__.toggle('neige'); __PS_WXMOD__.toggle('neige')"); pg.wait_for_timeout(1500)
+    f = fr.evaluate(FOL)
+    check('nouveau choix de météo : nouvelle zone centrée sur la position actuelle de l\'avion', f and f['d'] < 1, f)
+    fr.evaluate("S.lat -= 0.225"); fr.evaluate("__PS_WXMOD__.toggle('neige'); __PS_WXMOD__.toggle('neige')"); pg.wait_for_timeout(2600)
     check('sans orage choisi : aucune cellule orageuse du moteur à moins de 50 km', fr.evaluate(NAT) == 0, fr.evaluate(NAT))
     wx = fr.evaluate("SND.wxHere()")
     check('à l\'avion : neige, sans pluie ni orage (−2 °C)', wx['snow'] > 0.05 and wx['rain'] == 0 and not wx['ts'], wx)

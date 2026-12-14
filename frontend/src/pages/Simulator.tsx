@@ -87,7 +87,8 @@ const SND_NEW = 'SND.panel=sndPanel; SND.wxHere=wxHere; SND.lightning=lightning;
    la turbulence n'ajoute plus de « pluie » quand il neige par température négative ou nulle, et les cellules de précipitations
    stratiformes (pluie, neige continues) ne comptent plus comme orages (pas d'éclairs ni de tonnerre sous une simple averse de neige). */
 const WXH_OLD1 = 'if(WXR.turb>0.05){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
-const WXH_NEW1 = 'if(WXR.turb>0.05&&!(o.snow>0.05&&o.temp<=1)){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
+/* 13/12 18:08 (capture : gouttes sur le pare-brise sous un ciel bleu) : la turbulence ne crée plus du tout de pluie ; la pluie vient du METAR et des cellules */
+const WXH_NEW1 = 'if(false&&WXR.turb>0.05){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
 const WXH_OLD2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){';
 const WXH_NEW2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){';
 /** TA1 : plus de bip de recul de véhicule (« signal sonore ») pendant la visite à pied. TA2 : documents du dossier de vol

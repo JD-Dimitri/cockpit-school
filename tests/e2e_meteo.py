@@ -40,7 +40,7 @@ with sync_playwright() as p:
         serveur(ctx)
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.add_init_script(PREP_EXIT)
-        pg.add_init_script("try { localStorage.removeItem('ps-meteo'); } catch (e) {}")
+        pg.add_init_script("try { localStorage.removeItem('ps-meteo'); localStorage.setItem('ps-wx-reel', '1'); } catch (e) {}")   # départ en météo réelle (ciel dégagé par défaut depuis le 14/12)
         pg.goto(URL + f'#/simulateur/go:{ac}:{mi}:free')
         fr = None
         for _ in range(150):

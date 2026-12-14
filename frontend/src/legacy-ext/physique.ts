@@ -22,16 +22,18 @@ export const PHYSIQUE_EXT = String.raw`(function(){
       if (typeof MODEL === 'undefined' || !MODEL) { PH.boxes = out; return; }
       MODEL.updateMatrixWorld(true); inv.copy(MODEL.matrixWorld).invert();
       var gy = MODEL.position.y;
-      MODEL.traverse(function(o){
+      var ANC = window.__PS_BRIDGE__ && __PS_BRIDGE__.anc && __PS_BRIDGE__.anc();   /* 13/12 : aérogare et passerelle fixées au sol (passerelle.ts) */
+      var each = function(o){
         if (!o.isMesh || !o.visible || !o.geometry || o.isSprite) return;
-        var p = o.parent; while (p && p !== MODEL) { if (!p.visible) return; p = p.parent; }
+        var p = o.parent; while (p && p !== MODEL && p !== ANC) { if (!p.visible) return; p = p.parent; }
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
         bb.copy(o.geometry.boundingBox).applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld));
         var y0 = bb.min.y + gy, y1 = bb.max.y + gy;
         if (y1 < Y0 || y0 > Y1) return;                                   // au sol (marquages) ou au-dessus de la tête
         if ((bb.max.x - bb.min.x) * (bb.max.z - bb.min.z) > 4000) return; // grands plans de sol
         out.push([bb.min.x - R, bb.max.x + R, bb.min.z - R, bb.max.z + R]);
-      });
+      };
+      MODEL.traverse(each); if (ANC && ANC.parent) { ANC.updateMatrixWorld(true); ANC.traverse(each); }
     } catch (e) { PH.err = String(e && e.message || e); }
     PH.boxes = out;
   }
@@ -63,7 +65,7 @@ export const PHYSIQUE_EXT = String.raw`(function(){
     orig.apply(this, arguments);
     if (!PH.on) return;
     try {
-      var k = (typeof A !== 'undefined' && A ? A.k : '') + ':' + (typeof MODEL !== 'undefined' && MODEL ? MODEL.children.length : 0), now = performance.now();
+      var k = (typeof A !== 'undefined' && A ? A.k : '') + ':' + (typeof MODEL !== 'undefined' && MODEL ? MODEL.children.length : 0) + ':' + (window.__PS_BRIDGE__ && __PS_BRIDGE__.anc && __PS_BRIDGE__.anc() ? __PS_BRIDGE__.anc().children.length + ':' + Math.round(__PS_BRIDGE__.anc().position.x) : 0), now = performance.now();
       if (k !== PH.key || now - lastBuild > 5000) { PH.key = k; lastBuild = now; build(); }
       resolve();
     } catch (e) { PH.err = String(e && e.message || e); }
