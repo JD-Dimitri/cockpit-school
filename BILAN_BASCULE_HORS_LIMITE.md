@@ -271,3 +271,9 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Branche `meteo-pays`. Faits : écran de lancement bleu foncé ; atelier : scanner en direct (`scanner.ts`) ; cours complet des calculs en pages blanches (`pages/CalcCourse.tsx`, #/cours/calculs, PDF 115 pages). Voir MAJ-2 (DEMARRAGE-BLEU, ATELIER-SCANNER, COURS-CALCULS-PAGES-BLANCHES).
 - Tests : front 48/48 (matin) ; scanner : parcours complet lancé en automatique, 128 étapes, journal et compteurs vérifiés (PC et téléphone) ; cours : 18 chapitres, 38 formules, 78 exemples, 164 corrigés, aucun énoncé vide.
 - Prochaine action : retours de l'auteur (design, scanner, cours).
+
+## Mise à jour 15/12/2026 18:10 (Europe/Paris) — écrans du poste dans l'atelier, Rafale annoncé
+- FAIT et poussé : bloc « POSTE DE PILOTAGE » dans l'atelier (`frontend/src/legacy-ext/posteatelier.ts`, chaîné avant THEME_EXT). Testé PC + téléphone (décollage, croisière, atterrissage), 0 erreur.
+- DEMANDÉ (17:43–17:47) : parcours atelier à la durée d'un vol réel ; Rafale réaliste avec la totalité de ses équipements et procédures ; appontage sur porte-avions.
+- Plan par lots : R1 durée réelle (option « temps réel » du parcours) ; R2 Rafale dans l'atelier (module SYSAT : M88, électricité, carburant, hydraulique, OBOGS, siège éjectable, commandes de vol, cockpit : HUD, écran tête moyenne, écrans latéraux, HOTAS) ; R3 parcours Rafale (préparation, mise en route, catapultage, vol, appontage brins d'arrêt) ; R4 Rafale dans le simulateur 3D (modèle de vol, poste, porte-avions) ; R5 cours Rafale.
+- Limite : seules les données publiques sont utilisables ; tout chiffre non publié sera marqué [ESTIMÉ] ou [SIMULÉ]. L'armement est décrit au niveau public, sans procédure d'emploi.
