@@ -133,7 +133,11 @@ if (window.__PS_START__) {
   var sc = document.getElementById('ps-start');
   if (!sc) { sc = document.createElement('div'); sc.id = 'ps-start'; sc.innerHTML = __START_HTML__;
     var sst = document.createElement('style'); sst.textContent = __START_CSS__; document.head.appendChild(sst); document.body.appendChild(sc); }
-  sc.querySelector('[data-start]').onclick = function(){ sc.remove(); try { var m = document.getElementById('menu'); if (m) m.scrollTop = 0; } catch (e) {} };
+  /* 15/12/2026 19:07 (« au 1er clic sur Démarrer le simulateur doit se lancer tout de suite ») : l'introduction du moteur (#intro, plan 95)
+     passait au-dessus de l'écran de départ et prenait le premier toucher. L'écran de départ passe au premier plan et « Démarrer » ferme aussi
+     l'introduction (toujours accessible par le bouton INTRODUCTION). */
+  sc.style.zIndex = '120';
+  sc.querySelector('[data-start]').onclick = function(){ sc.remove(); try { var it = document.getElementById('intro'); if (it) it.hidden = true; localStorage.setItem('sim-intro', '1'); } catch (e) {} try { var m = document.getElementById('menu'); if (m) m.scrollTop = 0; } catch (e) {} };
   var w0 = setInterval(function(){ var m = document.getElementById('menu'); if (!document.getElementById('ps-start')) return clearInterval(w0); if (m && m.hidden) { sc.remove(); clearInterval(w0); } }, 300);
 }
 document.addEventListener('click', function(e){
