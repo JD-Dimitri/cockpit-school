@@ -32,12 +32,12 @@ export const EQUIPEMENTS_EXT = String.raw`(function(){
   function now(){ return performance.now(); }
   function p3(n){ return String(Math.round(n)).padStart(3, '0'); }
   var css = document.createElement('style');
-  css.textContent = '.eq-face{background:linear-gradient(#3a3f44,#2e3237);border:1px solid #555b61;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:250px;box-shadow:inset 0 1px 0 #50565c}' +
+  css.textContent = '.eq-face{background:linear-gradient(#464441,#393734);border:1px solid #555b61;border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;min-width:250px;box-shadow:inset 0 1px 0 #50565c}' +
     '.eq-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;justify-content:center}' +
     '.eq-seg{font:700 17px "JetBrains Mono",monospace;color:#ffb22e;text-shadow:0 0 6px rgba(255,170,40,.55);background:#0a0b0c;border:2px solid #1a1c1e;border-radius:4px;padding:3px 8px;min-width:88px;text-align:center;letter-spacing:.08em}' +
     '.eq-seg.off{color:#2a2016;text-shadow:none}.eq-lab{font:600 9px Inter,sans-serif;color:#d8dde2;letter-spacing:.05em;text-align:center}' +
-    '.eq-k{position:relative;min-width:40px;min-height:34px;padding:6px 7px 9px;font:700 10px Inter,sans-serif;color:#eef1f4;background:linear-gradient(#5b6168,#43484e);border:1px solid #23272b;border-radius:5px;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}' +
-    '.eq-k:active,.eq-k.pr{transform:translateY(1px);background:linear-gradient(#4a4f55,#373b40)}' +
+    '.eq-k{position:relative;min-width:40px;min-height:34px;padding:6px 7px 9px;font:700 10px Inter,sans-serif;color:#eef1f4;background:linear-gradient(#5b6168,#43484e);border:1px solid #2d2b28;border-radius:5px;touch-action:manipulation;cursor:pointer;user-select:none;-webkit-user-select:none}' +
+    '.eq-k:active,.eq-k.pr{transform:translateY(1px);background:linear-gradient(#4a4f55,#42403d)}' +
     '.eq-k.on::after{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:3px;border-radius:2px;background:#5dff6a;box-shadow:0 0 6px #5dff6a}' +
     '.eq-k.sel.on::after{background:#fff;box-shadow:0 0 6px #fff}.eq-k.wh{color:#fff}.eq-k.grd{outline:2px dashed #c8a400;outline-offset:1px}' +
     '.eq-knob{display:flex;align-items:center;gap:3px;background:#24272a;border-radius:20px;padding:3px 6px}.eq-knob .eq-k{border-radius:50%;min-width:36px;padding:6px 0}' +

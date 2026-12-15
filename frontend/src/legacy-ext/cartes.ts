@@ -37,7 +37,7 @@ function parse(s){ if (!s) return null; var o = { vis: 9999, ceil: 99999, wx: ''
     else if (/^(\+|-|VC)?(TS|SH|FZ)?(RA|SN|DZ|GR|GS|FG|BR|HZ|PL|SQ|FC|SS|DS)+$/.test(g) || /^(\+|-)?TS/.test(g)) o.wx += (o.wx ? ' ' : '') + g; });
   o.cat = o.vis < 1600 || o.ceil < 500 ? 'LIFR' : o.vis < 5000 || o.ceil < 1000 ? 'IFR' : o.vis < 8000 || o.ceil < 3000 ? 'MVFR' : 'VFR';
   o.ts = /TS|CB/.test(s); return o; }
-var CATC = { VFR: '#2e7d32', MVFR: '#1565c0', IFR: '#c62828', LIFR: '#8e24aa' };
+var CATC = { VFR: '#2e7d32', MVFR: '#1565c0', IFR: '#c62828', LIFR: '#ad572d' };
 var CATL = { VFR: 'conditions à vue (VMC)', MVFR: 'conditions marginales', IFR: 'conditions aux instruments (IMC)', LIFR: 'IMC sévères (sous les minima courants)' };
 /* aérodromes du vol : départ, destination, dégagement, puis aérodromes à moins de 250 km du trajet qui ont un METAR */
 function stations(c, P, H){ var L = [[c.dep, 'Départ'], [c.dest, 'Destination'], [c.altn, 'Dégagement']], seen = {}, Dn = dense(P);
@@ -67,7 +67,7 @@ function isNA(c){ return /^(KJFK|LFPG)$/.test(c.dep) && /^(KJFK|LFPG)$/.test(c.d
 /* ---------- carte de route ---------- */
 function route(c, p, r, H){ if (!c.fw) return null; var P = pts(r); if (P.length < 2) return null; var S = stations(c, P, H);
   var acc = 0, lab = '', tbl = []; P.forEach(function(q, i){ if (i) acc += km(P[i - 1].la, P[i - 1].lo, q.la, q.lo); var x = H.XY(p, q.lo, q.la);
-    tbl.push(q.n + (i ? ' (' + Math.round(acc / 1.852).toLocaleString('fr-FR') + ' NM)' : '')); if (i && i < P.length - 1) lab += '<text x="' + (x[0] - 7).toFixed(1) + '" y="' + (x[1] + 4).toFixed(1) + '" text-anchor="end" font-size="9" fill="#5a1838">' + Math.round(acc / 1.852) + ' NM</text>'; });
+    tbl.push(q.n + (i ? ' (' + Math.round(acc / 1.852).toLocaleString('fr-FR') + ' NM)' : '')); if (i && i < P.length - 1) lab += '<text x="' + (x[0] - 7).toFixed(1) + '" y="' + (x[1] + 4).toFixed(1) + '" text-anchor="end" font-size="9" fill="#63321a">' + Math.round(acc / 1.852) + ' NM</text>'; });
   var inner = H.grid(p, stepOf(p)) + H.rline(p, r) + lab + stationsSvg(p, H, S)
     + head(p, 'CARTE DE ROUTE ' + c.dep + ' → ' + c.dest + ' — ' + Math.round(acc / 1.852).toLocaleString('fr-FR') + ' NM (' + Math.round(acc).toLocaleString('fr-FR') + ' km) — schéma', 'Trait rouge : route du plan de vol, distances cumulées en NM · losanges : aérodromes du trajet et leur METAR (vert VMC, bleu marginal, rouge IMC, violet IMC sévères)')
     + legend(p, p.H - 6, [[CATC.VFR, 'VMC'], [CATC.MVFR, 'marginal'], [CATC.IFR, 'IMC'], [CATC.LIFR, 'IMC sévères']]);
@@ -86,7 +86,7 @@ function temsi(c, p, r, H){ if (!c.fw) return null; var P = pts(r); if (P.length
   var tropo = function(la){ var a = Math.abs(la); return a < 25 ? 'FL450' : a < 40 ? 'FL390' : 'FL330'; };
   [0.2, 0.5, 0.8].forEach(function(f){ var q = P[Math.min(P.length - 1, Math.round(f * (P.length - 1)))], x = H.XY(p, q.lo, q.la); o += '<rect x="' + (x[0] - 18).toFixed(1) + '" y="' + (x[1] + 12).toFixed(1) + '" width="40" height="15" fill="#fff" stroke="#111"/><text x="' + (x[0] + 2).toFixed(1) + '" y="' + (x[1] + 23).toFixed(1) + '" font-size="9.5" text-anchor="middle">' + tropo(q.la).slice(2) + '</text>'; });
   var bad = S.filter(function(s){ return s.p && (s.p.cat === 'IFR' || s.p.cat === 'LIFR' || s.p.ts); });
-  var inner = H.grid(p, stepOf(p)) + o + H.rline(p, r, '#c2185b', 2) + stationsSvg(p, H, S)
+  var inner = H.grid(p, stepOf(p)) + o + H.rline(p, r, '#ad562d', 2) + stationsSvg(p, H, S)
     + head(p, 'TEMSI / SIGWX FL250–630 — ' + c.dep + ' → ' + c.dest + ' — VALIDITÉ ' + String(new Date().getUTCHours()).padStart(2, '0') + ' UTC (schéma)', 'Météo choisie : ' + (chosen() || '—') + ' · vert : courant-jet · rouge : cumulonimbus · orange : turbulence · encadrés : tropopause (FL) · losanges : METAR du trajet');
   return { svg: H.svgW(p, inner, 'TEMSI'), txt: 'TEMSI ' + c.dep + ' → ' + c.dest + ' (schéma) : ' + (txt.length ? txt.join(' ; ') : 'pas de phénomène de saison notable sur ces latitudes') + '.\nMétéo choisie : ' + (chosen() || '—') + '.\n' + (bad.length ? 'Aérodromes en IMC ou orage : ' + bad.map(function(s){ return s.ic + ' (' + s.p.cat + (s.p.ts ? ', orage' : '') + ')'; }).join(', ') + '.' : 'Aucun aérodrome du trajet en IMC d\'après les METAR.') + '\nPhénomènes de saison [ESTIMÉ] : positions moyennes, à confirmer avec une vraie carte (Windy, Météo-France Aéroweb).' };
 }
@@ -101,7 +101,7 @@ function wintem(c, p, r, H){ if (!c.fw) return null; var P = pts(r); if (P.lengt
   /* composante moyenne le long de la route (positif = vent arrière) */
   var sum = 0, n = 0, Dn = dense(P); for (var k = 0; k < Dn.length - 1; k++) { var a = Dn[k], b = Dn[k + 1], trk = Math.atan2((b[1] - a[1]) * Math.cos(a[0] * D2), b[0] - a[0]), w2 = windAt(a[0], a[1]), from = w2.dir * D2; sum += -w2.spd * Math.cos(from - trk); n++; }
   var comp = Math.round(sum / (n || 1));
-  g += H.rline(p, r, '#c2185b', 2) + head(p, 'WINTEM FL340 (250 hPa) — ' + c.dep + ' → ' + c.dest + ' — vent (10 kt par barbule) et température °C [ESTIMÉ]', 'Composante moyenne sur la route ≈ ' + (comp >= 0 ? '+' : '') + comp + ' kt (' + (comp >= 0 ? 'vent arrière' : 'vent de face') + ') · valeurs climatologiques : vraie prévision sur Windy (niveau 250 hPa)');
+  g += H.rline(p, r, '#ad562d', 2) + head(p, 'WINTEM FL340 (250 hPa) — ' + c.dep + ' → ' + c.dest + ' — vent (10 kt par barbule) et température °C [ESTIMÉ]', 'Composante moyenne sur la route ≈ ' + (comp >= 0 ? '+' : '') + comp + ' kt (' + (comp >= 0 ? 'vent arrière' : 'vent de face') + ') · valeurs climatologiques : vraie prévision sur Windy (niveau 250 hPa)');
   return { svg: H.svgW(p, g, 'WINTEM'), txt: 'WINTEM FL340 ' + c.dep + ' → ' + c.dest + ' [ESTIMÉ] : vents d\'ouest aux latitudes moyennes, vents d\'est faibles sous les tropiques ; composante moyenne sur la route ≈ ' + (comp >= 0 ? '+' : '') + comp + ' kt (' + (comp >= 0 ? 'vent arrière' : 'vent de face') + ').' };
 }
 
@@ -120,11 +120,11 @@ function rwyOf(ic, id){ try { var a = APTS[ic]; if (!id && a && a.rw && a.rw[0])
 function sid(c, H){ if (!c.fw) return null; var ic = c.dep, R = rwyOf(ic, (typeof MI !== 'undefined' && MI && MI.depRw) || null), P = pts(H.route(c)), nx = P[1] ? P[1].n : c.dest, el = (APTS[ic] && APTS[ic].elev) || 0;
   var rot = R.hdg == null ? -45 : R.hdg - 90;
   var inner = '<g transform="rotate(' + rot + ' 368 400)"><rect x="300" y="392" width="140" height="16" fill="#555"/></g><text x="300" y="470" font-size="12" font-weight="700">' + ic + ' RWY ' + esc(R.id) + (R.hdg != null ? ' (' + String(R.hdg).padStart(3, '0') + '°)' : '') + '</text>'
-    + '<path d="M368 400 L470 300 L540 210 L640 130" fill="none" stroke="#c2185b" stroke-width="3"/><circle cx="640" cy="130" r="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="652" y="128" font-size="12" font-weight="700">' + esc(nx) + '</text>'
+    + '<path d="M368 400 L470 300 L540 210 L640 130" fill="none" stroke="#ad562d" stroke-width="3"/><circle cx="640" cy="130" r="6" fill="#fff" stroke="#111" stroke-width="2"/><text x="652" y="128" font-size="12" font-weight="700">' + esc(nx) + '</text>'
     + '<text x="480" y="300" font-size="11">Montée dans l\'axe jusqu\'à 1 500 ft QNH, puis vecteurs radar</text><rect x="40" y="70" width="270" height="110" fill="#f5f5f5" stroke="#111"/><text x="50" y="92" font-size="12" font-weight="700">DÉPART ' + esc(ic) + ' RWY ' + esc(R.id) + '</text><text x="50" y="112" font-size="11">Altitude initiale : FL060 (selon clairance)</text><text x="50" y="130" font-size="11">Premier point de la route : ' + esc(nx) + '</text><text x="50" y="148" font-size="11">Élévation ' + el + ' ft</text>';
   return { svg: '<svg viewBox="0 0 820 520"><rect width="820" height="520" fill="#fff"/><rect x="0" y="0" width="820" height="46" fill="#111"/><text x="12" y="20" fill="#fff" font-size="15" font-weight="700">' + esc(ic) + ' — DÉPART RWY ' + esc(R.id) + ' (SID, schéma)</text><text x="12" y="38" fill="#ccc" font-size="11">' + esc(H.apN(ic)) + ' · rattachement : ' + esc(nx) + '</text>' + inner + '</svg>', txt: 'SID ' + ic + ' ' + R.id + ' (schéma) : montée dans l\'axe ' + (R.hdg != null ? String(R.hdg).padStart(3, '0') + '° ' : '') + 'jusqu\'à 1 500 ft, vecteurs radar vers ' + nx + ', altitude initiale FL060 selon clairance. Exemple pédagogique : la vraie SID est dans l\'AIP du pays.' }; }
 function app(c, H){ if (!c.fw) return null; var ic = c.dest, R = rwyOf(ic, (typeof MI !== 'undefined' && MI && MI.destRw) || null);
-  var inner = '<line x1="80" y1="300" x2="740" y2="300" stroke="#c2185b" stroke-width="3"/><rect x="40" y="292" width="60" height="16" fill="#555"/><text x="40" y="285" font-size="12" font-weight="700">RWY ' + esc(R.id) + '</text>'
+  var inner = '<line x1="80" y1="300" x2="740" y2="300" stroke="#ad562d" stroke-width="3"/><rect x="40" y="292" width="60" height="16" fill="#555"/><text x="40" y="285" font-size="12" font-weight="700">RWY ' + esc(R.id) + '</text>'
     + [[260, 'FAF 5 NM — 1 600 ft AAL'], [480, 'IF 10 NM — 3 000 ft AAL'], [700, 'IAF 15 NM — 4 500 ft AAL']].map(function(q){ return '<path d="M' + q[0] + ' 290 l8 10 l-8 10 l-8 -10 z" fill="#fff" stroke="#111"/><text x="' + (q[0] - 40) + '" y="330" font-size="11">' + q[1] + '</text>'; }).join('')
     + '<path d="M100 440 L700 360" stroke="#1565c0" stroke-width="2"/><text x="520" y="350" font-size="11" fill="#1565c0">Plan de descente 3,0°</text><text x="110" y="460" font-size="11">Minima ILS CAT I : DA 200 ft AAL / RVR 550 m</text>'
     + '<rect x="460" y="70" width="320" height="110" fill="#f5f5f5" stroke="#111"/><text x="470" y="92" font-size="12" font-weight="700">ILS ' + esc(R.id) + ' — ' + esc(H.apN(ic)) + '</text><text x="470" y="112" font-size="11">Axe d\'approche finale : ' + (R.hdg != null ? String(R.hdg).padStart(3, '0') + '°' : '—') + '</text><text x="470" y="130" font-size="11">Remise des gaz : dans l\'axe, 3 000 ft</text>';

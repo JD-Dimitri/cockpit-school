@@ -137,7 +137,7 @@ const EXT = String.raw`(function(){
   bar.innerHTML = '<button type="button" data-z="ck">🔍 Poste</button><button type="button" data-z="win">🔍 Hublot</button><button type="button" data-z="eng">🔍 Moteur</button><button type="button" data-z="">↺ Vue</button>';
   var st = document.createElement('style');
   st.textContent = '#ps-zoom{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(var(--barh,56px) + 70px);display:none;gap:6px;flex-wrap:wrap;justify-content:center}'
-    + '#ps-zoom button{height:38px;padding:0 10px;border-radius:10px;border:1px solid #38bdf8;background:#0d1a26e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer}#ps-zoom button.on{background:#38bdf8;color:#04121c}';
+    + '#ps-zoom button{height:38px;padding:0 10px;border-radius:10px;border:1px solid #38bdf8;background:#1e1c19e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer}#ps-zoom button.on{background:#38bdf8;color:#151310}';
   document.head.appendChild(st); document.body.appendChild(bar);
   bar.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; FOCUS = b.dataset.z || null; fcur = null; try { LK.ty = 0; LK.tp = 0; LK.tz = 1; } catch (er) {}
     bar.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b && !!FOCUS); }); });
@@ -173,7 +173,7 @@ const EXT = String.raw`(function(){
   /* casque-micro et galons (4 pour le commandant, 3 pour le copilote), accrochés aux os du personnage */
   var stripeTex = {};
   function stripes(n){ if (stripeTex[n]) return stripeTex[n]; var c = document.createElement('canvas'); c.width = 64; c.height = 32; var g = c.getContext('2d');
-    g.fillStyle = '#10151f'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#d4af37'; for (var i = 0; i < n; i++) g.fillRect(6 + i * (52 / n), 3, 52 / n - 5, 26);
+    g.fillStyle = '#1b1916'; g.fillRect(0, 0, 64, 32); g.fillStyle = '#d4af37'; for (var i = 0; i < n; i++) g.fillRect(6 + i * (52 / n), 3, 52 / n - 5, 26);
     return (stripeTex[n] = new T.CanvasTexture(c)); }
   function bone(h, name){ var b = null; h.obj.traverse(function(o){ if (!b && o.isBone && o.name === name) b = o; }); return b; }
   function attach(b, mesh, off){ if (!b) return; b.updateMatrixWorld(true); var s = new T.Vector3(); b.getWorldScale(s); var k = 1 / (s.x || 1);

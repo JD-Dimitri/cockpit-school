@@ -36,7 +36,7 @@ export const MOBILE_EXT = String.raw`(function(){
     'html.ps-mob #p3fcu #fcu,html.ps-mob #fcu.fcu320{left:0!important;transform:none!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100vw!important;zoom:.86!important}',
     'html.ps-mob #fcu .mcp{flex-wrap:nowrap!important}',
     'html.ps-mob #ps-prep [data-close]{position:fixed!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:8px!important;left:auto!important;z-index:6!important;width:auto!important;height:auto!important;padding:0!important}',
-    'html.ps-mob #ps-prep [data-close] span{font-size:11px!important;padding:6px 8px!important;line-height:1.15;display:inline-block;max-width:92px;background:#0d1a26f0}',
+    'html.ps-mob #ps-prep [data-close] span{font-size:11px!important;padding:6px 8px!important;line-height:1.15;display:inline-block;max-width:92px;background:#1e1c19f0}',
     'html.ps-mob #ps-prep{padding-bottom:28vh!important}',
     'html.ps-mob #ps-prep h2,html.ps-mob #ps-prep h1{font-size:22px!important;padding-right:96px}'
   ].join('\n');

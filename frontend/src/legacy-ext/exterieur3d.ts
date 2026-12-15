@@ -139,7 +139,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
   /* ---------- caméras cinéma ---------- */
   var CAMS = [['Vue libre', null], ['Côté', [Math.PI / 2, 0.02, 0.85]], ['Face', [Math.PI, 0.06, 0.9]], ['Trois-quarts arrière', [0.5, 0.22, 0.8]], ['Plongée', [0.9, 0.95, 1.1]], ['L\'aile par le hublot', 'win']];
   var btn = document.createElement('button'); btn.id = 'ps-cine'; btn.type = 'button'; btn.textContent = '🎬 Caméra';
-  var css = document.createElement('style'); css.textContent = '#ps-cine{position:fixed;z-index:56;left:10px;top:calc(140px + env(safe-area-inset-top,0px));height:40px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#0d1a26e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer;display:none}';
+  var css = document.createElement('style'); css.textContent = '#ps-cine{position:fixed;z-index:56;left:10px;top:calc(140px + env(safe-area-inset-top,0px));height:40px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#1e1c19e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer;display:none}';
   document.head.appendChild(css); document.body.appendChild(btn);
   function setCam(i){ X.cam = i; var c = CAMS[i]; btn.textContent = '🎬 ' + c[0];
     if (c[1] === 'win') { try { setView('cab'); var sd = A.eye[0] < 0 ? -1 : 1; LK.yaw = LK.ty = -sd * 1.35; LK.pitch = LK.tp = -0.18; } catch (e) {} return; }

@@ -22,11 +22,11 @@ const EXT = String.raw`(function(){
   cv.id = 'ps-wx'; cv.setAttribute('aria-hidden', 'true');
   var css = D.createElement('style');
   css.textContent = '#ps-wx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#ps-precip{display:none!important}'
-    + '#ps-wxb{position:fixed;z-index:61;right:10px;top:calc(92px + env(safe-area-inset-top,0px));height:44px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#0d1a26e6;color:#e0f2fe;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px #0008}'
-    + '#ps-wxp{position:fixed;z-index:3500;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;max-height:78vh;overflow:auto;background:#0d1a26;color:#e8eef2;border:2px solid #38bdf8;border-radius:16px;padding:12px 12px 14px;box-shadow:0 12px 40px #000c;font:14px/1.4 Inter,sans-serif}'
+    + '#ps-wxb{position:fixed;z-index:61;right:10px;top:calc(92px + env(safe-area-inset-top,0px));height:44px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#1e1c19e6;color:#e0f2fe;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px #0008}'
+    + '#ps-wxp{position:fixed;z-index:3500;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;max-height:78vh;overflow:auto;background:#1e1c19;color:#e8eef2;border:2px solid #38bdf8;border-radius:16px;padding:12px 12px 14px;box-shadow:0 12px 40px #000c;font:14px/1.4 Inter,sans-serif}'
     + '#ps-wxp .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#ps-wxp .hd b{flex:1;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.05em;color:#7dd3fc;text-transform:uppercase}'
     + '#ps-wxp .x{background:none;border:0;color:#cbd5e1;font-size:22px;cursor:pointer}#ps-wxp .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}'
-    + '#ps-wxp .c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1px solid #23384c;background:#122233;color:#e8eef2;text-align:left;cursor:pointer;min-height:84px}'
+    + '#ps-wxp .c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1px solid #23384c;background:#262421;color:#e8eef2;text-align:left;cursor:pointer;min-height:84px}'
     + '#ps-wxp .c .e{font-size:26px;line-height:1}#ps-wxp .c b{font-size:15px}#ps-wxp .c small{color:#94a3b8;font-size:12px}#ps-wxp .c.now{border-color:#3ddc84;box-shadow:0 0 0 2px #3ddc8455}'
     + '#ps-wxp .nt{margin-top:8px;color:#94a3b8;font-size:12px}';
   D.head.appendChild(css); D.body.appendChild(cv);
@@ -38,11 +38,11 @@ const EXT = String.raw`(function(){
       '#ps-wxp .ex{background:#0a2a1c;border:1px solid #3ddc8466;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:600;color:#bbf7d0}'
     + '#ps-wxp h4{margin:12px 0 6px;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7dd3fc}#ps-wxp h4 small{text-transform:none;letter-spacing:0;color:#94a3b8;font:400 12px Inter,sans-serif}'
     + '#ps-wxp .gl{color:#94a3b8;font-size:11.5px;margin:6px 0 3px}#ps-wxp .ch{display:flex;flex-wrap:wrap;gap:6px}'
-    + '#ps-wxp .k{text-transform:none;letter-spacing:0;display:inline-flex;flex-direction:column;align-items:flex-start;max-width:200px;padding:7px 10px;border-radius:10px;border:1px solid #2b4459;background:#122233;color:#e8eef2;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}'
+    + '#ps-wxp .k{text-transform:none;letter-spacing:0;display:inline-flex;flex-direction:column;align-items:flex-start;max-width:200px;padding:7px 10px;border-radius:10px;border:1px solid #2b4459;background:#262421;color:#e8eef2;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}'
     + '#ps-wxp .k.on{border-color:#3ddc84;background:#123524;box-shadow:0 0 0 2px #3ddc8444}#ps-wxp .k.no{opacity:.45;cursor:not-allowed;font-weight:500}#ps-wxp .k small{font:400 11px/1.25 Inter,sans-serif;color:#fca5a5;margin-top:2px}'
     + '#ps-wxp .ic{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:none;flex-direction:row}#ps-wxp .ic .t{flex:1}#ps-wxp .ic .t b{display:block}#ps-wxp .ic .t span{display:block;font:400 12px/1.35 Inter,sans-serif;color:#cbd5e1;margin-top:2px}'
     + '#ps-wxp .ic small{color:#94a3b8}#ps-wxp .ic img{width:96px;border-radius:6px;border:1px solid #2b4459;cursor:zoom-in;flex:none}#ps-wxp .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
-    + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#0d2236;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
+    + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
     + '#ps-wximg{position:fixed;inset:0;z-index:3600;background:#000d;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}#ps-wximg img{max-width:100%;max-height:100%;border-radius:8px}' }));
   var WS_IMG = '__WS_IMG__';
   var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'ps-wxb'; btn.textContent = '🌦 Météo · incidents'; btn.title = 'Incidents et exercices : météo combinable et incidents météorologiques';
@@ -61,7 +61,7 @@ const EXT = String.raw`(function(){
     MB = { la0: la0, la1: la1, lo0: lo0, lo1: lo1, W: W, H: H, cl: cl }; return MB; }
   function xy(b, la, lo){ return [(lo - b.lo0) / (b.lo1 - b.lo0) * b.W, (b.la1 - la) / (b.la1 - b.la0) * b.H]; }
   function mini(){ try {
-    var b = box(), D = APTS[ATC.dep], Z = MI && APTS[MI.dest], o = '<svg id="ps-wxmap" viewBox="0 0 ' + b.W + ' ' + b.H.toFixed(0) + '" style="width:100%;background:#0b2034;border:1px solid #2b4459;border-radius:8px;cursor:crosshair;touch-action:manipulation" role="img" aria-label="Carte : touchez pour placer la météo">';
+    var b = box(), D = APTS[ATC.dep], Z = MI && APTS[MI.dest], o = '<svg id="ps-wxmap" viewBox="0 0 ' + b.W + ' ' + b.H.toFixed(0) + '" style="width:100%;background:#22201d;border:1px solid #2b4459;border-radius:8px;cursor:crosshair;touch-action:manipulation" role="img" aria-label="Carte : touchez pour placer la météo">';
     if (D && Z && typeof gcFrac === 'function') { var pts = []; for (var i = 0; i <= 24; i++) { var q = gcFrac(D.lat, D.lon, Z.lat, Z.lon, i / 24); pts.push(xy(b, q[0], q[1]).map(function(v){ return v.toFixed(1); }).join(',')); }
       o += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#e04ad8" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
     var kpx = b.W / ((b.lo1 - b.lo0) * 111.32 * b.cl);

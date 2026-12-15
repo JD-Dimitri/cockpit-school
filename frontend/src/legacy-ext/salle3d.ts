@@ -43,7 +43,7 @@ export const SALLE3D_EXT = String.raw`(function(){
     var win = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.0), new THREE.MeshBasicMaterial({ map: apron })); win.position.set(1.55, 1.55, -1.54); g.add(win);
     box(g, 2.5, 0.06, 0.08, std(0x5b6168), 1.55, 1.03, -1.52); box(g, 2.5, 0.06, 0.08, std(0x5b6168), 1.55, 2.07, -1.52);
     // écran météo et horloge UTC au mur
-    var wx = tex(512, 288, function(q, w, hh){ q.fillStyle = '#06121f'; q.fillRect(0, 0, w, hh); q.fillStyle = '#38bdf8'; q.font = 'bold 22px monospace'; q.fillText('MÉTÉO · ' + dep + ' → ' + dst, 16, 34);
+    var wx = tex(512, 288, function(q, w, hh){ q.fillStyle = '#161411'; q.fillRect(0, 0, w, hh); q.fillStyle = '#38bdf8'; q.font = 'bold 22px monospace'; q.fillText('MÉTÉO · ' + dep + ' → ' + dst, 16, 34);
       q.fillStyle = '#9ef0b5'; q.font = '17px monospace'; ['METAR ' + dep + ' 27012KT 9999 FEW030 08/03 Q1018', 'TAF   ' + dep + ' 27010KT 9999 SCT035', 'METAR ' + dst + ' 09008KT CAVOK 14/06 Q1020', 'SIGMET : NIL   NOTAM : 4 en vigueur', '[SIMULÉ]'].forEach(function(l, i){ q.fillText(l, 16, 78 + i * 34); }); });
     var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.73), std(0x000000, wx, true)); scr.position.set(-0.85, 1.6, -1.54); g.add(scr); box(g, 1.38, 0.8, 0.04, std(0x202326), -0.85, 1.6, -1.57);
     var clk = tex(128, 128, function(q){ q.fillStyle = '#fff'; q.beginPath(); q.arc(64, 64, 60, 0, 7); q.fill(); q.strokeStyle = '#222'; q.lineWidth = 5; q.stroke(); q.fillStyle = '#222'; q.font = 'bold 14px sans-serif'; q.fillText('UTC', 50, 98); q.lineWidth = 4; q.beginPath(); q.moveTo(64, 64); q.lineTo(64, 22); q.moveTo(64, 64); q.lineTo(94, 72); q.stroke(); });
@@ -59,7 +59,7 @@ export const SALLE3D_EXT = String.raw`(function(){
       q.strokeStyle = '#d0006f'; q.lineWidth = 3; q.beginPath(); q.moveTo(30, 170); q.lineTo(140, 90); q.lineTo(270, 40); q.stroke(); q.fillStyle = '#222'; q.font = 'bold 12px sans-serif'; q.fillText(dep, 14, 188); q.fillText(dst, 248, 32); }), -0.5, -0.05, -0.2);
     paper(g, 0.21, 0.297, doc('DOSSIER MÉTÉO', ['TEMSI EUROC', 'WINTEM FL050-FL450', 'METAR / TAF', 'SIGMET'], '#1f5a3a'), 0.48, -0.02, 0.25);
     // tablette EFB, calculatrice, casquette, café
-    var efb = tex(256, 180, function(q, w, hh){ q.fillStyle = '#0b0f14'; q.fillRect(0, 0, w, hh); q.fillStyle = '#e9eef3'; q.fillRect(8, 8, w - 16, hh - 16); q.strokeStyle = '#555'; for (var i = 0; i < 5; i++) { q.strokeRect(14 + i * 46, 14, 42, 22); } q.strokeStyle = '#000'; q.beginPath(); q.arc(128, 110, 46, 0, 7); q.stroke(); q.beginPath(); q.moveTo(128, 60); q.lineTo(128, 160); q.stroke(); q.fillStyle = '#000'; q.font = '10px sans-serif'; q.fillText('ILS RWY', 110, 52); });
+    var efb = tex(256, 180, function(q, w, hh){ q.fillStyle = '#14120f'; q.fillRect(0, 0, w, hh); q.fillStyle = '#e9eef3'; q.fillRect(8, 8, w - 16, hh - 16); q.strokeStyle = '#555'; for (var i = 0; i < 5; i++) { q.strokeRect(14 + i * 46, 14, 42, 22); } q.strokeStyle = '#000'; q.beginPath(); q.arc(128, 110, 46, 0, 7); q.stroke(); q.beginPath(); q.moveTo(128, 60); q.lineTo(128, 160); q.stroke(); q.fillStyle = '#000'; q.font = '10px sans-serif'; q.fillText('ILS RWY', 110, 52); });
     var tb = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.012, 0.18), [std(0x111111), std(0x111111), std(0x111111, efb, true), std(0x111111), std(0x111111), std(0x111111)]); tb.position.set(0.05, 0.768, 0.33); tb.rotation.y = -0.15; g.add(tb);
     box(g, 0.08, 0.015, 0.15, std(0x2a2a2a), 0.3, 0.768, 0.3);
     var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.09, 16), std(0xf2f2f2)); cup.position.set(0.62, 0.805, 0.15); g.add(cup);
@@ -81,7 +81,7 @@ export const SALLE3D_EXT = String.raw`(function(){
     var R = document.getElementById('ps-prep'); if (!R || R.style.display === 'none') return;
     var room = R.querySelector('.room'); if (!room) return;
     if (!cv) { cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = 'ps-salle3d'; cv.title = 'Bureau de préparation des vols (scène simulée)';
-      cv.style.cssText = 'display:block;width:100%;max-width:720px;aspect-ratio:' + W + '/' + H + ';border-radius:10px;margin:0 0 8px;border:1px solid #2b4459;cursor:pointer;background:#0b1622';
+      cv.style.cssText = 'display:block;width:100%;max-width:720px;aspect-ratio:' + W + '/' + H + ';border-radius:10px;margin:0 0 8px;border:1px solid #2b4459;cursor:pointer;background:#1a1815';
       cv.onclick = function(){ SL.cam = (SL.cam + 1) % VIEWS.length; lastT = 0; }; cx = cv.getContext('2d'); img = cx.createImageData(W, H); buf = new Uint8Array(W * H * 4); }
     if (cv.parentNode !== room) room.insertBefore(cv, room.firstChild);
     var now = performance.now(); if (now - lastT < 160) return; lastT = now;

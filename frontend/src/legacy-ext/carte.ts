@@ -17,8 +17,8 @@ var L = window.L;   // Leaflet (window.L), même si le moteur a une variable glo
 var MP = window.__PS_MAP2__ = { on:false, map:null };
 try { MP.on = localStorage.getItem('cs-map-sat') === '1'; } catch (e) {}
 var css = document.createElement('style');
-css.textContent = '#mapw .lfl{position:absolute;left:0;right:0;z-index:2;background:#0b1622}#mapw .lfl[hidden]{display:none}' +
-  '#mapw .mh [data-sat].on{background:#e04ad8;color:#fff;border-color:#e04ad8}#mapw .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:normal}' +
+css.textContent = '#mapw .lfl{position:absolute;left:0;right:0;z-index:2;background:#1a1815}#mapw .lfl[hidden]{display:none}' +
+  '#mapw .mh [data-sat].on{background:#ff6a1a;color:#fff;border-color:#ff6a1a}#mapw .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:normal}' +
   '#mapw .lfl .off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#9fb1c1;font:12px Inter,sans-serif;z-index:500;pointer-events:none}' +
   '.ps-ac{font-size:22px;line-height:22px;text-shadow:0 0 3px #000}';
 document.head.appendChild(css);
@@ -40,7 +40,7 @@ function make(W){
   var m = L.map(d, { zoomControl:false, attributionControl:true, worldCopyJump:true, preferCanvas:true }).setView([S.lat, S.lon], 8);
   m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   var B = layers(), first = B[Object.keys(B)[0]]; first.addTo(m); L.control.layers(B, null, { position:'topright', collapsed:true }).addTo(m);
-  MP.route = L.polyline([], { color:'#e04ad8', weight:2, dashArray:'6 6' }).addTo(m);
+  MP.route = L.polyline([], { color:'#ff6a1a', weight:2, dashArray:'6 6' }).addTo(m);
   MP.track = L.polyline([], { color:'#ffd166', weight:2 }).addTo(m);
   MP.dest = L.circleMarker([0, 0], { radius:6, color:'#3fd0ff', weight:2, fillOpacity:0.3 }).addTo(m);
   MP.ac = L.marker([S.lat, S.lon], { icon:L.divIcon({ className:'ps-ac', html:'<div>✈</div>', iconSize:[22, 22], iconAnchor:[11, 11] }), interactive:false, keyboard:false }).addTo(m);

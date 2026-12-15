@@ -45,7 +45,7 @@ export const METEO3D_EXT = String.raw`(function(){
       if (air) { g.lineWidth = d.r * 0.8; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x + (d.x < CW / 2 ? 6 : -6), d.y + 10 + d.r * 4); g.stroke(); }
       else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
     if (rate || rain > 0) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
-      g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#2a2e33'; g.lineWidth = 2; g.stroke(); }
+      g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#353330'; g.lineWidth = 2; g.stroke(); }
     W.drops = D.length; tex.needsUpdate = true;
   }
   /* ---------- S2.3 : éclair dans le poste et la cabine ---------- */

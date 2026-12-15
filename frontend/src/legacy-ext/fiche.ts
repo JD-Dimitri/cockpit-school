@@ -12,13 +12,13 @@ var IMG = __IMG__;
 var BYP = 0; window.__PS_BYP__ = 0;
 var st = document.createElement('style');
 st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,8,14,.86);overflow:auto;padding:16px}'
- + '#ps-fiche .w{max-width:760px;margin:0 auto;background:#0b1622;border:1px solid #1f3a52;border-radius:14px;padding:16px;color:#e6f1fa;font:14px/1.45 Inter,system-ui,sans-serif}'
- + '#ps-fiche .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#ps-fiche .top button{font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:9px;border:1px solid #3fd0ff;background:#0d2232;color:#fff}'
+ + '#ps-fiche .w{max-width:760px;margin:0 auto;background:#1a1815;border:1px solid #1f3a52;border-radius:14px;padding:16px;color:#e6f1fa;font:14px/1.45 Inter,system-ui,sans-serif}'
+ + '#ps-fiche .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#ps-fiche .top button{font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:9px;border:1px solid #3fd0ff;background:#24221f;color:#fff}'
  + '#ps-fiche img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:10px 0 2px}#ps-fiche figcaption{font-size:11px;opacity:.6}'
  + '#ps-fiche h2{margin:10px 0 2px;font-size:22px}#ps-fiche .sub{opacity:.75;margin:0 0 8px}#ps-fiche h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#3fd0ff}'
- + '#ps-fiche table{width:100%;border-collapse:collapse}#ps-fiche th,#ps-fiche td{padding:5px 4px;border-bottom:1px solid #1a2f42;text-align:left;font-size:13px}#ps-fiche th{font-weight:500;opacity:.75}'
- + '#ps-fiche .go{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid #3fd0ff;background:#0d2232;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}'
- + '#ps-fiche .go.full{border-color:#e05ad8;background:#1d0f24}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}';
+ + '#ps-fiche table{width:100%;border-collapse:collapse}#ps-fiche th,#ps-fiche td{padding:5px 4px;border-bottom:1px solid #32302d;text-align:left;font-size:13px}#ps-fiche th{font-weight:500;opacity:.75}'
+ + '#ps-fiche .go{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid #3fd0ff;background:#24221f;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}'
+ + '#ps-fiche .go.full{border-color:#ff7a2a;background:#1c1a17}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}';
 document.head.appendChild(st);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function n(v, u, d){ return v == null || isNaN(v) ? null : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d || 0 }) + (u ? ' ' + u : ''); }
@@ -149,6 +149,6 @@ export const ficheScript = (images: Record<string, string>, start = false): stri
 
 /** Écran « Démarrer » (demande de l'auteur du 20/11 20:27, affiché une seule fois : 21/11 00:01). */
 const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisissez un appareil : sa fiche vous le présente, puis vous choisissez votre vol (parcours guidé ou automatique, vol libre, mission, scénario). Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";
-const START_CSS = "#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0c1a2a,#03070c);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#e05ad8}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:0;border-radius:12px;background:#b0309f;color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}";
+const START_CSS = "#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1e1c19,#0c0a07);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#ff7a2a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:0;border-radius:12px;background:#c8401a;color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}";
 /** Texte à poser juste après <body> : l'écran « Démarrer » est visible dès la première image, avant le menu du moteur. */
 export const startEarly = (): string => '<style>' + START_CSS + '</style><div id="ps-start">' + START_HTML + '</div>';

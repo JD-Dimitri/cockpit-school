@@ -69,7 +69,7 @@ export const MARCHE_EXT = String.raw`(function(){
   var b = null;
   function btn(){
     if (!b) { b = document.createElement('button'); b.id = 'ps-marche-vue'; b.type = 'button';
-      b.style.cssText = 'position:fixed;right:12px;top:58px;z-index:60;padding:8px 12px;border-radius:10px;border:1px solid #4aa3ff;background:#0d1b2aee;color:#d8ecff;font:600 13px system-ui;cursor:pointer';
+      b.style.cssText = 'position:fixed;right:12px;top:58px;z-index:60;padding:8px 12px;border-radius:10px;border:1px solid #4aa3ff;background:#1f1d1aee;color:#d8ecff;font:600 13px system-ui;cursor:pointer';
       b.onclick = function(e){ e.stopPropagation(); setTp(!MW.tp); }; document.body.appendChild(b); }
     var on = typeof view !== 'undefined' && view === 'walk';
     b.hidden = !on; b.textContent = MW.tp ? '👁 Vue : pilote (3e personne)' : '👁 Vue : subjective';

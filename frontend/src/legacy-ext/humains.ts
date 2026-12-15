@@ -104,7 +104,7 @@ function bone(root, re){ var b = null; root.traverse(function(o){ if (!b && o.is
    pilotes = galons d'épaule (4 barrettes or pour le commandant, 3 pour le copilote), ailes dorées sur la poitrine, cravate sombre ;
    PNC = col de chemisier blanc, foulard rouge (femme) ou cravate (homme), boutons dorés ; tous = ceinture sombre. */
 var STRIPES = {};
-function stripeTex(n){ if (STRIPES[n]) return STRIPES[n]; var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d'); g.fillStyle = '#0d1018'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#d4af37';
+function stripeTex(n){ if (STRIPES[n]) return STRIPES[n]; var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d'); g.fillStyle = '#161411'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#d4af37';
   for (var k = 0; k < n; k++) g.fillRect(70 - k * 15, 4, 8, 24); var t = new THREE.CanvasTexture(c); STRIPES[n] = t; return t; }
 function pin(obj, b, wp, wq, mesh){ var bq = new THREE.Quaternion(), bs = new THREE.Vector3(); b.updateMatrixWorld(true); b.getWorldQuaternion(bq); b.getWorldScale(bs); mesh.position.copy(b.worldToLocal(wp.clone())); mesh.quaternion.copy(bq.invert().multiply(wq || new THREE.Quaternion())); mesh.scale.set(1 / bs.x, 1 / bs.y, 1 / bs.z); b.add(mesh); }
 function uniform(obj, tpl, body, f, pilot, rank, s){ if (!body) return; var B = function(n){ return bone(obj, new RegExp('^' + n + '$', 'i')); };

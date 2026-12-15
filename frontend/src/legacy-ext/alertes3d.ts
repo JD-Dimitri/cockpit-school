@@ -92,7 +92,7 @@ export const ALERTES3D_EXT = String.raw`(function(){
     var dest = ''; try { dest = MI && MI.dest || ''; } catch (e) {}
     q.fillText('ILS ou LOC — ' + (dest || 'DEST'), 12, 26); q.font = '11px sans-serif'; q.fillText('Carte d\'approche [SIMULÉ] — ne pas utiliser en vol réel', 12, 44);
     q.strokeStyle = '#111'; q.lineWidth = 1; q.strokeRect(12, 56, 276, 230);
-    q.strokeStyle = '#7a1fa0'; q.lineWidth = 3; q.beginPath(); q.moveTo(150, 280); q.lineTo(150, 80); q.stroke();
+    q.strokeStyle = '#984c28'; q.lineWidth = 3; q.beginPath(); q.moveTo(150, 280); q.lineTo(150, 80); q.stroke();
     q.fillStyle = '#111'; q.fillRect(146, 240, 8, 40); q.beginPath(); q.arc(150, 120, 6, 0, 7); q.stroke();
     q.font = '10px sans-serif'; q.fillText('FAF 3000', 160, 124); q.fillText('MAPt', 160, 236);
     q.strokeStyle = '#111'; q.lineWidth = 1.5; q.beginPath(); q.moveTo(20, 360); q.lineTo(120, 360); q.lineTo(280, 300); q.stroke(); q.fillText('3.0° GS', 200, 320);

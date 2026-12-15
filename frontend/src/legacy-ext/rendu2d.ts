@@ -18,7 +18,7 @@ export const RENDU2D_EXT = String.raw`(function(){
     for (var y = 0; y < 192; y += 3) { q.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.05) + ')'; q.fillRect(0, y, 192, 1); } return c; })();
   var pat = null;
   function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-  function screw(g, x, y, s){ var gr = g.createRadialGradient(x - s * 0.3, y - s * 0.3, 0, x, y, s); gr.addColorStop(0, '#c8ced4'); gr.addColorStop(0.6, '#6b737b'); gr.addColorStop(1, '#2b2f33');
+  function screw(g, x, y, s){ var gr = g.createRadialGradient(x - s * 0.3, y - s * 0.3, 0, x, y, s); gr.addColorStop(0, '#c8ced4'); gr.addColorStop(0.6, '#6b737b'); gr.addColorStop(1, '#363431');
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, s, 0, 7); g.fill(); g.strokeStyle = 'rgba(20,22,25,.85)'; g.lineWidth = Math.max(0.8, s * 0.28); g.beginPath(); g.moveTo(x - s * 0.6, y - s * 0.2); g.lineTo(x + s * 0.6, y + s * 0.2); g.stroke(); }
   /* cadre d'écran */
   var _scr = screen;
@@ -26,12 +26,12 @@ export const RENDU2D_EXT = String.raw`(function(){
     if (R2.on && g === CK.g && w > 30 && h > 30) { try {
       var b = Math.max(5, Math.min(w, h) * 0.055), X = x - b, Y = y - b, W = w + 2 * b, H = h + 2 * b + (w > 110 ? b * 1.3 : 0);
       g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = b * 1.6; g.shadowOffsetY = b * 0.4;
-      var gr = g.createLinearGradient(0, Y, 0, Y + H); gr.addColorStop(0, '#4a5057'); gr.addColorStop(0.08, '#30353a'); gr.addColorStop(0.92, '#23272b'); gr.addColorStop(1, '#141619');
+      var gr = g.createLinearGradient(0, Y, 0, Y + H); gr.addColorStop(0, '#4a5057'); gr.addColorStop(0.08, '#3c3a37'); gr.addColorStop(0.92, '#2d2b28'); gr.addColorStop(1, '#141619');
       g.fillStyle = gr; rr(g, X, Y, W, H, b * 0.9); g.fill(); g.restore();
       g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; rr(g, X + 0.5, Y + 0.5, W - 1, H - 1, b * 0.9); g.stroke();
       var s = Math.max(1.6, b * 0.28); screw(g, X + b * 0.5, Y + b * 0.5, s); screw(g, X + W - b * 0.5, Y + b * 0.5, s); screw(g, X + b * 0.5, Y + H - b * 0.5, s); screw(g, X + W - b * 0.5, Y + H - b * 0.5, s);
       if (w > 110) { var n = 5, bw = w * 0.11, bh = b * 0.75, by = y + h + b * 0.55; for (var i = 0; i < n; i++) { var bx = x + w * 0.12 + i * (w * 0.76 - bw) / (n - 1);
-        var gb = g.createLinearGradient(0, by, 0, by + bh); gb.addColorStop(0, '#5b6168'); gb.addColorStop(1, '#2a2e33'); g.fillStyle = gb; rr(g, bx, by, bw, bh, bh * 0.25); g.fill();
+        var gb = g.createLinearGradient(0, by, 0, by + bh); gb.addColorStop(0, '#5b6168'); gb.addColorStop(1, '#353330'); g.fillStyle = gb; rr(g, bx, by, bw, bh, bh * 0.25); g.fill();
         g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx + 2, by + 1, bw - 4, 1); } }
       R2.rects.push([x, y, w, h]);
     } catch (e) { R2.err = String(e && e.message || e); } }
@@ -40,7 +40,7 @@ export const RENDU2D_EXT = String.raw`(function(){
   /* lunette des instruments ronds */
   if (typeof bezel === 'function') { var _bz = bezel; bezel = function(g, cx, cy, r){ var res = _bz.apply(this, arguments);
       if (R2.on && g === CK.g && r > 8) { try { g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = r * 0.18; g.shadowOffsetY = r * 0.05;
-        var gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, '#d9dee3'); gr.addColorStop(0.35, '#7a828a'); gr.addColorStop(0.65, '#2f3439'); gr.addColorStop(1, '#9aa2a9');
+        var gr = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r); gr.addColorStop(0, '#d9dee3'); gr.addColorStop(0.35, '#7a828a'); gr.addColorStop(0.65, '#3b3936'); gr.addColorStop(1, '#9aa2a9');
         g.strokeStyle = gr; g.lineWidth = Math.max(2, r * 0.09); g.beginPath(); g.arc(cx, cy, r * 1.06, 0, 7); g.stroke(); g.restore();
         var s = Math.max(1.4, r * 0.06); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(q){ screw(g, cx + q[0] * r * 1.0, cy + q[1] * r * 1.0, s); });
         R2.circ.push([cx, cy, r * 1.12]); } catch (e) { R2.err = String(e && e.message || e); } }

@@ -25,7 +25,7 @@ const EXT = String.raw`(function(){
   }
   run(); setInterval(run, 3000);
   var st = document.createElement('style');
-  st.textContent = '.fx{display:block;margin:0 0 4px;padding:4px 8px;border-left:3px solid #38bdf8;background:#0b2130;color:#bae6fd;border-radius:4px;font-size:.95em;line-height:1.45;user-select:text}.fx b{color:#7dd3fc;font-size:inherit;font-weight:700}';
+  st.textContent = '.fx{display:block;margin:0 0 4px;padding:4px 8px;border-left:3px solid #38bdf8;background:#22201d;color:#bae6fd;border-radius:4px;font-size:.95em;line-height:1.45;user-select:text}.fx b{color:#7dd3fc;font-size:inherit;font-weight:700}';
   document.head.appendChild(st);
   window.__PS_FX__ = { F: FX.F, W: FX.W, count: function(){ return n; }, run: run };
 })();`;

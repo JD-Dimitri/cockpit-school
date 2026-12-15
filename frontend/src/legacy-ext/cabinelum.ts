@@ -23,7 +23,7 @@ export const CABINELUM_EXT = String.raw`(function(){
     return { mode: 'jour', c: [1, 1, 1], night: night };
   }
   function signTex(on){ var c = document.createElement('canvas'); c.width = 128; c.height = 48; var g = c.getContext('2d');
-    g.fillStyle = '#2a2e33'; g.fillRect(0, 0, 128, 48); g.fillStyle = on ? '#f4f6f8' : '#4a4f56';
+    g.fillStyle = '#353330'; g.fillRect(0, 0, 128, 48); g.fillStyle = on ? '#f4f6f8' : '#4a4f56';
     g.font = '700 26px Inter,sans-serif'; g.textAlign = 'center'; g.fillText('🚭', 34, 34); g.fillText('🔒', 94, 34);
     g.strokeStyle = on ? '#f4f6f8' : '#4a4f56'; g.lineWidth = 2; g.strokeRect(4, 4, 120, 40); return new T.CanvasTexture(c); }
   var TEX_ON = signTex(true), TEX_OFF = signTex(false);

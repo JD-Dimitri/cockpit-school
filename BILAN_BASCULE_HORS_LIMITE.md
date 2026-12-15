@@ -260,3 +260,8 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 
 - Branche `meteo-pays`. Voir MAJ-2 MOBILE-PASSAGERS : détection du téléphone corrigée, repli sur silhouettes simples si le GPU refuse les personnages 3D. Non reproduit en émulation ; retour de l'auteur attendu.
 - Tests : emb_voir 48/48, cabine3d 10/10, humains 5/5.
+
+## Mise à jour 15/12/2026 — design « cockpit de luxe »
+
+- Branche `meteo-pays`. Nouveau `frontend/src/legacy-ext/theme.ts` (injecté en dernier) + thème dans `styles.css` ; palette convertie dans le moteur et les extensions (voir MAJ-2 DESIGN-COCKPIT-LUXE). Captures : accueil, cours, démarrage, salle de préparation, vol guidé, poste, pédestal, plafonnier, embarquement (PC et téléphone).
+- Tests : front 48/48. Prochaine action : retour de l'auteur sur le design, puis affinage écran par écran.

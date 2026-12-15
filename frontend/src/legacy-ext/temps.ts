@@ -83,7 +83,7 @@ setInterval(function(){
 
 /* ---------- 3. bandeau « arrivée » ---------- */
 var css = document.createElement('style');
-css.textContent = '#ps-eta{position:fixed;z-index:31;left:8px;font:600 12px Inter,sans-serif;color:#e8eef2;background:#0b1622e6;border:1px solid #2b3d50;border-radius:8px;padding:5px 9px;pointer-events:none;max-width:min(460px,calc(100vw - 16px))}' +
+css.textContent = '#ps-eta{position:fixed;z-index:31;left:8px;font:600 12px Inter,sans-serif;color:#e8eef2;background:#1a1815e6;border:1px solid #2b3d50;border-radius:8px;padding:5px 9px;pointer-events:none;max-width:min(460px,calc(100vw - 16px))}' +
   '#ps-eta b{color:#3fd0ff}#ps-eta .w{color:#ffd166}' +
   '#ckl .bd{height:min(60vh,540px);max-height:none!important;overscroll-behavior:contain}' +
   '#b-ret{white-space:nowrap}';
