@@ -94,7 +94,7 @@ with sync_playwright() as p:
             ver = frame.evaluate('typeof AC==="object" ? Object.keys(AC).length : 0')
             if ver == 8: break
             pg.wait_for_timeout(200)
-        check(f'[{tag}] simulateur : moteur d\'origine chargé (8 appareils)', ver == 8, str(ver))
+        check(f'[{tag}] simulateur : moteur d\'origine chargé (9 appareils, Rafale M compris)', ver == 9, str(ver))
         intro = {}
         for _ in range(25):
             intro = frame.evaluate("(() => { const i = document.getElementById('intro'); const s = i && i.querySelector('.skip'); return { shown: !!i && !i.hidden, skip: !!s && getComputedStyle(s).display !== 'none', later: !!i && /Plus tard/.test(i.textContent) }; })()")

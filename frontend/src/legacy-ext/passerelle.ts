@@ -41,7 +41,7 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
   var roof = box(W + 2, 0.8, Dp + 3, mat(0x6f767d)); roof.position.set(G.xr - 6, G.g + H + 0.4, G.zt - Dp / 2 + 1); term.add(roof); grp.add(term);
   /* liaison fixe aérogare → rotonde, et rotonde sur son pilier */
   var lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk);
-  var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot);
+  var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot); B.rot = [rot, lk];
   var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil);
   /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
   /* chaque section : plancher, toit, bas de paroi opaques et grandes vitres latérales (on voit les personnes marcher) */
@@ -59,7 +59,25 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
   grp.add(B.leg);
   /* marquage au sol : ligne de guidage jaune vers le poste */
   var line = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 40), mat(0xf2c200)); line.rotation.x = -Math.PI / 2; line.position.set(0, G.g + 0.03, -8); grp.add(line);
+  door(grp, G);
   B.g = grp; B.ac = ACK; anc().add(grp); place(); }
+/* porte avant gauche L1 (15/12/2026 18:18, demande de l'auteur : « bien que la passerelle soit collée à l'avion, il n'y a pas d'ouverture sur
+   l'avion ») : encadrement, ouverture sombre éclairée de l'intérieur et vantail qui, comme sur les Airbus et les Boeing, sort vers l'extérieur
+   puis glisse vers l'avant, parallèle au fuselage. La porte s'ouvre quand la passerelle est à poste et se referme quand elle se retire.
+   Dimensions de la porte d'un avion de ligne (≈ 0,82 × 1,85 m) [ESTIMÉ]. */
+function patch(R, y0, y1, w, m){ var n = 14, pos = [], idx = [], a0 = Math.asin(Math.max(-0.99, Math.min(0.99, y0 / R))), a1 = Math.asin(Math.max(-0.99, Math.min(0.99, y1 / R)));
+  for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n, x = -R * Math.cos(a), y = R * Math.sin(a); pos.push(x, y, -w / 2, x, y, w / 2); if (i < n) { var k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); var me = new THREE.Mesh(g, m); me.material.side = THREE.DoubleSide; return me; }
+function door(grp, G){ try { var R = G.R, y0 = G.yf - 0.02, y1 = G.yf + 1.85, d = new THREE.Group(); d.name = 'ps-porte-L1';
+    var frame = patch(R + 0.006, y0 - 0.07, y1 + 0.07, 0.98, new THREE.MeshLambertMaterial({ color: 0x8c949c })); d.add(frame);
+    var hole = patch(R + 0.012, y0, y1, 0.82, new THREE.MeshLambertMaterial({ color: 0x15120e, emissive: new THREE.Color(0x3a2a14) })); d.add(hole);   /* entrée de cabine éclairée */
+    var sill = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.82), new THREE.MeshLambertMaterial({ color: 0x6d747b })); sill.position.set(-Math.sqrt(Math.max(0, R * R - y0 * y0)) + 0.2, y0, 0); d.add(sill);
+    var leaf = new THREE.Group(), lp = patch(R + 0.02, y0 + 0.02, y1 - 0.02, 0.8, new THREE.MeshLambertMaterial({ color: 0xf1f3f5 })); leaf.add(lp);
+    var win = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshLambertMaterial({ color: 0x1c2a36 })), wy = G.yf + 1.25, wx = -Math.sqrt(Math.max(0, R * R - wy * wy)) - 0.03; win.position.set(wx, wy, 0); win.rotation.y = -Math.PI / 2; leaf.add(win);
+    var hdl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.28), new THREE.MeshLambertMaterial({ color: 0x5a6168 })), hy = G.yf + 0.95; hdl.position.set(-Math.sqrt(Math.max(0, R * R - hy * hy)) - 0.04, hy, 0.12); leaf.add(hdl);
+    d.add(leaf); d.position.z = G.zd; grp.add(d); B.door = { g: d, leaf: leaf, hole: hole, o: 0 }; doorSet(0); } catch (e) {} }
+function doorSet(o){ var D = B.door; if (!D) return; D.o = o; var a = Math.min(1, o * 2), b = Math.max(0, o * 2 - 1);   /* sortie vers l'extérieur puis glissement vers l'avant */
+  D.leaf.position.set(-0.42 * a, 0, -0.98 * b); D.hole.visible = o > 0.02; }
 /* position du tunnel et de la cabine selon l'avancée (0 = rentrée, 1 = à la porte) */
 function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) * 4.5;
   var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.05; B.cab.position.set(cx, cy, cz);
@@ -119,9 +137,9 @@ function board(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 
   L.forEach(function(p, i){ var arr = D + (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); B.delay = D; return D; }
 function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); }); B.walkers = []; }
 function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { B.g.parent && B.g.parent.remove(B.g); B.g = null; }
-    if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.dock <= 0 && !B.walkers.length) { B.g.parent && B.g.parent.remove(B.g); B.g = null; } else place(); } return; }
+    if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.door && B.door.o > 0) doorSet(Math.max(0, B.door.o - dT / 3)); if (B.dock <= 0 && !B.walkers.length) { B.g.parent && B.g.parent.remove(B.g); B.g = null; } else place(); } return; }
     if (!B.g) build(); if (B.g.parent !== anc()) anc().add(B.g);
-    var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
+    var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   if (B.door) { var dt2 = B.dock > 0.97 ? 1 : 0; if (B.door.o !== dt2) doorSet(B.door.o + Math.sign(dt2 - B.door.o) * Math.min(Math.abs(dt2 - B.door.o), dtT / 3)); }   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
     var P = B.path, Lp = plen(P), now = performance.now(), V = 1.35, shown = 0;
     B.walkers = B.walkers.filter(function(w){ var tIn = w.out ? w.dep : w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
       if (s < 0 || shown >= MAXW) { if (w.g) { w.g.visible = false; } return true; }
@@ -156,10 +174,14 @@ setInterval(function(){ try { groundTick(); } catch (e) {} }, 50);
 function replay(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 0; } B.replayUntil = performance.now() + 4e5; var D = board(k, L, gap, walk);
   B.replayUntil = performance.now() + D + (L.length * gap + walk + 12) * 1000; return D; }
 function camLocal(){ var por = (typeof camera !== 'undefined' && camera.aspect < 1) ? 0.9 : 1;   /* téléphone en portrait : plus de recul pour voir toute la passerelle */
-  if (ok() && B.g && B.geo) { var G = B.geo; return { c: [-G.R - 8 - 13 * por, G.yf + 4 + 4 * por, G.zd + 4 + 13 * por], t: [-G.R - 8, G.yf - 1, G.zd - 5], g: B.g }; }
+  if (ok() && B.g && B.geo) { var G = B.geo, c0 = [-G.R - 8 - 13 * por, G.yf + 4 + 4 * por, G.zd + 4 + 13 * por], t0 = [-G.R - 8, G.yf - 1, G.zd - 5];
+    /* 15/12 18:18 : la caméra suit la personne qui avance dans la passerelle (on la voit marcher jusqu'à la porte), puis revient sur la porte */
+    var wk = B.walkers.filter(function(w){ return w.g && w.g.visible; }).sort(function(a, b){ return b.g.position.x - a.g.position.x; })[0], tt = wk ? [wk.g.position.x, wk.g.position.y + 0.9, wk.g.position.z] : [-G.R - 1, G.yf + 0.9, G.zd];
+    var nw = performance.now(), k = B.ct ? 1 - Math.exp(-Math.min(0.5, (nw - (B.ctT || nw)) / 1000) * 4) : 1; B.ctT = nw; B.ct = B.ct || tt.slice(); for (var i = 0; i < 3; i++) B.ct[i] += (tt[i] - B.ct[i]) * k;
+    var off = [-4.5 - 1.5 * por, 3.4 + por, 5 + 1.5 * por]; return { c: [B.ct[0] + off[0], B.ct[1] + off[1], B.ct[2] + off[2]], t: B.ct.slice(), g: B.g }; }
   var e = A.eye, gy = -A.yOff, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2)); return { c: [-half - 16, gy + 4, e[2] + 22], t: [-half - 4, gy + 1, e[2] + 3], g: ANC && ANC.userData.lat != null ? ANC : MODEL }; }
 if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
-function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
+function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : [], B.rot || []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
     if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
     else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
 placeCamera = function(){ syncAnc(); xray(view === 'emb'); if (view !== 'emb') return _pcE.apply(this, arguments);

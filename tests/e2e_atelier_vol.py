@@ -23,7 +23,7 @@ with sync_playwright() as p:
     c.route('https://cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
     c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
     c.route('https://aviationweather.gov/**', lambda r: r.abort())
-    c.add_init_script(PREP_EXIT); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}")
+    c.add_init_script(PREP_EXIT); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1');localStorage.setItem('ps-rt','0')}catch(e){}")
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL + '#/simulateur/go:b777:full-777-af:guide')
     fr = None

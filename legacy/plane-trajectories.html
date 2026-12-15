@@ -563,7 +563,7 @@ function fwStep(dt){ const a=A, st=S, rho=isaRho(st.alt), sig=rho/1.225, fl=a.fl
     if(st.alt<=elev){ const vs=st.V*Math.sin(st.gam), onRw=nearRunway(st.lat,st.lon);
       if(MI&&!onRw&&typeof waterAt==='function'&&waterAt(st.lat,st.lon)) return ditch(vs);   // amerrissage
       if(MI&&gearUnlocked()&&st.gear){ CRASH_WHY='Train principal non verrouillé : affaissement à l\'atterrissage (procédure GRAVITY EXTN non appliquée).'; return crash(vs,onRw); }
-      if(vs<-3.8||Math.abs(st.ph)>12*D2R||!st.gear||!onRw||st.th<-2*D2R){ CRASH_WHY=!st.gear?'Train rentré.':vs<-3.8?'Vitesse verticale excessive.':Math.abs(st.ph)>12*D2R?'Inclinaison excessive au toucher.':!onRw?'Hors piste.':'Assiette à piquer au toucher.'; return crash(vs,onRw); }
+      if(vs<-(a.vsMax||3.8)||Math.abs(st.ph)>12*D2R||!st.gear||!onRw||st.th<-2*D2R){ CRASH_WHY=!st.gear?'Train rentré.':vs<-(a.vsMax||3.8)?'Vitesse verticale excessive.':Math.abs(st.ph)>12*D2R?'Inclinaison excessive au toucher.':!onRw?'Hors piste.':'Assiette à piquer au toucher.'; return crash(vs,onRw); }
       st.onGround=true; st.alt=elev; st.gam=0; st.ph=0; st.V=Math.max(0,st.V-(MI?windHead():0)); AP.on=false; AP.ath=false; if(SYS.spdbrk==='ARMED') st.spoil=true; flash('Toucher : '+fmt(-vs/FT*60,0)+' ft/min','am'); }
   }
   const wv=st.onGround||!MI?[0,0]:windNow(); move((st.V*Math.cos(st.gam)*Math.cos(st.psi)+wv[1])*dt, (st.V*Math.cos(st.gam)*Math.sin(st.psi)+wv[0])*dt);   // dérive due au vent
@@ -6997,8 +6997,9 @@ function dlgTick(){ const now=performance.now(), box=$s('.dlg'); if(!box) return
 let ENVK='';
 function world(){ const air=S&&S.ground===false; S.fl={alt:air?35000:0,ias:air?280:0,vs:0,tAlt:null,tIas:null,rate:1500,acc:5,env:air?'air':(M.pad?'pad':'park'),scroll:0,dir:1,ph:''}; S.act={}; }
 function wstep(dt){ const f=S.fl; if(!f) return;
- if(f.tIas!=null) f.ias+=Math.sign(f.tIas-f.ias)*Math.min(Math.abs(f.tIas-f.ias),f.acc*dt*3);
- const a0=f.alt; if(f.tAlt!=null) f.alt+=Math.sign(f.tAlt-f.alt)*Math.min(Math.abs(f.tAlt-f.alt),f.rate*dt); f.vs=Math.abs(f.alt-a0)<0.01?0:Math.sign(f.alt-a0)*Math.round(Math.max(500,Math.min(6000,f.rate*1.2))/100)*100;
+ const RT=window.__PS_RT__&&window.__PS_RT__.on;   /* durée réelle : taux en ft/min, accélération réaliste */
+ if(f.tIas!=null) f.ias+=Math.sign(f.tIas-f.ias)*Math.min(Math.abs(f.tIas-f.ias),f.acc*dt*(RT?0.6:3));
+ const a0=f.alt; if(f.tAlt!=null) f.alt+=Math.sign(f.tAlt-f.alt)*Math.min(Math.abs(f.tAlt-f.alt),f.rate*dt/(RT?60:1)); f.vs=Math.abs(f.alt-a0)<0.01?0:Math.sign(f.alt-a0)*Math.round(Math.max(500,Math.min(6000,f.rate*1.2))/100)*100;
  const sp=f.env==='air'?f.ias*0.25:f.env==='water'?f.ias*0.5:f.ias*0.9; f.scroll+=sp*dt*f.dir;
  for(const id in S.act){ const a=S.act[id]; if(!a.path||!a.path.length) continue; const [tx,ty]=a.path[0], dx=tx-a.x, dy=ty-a.y, d=Math.hypot(dx,dy), st=(a.spd||22)*dt; if(d<=st){ a.x=tx; a.y=ty; a.path.shift(); } else { a.x+=dx/d*st; a.y+=dy/d*st; } if(a.foot){ a.acc=(a.acc||0)+Math.min(d,st); if(a.acc>11){ a.acc=0; AU.foot(); } } if(a.veh) VEH=performance.now()+400; } }
 let VEH=0;
@@ -7074,7 +7075,7 @@ function hint(){ const st=TOUR&&TOUR.st[TI]; if(!st||isSeq(st)) return; EXM.hint
 function doStep(){ const st=TOUR.st[TI]; if(!st||isSeq(st)) return; const c=findC(st.c); SELF=true; try{ if(st.c==='ground'){ if(S.ground!==st.v) act('ground'); } else if(c.t==='pb'){ if(!!S[st.c]!==st.v) act(st.c); } else act(st.c,st.v); } finally{ SELF=false; } if(!st.done) stepDone(); }
 function tourDo(){ doStep(); }
 function advance(){ TI++; if(TOUR.st[TI]){ renderTour(); stepEnter(); } else { clearFrames(); finish(); } }
-function seqReady(st){ return dlgIdle()&&actorsIdle(st.mv?st.mv.map(m=>m[0]).filter(id=>S.act[id]):null)&&(!st.w||st.w(S))&&performance.now()-st.t0>(st.d||2.6)*1000*(MODE==='auto'?1:0.8); }
+function seqReady(st){ return dlgIdle()&&actorsIdle(st.mv?st.mv.map(m=>m[0]).filter(id=>S.act[id]):null)&&(!st.w||st.w(S))&&performance.now()-st.t0>(window.__PS_RT__&&window.__PS_RT__.on&&window.__PS_RT__.dur?window.__PS_RT__.dur(st,TOUR,TI):(st.d||2.6))*1000*(MODE==='auto'?1:0.8); }
 function tourNext(){ const st=TOUR.st[TI]; if(!st) return; if(isSeq(st)){ if(!seqReady(st)) return; advance(); return; } if(!st.done) doStep(); if(st.w&&!st.w(S)) return; advance(); }
 function tourCheck(id,v){ if(!TOUR||SELF) return; const st=TOUR.st[TI]; if(st&&!isSeq(st)&&!st.done&&st.c===id) stepDone(); }
 function finish(){ AU.ok(); if(MODE==='exam'){ const N=TOUR.st.filter(x=>!isSeq(x)).length, bad=Object.values(EXM.steps).filter(x=>x==='err').length, note=Math.max(0,Math.round(20*(N-bad-EXM.hints*0.5)/N*2)/2), dur=Math.round((performance.now()-EXM.t0)/1000);
@@ -7784,7 +7785,7 @@ function sanitize(c,k){ const lay=LAY(k); c.pax=Math.max(0,Math.min(lay.all.leng
   const seen=new Set(); L.forEach(p=>{ if(!lay.all.includes(p.s)||seen.has(p.s)) p.s=''; else seen.add(p.s); }); const keep=L.slice(0,lay.all.length); fillPax(lay,keep,keep.length); c.paxl=keep.map(p=>p.n+(p.s?' · '+p.s:'')).join('\n'); return c; }
 function useCrew(k){ k=KEYOF(k); CKEY=k; let saved={}; try{ saved=JSON.parse(localStorage.getItem('sa-crew-'+k)||(k==='a320'?localStorage.getItem('sa-crew'):null)||'{}'); }catch(e){}
   CREW=sanitize(Object.assign(defFor(k),saved),k); return CREW; }
-let CREW=Object.assign({},DEF);
+let CREW=Object.assign({},DEF); window.__PS_CREW__=()=>CREW;   /* lu par la durée réelle du parcours */
 const last=n=>String(n||'').trim().split(/\s+/).pop();
 const css=document.createElement('style'); css.textContent=`#sacrew{position:fixed;inset:0;z-index:80;background:#000c;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
 #sacrew .w{width:min(760px,100%);margin:auto 0;background:#f4f1e8;color:#1d1b18;border-radius:6px;box-shadow:0 10px 40px #000;font:14px/1.4 'Inter',sans-serif}
@@ -9772,7 +9773,7 @@ function detail(g,k,cx){ const air=k==='a320'||k==='b777'||k==='a350', boe=k==='
   if(heli){ box(g,0.035,0.55,0.035,dk,xo,-0.75,-0.3); box(g,0.05,0.05,0.42,dk,xo-0.18,-0.8,-0.05); }
 }
 const _pc=placeCamera; placeCamera=function(){ const r=_pc.apply(this,arguments); try{
-  const on=view==='ck'&&typeof $==='function'&&$('menu').hidden; if(on&&built!==ACK) build(ACK); G.visible=on; if(on){ G.quaternion.copy(qAtt); G.position.set(0,0,0);
+  let on=view==='ck'&&typeof $==='function'&&$('menu').hidden; if(A&&A.ownCk) on=false; if(on&&built!==ACK) build(ACK); G.visible=on; if(on){ G.quaternion.copy(qAtt); G.position.set(0,0,0);
     const n=SKY&&SKY.u&&SKY.u.night?SKY.u.night.value:0, day=1-0.72*n; mats.forEach(m=>{ const k=m.userData.emis?Math.max(day,0.75):day; m.color.copy(m.userData.base).multiplyScalar(k); }); } }catch(e){ G.visible=false; } return r; };
 window.CK3D={G,build};
 })();
@@ -11392,7 +11393,7 @@ const _pc=placeCamera; placeCamera=function(){ const r=_pc.apply(this,arguments)
   // regard abaissé (≈ 13°) : on voit la planche sous la casquette, comme depuis le siège
   if(a){ camera.quaternion.multiply(QDN); camera.updateMatrixWorld(); }
   { const cn=$('cabnav'); if(cn&&view!=='cab'&&!cn.hidden) cn.hidden=true; }   // F30 : flèches « allée » seulement en vue Cabine
-  P.visible=a&&scrOn; if(P.visible){ P.quaternion.copy(qAtt); P.position.set(0,0,0); copy(performance.now());
+  P.visible=a&&scrOn&&!(A&&A.ownCk); if(P.visible){ P.quaternion.copy(qAtt); P.position.set(0,0,0); copy(performance.now());
     const n=SKY&&SKY.u&&SKY.u.night?SKY.u.night.value:0, day=1-0.72*n; mats.forEach(m=>{ const k=m.userData.emis?Math.max(day,0.85):day; m.color.copy(m.userData.base).multiplyScalar(k); }); } }catch(e){ P.visible=false; } return r; };
 
 /* ---------- bouton ---------- */

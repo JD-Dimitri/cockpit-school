@@ -277,3 +277,11 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - DEMANDÉ (17:43–17:47) : parcours atelier à la durée d'un vol réel ; Rafale réaliste avec la totalité de ses équipements et procédures ; appontage sur porte-avions.
 - Plan par lots : R1 durée réelle (option « temps réel » du parcours) ; R2 Rafale dans l'atelier (module SYSAT : M88, électricité, carburant, hydraulique, OBOGS, siège éjectable, commandes de vol, cockpit : HUD, écran tête moyenne, écrans latéraux, HOTAS) ; R3 parcours Rafale (préparation, mise en route, catapultage, vol, appontage brins d'arrêt) ; R4 Rafale dans le simulateur 3D (modèle de vol, poste, porte-avions) ; R5 cours Rafale.
 - Limite : seules les données publiques sont utilisables ; tout chiffre non publié sera marqué [ESTIMÉ] ou [SIMULÉ]. L'armement est décrit au niveau public, sans procédure d'emploi.
+
+## Mise à jour 15/12/2026 19:30 (Europe/Paris) — durée réelle, Rafale M, porte L1, parallaxe de la tête
+- FAIT : durée réelle du parcours de l'atelier (`dureereelle.ts`) ; écrans du poste dans l'atelier (`posteatelier.ts`) ; porte L1 + caméra « Voir » qui suit les personnages (`passerelle.ts`) ; tête avec parallaxe (`tete.ts`).
+- FAIT v1 : Rafale M dans le simulateur (`rafale.ts`) et dans l'atelier (`rafaleatelier.ts`) ; porte-avions Charles-de-Gaulle (position [SIMULÉ] en mer d'Iroise) et base de Landivisiau LFRJ (AIP) ; missions `rafale-pa-pa`, `rafale-pa-lfrj`, `rafale-lfrj-lfrj`, `rafale-lfrj-pa`, `rafale-pa-app`, `rafale-lfrj-app`.
+- Modifs moteur (legacy) : `window.__PS_RT__` (taux ft/min, durées de séquence), `window.__PS_CREW__`, `A.vsMax` (vitesse verticale admise au toucher), `A.ownCk` (poste propre à l'appareil).
+- Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48, e2e_atelier_vol 20/20, e2e_duree_reelle 7/7, e2e_poste_atelier 8/8 ; appontage piloté par script : brin 3 accroché, avion arrêté ; parcours atelier Rafale 54 étapes sans erreur.
+- RESTE (Rafale) : parcours guidé du simulateur propre au Rafale (aujourd'hui vol libre), radiographie 🩻 et onglet POSTE de l'atelier adaptés au Rafale, cours Rafale, poste 3D détaillé (consoles), sons PC.
+- Prochaine action : captures demandées (poste, extérieur, côtés, décollage, atterrissage) puis lots restants.

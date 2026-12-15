@@ -25,6 +25,8 @@ import { MCP777_EXT } from '../legacy-ext/mcp777';
 import { EXT_EXT } from '../legacy-ext/exterieur';
 import { AUTOPILOTES_EXT } from '../legacy-ext/autopilotes';
 import { A350_EXT } from '../legacy-ext/a350poste';
+import { RAFALE_EXT } from '../legacy-ext/rafale';
+import { RAFALE_AT_EXT } from '../legacy-ext/rafaleatelier';
 import { SYSTEMES_EXT } from '../legacy-ext/systemes';
 import { PREP_EXT } from '../legacy-ext/preparation';
 import { ATELIERVOL_EXT } from '../legacy-ext/ateliervol';
@@ -59,6 +61,8 @@ import { THEME_EXT } from '../legacy-ext/theme';
 import { SCANNER_EXT } from '../legacy-ext/scanner';
 import { RADIO_EXT } from '../legacy-ext/radiographie';
 import { POSTEAT_EXT } from '../legacy-ext/posteatelier';
+import { DUREE_EXT } from '../legacy-ext/dureereelle';
+import { TETE_EXT } from '../legacy-ext/tete';
 // R3DI : modèles des personnages gardés dans la page (le moteur les lit par window.parent, pas de copie dans le srcdoc)
 (window as unknown as { __PS_HUMAN_DATA__: unknown }).__PS_HUMAN_DATA__ = HUMAN_DATA_OBJ;
 import { patchNiveau } from '../legacy-ext/niveau';
@@ -124,7 +128,7 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + THEME_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + RAFALE_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + RAFALE_AT_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + DUREE_EXT + '</script><script>' + TETE_EXT + '</script><script>' + THEME_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
