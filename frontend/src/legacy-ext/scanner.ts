@@ -4,7 +4,8 @@
  * scanner en live »).
  *  - Bouton 🛰 dans l'en-tête de l'atelier et bouton « 🛰 Parcours complet scanné » : lance le parcours complet (prévol → vol → arrivée,
  *    déjà aligné sur le vol guidé) en mode automatique avec le scanner ouvert.
- *  - Balayage lumineux sur le schéma de l'appareil ; chaque pièce qui change d'état est cerclée un instant.
+ *  - Le schéma est remplacé par la radiographie de l'avion transparent (radiographie.ts, précision de l'auteur du 15/12 16:13) ;
+ *    la bande verte de balayage a été retirée.
  *  - Tableau de bord de tous les composants du modèle (réservoirs, pompes, câbles, barres, vannes, gouvernes, feux…), rangés par système,
  *    avec voyant (vert / couleur du système = en route, gris = à l'arrêt, ambre clignotant = alerte) et compteur « en route / total ».
  *  - Calculateurs et appareils électroniques : barres électriques, génératrices, centrales inertielles (alignement %), commandes de vol
@@ -72,13 +73,13 @@ export const SCANNER_EXT = String.raw`(function(){
     if (S.flaps != null) out.push(['Volets · train', (S.flaps || 0) + ' · ' + (S.gear || '')]);
     var on = 0, tot2 = 0, al = 0; Object.keys(sn.parts).forEach(function(id){ tot2++; if (sn.parts[id].on) on++; if (sn.parts[id].al) al++; });
     return { rows: out, on: on, tot: tot2, al: al }; }
-  function render(sn, ch){ var a = A(); if (!a) return; var box = a.querySelector('.scan'); if (!SC.on) { if (box) box.hidden = true; var sw = a.querySelector('.sc-sweep'); if (sw) sw.remove(); return; }
+  function render(sn, ch){ var a = A(); if (!a) return; var box = a.querySelector('.scan'); if (!SC.on) { if (box) box.hidden = true; return; }
     if (!box) { box = document.createElement('div'); box.className = 'scan'; var mid = a.querySelector('.mid'); if (!mid) return; var tr = mid.querySelector('.tour'); if (tr) tr.after(box); else mid.prepend(box); }   /* sous la carte du parcours, au-dessus de l'explication */
-    box.hidden = false; var sch = a.querySelector('.sch'); if (sch && !sch.querySelector('.sc-sweep')) { var s = document.createElement('div'); s.className = 'sc-sweep'; sch.appendChild(s); }
+    box.hidden = false; 
     var V = vals(sn), T = window.SYSAT && SYSAT._t && SYSAT._t.TOUR, TI = SYSAT._t ? SYSAT._t.TI : 0, open = {}; box.querySelectorAll('details[open]').forEach(function(d){ open[d.dataset.g] = 1; });
     var byG = {}; Object.keys(sn.parts).forEach(function(id){ var p = sn.parts[id]; (byG[p.g] = byG[p.g] || []).push([id, p]); });
     var ks = Object.keys(sn.k).filter(function(k){ return typeof sn.k[k] !== 'string'; }), kOn = ks.filter(function(k){ return onOf(sn.k[k]); }).length;
-    var h = '<h3>🛰 Scanner en direct <i>' + V.on + ' / ' + V.tot + ' composants en route · ' + kOn + ' / ' + ks.length + ' calculateurs et barres' + (V.al ? ' · <span style="color:#ffa21a">' + V.al + ' alerte(s)</span>' : '') + '</i></h3>';
+    var h = '<h3>🩻 Scanner en direct <i>' + V.on + ' / ' + V.tot + ' composants en route · ' + kOn + ' / ' + ks.length + ' calculateurs et barres' + (V.al ? ' · <span style="color:#ffa21a">' + V.al + ' alerte(s)</span>' : '') + '</i></h3>';
     if (T) h += '<div style="font:12px Inter,sans-serif;color:#ffcf8a">Parcours « ' + T.n + ' » · étape ' + Math.min(TI + 1, T.st.length) + ' / ' + T.st.length + '</div>';
     else h += '<button type="button" class="go2" data-scgo>🛰 ▶ Parcours complet scanné (prévol → vol → arrivée)</button>';
     h += '<div class="vals">' + V.rows.map(function(r){ return '<div>' + r[0] + '<b>' + r[1] + '</b></div>'; }).join('') + '</div>';
@@ -97,7 +98,7 @@ export const SCANNER_EXT = String.raw`(function(){
     SC.ti = TI; SC.stepCh = []; var st = T.st[TI]; if (st) { var lab = st.t || st.n || (st.c ? st.c : 'Étape'); try { var tt = st.t || st.lab || ''; if (!tt && st.c) { var cc = null; (M().ctl || []).forEach(function(g){ (g.c || []).forEach(function(x){ if (x.id === st.c) cc = x; }); }); tt = cc ? 'Action : ' + String(cc.l || cc.n || cc.id).replace(/<[^>]+>/g, '') : 'Action : ' + st.c; } lab = String(st.ph ? st.ph + ' · ' : '') + tt; } catch (e) {} addLog('▶ Étape ' + (TI + 1) + ' / ' + T.st.length + ' — ' + lab, 'st'); } }
   function go(){ SC.on = true; SC.log = []; SC.prev = null; SC.prevK = null; try { var t = M().tours.vol; t._ok = true; SYSAT.tourStart('vol', 'auto'); t._ok = false; } catch (e) { err(e); }   /* feuille d'équipage : valeurs déjà saisies (ou par défaut) */ tick(); }
   function tick(){ try { var a = A(); if (!a || a.hidden || !window.SYSAT) return; addBtn(); if (!SC.on) { render(null, []); return; } stepWatch(); var sn = snapshot(); if (!sn) return; var ch = diff(sn); SC.stepCh = SC.stepCh.concat(ch); render(sn, ch); } catch (e) { err(e); } }
-  function addBtn(){ var a = A(), hd = a && a.querySelector('header'); if (!hd || hd.querySelector('[data-scan]')) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.scan = '1'; b.title = 'Scanner en direct : tous les composants et appareils électroniques'; b.textContent = '🛰';
+  function addBtn(){ var a = A(), hd = a && a.querySelector('header'); if (!hd || hd.querySelector('[data-scan]')) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.scan = '1'; b.title = 'Radiographie en direct : avion transparent, pièces et fils en action'; b.textContent = '🩻';
     var ref = hd.querySelector('[data-ckl]'); if (ref) ref.before(b); else hd.appendChild(b); b.onclick = function(){ SC.on = !SC.on; b.classList.toggle('on', SC.on); SC.prev = null; SC.prevK = null; if (SC.on) addLog('Scanner activé', 'st'); tick(); }; }
   setInterval(tick, 500);
   SC.go = go; SC.tick = tick; SC.snapshot = snapshot;
