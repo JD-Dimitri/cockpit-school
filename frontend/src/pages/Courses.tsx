@@ -3,6 +3,7 @@ import { enrichHtml } from '../cours-plus';
 import { glossData, makeGlossary } from '../glossaire';
 import { withFormules } from '../formules';
 import { CalcPanel } from '../components/CalcPanel';
+import { CalcCourse } from './CalcCourse';
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
 function CoursCalc() {
@@ -10,6 +11,7 @@ function CoursCalc() {
   return (
     <>
       <button type="button" className="btn cours-calc" onClick={() => setOpen(true)}>🧮 Calculatrice et formules</button>
+      <a className="btn cours-calc wp-open" href="#/cours/calculs">📘 Cours complet des calculs</a>
       {open && <CalcPanel variant="cours" onClose={() => setOpen(false)} />}
     </>
   );
@@ -92,7 +94,11 @@ function useGlossary(dep: string) {
   return ref;
 }
 
+// cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 export function Courses({ part, mod }: { part?: string; mod?: string }) {
+  return part === 'calculs' ? <CalcCourse /> : <CoursesMain part={part} mod={mod} />;
+}
+function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
   const { cycles, error } = useCourses();
   const gref = useGlossary((part || '') + '/' + (mod || '') + (cycles ? '+' : '-'));
   if (error) return <p className="page err">Données indisponibles : {error}</p>;

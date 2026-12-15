@@ -265,3 +265,9 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 
 - Branche `meteo-pays`. Nouveau `frontend/src/legacy-ext/theme.ts` (injecté en dernier) + thème dans `styles.css` ; palette convertie dans le moteur et les extensions (voir MAJ-2 DESIGN-COCKPIT-LUXE). Captures : accueil, cours, démarrage, salle de préparation, vol guidé, poste, pédestal, plafonnier, embarquement (PC et téléphone).
 - Tests : front 48/48. Prochaine action : retour de l'auteur sur le design, puis affinage écran par écran.
+
+## Mise à jour 15/12/2026 après-midi
+
+- Branche `meteo-pays`. Faits : écran de lancement bleu foncé ; atelier : scanner en direct (`scanner.ts`) ; cours complet des calculs en pages blanches (`pages/CalcCourse.tsx`, #/cours/calculs, PDF 115 pages). Voir MAJ-2 (DEMARRAGE-BLEU, ATELIER-SCANNER, COURS-CALCULS-PAGES-BLANCHES).
+- Tests : front 48/48 (matin) ; scanner : parcours complet lancé en automatique, 128 étapes, journal et compteurs vérifiés (PC et téléphone) ; cours : 18 chapitres, 38 formules, 78 exemples, 164 corrigés, aucun énoncé vide.
+- Prochaine action : retours de l'auteur (design, scanner, cours).
