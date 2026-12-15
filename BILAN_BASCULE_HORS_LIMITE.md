@@ -255,3 +255,8 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Tests exécutés : humains 5/5, vivants 14/14, sexe_pilote 10/10, emb_voir 48/48. CI GitHub Actions : toujours aucun workflow.
 - Décisions attendues : fusion dans `main` (`meteo-pays` contient `preparation-cartes` et `realistic-3d-immersion`) ; création d'une CI.
 - Prochaine action : retour de l'auteur sur les silhouettes ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 15/12/2026 matin — passagers invisibles sur téléphone
+
+- Branche `meteo-pays`. Voir MAJ-2 MOBILE-PASSAGERS : détection du téléphone corrigée, repli sur silhouettes simples si le GPU refuse les personnages 3D. Non reproduit en émulation ; retour de l'auteur attendu.
+- Tests : emb_voir 48/48, cabine3d 10/10, humains 5/5.

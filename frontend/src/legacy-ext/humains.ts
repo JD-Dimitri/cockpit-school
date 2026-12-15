@@ -28,10 +28,23 @@ export const HUMAN_EXT = String.raw`(function(){
 if (window.__PS_HUMAN__) return;
 var H = { st: 0, tpl: {}, clips: {}, mix: [], cb: [] };
 function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+/* 15/12/2026 (« en mode mobile je n'ai rien vu, pas de passagers ») : sur certains processeurs graphiques de téléphone, le shader des
+   personnages articulés (peau à ~70 os, couleurs par zone, drapé) ne se compile pas ; ils devenaient alors invisibles et remplaçaient
+   les silhouettes simples. Essai de compilation dès le chargement : en cas d'échec, les personnages 3D sont désactivés et les
+   silhouettes simplifiées (passerelle, cabine, poste) restent affichées ; un message l'indique une fois. */
+function gpuOK(){ try { if (window.__PS_FORCE_GPU_FAIL__) return gpuFail('essai forcé'); if (typeof renderer === 'undefined' || !renderer.compile) return true;
+    var cap = renderer.capabilities, gl = renderer.getContext(), nb = 0; H.tpl.m.traverse(function(q){ if (q.isSkinnedMesh) nb = Math.max(nb, q.skeleton.bones.length); });
+    if (!cap.floatVertexTextures && nb * 4 + 80 > gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS)) return gpuFail('os ' + nb + ' > uniformes ' + gl.getParameter(gl.MAX_VERTEX_UNIFORM_VECTORS));
+    var sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(), h = make({ sex: 'f', seed: 0.5 }); if (!h) return true; sc.add(h.obj); var n0 = renderer.info.programs.length;
+    renderer.compile(sc, cam); var bad = renderer.info.programs.filter(function(pr){ return pr.diagnostics && pr.diagnostics.runnable === false; }); sc.remove(h.obj); drop(h);
+    H.gpu = { bones: nb, floatTex: !!cap.floatVertexTextures, progs: renderer.info.programs.length - n0 };
+    return bad.length ? gpuFail('shader : ' + String((bad[0].diagnostics.vertexShader || {}).log || (bad[0].diagnostics.fragmentShader || {}).log || bad[0].diagnostics.programLog || '').slice(0, 160)) : true;
+  } catch (e) { console.warn('R3DI essai GPU', e); return true; } }
+function gpuFail(why){ H.st = -1; H.gpuFail = why; console.warn('R3DI personnages 3D désactivés :', why); try { flash('Personnages 3D non pris en charge par cet appareil : silhouettes simplifiées affichées', 'am'); } catch (e) {} H.cb.splice(0); return false; }
 function load(){ if (H.st) return; H.st = 1; try {
     var DD = null; try { DD = window.__PS_HUMAN_DATA__ || (window.parent && window.parent.__PS_HUMAN_DATA__); } catch (e) {} if (!DD) { H.st = -1; return; }
     if (!THREE.GLTFLoader) (0, eval)(DD.gltf); if (!THREE.SkeletonUtils) (0, eval)(DD.sku);
-    var L = new THREE.GLTFLoader(), G = DD.glb, HK = Object.keys(G.hair || {}), left = 4 + HK.length, done = function(){ if (--left) return; H.st = 2; H.cb.splice(0).forEach(function(f){ try { f(); } catch (e) {} }); }, fail = function(e){ H.st = -1; console.warn('R3DI', e); };
+    var L = new THREE.GLTFLoader(), G = DD.glb, HK = Object.keys(G.hair || {}), left = 4 + HK.length, done = function(){ if (--left) return; H.st = 2; if (!gpuOK()) return; H.cb.splice(0).forEach(function(f){ try { f(); } catch (e) {} }); }, fail = function(e){ H.st = -1; console.warn('R3DI', e); };
     H.hair = {};
     L.parse(b64(G.m), '', function(g){ try { H.tpl.m = prep(g.scene); } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
     L.parse(b64(G.f), '', function(g){ try { H.tpl.f = prep(g.scene); } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
@@ -115,7 +128,7 @@ function uniform(obj, tpl, body, f, pilot, rank, s){ if (!body) return; var B = 
     var belt = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.035, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0x0b0b0e, roughness: 0.5, side: THREE.DoubleSide })); belt.scale.set(rx, 1, rz);
     var hold = new THREE.Group(); hold.add(belt); var buckle = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.028, 0.006), gold); buckle.position.set(0, 0, rz + 0.004); hold.add(buckle); pin(obj, pel, W(0, yp, pp.z + 0.01), wq, hold); hold.scale.multiplyScalar(s); }
   obj.userData.uniform = { pilot: pilot, rank: rank }; }
-var LOWMEM = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (Math.min(screen.width, screen.height) < 500);   /* téléphone : textures allégées */
+var LOWMEM = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (Math.min(innerWidth, innerHeight) < 500) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);   /* 15/12 : « screen » est ici une fonction du moteur (screen.width indéfini) : la détection du téléphone ne marchait pas */   /* téléphone : textures allégées */
 function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = o.seed != null ? o.seed : Math.random(), f = o.sex === 'f', tpl = H.tpl[f ? 'f' : 'm'];
   var crew = !!o.crew, pilot = !!o.pilot, c = { top: o.top != null ? o.top : crew ? (pilot ? 0xf4f6f8 : 0x22356b) : pick(TOPS, r * 7.3), pants: o.pants != null ? o.pants : crew ? (pilot ? 0x141a28 : 0x0a0d14) : pick(PANTS, r * 3.1), skin: o.skin != null ? o.skin : pick(SKINS, r * 5.7), shoes: crew ? 0x0d0d0d : pick([0x1a1a1a, 0x3a2a1a, 0xe8e8e8, 0x22303a], r * 2.3), fab: true, f: f, upm: tpl.userData.upm };
   var obj = THREE.SkeletonUtils.clone(tpl), m = null, body = null; obj.traverse(function(q){ if (!q.isSkinnedMesh) return; q.castShadow = !LOWMEM; if (q.userData.body) { body = q; m = q.material = mat(q.material, c); } if (LOWMEM && q.material) { q.material.normalMap = null; q.material.roughnessMap = null; } });
