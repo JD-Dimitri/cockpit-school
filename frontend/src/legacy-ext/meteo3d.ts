@@ -25,17 +25,23 @@ export const METEO3D_EXT = String.raw`(function(){
   var SNOW = 0;
   function draw(dt, rain, V){
     g.clearRect(0, 0, CW, CH);
-    /* 16/12 19:13 (2e demande) « on ne doit pas voir les gouttes sur la vitre du cockpit » : plus aucune goutte ni flocon dessinés sur le pare-brise */
-    D.length = 0; var add = 0; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
+    /* 16/12 19:35 : gouttes SOUS LA PLUIE seulement (aucune sans pluie), et en mouvement physique en vol [SIMULÉ] :
+       - nombre d'impacts ∝ intensité × (vitesse de chute ≈ 6 m/s + vitesse de l'avion) : à 140 kt le pare-brise reçoit ≈ 13 fois plus de gouttes qu'à l'arrêt ;
+       - sur la vitre, l'écoulement d'air pousse chaque goutte vers le haut et vers l'extérieur à ≈ 3,5 % de la vitesse air (≈ 2,5 m/s à 140 kt :
+         elle traverse le pare-brise en moins d'une demi-seconde) ; les grosses gouttes, moins retenues par la tension superficielle, vont plus vite ;
+       - au-delà, traînées rectilignes (filets d'eau) dont la longueur suit la vitesse ; à l'arrêt, les gouttes restent et coulent lentement. */
+    var Vms = Math.max(0, (V || 0) * 0.5144), pxm = CH / 0.9;
+    var add = rain > 0.02 ? Math.min(900, rain * 15 * (6 + Vms)) * dt : 0; W.vg = 0; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
     if (D.length > 900) D.splice(0, D.length - 900);
     if (SNOW && D.length > 260) D.splice(0, D.length - 260);   /* flocons posés : ils fondent au contact de la vitre chauffée, pas d'accumulation qui masque la vue */
     if (rain < 0.02 && D.length) D.length = 0;   /* 16/12 16:40 « supprimer les gouttes sur la vitre » : temps sec → vitre sèche aussitôt */   // temps sec : les gouttes sèchent ou ruissellent peu à peu
-    var air = V > 35, sp = air ? Math.min(900, V * 5) : 0;
+    var air = V > 15, vg = air ? Math.min(7, 0.035 * Vms) : 0; W.vg = vg;   /* vitesse de la goutte sur la vitre, m/s */
     /* essuie-glaces : deux bras pivotant en bas de chaque moitié, balayage ±70° */
     var rate = wiperRate(); W.wiper = rate; wPhase += dt * rate * Math.PI; var a = rate ? Math.sin(wPhase) * 1.22 : -1.22; W.ang = a;
     var piv = [[CW * 0.26, CH + 8], [CW * 0.74, CH + 8]], L = CH * 1.05;
     D = D.filter(function(d){ d.t += dt;
-      if (air) { var cx = d.x < CW / 2 ? -1 : 1; d.y -= sp * dt * (0.6 + d.r * 0.15); d.x += cx * sp * dt * 0.25; } else if (!d.sn) d.y += (d.r > 2.6 ? 20 : 2) * dt;
+      if (air && !d.sn) { var k = (0.7 + d.r * 0.12) * vg * pxm, ox = (d.x - CW / 2) / (CW / 2); d.vx = ox * 0.45 * k; d.vy = -k; d.x += d.vx * dt; d.y += d.vy * dt; }
+      else if (!d.sn) { d.vx = 0; d.vy = 0; d.y += (d.r > 2.6 ? 20 : 2) * dt; }
       if (d.y < -10 || d.y > CH + 10 || d.x < -10 || d.x > CW + 10) return false;
       if (rate) for (var k = 0; k < 2; k++) { var dx = d.x - piv[k][0], dy = piv[k][1] - d.y, dist = Math.hypot(dx, dy); if (dist > L) continue;
         var ang = Math.atan2(dx, dy), a0 = Math.min(prevA[k], a), a1 = Math.max(prevA[k], a); if (ang >= a0 - 0.05 && ang <= a1 + 0.05) return false; }
@@ -43,7 +49,7 @@ export const METEO3D_EXT = String.raw`(function(){
     prevA = [a, a];
     D.forEach(function(d){ if (d.sn) { g.fillStyle = 'rgba(250,252,255,.85)'; g.beginPath(); g.arc(d.x, d.y, d.r, 0, 7); g.fill(); return; }   /* flocon posé : petit point blanc qui ne coule pas */
       g.strokeStyle = 'rgba(210,225,240,.55)'; g.fillStyle = 'rgba(220,232,245,.42)';
-      if (air) { g.lineWidth = d.r * 0.8; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x + (d.x < CW / 2 ? 6 : -6), d.y + 10 + d.r * 4); g.stroke(); }
+      if (air && (d.vy || d.vx)) { var ln = Math.min(CH * 0.35, Math.hypot(d.vx, d.vy) * 0.045 + d.r * 2), nv = Math.hypot(d.vx, d.vy) || 1; g.lineWidth = Math.max(0.8, d.r * 0.7); g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx / nv * ln, d.y - d.vy / nv * ln); g.stroke(); }   /* traînée : filet d'eau derrière la goutte */
       else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
     if (rate || rain > 0) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
       g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#353330'; g.lineWidth = 2; g.stroke(); }
