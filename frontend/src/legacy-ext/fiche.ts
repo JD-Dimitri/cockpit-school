@@ -137,7 +137,17 @@ if (window.__PS_START__) {
      passait au-dessus de l'écran de départ et prenait le premier toucher. L'écran de départ passe au premier plan et « Démarrer » ferme aussi
      l'introduction (toujours accessible par le bouton INTRODUCTION). */
   sc.style.zIndex = '120';
-  sc.querySelector('[data-start]').onclick = function(){ sc.remove(); try { var it = document.getElementById('intro'); if (it) it.hidden = true; localStorage.setItem('sim-intro', '1'); } catch (e) {} try { var m = document.getElementById('menu'); if (m) m.scrollTop = 0; } catch (e) {} };
+  /* 16/12/2026 10:38 (« le simulateur doit se lancer au 1er clic ») : deux causes corrigées. 1) Le bouton était visible pendant le chargement
+     mais branché seulement ici, à la fin : le toucher était perdu. Il est maintenant branché dès son affichage (startEarly) ; un toucher
+     précoce est retenu (__PS_GO__) et exécuté ici. 2) L'introduction s'ouvrait après coup, par-dessus le menu : elle est retenue fermée
+     pendant 8 s, sauf si l'élève l'ouvre lui-même. */
+  var go = function(){ sc.remove(); var t1 = performance.now() + 8000, asked = false;
+    try { localStorage.setItem('sim-intro', '1'); } catch (e) {}
+    var ask = function(){ asked = true; }; document.addEventListener('click', ask, true);   /* tout geste suivant rend la main à l'élève */
+    (function hold(){ var it = document.getElementById('intro'); if (asked || performance.now() > t1) { document.removeEventListener('click', ask, true); return; } if (it && !it.hidden) it.hidden = true; requestAnimationFrame(hold); })();
+    try { var m = document.getElementById('menu'); if (m) m.scrollTop = 0; } catch (e) {} };
+  sc.querySelector('[data-start]').onclick = function(e){ e.stopPropagation(); go(); };
+  if (window.__PS_GO__) go();
   var w0 = setInterval(function(){ var m = document.getElementById('menu'); if (!document.getElementById('ps-start')) return clearInterval(w0); if (m && m.hidden) { sc.remove(); clearInterval(w0); } }, 300);
 }
 document.addEventListener('click', function(e){
@@ -155,4 +165,6 @@ export const ficheScript = (images: Record<string, string>, start = false): stri
 const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisissez un appareil : sa fiche vous le présente, puis vous choisissez votre vol (parcours guidé ou automatique, vol libre, mission, scénario). Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";
 const START_CSS = "#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0f2848,#040b18 70%);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#f0463a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:1px solid #c8a45a;border-radius:12px;background:linear-gradient(180deg,#173a6b,#0b2142);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(40,110,200,.35);color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}";
 /** Texte à poser juste après <body> : l'écran « Démarrer » est visible dès la première image, avant le menu du moteur. */
-export const startEarly = (): string => '<style>' + START_CSS + '</style><div id="ps-start">' + START_HTML + '</div>';
+export const startEarly = (): string => '<style>' + START_CSS + '</style><div id="ps-start">' + START_HTML + '</div>' +
+  // bouton actif dès son affichage : le toucher est retenu, l'écran suivant s'ouvre dès que le moteur est prêt (16/12/2026)
+  "<script>(function(){var b=document.querySelector('#ps-start [data-start]');b.onclick=function(){if(window.__PS_GO__)return;window.__PS_GO__=1;b.textContent='CHARGEMENT…';b.setAttribute('aria-busy','true');try{localStorage.setItem('sim-intro','1')}catch(e){}};})()</script>";
