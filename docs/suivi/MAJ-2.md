@@ -280,5 +280,5 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 
 ## 16/12 — Rafale dans la liste des appareils du menu
 - Demande 10:39 « Ajouter le rafale dans cette liste ». Cause : la liste `#c-ac` était dessinée avant l'ajout de `AC.rafale` (extension chargée après). Correctif dans `rafale.ts` : enveloppe de `renderMenu` + redessin ; missions Rafale réservées au Rafale, missions civiles masquées pour lui (`ownMis`, aussi appliqué à la fiche).
-- Testé : carte présente (9 appareils + Rafale = 9 cartes avion/hélico listées), fiche « Dassault Rafale M » avec 7 vols Rafale seulement, lancement `rafale-pa-pa` depuis la fiche → ACK=rafale. e2e_front 48/48.
+- Testé : carte présente (9 cartes : 8 appareils existants + Rafale), fiche « Dassault Rafale M » avec 7 vols Rafale seulement, lancement `rafale-pa-pa` depuis la fiche → ACK=rafale. e2e_front 48/48.
 - Données OSM bâtiments récupérées (non encore intégrées) : LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ.
