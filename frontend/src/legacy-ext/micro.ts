@@ -190,6 +190,18 @@ var btn = null;
   btn = document.createElement('button'); btn.type = 'button'; btn.id = 'b-loupe'; btn.textContent = '🔍 Loupe'; btn.title = 'Examiner un détail de près : peau, cheveux, murs, sol, carlingue';
   btn.onclick = function(){ if (LP.on) { exit(); return; } LP.on = true; btn.classList.add('on'); ui.hidden = false; upd(); msg('Touchez un point à examiner (personnage, mur, sol, appareil). Glisser : tourner autour · pincer ou curseur : distance.'); };
   ext.parentNode.insertBefore(btn, ext); })();
+/* ================= légendes ON / OFF toujours accessible (16/12 14:47 : « on doit afficher légendes off/on ») =================
+   Bouton flottant sous la checklist (déplaçable), relié au bouton « Légende » de la barre : numéros et étiquettes 3D du tour avion,
+   pastilles, encadré « à surveiller » du poste, flèche du point de contrôle suivant. Tous parcours, tous appareils. */
+(function(){ var css2 = document.createElement('style'); css2.textContent = '#ps-legt{position:fixed;top:8px;right:62px;z-index:47;padding:8px 9px;border-radius:10px;border:2px solid #c9a227;background:#1a1608ee;color:#f0d78a;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;touch-action:none;user-select:none}#ps-legt.off{border-color:#6c737a;color:#9aa4ae;background:#14161aee}body.ps-leg-off #ps-arrow,body.ps-leg-off #legck{display:none!important}';
+  document.head.appendChild(css2); var b = document.createElement('button'); b.type = 'button'; b.id = 'ps-legt'; b.title = 'Afficher ou masquer les légendes (numéros, étiquettes, pastilles, encadrés)'; document.body.appendChild(b);
+  function on(){ try { return localStorage.getItem('sim-leg') !== 'off'; } catch (e) { return true; } }
+  function sync(){ var o = on(); b.textContent = '🏷 ' + (o ? 'ON' : 'OFF'); b.setAttribute('aria-label', 'Légendes ' + (o ? 'affichées' : 'masquées')); b.classList.toggle('off', !o); document.body.classList.toggle('ps-leg-off', !o); LP.legOff = !o; var m = document.getElementById('menu'); b.style.display = m && !m.hidden ? 'none' : '';
+    if (!b.dataset.moved) { var ck = document.getElementById('b-ckl'), r = ck && ck.offsetWidth ? ck.getBoundingClientRect() : null; b.style.right = (r ? Math.round(innerWidth - r.left + 6) : 8) + 'px'; b.style.top = (r ? Math.round(r.top) : 8) + 'px'; } }   /* à gauche du bouton Checklist, quelle que soit sa largeur */
+  var dn = null, moved = false; b.addEventListener('pointerdown', function(e){ dn = { x: e.clientX, y: e.clientY, l: b.offsetLeft, t: b.offsetTop }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+  b.addEventListener('pointermove', function(e){ if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (!moved && Math.hypot(dx, dy) < 8) return; moved = true; b.dataset.moved = 1; b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, dn.l + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, dn.t + dy)) + 'px'; b.style.right = 'auto'; });
+  b.addEventListener('pointerup', function(){ var mv = moved; dn = null; if (mv) return; var bl = document.getElementById('b-leg'); if (bl) bl.click(); else { try { localStorage.setItem('sim-leg', on() ? 'off' : 'on'); } catch (e) {} } sync(); });
+  sync(); setInterval(sync, 400); LP.legSync = sync; })();
 LP.ms = function(){ return { vert: MS.vert, grav: MS.grav && MS.grav.toArray(), drops: MS.drops.length, trails: MS.trails.length, R: MS.R, rip: MS.rip.length }; };
 LP.choose = choose; LP.exit = exit; LP.open = function(){ if (btn) btn.onclick(); };
 
@@ -223,7 +235,8 @@ function ensureTex(){ var w = renderer.domElement.width, h = renderer.domElement
   HZ.tex = new T.DataTexture(new Uint8Array(w * h * 3), w, h, T.RGBFormat); HZ.tex.minFilter = HZ.tex.magFilter = T.LinearFilter; HZ.tex.generateMipmaps = false; HZ.w = w; HZ.h = h; HZ.u.tex.value = HZ.tex; HZ.u.res.value.set(w, h); }
 var _rr = renderer.render.bind(renderer), busy = false, last = performance.now();
 var HID = [];
-renderer.render = function(sc, cam){ var lo = LP.on && LP.hit && cam === camera && sc === scene; if (lo) { try { frame(); } catch (e) { err(e); }   /* la loupe a le dernier mot sur la caméra (après les corrections de collision, de tête, etc.) */
+renderer.render = function(sc, cam){ if (LP.legOff && sc === scene) { try { if (GD && GD.markers) GD.markers.visible = false; } catch (e) {} }   /* légendes OFF : pastilles masquées quelle que soit la vue */
+  var lo = LP.on && LP.hit && cam === camera && sc === scene; if (lo) { try { frame(); } catch (e) { err(e); }   /* la loupe a le dernier mot sur la caméra (après les corrections de collision, de tête, etc.) */
     scene.traverse(function(o){ if ((o.isSprite || (o.userData && o.userData.gn)) && o.visible) { o.visible = false; HID.push(o); } }); }   /* étiquettes et pastilles masquées sous la loupe */
   _rr(sc, cam); if (HID.length) { HID.forEach(function(o){ o.visible = true; }); HID = []; } if (busy || sc !== scene) return; busy = true; try { var nw = performance.now(), dt = Math.min(0.1, (nw - last) / 1000); last = nw; HZ.u.t.value += dt; tickMS(dt);
     if (hazeFrame()) { ensureTex(); renderer.copyFramebufferToTexture(new T.Vector2(0, 0), HZ.tex); var ac = renderer.autoClear; renderer.autoClear = false; _rr(HZ.scene, cam); renderer.autoClear = ac; LP.haze = (LP.haze || 0) + 1; } } catch (e) { err(e); } busy = false; };
