@@ -54,6 +54,8 @@ button:hover{border-color:#4a627a} button.on{border-color:var(--acc);background:
 /* ---- plafonnier ---- */
 #ovh{position:fixed;left:50%;top:0;transform:translateX(-50%);width:min(1180px,calc(100vw - 16px));max-height:62vh;overflow:auto;z-index:8;padding:10px 12px 12px;border-radius:0 0 12px 12px;background:linear-gradient(#4a5662,#3c4752);border:1px solid #6b7884;border-top:0;box-shadow:0 18px 50px #000c;zoom:var(--ui);transition:opacity .25s}
 #ovh[hidden]{display:none}
+@media (max-width:760px),(max-height:520px){ #ovh,#ovh.a320{max-height:42vh!important} }   /* 16/12 18:56 : sur téléphone le poste complet laissait 0 % de vue 3D */
+body.v-notck #ovh,body.v-notck #ped{display:none!important}
 #ovh.night{background:linear-gradient(#33312e,#2a2825)}
 #ovh .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#e9eef2}
 #ovh .hd b{font:700 15px 'Barlow Condensed';letter-spacing:.08em}
@@ -2795,7 +2797,7 @@ function readInputs(dt){ const kb=KEYS, sm=(v,t)=>v+(t-v)*Math.min(1,dt*(t===0?6
   // manches tactiles
   tp+=IN.tR.y; tr+=IN.tR.x; ty+=IN.tL.x;
   IN.pitch=sm(IN.pitch,clamp(tp,-1,1)); IN.roll=sm(IN.roll,clamp(tr,-1,1)); IN.yaw=sm(IN.yaw,clamp(ty,-1,1));
-  const tq=thr+(-IN.tL.y)+(gp&&gp.axes.length>3?dz(-(gp.axes[3]||0)):0); IN.thrD=clamp(tq,-1,1); IN.collD=IN.thrD;
+  const tq=thr+(view==='cab'?0:-IN.tL.y)+(gp&&gp.axes.length>3?dz(-(gp.axes[3]||0)):0); IN.thrD=clamp(tq,-1,1); IN.collD=IN.thrD;
   S.brake=!!(kb.b||kb[' ']) && A.kind==='fw'; }
 function stick(id,o){ const el=$(id), knob=el.querySelector('i'); let pid=null;
   const mv=e=>{ const r=el.getBoundingClientRect(); let x=(e.clientX-r.left-r.width/2)/(r.width/2), y=(e.clientY-r.top-r.height/2)/(r.height/2); const m=Math.hypot(x,y); if(m>1){ x/=m; y/=m; }
@@ -11082,7 +11084,8 @@ let pos=null;
 const _pc=placeCamera; placeCamera=function(){ const r=_pc.apply(this,arguments); try{
   const on=view==='cab'; if(on&&built!==ACK){ build(ACK); pos=null; } G.visible=on&&!!CAM;
   if(on&&CAM){ G.quaternion.copy(qAtt); G.position.set(0,0,0); if(pos==null) pos=CAM.z;
-    const kb=(typeof KEYS!=='undefined'&&KEYS)||(typeof IN!=='undefined'&&IN.kb)||{}, mv=((kb.pagedown?1:0)-(kb.pageup?1:0))*(CAM.back?-1:1)*0.05+(window.CAB_MV||0)*0.05;   // Page préc. / Page suiv. (Z, S et les flèches pilotent l'appareil) pos=Math.max(CAM.zmin,Math.min(CAM.zmax,pos+mv));
+    const kb=(typeof KEYS!=='undefined'&&KEYS)||(typeof IN!=='undefined'&&IN.kb)||{}, mv=((kb.pagedown?1:0)-(kb.pageup?1:0))*(CAM.back?-1:1)*0.05+(window.CAB_MV||0)*0.05+((typeof IN!=='undefined'&&IN.tL)?IN.tL.y:0)*0.07*(CAM.back?-1:1);   /* 16/12 18:56 : manette gauche (téléphone) = avancer / reculer dans l'allée */
+    pos=Math.max(CAM.zmin,Math.min(CAM.zmax,pos+mv));   // Page préc. / Page suiv. (Z, S et les flèches pilotent l'appareil) — 16/12 : la mise à jour était restée dans le commentaire (déplacement continu inopérant)
     camera.position.set(CAM.x,CAM.y,pos).applyQuaternion(qAtt);
     eLook.set(LK.pitch,LK.yaw+(CAM.back?Math.PI:0),0,'YXZ'); qLook.setFromEuler(eLook); camera.quaternion.copy(qAtt).multiply(qLook);
     if(Math.abs(camera.fov-70)>0.01){ camera.fov=70; camera.updateProjectionMatrix(); }

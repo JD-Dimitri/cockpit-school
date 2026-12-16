@@ -119,8 +119,8 @@ function bagOf(p){ var bg = new THREE.Group(), crewBag = /Commandant|Copilote|ca
   var body = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.52, 0.2), bm); body.position.y = 0.33; bg.add(body);
   [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function(c){ var e = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.52, 8), bm); e.position.set(c[0] * 0.17, 0.33, c[1] * 0.09); bg.add(e); });   /* arêtes arrondies */
   var zip = new THREE.Mesh(new THREE.BoxGeometry(0.372, 0.008, 0.205), bk); zip.position.y = 0.33; zip.rotation.z = Math.PI / 2; zip.scale.set(1.4, 1, 1); bg.add(zip);
-  [-0.09, 0.09].forEach(function(x){ var t = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.36, 8), al); t.position.set(x, 0.77, -0.09); bg.add(t); });   /* tubes télescopiques */
-  var grip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.03), bk); grip.position.set(0, 0.955, -0.09); bg.add(grip);
+  [-0.09, 0.09].forEach(function(x){ var t = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.6, 8), al); t.position.set(x, 0.89, -0.09); bg.add(t); });   /* tubes télescopiques, tirés (poignée sortie) */
+  var grip = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.025, 0.03), bk); grip.position.set(0, 1.195, -0.09); bg.add(grip);
   var side = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.03, 0.1), bk); side.position.set(0.19, 0.45, 0); bg.add(side);
   [-0.13, 0.13].forEach(function(x){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 12), bk); w.rotation.z = Math.PI / 2; w.position.set(x, 0.04, -0.08); bg.add(w); });
   if (crewBag) { var tag = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.004), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.5 })); tag.position.set(0.2, 0.5, 0.05); tag.rotation.y = Math.PI / 2; bg.add(tag); }
@@ -190,7 +190,15 @@ if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
 function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : [], B.rot || []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
     if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
     else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
-placeCamera = function(){ syncAnc(); try { if (GD && GD.markers) GD.markers.visible = view !== 'emb'; } catch (e) {} xray(view === 'emb' || (B.walkers.length > 0 && (view === 'ext' || view === 'sol' || view === 'ck' || view === 'walk')));   /* 16/12 16:36 : aussi depuis le poste (vitre latérale) et à pied */   /* 16/12 : passerelle vitrée pendant l'embarquement, on voit les personnes entrer */ if (view !== 'emb') return _pcE.apply(this, arguments);
+/* 16/12 19:16 (« la poignée de la valise doit se trouver dans la main du personnage ») : à chaque image, la valise est tirée par la main :
+   la poignée est placée dans la main (os de la main du côté de la valise), les roues au sol derrière, inclinaison qui en découle. */
+var _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+function bagFollow(){ (B.walkers || []).forEach(function(w){ var g = w.g; if (!g || !g.visible || !g.userData.h) return; var bag = null; g.children.forEach(function(c){ if (c.userData.bag) bag = c; }); if (!bag) return;
+    if (g.userData.hand === undefined) { var best = null, bx = -1e9; g.updateMatrixWorld(true); g.userData.h.obj.traverse(function(o){ if (!o.isBone || !/hand|wrist/i.test(o.name) || /thumb|index|middle|ring|pinky|finger|end/i.test(o.name)) return; var p = g.worldToLocal(o.getWorldPosition(new THREE.Vector3())); if (p.x > bx) { bx = p.x; best = o; } }); g.userData.hand = best; }
+    var hb = g.userData.hand; if (!hb) return; g.updateMatrixWorld(true); var H = g.worldToLocal(hb.getWorldPosition(_v.set(0, 0, 0))), L = 1.155, hy = Math.min(L * 0.92, Math.max(0.2, H.y - 0.02)), r = Math.sqrt(L * L - hy * hy);
+    var W = new THREE.Vector3(H.x + 0.07, 0, H.z - r), d = new THREE.Vector3(H.x - W.x, hy, H.z - W.z).normalize();   /* roues au sol derrière la main, axe de la valise vers la main */
+    bag.position.copy(W).add(new THREE.Vector3(0, 0, 0.08)); bag.quaternion.setFromUnitVectors(_up, d); bag.userData.held = 1; }); }
+placeCamera = function(){ syncAnc(); try { bagFollow(); } catch (e) {} try { if (GD && GD.markers) GD.markers.visible = view !== 'emb'; } catch (e) {} xray(view === 'emb' || (B.walkers.length > 0 && (view === 'ext' || view === 'sol' || view === 'ck' || view === 'walk')));   /* 16/12 16:36 : aussi depuis le poste (vitre latérale) et à pied */   /* 16/12 : passerelle vitrée pendant l'embarquement, on voit les personnes entrer */ if (view !== 'emb') return _pcE.apply(this, arguments);
   view = 'ext'; var r; try { r = _pcE.apply(this, arguments); } finally { view = 'emb'; }
   try { var q = camLocal(); q.g.updateMatrixWorld(true); var c = q.g.localToWorld(new THREE.Vector3(q.c[0], q.c[1], q.c[2])), t = q.g.localToWorld(new THREE.Vector3(q.t[0], q.t[1], q.t[2]));
     /* 13/12 17:30 : glisser = tourner autour de la passerelle, pincer / molette / 🔍 = s'approcher jusqu'aux vitres (regard LK du moteur) */

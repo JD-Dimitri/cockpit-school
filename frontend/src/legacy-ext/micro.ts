@@ -201,7 +201,7 @@ var btn = null;
   var dn = null, moved = false; b.addEventListener('pointerdown', function(e){ dn = { x: e.clientX, y: e.clientY, l: b.offsetLeft, t: b.offsetTop }; moved = false; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
   b.addEventListener('pointermove', function(e){ if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (!moved && Math.hypot(dx, dy) < 16) return; moved = true; b.dataset.moved = 1; b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, dn.l + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, dn.t + dy)) + 'px'; b.style.right = 'auto'; });
   b.addEventListener('pointerup', function(){ var mv = moved; dn = null; if (mv) return; var bl = document.getElementById('b-leg'); if (bl) bl.click(); else if (window.__PS_LEG__) window.__PS_LEG__.on = !window.__PS_LEG__.on; else { MEM = !on(); try { localStorage.setItem('sim-leg', MEM ? 'on' : 'off'); } catch (e) {} } sync(); });
-  sync(); setInterval(sync, 400); LP.legSync = sync; })();
+  sync(); setInterval(function(){ sync(); try { document.body.classList.toggle('v-notck', typeof view !== 'undefined' && view !== 'ck'); } catch (e) {} }, 400); LP.legSync = sync; })();   /* hors vue poste : panneaux du poste masqués (16/12 18:56) */
 /* ================= matériaux réalistes des aéronefs (16/12 14:03 « apparence réaliste la plus haute », choix « rester procédural ») =================
    Les 9 appareils passent en matériaux physiques (PBR) avec reflets du ciel et du sol : peinture satinée, métal nu des moteurs et du
    train, caoutchouc mat, vitrages miroitants. Intensité des reflets selon la lumière du jour. Formes inchangées (pas de nouveau modèle). */

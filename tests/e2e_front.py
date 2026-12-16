@@ -57,10 +57,12 @@ with sync_playwright() as p:
         check(f'[{tag}] appareils : changement vers le S-76', 'S-76' in pg.inner_text('.ac h2'))
         pg.screenshot(path=str(OUT / f'pro_appareils_{tag}.png'))
 
-        pg.goto(URL + '#/aeroports'); pg.wait_for_selector('.tbl tbody tr')
-        rows = pg.locator('.tbl tbody tr').count()
-        check(f'[{tag}] aéroports : 8 lignes', rows == 8, str(rows))
-        check(f'[{tag}] aéroports : piste 13R/31L de JFK calculée', '13R/31L' in pg.inner_text('.tbl'))
+        pg.goto(URL + '#/aeroports'); pg.wait_for_selector('.apt-card')
+        rows = pg.locator('.apt-card').count()
+        check(f'[{tag}] aéroports : 9 fiches (8 + Landivisiau, 16/12)', rows == 9, str(rows))
+        check(f'[{tag}] aéroports : piste 13R/31L de JFK calculée', '13R/31L' in pg.inner_text('.apt-grid'))
+        pg.goto(URL + '#/aeroports/LFPG'); pg.wait_for_selector('.apt-map svg')
+        check(f'[{tag}] fiche LFPG : vue aérienne (4 pistes, bâtiments OSM)', pg.locator('.apt-map polygon').count() > 500 and '09L/27R' in pg.inner_text('.apt'))
 
         pg.goto(URL + '#/missions'); pg.wait_for_selector('.grid .card')
         n = pg.locator('.grid .card').count()
@@ -107,7 +109,9 @@ with sync_playwright() as p:
 
         # Le moteur d'origine tente la météo réelle (aviationweather.gov) : site injoignable depuis
         # l'environnement de test ; le moteur bascule alors sur ses relevés enregistrés. Seul ce cas est toléré.
-        optional = ('aviationweather.gov',)
+        # Photos réelles des aéroports (Wikimedia Commons, liens externes) : quota de Commons souvent atteint depuis l'environnement
+        # de test (429) ; la fiche masque alors la photo et l'indique. Toléré aussi (ressource externe, pas interne).
+        optional = ('aviationweather.gov', 'upload.wikimedia.org')
         other = [u for u in failed if not any(h in u for h in optional)]
         real = [e for e in errs if not (e.startswith('Failed to load resource') and not other)]
         check(f'[{tag}] aucune ressource interne manquante', not other, '; '.join(other[:3]))
