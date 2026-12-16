@@ -42,7 +42,7 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
   /* liaison fixe aérogare → rotonde, et rotonde sur son pilier */
   var lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk);
   var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot); B.rot = [rot, lk];
-  var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil);
+  var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil); B.pil = pil;
   /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
   /* chaque section : plancher, toit, bas de paroi opaques et grandes vitres latérales (on voit les personnes marcher) */
   var vit = new THREE.MeshLambertMaterial({ color: 0x9fc3dd, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });

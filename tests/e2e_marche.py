@@ -38,6 +38,9 @@ with sync_playwright() as p:
         chk(fr.evaluate("__PS_MARCHE__.tp===false && __PS_MARCHE__.g.visible===false && Math.abs(camera.position.y-1.7)<0.01"), f'{ac} : vue subjective restaurée (caméra à 1,70 m, corps masqué)')
         fr.evaluate("document.getElementById('ps-marche-vue').click()"); pg.wait_for_timeout(600)
         fr.evaluate("setView('ext')"); pg.wait_for_timeout(1200)
+        # 16/12/2026 : le pilote reste visible en vue Extérieur pendant les étapes à pied (demande de l'auteur), et quitte la scène ensuite
+        chk(fr.evaluate("!!(__PS_MARCHE__.g&&__PS_MARCHE__.g.parent&&__PS_MARCHE__.g.visible)"), f'{ac} : vue Extérieur pendant le tour avion : le pilote reste visible')
+        fr.evaluate("goStep(GD.steps.findIndex((s,i)=>i>GD.i&&!s.walk))"); pg.wait_for_timeout(1500)
         chk(fr.evaluate("!(__PS_MARCHE__.g&&__PS_MARCHE__.g.parent)"), f'{ac} : le pilote quitte la scène hors du tour avion')
         c.close()
     b.close()

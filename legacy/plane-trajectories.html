@@ -877,6 +877,13 @@ function gnAdj(code){ const g=GN[code]; if(g.adj) return g.adj; g.adj=g.n.map(()
 /* ---- construction 3D ---- */
 function txSignTex(t,bg,fg){ const c=document.createElement('canvas'), g=c.getContext('2d'); g.font='bold 54px Arial'; const w=Math.max(80,g.measureText(t).width+34); c.width=w; c.height=80;
   g.fillStyle='#111'; g.fillRect(0,0,w,80); g.fillStyle=bg; g.fillRect(5,5,w-10,70); g.fillStyle=fg; g.font='bold 54px Arial'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,w/2,43); const tx=new THREE.CanvasTexture(c); tx.userData={w:w/80}; return tx; }
+function signPost(tx,A,B,node,off,dir,h){ const g=new THREE.Group(), b=enuBasis(node[0],node[1]), E=new THREE.Vector3(...b.E), N=new THREE.Vector3(...b.N), U=new THREE.Vector3(...b.U);
+  const mid=new THREE.Vector3((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2).add(E.clone().multiplyScalar(off[0])).add(N.clone().multiplyScalar(off[1]));
+  const F=E.clone().multiplyScalar(dir[0]).add(N.clone().multiplyScalar(dir[1])).normalize(), X=new THREE.Vector3().crossVectors(U,F).normalize();   /* panneau face à la voie (lisible en roulant) */
+  const w=1.25*tx.userData.w, hh=1.25, pan=new THREE.Mesh(new THREE.BoxGeometry(w,hh,0.12),[0,0,0,0,new THREE.MeshBasicMaterial({map:tx}),new THREE.MeshBasicMaterial({map:tx})].map(m=>m||new THREE.MeshLambertMaterial({color:0x222222})));
+  pan.matrixAutoUpdate=false; pan.matrix.makeBasis(X,U,F); pan.matrix.setPosition(mid.clone().add(U.clone().multiplyScalar(h+hh/2))); g.add(pan);
+  [-1,1].forEach(sd=>{ const leg=new THREE.Mesh(new THREE.BoxGeometry(0.08,h,0.08),new THREE.MeshLambertMaterial({color:0x9aa0a6})); leg.matrixAutoUpdate=false; leg.matrix.makeBasis(X,U,F); leg.matrix.setPosition(mid.clone().add(X.clone().multiplyScalar(sd*w*0.38)).add(U.clone().multiplyScalar(h/2))); g.add(leg); });
+  g.userData.obstacle={h:h+hh}; return g; }
 function buildTaxiways(code){ if(TX.built[code]||!GN[code]) return; TX.built[code]=true; const G=GN[code], ap=APTS[code], h=ap.elev, O=ecef(ap.lat,ap.lon,h);
   const L=(i,dh,dE,dN)=>{ const n=G.n[i]; const p=ecef(n[0],n[1],h+dh), b=enuBasis(n[0],n[1]); return [p[0]-O[0]+b.E[0]*(dE||0)+b.N[0]*(dN||0), p[1]-O[1]+b.E[1]*(dE||0)+b.N[1]*(dN||0), p[2]-O[2]+b.E[2]*(dE||0)+b.N[2]*(dN||0)]; };
   const pos=[], idx=[], cl=[], edge=[], up=enuBasis(ap.lat,ap.lon).U; let v=0;
@@ -903,12 +910,14 @@ function buildTaxiways(code){ if(TX.built[code]||!GN[code]) return; TX.built[cod
   // panneaux de voie (fond jaune / lettres noires) : un panneau tous les ~350 m par nom de voie
   const placed={}; G.a.forEach(([a,b,nm,pb])=>{ const name=G.names[nm]; if(pb||!name||name.length>3) return; const pa=ENp(a), pb2=ENp(b), mx=(pa[0]+pb2[0])/2, my=(pa[1]+pb2[1])/2;
     if((placed[name]||[]).some(([x,y])=>Math.hypot(x-mx,y-my)<350)) return; (placed[name]=placed[name]||[]).push([mx,my]);
-    const tx=txSignTex(name,'#f2c200','#111'), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx})); sp.scale.set(4.2*tx.userData.w,4.2,1);
-    const A2=L(a,4,0,0), B2=L(b,4,0,0); sp.position.set((A2[0]+B2[0])/2,(A2[1]+B2[1])/2,(A2[2]+B2[2])/2); grp.add(sp); });
+    /* 16/12/2026 (« tout objet doit être un réel obstacle physique ») : le panneau n'est plus une image flottant à 4 m au-dessus de la voie
+       (les avions le traversaient) ; c'est un vrai panneau bas sur pieds, posé à côté de la voie, hors de la chaussée (les ailes passent au-dessus). */
+    const tx=txSignTex(name,'#f2c200','#111'), dx=pb2[0]-pa[0], dy=pb2[1]-pa[1], ln=Math.hypot(dx,dy)||1, side=(pb?16:23)/2+9;
+    grp.add(signPost(tx,L(a,0,0,0),L(b,0,0,0),G.n[a],[-dy/ln*side,dx/ln*side],[dx/ln,dy/ln],1.1)); });
   // postes : marquage en T + nom
   G.p.forEach(([name,i,hdg,rad])=>{ if(rad<20) return; const c=L(i,0.3), b=enuBasis(G.n[i][0],G.n[i][1]), f=[Math.sin(hdg*D2R),Math.cos(hdg*D2R)], s=[f[1],-f[0]], P=(u,w,hh)=>[c[0]+(b.E[0]*(f[0]*u+s[0]*w)+b.N[0]*(f[1]*u+s[1]*w))+b.U[0]*(hh||0), c[1]+(b.E[1]*(f[0]*u+s[0]*w)+b.N[1]*(f[1]*u+s[1]*w))+b.U[1]*(hh||0), c[2]+(b.E[2]*(f[0]*u+s[0]*w)+b.N[2]*(f[1]*u+s[1]*w))+b.U[2]*(hh||0)];
     const g2=new THREE.BufferGeometry(); g2.setAttribute('position',new THREE.Float32BufferAttribute([...P(-rad,0),...P(4,0),...P(4,-5),...P(4,5)],3)); grp.add(new THREE.LineSegments(g2,new THREE.LineBasicMaterial({color:0xf2c200})));
-    const short=name.replace(/_/g,' ').replace(/^(American Airlines|Terminal) ?/,'').slice(0,10); if(rad>=30){ const tx=txSignTex(short||'—','#111','#f2c200'), sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx})); sp.scale.set(2.6*tx.userData.w,2.6,1); sp.position.set(...P(10,0,3)); grp.add(sp); } });
+    const short=name.replace(/_/g,' ').replace(/^(American Airlines|Terminal) ?/,'').slice(0,10); if(rad>=30){ /* 16/12/2026 : le nom du poste flottait à 3 m de haut, 10 m devant le point de parking, donc dans le fuselage des gros porteurs : il est maintenant peint au sol à l'entrée du poste, derrière la queue de l'avion garé */ const tx=txSignTex(short||'—','#111','#f2c200'), w=7*tx.userData.w, m=new THREE.Mesh(new THREE.PlaneGeometry(w,7),new THREE.MeshBasicMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-3})), q=P(-Math.max(rad,40)-6,0,0.33), bb=enuBasis(G.n[i][0],G.n[i][1]), U=new THREE.Vector3(...bb.U), F=new THREE.Vector3(bb.E[0]*f[0]+bb.N[0]*f[1],bb.E[1]*f[0]+bb.N[1]*f[1],bb.E[2]*f[0]+bb.N[2]*f[1]).normalize(), X=new THREE.Vector3().crossVectors(F,U).normalize(); m.matrix.makeBasis(X,F,U); m.matrix.setPosition(new THREE.Vector3(...q)); m.matrixAutoUpdate=false; grp.add(m); } });
   world.add(grp); }
 /* ---- itinéraire : Dijkstra ---- */
 function gnNearest(code,lat,lon,filt){ const n=GN[code].n, adj=gnAdj(code), M=gnMain(code); let bi=-1,bd=1e18; for(let i=0;i<n.length;i++){ if(!adj[i].length||!M(i)||(filt&&!filt(i))) continue; const d=(n[i][0]-lat)**2+((n[i][1]-lon)*Math.cos(lat*D2R))**2; if(d<bd){ bd=d; bi=i; } } return bi; }
@@ -9050,7 +9059,9 @@ function pedLL(lx,lz){ const kx=111320*Math.cos(S.lat*Math.PI/180); return [S.la
 function blocked(lx,lz){ const [mx,mz]=l2m(lx,lz), h=hullHit(mx,mz); if(h){ const n=m2lv(h.n[0],h.n[1]); return {pen:h.pen,n,what:'appareil'}; }
  const o=obsHit(lx,lz,MARGIN,null); if(o) return {pen:o.pen,n:o.n,what:'bâtiment'};
  try{ const [la,lo]=pedLL(lx,lz); if(typeof waterAt==='function'&&waterAt(la,lo)) return {pen:0.5,n:[-lx/(Math.hypot(lx,lz)||1),-lz/(Math.hypot(lx,lz)||1)],what:'eau'}; }catch(e){}
+ try{ if(window.__PS_BLK__){ const x=window.__PS_BLK__(lx,lz); if(x) return x; } }catch(e){}   /* obstacles ajoutés par les extensions (16/12) */
  return null; }
+window.__PS_HULL__={HULL,RAD,obsHit,blocked};   /* volumes de collision exposés (16/12 : caméra et personnages ne traversent plus les objets) */
 let SIDE=1, warnT=0;
 function resolve(px,pz,nx,nz){ const dx=nx-px, dz=nz-pz; if(!dx&&!dz) return [px,pz];
  let b=blocked(nx,nz); if(!b) return [nx,nz];
