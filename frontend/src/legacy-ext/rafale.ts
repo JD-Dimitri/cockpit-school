@@ -279,9 +279,9 @@ function drawELD(g, x, y, w, h){ var a = ad(), L = [], al = (S.th - S.gam) / D2;
   L.push(['FREIN DE PARC', S.pbrake ? 'SERRÉ' : 'DESSERRÉ', S.pbrake ? '#ffb22e' : '#cfd6dd']); L.push(['OXYGÈNE OBOGS', SYS.obogs === false ? 'ARRÊT' : 'EN SERVICE', GR]); L.push(['SIÈGE', SYS.seat === 'ARMÉ' ? 'ARMÉ' : 'SÉCURITÉ', SYS.seat === 'ARMÉ' ? GR : '#ffb22e']);
   if (MI && MI.pa) { L.push(['PA R91', PA.hdg + '° · ' + PA.kt + ' kt', '#3fd0ff']); if (RF.dev != null && !S.onGround && RF.dist < 3000) L.push(['OPTIQUE', Math.abs(RF.dev) < 0.25 ? 'BOULE AU CENTRE' : RF.dev > 0 ? 'HAUT +' + RF.dev.toFixed(1) + '°' : 'BAS ' + RF.dev.toFixed(1) + '°', Math.abs(RF.dev) < 0.25 ? GR : '#ffb22e']); }
   /* écran étroit : libellé sur une ligne, valeur dessous (pas de chevauchement) ; large : libellé à gauche, valeur à droite */
-  var two = w < 250, step = Math.min(two ? 30 : 20, (h - 40) / Math.max(1, L.length)), sz = Math.max(8, Math.min(11, step * (two ? 0.4 : 0.55)));
+  var two = w < 250, step = Math.min(two ? 34 : 20, (h - 40) / Math.max(1, L.length)), sz = Math.max(6, Math.min(11, step * (two ? 0.36 : 0.55)));   /* 2 lignes : libellé + valeur tiennent dans le pas (plus de chevauchement) */
   L.forEach(function(l, i){ var yy = y + 36 + i * step + (two ? 0 : step * 0.5);
-    if (two) { T(g, l[0], x + 8, yy + sz * 0.3, '#9aa4ae', sz, null, null, w - 16); T(g, l[1], x + w - 8, yy + sz * 1.45, l[2], sz + 1, 'right', '700 ', w - 16); }
+    if (two) { T(g, l[0], x + 8, yy + sz * 0.9, '#9aa4ae', sz, null, null, w - 16); T(g, l[1], x + w - 8, yy + sz * 2.15, l[2], sz + 1, 'right', '700 ', w - 16); }
     else { T(g, l[0], x + 10, yy, '#9aa4ae', 11, null, null, w * 0.52 - 12); T(g, l[1], x + w - 10, yy, l[2], 12, 'right', '700 ', w * 0.48 - 12); } }); }
 function lay(W, H){ var m = 14, sh = H - 2 * m - 22, sw = Math.min(sh, (W - 6 * m) * 0.27), ew = Math.min(W - 2 * sw - 8 * m, sh * 1.9); return { m: m, sh: sh, sw: sw, ew: ew, x0: (W - (2 * sw + ew + 4 * m)) / 2 }; }
 /* écrans agrandis au toucher (loupe) : les trois écrans du Rafale, pas les instruments d'un autre appareil */

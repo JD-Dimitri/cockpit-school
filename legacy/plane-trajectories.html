@@ -5368,13 +5368,15 @@ function rects(){ const cv=$('ckc'); if(!cv||view!=='ck') return []; const r=cv.
   return out.map(([k,x,y,w,h])=>({k,x,y,w,h,r})); }
 const Z={k:null,t:null};
 const css=document.createElement('style'); css.textContent=`
-#zoomscr{position:fixed;inset:0;z-index:58;background:#000000f0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:8px}
+#zoomscr{position:fixed;inset:0;z-index:96;background:#000000f0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:56px 10px 14px;gap:8px;overflow:auto}   /* 16/12 19:50 : contenu centré sans débordement en haut (le bouton Fermer sortait de l'écran sur téléphone) */
 #zoomscr[hidden]{display:none}
+body:has(#zoomscr:not([hidden])) #ps-nar,body:has(#zoomscr:not([hidden])) #ps-legt{display:none!important}   /* écran agrandi : sous-titres masqués le temps de la lecture */
 #zoomscr .zh{width:min(96vw,620px);display:flex;align-items:center;gap:8px;color:#fff;font:700 18px 'Barlow Condensed',sans-serif;letter-spacing:.05em;text-transform:uppercase}
 #zoomscr .zh span{flex:1}#zoomscr button{background:#262421;color:#fff;border:1px solid #2b3d50;border-radius:9px;padding:7px 12px;font:600 14px 'Barlow Condensed',sans-serif;cursor:pointer}
-#zoomscr canvas{width:min(96vw,620px,70vh);height:auto;border:2px solid #46c8d8;border-radius:10px;background:#000;image-rendering:auto}
+#zoomscr canvas{width:auto;height:auto;max-width:min(96vw,620px);max-height:56vh;flex:none;border:2px solid #46c8d8;border-radius:10px;background:#000;image-rendering:auto}
 #zoomscr .zl{width:min(96vw,620px);color:#cfd8df;font:14px/1.45 'Inter',system-ui,sans-serif;background:#171512ee;border:1px solid #2b3d50;border-radius:10px;padding:8px 10px}
-#zoomscr .zn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}`;
+#zoomscr .zn{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+#zoomscr .zh [data-x]{position:fixed;top:10px;right:10px;z-index:2;font-size:16px;padding:9px 14px;background:#3a1512;border-color:#e8322a}   /* croix de fermeture toujours visible */`;
 document.head.appendChild(css);
 const ov=document.createElement('div'); ov.id='zoomscr'; ov.hidden=true; ov.innerHTML=`<div class="zh"><span></span><button type="button" data-x aria-label="Fermer">✕ Fermer</button></div><canvas></canvas><div class="zl"></div><div class="zn"></div>`; document.body.appendChild(ov);
 const zc=ov.querySelector('canvas'), zg=zc.getContext('2d');
