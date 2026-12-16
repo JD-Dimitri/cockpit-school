@@ -292,3 +292,16 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48 ; scénario inspection PC + téléphone sans erreur.
 - RESTE : photos hors ligne (Wikimedia limite les téléchargements automatiques depuis l'environnement de travail), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; déploiement (instructions attendues, aucune fusion dans main).
 - Prochaine action : selon les demandes de l'auteur.
+
+## Passation 16/12/2026 10:31 (Europe/Paris) — reprise dans une nouvelle conversation
+- Dépôt `JD-Dimitri/cockpit-school`, branche `meteo-pays` (à jour, poussée). Derniers commits : 51bacc4 (peaux variées), cd98a1a (obstacles physiques), 2639cd5 / 3d51740 (inspection, cours), 6bcb5d4 (thème rouge).
+- Environnement de test (à recréer si le conteneur est neuf) : `cd frontend && npm install && npm run build` ; three r128 pour Playwright ; serveur `python3 -m http.server 8766` dans `frontend/dist` ; standalone `python3 tools/standalone.py <sortie.html>`.
+- LOT EN ATTENTE — AÉROPORTS RÉELS (demande 16/12 09:09 : « implémenter le véritable aéroport avec les vrais bâtiments ; ici les bâtiments sont coupés ; même consigne pour tous les parcours ») :
+  1. Récupérer les bâtiments OpenStreetMap (Overpass : `overpass-api.de` autorisé par l'auteur ; si coupé, demander `overpass.kumi.systems` / `api.openstreetmap.org`) pour LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ — script prêt : `tools/osm/fetch_osm.py` (requête building, building:part, aeroway terminal/hangar/control_tower/jet_bridge/gate, parking_position, man_made tower ; rayon 1 à 4,2 km ; reprise avec attente exponentielle).
+  2. Convertir en données compactes (polygones en mètres locaux simplifiés, hauteur = height ou building:levels × 3,2 m ou défaut [ESTIMÉ] par type) intégrées au standalone.
+  3. Rendu : extrusion fusionnée par aéroport (remplace aérogares génériques du décor « tours de contrôle, aérogares et villes » et les blocs de ville autour des aéroports réels) ; ne plus couper les bâtiments.
+  4. Collisions : enregistrer chaque bâtiment dans `window.OBS` (boîtes orientées) → avion, personnages (`blocked`) et caméra (`collisions.ts`).
+  5. Postes : stationner l'avion à un vrai poste au contact (parking_position / jet_bridge proches de l'aérogare) ; passerelle partant de la façade réelle.
+  6. Mention « © contributeurs OpenStreetMap (ODbL) » dans le simulateur ; ajouter la licence ODbL aux points du document de déploiement.
+- Constat réseau du 16/12 : la 1re requête Overpass a répondu (serveur saturé, 502), ensuite toutes les connexions ont été coupées par le relais (« ws_closed_mid_exchange »).
+- AUTRES POINTS OUVERTS : photos d'inspection hors ligne (Wikimedia limite les téléchargements), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; obstacles : cabine, véhicules de piste, avions du trafic ; déploiement (instructions attendues ; aucune fusion dans main sans autorisation).
