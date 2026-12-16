@@ -293,3 +293,8 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 - Parcours guidé du Rafale (avant : aucune étape) : 7 étapes par mission (vérifications, décollage ou catapultage, train rentré, tour de piste / circuit d'appontage / transit, approche, atterrissage ou appontage, fin) ; la checklist de référence utilise la même liste (avant : liste d'hélicoptère).
 - Checklist d'un vol sans étapes : message explicatif au lieu d'un cadre vide.
 - Tests : rafale-lfrj-lfrj et rafale-pa-pa en guidé (7 étapes, actions « Faire », catapultage → en vol), loupe ELD ouverte ; e2e_front 48/48, e2e_tour 110/110, e2e_atelier_vol 20/20.
+
+## 16/12 13:18 — « Ne se lancent pas » (boutons de vol de la fiche)
+- Cause : régression du correctif DÉMARRER (10:38, fiche.ts) — `var go` de l'écran de départ écrasait la fonction `go()` des boutons de vol de la fiche : AUCUN vol ne se lançait depuis une fiche, pour TOUS les appareils, après avoir touché DÉMARRER. Renommée `goStart`.
+- Rafale « automatique » : l'avion restait immobile (pas de pilote). Ajout d'un pilote automatique Rafale [SIMULÉ] : décollage ou catapultage, circuit / transit, finale 3° (Landivisiau) ou 3,5° avec optique et crosse (porte-avions), arrondi, freinage ou brin, remise des gaz si bolter ; les étapes guidées avancent seules.
+- Testé (simulation accélérée) : les 6 missions Rafale en automatique se terminent (Landivisiau : posé et arrêté ; porte-avions : brin accroché) ; nouveau test `tests/e2e_fiche_lancement.py` 4/4 (toucher réel sur téléphone) ; e2e_front 48/48.

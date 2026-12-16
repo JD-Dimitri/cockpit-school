@@ -142,13 +142,14 @@ if (window.__PS_START__) {
      mais branché seulement ici, à la fin : le toucher était perdu. Il est maintenant branché dès son affichage (startEarly) ; un toucher
      précoce est retenu (__PS_GO__) et exécuté ici. 2) L'introduction s'ouvrait après coup, par-dessus le menu : elle est retenue fermée
      pendant 8 s, sauf si l'élève l'ouvre lui-même. */
-  var go = function(){ sc.remove(); var t1 = performance.now() + 8000, asked = false;
+  /* 16/12 13:18 (« ne se lancent pas ») : nommée goStart — « var go » écrasait la fonction go() des boutons de vol de la fiche */
+  var goStart = function(){ sc.remove(); var t1 = performance.now() + 8000, asked = false;
     try { localStorage.setItem('sim-intro', '1'); } catch (e) {}
     var ask = function(){ asked = true; }; document.addEventListener('click', ask, true);   /* tout geste suivant rend la main à l'élève */
     (function hold(){ var it = document.getElementById('intro'); if (asked || performance.now() > t1) { document.removeEventListener('click', ask, true); return; } if (it && !it.hidden) it.hidden = true; requestAnimationFrame(hold); })();
     try { var m = document.getElementById('menu'); if (m) m.scrollTop = 0; } catch (e) {} };
-  sc.querySelector('[data-start]').onclick = function(e){ e.stopPropagation(); go(); };
-  if (window.__PS_GO__) go();
+  sc.querySelector('[data-start]').onclick = function(e){ e.stopPropagation(); goStart(); };
+  if (window.__PS_GO__) goStart();
   var w0 = setInterval(function(){ var m = document.getElementById('menu'); if (!document.getElementById('ps-start')) return clearInterval(w0); if (m && m.hidden) { sc.remove(); clearInterval(w0); } }, 300);
 }
 document.addEventListener('click', function(e){
