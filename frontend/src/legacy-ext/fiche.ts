@@ -65,7 +65,8 @@ function open(k){
     + L.map(function(x){ return x.full
         ? '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + ' · guidé<small>Pédagogique : étapes numérotées, actions guidées, calculs papier</small></button>'
         + '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Observation : le simulateur fait tout le vol, vous regardez et écoutez</small></button>'
-        : '<button type="button" class="go" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + (x.d ? '<small>' + esc(String(x.d).slice(0, 140)) + '</small>' : '') + '</button>'; }).join('')
+        : '<button type="button" class="go" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + (x.d ? '<small>' + esc(String(x.d).slice(0, 140)) + '</small>' : '') + '</button>'
+        + (a.ownMis ? '<button type="button" class="go" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Le simulateur fait tout le vol, vous regardez</small></button>' : ''); }).join('')
     + '<p class="note">Caractéristiques : réglages du simulateur [SIMULÉ], pas des données constructeur certifiées.</p></div>';
   document.body.appendChild(d); d.scrollTop = 0;
   d.querySelector('[data-x]').onclick = close;

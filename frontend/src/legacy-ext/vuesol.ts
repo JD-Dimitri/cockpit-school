@@ -12,9 +12,14 @@ function spot(){ var h = S.psi || 0, ag = (S.alt - elevAt(S.lat, S.lon)) / FT, q
   if (S.onGround || ag < 300) q = ll(S.lat, S.lon, 120 * Math.cos(h) + 230 * Math.cos(h + Math.PI / 2), 120 * Math.sin(h) + 230 * Math.sin(h + Math.PI / 2));
   else { var ahead = Math.min(4000 + ag * 0.3, 12000); q = ll(S.lat, S.lon, ahead * Math.cos(h) + 1500 * Math.cos(h + Math.PI / 2), ahead * Math.sin(h) + 1500 * Math.sin(h + Math.PI / 2)); }
   SO.o = { lat: q[0], lon: q[1] }; }
+/* 16/12 13:48 (« on doit voir uniquement le ciel, pas de bande verte ») : les étiquettes de légende (sprites à taille d'écran fixe)
+   étaient agrandies par le téléobjectif (champ 1,5°) jusqu'à couvrir l'écran ; leur taille est ramenée à la normale. Tous appareils. */
+function fitLabels(fov){ var k = fov ? Math.tan(fov * Math.PI / 360) / Math.tan(31 * Math.PI / 180) : 1;
+  try { MODEL.traverse(function(o){ if (!o.isSprite || !o.userData.ar) return; if (o.userData.sc0 == null || o.userData.sc0k !== o.scale.y / (o.userData.k || 1)) { o.userData.sc0 = o.scale.y / (o.userData.k || 1); o.userData.sc0k = o.userData.sc0; }
+    o.userData.k = k; o.scale.set(o.userData.sc0 * k * o.userData.ar, o.userData.sc0 * k, 1); }); } catch (e) {} }
 var _pc = placeCamera;
 placeCamera = function(){
-  if (view !== 'sol') { SO.o = null; return _pc.apply(this, arguments); }
+  if (view !== 'sol') { if (SO.o) fitLabels(0); SO.o = null; return _pc.apply(this, arguments); }
   view = 'ext'; var r; try { r = _pc.apply(this, arguments); } finally { view = 'sol'; }
   try {
     if (!SO.o) spot();
@@ -25,6 +30,7 @@ placeCamera = function(){
     var len = (A.ext && A.ext.len) || 40, f = Math.max(1.5, Math.min(60, 2 * Math.atan(len * 1.6 / Math.max(1, D3)) * 180 / Math.PI)) * (LK.zoom || 1);
     f = Math.max(1, Math.min(70, f)); if (Math.abs(camera.fov - f) > 0.01) { camera.fov = f; camera.updateProjectionMatrix(); }
     SKY.mesh.position.copy(camera.position); SKY.stars.position.copy(camera.position);
+    fitLabels(f);
     if (!ovhPinned && !$('ovh').hidden) $('ovh').hidden = true;
   } catch (e) {}
   return r; };

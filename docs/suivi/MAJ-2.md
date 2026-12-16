@@ -298,3 +298,11 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 - Cause : régression du correctif DÉMARRER (10:38, fiche.ts) — `var go` de l'écran de départ écrasait la fonction `go()` des boutons de vol de la fiche : AUCUN vol ne se lançait depuis une fiche, pour TOUS les appareils, après avoir touché DÉMARRER. Renommée `goStart`.
 - Rafale « automatique » : l'avion restait immobile (pas de pilote). Ajout d'un pilote automatique Rafale [SIMULÉ] : décollage ou catapultage, circuit / transit, finale 3° (Landivisiau) ou 3,5° avec optique et crosse (porte-avions), arrondi, freinage ou brin, remise des gaz si bolter ; les étapes guidées avancent seules.
 - Testé (simulation accélérée) : les 6 missions Rafale en automatique se terminent (Landivisiau : posé et arrêté ; porte-avions : brin accroché) ; nouveau test `tests/e2e_fiche_lancement.py` 4/4 (toucher réel sur téléphone) ; e2e_front 48/48.
+
+## 16/12 13:48–13:56 — Rafale : vue du sol, poste, HUD, catapulte
+- Vue du sol (tous appareils) : bande bleu nuit et verte = étiquette de légende (sprite à taille d'écran fixe) agrandie par le téléobjectif (champ 1,5°) ; taille ramenée à la normale → on ne voit que le ciel et l'avion. e2e_vuesol 10/10.
+- Poste du Rafale : cuve fermée (planche, auvent, parois jusqu'au rebord de verrière, consoles, plancher, cloisons, siège, appui-tête, dos du fuselage, arceau arrière) : plus de sol vu au travers.
+- HUD : fixé à l'axe de l'avion (projection de l'axe de visée) ; tourner la tête le laisse en vue avant.
+- Porte-avions : l'avion est retenu par la barre de catapultage jusqu'à l'envoi (avant : il avançait au ralenti, tombait du pont et s'écrasait sans décoller). Vérifié en temps réel : 30 s immobile au ralenti, immobile plein gaz sans K, catapulté avec K (219 kt, en vol) ; automatique : catapulté et en montée.
+- Fiche du Rafale : bouton « automatique » pour chaque mission.
+- Tests : e2e_fiche_lancement 4/4, e2e_vuesol 10/10, e2e_front 48/48.

@@ -93,8 +93,12 @@ var _fw = fwStep; fwStep = function(dt){ if (!C()) return _fw.apply(this, argume
   if (paActive()) { var d = PA.kt * KT * dt, p = PA.hdg * D2, dn = d * Math.cos(p), de = d * Math.sin(p); PA.lat += dn / 111320; PA.lon += de / (111320 * Math.cos(PA.lat * D2)); paSync(); if (wasDeck) { S.lat += dn / 111320; S.lon += de / (111320 * Math.cos(S.lat * D2)); } }
   /* catapulte : 75 m en ≈ 2 s, sortie ≈ 150 kt par rapport au pont */
   var CT = RF.cat; if (CT && CT.go) { CT.t += dt; var acc = 38; S.V = Math.min(CT.vEnd, S.V + acc * dt); S.thr = Math.max(S.thr, 0.74); S.brake = false; S.pbrake = false;
-    var l = loc(S.lat, S.lon); if (l.z < -128 || CT.t > 3) { RF.cat = null; S.onGround = false; S.gam = 0.03; S.th = 9 * D2; S.alt = PA.deck + 0.5; flash('Catapultage : ' + Math.round((S.V + PA.kt * KT) / KT) + ' kt — rentrez le train', 'am'); log('Catapulté'); } }
+    var l = loc(S.lat, S.lon); if (l.z < -128 || CT.t > 3) { RF.cat = null; SYS.catBar = 'RELEVÉE'; S.onGround = false; S.gam = 0.03; S.th = 9 * D2; S.alt = PA.deck + 0.5; flash('Catapultage : ' + Math.round((S.V + PA.kt * KT) / KT) + ' kt — rentrez le train', 'am'); log('Catapulté'); } }
   var r = _fw.apply(this, arguments);
+  /* 16/12 13:56 (« le Rafale n'a pas décollé et s'est crashé ») : sur la catapulte, l'avion est retenu par la barre de retenue (holdback)
+     jusqu'à l'envoi — il ne peut plus avancer au ralenti ni aux gaz et tomber du pont avant le catapultage */
+  try { if (paActive() && S.onGround && !RF.cat && SYS.catBar === 'ABAISSÉE' && l0) { var hp = fromLoc(l0.x, l0.z); S.lat = hp[0]; S.lon = hp[1]; S.V = 0; S.psi = PA.hdg * D2;
+      if (S.thr > 0.5 && (!RF.holdT || performance.now() - RF.holdT > 6000)) { RF.holdT = performance.now(); flash('Retenu par la catapulte : touche K (ou « Faire ») pour l\'envoi', 'am'); } } } catch (e) { err(e); }
   try { if (paActive()) {
     /* toucher sur le pont */
     if (!was && S.onGround && onDeck(S.lat, S.lon)) { var lt = loc(S.lat, S.lon), s = sAlong(lt);
@@ -291,11 +295,17 @@ if (typeof drawCockpit === 'function') { var _dc = drawCockpit; drawCockpit = fu
   } catch (e) { err(e); } }; }
 /* ---------- affichage tête haute (HUD) : superposé à la vue du poste ---------- */
 var hud = document.createElement('canvas'); hud.id = 'raf-hud'; hud.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:none'; document.body.appendChild(hud);
+var _bv = null;
+function boresight(W, H){ try { if (!_bv) _bv = new THREE.Vector3(); var e = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]); _bv.set(0, 0, -200).add(e).applyQuaternion(qAtt); camera.updateMatrixWorld(); _bv.project(camera); if (_bv.z > 1 || _bv.z < -1) return null;
+    var r = renderer.domElement.getBoundingClientRect(); return [r.left + (_bv.x + 1) / 2 * r.width, r.top + (1 - _bv.y) / 2 * r.height]; } catch (e) { return [W / 2, H * 0.4]; } }
 function drawHUD(){ var on = C() && typeof view !== 'undefined' && view === 'ck' && $('menu').hidden; hud.style.display = on ? 'block' : 'none'; if (!on) return;
   var dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight; if (hud.width !== Math.round(W * dpr)) { hud.width = Math.round(W * dpr); hud.height = Math.round(H * dpr); } var g = hud.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  var a = ad(), fov = (camera.fov || 62), ppd = H / fov, ck = $('ckc'), top = ck ? ck.getBoundingClientRect().top : H, cx = W / 2, cy = Math.min(H * 0.42, top * 0.5), bw = Math.min(W * 0.46, 520), bh = Math.min(top * 0.82, 420);
+  /* 16/12 13:48 : le HUD est fixé à l'avion (vue avant), pas à l'écran : on projette l'axe de visée de l'avion ; tourner la tête le fait sortir du champ */
+  var a = ad(), fov = (camera.fov || 62), f = (H / 2) / Math.tan(fov * D2 / 2), ppd = f * D2, ck = $('ckc'), top = ck ? ck.getBoundingClientRect().top : H;
+  var bs = boresight(W, H); if (!bs) { return; } var cx = bs[0], cy = bs[1], bw = Math.min(W * 0.62, 30 * ppd), bh = Math.min(24 * ppd, H * 0.7);
+  if (cx < -bw / 2 || cx > W + bw / 2 || cy < -bh / 2 || cy > H + bh / 2) return;
   g.save(); g.beginPath(); g.rect(cx - bw / 2, cy - bh / 2, bw, bh); g.clip(); g.strokeStyle = GR; g.fillStyle = GR; g.lineWidth = 1.6; g.shadowColor = GR; g.shadowBlur = 4;
-  var pit = a.pitch, bank = a.bank * D2, lp = (typeof LK !== 'undefined' ? LK.pitch / D2 : 0);
+  var pit = a.pitch, bank = a.bank * D2, lp = 0;
   /* échelle d'assiette conforme (tourne avec l'inclinaison) */ g.save(); g.translate(cx, cy + lp * ppd); g.rotate(-bank);
   for (var p = -30; p <= 30; p += 5) { var yy = (pit - p) * ppd; if (Math.abs(yy) > bh) continue; var wl = p === 0 ? bw * 0.9 : 70; g.setLineDash(p < 0 ? [8, 6] : []); g.beginPath(); g.moveTo(-wl / 2, yy); g.lineTo(-18, yy); g.moveTo(18, yy); g.lineTo(wl / 2, yy); g.stroke(); g.setLineDash([]); if (p) { T(g, String(Math.abs(p)), -wl / 2 - 6, yy + 4, GR, 12, 'right'); T(g, String(Math.abs(p)), wl / 2 + 6, yy + 4, GR, 12, 'left'); } }
   g.restore();
@@ -324,6 +334,24 @@ function ck3d(){ var on = C() && view === 'ck' && $('menu').hidden; if (!on) { i
     var comb = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.17), gl); comb.position.set(0, -0.14, -0.66); comb.rotation.x = -0.35; CKG.add(comb); var cf = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.012, 0.012), fr); cf.position.set(0, -0.225, -0.64); CKG.add(cf);
     var thr = new THREE.Group(), tb = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 0.05), new THREE.MeshBasicMaterial({ color: 0x3a3f45 })); tb.position.y = 0.06; thr.add(tb); thr.position.set(-0.36, -0.47, -0.05); CKG.add(thr); CKG.userData.thr = thr;
     var stk = new THREE.Group(), sb = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.14, 10), new THREE.MeshBasicMaterial({ color: 0x2b2e31 })); sb.position.y = 0.07; stk.add(sb); var sk = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: 0x1a1c1e })); sk.position.y = 0.15; stk.add(sk); stk.position.set(0.36, -0.47, -0.12); CKG.add(stk); CKG.userData.stk = stk;
+    /* 16/12 13:48 (« l'intérieur doit être réaliste, ici on a des trous ») : cuve du poste fermée — planche de bord, auvent, parois
+       latérales jusqu'au rebord de verrière, consoles, plancher, cloison avant et arrière, siège ; on ne voit plus le sol au travers */
+    var wl = new THREE.MeshBasicMaterial({ color: 0x2c3136, side: THREE.DoubleSide }), dk = new THREE.MeshBasicMaterial({ color: 0x171a1d, side: THREE.DoubleSide }), sm = new THREE.MeshBasicMaterial({ color: 0x3a4046 });
+    function bx(w, h, d, x, y, z, m, rx){ var o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); if (rx) o.rotation.x = rx; CKG.add(o); return o; }
+    bx(0.98, 0.06, 0.42, 0, -0.26, -0.82, dk);                 /* auvent de planche */
+    bx(0.94, 0.36, 0.04, 0, -0.46, -0.86, dk, 0.25);           /* planche de bord */
+    bx(0.94, 0.7, 0.04, 0, -0.95, -0.95, wl);                  /* cloison avant, puits des palonniers */
+    [-1, 1].forEach(function(sd){
+      bx(0.04, 0.82, 2.1, sd * 0.47, -0.69, -0.2, wl);          /* paroi latérale jusqu'au rebord (0,28 m sous l'œil) */
+      bx(0.09, 0.04, 2.1, sd * 0.45, -0.28, -0.2, sm);          /* rebord de verrière */
+      bx(0.22, 0.05, 1.1, sd * 0.35, -0.52, -0.15, dk);         /* console latérale */
+      bx(0.04, 0.42, 1.1, sd * 0.24, -0.75, -0.15, wl); });     /* flanc de console */
+    bx(0.98, 0.04, 2.1, 0, -1.1, -0.2, dk);                    /* plancher */
+    bx(0.98, 0.9, 0.04, 0, -0.66, 0.85, wl);                   /* cloison arrière */
+    bx(0.5, 0.95, 0.12, 0, -0.42, 0.5, dk, -0.2);              /* dossier du siège Mk16F (incliné) */
+    bx(0.34, 0.34, 0.14, 0, 0.1, 0.56, dk, -0.2);              /* appui-tête et boîtier du parachute */
+    bx(0.94, 1.25, 2.4, 0, -0.62, 2.0, wl);                    /* dos du fuselage derrière le poste (sous la verrière arrière) */
+    var rb = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 8, 30, Math.PI), sm); rb.position.set(0, -0.26, 0.82); rb.scale.set(0.95, 0.62, 1); CKG.add(rb);   /* arceau arrière de verrière */
     scene.add(CKG); }
   CKG.visible = true; CKG.quaternion.copy(qAtt); var e = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]).applyQuaternion(qAtt); CKG.position.copy(e);
   CKG.userData.thr.position.z = -0.02 - (S.thr || 0) * 0.14; var IN2 = typeof IN !== 'undefined' ? IN : { pitch: 0, roll: 0 }; CKG.userData.stk.rotation.set((IN2.pitch || 0) * 0.3, 0, -(IN2.roll || 0) * 0.3); }
@@ -403,7 +431,7 @@ function apTick(dt){ var R = RF.ap; if (!R || !R.on || (typeof crashed !== 'unde
   if (S.onGround) { if (R.ph === 'final') R.ph = 'land';
     if (R.ph === 'land') { S.thr = 0; S.brake = true; if (S.V < 1) { R.ph = 'done'; S.pbrake = true; flash('Vol automatique terminé', 'am'); } return; }
     if (R.ph !== 'roll') return;
-    if (m.cat) { if (R.t > 4 && !RF.cat && !R.sent) { R.sent = true; S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; RF.catapult(); } return; }
+    if (m.cat) { if (R.t > 4 && !RF.cat && !R.sent) { S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; if (RF.catapult()) R.sent = true; } return; }
     if (R.t > 3) { S.pbrake = false; S.brake = false; S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; if (S.V > (A.Vr || 125) * KT * 0.95) S.th = Math.min(12 * D2, S.th + 4 * D2 * dt); } return; }
   if (R.ph === 'roll') { R.ph = 'nav'; R.i = 0; }
   if (h > 60 && S.gear && R.ph === 'nav') { S.gear = false; ps(); }
