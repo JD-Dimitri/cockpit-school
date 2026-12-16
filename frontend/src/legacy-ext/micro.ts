@@ -202,6 +202,28 @@ var btn = null;
   b.addEventListener('pointermove', function(e){ if (!dn) return; var dx = e.clientX - dn.x, dy = e.clientY - dn.y; if (!moved && Math.hypot(dx, dy) < 8) return; moved = true; b.dataset.moved = 1; b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, dn.l + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - b.offsetHeight, dn.t + dy)) + 'px'; b.style.right = 'auto'; });
   b.addEventListener('pointerup', function(){ var mv = moved; dn = null; if (mv) return; var bl = document.getElementById('b-leg'); if (bl) bl.click(); else { try { localStorage.setItem('sim-leg', on() ? 'off' : 'on'); } catch (e) {} } sync(); });
   sync(); setInterval(sync, 400); LP.legSync = sync; })();
+/* ================= matériaux réalistes des aéronefs (16/12 14:03 « apparence réaliste la plus haute », choix « rester procédural ») =================
+   Les 9 appareils passent en matériaux physiques (PBR) avec reflets du ciel et du sol : peinture satinée, métal nu des moteurs et du
+   train, caoutchouc mat, vitrages miroitants. Intensité des reflets selon la lumière du jour. Formes inchangées (pas de nouveau modèle). */
+var ENV = null, DONE = new WeakSet(), MODEL0 = null;
+function envTex(){ if (ENV) return ENV; try { var c = document.createElement('canvas'); c.width = 512; c.height = 256; var g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, '#3d6fb3'); gr.addColorStop(0.42, '#a9c6e2'); gr.addColorStop(0.5, '#dfe8ef'); gr.addColorStop(0.52, '#7d8a80'); gr.addColorStop(0.7, '#4a5245'); gr.addColorStop(1, '#2c302a'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256);
+    g.fillStyle = 'rgba(255,255,255,0.85)'; for (var i = 0; i < 9; i++) { g.beginPath(); g.ellipse(30 + i * 55, 70 + (i % 3) * 18, 30, 8, 0, 0, 7); g.fill(); }   /* nuages */
+    var sg = g.createRadialGradient(380, 50, 0, 380, 50, 40); sg.addColorStop(0, 'rgba(255,250,235,1)'); sg.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = sg; g.fillRect(320, 0, 120, 110);   /* soleil */
+    var t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.encoding = renderer.outputEncoding;
+    var pm = new T.PMREMGenerator(renderer); ENV = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); } catch (e) { err(e); ENV = null; } return ENV; }
+function pbr(m){ if (!m || DONE.has(m)) return m; var c = m.color || new T.Color(1, 1, 1), l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), sat = mx > 0 ? (mx - mn) / mx : 0;
+  var glass = (m.transparent && m.opacity < 0.95) || (c.b > c.r * 1.15 && l < 0.22 && sat > 0.2), met, rough;
+  if (glass) { met = 0.9; rough = 0.06; } else if (l < 0.07) { met = 0; rough = 0.85; } else if (l > 0.68) { met = 0.12; rough = 0.3; } else if (sat < 0.12) { met = 0.6; rough = 0.36; } else { met = 0.15; rough = 0.34; }
+  var n = m; if (m.type === 'MeshLambertMaterial' || m.type === 'MeshPhongMaterial') { n = new T.MeshStandardMaterial({ color: c.clone(), map: m.map || null, transparent: m.transparent, opacity: m.opacity, side: m.side, vertexColors: m.vertexColors, emissive: m.emissive ? m.emissive.clone() : new T.Color(0), emissiveMap: m.emissiveMap || null, alphaTest: m.alphaTest || 0, depthWrite: m.depthWrite, polygonOffset: m.polygonOffset, polygonOffsetFactor: m.polygonOffsetFactor, polygonOffsetUnits: m.polygonOffsetUnits, metalness: met, roughness: rough }); n.name = m.name; }
+  else if (m.type !== 'MeshStandardMaterial' && m.type !== 'MeshPhysicalMaterial') return m;
+  var pre = n === m;   /* matériau déjà physique (Rafale, A320 détaillé) : reflets plus discrets, peinture mate conservée */
+  if (!n.envMap) n.envMap = envTex(); n.userData.envK = pre ? 0.55 : glass ? 1.4 : l > 0.68 ? 0.85 : 1; n.envMapIntensity = n.userData.envK; DONE.add(n); return n; }
+function realModel(){ if (typeof MODEL === 'undefined' || !MODEL) return; MODEL.traverse(function(o){ if (!o.isMesh || o.isSprite || o.userData.haze || o.userData.psHuman || !o.material) return; for (var p = o; p; p = p.parent) { if (p.userData && (p.userData.psHuman || p.userData.noPbr)) return; }
+    if (Array.isArray(o.material)) o.material = o.material.map(pbr); else o.material = pbr(o.material); }); MODEL0 = MODEL; }
+setInterval(function(){ try { if (typeof MODEL !== 'undefined' && MODEL && (MODEL !== MODEL0 || (MODEL.children.length !== LP.nch))) { realModel(); LP.nch = MODEL.children.length; }
+    var sun = 0.5; try { sun = SKY.u.sun.value.y; } catch (e) {} var k = Math.max(0.06, Math.min(1, sun * 3 + 0.15)); if (Math.abs(k - (LP.envK || 0)) > 0.02 && MODEL) { LP.envK = k; MODEL.traverse(function(o){ if (o.material && o.material.userData && o.material.userData.envK) o.material.envMapIntensity = o.material.userData.envK * k; }); } } catch (e) { err(e); } }, 1000);
+LP.realModel = realModel;
 LP.ms = function(){ return { vert: MS.vert, grav: MS.grav && MS.grav.toArray(), drops: MS.drops.length, trails: MS.trails.length, R: MS.R, rip: MS.rip.length }; };
 LP.choose = choose; LP.exit = exit; LP.open = function(){ if (btn) btn.onclick(); };
 
