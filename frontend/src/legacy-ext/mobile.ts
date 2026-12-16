@@ -26,6 +26,8 @@ export const MOBILE_EXT = String.raw`(function(){
     'html.ps-mob #ps-nar{left:6px!important;right:6px!important;transform:none!important;max-width:none!important;max-height:19vh;overflow:auto;font-size:12.5px!important;padding:6px 10px!important}',
     'html.ps-mob #ps-nar.ps-fold{max-height:30px;overflow:hidden}',
     'html.ps-mob #legck{display:none!important}',
+    'html.ps-mob #mapw{top:calc(142px + env(safe-area-inset-top,0px))!important;width:min(360px,74vw)!important;right:6px!important}',
+    'html.ps-mob #mapw .mh{flex-wrap:wrap!important;row-gap:3px}',   /* 16/12 20:18 : carte sous le bouton météo, plus large */
     'html.ps-mob #bar{left:4px!important;right:4px!important;bottom:calc(4px + env(safe-area-inset-bottom,0px))!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;gap:6px!important;padding:6px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 86%,transparent);mask-image:linear-gradient(to right,#000 86%,transparent)}',
     'html.ps-mob #bar::-webkit-scrollbar{display:none}',
     'html.ps-mob #bar > *{flex:0 0 auto!important;white-space:nowrap}',
@@ -64,7 +66,9 @@ export const MOBILE_EXT = String.raw`(function(){
     var on = isMob(); document.documentElement.classList.toggle('ps-mob', on); MB.on = on;
     var hud = $('hud'), eta = $('ps-eta'), gd = $('guide'), wxb = $('ps-wxb'), ckl = $('b-ckl'), bar = $('bar'), nar = $('ps-nar'), sl = $('stL'), sr = $('stR'), fcu = $('p3fcu');
     /* en haut à droite (ordinateur et téléphone) : bouton météo sous la liste à vérifier */
-    if (wxb && ckl && vis(ckl)) setPx(wxb, 'top', ckl.getBoundingClientRect().bottom + 6); else if (wxb) clear(wxb, 'top');
+    /* 16/12 20:18 : si la liste à vérifier a été déplacée ailleurs (glissée au milieu), le bouton météo reste en haut à droite (il disparaissait sous le guide) */
+    var ckr = ckl && vis(ckl) ? ckl.getBoundingClientRect() : null, ckTop = ckr && ckr.right > innerWidth - 90 && ckr.top < 160;
+    if (wxb && ckTop) setPx(wxb, 'top', ckr.bottom + 6); else if (wxb) clear(wxb, 'top');
     /* pile du haut (téléphone ET ordinateur) : fiche du vol, barre d'arrivée, guide — jamais l'un sur l'autre */
     var y = 6;
     if (vis(hud)) y = hud.getBoundingClientRect().bottom + 4;

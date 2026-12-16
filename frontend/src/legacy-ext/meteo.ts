@@ -377,7 +377,7 @@ window.__PS_MAPWX__ = function(g, P, kpp, w, h){ var R = MET.regions || []; if (
     if (rr > 30) { g.font = '700 11px Inter,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; var t = paysLab(r), y = c[1] + Math.min(rr * 0.5, h * 0.3);
       g.strokeText(t, c[0], y); g.fillStyle = '#fff'; g.fillText(t, c[0], y); }
     g.restore(); });
-  R.forEach(function(r){ if (r.pays) return; var c = P(r.lat, r.lon), rr = Math.max(4, r.r / kpp); if (c[0] + rr < 0 || c[0] - rr > w || c[1] + rr < 0 || c[1] - rr > h) return;
+  R.forEach(function(r){ if (r.pays || !LAB[r.k] || r.k === 'soleil' || r.k === 'degage') return;   /* 16/12 20:18 : beau temps par défaut = pas de zone dessinée (cercle bleu « undefined ») */ var c = P(r.lat, r.lon), rr = Math.max(4, r.r / kpp); if (c[0] + rr < 0 || c[0] - rr > w || c[1] + rr < 0 || c[1] - rr > h) return;
     g.save(); g.globalAlpha = 0.28; g.fillStyle = COL[r.k]; g.beginPath(); g.arc(c[0], c[1], rr, 0, 2 * Math.PI); g.fill();
     g.globalAlpha = 0.95; g.setLineDash([5, 4]); g.lineWidth = 1.6; g.strokeStyle = COL[r.k]; g.stroke(); g.setLineDash([]);
     if (rr > 14) { g.font = '600 10px Inter,sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(LAB[r.k], c[0], c[1] - Math.min(rr, 40) + 12); }
