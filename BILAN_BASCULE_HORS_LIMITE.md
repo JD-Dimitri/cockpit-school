@@ -305,3 +305,14 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
   6. Mention « © contributeurs OpenStreetMap (ODbL) » dans le simulateur ; ajouter la licence ODbL aux points du document de déploiement.
 - Constat réseau du 16/12 : la 1re requête Overpass a répondu (serveur saturé, 502), ensuite toutes les connexions ont été coupées par le relais (« ws_closed_mid_exchange »).
 - AUTRES POINTS OUVERTS : photos d'inspection hors ligne (Wikimedia limite les téléchargements), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; obstacles : cabine, véhicules de piste, avions du trafic ; déploiement (instructions attendues ; aucune fusion dans main sans autorisation).
+
+## Mise à jour 16/12/2026 11:05 (Europe/Paris) — « Démarrer » au 1er toucher ; aéroports réels : code prêt, données manquantes
+- Branche `meteo-pays`, partie de ecfeeed. Aucune fusion dans `main`. Ni `AGENTS.md` ni GitHub Actions dans le dépôt.
+- FAIT : « Démarrer » fonctionne au premier toucher, même pendant le chargement (`fiche.ts`, MAJ-2 DEMARRER-1ER-CLIC).
+- CODE PRÊT, INACTIF SANS DONNÉES (`frontend/src/legacy-ext/aeroportreel.ts`) : volumes d'après les contours, retrait du décor générique autour de l'aéroport, collisions sur contours exacts (avion, piétons, caméra), postes au contact (KJFK, LFPG : plan de roulage du moteur ; FMEE, LFPO : postes OpenStreetMap), passerelle partant de la façade réelle, contours sur la carte, mention ODbL.
+- `frontend/assets/osm/aeroports.json` est VIDE (`{}`) : aucun des 7 aéroports n'est récupéré. 16/12 de 10:33 à 10:55 : connexions à overpass-api.de coupées, une seule réponse 502.
+- Écarts avec le plan : contours exacts au lieu de boîtes dans `window.OBS` (une boîte autour d'une aérogare en U bloquerait les postes du creux) ; passerelles fixes non bloquantes pour l'avion ; toits plats.
+- Tests exécutés en local : demarrer 4/4 (nouveau), aeroport_reel 19/19 (nouveau, bâtiments FICTIFS), front 48/48, parcours 36/36, ancrage_defaut 9/9, embarquement 54/54, emb_voir 48/48, aeroport3d 10/10, physique 12/12, preparation 20/20. CI : aucune.
+- RESTE : données, puis contrôle visuel aéroport par aéroport (postes retenus, hauteurs, poids du fichier, fluidité sur téléphone), LFPN / LFRJ / KJRB (positions de départ à vérifier contre les bâtiments réels), captures.
+- PROCHAINE ACTION : sur un poste ayant accès à Overpass, `python3 tools/osm/fetch_osm.py` puis `python3 tools/osm/convert_osm.py`, committer `frontend/assets/osm/aeroports.json` ; ensuite `npm run build` et contrôles. Autre serveur possible par la variable `OVERPASS_URL`, après accord de l'auteur.
+- JP (aéroports réels) ≈ 50 % ; JPGLOB ≈ 87 % (inchangée).

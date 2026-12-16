@@ -32,15 +32,21 @@ var ANC = null;
 function anc(){ if (!ANC) { ANC = new THREE.Group(); ANC.name = 'ps-ancrage-sol'; } if (ANC.parent !== scene) scene.add(ANC); return ANC; }
 function anchorHere(){ var a = anc(); a.userData.lat = S.lat; a.userData.lon = S.lon; a.userData.alt = S.alt; a.quaternion.copy(MODEL.quaternion); a.scale.copy(MODEL.scale); syncAnc(); }
 function syncAnc(){ if (!ANC || ANC.userData.lat == null) return; var p = llRel(ANC.userData.lat, ANC.userData.lon); ANC.position.set(p[0], A.yOff + (ANC.userData.alt - S.alt), -p[1]); ANC.updateMatrixWorld(true); }
+/* façade réelle la plus proche de la rotonde, en repère avion [x, z] (60 m au plus) */
+function realWall(G){ try { var O = window.__PS_OSMR__; if (!O || !O.at(S.lat, S.lon)) return null; ANC.updateMatrixWorld(true); var v = ANC.localToWorld(new THREE.Vector3(G.xr, 0, G.zr)), ll = offsetLL(S.lat, S.lon, -v.z, v.x), w = O.wall(ll[0], ll[1], 60); if (!w) return null;
+  var q = ANC.worldToLocal(new THREE.Vector3(v.x + w.e, v.y, v.z - w.n)); return [q.x, q.z]; } catch (e) { return null; } }
 function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch (e) {} } anchorHere(); var G = B.geo = geom(), grp = new THREE.Group(); grp.name = 'ps-passerelle';
   var grey = mat(0xb9c0c7), dark = mat(0x5c646c), glass = mat(0x22384c, { emissive: new THREE.Color(0x0c1620) }), rub = mat(0x1b1d20), conc = mat(0x9aa0a6), yel = mat(0xe8b422);
   /* aérogare */
   var term = new THREE.Group(); var W = 60, H = 10, Dp = 16;
   var fac = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshLambertMaterial({ map: facadeTex(), emissive: new THREE.Color(0x0a1218) })); fac.position.set(G.xr - 6, G.g + H / 2, G.zt); term.add(fac);
   var body = box(W, H, Dp, conc); body.position.set(G.xr - 6, G.g + H / 2, G.zt - Dp / 2 - 0.05); term.add(body);
-  var roof = box(W + 2, 0.8, Dp + 3, mat(0x6f767d)); roof.position.set(G.xr - 6, G.g + H + 0.4, G.zt - Dp / 2 + 1); term.add(roof); grp.add(term);
+  var roof = box(W + 2, 0.8, Dp + 3, mat(0x6f767d)); roof.position.set(G.xr - 6, G.g + H + 0.4, G.zt - Dp / 2 + 1); term.add(roof);
+  /* 16/12/2026 : aéroport réel (OpenStreetMap) — la liaison part de la façade réelle la plus proche de la rotonde ; aérogare générique seulement sans données */
+  B.wall = realWall(G); if (!B.wall) grp.add(term);
   /* liaison fixe aérogare → rotonde, et rotonde sur son pilier */
-  var lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk);
+  var lk; if (B.wall) { var wx = B.wall[0] - G.xr, wz = B.wall[1] - G.zr, wl = Math.hypot(wx, wz); lk = box(2.6, 2.6, wl, grey); lk.position.set(G.xr + wx / 2, G.yr + 1.3, G.zr + wz / 2); lk.rotation.y = Math.atan2(wx, wz); grp.add(lk); }
+  else { lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk); }
   var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot); B.rot = [rot, lk];
   var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil); B.pil = pil;
   /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
@@ -89,7 +95,7 @@ function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) *
  });
   var f = 0.8, px = ax + dx * f, pz = az + dz * f, py = ay + dy * f - 1.3; B.leg.position.set(px, G.g, pz); B.leg.rotation.y = yaw;
   var hl = py - G.g - 0.6; B.leg.children.forEach(function(c){ if (c.name === 'l1' || c.name === 'l2') { c.scale.y = Math.max(0.2, hl); c.position.set(c.name === 'l1' ? -0.6 : 0.6, 0.6 + hl / 2, 0); } else if (c.name === 'bog') c.position.set(0, 0.55, 0); else c.position.y = 0.55; });
-  B.path = [[G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
+  B.path = [B.wall ? [B.wall[0], G.yr, B.wall[1]] : [G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
 /* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
 function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* débarquement à l'arrivée */
   if (B.replayUntil && performance.now() < B.replayUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';
