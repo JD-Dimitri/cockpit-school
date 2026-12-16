@@ -5333,6 +5333,9 @@ const INFO={
  nd2:['ND — écran de navigation (copilote)','Même lecture que le ND du commandant, avec ses propres réglages.'],
  pfd2:['PFD — écran de pilotage (copilote)','Même lecture que le PFD du commandant : horizon, vitesse, altitude, cap, modes.'],
  all:['Tableau de bord','Instruments de vol et moteurs de l\'appareil.'],
+ elg:['ELG — écran latéral gauche (Rafale)','Moteurs M88-2 : régime (%), température T5, post-combustion (PC en orange) ; carburant restant et débit total. [SIMULÉ]'],
+ etm:['ETM — écran tête moyenne (Rafale)','Situation tactique horizontale : cap en haut, Landivisiau (carré jaune) et le porte-avions (triangle bleu) avec relèvement et distance en NM. [SIMULÉ]'],
+ eld:['ELD — écran latéral droit (Rafale)','Configuration et systèmes : train, crosse d\'appontage, incidence, facteur de charge, Mach, frein de parc, oxygène OBOGS, siège ; en mission porte-avions, le cap et la vitesse du bâtiment et l\'optique d\'appontage. [SIMULÉ]'],
  asi:['Anémomètre (vitesse)','Vitesse air en nœuds. Arc vert : vitesses normales ; arc jaune : prudence (air calme seulement) ; trait rouge : VNE, à ne jamais dépasser.'],
  adi:['Horizon artificiel','Assiette (nez haut / bas) et inclinaison. Le petit avion doit rester sur l\'horizon en palier. « OFF » : instrument non alimenté ou gyroscope arrêté.'],
  alt:['Altimètre','Grande aiguille : centaines de pieds ; petite : milliers. Afficher le QNH pour lire l\'altitude au-dessus de la mer.'],
@@ -5350,6 +5353,7 @@ const INFO={
  vemd:['VEMD — écran moteur','Paramètres de la turbine (premier limiteur, température, couple), carburant et messages de panne.'],
  radio:['Radio / GPS','Fréquences radio (COM) et de navigation (NAV), code du transpondeur (XPDR) et destination GPS.']};
 function rects(){ const cv=$('ckc'); if(!cv||view!=='ck') return []; const r=cv.getBoundingClientRect(); if(r.height<20) return []; const W=r.width,H=r.height, out=[];
+  if(typeof window.__PS_ZR__==='function'){ const o=window.__PS_ZR__(W,H); if(o) return o.map(([k,x,y,w,h])=>({k,x,y,w,h,r})); }   /* appareil à planche propre (Rafale) : ses écrans */
   if(AL()||ACK==='lj60'){ const s=Math.min(H*0.66,W/5.7), gap=(W-5*s)/6, y0=H*0.08, X=i=>gap+i*(s+gap);
     out.push(['pfd',X(0),y0,s,s],['nd',X(1),y0,s,s],['nd2',X(3),y0,s,s],['pfd2',X(4),y0,s,s]);
     if(AL()){ const sc=Math.min(s,(H-y0-10)/2); out.push(['ewd',X(2)+(s-sc)/2,y0,sc,sc],['sd',X(2)+(s-sc)/2,y0+sc+4,sc,sc]); } else out.push(['ewd',X(2),y0,s,s]); }
@@ -8243,6 +8247,7 @@ function render(msg){ let p=document.getElementById('ckl'); if(!p){ p=document.c
  let body=''; for(let i=0;i<=N;i++){ const st=GD.steps[i], its=(st.items||[]); if(i>GD.i+2) { body+=`<div class="st fut"><b>${i}. ${st.t}</b> · à venir</div>`; continue; }
   const ms=its.map((it,j)=>({i,j,st,it,done:DONE.has(key(i,j))||chk(it)})), ok=ms.every(x=>x.done);
   body+=`<div class="st ${i===GD.i?'cur':''} ${i>GD.i?'fut':''} ${ok&&i<=GD.i?'ok':''}"><b>${ok&&i<GD.i?'✓ ':''}${i}. ${st.ph} · ${st.t}${i===GD.i?' (étape en cours)':''}</b>${i<=GD.i?ms.map(x=>itemRow(x,x.done)).join(''):''}</div>`; }
+ if(N<0) body=`<div class="st"><b>Pas de liste d'étapes pour ce vol</b><br>Mission en vol libre : aucune étape guidée. Pour un parcours pas à pas avec checklist, choisissez « guidé » dans la fiche de l'appareil.</div>`;
  const bad=miss.length>0, curDone=!bad&&GD.i<N&&(GD.steps[GD.i].items||[]).every((it,j)=>DONE.has(key(GD.i,j))||chk(it));
  p.innerHTML=`<div class="w ${bad?'bad':''}"><div class="hd"><div><b>☑ CHECKLIST</b><small>${bad?`${miss.length} sous-étape(s) non faite(s) — touchez une ligne rouge pour aller à la commande`:'Toutes les sous-étapes faites jusqu\'ici ✓'}</small></div><button type="button" data-x style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">✕</button></div>
   <div class="bd">${msg?`<div class="msg">${msg}</div>`:''}${body}</div>

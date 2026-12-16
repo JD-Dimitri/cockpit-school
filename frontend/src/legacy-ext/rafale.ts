@@ -245,15 +245,18 @@ var _pc2 = placeCamera; placeCamera = function(){ var r = _pc2.apply(this, argum
    latéral à droite (HOTAS), siège Martin-Baker Mk16F incliné. Pages et symbologie : reconstitution pédagogique [SIMULÉ]. */
 var GR = '#3dff7a';
 function ad(){ try { return airdata(); } catch (e) { return { cas: 0, M: 0, vs: 0, gs: 0, trk: 0, hdg: 0, pitch: 0, bank: 0, alt: 0, ra: 0 }; } }
-function T(g, s, x, y, c, sz, al, b){ g.font = (b || '600 ') + sz + 'px "JetBrains Mono",monospace'; g.fillStyle = c; g.textAlign = al || 'left'; g.fillText(s, x, y); }
-function frameScr(g, x, y, w, h, t){ g.fillStyle = '#121416'; g.fillRect(x - 6, y - 6, w + 12, h + 12); g.fillStyle = '#020305'; g.fillRect(x, y, w, h); g.strokeStyle = '#2b2f33'; g.lineWidth = 2; g.strokeRect(x - 6, y - 6, w + 12, h + 12); if (t) T(g, t, x + w / 2, y + h + 18, '#9aa4ae', 11, 'center'); }
+function T(g, s, x, y, c, sz, al, b, mw){ var f = (b || '600 '), z = sz; g.font = f + z + 'px "JetBrains Mono",monospace';
+  /* 16/12 : texte ajusté à la place disponible (écrans étroits sur téléphone) : on réduit la police, puis on comprime au besoin */
+  if (mw > 0) { while (z > 7 && g.measureText(s).width > mw) { z -= 0.5; g.font = f + z + 'px "JetBrains Mono",monospace'; } }
+  g.fillStyle = c; g.textAlign = al || 'left'; if (mw > 0) g.fillText(s, x, y, mw); else g.fillText(s, x, y); }
+function frameScr(g, x, y, w, h, t){ g.fillStyle = '#121416'; g.fillRect(x - 6, y - 6, w + 12, h + 12); g.fillStyle = '#020305'; g.fillRect(x, y, w, h); g.strokeStyle = '#2b2f33'; g.lineWidth = 2; g.strokeRect(x - 6, y - 6, w + 12, h + 12); if (t) T(g, t, x + w / 2, y + h + 18, '#9aa4ae', 11, 'center', null, w + 8); }
 function eng(i){ var on = S.eng && S.eng[i], th = S.thr || 0; return { n: on ? (th < 0.05 ? 68 : 68 + Math.min(1, th / 0.667) * 32) : 0, t5: on ? 450 + Math.min(1, th / 0.667) * 350 + (th > 0.7 ? 80 : 0) : 15, ff: on ? Math.round((th < 0.05 ? 450 : 450 + th / 0.667 * 3200) * (th > 0.7 ? 2.1 : 1)) : 0, pc: on && th > 0.7 }; }
-function drawELG(g, x, y, w, h){ T(g, 'MOTEURS · CARBURANT', x + w / 2, y + 18, '#cfd6dd', 12, 'center', '700 ');
+function drawELG(g, x, y, w, h){ T(g, 'MOTEURS · CARBURANT', x + w / 2, y + 18, '#cfd6dd', 12, 'center', '700 ', w - 12);
   [0, 1].forEach(function(i){ var e = eng(i), cx = x + w * (0.27 + i * 0.46), cy = y + h * 0.36, r = Math.min(w, h) * 0.17;
     g.strokeStyle = '#3a4046'; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 2.25); g.stroke();
     g.strokeStyle = e.pc ? '#ff9a3c' : GR; g.beginPath(); g.arc(cx, cy, r, Math.PI * 0.75, Math.PI * 0.75 + Math.PI * 1.5 * e.n / 105); g.stroke();
-    T(g, Math.round(e.n) + ' %', cx, cy + 5, '#fff', 15, 'center', '700 '); T(g, 'M88 ' + (i + 1), cx, cy + r + 18, '#9aa4ae', 11, 'center'); T(g, 'T5 ' + Math.round(e.t5) + '°', cx, cy + r + 34, '#cfd6dd', 11, 'center'); if (e.pc) T(g, 'PC', cx, cy - r - 6, '#ff9a3c', 13, 'center', '700 '); });
-  var fu = Math.round(S.fuel != null ? S.fuel : 4200); T(g, 'CARBURANT ' + fu + ' kg', x + 10, y + h - 46, GR, 12); T(g, 'DÉBIT ' + (eng(0).ff + eng(1).ff) + ' kg/h', x + 10, y + h - 28, '#cfd6dd', 11); T(g, '[SIMULÉ]', x + w - 8, y + h - 10, '#6c737a', 9, 'right'); }
+    T(g, Math.round(e.n) + ' %', cx, cy + 5, '#fff', 15, 'center', '700 ', r * 1.6); T(g, 'M88 ' + (i + 1), cx, cy + r + 18, '#9aa4ae', 11, 'center', null, w * 0.44); T(g, 'T5 ' + Math.round(e.t5) + '°', cx, cy + r + 34, '#cfd6dd', 11, 'center', null, w * 0.44); if (e.pc) T(g, 'PC', cx, cy - r - 6, '#ff9a3c', 13, 'center', '700 '); });
+  var fu = Math.round(S.fuel != null ? S.fuel : 4200); T(g, 'CARBURANT ' + fu + ' kg', x + 10, y + h - 46, GR, 12, null, null, w - 20); T(g, 'DÉBIT ' + (eng(0).ff + eng(1).ff) + ' kg/h', x + 10, y + h - 28, '#cfd6dd', 11, null, null, w - 20); T(g, '[SIMULÉ]', x + w - 8, y + h - 10, '#6c737a', 9, 'right'); }
 function drawETM(g, x, y, w, h){ var a = ad(), cx = x + w / 2, cy = y + h * 0.58, r = Math.min(w * 0.42, h * 0.5);
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   g.strokeStyle = '#2f6f8f'; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); g.beginPath(); g.arc(cx, cy, r / 2, 0, 7); g.stroke();
@@ -262,19 +265,26 @@ function drawETM(g, x, y, w, h){ var a = ad(), cx = x + w / 2, cy = y + h * 0.58
   var tg = [], rng = 20; if (APTS.LFRJ) tg.push(['LFRJ', APTS.LFRJ.lat, APTS.LFRJ.lon, '#ffd27a']); if (MI && MI.pa) tg.push(['R91', PA.lat, PA.lon, '#3fd0ff']);
   tg.forEach(function(t){ var km = gcKm(S.lat, S.lon, t[1], t[2]), nm = km / 1.852, b = brg(S.lat, S.lon, t[1], t[2]), an = (b - a.hdg) * D2 - Math.PI / 2, rr = Math.min(r, nm / rng * r), px = cx + Math.cos(an) * rr, py = cy + Math.sin(an) * rr;
     g.fillStyle = t[3]; if (t[0] === 'R91') { g.beginPath(); g.moveTo(px, py - 7); g.lineTo(px + 4, py + 7); g.lineTo(px - 4, py + 7); g.closePath(); g.fill(); } else { g.fillRect(px - 5, py - 5, 10, 10); }
-    T(g, t[0] + ' ' + Math.round(b) + '° ' + nm.toFixed(1) + ' NM', px + 8, py + 4, t[3], 11); });
-  T(g, 'ETM · SITUATION · ' + rng + ' NM', x + 8, y + 16, '#9aa4ae', 11); T(g, 'CAP ' + String(Math.round(a.hdg)).padStart(3, '0'), x + w - 8, y + 16, '#fff', 12, 'right', '700 ');
+    T(g, t[0] + ' ' + Math.round(b) + '° ' + nm.toFixed(1) + ' NM', px + 8, py + 4, t[3], 11, null, null, Math.max(40, x + w - px - 12)); });
+  T(g, 'ETM · SITUATION · ' + rng + ' NM', x + 8, y + 16, '#9aa4ae', 11, null, null, w * 0.58 - 12); T(g, 'CAP ' + String(Math.round(a.hdg)).padStart(3, '0'), x + w - 8, y + 16, '#fff', 12, 'right', '700 ', w * 0.38 - 8);
   g.restore(); }
 function drawELD(g, x, y, w, h){ var a = ad(), L = [], al = (S.th - S.gam) / D2;
-  T(g, 'CONFIGURATION · SYSTÈMES', x + w / 2, y + 18, '#cfd6dd', 12, 'center', '700 ');
+  T(g, 'CONFIGURATION · SYSTÈMES', x + w / 2, y + 18, '#cfd6dd', 12, 'center', '700 ', w - 12);
   L.push(['TRAIN', S.gear ? 'SORTI 3 VERTS' : 'RENTRÉ', S.gear ? GR : '#cfd6dd']); L.push(['CROSSE', RF.hook ? 'BASSE' : 'HAUTE', RF.hook ? GR : '#cfd6dd']); L.push(['INCIDENCE', al.toFixed(1) + '°', al > 18 ? '#ff5a3c' : GR]);
   L.push(['FACTEUR DE CHARGE', (1 + (S.V || 0) * ((S.gam - (RF.g0 || S.gam)) || 0)).toFixed(1) + ' g', GR]); RF.g0 = S.gam; L.push(['MACH', (a.M || 0).toFixed(2), '#cfd6dd']);
   L.push(['FREIN DE PARC', S.pbrake ? 'SERRÉ' : 'DESSERRÉ', S.pbrake ? '#ffb22e' : '#cfd6dd']); L.push(['OXYGÈNE OBOGS', SYS.obogs === false ? 'ARRÊT' : 'EN SERVICE', GR]); L.push(['SIÈGE', SYS.seat === 'ARMÉ' ? 'ARMÉ' : 'SÉCURITÉ', SYS.seat === 'ARMÉ' ? GR : '#ffb22e']);
   if (MI && MI.pa) { L.push(['PA R91', PA.hdg + '° · ' + PA.kt + ' kt', '#3fd0ff']); if (RF.dev != null && !S.onGround && RF.dist < 3000) L.push(['OPTIQUE', Math.abs(RF.dev) < 0.25 ? 'BOULE AU CENTRE' : RF.dev > 0 ? 'HAUT +' + RF.dev.toFixed(1) + '°' : 'BAS ' + RF.dev.toFixed(1) + '°', Math.abs(RF.dev) < 0.25 ? GR : '#ffb22e']); }
-  L.forEach(function(l, i){ var yy = y + 42 + i * 20; T(g, l[0], x + 10, yy, '#9aa4ae', 11); T(g, l[1], x + w - 10, yy, l[2], 12, 'right', '700 '); }); }
+  /* écran étroit : libellé sur une ligne, valeur dessous (pas de chevauchement) ; large : libellé à gauche, valeur à droite */
+  var two = w < 250, step = Math.min(two ? 30 : 20, (h - 40) / Math.max(1, L.length)), sz = Math.max(8, Math.min(11, step * (two ? 0.4 : 0.55)));
+  L.forEach(function(l, i){ var yy = y + 36 + i * step + (two ? 0 : step * 0.5);
+    if (two) { T(g, l[0], x + 8, yy + sz * 0.3, '#9aa4ae', sz, null, null, w - 16); T(g, l[1], x + w - 8, yy + sz * 1.45, l[2], sz + 1, 'right', '700 ', w - 16); }
+    else { T(g, l[0], x + 10, yy, '#9aa4ae', 11, null, null, w * 0.52 - 12); T(g, l[1], x + w - 10, yy, l[2], 12, 'right', '700 ', w * 0.48 - 12); } }); }
+function lay(W, H){ var m = 14, sh = H - 2 * m - 22, sw = Math.min(sh, (W - 6 * m) * 0.27), ew = Math.min(W - 2 * sw - 8 * m, sh * 1.9); return { m: m, sh: sh, sw: sw, ew: ew, x0: (W - (2 * sw + ew + 4 * m)) / 2 }; }
+/* écrans agrandis au toucher (loupe) : les trois écrans du Rafale, pas les instruments d'un autre appareil */
+window.__PS_ZR__ = function(W, H){ if (!C()) return null; var L = lay(W, H); return [['elg', L.x0, L.m, L.sw, L.sh], ['etm', L.x0 + L.sw + 2 * L.m, L.m, L.ew, L.sh], ['eld', L.x0 + L.sw + L.ew + 4 * L.m, L.m, L.sw, L.sh]]; };
 if (typeof drawCockpit === 'function') { var _dc = drawCockpit; drawCockpit = function(){ if (!C()) return _dc.apply(this, arguments); if (!ckSize()) return; try {
   var g = CK.g, W = CK.w, H = CK.h, gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#16181b'); gr.addColorStop(1, '#0b0c0e'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  var m = 14, sh = H - 2 * m - 22, sw = Math.min(sh, (W - 6 * m) * 0.27), ew = Math.min(W - 2 * sw - 8 * m, sh * 1.9), x0 = (W - (2 * sw + ew + 4 * m)) / 2;
+  var L = lay(W, H), m = L.m, sh = L.sh, sw = L.sw, ew = L.ew, x0 = L.x0;
   frameScr(g, x0, m, sw, sh, 'ELG · écran latéral gauche'); drawELG(g, x0, m, sw, sh);
   frameScr(g, x0 + sw + 2 * m, m, ew, sh, 'ETM · écran tête moyenne'); drawETM(g, x0 + sw + 2 * m, m, ew, sh);
   frameScr(g, x0 + sw + ew + 4 * m, m, sw, sh, 'ELD · écran latéral droit'); drawELD(g, x0 + sw + ew + 4 * m, m, sw, sh);
@@ -318,7 +328,7 @@ function ck3d(){ var on = C() && view === 'ck' && $('menu').hidden; if (!on) { i
   CKG.visible = true; CKG.quaternion.copy(qAtt); var e = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]).applyQuaternion(qAtt); CKG.position.copy(e);
   CKG.userData.thr.position.z = -0.02 - (S.thr || 0) * 0.14; var IN2 = typeof IN !== 'undefined' ? IN : { pitch: 0, roll: 0 }; CKG.userData.stk.rotation.set((IN2.pitch || 0) * 0.3, 0, -(IN2.roll || 0) * 0.3); }
 /* pilote automatique : bandeau simplifié (cap, altitude) — commandes communes aux biréacteurs d'affaires du simulateur */
-if (typeof buildFCU === 'function') { var _bf = buildFCU; buildFCU = function(){ if (!C()) return _bf.apply(this, arguments); var k = ACK; try { ACK = 'lj60'; return _bf.apply(this, arguments); } finally { ACK = k; try { var f = $('fcu'); if (f && !f.querySelector('.rafap')) f.insertAdjacentHTML('afterbegin', '<span class="lbl rafap" style="align-self:center;padding:4px 8px">RAFALE · PA</span>'); } catch (e) {} } }; }
+if (typeof buildFCU === 'function') { var _bf = buildFCU; buildFCU = function(){ if (!C()) return _bf.apply(this, arguments); var k = ACK; try { ACK = 'lj60'; return _bf.apply(this, arguments); } finally { ACK = k; try { var f = $('fcu'); if (f && !f.querySelector('.rafap')) f.insertAdjacentHTML('afterbegin', '<span class="lbl rafap" style="align-self:center;padding:4px 8px">RAFALE · PA</span>'); if (f) f.querySelectorAll('.tag').forEach(function(t){ t.textContent = 'RAFALE · PILOTE AUTOMATIQUE [SIMULÉ]'; }); } catch (e) {} } }; }
 
 /* ---------- carte du menu (16/12 10:39 : « ajouter le Rafale dans cette liste ») : le menu était dessiné avant l'ajout du Rafale ;
    on le redessine, et les missions sont séparées : missions Rafale pour le Rafale seulement, missions civiles pour les autres appareils ---------- */
@@ -326,5 +336,50 @@ if (typeof renderMenu === 'function') { var _rm = renderMenu; renderMenu = funct
     try { Object.keys(MISSIONS).forEach(function(k){ var m = MISSIONS[k], raf = m.ac === K; if (typeof selAC !== 'undefined' && selAC === K ? !raf : raf) { keep.push([m, m.fw]); m.fw = false; } }); } catch (e) {}
     try { return _rm.apply(this, arguments); } finally { keep.forEach(function(q){ q[0].fw = q[1]; }); } };
   try { renderMenu(); } catch (e) { err(e); } }
+/* ---------- parcours guidé du Rafale (16/12 12:46 : « la checklist est vide ») : étapes numérotées propres à chaque mission Rafale.
+   Procédures : reconstitution pédagogique d'après sources publiques [SIMULÉ] ; vitesses [ESTIMÉ]. ---------- */
+RF.lt = {};
+function latch(n, fn){ return function(){ if (RF.lt[n]) return true; var v = false; try { v = !!fn(); } catch (e) {} if (v) RF.lt[n] = true; return v; }; }
+function agl(){ try { return (S.alt - elevAt(S.lat, S.lon)) / FT; } catch (e) { return 0; } }
+function air(){ return !S.onGround; }
+function ps(){ try { pedSync(); } catch (e) {} }
+function destKm(m){ try { if (m.dest === 'PA91') return gcKm(S.lat, S.lon, PA.lat, PA.lon); var a = APTS[m.dest]; return gcKm(S.lat, S.lon, a.lat, a.lon); } catch (e) { return 999; } }
+function rafSteps(id){ var m = MISSIONS[id] || {}, onPA = m.dest === 'PA91', inAir = !!m.air, P = [];
+  if (!inAir) {
+    P.push({ ph: 'Poste', t: 'Vérifications avant ' + (m.cat ? 'catapultage' : 'décollage'), txt: 'Siège éjectable Martin-Baker Mk16F armé (goupilles de sécurité retirées), oxygène OBOGS en service, verrière fermée et verrouillée, commandes de vol électriques libres et dans le bon sens (gouvernes vues sur l\'écran latéral droit), crosse d\'appontage HAUTE, frein de parc serré jusqu\'à l\'alignement.',
+      items: [['Siège ARMÉ', function(){ return SYS.seat === 'ARMÉ'; }, function(){ SYS.seat = 'ARMÉ'; }], ['OBOGS en service', function(){ return SYS.obogs !== false; }, function(){ SYS.obogs = true; }], ['Crosse HAUTE', function(){ return !RF.hook; }, function(){ RF.setHook(false); }]] });
+    if (m.cat) P.push({ ph: 'Décollage', t: 'Catapultage', txt: 'Sur la catapulte avant (75 m) : frein de parc desserré, plein sec (ou post-combustion), mains sur la manette, tête contre l\'appui-tête. Au signal du chien jaune, envoi : touche <b>K</b> ou bouton CATAPULTE. L\'avion quitte le pont à environ ' + Math.round(78 * 1.944) + ' kt [SIMULÉ].',
+      items: [['Frein de parc desserré', function(){ return !S.pbrake; }, function(){ S.pbrake = false; ps(); }], ['Gaz : plein sec ou PC', latch('thr', function(){ return S.thr >= 0.6; }), function(){ S.thr = 0.667; ps(); }], ['Catapulté, en vol', latch('air', air), function(){ RF.catapult(); }]] });
+    else P.push({ ph: 'Décollage', t: 'Décollage piste 25 de Landivisiau', txt: 'Frein de parc desserré, plein sec (ou post-combustion), rotation vers ' + (A.Vr || 125) + ' kt [ESTIMÉ], assiette 10 à 12°, puis maintenir l\'assiette jusqu\'à l\'envol.',
+      items: [['Frein de parc desserré', function(){ return !S.pbrake; }, function(){ S.pbrake = false; ps(); }], ['Gaz : plein sec ou PC', latch('thr', function(){ return S.thr >= 0.6; }), function(){ S.thr = 0.667; ps(); }], ['En vol', latch('air', air), null]] });
+    P.push({ ph: 'Après décollage', t: 'Train rentré, montée', txt: 'Vario positif : train rentré (avant 250 kt [ESTIMÉ]), réduire la PC, montée vers 1 500 ft.',
+      items: [['Train rentré', latch('gup', function(){ return !S.gear; }), function(){ S.gear = false; ps(); }], ['Au-dessus de 1 000 ft', latch('h1000', function(){ return agl() > 1000; }), null]] });
+    if (id === 'rafale-lfrj-lfrj') P.push({ ph: 'Circuit', t: 'Tour de piste', txt: 'Virage à gauche, vent arrière à 1 500 ft environ, parallèle à la piste ; puis virage de base et alignement en finale piste 25.',
+      items: [['Vent arrière : 1 200 à 1 800 ft', latch('vda', function(){ return agl() > 1200 && agl() < 1800; }), null], ['Retour vers la piste (< 4 NM)', latch('near', function(){ return RF.lt.vda && destKm(m) < 7.4; }), null]] });
+    else if (id === 'rafale-pa-pa') P.push({ ph: 'Circuit', t: 'Circuit d\'appontage', txt: 'Montée vers 600 à 800 ft, virage à gauche en vent arrière, parallèle au bâtiment à environ 1 à 1,5 NM [ESTIMÉ] ; dernier virage pour se présenter dans l\'axe de la piste oblique (8,3° à gauche de l\'axe du navire).',
+      items: [['Hauteur ≥ 500 ft', latch('h500', function(){ return agl() > 500; }), null], ['Écarté à plus de 1 NM du bâtiment', latch('far', function(){ return destKm(m) > 1.85; }), null]] });
+    else P.push({ ph: 'Transit', t: onPA ? 'Transit vers le porte-avions' : 'Transit vers Landivisiau', txt: (onPA ? 'Cap vers le Charles-de-Gaulle (triangle bleu sur l\'écran tête moyenne), contact avec le contrôle du bâtiment, entrée dans le circuit d\'appontage.' : 'Cap vers Landivisiau (carré jaune sur l\'écran tête moyenne), approche de la piste 25.') + ' Distance affichée sur l\'ETM.',
+      items: [['À moins de 5 NM de la destination', latch('near', function(){ return destKm(m) < 9.3; }), null]] });
+  }
+  if (onPA) {
+    P.push({ ph: 'Approche', t: 'Configuration d\'appontage', txt: 'Train sorti, crosse BASSE (touche <b>H</b>), vitesse d\'approche ≈ 128 kt [ESTIMÉ] à l\'incidence d\'appontage, pente 3,5°. Suivre l\'optique (boule au centre, entre les barres vertes) et l\'axe de la piste oblique.',
+      items: [['Train sorti', function(){ return S.gear; }, function(){ S.gear = true; ps(); }], ['Crosse BASSE', function(){ return !!RF.hook; }, function(){ RF.setHook(true); }]] });
+    P.push({ ph: 'Appontage', t: 'Appontage : accrocher un brin', txt: 'Pas d\'arrondi : l\'avion « tape » le pont. Au contact, plein gaz (en cas de brins manqués, c\'est un « bolter » : on remet les gaz et on recommence). Brins à 40, 52 et 64 m du seuil [SIMULÉ].',
+      items: [['Au contact du pont', latch('td', function(){ return S.onGround; }), null], ['Brin accroché, avion arrêté', latch('trap', function(){ return RF.done; }), null]] });
+  } else {
+    P.push({ ph: 'Approche', t: 'Finale piste 25', txt: 'Train sorti, vitesse ≈ 140 kt [ESTIMÉ], pente 3°, crosse HAUTE (piste à terre). Visez le seuil de piste.',
+      items: [['Train sorti', function(){ return S.gear; }, function(){ S.gear = true; ps(); }], ['Crosse HAUTE', function(){ return !RF.hook; }, function(){ RF.setHook(false); }]] });
+    P.push({ ph: 'Atterrissage', t: 'Atterrissage et arrêt', txt: 'Arrondi léger, réduction plein réduit, freinage (et parachute-frein réservé au Rafale air sur piste mouillée [RÉFÉRENCÉ]). Arrêt sur la piste.',
+      items: [['Posé', latch('td', function(){ return S.onGround && (inAir || RF.lt.air); }), null], ['Vitesse < 5 kt', latch('stop', function(){ return S.onGround && S.V < 5 * KT && (inAir || RF.lt.air); }), null]] });
+  }
+  P.push({ ph: 'Fin', t: 'Mission terminée', txt: 'Bravo : mission Rafale effectuée. Le journal de bord simulé reprend les événements (catapultage, brins, bolters).', items: [] });
+  return P; }
+RF.steps = rafSteps;
+/* même liste pour la checklist de référence (vols sans parcours guidé) : sinon stepsFor() tombait dans la branche hélicoptère */
+if (typeof stepsFor === 'function') { var _sfR = stepsFor; stepsFor = function(){ if (!C()) return _sfR.apply(this, arguments);
+  var id = 'rafale-lfrj-lfrj'; try { Object.keys(MISSIONS).forEach(function(k){ if (MISSIONS[k] === MI || (MI && MISSIONS[k].n === MI.n)) id = k; }); } catch (e) {} return rafSteps(id); }; }
+if (typeof startMission === 'function') { var _smR = startMission; startMission = function(){ var r = _smR.apply(this, arguments); try { if (C()) { RF.lt = {}; RF.done = false;
+      if (GD.peda !== false) { GD.on = true; GD.i = 0; GD.seen = new Set(); GD.sig = ''; GD.steps = rafSteps(selMI); buildGuideUI(); goStep(0); } } } catch (e) { err(e); } return r; };
+  try { var gb = $('go'); if (gb) gb.onclick = function(){ startMission(); }; } catch (e) {} }
 RF.K = K;
 })();`;

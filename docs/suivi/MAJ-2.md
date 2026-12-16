@@ -285,3 +285,12 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 - Testé : carte présente (9 cartes : 8 appareils existants + Rafale), fiche « Dassault Rafale M » avec 7 vols Rafale seulement, lancement `rafale-pa-pa` depuis la fiche → ACK=rafale. e2e_front 48/48.
 - Données OSM bâtiments récupérées (intégrées ensuite, voir AEROPORTS-REELS) : LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ.
 | PHOTO-RAFALE | 16/12/2026 12:47 | « Ajouter une photo dans la fiche » (lien share.google joint, fiche du Rafale M à l'écran) | FAIT — photo réelle du Rafale M (U.S. Navy / David Mora, 10/05/2018, domaine public, Wikimedia Commons), intégrée hors ligne (800 × 450, 37 Ko), crédit et lien dans la fiche du simulateur, crédit aussi sur les pages Appareils et Parcours. `e2e_fiche_photo.py` 8/8. Le contenu du lien share.google n'a pas pu être lu (limite du service) : demande « Concevoir et Optimiser » à préciser. |
+- Données OSM bâtiments récupérées (non encore intégrées) : LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ.
+
+## 16/12 12:46 — Rafale : écrans coupés, checklist vide
+- Écrans ELG / ETM / ELD : texte ajusté à la largeur (police réduite, puis compression) ; ELD sur écran étroit : libellé puis valeur dessous (plus de chevauchement « SORTI » / « TRAIN »).
+- Loupe (toucher un écran) : pour le Rafale, ce sont ses 3 écrans (ELG, ETM, ELD) avec légende, plus les instruments d'hélicoptère ou d'avion léger.
+- Panneau PA : étiquette « RAFALE · PILOTE AUTOMATIQUE [SIMULÉ] » au lieu de « PRO LINE 4 · FGC » (Learjet).
+- Parcours guidé du Rafale (avant : aucune étape) : 7 étapes par mission (vérifications, décollage ou catapultage, train rentré, tour de piste / circuit d'appontage / transit, approche, atterrissage ou appontage, fin) ; la checklist de référence utilise la même liste (avant : liste d'hélicoptère).
+- Checklist d'un vol sans étapes : message explicatif au lieu d'un cadre vide.
+- Tests : rafale-lfrj-lfrj et rafale-pa-pa en guidé (7 étapes, actions « Faire », catapultage → en vol), loupe ELD ouverte ; e2e_front 48/48, e2e_tour 110/110, e2e_atelier_vol 20/20.
