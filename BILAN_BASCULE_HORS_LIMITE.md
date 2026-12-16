@@ -285,3 +285,10 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48, e2e_atelier_vol 20/20, e2e_duree_reelle 7/7, e2e_poste_atelier 8/8 ; appontage piloté par script : brin 3 accroché, avion arrêté ; parcours atelier Rafale 54 étapes sans erreur.
 - RESTE (Rafale) : parcours guidé du simulateur propre au Rafale (aujourd'hui vol libre), radiographie 🩻 et onglet POSTE de l'atelier adaptés au Rafale, cours Rafale, poste 3D détaillé (consoles), sons PC.
 - Prochaine action : captures demandées (poste, extérieur, côtés, décollage, atterrissage) puis lots restants.
+
+## Mise à jour 16/12/2026 08:21 (Europe/Paris) — thème rouge, inspection visuelle, cours en pages blanches
+- Branche `meteo-pays`, poussée. Commits : 6bcb5d4 (thème rouge), 3d51740 (inspection, embarquement visible, cours), 2639cd5 (photos).
+- FAIT : accent rouge (`--acc`) ; pilote visible en vues Extérieur / Vue du sol pendant les étapes à pied ; passerelle vitrée + porte L1 ouverte à l'embarquement ; `inspection.ts` (document « Contrôle négatif : report ou annulation » sur toutes les étapes de contrôle, 10 fiches d'anatomie, pastilles cliquables, 17 photos Wikimedia Commons sous licence libre dont 2 intégrées hors ligne) ; cours `#/cours/documents`, `#/cours/physique`, `#/cours/maths` (`WPCourse.tsx`, `cours/*.ts`) ; DOCS.D et DOCS.MAP exposés.
+- Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48 ; scénario inspection PC + téléphone sans erreur.
+- RESTE : photos hors ligne (Wikimedia limite les téléchargements automatiques depuis l'environnement de travail), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; déploiement (instructions attendues, aucune fusion dans main).
+- Prochaine action : selon les demandes de l'auteur.
