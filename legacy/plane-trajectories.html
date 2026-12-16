@@ -996,8 +996,8 @@ const WB={
    datum:true,dowArm:2.65,zones:[['Siège avant gauche',2.21,1],['Sièges arrière',2.99,1]],fuelArm:2.68,armLim:[2.36,2.59],crewMass:0}
 };
 const LS={};   // devis de masse en cours
-function lsInit(){ const w=WB[ACK]; const dist=MI.dest?gcKm(MI.start().lat,MI.start().lon,APTS[MI.dest].lat,APTS[MI.dest].lon):50;
-  Object.assign(LS,{pax:w.pax,child:0,bag:w.bag,cargo:w.cargo,extra:0,dist}); lsCalc(); }
+function lsInit(){ const w=WB[ACK]; let dist=MI.dest?gcKm(MI.start().lat,MI.start().lon,APTS[MI.dest].lat,APTS[MI.dest].lon):50; try{ const tj=window.TRAJET&&TRAJET(MI); if(tj&&tj.km>dist) dist=tj.km; }catch(e){}   /* 16/12 : navigation en circuit (C172, Rafale) : distance du trajet, pas départ → arrivée */
+  Object.assign(LS,{pax:w.pax,child:0,bag:w.bag,cargo:w.cargo,extra:0,dist,_k:ACK,_mi:MI}); lsCalc(); }
 function lsCalc(){ const w=WB[ACK], L=LS; const tripH=L.dist/1.852/w.gs+0.25, trip=Math.round(tripH*w.burn), cont=Math.round(trip*0.05);
   const need=w.taxi+trip+cont+w.alt+w.res30+L.extra; L.tripH=tripH; L.trip=trip; L.cont=cont; L.need=need;
   L.block=Math.min(need,w.fuelMax); L.short=need>w.fuelMax; L.paxM=L.pax*w.stdPax+L.child*w.child; L.bagM=Math.round((L.pax+L.child)*L.bag);
@@ -8615,19 +8615,19 @@ function ctx(){ const k=(typeof ACK!=='undefined'&&ACK)||(typeof selAC!=='undefi
  let mi=(typeof MI!=='undefined'&&MI&&MI.start)?MI:MISSIONS[fw?'jfk-cdg':'heli-ny'];
  if(fw&&mi.rw) mi=MISSIONS['jfk-cdg']; if(!fw&&mi.fw) mi=MISSIONS['heli-ny'];
  const dep=(typeof MI!=='undefined'&&mi===MI&&window.TRAJET&&(TRAJET()||{}).dep)||mi.dep||(fw&&mi.start&&!mi.full?(()=>{ try{ const s=mi.start(); let bk=null,bd=1e9; for(const q in APTS){ const a=APTS[q]; if(a.heli||!(a.rw||[]).length) continue; const x=gcKm(s.lat,s.lon,a.lat,a.lon); if(x<bd){ bd=x; bk=q; } } return bk; }catch(e){ return null; } })():null)||(fw?(mi===MISSIONS['cdg-jfk']?'LFPG':'KJFK'):(mi===MISSIONS['heli-cdg']?'LFPG':'KJRB')), dest=mi.dest||'LFPG';
- let L={}; try{ if(typeof ACK!=='undefined'&&ACK===k&&LS&&LS.block) L=LS; else { const sv=[ACK,A,MI], keep=Object.assign({},LS); ACK=k; A=a; MI=mi; lsInit(); L=Object.assign({},LS); ACK=sv[0]; A=sv[1]; MI=sv[2]; Object.keys(LS).forEach(x=>delete LS[x]); Object.assign(LS,keep); } }catch(e){ L={}; }
+ let L={}; try{ if(typeof ACK!=='undefined'&&ACK===k&&LS&&LS.block&&LS._k===k&&LS._mi===mi) L=LS; else { const sv=[ACK,A,MI], keep=Object.assign({},LS); ACK=k; A=a; MI=mi; lsInit(); L=Object.assign({},LS); ACK=sv[0]; A=sv[1]; MI=sv[2]; Object.keys(LS).forEach(x=>delete LS[x]); Object.assign(LS,keep); } }catch(e){ L={}; }
  let crew={}; try{ crew=JSON.parse(localStorage.getItem('sa-crew')||'{}'); }catch(e){}
  const d=new Date(), date=`${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth()+1)}/${d.getUTCFullYear()}`, dof=`${String(d.getUTCFullYear()).slice(2)}${pad2(d.getUTCMonth()+1)}${pad2(d.getUTCDate())}`;
  const W=WB[k]||{}, etd=fw?'1830':'1500', fh=L.tripH||(fw?7.3:0.3), eta=(()=>{ const m=18*60+30+Math.round(fh*60); return pad2(Math.floor(m/60)%24)+pad2(m%60); })();
- return {k,a,fw,mi,dep,dest,altn:fw?(dest==='LFPG'?'LFPO':dest==='LFPO'?'LFPG':dest==='FMEE'?'FIMP':'KEWR'):(dest==='KJFK'?'KLGA':'LFPB'),L,W,crew,date,dof,etd,eta,fh,flt:crew.vol?String(crew.vol).replace(/\s/g,''):'PTA722',cs:(typeof CSN==='function'?CSN():'SIMU 320'),reg:crew.imm||({a320:'F-HTRJ',b777:'F-GSQA',a350:'F-HTXW',c172:'F-GBQT',lj60:'N60PT',s76:'N76PT',h125:'F-HPTJ',r44:'F-HPTR'}[k]||'F-HTRJ'),type:{a350:'A359',a320:'A320',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k],name:a.name||k}; }
-const apN=c=>(APTS[c]&&APTS[c].n)||({FIMP:'Maurice — Sir Seewoosagur Ramgoolam',KJRB:'Downtown Manhattan Heliport',LFPO:'Paris-Orly',KEWR:'Newark',KLGA:'LaGuardia',LFPB:'Paris-Le Bourget'}[c]||c);
+ return {k,a,fw,mi,dep,dest,altn:fw?({LFPG:'LFPO',LFPO:'LFPG',FMEE:'FIMP',KJFK:'KEWR',LFPN:'LFOX',LFRJ:'LFRB',PA91:'LFRJ'}[dest]||'KEWR'):(dest==='KJFK'?'KLGA':'LFPB'),L,W,crew,date,dof,etd,eta,fh,flt:crew.vol?String(crew.vol).replace(/\s/g,''):(k==='rafale'?'RFM01':k==='c172'?'FHTCA':'PTA722'),cs:(typeof CSN==='function'?CSN():'SIMU 320'),reg:(k==='rafale'?'M31':crew.imm)||({a320:'F-HTRJ',b777:'F-GSQA',a350:'F-HTXW',c172:'F-GBQT',lj60:'N60PT',s76:'N76PT',h125:'F-HPTJ',r44:'F-HPTR'}[k]||'F-HTRJ'),type:{a350:'A359',a320:'A320',b777:'B77W',c172:'C172',rafale:'RFAL',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k],name:a.name||k}; }
+const apN=c=>(APTS[c]&&APTS[c].n)||({FIMP:'Maurice — Sir Seewoosagur Ramgoolam',KJRB:'Downtown Manhattan Heliport',LFPO:'Paris-Orly',KEWR:'Newark',KLGA:'LaGuardia',LFPB:'Paris-Le Bourget',LFOX:'Étampes-Mondésir',LFRB:'Brest-Bretagne'}[c]||c);
 function metar(c){ try{ const m=WXS.met[c]; if(m&&m.raw) return 'METAR '+m.raw.replace(/^METAR /,''); }catch(e){} return {LFPO:'METAR LFPO 030200Z 20005KT CAVOK 08/06 Q1019 NOSIG',KEWR:'METAR KEWR 021851Z 21011KT 10SM FEW050 15/04 A3024',KLGA:'METAR KLGA 021851Z 20009KT 10SM FEW050 14/05 A3025',KJRB:'METAR KJRB (pas de station : voir KJFK / KLGA)',LFPB:'METAR LFPB 030200Z 21005KT CAVOK 07/06 Q1019'}[c]||'METAR '+c+' NIL'; }
 /* itinéraire (exemple pédagogique) */
 const RT={fw:[['KJFK',40.64,-73.78,'DÉP'],['BETTE',41.0,-69.5,'SID'],['YQX',48.95,-54.57,'VOR'],['50N050W',50,-50,''],['51N040W',51,-40,'NAT'],['52N030W',52,-30,'NAT'],['52N020W',52,-20,'NAT'],['MALOT',53,-15,'Shanwick'],['LND',50.13,-5.64,'VOR'],['ABB',50.13,1.85,'VOR'],['LFPG',49.01,2.55,'ARR']],
  rw:[['KJRB',40.701,-74.009,'DÉP'],['STATUE',40.69,-74.045,'VRP'],['VZ',40.607,-74.045,'Verrazano'],['CI',40.575,-73.98,'Coney Island'],['RCKY',40.6,-73.88,'VRP'],['KJFK',40.64,-73.78,'ARR']]};
 const gc=(a,b)=>{ const R=6371,r=Math.PI/180, dl=(b[2]-a[2])*r, p1=a[1]*r, p2=b[1]*r; return Math.acos(Math.min(1,Math.sin(p1)*Math.sin(p2)+Math.cos(p1)*Math.cos(p2)*Math.cos(dl)))*R; };
 const brg=(a,b)=>{ const r=Math.PI/180, y=Math.sin((b[2]-a[2])*r)*Math.cos(b[1]*r), x=Math.cos(a[1]*r)*Math.sin(b[1]*r)-Math.sin(a[1]*r)*Math.cos(b[1]*r)*Math.cos((b[2]-a[2])*r); return (Math.atan2(y,x)/r+360)%360; };
-function route(c){ try{ if(window.TRAJET&&typeof MI!=='undefined'&&c.mi===MI){ const t=TRAJET(); if(t&&t.pts.length>1) return t.pts; } }catch(e){}   // V10.41 (F28) : le trajet de la mission
+function route(c){ try{ if(window.TRAJET&&c.mi&&c.mi.start){ const t=TRAJET(c.mi); if(t&&t.pts.length>1) return t.pts; } }catch(e){}   // V10.41 (F28) : le trajet de la mission
   try{ if(c.fw&&MI&&MI.route&&APTS[c.dep]&&APTS[c.dest]){ const a=APTS[c.dep], b=APTS[c.dest]; return [[c.dep,a.lat,a.lon,'DÉP']].concat(MI.route.map(p=>[p[2],p[0],p[1],'point péd.'])).concat([[c.dest,b.lat,b.lon,'ARR']]); } }catch(e){}
   let r=RT[c.fw?'fw':'rw']; if(c.fw&&c.dep==='LFPG') r=r.slice().reverse(); return r; }
 /* ---------- générateurs ---------- */

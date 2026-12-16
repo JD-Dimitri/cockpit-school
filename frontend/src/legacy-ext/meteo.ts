@@ -401,12 +401,12 @@ window.__PS_DOCWX__ = function(p, XY){ var R = MET.regions || []; if (!R.length)
       : '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '"';
     o += sh + ' class="ps-pays" fill="' + COL[r.k] + '26" stroke="' + COL[r.k] + '" stroke-width="2" stroke-dasharray="9 5"/>'
       + '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] + Math.min(ry * 0.5, p.H * 0.3)).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + COL[r.k] + '" stroke="#fff" stroke-width="3" paint-order="stroke">' + paysLab(r).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'; });
-  R.forEach(function(r){ if (r.pays) return; var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
+  R.forEach(function(r){ if (r.pays || !LAB[r.k]) return; var c = XY(p, r.lon, r.lat), rx = r.r / (111.32 * Math.cos(r.lat * Math.PI / 180)) / (p.x1 - p.x0) * p.W, ry = r.r / 110.57 / (p.y1 - p.y0) * p.H;
     if (c[0] < -rx || c[0] > p.W + rx || c[1] < -ry || c[1] > p.H + ry) { out[LAB[r.k]] = 1; return; } inn[LAB[r.k]] = 1;
     o += '<ellipse cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" rx="' + Math.max(6, rx).toFixed(1) + '" ry="' + Math.max(6, ry).toFixed(1) + '" fill="' + COL[r.k] + '33" stroke="' + COL[r.k] + '" stroke-width="2.5" stroke-dasharray="6 4"/>'
       + '<text x="' + c[0].toFixed(1) + '" y="' + (c[1] - Math.max(6, ry) - 4).toFixed(1) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + COL[r.k] + '">' + LAB[r.k] + '</text>'; });
   var leg = Object.keys(inn).concat(Object.keys(out)).filter(function(k, i, a){ return a.indexOf(k) === i; });
-  var t = 'Météo choisie [SIMULÉ] : ' + leg.join(', ') + (Object.keys(out).length ? ' — zones hors de cette carte (départ, route ou arrivée) : voir la carte de position en vol et le radar' : '');
+  var t = 'Météo choisie [SIMULÉ] : ' + (leg.join(', ') || 'par défaut (jour ensoleillé ou nuit dégagée, air sec, sans vent)') + (Object.keys(out).length ? ' — zones hors de cette carte (départ, route ou arrivée) : voir la carte de position en vol et le radar' : '');
   return o + '<rect x="6" y="' + (p.H - 46) + '" width="' + (p.W - 12) + '" height="22" rx="4" fill="#fff" fill-opacity=".88" stroke="#c62828"/><text x="12" y="' + (p.H - 31) + '" font-size="11" font-weight="700" fill="#c62828">' + t.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</text>'; };
 /* ---------- imprévus météorologiques en vol (06/12/2026) : la météo évolue comme en réalité, le pilote doit adapter ses décisions ----------
    Chaque imprévu ajoute une zone (devant l'avion, à sa position ou à destination) sans effacer la météo préparée en salle. */

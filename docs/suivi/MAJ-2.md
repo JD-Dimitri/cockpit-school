@@ -335,3 +335,52 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 - 19:50 « corrige l'affichage, on doit pouvoir fermer ✕ les écrans, visuels centrés en mode mobile » : écran agrandi (loupe d'instrument) centré sans débordement (le haut avec « Fermer » sortait de l'écran), image limitée à 56 % de la hauteur, bouton « ✕ Fermer » fixe en haut à droite, sous-titres masqués pendant la lecture ; ELD du Rafale : libellé et valeur sur deux lignes sans chevauchement. Vérifié sur téléphone (Rafale ELD) et PC/téléphone (C172).
 - 19:58 « VR atteinte, l'avion de ligne n'a pas décollé ; revois tous les parcours » : le moteur exige une action du pilote (flèche ↓ / manche) pour la rotation — sans action (fréquent sur téléphone), l'avion roulait sans fin. Ajout d'une rotation assistée pour tous les avions : poussée de décollage, au sol, V ≥ VR, aucune action sur la profondeur → rotation ≈ 3°/s jusqu'à 10° (12° Rafale), l'envol venant de la portance ; toute action du pilote reprend la main. Vérifié (simulation, plein gaz, sans action) : A320 envol 3,2 s après VR, B777 2,3 s, A350 2,7 s, Learjet 2,5 s, C172 2,4 s, Rafale 2,6 s ; tous en montée 20 s plus tard (120 à 500 ft). Parcours relus par les tests : e2e_tour 110/110, e2e_atelier_vol 20/20, e2e_autopilotes 20/20, test_cours_vol 12/12, e2e_fiche_lancement 4/4.
 - 20:18 « on doit voir la CARTE, et l'icône MÉTÉO avec le choix de la météo ; améliorer en respectant l'existant » : sur téléphone, la barre compacte masquait le bouton « 🗺 Carte » (défaut ancien, même comportement avant les ajouts du jour) → toujours affiché ; carte placée sous le bouton météo et élargie (74 % de l'écran) ; bouton météo ⚡ : il suivait la liste à vérifier, même déplacée au milieu, et disparaissait sous le guide → reste en haut à droite ; la zone « beau temps » par défaut n'est plus dessinée sur la carte (cercle bleu marqué « undefined »). Tests : e2e_mobile 39/39, e2e_cartes 20/20, e2e_front 50/50.
+
+## 16/12 20:28–21:43 — Dossier de vol conforme à chaque parcours ; école : instructeur, carnet, sillage, missions spéciales
+- « Tous les documents doivent correspondre aux parcours » (`docsmis.ts` + moteur) :
+  - devis recalculé quand on change d'appareil ou de parcours (le C172 et le Rafale recevaient les chiffres de l'A320 : 150 passagers, 18 t de carburant) ;
+  - distance du trajet réel pour les circuits ;
+  - dégagements par destination : LFPN→LFOX, LFRJ→LFRB, PA91→LFRJ, KJFK→KEWR ;
+  - type OACI RFAL et C172, indicatif et numéro du Rafale ;
+  - route du dossier = trajet du parcours, même hors vol (plus la route New York–Atlantique par défaut).
+- Profil de vol par appareil :
+  - C172 : 2 500 ft VFR, 105 kt, FPL « V / G » ;
+  - Rafale : FL150 en transit, 1 500 ft en circuit, FPL « I / M » ;
+  - LJ60 : FL410 ;
+  - 777 / A350 : FL350, Mach 0,84 / 0,85.
+  - Ces profils s'appliquent à l'OFP, au FPL (formulaire et message ATS) et à la WINTEM.
+- Documents propres à l'appareil :
+  - performances du C172 et du Rafale (niveau public) ;
+  - check-lists C172, Rafale, 777 (Boeing), LJ60, A350 ;
+  - devis Rafale, NOTOC et tech log ;
+  - NOTAM d'exercice des terrains du parcours, Atlantique Nord seulement si la route le traverse ;
+  - départ et arrivée VFR à Toussus, catapultage et appontage.
+- Nouveaux documents :
+  - « Carte vectorielle des vents » : vecteurs de vent au niveau du vol, et par branche vent effectif, travers, dérive, cap et vitesse sol ;
+  - « Carte GPS pointée » : points numérotés, coordonnées en degrés-minutes-secondes et décimales, routes vraie et magnétique, distances, temps, fichier GPX.
+  - Points du Rafale : IAF et FAF de Landivisiau 25, initiale et break du porte-avions.
+- Légende TEMSI « undefined » corrigée (météo par défaut).
+- École (`ecole.ts`) :
+  - Poste instructeur (🎓) :
+    - pannes de l'appareil ;
+    - vent, rafales et direction appliqués aux METAR et à la physique, avec retour à la météo de l'exercice ;
+    - turbulence de 0 à 100 % ;
+    - préréglages météo ;
+    - sillage activable ou non ;
+    - journal des actions.
+  - Carnet de vol (📒) :
+    - chaque vol noté sur 20 (barème affiché) ;
+    - 9 brevets : lâcher solo, PPL, hélicoptère, IFR, ligne, long-courrier, chasse embarquée, missions spéciales, gestion des pannes ;
+    - export CSV et document « Carnet de vol » ;
+    - stockage local, avec repli en mémoire.
+  - Turbulence de sillage :
+    - au sol sur piste, un 777 (ou un A380 devant un gros porteur) décolle devant l'élève ;
+    - compte à rebours de l'espacement OACI (2 ou 3 min) ;
+    - décollage trop tôt : alerte et pénalité de 2 points ;
+    - tourbillons qui descendent d'environ 2,2 m/s et s'affaiblissent avec le temps ;
+    - roulis et perte de hauteur à la rencontre.
+  - Missions spéciales :
+    - EVASAN H125 (Coney Island → hôpital de Jamaica, 30 s d'embarquement, heure d'or) ;
+    - bombardier d'eau H125 (remplir en stationnaire, 3 largages sur le feu) ;
+    - photographie aérienne C172 (châteaux de Versailles et de Rambouillet, photo réelle de la vue notée sur 5) ;
+    - repères 3D : panneau H, fumée, cercle cible.
