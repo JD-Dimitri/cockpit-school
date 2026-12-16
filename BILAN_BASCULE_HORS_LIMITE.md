@@ -306,13 +306,14 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Constat réseau du 16/12 : la 1re requête Overpass a répondu (serveur saturé, 502), ensuite toutes les connexions ont été coupées par le relais (« ws_closed_mid_exchange »).
 - AUTRES POINTS OUVERTS : photos d'inspection hors ligne (Wikimedia limite les téléchargements), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; obstacles : cabine, véhicules de piste, avions du trafic ; déploiement (instructions attendues ; aucune fusion dans main sans autorisation).
 
-## Mise à jour 16/12/2026 11:05 (Europe/Paris) — « Démarrer » au 1er toucher ; aéroports réels : code prêt, données manquantes
-- Branche `meteo-pays`, partie de ecfeeed. Aucune fusion dans `main`. Ni `AGENTS.md` ni GitHub Actions dans le dépôt.
-- FAIT : « Démarrer » fonctionne au premier toucher, même pendant le chargement (`fiche.ts`, MAJ-2 DEMARRER-1ER-CLIC).
-- CODE PRÊT, INACTIF SANS DONNÉES (`frontend/src/legacy-ext/aeroportreel.ts`) : volumes d'après les contours, retrait du décor générique autour de l'aéroport, collisions sur contours exacts (avion, piétons, caméra), postes au contact (KJFK, LFPG : plan de roulage du moteur ; FMEE, LFPO : postes OpenStreetMap), passerelle partant de la façade réelle, contours sur la carte, mention ODbL.
-- `frontend/assets/osm/aeroports.json` est VIDE (`{}`) : aucun des 7 aéroports n'est récupéré. 16/12 de 10:33 à 10:55 : connexions à overpass-api.de coupées, une seule réponse 502.
-- Écarts avec le plan : contours exacts au lieu de boîtes dans `window.OBS` (une boîte autour d'une aérogare en U bloquerait les postes du creux) ; passerelles fixes non bloquantes pour l'avion ; toits plats.
-- Tests exécutés en local : demarrer 4/4 (nouveau), aeroport_reel 19/19 (nouveau, bâtiments FICTIFS), front 48/48, parcours 36/36, ancrage_defaut 9/9, embarquement 54/54, emb_voir 48/48, aeroport3d 10/10, physique 12/12, preparation 20/20. CI : aucune.
-- RESTE : données, puis contrôle visuel aéroport par aéroport (postes retenus, hauteurs, poids du fichier, fluidité sur téléphone), LFPN / LFRJ / KJRB (positions de départ à vérifier contre les bâtiments réels), captures.
-- PROCHAINE ACTION : sur un poste ayant accès à Overpass, `python3 tools/osm/fetch_osm.py` puis `python3 tools/osm/convert_osm.py`, committer `frontend/assets/osm/aeroports.json` ; ensuite `npm run build` et contrôles. Autre serveur possible par la variable `OVERPASS_URL`, après accord de l'auteur.
-- JP (aéroports réels) ≈ 50 % ; JPGLOB ≈ 87 % (inchangée).
+## Mise à jour 16/12/2026 (fin de matinée, Europe/Paris) — aéroports réels ; « Démarrer » au 1er toucher
+- Branche `meteo-pays`. Réunit deux sessions parallèles parties de ecfeeed : e0011d1 / 0617779 (Rafale dans le menu, données OSM) et celle-ci. Aucune fusion dans `main`. Ni `AGENTS.md` ni GitHub Actions dans le dépôt.
+- FAIT : « Démarrer » pris en compte au premier toucher, même pendant le chargement, et introduction qui ne passe plus par-dessus (`fiche.ts`).
+- FAIT : vrais bâtiments pour LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ (`frontend/src/legacy-ext/aeroportreel.ts`, données `frontend/assets/osm/aeroports.json`, 448 Ko). Décor générique retiré dans la zone couverte seulement. Pour refaire les données : `python3 tools/osm/convert_osm.py` (source : `tools/osm/data/`, ou Overpass s'il répond).
+- FAIT : piste 07/25 de Landivisiau dessinée (absente auparavant ; largeur corrigée à 45 m).
+- Écarts avec le plan : contours exacts au lieu de boîtes dans `window.OBS` (une boîte autour d'une aérogare en U bloquerait les postes du creux).
+- [ESTIMÉ] : 2 902 hauteurs sur 4 107 (valeur par défaut selon le type) ; postes de FMEE et LFPO (calculés contre la façade réelle côté piste : les données n'ont pas les postes).
+- Tests locaux : aeroport_reel 23/23 et demarrer 4/4 (nouveaux), front 48/48, parcours 36/36, tour 110/110, embarquement 54/54, emb_voir 48/48, ancrage_defaut 9/9, marche 23/23, vuesol 10/10, physique 12/12, meteo_50km 13/13. Le dernier réglage (couloir dégagé derrière le poste d'Orly) n'a été suivi que d'aeroport_reel et demarrer. CI : aucune.
+- RESTE : fluidité sur un vrai téléphone (non mesurée) ; passerelles fixes incomplètes (44 gardées sur 95 ; tracés ouverts ou contours de moins de 20 m² écartés par la conversion) ; aires de trafic non dessinées à FMEE et LFPO (avion garé sur l'herbe) ; héliport de Manhattan : le cercle « H » du moteur touche le vrai bâtiment.
+- PROCHAINE ACTION : retour de l'auteur sur la version autonome du 16/12, puis aires de trafic (aeroway=apron) et passerelles fixes.
+- JP (aéroports réels) ≈ 85 % ; JPGLOB ≈ 88 %.

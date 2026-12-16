@@ -47,7 +47,7 @@ ree = [W(5, poly(fla, flo, 200, [(50, -80), (50, 80), (80, 80), (80, -80)]), bui
        W(6, poly(fla, flo, 200, [(-60, 0), (40, 0)])[:2], aeroway='parking_position', ref='T1')]
 tmp = pathlib.Path(tempfile.mkdtemp())
 for k, e in (('KJFK', jfk), ('FMEE', ree)): (tmp / f'{k}.json').write_text(json.dumps({'osm3s': {'timestamp_osm_base': '2000-01-01T00:00:00Z'}, 'elements': e}))
-r = subprocess.run([sys.executable, str(ROOT / 'tools/osm/convert_osm.py'), '--out', str(tmp / 'a.json')], env={**os.environ, 'OSM_DIR': str(tmp)}, capture_output=True, text=True)
+r = subprocess.run([sys.executable, str(ROOT / 'tools/osm/convert_osm.py'), '--overpass-seul', '--out', str(tmp / 'a.json')], env={**os.environ, 'OSM_DIR': str(tmp)}, capture_output=True, text=True)
 D = json.loads((tmp / 'a.json').read_text()) if r.returncode == 0 else {}
 check('conversion : 2 aéroports, les autres absents', set(D) == {'KJFK', 'FMEE'}, r.stderr[-300:] or list(D))
 B = D['KJFK']['b']; check('hauteurs : 5 niveaux = 16 m [ESTIMÉ], tour 98 m, hangar par défaut', [b[:4] for b in B] == [[1, 160, 0, 1], [3, 980, 0, 0], [2, 140, 0, 1]], [b[:4] for b in B])
@@ -87,4 +87,16 @@ with sync_playwright() as p:
     r = fr.evaluate("(()=>{const s=MISSIONS['full-777-af-ret'].start(); return {lat:s.lat,lon:s.lon,h:s.hdg}})()"); e = poly(fla, flo, 200, [(6, 0)])[0]
     check('La Réunion : départ au poste au contact', math.dist((r['lat'], r['lon']), (e['lat'], e['lon'])) < 3e-5 and abs(r['h'] - 200) <= 1, (r, e))
     pg.screenshot(path=str(OUT / 'aeroport_reel_fictif.png')); check('aucune erreur', not errs, errs[:3]); b.close()
+# ---------- vraies données livrées : départs libres et trajets de roulage sans bâtiment ----------
+R = json.loads((ROOT / 'frontend/assets/osm/aeroports.json').read_text(encoding='utf-8'))
+check('données livrées : les 7 aéroports', set(R) == {'LFPG', 'KJFK', 'KJRB', 'FMEE', 'LFPO', 'LFPN', 'LFRJ'}, list(R))
+with sync_playwright() as p:
+    b, pg, fr, errs = run(p, None, 'réel')
+    r = fr.evaluate("""(()=>{const O=__PS_OSMR__,bad=[],taxi=[],s0=[S.lat,S.lon],k0=ACK,hit=(k,e)=>O.hit(0,0,__PS_HULL__.RAD[k]||8,e); let n=0;
+      for(const id in MISSIONS){const m=MISSIONS[id]; if(!m.start) continue; const ks=m.ac?[m.ac]:m.acs||(/777/.test(id)?['b777']:/350/.test(id)?['a350']:/172/.test(id)?['c172']:m.fw?['a320','b777','a350']:['h125','s76']);
+        for(const k of ks){ if(!AC[k]) continue; ACK=k;A=AC[k];GD.stands={}; let s; try{ s=m.start(); }catch(e){ continue; } if(!s) continue; const o=O.at(s.lat,s.lon); if(!o) continue; n++; S.lat=s.lat;S.lon=s.lon; if(hit(k,APTS[o.k].elev)) bad.push(id+' '+k); }}
+      for(const [k,c,rw] of [['a320','KJFK','31L'],['b777','KJFK','31L'],['a320','LFPG','08L'],['b777','LFPG','26R'],['a350','LFPG','26R']]){ ACK=k;A=AC[k];GD.stands={}; const rt=gnRoute(c,standOf(c).node,holdFor(c,rw),false); let h=0; if(!rt){ taxi.push(c+' sans route'); continue; }
+        for(let i=0;i<rt.path.length-1;i++){const a=GN[c].n[rt.path[i]],b=GN[c].n[rt.path[i+1]],q=Math.ceil(gcKm(a[0],a[1],b[0],b[1])*100); for(let j=0;j<=q;j++){S.lat=a[0]+(b[0]-a[0])*j/q;S.lon=a[1]+(b[1]-a[1])*j/q; if(hit(k,APTS[c].elev)) h++;}} if(h) taxi.push(c+' '+k+' '+h); }
+      ACK=k0;A=AC[k0];S.lat=s0[0];S.lon=s0[1]; return {n,bad,taxi,e:O.view.err};})()""")
+    check(f"départs des missions : aucun dans un bâtiment ({r['n']} cas)", r['n'] > 15 and not r['bad'], r['bad']); check('roulage automatique : aucun trajet à travers un bâtiment', not r['taxi'], r['taxi']); check('vraies données : aucune erreur', not errs and not r['e'], (errs[:3], r['e'])); b.close()
 print(f'{ok} réussis, {ko} échoués'); sys.exit(1 if ko else 0)

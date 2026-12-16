@@ -2,12 +2,13 @@
 
 Usage : python3 tools/osm/fetch_osm.py [LFPG KJFK ...]     (sans argument : tous)
 Variables : OSM_DIR (dossier des réponses brutes, défaut /tmp/osm), OVERPASS_URL (serveur, défaut overpass-api.de).
+Autre source : fetch_osm_api.py (API OpenStreetMap par tuiles, sans les postes de stationnement), résultats dans tools/osm/data/.
 Ensuite : python3 tools/osm/convert_osm.py
 Données © contributeurs OpenStreetMap, licence ODbL.
 """
 import json, os, sys, time, urllib.parse, urllib.request
 UA = 'CockpitSchool/1.0 (https://github.com/JD-Dimitri/cockpit-school; educational)'
-URL = os.environ.get('OVERPASS_URL', 'https://overpass-api.de/api/interpreter')
+URL = os.environ.get('OVERPASS_URL') or os.environ.get('OVERPASS', 'https://overpass-api.de/api/interpreter')
 DIR = os.environ.get('OSM_DIR', '/tmp/osm')
 APT = {'LFPG': (49.0097, 2.5479, 4200), 'KJFK': (40.6413, -73.7781, 3500), 'FMEE': (-20.8871, 55.5103, 2200), 'LFPO': (48.7262, 2.3652, 3000),
        'LFPN': (48.7519, 2.1062, 1500), 'LFRJ': (48.5303, -4.1515, 2200), 'KJRB': (40.7012, -74.0090, 1000)}

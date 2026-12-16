@@ -26,7 +26,7 @@ function C(){ return typeof ACK !== 'undefined' && ACK === K; }
 /* ---------- appareil ---------- */
 AC.rafale = { kind: 'fw', name: 'Dassault Rafale M', sub: 'Chasseur omnirôle embarqué · 2 Safran M88-2 avec post-combustion · commandes de vol électriques · Marine nationale', law: 'fbw', cockpit: 'rafale',
   m: 15500, S: 45.7, Tmax: 2 * 75000, CD0: 0.019, k: 0.17, CL0: 0.15, CLa: 4.4, CLmax: 1.8, gearCD: 0.02, Vr: 125, V2: 140, Vmo: 750, Mmo: 1.8, ceil: 50000, range: 1850,
-  flaps: [{ n: '0', a: 0, b: 0, c: 0 }, { n: 'AUTO', a: 0, b: 0, c: 0 }], vsMax: 7.5, ownCk: true,
+  flaps: [{ n: '0', a: 0, b: 0, c: 0 }, { n: 'AUTO', a: 0, b: 0, c: 0 }], vsMax: 7.5, ownCk: true, ownMis: true,
   eye: [0, 1.02, -3.55], yOff: 1.95, ap: 'fcu', ext: { len: 15.3, span: 10.9 }, fighter: true };
 var CD0 = AC.rafale.CD0;
 if (typeof WB !== 'undefined') WB.rafale = { unit: 'kg', dow: 10600, seats: 1, pax: 0, stdPax: 0, child: 0, bag: 0, cargo: 0, mzfw: 14000, mtow: 24500, mlw: 16500, fuelMax: 4700, burn: 3500, taxi: 150, alt: 1200, res30: 800, gs: 480,
@@ -61,7 +61,8 @@ if (typeof DCX !== 'undefined') DCX.rafale = { bats: ['bat1'], gens: [['gen1', 0
 /* ---------- Landivisiau (LFRJ), base d'aéronautique navale, données AIP France ---------- */
 function dms(d, m, s, neg){ var v = d + m / 60 + s / 3600; return neg ? -v : v; }
 if (typeof APTS !== 'undefined' && !APTS.LFRJ) APTS.LFRJ = { n: 'BAN Landivisiau (LFRJ)', lat: 48.5303, lon: -4.1515, elev: 106, mil: true,
-  rw: [['07', '25', dms(48, 31, 36.28), dms(4, 10, 9.42, true), dms(48, 32, 1.40), dms(4, 8, 3.35, true), 45]] };
+  rw: [['07', '25', dms(48, 31, 36.28), dms(4, 10, 9.42, true), dms(48, 32, 1.40), dms(4, 8, 3.35, true), 148]] };   /* largeur en pieds (45 m) */
+try { if (typeof buildAirport === 'function' && APTS.LFRJ && !APTS.LFRJ.__rw) { APTS.LFRJ.__rw = true; buildAirport('LFRJ'); } } catch (e) {}   /* 16/12/2026 : la piste n'était jamais dessinée (seuls ses feux l'étaient) */
 
 /* ---------- porte-avions Charles-de-Gaulle (position et route [SIMULÉ], dimensions publiques / [ESTIMÉ]) ---------- */
 var PA = RF.PA = { lat: 48.20, lon: -5.20, hdg: 250, kt: 15, deck: 16.5, ang: 8.3, wires: [40, 52, 64], gs: 3.5, mesh: null, t: 0 };
@@ -319,6 +320,11 @@ function ck3d(){ var on = C() && view === 'ck' && $('menu').hidden; if (!on) { i
 /* pilote automatique : bandeau simplifié (cap, altitude) — commandes communes aux biréacteurs d'affaires du simulateur */
 if (typeof buildFCU === 'function') { var _bf = buildFCU; buildFCU = function(){ if (!C()) return _bf.apply(this, arguments); var k = ACK; try { ACK = 'lj60'; return _bf.apply(this, arguments); } finally { ACK = k; try { var f = $('fcu'); if (f && !f.querySelector('.rafap')) f.insertAdjacentHTML('afterbegin', '<span class="lbl rafap" style="align-self:center;padding:4px 8px">RAFALE · PA</span>'); } catch (e) {} } }; }
 
-/* ---------- carte du menu ---------- */
+/* ---------- carte du menu (16/12 10:39 : « ajouter le Rafale dans cette liste ») : le menu était dessiné avant l'ajout du Rafale ;
+   on le redessine, et les missions sont séparées : missions Rafale pour le Rafale seulement, missions civiles pour les autres appareils ---------- */
+if (typeof renderMenu === 'function') { var _rm = renderMenu; renderMenu = function(){ var keep = [];
+    try { Object.keys(MISSIONS).forEach(function(k){ var m = MISSIONS[k], raf = m.ac === K; if (typeof selAC !== 'undefined' && selAC === K ? !raf : raf) { keep.push([m, m.fw]); m.fw = false; } }); } catch (e) {}
+    try { return _rm.apply(this, arguments); } finally { keep.forEach(function(q){ q[0].fw = q[1]; }); } };
+  try { renderMenu(); } catch (e) { err(e); } }
 RF.K = K;
 })();`;

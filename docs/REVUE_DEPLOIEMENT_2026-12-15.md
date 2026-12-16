@@ -29,7 +29,7 @@ Statuts : **[CONSTATÉ]** vérifié dans le dépôt ou par exécution ; **[NON V
 5. **Cartes source** : ne pas livrer `app.js.map` / `app.css.map` en production (3,4 Mo, et le code source lisible).
 6. **Erreurs TypeScript** : corriger les 3 erreurs pour que `tsc --noEmit` passe (condition d'une CI verte).
 7. **Intégration continue GitHub Actions** (règle J3DS CI) : construction du frontend, `tsc`, PHPUnit + `php -l`, et un petit lot de tests Playwright rapides (accueil, cours, démarrage, atelier) ; les longs scénarios 3D en tâche manuelle ou nocturne.
-8. **Licences** : `composer.json` déclare « proprietary », mais `legacy/` contient des réseaux de roulage FlightGear sous **GPL** (KJFK, LFPG). À trancher avant publication : retirer ou remplacer ces données, ou adapter la licence. (Personnages Quaternius CC0, Three.js MIT, Natural Earth domaine public : sans problème.) **OpenStreetMap (ODbL)**, dès que `frontend/assets/osm/aeroports.json` contiendra des données : mention « © contributeurs OpenStreetMap » obligatoire (affichée dans le simulateur) et base dérivée à diffuser sous ODbL.
+8. **Licences** : `composer.json` déclare « proprietary », mais `legacy/` contient des réseaux de roulage FlightGear sous **GPL** (KJFK, LFPG). À trancher avant publication : retirer ou remplacer ces données, ou adapter la licence. (Personnages Quaternius CC0, Three.js MIT, Natural Earth domaine public : sans problème.) **OpenStreetMap (ODbL)** (`frontend/assets/osm/aeroports.json`, `tools/osm/data/`) : mention « © contributeurs OpenStreetMap » obligatoire (affichée dans le simulateur) et base dérivée à diffuser sous ODbL.
 
 ## 3. À améliorer (important, non bloquant)
 

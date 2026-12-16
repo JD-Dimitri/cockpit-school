@@ -18,7 +18,7 @@ const CORE = String.raw`(function(){
 var D = window.__PS_OSM__ || {}, RR = Math.PI / 180 * 6371000, CELL = 100, AP = {}, st = 0;
 function P2(f){ var p = []; for (var i = 0; i < f.length; i += 2) p.push([f[i] / 10, f[i + 1] / 10]); return p; }
 Object.keys(D).forEach(function(k){ var a = D[k]; if (!a || !a.b || !a.b.length) return;
-  var o = { k: k, la: a.o[0], lo: a.o[1], r: a.r, d: a.d || '', kx: Math.cos(a.o[0] * Math.PI / 180) * RR, B: [], J: [], S: a.s || [], g: {} };
+  var o = { k: k, la: a.o[0], lo: a.o[1], r: a.r, x: a.x, d: a.d || '', kx: Math.cos(a.o[0] * Math.PI / 180) * RR, B: [], J: [], S: a.s || [], g: {} };
   function add(t, h, lo, rs, est){ var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; rs[0].forEach(function(q){ x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
     var b = { t: t, h: h, lo: lo, rs: rs, bb: [x0, x1, y0, y1], est: est, s: 0 }; o.B.push(b);
     for (var i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (var j = Math.floor(y0 / CELL); j <= Math.floor(y1 / CELL); j++) (o.g[i + ',' + j] = o.g[i + ',' + j] || []).push(b); return b; }
@@ -45,12 +45,22 @@ function wall(la, lo, max){ var o = at(la, lo); if (!o) return null; var c = xy(
 /* poste au contact : centre de l'avion (x, y), cap h (°), demi-longueur L, demi-envergure W. Libre de tout bâtiment ; façade à moins de 40 m du nez */
 function contact(o, x, y, h, L, W){ var a = h * Math.PI / 180, f = [Math.sin(a), Math.cos(a)], r = [f[1], -f[0]], i, ok = true;
   function free(u, w, m){ var px = x + f[0] * u + r[0] * w, py = y + f[1] * u + r[1] * w; near(o, px, py, m).forEach(function(b){ if (b.t === 4) return; var q = dist(b, px, py); if (q.in || q.d < m) ok = false; }); }
-  for (i = -L; i <= L && ok; i += 4) free(i, 0, 4); for (i = -W; i <= W && ok; i += 4) free(-4, i, 4); if (!ok) return null;
+  for (i = -L; i <= L && ok; i += 4) free(i, 0, 4); for (i = -W; i <= W && ok; i += 4) free(-4, i, 4); if (ok) free(0, 0, W + 0.5);   /* même cercle que le contrôle de collision du moteur */ if (!ok) return null;
   var nx = x + f[0] * L, ny = y + f[1] * L, best = null; near(o, nx, ny, 40).forEach(function(b){ if (b.t !== 1) return; var q = dist(b, nx, ny); if (!q.in && q.d <= 40 && (!best || q.d < best)) best = q.d; }); return best; }
 /* meilleur poste OpenStreetMap au contact, au plus près d'un point de référence (gros porteur : 777 / A350) */
 function apron(k, la, lo){ var o = AP[k], best = null; if (!o) return null; var c = xy(o, la, lo); o.S.forEach(function(s){ var a = s[3] * Math.PI / 180, x = s[1] / 10 - Math.sin(a) * 34, y = s[2] / 10 - Math.cos(a) * 34;
-    if (contact(o, x, y, s[3], 37, 33) == null) return; var d = Math.hypot(x - c[0], y - c[1]); if (!best || d < best.d) best = { d: d, lat: o.la + y / RR, lon: o.lo + x / o.kx, hdg: s[3], gate: s[0] }; }); return best; }
-window.__PS_OSMR__ = { AP: AP, at: at, xy: xy, hit: hit, wall: wall, contact: contact, apron: apron, dist: dist, skip: function(la, lo){ return !!at(la, lo); },
+    if (contact(o, x, y, s[3], 37, 33) == null) return; var d = Math.hypot(x - c[0], y - c[1]); if (!best || d < best.d) best = { d: d, lat: o.la + y / RR, lon: o.lo + x / o.kx, hdg: s[3], gate: s[0] }; }); return best || facing(k, o, c); }
+/* données sans postes de stationnement : poste au contact [ESTIMÉ], nez à 12 m d'une façade réelle d'aérogare tournée vers une piste,
+   libre de tout bâtiment, au plus près de l'ancienne aire de trafic du moteur */
+function facing(k, o, c){ var best = null, rw = ((APTS[k] || {}).rw || []).map(function(r){ var a = xy(o, r[2], r[3]), b = xy(o, r[4], r[5]); return [a, b]; }); if (!rw.length) return null;
+  o.B.forEach(function(b){ if (b.t !== 1 || b.lo > 2.2) return; var p = b.rs[0], ar = 0; p.forEach(function(a, i){ var q = p[(i + 1) % p.length]; ar += a[0] * q[1] - q[0] * a[1]; }); if (Math.abs(ar) < 4000) return; var sg = ar > 0 ? 1 : -1;
+    p.forEach(function(a, i){ var q = p[(i + 1) % p.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]); if (L < 6) return; var n = [(q[1] - a[1]) / L * sg, -(q[0] - a[0]) / L * sg];
+      for (var u = 3; u < L; u += 6) { var wx = a[0] + (q[0] - a[0]) * u / L, wy = a[1] + (q[1] - a[1]) * u / L, x = wx + n[0] * 49, y = wy + n[1] * 49, d = Math.hypot(x - c[0], y - c[1]); if (best && d >= best.d) continue;
+        var air = 0, dm = 1e9; rw.forEach(function(r){ var ex = r[1][0] - r[0][0], ey = r[1][1] - r[0][1], t = Math.max(0, Math.min(1, ((wx - r[0][0]) * ex + (wy - r[0][1]) * ey) / (ex * ex + ey * ey))), px = r[0][0] + ex * t - wx, py = r[0][1] + ey * t - wy, m = Math.hypot(px, py); if (m < dm) { dm = m; air = (px * n[0] + py * n[1]) / m; } });
+        var h = Math.round((Math.atan2(-n[0], -n[1]) * 180 / Math.PI + 360) % 360); if (air < 0.6 || contact(o, x, y, h, 37, 33) == null) continue;
+        /* côté piste seulement : 300 m dégagés derrière l'avion (côté ville : parkings, hôtels, viaducs à moins de 300 m) */
+        var open = true; for (var v = 80; v <= 340 && open; v += 20) near(o, wx + n[0] * v, wy + n[1] * v, 36).forEach(function(bb){ if (open && bb.t !== 4) { var dd = dist(bb, wx + n[0] * v, wy + n[1] * v); if (dd.in || dd.d < 36) open = false; } }); if (!open) continue; best = { d: d, lat: o.la + y / RR, lon: o.lo + x / o.kx, hdg: h, gate: '', est: 1 }; } }); }); return best; }
+window.__PS_OSMR__ = { AP: AP, at: at, xy: xy, hit: hit, wall: wall, contact: contact, apron: apron, dist: dist, skip: function(la, lo){ for (var k in AP) { var x = AP[k].x; if (x && la >= x[0] && la <= x[1] && lo >= x[2] && lo <= x[3]) return true; if (!x) { var q = xy(AP[k], la, lo); if (Math.hypot(q[0], q[1]) < AP[k].r) return true; } } return false; },
   aprons: function(A0){ Object.keys(A0).forEach(function(k){ var b = apron(k, A0[k][0], A0[k][1]); if (b) A0[k] = [b.lat, b.lon, b.hdg]; }); return A0; },
   start: function(k, s){ var b = apron(k, s.lat, s.lon); return b ? Object.assign({}, s, { lat: b.lat, lon: b.lon, hdg: b.hdg, gate: b.gate }) : s; } };
 })();`;

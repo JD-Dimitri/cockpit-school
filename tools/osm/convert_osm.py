@@ -1,10 +1,11 @@
-"""Convertit les réponses Overpass (fetch_osm.py) en données compactes : frontend/assets/osm/aeroports.json.
+"""Convertit les réponses Overpass (fetch_osm.py) ou, à défaut, tools/osm/data/ (fetch_osm_api.py) en données compactes : frontend/assets/osm/aeroports.json.
 
 Par aéroport : o = origine [lat, lon] ; r = rayon couvert (m) ; d = date des données OpenStreetMap ;
  b = bâtiments [type, hauteur dm, bas dm, hauteur estimée 0/1, contour [x, y, …] en dm, trous…] (type 0 autre, 1 aérogare, 2 hangar, 3 tour) ;
+ x = zone couverte [lat min, lat max, lon min, lon max] (source fetch_osm_api.py) ;
  j = passerelles fixes [x, y, …] en dm ; s = postes [nom, x dm, y dm, cap °].  x = est, y = nord.
 Hauteur : « height », sinon « building:levels » × 3,2 m, sinon valeur par défaut selon le type [ESTIMÉ].
-Aucune donnée n'est inventée : un aéroport sans réponse Overpass est absent du fichier (décor générique conservé).
+Aucune donnée n'est inventée : un aéroport sans réponse Overpass est absent du fichier (ni Overpass ni tools/osm/data) (décor générique conservé).
 Usage : python3 tools/osm/convert_osm.py   (variable OSM_DIR, défaut /tmp/osm ; option --out FICHIER)
 """
 import json, math, os, pathlib, re, sys
@@ -117,12 +118,58 @@ def convert(code, j):
     return {'o': [la0, lo0], 'r': rad, 'd': j.get('osm3s', {}).get('timestamp_osm_base', '')[:10],
             'b': [[ty, round(h * 10), round(lo * 10), int(est), flat(q)] + [flat(i) for i in hs] for ty, h, lo, est, q, hs in allb], 'j': [flat(p) for p in jets], 's': S}
 
+SRC = pathlib.Path(__file__).resolve().parent / 'data'
+# zones demandées par fetch_osm_api.py (BOX) et ses hauteurs par défaut, donc [ESTIMÉ]
+BOX = {'LFPG': (48.990, 49.022, 2.505, 2.605), 'KJFK': (40.635, 40.655, -73.800, -73.770), 'KJRB': (40.698, 40.708, -74.016, -74.004),
+       'FMEE': (-20.895, -20.882, 55.505, 55.525), 'LFPO': (48.718, 48.735, 2.345, 2.380), 'LFPN': (48.745, 48.758, 2.095, 2.118), 'LFRJ': (48.523, 48.540, -4.165, -4.135)}
+KIND = {'bat': 0, 'aerogare': 1, 'hangar': 2, 'tour': 3, 'passerelle': 4}; DEFH = {0: (9, 7, 5), 1: (18,), 2: (20,), 3: (40,), 4: (6,)}
+
+def crossed(p):
+    o = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); n = len(p)
+    return any(o(p[i], p[i + 1], p[j]) * o(p[i], p[i + 1], p[(j + 1) % n]) < 0 and o(p[j], p[(j + 1) % n], p[i]) * o(p[j], p[(j + 1) % n], p[i + 1]) < 0
+               for i in range(n - 1) for j in range(i + 2, n) if not (i == 0 and j == n - 1))
+
+def stitch(B):
+    """grandes aérogares tracées en plusieurs morceaux ouverts (Orly 1 et 2, hall K de Roissy) : la fin d'un morceau touche le début du
+    suivant (le point commun n'est enregistré qu'une fois) ; on les remet bout à bout, seulement si la boucle se referme"""
+    out, names = [], {}
+    for b in B: names.setdefault(b[3] if b[0] == 'aerogare' and b[3] else id(b), []).append(b)
+    for g in names.values():
+        if len(g) > 1:
+            rest = g[1:]; pts = g[0][4][:]; jump = 0
+            while rest:
+                d, k, rev = min((math.dist(pts[-1], (b[4][-1] if v else b[4][0])), i, v) for i, b in enumerate(rest) for v in (0, 1))
+                jump = max(jump, d); q = rest.pop(k)[4]; pts += q[::-1] if rev else q
+            jump = max(jump, math.dist(pts[-1], pts[0]))
+            if jump < 90 and not crossed(pts): out.append([g[0][0], max(b[1] for b in g), 0, g[0][3], pts]); print('   recousu :', g[0][3], len(g), 'morceaux,', round(abs(area(pts))), 'm²'); continue
+        out += g
+    return out
+
+def convert_api(code, j):
+    """tools/osm/data/<OACI>.json → même format ; repère d'origine de fetch_osm_api.py (111 320 et 110 574 m par degré) reprojeté"""
+    la0, lo0 = j['ref']; x = BOX[code]; kx = RE * math.pi / 180 / 111320; ky = RE * math.pi / 180 / 110574; blds, drop = [], 0
+    for kind, h, lo, name, p in stitch(j['b']):
+        ty = KIND[kind]; est = int(h in DEFH[ty])
+        if ty == 1 and re.search(r'fret|cargo', name, re.I): ty = 0                 # pas d'embarquement de passagers
+        if ty == 1 and re.search(r'control tower', name, re.I): ty = 3
+        if ty == 0 and h == 5.0 and est: lo = 4.0                                   # auvent (building=roof) : on passe dessous
+        if ty == 4: h, lo = 7.0, 3.6
+        if not 2 <= h <= 600 or lo >= h: continue
+        if crossed(p): drop += 1; continue                                          # ligne ouverte ou contour incomplet : non représentable
+        q = ring([(a * kx, b * ky) for a, b in p], 0.3)
+        if q: blds.append([ty, round(h * 10), round(lo * 10), est, flat(q)])
+    print('   contours incomplets écartés :', drop)
+    r = math.dist((x[0] * RE * math.pi / 180, x[2] * RE * math.pi / 180 * math.cos(math.radians(la0))), (x[1] * RE * math.pi / 180, x[3] * RE * math.pi / 180 * math.cos(math.radians(la0)))) / 2
+    return {'o': [la0, lo0], 'r': round(r) + 300, 'x': x, 'd': '', 'b': blds, 'j': [], 's': []}
+
 def main():
     res = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
     for k in APT:
         f = pathlib.Path(DIR) / (k + '.json')
-        if not f.exists(): print(k, ': pas de réponse Overpass,', 'données précédentes conservées' if k in res else 'absent'); continue
-        res[k] = a = convert(k, json.loads(f.read_text(encoding='utf-8')))
+        if f.exists(): a = convert(k, json.loads(f.read_text(encoding='utf-8')))
+        elif '--overpass-seul' not in sys.argv and (SRC / (k + '.json')).exists(): a = convert_api(k, json.loads((SRC / (k + '.json')).read_text(encoding='utf-8')))
+        else: print(k, ': aucune donnée,', 'précédentes conservées' if k in res else 'absent'); continue
+        res[k] = a
         print(f"{k} : {len(a['b'])} bâtiments ({sum(b[0] == 1 for b in a['b'])} aérogares, {sum(b[3] for b in a['b'])} hauteurs estimées), {len(a['j'])} passerelles, {len(a['s'])} postes, données du {a['d']}")
     OUT.write_text(json.dumps(res, separators=(',', ':'), ensure_ascii=False), encoding='utf-8'); print(OUT, OUT.stat().st_size // 1024, 'Ko')
 
