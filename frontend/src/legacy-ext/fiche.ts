@@ -32,6 +32,7 @@ function list(k){
   Object.keys(MISSIONS).forEach(function(key){ var m = MISSIONS[key];
     if ((/^full|^parcours/.test(key) && !/^full-777/.test(key)) || fulls[key] || m.soon || m.link) return;
     var ks = m.acs ? m.acs.filter(function(x){ return AC[x]; }) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
+    if (AC[k].ownMis && m.ac !== k) return;   // appareil militaire : ses propres missions seulement
     if (ks.indexOf(k) >= 0) out.push({ key: key, n: m.n, d: m.d, full: false }); });
   return out;
 }
