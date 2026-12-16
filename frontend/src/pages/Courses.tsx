@@ -1,4 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { WPCourse } from './WPCourse';
+import type { Course } from './WPCourse';
+import { DOCS_PILOTE } from '../cours/docsPilote';
+import { PHYSIQUE } from '../cours/physique';
+import { MATHS } from '../cours/maths';
 import { enrichHtml } from '../cours-plus';
 import { glossData, makeGlossary } from '../glossaire';
 import { withFormules } from '../formules';
@@ -12,6 +17,9 @@ function CoursCalc() {
     <>
       <button type="button" className="btn cours-calc" onClick={() => setOpen(true)}>🧮 Calculatrice et formules</button>
       <a className="btn cours-calc wp-open" href="#/cours/calculs">📘 Cours complet des calculs</a>
+      <a className="btn cours-calc wp-open" href="#/cours/documents">📄 Les documents du pilote</a>
+      <a className="btn cours-calc wp-open" href="#/cours/physique">⚛ Physique du vol</a>
+      <a className="btn cours-calc wp-open" href="#/cours/maths">📐 Mathématiques du pilote</a>
       {open && <CalcPanel variant="cours" onClose={() => setOpen(false)} />}
     </>
   );
@@ -95,8 +103,12 @@ function useGlossary(dep: string) {
 }
 
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
+// cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
+const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS };
 export function Courses({ part, mod }: { part?: string; mod?: string }) {
-  return part === 'calculs' ? <CalcCourse /> : <CoursesMain part={part} mod={mod} />;
+  if (part === 'calculs') return <CalcCourse />;
+  if (part && WP[part]) return <WPCourse c={WP[part]} />;
+  return <CoursesMain part={part} mod={mod} />;
 }
 function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
   const { cycles, error } = useCourses();

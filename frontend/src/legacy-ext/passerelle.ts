@@ -184,7 +184,7 @@ if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
 function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : [], B.rot || []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
     if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
     else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
-placeCamera = function(){ syncAnc(); xray(view === 'emb'); if (view !== 'emb') return _pcE.apply(this, arguments);
+placeCamera = function(){ syncAnc(); try { if (GD && GD.markers) GD.markers.visible = view !== 'emb'; } catch (e) {} xray(view === 'emb' || (B.walkers.length > 0 && (view === 'ext' || view === 'sol')));   /* 16/12 : passerelle vitrée pendant l'embarquement, on voit les personnes entrer */ if (view !== 'emb') return _pcE.apply(this, arguments);
   view = 'ext'; var r; try { r = _pcE.apply(this, arguments); } finally { view = 'emb'; }
   try { var q = camLocal(); q.g.updateMatrixWorld(true); var c = q.g.localToWorld(new THREE.Vector3(q.c[0], q.c[1], q.c[2])), t = q.g.localToWorld(new THREE.Vector3(q.t[0], q.t[1], q.t[2]));
     /* 13/12 17:30 : glisser = tourner autour de la passerelle, pincer / molette / 🔍 = s'approcher jusqu'aux vitres (regard LK du moteur) */

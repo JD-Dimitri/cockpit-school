@@ -9010,7 +9010,7 @@ setInterval(()=>{ if(typeof GD==='undefined'||!GD.on||!GD.steps) return; const s
 // 3) barre : dossier complet
 function barBtn(){ const m=document.getElementById('b-menu'); if(!m||document.getElementById('b-docs')) return; const b=document.createElement('button'); b.type='button'; b.id='b-docs'; b.textContent='📁 Documents'; b.onclick=()=>open('plan'); m.parentNode.insertBefore(b,m.nextSibling); }
 setInterval(barBtn,1000); barBtn();
-window.DOCS={ctx:()=>ctx(),route:()=>{ const c=ctx(); return {dep:c.dep,dest:c.dest,altn:c.altn,pts:route(c)}; },open,close,reopen:()=>open(CUR,{go:GOTO,rel:REL}),cur:()=>CUR,list:()=>Object.keys(D),forStep};
+window.DOCS={ctx:()=>ctx(),route:()=>{ const c=ctx(); return {dep:c.dep,dest:c.dest,altn:c.altn,pts:route(c)}; },open,close,reopen:()=>open(CUR,{go:GOTO,rel:REL}),cur:()=>CUR,list:()=>Object.keys(D),forStep,D,MAP};   /* D et MAP exposés (16/12) : les extensions ajoutent des documents et les rattachent aux étapes */
 })();
 
 </script>

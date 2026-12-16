@@ -33,9 +33,13 @@ export const MARCHE_EXT = String.raw`(function(){
   function drop(){ if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); if (MW.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(MW.h); MW.g = null; MW.h = null; MW.act = ''; }
   function play(n){ if (!MW.h || MW.act === n) return; MW.act = n; try { MW.h.play(n, 0.25); } catch (e) {} }
 
+  /* 16/12/2026 07:11 (« le pilote au sol lors du contrôle visuel doit être visible (marche) ») : le pilote est aussi montré en vues
+     Extérieur et Vue du sol pendant les étapes à pied (arrivée au parking, tour avion), là où il se trouve. */
+  function walkStep(){ try { var st = GD.on && GD.steps && GD.steps[GD.i]; return !!(st && st.walk); } catch (e) { return false; } }
+  function showHere(){ if (typeof view === 'undefined') return false; return view === 'walk' || ((view === 'ext' || view === 'sol') && walkStep()); }
   var interactUntil = 0;
   function tick(){
-    if (typeof view === 'undefined' || view !== 'walk' || !GD.walk) { if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); MW.last = null; return; }
+    if (!showHere() || !GD.walk) { if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); MW.last = null; return; }
     if (!ensure()) return;
     var w = GD.walk, now = performance.now();
     if (!MW.last) MW.last = { x: w.x, z: w.z, t: now };
@@ -50,7 +54,7 @@ export const MARCHE_EXT = String.raw`(function(){
     if (now < interactUntil && !MW.moving) play('Interact');
     else if (MW.moving) { play('Walk_Formal_Loop'); try { var a = MW.h.mixer._actions; for (var i = 0; i < a.length; i++) a[i].timeScale = sp > 2.5 ? 1.8 : 1; } catch (e) {} }
     else play(now < interactUntil + 4000 ? 'Idle_LookAround_Loop' : 'Idle_Loop');
-    MW.g.visible = MW.tp;                       // en vue subjective, on ne voit pas son propre corps (comme avant)
+    MW.g.visible = view !== 'walk' || MW.tp;    // en vue subjective, on ne voit pas son propre corps (comme avant)
   }
 
   /* caméra à la 3e personne : derrière et au-dessus du pilote, orientée par le regard (glisser / flèches comme avant) */
@@ -75,6 +79,8 @@ export const MARCHE_EXT = String.raw`(function(){
     b.hidden = !on; b.textContent = MW.tp ? '👁 Vue : pilote (3e personne)' : '👁 Vue : subjective';
     b.title = 'Basculer entre la vue derrière le pilote et la vue à travers ses yeux (touche V)';
   }
-  setInterval(function(){ try { btn(); if (typeof view !== 'undefined' && view !== 'walk' && MW.g && MW.g.parent) MW.g.parent.remove(MW.g); } catch (e) {} }, 400);
+  setInterval(function(){ try { btn(); if (!showHere() && MW.g && MW.g.parent) MW.g.parent.remove(MW.g); } catch (e) {} }, 400);
+  var _pcM = placeCamera; placeCamera = function(){ var r = _pcM.apply(this, arguments); try { if (typeof view !== 'undefined' && view !== 'walk' && showHere()) tick(); } catch (e) { MW.err = String(e); } return r; };
+  MW.tick = tick; MW.showHere = showHere;
   document.addEventListener('keydown', function(e){ if ((e.key === 'v' || e.key === 'V') && typeof view !== 'undefined' && view === 'walk' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) setTp(!MW.tp); });
 })();`;
