@@ -1,4 +1,4 @@
-import { useData, type Airport, type Runway } from '../data';
+import { useData, type Airport, type Runway, type Mission } from '../data';
 import { brg, gcKm } from '../engine';
 import { APT_PHOTOS, type AptPhoto } from '../aptPhotos';
 
@@ -44,7 +44,7 @@ function widthM(r: Runway) { const w = r[6] ?? 45; return w >= 100 ? w * 0.3048 
 function Photo({ p, big }: { p: AptPhoto; big?: boolean }) {
   return (
     <figure className={'apt-ph' + (big ? ' big' : '')}>
-      <img src={p.src} alt={p.cap} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { (e.currentTarget.parentElement as HTMLElement).classList.add('ko'); }} />
+      <img src={p.src} alt={p.cap} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const im = e.currentTarget; if (im.dataset.o !== '1') { im.dataset.o = '1'; im.src = p.orig; return; } (im.parentElement as HTMLElement).classList.add('ko'); }} />   {/* vignette, sinon fichier d'origine */}
       <figcaption>
         {p.cap} — <a href={p.page} target="_blank" rel="noopener noreferrer">{p.by}</a>, {p.lic}, Wikimedia Commons
         <span className="off"> (photo indisponible hors connexion)</span>
@@ -116,7 +116,8 @@ function AerialView({ code, a, map }: { code: string; a: Airport; map?: AptMap[s
   );
 }
 
-function Fiche({ code, a, map }: { code: string; a: Airport & { note?: string }; map?: AptMap[string] }) {
+function Fiche({ code, a, map, mis }: { code: string; a: Airport & { note?: string }; map?: AptMap[string]; mis?: Record<string, Mission> }) {
+  const vols = Object.entries(mis ?? {}).filter(([, m]) => m.dest === code && !m.soon);
   const inf = INFO[code];
   const ph = APT_PHOTOS[code] ?? [];
   return (
@@ -158,6 +159,7 @@ function Fiche({ code, a, map }: { code: string; a: Airport & { note?: string };
       <h2>Vue aérienne des pistes</h2>
       <AerialView code={code} a={a} map={map} />
       {ph.length > 1 && (<><h2>Photos</h2><div className="apt-gal">{ph.slice(1).map((p) => <Photo key={p.src} p={p} />)}</div></>)}
+      {vols.length > 0 && (<><h2>Vols du simulateur vers {code}</h2><ul className="apt-vols">{vols.map(([k, m]) => <li key={k}>{m.n}</li>)}</ul><p className="mute"><a href="#/simulateur">Ouvrir le simulateur →</a></p></>)}
       {a.note && <p className="lead">{a.note}</p>}
       <p className="lead">Longueur et orientation calculées à partir des extrémités de piste du simulateur (orientation vraie, pas magnétique). Ne pas utiliser pour la navigation réelle.</p>
     </section>
@@ -167,11 +169,12 @@ function Fiche({ code, a, map }: { code: string; a: Airport & { note?: string };
 export function Airports({ code }: { code?: string }) {
   const { data, error } = useData<Record<string, Airport>>('airports');
   const { data: maps } = useData<AptMap>('aptmap');
+  const { data: mis } = useData<Record<string, Mission>>('missions');
   if (error) return <p className="page err">Données indisponibles : {error}</p>;
   if (!data) return <p className="page">Chargement…</p>;
   const all: Record<string, Airport & { note?: string }> = { ...data, ...EXTRA };
   const c = code ? code.toUpperCase() : '';
-  if (c && all[c]) return <Fiche code={c} a={all[c]} map={maps?.[c]} />;
+  if (c && all[c]) return <Fiche code={c} a={all[c]} map={maps?.[c]} mis={mis ?? undefined} />;
   return (
     <section className="page">
       <h1>Aéroports et pistes</h1>
@@ -185,7 +188,7 @@ export function Airports({ code }: { code?: string }) {
           const p = APT_PHOTOS[k]?.[0];
           return (
             <a key={k} className="card apt-card" href={`#/aeroports/${k}`}>
-              {p ? <img src={p.src} alt={p.cap} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { e.currentTarget.style.display = 'none'; }} /> : <div className="apt-noph">✈</div>}
+              {p ? <img src={p.src} alt={p.cap} loading="lazy" referrerPolicy="no-referrer" onError={(e) => { const im = e.currentTarget; if (im.dataset.o !== '1') { im.dataset.o = '1'; im.src = p.orig; return; } im.style.display = 'none'; }} /> : <div className="apt-noph">✈</div>}
               <b>{k} · {a.n}</b>
               <span className="mute">{INFO[k]?.ville ?? ''} · {Math.round(a.elev)} ft</span>
               <span>
