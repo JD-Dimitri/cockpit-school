@@ -306,3 +306,11 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
 - Porte-avions : l'avion est retenu par la barre de catapultage jusqu'à l'envoi (avant : il avançait au ralenti, tombait du pont et s'écrasait sans décoller). Vérifié en temps réel : 30 s immobile au ralenti, immobile plein gaz sans K, catapulté avec K (219 kt, en vol) ; automatique : catapulté et en montée.
 - Fiche du Rafale : bouton « automatique » pour chaque mission.
 - Tests : e2e_fiche_lancement 4/4, e2e_vuesol 10/10, e2e_front 48/48.
+
+## 16/12 14:03 — Micro-détails et air chaud (tous parcours) — `micro.ts`
+- Bouton « 🔍 Loupe » (barre, toutes vues) : toucher un point → caméra macro de 3 m à 3 mm (curseur, pincement, molette ; glisser = tourner autour). Étiquettes masquées sous la loupe.
+- Peau : pores, plis, duvet ; vêtements : trame ; cheveux : mèches (selon la couleur réellement vue). Personnages : sélection par volumes portés par les os (le lancer de rayon sur maillage animé n'est pas fiable).
+- ≈ 1 personnage sur 4 porte un pou (≈ 2,5 mm, pattes à griffes, repas de sang visible) agrippé à un cheveu, avec une lente ; attaché à l'os de la tête.
+- Murs, sol, carlingue : grain / rivets / micro-rayures ; fourmis (tripode) ; pluie : gouttes qui ruissellent par à-coups avec traînée humide (surfaces verticales), ondes d'impact (surfaces horizontales).
+- Air chaud : panaches réfractants derrière chaque moteur en marche des 9 appareils (copie de l'image + bruit animé ; seulement si un panache est dans le champ) ; mirage au ras du sol au soleil. Positions des tuyères [ESTIMÉ].
+- Tests : captures peau 3 cm / 8 mm, pou 6 mm, sol 6 cm / 15 mm avec fourmis, pluie sur sol et sur fuselage ; e2e_front 48/48, e2e_humains 5/5, e2e_fiche_lancement 4/4, e2e_tour 110/110.
