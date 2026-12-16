@@ -92,7 +92,7 @@ with sync_playwright() as p:
         ver = 0
         for _ in range(50):   # les modules du moteur ajoutent leurs appareils au fil du chargement
             ver = frame.evaluate('typeof AC==="object" ? Object.keys(AC).length : 0')
-            if ver == 8: break
+            if ver >= 9: break
             pg.wait_for_timeout(200)
         check(f'[{tag}] simulateur : moteur d\'origine chargé (9 appareils, Rafale M compris)', ver == 9, str(ver))
         intro = {}

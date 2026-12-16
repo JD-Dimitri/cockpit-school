@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react';
 import { useData, type Aircraft, type Mission, type Airport } from '../data';
 import { gcKm, takeoffBench, type FixedWing } from '../engine';
-import { AIRCRAFT_IMAGES, IMAGE_CREDIT } from '../aircraftImages';
+import { AIRCRAFT_CREDITS, AIRCRAFT_IMAGES, IMAGE_CREDIT, imageCredit } from '../aircraftImages';
 import { parcoursList, launchAction, MODES, type Mode, type Parcours as P } from '../parcours';
 
 const num = (v: number | undefined, unit: string, d = 0) => (v == null ? '—' : v.toLocaleString('fr-FR', { maximumFractionDigits: d }) + ' ' + unit);
@@ -16,7 +16,7 @@ function Logo({ k, ac, size = 'sm' }: { k: string; ac: Aircraft; size?: 'sm' | '
   const src = AIRCRAFT_IMAGES[k];
   return (
     <span className={'aclogo ' + size}>
-      {src ? <img src={src} alt={size === 'lg' ? `${ac.name} (${IMAGE_CREDIT.toLowerCase()})` : ''} /> : <span aria-hidden="true">{ac.kind === 'fw' ? '✈' : '🚁'}</span>}
+      {src ? <img src={src} alt={size === 'lg' ? AIRCRAFT_CREDITS[k]?.alt ?? `${ac.name} (${IMAGE_CREDIT.toLowerCase()})` : ''} /> : <span aria-hidden="true">{ac.kind === 'fw' ? '✈' : '🚁'}</span>}
     </span>
   );
 }
@@ -146,7 +146,7 @@ function Sheet({ p, k, ac, apts }: { p: P; k: string; ac: Aircraft; apts?: Recor
       <div className="sheet">
         <figure>
           <Logo k={k} ac={ac} size="lg" />
-          <figcaption>{IMAGE_CREDIT}</figcaption>
+          <figcaption>{imageCredit(k)}</figcaption>
         </figure>
         <div>
           <h1>{ac.name}</h1>

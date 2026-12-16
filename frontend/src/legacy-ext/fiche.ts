@@ -8,13 +8,13 @@
  * Caractéristiques : réglages du simulateur (objet AC du moteur), pas des données constructeur certifiées.
  */
 const SCRIPT = String.raw`(function(){
-var IMG = __IMG__;
+var IMG = __IMG__, CRED = __CRED__;
 var BYP = 0; window.__PS_BYP__ = 0;
 var st = document.createElement('style');
 st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,8,14,.86);overflow:auto;padding:16px}'
  + '#ps-fiche .w{max-width:760px;margin:0 auto;background:#1a1815;border:1px solid #1f3a52;border-radius:14px;padding:16px;color:#e6f1fa;font:14px/1.45 Inter,system-ui,sans-serif}'
  + '#ps-fiche .top{display:flex;justify-content:space-between;align-items:center;gap:8px}#ps-fiche .top button{font:600 14px Inter,sans-serif;padding:8px 12px;border-radius:9px;border:1px solid #3fd0ff;background:#24221f;color:#fff}'
- + '#ps-fiche img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:10px 0 2px}#ps-fiche figcaption{font-size:11px;opacity:.6}'
+ + '#ps-fiche img{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin:10px 0 2px}#ps-fiche figcaption{font-size:11px;opacity:.75}#ps-fiche figcaption a{color:inherit}'
  + '#ps-fiche h2{margin:10px 0 2px;font-size:22px}#ps-fiche .sub{opacity:.75;margin:0 0 8px}#ps-fiche h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#3fd0ff}'
  + '#ps-fiche table{width:100%;border-collapse:collapse}#ps-fiche th,#ps-fiche td{padding:5px 4px;border-bottom:1px solid #32302d;text-align:left;font-size:13px}#ps-fiche th{font-weight:500;opacity:.75}'
  + '#ps-fiche .go{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid #3fd0ff;background:#24221f;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}'
@@ -58,7 +58,7 @@ function open(k){
   var a = AC[k]; if (!a) return; close();
   var L = list(k), d = document.createElement('div'); d.id = 'ps-fiche'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Fiche ' + a.name);
   d.innerHTML = '<div class="w"><div class="top"><button type="button" data-x>← Appareils</button><small>' + (a.kind === 'fw' ? 'Avion' : 'Hélicoptère') + '</small></div>'
-    + (IMG[k] ? '<figure style="margin:0"><img src="' + IMG[k] + '" alt=""><figcaption>Illustration générée, pas une photo</figcaption></figure>' : '')
+    + (IMG[k] ? '<figure style="margin:0"><img src="' + IMG[k] + '" alt="' + esc(CRED[k] ? CRED[k].alt : '') + '"><figcaption>' + (CRED[k] ? '<a href="' + esc(CRED[k].url) + '" target="_blank" rel="noopener">' + esc(CRED[k].text) + '</a>' : 'Illustration générée, pas une photo') + '</figcaption></figure>' : '')
     + '<h2>' + esc(a.name) + '</h2><p class="sub">' + esc(a.sub) + '</p>'
     + '<table><tbody>' + rows(a).map(function(r){ return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>'
     + '<h3>Choisissez votre vol</h3>'
@@ -159,8 +159,8 @@ document.addEventListener('click', function(e){
 })();`;
 
 /** Texte à poser dans le document du moteur avant </body> (images des appareils fournies par la page). */
-export const ficheScript = (images: Record<string, string>, start = false): string =>
-  '<script>window.__PS_START__=' + (start ? 1 : 0) + ';' + SCRIPT.replace('__IMG__', JSON.stringify(images).replace(/</g, '\\u003c')).replace('__START_HTML__', JSON.stringify(START_HTML)).replace('__START_CSS__', JSON.stringify(START_CSS)) + '</script>';
+export const ficheScript = (images: Record<string, string>, start = false, credits: Record<string, { text: string; url: string; alt: string }> = {}): string =>
+  '<script>window.__PS_START__=' + (start ? 1 : 0) + ';' + SCRIPT.replace('__IMG__', () => JSON.stringify(images).replace(/</g, '\\u003c')).replace('__CRED__', () => JSON.stringify(credits).replace(/</g, '\\u003c')).replace('__START_HTML__', JSON.stringify(START_HTML)).replace('__START_CSS__', JSON.stringify(START_CSS)) + '</script>';
 
 /** Écran « Démarrer » (demande de l'auteur du 20/11 20:27, affiché une seule fois : 21/11 00:01). */
 const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisissez un appareil : sa fiche vous le présente, puis vous choisissez votre vol (parcours guidé ou automatique, vol libre, mission, scénario). Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";

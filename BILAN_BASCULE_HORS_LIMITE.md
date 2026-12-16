@@ -317,3 +317,10 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - RESTE : fluidité sur un vrai téléphone (non mesurée) ; passerelles fixes incomplètes (44 gardées sur 95 ; tracés ouverts ou contours de moins de 20 m² écartés par la conversion) ; aires de trafic non dessinées à FMEE et LFPO (avion garé sur l'herbe) ; héliport de Manhattan : le cercle « H » du moteur touche le vrai bâtiment.
 - PROCHAINE ACTION : retour de l'auteur sur la version autonome du 16/12, puis aires de trafic (aeroway=apron) et passerelles fixes.
 - JP (aéroports réels) ≈ 85 % ; JPGLOB ≈ 88 %.
+
+## Mise à jour 16/12/2026 13:05 (Europe/Paris) — photo du Rafale M dans sa fiche
+- Branche `meteo-pays`, suite de 781941c. FAIT : photo réelle du domaine public, créditée (`aircraftImages.ts` : `AIRCRAFT_CREDITS` ; `fiche.ts`). Pour une autre vraie photo : ajouter l'image dans `frontend/assets/appareils/` et son crédit dans `AIRCRAFT_CREDITS`.
+- Tests locaux : fiche_photo 8/8 (nouveau), front 48/48 (attente corrigée : 9 appareils au lieu de 8), parcours 36/36, demarrer 4/4. CI : aucune.
+- Wikimedia : `commons.wikimedia.org` répond (débit limité, `w/thumb.php` pour les vignettes) ; `thumb.wikimedia.org` est bloqué.
+- DÉCISION ATTENDUE : contenu du lien share.google envoyé à 12:47 (illisible depuis l'environnement).
+- JPGLOB ≈ 88 % (inchangée).

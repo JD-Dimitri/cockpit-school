@@ -1,5 +1,5 @@
 import { useData, type Aircraft } from '../data';
-import { AIRCRAFT_IMAGES, IMAGE_CREDIT } from '../aircraftImages';
+import { AIRCRAFT_CREDITS, AIRCRAFT_IMAGES, IMAGE_CREDIT, imageCredit } from '../aircraftImages';
 import { takeoffBench, type FixedWing } from '../engine';
 
 const n = (v: number | undefined, unit: string, d = 0) =>
@@ -46,8 +46,8 @@ export function AircraftPage({ id }: { id?: string }) {
       <div className="ac">
         {/* Illustration de l'appareil (demande de l'auteur, 19/11 : une image, pas de 3D sur cette page) */}
         <figure className="acimg">
-          {AIRCRAFT_IMAGES[k] ? <img src={AIRCRAFT_IMAGES[k]} alt={`${ac.name} (${IMAGE_CREDIT.toLowerCase()})`} /> : <span aria-hidden="true">{ac.kind === 'fw' ? '✈' : '🚁'}</span>}
-          <figcaption>{IMAGE_CREDIT}</figcaption>
+          {AIRCRAFT_IMAGES[k] ? <img src={AIRCRAFT_IMAGES[k]} alt={AIRCRAFT_CREDITS[k]?.alt ?? `${ac.name} (${IMAGE_CREDIT.toLowerCase()})`} /> : <span aria-hidden="true">{ac.kind === 'fw' ? '✈' : '🚁'}</span>}
+          <figcaption>{AIRCRAFT_CREDITS[k] ? <a href={AIRCRAFT_CREDITS[k].url} target="_blank" rel="noopener">{imageCredit(k)}</a> : imageCredit(k)}</figcaption>
         </figure>
         <div>
           <h2>{ac.name}</h2>
