@@ -35,7 +35,7 @@ const EXT = String.raw`(function(){
     g.fillStyle = '#7f8a96'; g.fillRect(0, 18, 64, 10);                                                                            // coffres
     g.fillStyle = '#2f4f7a'; g.beginPath(); g.roundRect ? g.roundRect(14, 46, 36, 50, 8) : g.rect(14, 46, 36, 50); g.fill();     // dossier
     g.fillStyle = '#e8ecef'; g.fillRect(18, 48, 28, 8);                                                                            // têtière
-    if (v > 0) { var skin = ['#f1c9a5', '#c68863', '#8d5a3b', '#e0ac84'][v % 4], hair = ['#1c1714', '#6b4a2b', '#b08a52', '#3a2a1e', '#8e8e8e'][v % 5];
+    if (v > 0) { var skin = ['#f1c9a5', '#c68863', '#8d5a3b', '#e0ac84'][v % 4], hair = ['#1c1714', '#6b4a2b', '#b08a52', '#3a1e1c', '#8e8e8e'][v % 5];
       g.fillStyle = skin; g.beginPath(); g.ellipse(32, 56, 10, 12, 0, 0, 7); g.fill();
       g.fillStyle = hair; g.beginPath(); g.ellipse(32, 50, 11, 9, 0, Math.PI, 0); g.fill(); if (v % 2) { g.fillRect(21, 50, 5, 16); g.fillRect(38, 50, 5, 16); }
       g.fillStyle = ['#2f5d8a', '#8a2f3d', '#3d7a4a', '#444b55'][v % 4]; g.beginPath(); g.ellipse(32, 84, 17, 14, 0, Math.PI, 0); g.fill(); }
