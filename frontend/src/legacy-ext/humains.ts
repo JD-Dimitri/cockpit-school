@@ -98,6 +98,16 @@ function mat(base, c){ var m = base.clone(); m.skinning = true; m.userData.cols 
   return m; }
 var SKINS = [0xf1c9a5, 0xe0ac69, 0xc68642, 0x8d5524, 0x5c3a21, 0xffdbac], TOPS = [0x2f4f7f, 0x7a1f2b, 0x3d6b45, 0x6b4c9a, 0xd9d4c7, 0x22262b, 0xb85c1e, 0x4f6d7a, 0x9a8f2b], PANTS = [0x23314a, 0x2b2b2b, 0x5b4636, 0x3b4f63, 0x6d6a63], HAIRS = [0x1b120c, 0x3b2414, 0x6a4a2a, 0xa07a4a, 0xd9c6a0, 0x8c8c8c, 0x101010];
 function pick(a, r){ return a[Math.floor(r * a.length) % a.length]; }
+/* 16/12/2026 10:03 (« peau couleurs variées : blanc, noir, asiatique, caucasien ») : la peau et les cheveux sont tirés ensemble dans un groupe
+   d'apparence cohérent (teintes de peau réalistes, cheveux qui vont avec), pour une foule variée. Proportions égales entre les groupes. */
+var LOOKS = [
+  { n: 'peau claire', skin: [0xf6dcc8, 0xf1cfb4, 0xe9c2a2], hair: [0xd9c6a0, 0xa07a4a, 0x6a4a2a, 0x8a3b1c, 0x3b2414] },
+  { n: 'peau mate (méditerranéenne)', skin: [0xdcb08a, 0xd0a07a, 0xc99a70], hair: [0x2a1a10, 0x3b2414, 0x1b120c] },
+  { n: 'Asie de l\'Est', skin: [0xf0d2ae, 0xe8c39a, 0xdcb28a], hair: [0x0d0b0a, 0x1a1210] },
+  { n: 'Asie du Sud', skin: [0xa8754c, 0x9a6a44, 0x8f6240], hair: [0x0d0b0a, 0x1a1210] },
+  { n: 'peau noire', skin: [0x6b4429, 0x553420, 0x3e2617, 0x2e1c12], hair: [0x0b0908, 0x161010] },
+  { n: 'métissée', skin: [0xc08a5e, 0xae7a50, 0x8a5a38], hair: [0x1b120c, 0x2a1a10, 0x3b2414] }];
+function look(r){ var g = LOOKS[Math.floor(((r * 13.7) % 1) * LOOKS.length) % LOOKS.length]; return { g: g, skin: pick(g.skin, (r * 5.7) % 1), hair: pick(g.hair, (r * 11.9) % 1) }; }
 function bone(root, re){ var b = null; root.traverse(function(o){ if (!b && o.isBone && re.test(o.name)) b = o; }); return b; }
 /* ---------- uniforme de l'équipage (08/12/2026, défaut vu en cap_ec : « tenue façon combinaison ») ----------
    Posé en pose de liaison dans le repère du modèle puis rattaché aux os (suit les mouvements) :
@@ -130,7 +140,7 @@ function uniform(obj, tpl, body, f, pilot, rank, s){ if (!body) return; var B = 
   obj.userData.uniform = { pilot: pilot, rank: rank }; }
 var LOWMEM = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (Math.min(innerWidth, innerHeight) < 500) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);   /* 15/12 : « screen » est ici une fonction du moteur (screen.width indéfini) : la détection du téléphone ne marchait pas */   /* téléphone : textures allégées */
 function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = o.seed != null ? o.seed : Math.random(), f = o.sex === 'f', tpl = H.tpl[f ? 'f' : 'm'];
-  var crew = !!o.crew, pilot = !!o.pilot, c = { top: o.top != null ? o.top : crew ? (pilot ? 0xf4f6f8 : 0x22356b) : pick(TOPS, r * 7.3), pants: o.pants != null ? o.pants : crew ? (pilot ? 0x141a28 : 0x0a0d14) : pick(PANTS, r * 3.1), skin: o.skin != null ? o.skin : pick(SKINS, r * 5.7), shoes: crew ? 0x0d0d0d : pick([0x1a1a1a, 0x3a2a1a, 0xe8e8e8, 0x22303a], r * 2.3), fab: true, f: f, upm: tpl.userData.upm };
+  var crew = !!o.crew, pilot = !!o.pilot, c = { top: o.top != null ? o.top : crew ? (pilot ? 0xf4f6f8 : 0x22356b) : pick(TOPS, r * 7.3), pants: o.pants != null ? o.pants : crew ? (pilot ? 0x141a28 : 0x0a0d14) : pick(PANTS, r * 3.1), skin: o.skin != null ? o.skin : look(r).skin, shoes: crew ? 0x0d0d0d : pick([0x1a1a1a, 0x3a2a1a, 0xe8e8e8, 0x22303a], r * 2.3), fab: true, f: f, upm: tpl.userData.upm };
   var obj = THREE.SkeletonUtils.clone(tpl), m = null, body = null; obj.traverse(function(q){ if (!q.isSkinnedMesh) return; q.castShadow = !LOWMEM; if (q.userData.body) { body = q; m = q.material = mat(q.material, c); } if (LOWMEM && q.material) { q.material.normalMap = null; q.material.roughnessMap = null; } });
   /* cheveux (et barbe) : maillage des packs Quaternius relié aux os du corps cloné */
   var hk = o.hairStyle || (f ? pick(['long', 'buns', 'buns', 'buzzedfemale', 'long'], r * 9.1) : pick(['simpleparted', 'buzzed', 'simpleparted', 'buzzed'], r * 9.1)), HT = H.hair && H.hair[hk];
@@ -140,7 +150,7 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
   attach(HT, hcolLight); if (!f && !crew && (r * 23 % 1) < 0.3) attach(H.hair && H.hair.beard, hcolLight);
   var s = (o.child ? 0.62 : 1) * (f ? 0.97 : 1.0) * (0.95 + (r * 13 % 1) * 0.1); obj.scale.setScalar(s);
   /* cheveux, casquette, cravate ou foulard (accrochés aux os) */
-  var head = bone(obj, /head/i), hc = new THREE.MeshStandardMaterial({ color: o.hair != null ? o.hair : pick(HAIRS, r * 11.9), roughness: 0.9 });
+  var head = bone(obj, /head/i), hc = new THREE.MeshStandardMaterial({ color: o.hair != null ? o.hair : (o.skin != null ? pick(HAIRS, r * 11.9) : look(r).hair), roughness: 0.9 });
   var HI = tpl.userData.head; if (HI) { head = null; obj.traverse(function(q){ if (!head && q.isBone && q.name === HI.name) head = q; }); }
   if (false && head && HI) { var R = HI.r, hg = new THREE.Group(); /* pose de liaison, puis repère « vertical, face vers +z » exprimé dans l'os de la tête (position, rotation et échelle de l'os compensées) */
     obj.traverse(function(q){ if (q.isSkinnedMesh) q.skeleton.pose(); }); obj.updateMatrixWorld(true);
@@ -161,7 +171,7 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
 function drop(h){ var i = H.mix.indexOf(h); if (i >= 0) H.mix.splice(i, 1); try { h.mixer.stopAllAction(); } catch (e) {} }
 try { var cv = document.querySelector('canvas'); if (cv) cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); }, false); } catch (e) {}   /* permet la restauration du contexte */
 var last = performance.now(); (function tick(){ requestAnimationFrame(tick); var n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; for (var i = 0; i < H.mix.length; i++) { var h = H.mix[i]; if (h.obj.parent && h.obj.visible !== false) h.mixer.update(dt); } })();
-window.__PS_HUMAN__ = { LOWMEM: LOWMEM, H: H, load: load, make: make, drop: drop, ready: function(){ return H.st === 2; }, onReady: function(f){ if (H.st === 2) f(); else { H.cb.push(f); load(); } } };
+window.__PS_HUMAN__ = { LOWMEM: LOWMEM, H: H, LOOKS: LOOKS, look: look, load: load, make: make, drop: drop, ready: function(){ return H.st === 2; }, onReady: function(f){ if (H.st === 2) f(); else { H.cb.push(f); load(); } } };
 })();`;
 
 /** Données intégrées (glb en base64, chargeur glTF et SkeletonUtils de three r128) : posées dans la fenêtre du moteur avant le script. */
