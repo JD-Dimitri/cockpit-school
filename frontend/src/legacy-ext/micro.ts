@@ -224,6 +224,14 @@ function realModel(){ if (typeof MODEL === 'undefined' || !MODEL) return; MODEL.
 setInterval(function(){ try { if (typeof MODEL !== 'undefined' && MODEL && (MODEL !== MODEL0 || (MODEL.children.length !== LP.nch))) { realModel(); LP.nch = MODEL.children.length; }
     var sun = 0.5; try { sun = SKY.u.sun.value.y; } catch (e) {} var k = Math.max(0.06, Math.min(1, sun * 3 + 0.15)); if (Math.abs(k - (LP.envK || 0)) > 0.02 && MODEL) { LP.envK = k; MODEL.traverse(function(o){ if (o.material && o.material.userData && o.material.userData.envK) o.material.envMapIntensity = o.material.userData.envK * k; }); } } catch (e) { err(e); } }, 1000);
 LP.realModel = realModel;
+/* ================= rotation assistée au décollage (16/12 19:58 : « VR atteinte, l'avion doit décoller ; revois tous les parcours ») =================
+   Avions (tous parcours) : poussée de décollage, au sol, vitesse ≥ VR et AUCUNE action du pilote sur la profondeur → le simulateur
+   effectue la rotation (≈ 3°/s jusqu'à 10° d'assiette, 12° pour le Rafale) ; l'envol vient ensuite de la portance (physique inchangée).
+   Une action du pilote (flèche ↓/↑, manche, manette) reprend la main aussitôt. Pas d'effet sur hélicoptères ni pendant un roulage. */
+if (typeof fwStep === 'function') { var _fwR = fwStep; fwStep = function(dt){ try { if (typeof S !== 'undefined' && S.onGround && typeof A !== 'undefined' && A && A.kind === 'fw') {
+      var vr = (A.Vr || 120) * KT, inp = Math.abs((IN && IN.pitch) || 0) + Math.abs((IN && IN.tR && IN.tR.y) || 0);
+      if ((S.thr || 0) >= 0.6 && S.V >= vr && inp < 0.05 && !S.pbrake) { var lim = (ACK === "rafale" ? 12 : 10) * D2R; if (S.th < lim) S.th = Math.min(lim, S.th + 3 * D2R * (dt || 0.016)); if (!LP.rotSaid) { LP.rotSaid = 1; try { flash('« Rotate » : rotation à VR', 'am'); } catch (e) {} } }
+      else if (S.V < vr * 0.5) LP.rotSaid = 0; } } catch (e) { err(e); } return _fwR.apply(this, arguments); }; }
 LP.ms = function(){ return { vert: MS.vert, grav: MS.grav && MS.grav.toArray(), drops: MS.drops.length, trails: MS.trails.length, R: MS.R, rip: MS.rip.length }; };
 LP.choose = choose; LP.exit = exit; LP.open = function(){ if (btn) btn.onclick(); };
 
