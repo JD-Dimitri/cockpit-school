@@ -9806,6 +9806,7 @@ window.CK3D={G,build};
 (function(){
 if(typeof MODEL==='undefined') return;
 const LEG={on:true}; try{ LEG.on=localStorage.getItem('sim-leg')!=='off'; }catch(e){}
+window.__PS_LEG__=LEG;   /* état des légendes partagé (le stockage local peut être indisponible, ex. aperçu de fichier) */
 const G=new THREE.Group(); MODEL.add(G); let cur='', curAc='', EXT=[];
 function spr(t,col){ const cv=document.createElement('canvas'), g=cv.getContext('2d'); g.font='600 30px Inter,Arial'; const w=Math.ceil(g.measureText(t).width)+36; cv.width=w; cv.height=52;
   g.font='600 30px Inter,Arial'; g.fillStyle='rgba(10,20,30,0.82)'; g.beginPath(); g.roundRect?g.roundRect(0,0,w,52,14):g.rect(0,0,w,52); g.fill(); g.strokeStyle=col||'#3fd0ff'; g.lineWidth=4; g.stroke(); g.fillStyle='#fff'; g.textBaseline='middle'; g.fillText(t,18,28);

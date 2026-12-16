@@ -54,7 +54,9 @@ function airports(){
 function metarFor(icao, k){
   var r = (MET.real && MET.real[icao]) || WXS.met[icao] || {}, dir = r.vrb || !r.spd ? 240 : r.dir, T = r.temp == null ? 15 : r.temp,
       q = r.qnh || 1013, D = pad(Math.round(dir / 10) * 10 % 360 || 360, 3), w = '', vis = '9999', wx = '', cl = '', t = T, dp = (r.dew == null ? T - 5 : r.dew);
-  if (k === 'sec')       { w = D + '06KT'; vis = 'CAVOK'; dp = Math.min(dp, T - 8); }
+  /* 16/12 16:40 : « JOUR = ENSOLEILLÉ AIR SEC pas de vent ; NUIT = DÉGAGÉE AIR FRAIS SEC pas de vent » — temps sec : vent calme, CAVOK,
+     air sec (point de rosée bas) ; de nuit l'air est plus frais [SIMULÉ] */
+  if (k === 'sec')       { w = '00000KT'; vis = 'CAVOK'; if (isNight()) { t = Math.min(T, 12); dp = t - 12; } else { t = Math.max(T, 18); dp = Math.min(dp, t - 16); } q = Math.max(q, 1020); }
   if (k === 'nuageux')   { w = D + '10KT'; cl = 'BKN015 OVC040'; dp = T - 3; }
   if (k === 'pluie')     { w = D + '14KT'; vis = '4000'; wx = 'RA'; cl = 'BKN008 OVC020'; t = Math.min(T, 14); dp = t - 1; q -= 6; }
   if (k === 'brouillard'){ w = D + '03KT'; vis = '0200'; wx = 'FG'; cl = 'VV001'; t = Math.min(T, 8); dp = t; }
@@ -217,7 +219,7 @@ function applySet(set){
   flash(exName() + ' [SIMULÉ]', 'am');
   try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
 }
-function toggle(k){
+function toggle(k){ MET.user = true;
   var set = MET.set.slice(), i = set.indexOf(k);
   if (i >= 0) set.splice(i, 1);
   else { var w = why(k, set); if (w && skyOnly(k, set)) { set = set.filter(function(x){ return SKY_K.indexOf(x) < 0; }); w = ''; }   /* 14/12 : orage, pluie… remplacent le ciel dégagé (par défaut ou choisi) */
@@ -445,7 +447,7 @@ window.wxPanelHTML = function(){
 var bind0 = window.wxBind;
 window.wxBind = function(p){
   bind0(p);
-  p.querySelectorAll('[data-met]').forEach(function(btn){ btn.onclick = function(){ apply(btn.dataset.met); }; });
+  p.querySelectorAll('[data-met]').forEach(function(btn){ btn.onclick = function(){ MET.user = true; apply(btn.dataset.met); }; });
 };
 
 /* ---------- 2. État de la piste et freinage ---------- */
@@ -602,6 +604,15 @@ try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.ge
      demandée par « ↺ Météo réelle »), le vol commence sous un ciel dégagé : Soleil de jour, Ciel dégagé de nuit */
   else if (localStorage.getItem('ps-wx-reel') !== '1') { var defT = 0, def = setInterval(function(){ try { if (++defT > 60) { clearInterval(def); return; } if (typeof MI === 'undefined' || !MI || typeof SKY === 'undefined' || !SKY.u) return;
       clearInterval(def); if (MET.k && MET.k !== 'reel') return; applySet([isNight() ? 'degage' : 'soleil']); MET.defaut = true; } catch (e) {} }, 500); } } catch (e) {}
+/* 16/12 16:40 : météo par défaut à CHAQUE vol, pour tous les aéronefs (pas seulement au premier) : soleil, air sec, vent calme le jour ;
+   ciel dégagé, air frais et sec, vent calme la nuit — sauf si l'élève a lui-même choisi une météo. */
+function calm(){ try { if (MET.user || !MET.defaut || typeof WXR === 'undefined') return; if (WXR.cells) WXR.cells.length = 0; WXR.turb = 0; } catch (e) {} }   /* temps par défaut : aucun orage ni averse sur la route */
+function defWx(){ try { if (MET.user) return; MET.k = null; applySet([isNight() ? 'degage' : 'soleil']); MET.defaut = true; calm(); } catch (e) {} }
+var wbD = window.wxBuild; if (typeof wbD === 'function') window.wxBuild = function(){ var r = wbD.apply(this, arguments); calm(); return r; };
+setInterval(calm, 2000);
+if (typeof startMission === 'function') { var _smW = startMission; startMission = function(){ var r = _smW.apply(this, arguments); setTimeout(defWx, 300); setTimeout(defWx, 2500); return r; };
+  try { var gbW = document.getElementById('go'); if (gbW) gbW.onclick = function(){ startMission(); }; } catch (e) {} }
+window.__PS_WXMOD__.defWx = defWx; window.__PS_WXMOD__.resetUser = function(){ MET.user = false; };
 })();`;
 
 export function installMeteoExt(frame: HTMLIFrameElement | null): boolean {

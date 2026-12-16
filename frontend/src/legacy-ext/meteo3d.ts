@@ -28,7 +28,7 @@ export const METEO3D_EXT = String.raw`(function(){
     var add = rain * 140 * dt; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
     if (D.length > 900) D.splice(0, D.length - 900);
     if (SNOW && D.length > 260) D.splice(0, D.length - 260);   /* flocons posés : ils fondent au contact de la vitre chauffée, pas d'accumulation qui masque la vue */
-    if (rain < 0.02 && D.length) D.splice(0, Math.max(1, Math.round(D.length * 0.18 * dt)));   // temps sec : les gouttes sèchent ou ruissellent peu à peu
+    if (rain < 0.02 && D.length) D.length = 0;   /* 16/12 16:40 « supprimer les gouttes sur la vitre » : temps sec → vitre sèche aussitôt */   // temps sec : les gouttes sèchent ou ruissellent peu à peu
     var air = V > 35, sp = air ? Math.min(900, V * 5) : 0;
     /* essuie-glaces : deux bras pivotant en bas de chaque moitié, balayage ±70° */
     var rate = wiperRate(); W.wiper = rate; wPhase += dt * rate * Math.PI; var a = rate ? Math.sin(wPhase) * 1.22 : -1.22; W.ang = a;
