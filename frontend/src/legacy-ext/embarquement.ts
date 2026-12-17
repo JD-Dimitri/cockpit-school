@@ -32,7 +32,7 @@ function ctx(){ try { if (window.SND && SND.unlock) SND.unlock(); return (window
 function out(){ try { return (SND.n && (SND.n.live || SND.n.out)) || SND.ctx.destination; } catch (e) { return null; } }
 var NB = null; function noise(c){ if (NB) return NB; var n = Math.floor(c.sampleRate * 0.25), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2); NB = b; return b; }
 /* un pas : talon (bruit filtré court) + coup sourd (sinus grave) ; « hollow » = passerelle ou marche d'escalier métallique */
-function step(c, t, vol, pan, w){ var o = out(); if (!o) return; var g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null;
+function step(c, t, vol, pan, w){ try { if (typeof S !== 'undefined' && S && (S.V > 1 || !S.onGround)) return; } catch (e) {} var o = out(); if (!o) return;   /* 17/12 19:47 : plus de bruits de pas quand l'avion roule ou vole */ var g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null;
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16 + w.heavy * 0.05);
   if (p) { p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(o); } else g.connect(o);
   var s = c.createBufferSource(); s.buffer = noise(c); var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = w.heel ? 2600 : 900 + Math.random() * 300; f.Q.value = w.heel ? 2.5 : 1.2; s.connect(f); f.connect(g); s.start(t); s.stop(t + 0.2);

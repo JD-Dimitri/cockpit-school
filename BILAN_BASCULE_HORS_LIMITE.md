@@ -2,6 +2,82 @@
 
 Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.
 
+## BIL_HLIM — 17/12/2026 19:55 (Europe/Paris) — prioritaire sur toutes les sections plus bas
+
+| Rubrique | État |
+|---|---|
+| Projet | Cockpit School — simulateur (moteur `legacy/plane-trajectories.html` et extensions `frontend/src/legacy-ext/*.ts`, chaînées dans `frontend/src/pages/Simulator.tsx`) |
+| Dépôt | `JD-Dimitri/cockpit-school` |
+| Branche | `realistic-3d-immersion`, seule branche autorisée par GO_3D_SUP. Rien n'est fusionné dans `main`, rien n'est déployé. |
+| Dernier commit | voir `git log -1 origin/realistic-3d-immersion` (commit de ce bilan, après `a790594`) |
+| État Git | propre après le push. Commits signés « JD Dimitri » seulement. |
+| CI | aucune exécution GitHub Actions sur cette branche : pas de résultat de CI. |
+| Compte IA | Claude (claude.ai) : **HORS LIMITE imminent** (95 % de la limite hebdomadaire à 13:07). REINIT. = 20/12/2026 à 14:00 (Europe/Paris, d'après la capture de l'auteur). |
+
+### Fait le 17/12 (implémenté, testé localement par Playwright, poussé sur la branche)
+- **Matin** :
+  - documents par parcours ;
+  - poste instructeur, carnet, sillage, missions spéciales ;
+  - « Temps sec » ;
+  - baie vitrée vivante ;
+  - intérieurs OSM des aérogares ;
+  - montée en cabine (personne ne disparaît) ;
+  - conversations à voix d'hommes et de femmes.
+- **Transitions** : écran flouté avec l'avion au centre, « ← Retour » d'étape, historique (`transition.ts`). Test 20/20.
+- **Cabine** :
+  - manifeste des passagers ;
+  - coffres à bagages articulés ;
+  - sacs sous le siège ;
+  - laisser passer 12A / 12B / 12C (`cabembarq.ts`).
+  - Tests 12/12 et 8/8.
+- **Vitrages** : stores de hublot identiques dedans et dehors, pluie et givre sur les hublots, vitres du poste pour 6 appareils (`vitrages.ts`). Test 17/17.
+- **Atterrissage hors piste** : décrabage au toucher, puis l'avion est ramené sur l'axe de piste ; tous les avions (`axepiste.ts`). Test 13/13.
+- **Thèmes** : « Militaire » (Rafale) et « Pilote gradé » (`themes.ts`). Test 14/14.
+- **Bâtiments** (`interieurs.ts`) :
+  - marche libre, pesanteur, sauts, chutes (mortelles au-delà de 10 m) ;
+  - tour de contrôle : ascenseur, vigie, fenêtre ouvrante ;
+  - « ✈ Suivre l'avion » et « ▶ Vol automatique » depuis le bâtiment.
+  - Test 28/28.
+- **Barre du bas** : « ← Retour » + « ☰ Menu » (tous les onglets, dont « 🏠 Accueil ») + « 🧭 Étapes » (`menubar.ts`). Test 8/8.
+- **19:47** (retours de l'auteur) :
+  - en marche autour de l'avion, ◀ ▶ font tourner sur soi-même ;
+  - le bouton « 🧭 Étapes » est revenu dans la barre ;
+  - plus de bruits de pas quand l'avion roule ou vole (`embarquement.ts`).
+  - Test `e2e_marche_fleches.py` 4/4.
+- **Tests de non-régression passés** :
+  - e2e_front 50/50, e2e_mobile 20/20 ;
+  - e2e_embarquement 54/54, e2e_emb_voir 48/48 ;
+  - e2e_cabine3d 10/10, e2e_cabine_porte 11/11 ;
+  - e2e_exterieur3d 18/18, e2e_rendu_cockpit 18/18 ;
+  - e2e_tour 110/110 ;
+  - e2e_incidents 33/33 (32/33 une fois, écart intermittent).
+
+### Travaux restants, blocages, décisions
+1. **« L'avion tourne sur lui-même avant de trouver la ligne verte de roulage »** (17/12 19:48) : NON TRAITÉ.
+   - À reproduire : étape « Roulage » (`fly:'taxiOut'`) du parcours ; guidage de roulage du moteur (« roulage : itinéraires réels », vers la ligne 1226 du moteur).
+   - Hypothèse : le guidage vise un point de la ligne situé derrière l'avion au départ (premier point le plus proche), ce qui fait faire un demi-tour sur place. Il faudrait viser le premier point situé devant l'avion.
+2. **« Je ne peux pas ouvrir le HTML dans Google »** (19:47) :
+   - le fichier autonome s'ouvre sans erreur dans Chromium (test du 17/12 19:50, aucune erreur de page) ;
+   - sur Android, Chrome n'ouvre pas toujours un fichier HTML local téléchargé : l'ouvrir depuis le gestionnaire de fichiers avec « Ouvrir avec Chrome », ou publier la version autonome en page hébergée (artifact, 13,7 Mo, limite 16 Mio) ;
+   - décision de l'auteur attendue.
+3. **Lot bâtiments (GO_3D_SUP §59–75)** : hangars avec portes articulées, étage « départs » des aérogares, escaliers et escaliers mécaniques : À FAIRE.
+4. **Lot passagers** : ceinture visible avec son clic, son qui vient de la bonne direction, geste du bras pour les stores : À FAIRE.
+5. **Lot vitrages** : 13 tests visuels sur les 30 demandés (VIT) restent à écrire.
+6. **Lot transitions** : préchargement des étapes voisines ; audit de tous les parcours (contrats d'étape) : À FAIRE.
+7. **Décision attendue** : fusion de `realistic-3d-immersion` dans `main` et déploiement, seulement sur ordre explicite de l'auteur.
+
+### Prochaine action concrète
+Reproduire le demi-tour au début du roulage (point 1) avec un test Playwright sur l'étape `taxiOut` de l'A320 à JFK, corriger le choix du premier point visé, puis relancer `e2e_tour` et `e2e_front`.
+
+### JP / JPGLOB (sans gonflement)
+- **JP (demandes du 17/12)** : environ 60 %.
+  - passagers ≈ 80 % ;
+  - vitrages ≈ 65 % ;
+  - transitions ≈ 75 % ;
+  - bâtiments ≈ 40 % ;
+  - atterrissage, thèmes, barre : faits.
+- **JPGLOB (projet)** : environ 75 %.
+
 ## Reprise au 17/12/2026 (prioritaire sur les sections datées plus bas)
 
 - **Branche active :** `realistic-3d-immersion` (seule branche autorisée par GO_3D_SUP).
