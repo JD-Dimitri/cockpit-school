@@ -417,3 +417,61 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - tant que le commandant est assis, toucher l'image change de vue (comme avant).
 - Dans tous les parcours : bouton « 🏢 Aérogare » (plein écran). Dans la salle de préparation : bouton « ⛶ Plein écran ».
 - Tests : nouveau test du bâtiment 20/20, sur PC et téléphone. Il vérifie notamment la vue réelle par la fenêtre, le passage de la porte, le hall, le mur, le plein écran et l'absence d'erreur.
+
+## 17/12 09:47 — Intérieurs des vraies aérogares (d'après le plan OpenStreetMap)
+- `interieurs.ts` : pour tous les aéroports qui ont des aérogares dans les données (KJFK, LFPG, LFPO, FMEE, LFPN, KJRB) :
+  - sol au contour exact du plan, cours intérieures comprises ;
+  - façades vitrées sur tout le pourtour (meneaux tous les 3 m, traverses, vitrage) ;
+  - vu de l'intérieur, le volume extérieur devient translucide : par les vitres, on voit la vraie scène (ciel, heure, météo, avion au poste, pistes).
+- Aménagement déduit de l'orientation des façades :
+  - côté pistes (façades tournées vers l'avion) : rangées de sièges et comptoirs « PORTE n » ;
+  - côté ville : banques d'enregistrement ;
+  - poteaux en trame de 18 m, boutiques (café, presse, duty free…), écrans des départs avec le vol du parcours ;
+  - voyageurs qui marchent (8, ou 3 sur un téléphone peu puissant) ;
+  - portes coulissantes qui s'ouvrent à l'approche : « accès aire de trafic » face à l'avion, entrée côté ville ;
+  - petite aérogare (aéroclub) : salle d'attente et comptoir d'accueil.
+- Déplacements :
+  - le commandant marche (flèches à l'écran, clavier, Z Q S D), court ;
+  - on glisse pour regarder, avec une vue derrière lui ou à ses yeux ;
+  - raccourcis : baie vitrée, porte d'embarquement, enregistrement, sortir vers l'avion ;
+  - obstacles : façades, sièges, comptoirs, poteaux, boutiques et autres bâtiments.
+- Accès :
+  - bouton « 🏢 Aérogare » dans tous les parcours ;
+  - « 🏛 Vraie aérogare » depuis la salle de préparation ;
+  - sans plan (Landivisiau, porte-avions) : bâtiment-type.
+- La page « Aéroports et pistes » n'est pas modifiée.
+- Test : 18/18 (A320 à KJFK, 777 à LFPG sur téléphone, C172 à LFPN).
+
+## 17/12 09:51 — Embarquement visible dans la cabine, gestes propres à chacun
+- Avant : les personnages de la passerelle disparaissaient en entrant dans l'avion, et tous les passagers étaient déjà assis.
+- `cabembarq.ts` : au seuil de la porte, le même personnage continue dans la cabine :
+  - il traverse l'office et remonte l'allée (la plus proche de son siège sur les gros porteurs) ;
+  - il fait la queue derrière ceux qui rangent leur valise ;
+  - certains hésitent à leur rangée en cherchant le numéro ;
+  - il soulève sa valise dans le coffre au-dessus de sa rangée (la valise y reste), se glisse vers son siège, se tourne et s'assoit ;
+  - les pilotes vont au poste, les PNC à l'office.
+- Tempérament tiré du nom de chacun : vitesse de marche, rythme des gestes, façon d'attendre (regarder autour, téléphone, bras croisés), temps de rangement de la valise, hésitation, salut de tête en entrant, balancement.
+- Pendant l'embarquement, seuls les passagers déjà assis sont à leur place. La cabine est aussi montrée depuis l'extérieur (porte, hublots, passerelle vitrée).
+- Test : 7/7. Sur 10 passagers, 3 étaient assis à la fin du test ; le test s'arrête avant la fin de l'embarquement.
+
+## 17/12 10:11–10:19 — Conversations d'ambiance (voix de femmes et d'hommes, adaptées au parcours, non répétitives)
+- `conversations.ts` : qui parle selon l'endroit :
+  - dans la cabine, les deux passagers assis les plus proches (nom et siège de la liste) ;
+  - sur la passerelle, deux voyageurs qui marchent, ou deux membres d'équipage ;
+  - au poste, le commandant et le copilote de la fiche équipage (au sol) ;
+  - dans l'aérogare, des voyageurs ;
+  - en C172, l'instructeur et l'élève ; en hélicoptère, le pilote et une passagère ;
+  - en Rafale, le pilote et le contrôle (porte-avions ou Landivisiau).
+- Voix : synthèse vocale du navigateur ; voix féminine ou masculine selon le prénom ; timbre et débit propres à chaque personne (tirés du nom) ; enfant plus aigu ; volume selon la distance. Les conversations laissent passer l'instructeur.
+- Contenu :
+  - thèmes relevés sur les forums de voyageurs (Routard, Voyageforum : Réunion, New York, Paris), réécrits en répliques originales :
+    - Réunion : partir tôt avant les nuages, Mafate de gîte en gîte, piton des Neiges au lever du soleil, route de Cilaos, vie plus chère, Grand Raid, lagon ;
+    - New York : ESTA, immigration à JFK, AirTrain puis métro ou taxi au forfait, pourboires, musées, froid, Brooklyn ;
+    - Paris : RER B depuis Roissy, réservations des monuments, Versailles, prudence dans le métro, Seine, Noël ;
+    - Maurice ;
+    - sujets de bord : hublot, durée du vol, peur, valise, repas, décalage horaire, films, correspondance, bébé, paysages ;
+    - pilotes : METAR d'arrivée, carburant, NOTAM, pilote aux commandes, chargement ;
+  - météo d'arrivée tirée du METAR, durée du vol tirée de la distance ;
+  - conversations assemblées au hasard (thème × amorce × réponse × relance × détails personnels) ; 7 sur 10 parlent de la destination ; une réplique déjà entendue n'est pas redite tant qu'il en reste d'autres (mémoire de 400 répliques).
+- Sous-titres dans une bulle déplaçable ; bouton « 💬 Conversations » pour couper ou remettre.
+- Test : 14/14. Sur 40 conversations, 101 à 115 répliques différentes ; destination citée dans 19 à 23 conversations ; timbres distincts.
