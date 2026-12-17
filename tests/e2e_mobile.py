@@ -38,8 +38,9 @@ with sync_playwright() as p:
             check(not ov, f'{t} : aucun chevauchement ({ov})')
             if mode == 'téléphone':
                 bar = R.get('bar'); check(bar and bar[3] - bar[1] < 72, f'{t} : barre de boutons sur une seule ligne ({bar and round(bar[3]-bar[1])} px)')
-                sw = fr.evaluate("(()=>{ const b=document.getElementById('bar'); return b.scrollWidth>b.clientWidth; })()")
-                check(sw, f'{t} : la barre défile au doigt')
+                # 17/12/2026 14:13 (demande de l'auteur) : barre « ← Retour » + « ☰ Menu » (menubar.ts) ; les onglets sont dans le menu
+                sw = fr.evaluate("(()=>{ const v=[...document.querySelectorAll('#bar > button')].filter(b=>b.offsetParent).map(b=>b.id); return v.join(','); })()")
+                check(sw == 'b-back,b-tabs', f'{t} : barre « ← Retour » + « ☰ Menu », onglets dans le menu ({sw})')
                 fr.evaluate("(()=>{ try{ if(typeof SND!=='undefined'&&SND.unlock) SND.unlock(); if(SND.ctx) SND.ctx.suspend(); }catch(e){} })()"); pg.wait_for_timeout(400)
                 n0 = fr.evaluate("__PS_MOB__.sound")
                 fr.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(500)

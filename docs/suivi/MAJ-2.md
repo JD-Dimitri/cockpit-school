@@ -524,3 +524,33 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - « Pilote gradé » : panneaux blancs, boutons noirs, cravate, galons dorés.
   - Test `e2e_themes.py` **14/14** (PC et mobile).
 - **Demandé, non commencé** (limite d'utilisation proche) : lot bâtiments, en commençant par les hangars avec leurs portes et la vue depuis le haut de la tour de contrôle.
+
+## 17/12/2026 13:49 → 14:40 — marcher partout, physique des bâtiments, vigie, voir l'avion, barre Retour + Menu
+
+- **Marche** (`interieurs.ts`) :
+  - on glisse le long des obstacles et l'on se dégage si l'on est coincé ;
+  - la limite de 1,2 km est levée : on va partout sur l'aéroport.
+  - Test : 25 s de marche en tournant, 0 s de blocage.
+- **Physique** :
+  - pesanteur de 9,81 m/s² et bouton « ⤒ Sauter » (touche Espace) ;
+  - chute : sans mal sous 3 m, blessé entre 3 et 10 m (marche ralentie), mortelle au-delà de 10 m ; écran « ☠ Chute mortelle » avec « Recommencer ».
+- **Tour de contrôle** (contour OpenStreetMap de type tour) :
+  - porte au pied et ascenseur jusqu'à la vigie (80 m à JFK), vue à 360° ;
+  - pupitre et fenêtre ouvrante : fenêtre fermée, la vitre arrête le personnage ; fenêtre ouverte, le saut est mortel (81,7 m, environ 145 km/h à l'impact).
+- **Voir l'avion depuis le bâtiment** :
+  - « ✈ Suivre l'avion » : le regard suit l'avion depuis l'aérogare ou la vigie ;
+  - « ▶ Vol automatique » : l'avion part pendant qu'on reste dans le bâtiment.
+- **Mobile** :
+  - pas de « Copier / Tout sélectionner » à l'appui long sur les commandes ;
+  - la bulle du guide et les boutons de zoom sont masqués dans les bâtiments.
+- **Barre du bas** (`menubar.ts`, nouveau) :
+  - il ne reste que « ← Retour » et « ☰ Menu » ;
+  - le menu déplie tous les onglets (Carte, vues, documents…) et « 🏠 Accueil » (l'ancien « Menu ») ;
+  - un onglet choisi referme le menu.
+- **Tests** :
+  - `e2e_vigie.py` **28/28** ;
+  - `e2e_menubar.py` **8/8** ;
+  - `int.py` **18/18** ;
+  - `e2e_front` **50/50** ;
+  - `e2e_mobile` **20/20**, après mise à jour du point sur la barre qui défilait : remplacé par la vérification « ← Retour + ☰ Menu » ;
+  - `e2e_salle3d` **10/10**.

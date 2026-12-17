@@ -110,14 +110,72 @@ function sharedIn(b, x, y){ return O().dist(b, x, y).in; }
 function inOther(x, y){ var o = I.built.o, b = I.built.b; for (var i = 0; i < o.B.length; i++) { var q = o.B[i]; if (q === b || q.lo > 2.2 || x < q.bb[0] - 1 || x > q.bb[1] + 1 || y < q.bb[2] - 1 || y > q.bb[3] + 1) continue; var r = O().dist(q, x, y); if (r.in || r.d < 0.4) return true; } return false; }
 function walkable(x, y){ var Bt = I.built, r = 0.4; if (!Bt) return false;
   for (var i = 0; i < Bt.OB.length; i++) { var o = Bt.OB[i], dx = x - o.x, dy = y - o.y, a = Math.abs(dx * o.ux + dy * o.uy), c = Math.abs(-dx * o.uy + dy * o.ux); if (a < o.hw + r && c < o.hd + r) return false; }
-  var q = O().dist(Bt.b, x, y); if (q.d > r) return q.in || (!inOther(x, y) && Math.hypot(x - Bt.ac[0], y - Bt.ac[1]) < 1200);
+  var q = O().dist(Bt.b, x, y); if (q.d > r) return q.in || (!inOther(x, y) && Math.hypot(x, y) < (Bt.o.r || 3000) + 500);
   for (var j = 0; j < Bt.DOORS.length; j++) if (Math.hypot(x - Bt.DOORS[j].x, y - Bt.DOORS[j].y) < 1.0) return true; return false; }
 function local(x, y, z){ return new T.Vector3(x, I.built.y0 + z, -y).applyMatrix4(I.built.G.matrixWorld); }
+
+/* ---------- 17/12 13:49 (demande de l'auteur) : « visiter partout sans être empêché de marcher ; les bâtiments respectent la physique :
+   si une fenêtre est ouverte et qu'un personnage saute, il tombe et meurt » ----------
+   - Marche : si le pas droit devant est bloqué, on glisse le long de l'obstacle (essais à ±30°, ±60°, ±80°) ; si l'on est coincé
+     dans un obstacle, on peut toujours s'en dégager ; plus de zone limitée à 1,2 km : on va partout sur l'aéroport.
+   - Tour de contrôle (contour OpenStreetMap de type « tour ») : porte au pied, ascenseur jusqu'à la vigie (dernier niveau, plancher
+     au bas de la cabine vitrée OSM, 4,6 m sous le sommet [ESTIMÉ]), vue à 360°, pupitre ; une fenêtre de la vigie s'ouvre.
+   - Pesanteur g = 9,81 m/s², saut de 0,5 m environ (vitesse initiale 3,1 m/s). Hors du plancher (fenêtre ouverte), le personnage tombe.
+     À l'impact : chute de moins de 3 m sans mal ; 3 à 10 m blessé (marche ralentie) ; au-delà de 10 m, mortelle
+     [RÉFÉRENCÉ : ordre de grandeur de la traumatologie des chutes, hauteur létale médiane voisine de 4 étages, 10 à 15 m]. */
+var GRAV = 9.81;
+function tower(){ var Bt = I.built; if (!Bt) return null; if (Bt.tw !== undefined) return Bt.tw; var best = null, bd = 1e9;
+  Bt.o.B.forEach(function(q){ if (q.t !== 3 || q.h < 12) return; var cx = (q.bb[0] + q.bb[1]) / 2, cy = (q.bb[2] + q.bb[3]) / 2, d = Math.hypot(cx - Bt.ac[0], cy - Bt.ac[1]); if (d < bd) { bd = d; best = { b: q, cx: cx, cy: cy, top: Math.max(8, q.h - 4.6), d: d }; } });
+  Bt.tw = best; if (best) buildVigie(best); return best; }
+function inTower(x, y, m){ var tw = I.built && I.built.tw; if (!tw) return false; var q = O().dist(tw.b, x, y); return q.in && q.d > (m || 0); }
+function buildVigie(tw){ var Bt = I.built, b = tw.b, ring = b.rs[0], G2 = new T.Group(), sh = new T.Shape();
+  ring.forEach(function(p, i){ if (i) sh.lineTo(p[0], p[1]); else sh.moveTo(p[0], p[1]); });
+  var fg = new T.ShapeGeometry(sh); fg.rotateX(-Math.PI / 2); var fm = new T.Mesh(fg, new T.MeshLambertMaterial({ color: 0x3a4048, side: T.DoubleSide })); fm.position.y = Bt.y0 + tw.top; G2.add(fm);
+  var post = new T.MeshLambertMaterial({ color: 0x22262b }), n = ring.length, L = 0, wi = 0;
+  for (var i = 0; i < n; i++) { var a = ring[i], c = ring[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]); var pm = new T.Mesh(new T.BoxGeometry(0.12, 3.0, 0.12), post); pm.position.set(a[0], Bt.y0 + tw.top + 1.5, -a[1]); G2.add(pm); if (l > L) { L = l; wi = i; } }
+  /* pupitre du contrôleur le long des vitres (côté pistes ≈ le plus long côté) et fenêtre ouvrante au milieu de ce côté */
+  var a2 = ring[wi], c2 = ring[(wi + 1) % n], ux = (c2[0] - a2[0]) / L, uy = (c2[1] - a2[1]) / L, mx = (a2[0] + c2[0]) / 2, my = (a2[1] + c2[1]) / 2, nx = uy, ny = -ux;
+  if (!O().dist(b, mx + nx * 0.5, my + ny * 0.5).in) { nx = -nx; ny = -ny; }   /* normale vers l'intérieur */
+  var desk = new T.Mesh(new T.BoxGeometry(Math.max(1, L * 0.6), 0.9, 0.7), new T.MeshLambertMaterial({ color: 0x5a6068 })); desk.position.set(mx + nx * 0.9 + ux * L * 0.2, Bt.y0 + tw.top + 0.45, -(my + ny * 0.9 + uy * L * 0.2)); desk.rotation.y = Math.atan2(uy, ux); G2.add(desk);
+  var fr = new T.Mesh(new T.BoxGeometry(1.2, 1.6, 0.06), new T.MeshLambertMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.35 })), hinge = new T.Group(); hinge.position.set(mx - ux * 0.6, Bt.y0 + tw.top + 1.3, -(my - uy * 0.6)); hinge.rotation.y = Math.atan2(uy, ux); fr.position.x = 0.6; hinge.add(fr); G2.add(hinge);
+  tw.win = { x: mx, y: my, nx: nx, ny: ny, open: false, h: hinge }; tw.door = (function(){ var q = O().dist(b, Bt.ac[0], Bt.ac[1]); return { x: q.x, y: q.y }; })();
+  /* à la vigie, les volumes OSM de la tour (fusionnés avec d'autres) sont masqués et remplacés par le fût et les vitrages de la vigie */
+  var VG = new T.Group(), gm = new T.MeshBasicMaterial({ color: 0xbfe3ff, transparent: true, opacity: 0.1, depthWrite: false, side: T.DoubleSide }), sm = new T.MeshLambertMaterial({ color: 0x9aa3ad, side: T.DoubleSide });
+  for (var k = 0; k < n; k++) { var e0 = ring[k], e1 = ring[(k + 1) % n], ll = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]); if (ll < 0.05) continue; var ang = Math.atan2(e1[1] - e0[1], e1[0] - e0[0]), cxm = (e0[0] + e1[0]) / 2, cym = (e0[1] + e1[1]) / 2;
+    var gl = new T.Mesh(new T.PlaneGeometry(ll, 3.0), gm); gl.position.set(cxm, Bt.y0 + tw.top + 1.5, -cym); gl.rotation.y = ang; VG.add(gl);
+    var sf = new T.Mesh(new T.PlaneGeometry(ll, tw.top), sm); sf.position.set(cxm, Bt.y0 + tw.top / 2 - 0.05, -cym); sf.rotation.y = ang; VG.add(sf); }
+  VG.visible = false; G2.add(VG); tw.VG = VG;
+  Bt.G.add(G2); tw.G = G2; }
+function floorAt(x, y){ var tw = I.built && I.built.tw; if (tw && I.p.z > 1 && inTower(x, y, 0.05)) return tw.top; return 0; }
+function setWin(o){ var tw = I.built && I.built.tw; if (!tw || !tw.win) return; tw.win.open = o; tw.win.h.children[0].rotation.y = o ? -1.25 : 0; }
+function hurt(h, v){ var P = I.p; if (h < 3) return; if (h <= 10) { P.inj = performance.now() + 20000; fl('Chute de ' + h.toFixed(1) + ' m (impact ' + Math.round(v * 3.6) + ' km/h) : blessé, la marche est ralentie'); return; }
+  I.dead = { h: +h.toFixed(1), v: +(v * 3.6).toFixed(0) }; I.key.f = I.key.b = I.key.l = I.key.r = 0; if (I.h) { I.h.play('Idle_Loop', 0.1); I.pg.rotation.x = 0; } deadUI(true); }
+var DEAD = null;
+function deadUI(on){ if (!DEAD) { DEAD = document.createElement('div'); DEAD.id = 'ps-dead'; DEAD.style.cssText = 'position:fixed;inset:0;z-index:2147470000;display:none;align-items:center;justify-content:center;background:rgba(60,0,0,.55);font:15px Inter,sans-serif;color:#fff;text-align:center';
+    DEAD.innerHTML = '<div style="background:#1a0b0bf0;border:1px solid #e8322a;border-radius:14px;padding:16px 18px;max-width:340px"><div style="font:700 22px Barlow Condensed,sans-serif;letter-spacing:.06em">☠ CHUTE MORTELLE</div><p data-t></p><button type="button" data-r style="margin:6px;padding:10px 14px">↻ Recommencer au pied de la tour</button><button type="button" data-q style="margin:6px;padding:10px 14px">✕ Quitter</button></div>';
+    document.body.appendChild(DEAD); DEAD.querySelector('[data-r]').onclick = function(){ revive(); }; DEAD.querySelector('[data-q]').onclick = function(){ revive(); exit(); }; }
+  DEAD.style.display = on ? 'flex' : 'none'; if (on && I.dead) DEAD.querySelector('[data-t]').textContent = 'Le commandant est tombé de ' + I.dead.h + ' m par la fenêtre ouverte de la vigie : impact à environ ' + I.dead.v + ' km/h. Une chute de plus de 10 m est le plus souvent mortelle.'; }
+function revive(){ var tw = I.built && I.built.tw; I.dead = null; deadUI(false); if (I.pg) I.pg.rotation.x = 0; if (tw && tw.door) { I.p.x = tw.door.x + (I.built.ac[0] - tw.door.x) * 0.02; I.p.y = tw.door.y + (I.built.ac[1] - tw.door.y) * 0.02; } I.p.z = 0; I.p.vz = 0; I.p.zmax = 0; }
+function jump(){ if (I.dead || I.p.air) return; I.p.vz = 3.1; I.p.air = true; I.p.zmax = I.p.z; }
+function lift(){ var tw = tower(); if (!tw) { fl('Pas de tour de contrôle dans le plan de cet aéroport'); return; } if (!inTower(I.p.x, I.p.y, 0) && Math.hypot(I.p.x - tw.door.x, I.p.y - tw.door.y) > 3) { fl('L\'ascenseur est dans la tour : allez d\'abord au pied de la tour'); return; }
+  if (I.p.z > 1) { I.p.z = 0; fl('Ascenseur : rez-de-chaussée de la tour'); } else { var c = O().dist(tw.b, tw.cx, tw.cy); I.p.x = tw.cx; I.p.y = tw.cy; if (!inTower(I.p.x, I.p.y, 0.3)) { I.p.x = tw.win.x + tw.win.nx * 1.6; I.p.y = tw.win.y + tw.win.ny * 1.6; } I.p.z = tw.top; I.p.yaw = Math.atan2(-tw.win.nx, -tw.win.ny); fl('Vigie : ' + tw.top.toFixed(0) + ' m au-dessus du sol, vue sur tout l\'aéroport'); }
+  I.p.vz = 0; I.p.air = false; I.p.zmax = I.p.z; towerGlass(I.p.z > 1); }
+function towerGlass(on){ try { var V = O().view, tw = I.built && I.built.tw; if (tw && tw.VG) tw.VG.visible = on; if (!towerGlass.M) { towerGlass.M = []; world.traverse(function(o){ if (o.isMesh && o.material && (o.material === V.WALL[3] || (o.parent && /^ps-osm/.test(o.parent.name || '') && o.material.color && o.material.color.getHex() === 0x3f6076))) towerGlass.M.push(o); }); } towerGlass.M.forEach(function(o){ o.visible = !on; }); V.ROOF.side = on ? T.FrontSide : T.DoubleSide; V.ROOF.needsUpdate = true; } catch (e) {} }   /* à la vigie : parois vitrées ; toits vus d'en haut seulement (le toit de la vigie, au-dessus de la tête, ne masque plus la vue) */
+/* déplacement libre : dans la tour à la vigie (parois sauf fenêtre ouverte), en l'air (on ne s'accroche à rien), au sol ailleurs */
+function canGo(x, y){ var P = I.p, tw = I.built.tw;
+  if (P.air && P.z > 1.2) return true;
+  if (tw && P.z > 1) { if (inTower(x, y, 0.3)) return true; var w = tw.win; return !!(w && w.open && Math.hypot(x - w.x, y - w.y) < 1.4); }
+  if (tw && (inTower(x, y, 0) || Math.hypot(x - tw.door.x, y - tw.door.y) < 1.6)) return true;
+  return walkable(x, y); }
 var lastStep = performance.now();
 function step(){ var now = performance.now(), Tt = Math.min(1, (now - lastStep) / 1000); lastStep = now; if (!I.on || !I.built) return; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; step1(dt); } npcStep(Math.min(1, (now - (I.npcT || now)) / 1000)); I.npcT = now; doors(); }
-function step1(dt){ var k = I.key, p = I.p, mv = k.f - k.b, tr = k.r - k.l; p.yaw += tr * dt * 1.7;
-  if (mv) { var sp = 1.4 * mv * (k.run ? 2.2 : 1), nx = p.x + Math.sin(p.yaw) * sp * dt, ny = p.y + Math.cos(p.yaw) * sp * dt;
-    if (walkable(nx, ny)) { p.x = nx; p.y = ny; } else if (Math.abs(nx - p.x) > 0.003 && walkable(nx, p.y)) p.x = nx; else if (Math.abs(ny - p.y) > 0.003 && walkable(p.x, ny)) p.y = ny; }
+function step1(dt){ var k = I.key, p = I.p, mv = k.f - k.b, tr = k.r - k.l; if (I.dead) return; if (p.z == null) { p.z = 0; p.vz = 0; p.zmax = 0; } tower(); p.yaw += tr * dt * 1.7;
+  if (mv) { var sp = 1.4 * mv * (k.run ? 2.2 : 1) * (p.inj && performance.now() < p.inj ? 0.45 : 1) * (p.air ? 0.8 : 1), stuck = !canGo(p.x, p.y), done = false;
+    [0, 0.52, -0.52, 1.05, -1.05, 1.4, -1.4].some(function(a){ var c = Math.cos(a), nx = p.x + Math.sin(p.yaw + a) * sp * c * dt, ny = p.y + Math.cos(p.yaw + a) * sp * c * dt; if (stuck || canGo(nx, ny)) { p.x = nx; p.y = ny; done = true; return true; } return false; });
+    I.blocked = done ? 0 : (I.blocked || 0) + dt; }
+  /* verticale : pesanteur, sauts, chutes */
+  var fz = floorAt(p.x, p.y); if (p.z > fz + 0.001 || p.vz > 0) { if (!p.air) { p.air = true; p.zmax = p.z; } p.vz -= GRAV * dt; p.z += p.vz * dt; p.zmax = Math.max(p.zmax, p.z);
+    if (p.z <= fz) { var v = -p.vz, h = p.zmax - fz; p.z = fz; p.vz = 0; p.air = false; if (fz < 1) towerGlass(false); hurt(h, v); } }
   if (I.h) { var want = mv ? 'Walk_Loop' : 'Idle_Loop'; if (I.anim !== want) { I.h.play(want, 0.25); I.anim = want; } } }
 function doors(){ (I.built.DOORS || []).forEach(function(D){ var near = Math.hypot(I.p.x - D.x, I.p.y - D.y) < 4 || I.npc.some(function(n){ return Math.hypot(n.x - D.x, n.y - D.y) < 3; }); D.o = Math.max(0, Math.min(1, (D.o || 0) + (near ? 0.08 : -0.05)));
   D.panels.forEach(function(P){ var off = 0.6 + D.o * 1.1; P.m.position.set(D.x + D.ux * P.s * off, I.built.y0 + 1.15, -(D.y + D.uy * P.s * off)); }); }); }
@@ -130,10 +188,11 @@ function rndPt(){ var b = I.built.b; for (var i = 0; i < 40; i++) { var x = I.p.
 
 /* ---------- caméra : derrière le commandant ou à ses yeux, dans la vraie scène ---------- */
 function cam(){ if (!I.on || !I.built) return; var p = I.p, fx = Math.sin(p.yaw), fy = Math.cos(p.yaw); I.built.G.updateMatrixWorld(true);
-  if (I.pg) { I.pg.position.set(p.x, I.built.y0, -p.y); I.pg.rotation.y = p.yaw; I.pg.visible = !I.fp; }
+  var pz = p.z || 0; if (I.pg) { I.pg.position.set(p.x, I.built.y0 + pz, -p.y); I.pg.rotation.y = p.yaw; I.pg.rotation.x = I.dead ? -Math.PI / 2 : 0; I.pg.visible = !I.fp || !!I.dead; }
   var up = new T.Vector3(0, 1, 0).transformDirection(I.built.G.matrixWorld), eye, tgt;
-  if (I.fp) { eye = local(p.x + fx * 0.15, p.y + fy * 0.15, 1.64); tgt = local(p.x + fx * 5, p.y + fy * 5, 1.64 + Math.tan(p.pitch) * 5); }
-  else { var d = 3.2; while (d > 0.8 && !walkable(p.x - fx * d, p.y - fy * d)) d -= 0.2; eye = local(p.x - fx * d, p.y - fy * d, 2.1); tgt = local(p.x + fx * 2, p.y + fy * 2, 1.3 + Math.tan(p.pitch) * 3); }
+  if (I.fp && !I.dead) { eye = local(p.x + fx * 0.15, p.y + fy * 0.15, pz + 1.64); tgt = local(p.x + fx * 5, p.y + fy * 5, pz + 1.64 + Math.tan(p.pitch) * 5); }
+  else { var d = I.dead ? 4 : 3.2; while (d > 0.8 && !I.dead && pz < 1 && !walkable(p.x - fx * d, p.y - fy * d)) d -= 0.2; eye = local(p.x - fx * d, p.y - fy * d, pz + (I.dead ? 3 : 2.1)); tgt = local(p.x + fx * 2, p.y + fy * 2, pz + (I.dead ? 0.2 : 1.3) + Math.tan(p.pitch) * 3); }
+  if (I.follow && typeof MODEL !== 'undefined' && MODEL) { var mp = new T.Vector3(); MODEL.getWorldPosition(mp); tgt = mp; if (!I.fp && !I.dead) eye = local(p.x - fx * 0.6, p.y - fy * 0.6, pz + 1.9); }   /* 17/12 14:11 : de l'aérogare ou de la vigie, on regarde l'avion rouler, décoller, atterrir */
   camera.position.copy(eye); camera.up.copy(up); camera.lookAt(tgt); if (camera.fov !== 62) { camera.fov = 62; camera.updateProjectionMatrix(); }
   try { if (typeof MODEL !== 'undefined' && MODEL) MODEL.visible = true; if (GD && GD.markers) GD.markers.visible = false; } catch (e) {}   /* pastilles du guide masquées dans l'aérogare */
   var nt = 0; try { nt = SKY.u.night.value; } catch (e) {} MATS.lit.forEach(function(m){ m.emissiveIntensity = 0.12 + nt * 0.55; }); I.frames++; }
@@ -147,7 +206,7 @@ function enter(){ var P = pick(); if (!P) return false; try {
     SAVE = { view: typeof view !== 'undefined' ? view : 'ck', fov: camera.fov, up: camera.up.clone() }; try { if (view !== 'ext') setView('ext'); } catch (e) {}
     I.on = true; terminalGlass(true); I.built.G.visible = true; document.body.classList.add('ps-int-on'); ui(true);
     fl('Aérogare ' + P.o.k + ' : plan réel (OpenStreetMap), aménagement intérieur simulé'); return true; } catch (e) { I.err = String(e && e.stack || e); return false; } }
-function exit(){ if (!I.on) return; I.on = false; terminalGlass(false); if (I.built) I.built.G.visible = false; document.body.classList.remove('ps-int-on'); ui(false);
+function exit(){ if (!I.on) return; I.on = false; terminalGlass(false); towerGlass(false); deadUI(false); I.dead = null; if (I.built) I.built.G.visible = false; document.body.classList.remove('ps-int-on'); ui(false);
   try { camera.up.set(0, 1, 0); if (SAVE) { camera.fov = SAVE.fov; camera.updateProjectionMatrix(); setView(SAVE.view); } } catch (e) {} if (I.back) { var f = I.back; I.back = null; try { f(); } catch (e) {} } }
 function leaveScene(){ if (!I.built) return; try { world.remove(I.built.G); } catch (e) {} (I.npc || []).forEach(function(n){ try { __PS_HUMAN__.drop(n.h); } catch (e) {} }); I.npc = []; if (I.h) { try { __PS_HUMAN__.drop(I.h); } catch (e) {} I.h = null; I.pg = null; } I.built = null; }
 function spawnPeople(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { HU.load(); HU.onReady && HU.onReady(function(){ if (I.built && !I.h) spawnPeople(); }); return; }
@@ -158,31 +217,34 @@ I.enter = enter; I.exit = exit; I.walkable = walkable;
 
 /* ---------- commandes à l'écran ---------- */
 var css = document.createElement('style');
-css.textContent = '#ps-intui{position:fixed;left:8px;bottom:10px;z-index:120;display:none;flex-direction:column;gap:6px;max-width:min(560px,96vw);font:13px Inter,sans-serif;color:#e8eef2}'
+css.textContent = '#ps-intui{position:fixed;left:8px;bottom:10px;z-index:120;display:none;user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none;flex-direction:column;gap:6px;max-width:min(560px,96vw);font:13px Inter,sans-serif;color:#e8eef2}'
   + '#ps-intui .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0f1b2bdd;border:1px solid #35506f;border-radius:10px;padding:6px 8px}#ps-intui .hd b{flex:1 1 180px}'
   + '#ps-intui button{min-width:44px;height:42px;border-radius:10px;border:1px solid #38bdf8;background:#24221fe6;color:#e0f2fe;font:700 14px Inter,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 10px}#ps-intui button.on{background:#0f2a1c;border-color:#3ddc84}'
   + '#ps-intui .pad{display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(2,44px);gap:4px}#ps-intui .pad [data-k=f]{grid-column:2}#ps-intui .pad [data-k=l]{grid-column:1;grid-row:2}#ps-intui .pad [data-k=b]{grid-column:2;grid-row:2}#ps-intui .pad [data-k=r]{grid-column:3;grid-row:2}'
   + '#ps-intui .row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}#ps-intui .sp{display:flex;flex-wrap:wrap;gap:6px}#ps-intui small{color:#9fb3c4}'
-  + 'body.ps-int-on #stL,body.ps-int-on #stR,body.ps-int-on #ovh,body.ps-int-on #ped,body.ps-int-on #bar,body.ps-int-on #ps-embv,body.ps-int-on #ps-nar{display:none!important}';
+  + 'body.ps-int-on #stL,body.ps-int-on #stR,body.ps-int-on #ovh,body.ps-int-on #ped,body.ps-int-on #bar,body.ps-int-on #ps-embv,body.ps-int-on #ps-nar,body.ps-int-on #guide,body.ps-int-on #ps-gbul,body.ps-int-on #ps-zoom,body.ps-int-on #ps-cine{display:none!important}';
 document.head.appendChild(css);
 var U = null;
 function ui(show){ if (!U) { U = document.createElement('div'); U.id = 'ps-intui'; document.body.appendChild(U);
     U.innerHTML = '<div class="hd"><b data-t></b><button type="button" data-a="fp">🧍 Derrière lui</button><button type="button" data-a="x">✕ Quitter</button><small data-m style="flex-basis:100%"></small></div>'
       + '<div class="row"><div class="pad"><button type="button" data-k="f" aria-label="Avancer">▲</button><button type="button" data-k="l" aria-label="Tourner à gauche">◀</button><button type="button" data-k="b" aria-label="Reculer">▼</button><button type="button" data-k="r" aria-label="Tourner à droite">▶</button></div>'
-      + '<div class="sp"><button type="button" data-g="vitre">🪟 Baie vitrée</button><button type="button" data-g="porte">🛫 Porte d\'embarquement</button><button type="button" data-g="enr">🧳 Enregistrement</button><button type="button" data-a="out">🚪 Sortir vers l\'avion</button><button type="button" data-a="run">🏃 Courir</button></div></div>';
+      + '<div class="sp"><button type="button" data-g="vitre">🪟 Baie vitrée</button><button type="button" data-g="porte">🛫 Porte d\'embarquement</button><button type="button" data-g="enr">🧳 Enregistrement</button><button type="button" data-a="out">🚪 Sortir vers l\'avion</button><button type="button" data-a="run">🏃 Courir</button><button type="button" data-a="jump">⤒ Sauter</button><button type="button" data-a="tour">🗼 Tour de contrôle</button><button type="button" data-a="lift">🛗 Ascenseur</button><button type="button" data-a="win">🪟 Fenêtre de la vigie</button><button type="button" data-a="follow">✈ Suivre l\'avion</button><button type="button" data-a="auto">▶ Vol automatique</button></div></div>';
     U.querySelectorAll('[data-k]').forEach(function(b){ var k = b.dataset.k; function on(e){ e.preventDefault(); I.key[k] = 1; } function off(){ I.key[k] = 0; } b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
     U.addEventListener('click', function(e){ var t = e.target.closest('button'); if (!t) return; var Bt = I.built;
       if (t.dataset.g && Bt) { var s = Bt.SP[t.dataset.g]; if (s) { I.p.x = s.x; I.p.y = s.y; I.p.yaw = s.yaw; I.p.pitch = 0; } else fl('Pas de ' + t.textContent.slice(3) + ' repéré dans cette aérogare'); }
-      if (t.dataset.a === 'fp') I.fp = !I.fp; if (t.dataset.a === 'x') exit(); if (t.dataset.a === 'run') I.key.run = !I.key.run;
+      if (t.dataset.a === 'fp') I.fp = !I.fp; if (t.dataset.a === 'x') exit(); if (t.dataset.a === 'run') I.key.run = !I.key.run; if (t.dataset.a === 'jump') jump(); if (t.dataset.a === 'follow') { I.follow = !I.follow; if (I.follow) fl('Le regard suit l\'avion : roulage, décollage, atterrissage'); }
+      if (t.dataset.a === 'auto') { try { if (!MI || !MI.full) fl('Vol automatique : parcours pilote complets seulement'); else { if (typeof autoStart === 'function') autoStart(!AUTO.on); I.follow = true; fl(AUTO.on ? 'Vol automatique lancé : restez dans le bâtiment pour regarder l\'avion partir (accélérez le temps si besoin)' : 'Vol automatique arrêté'); } } catch (e) { I.err = String(e); } } if (t.dataset.a === 'lift') lift();
+      if (t.dataset.a === 'tour') { var tw = tower(); if (!tw) fl('Pas de tour de contrôle dans le plan de cet aéroport'); else { I.p.z = 0; I.p.vz = 0; I.p.air = false; towerGlass(false); I.p.x = tw.door.x + (Bt.ac[0] - tw.door.x) / Math.max(1, tw.d) * 2; I.p.y = tw.door.y + (Bt.ac[1] - tw.door.y) / Math.max(1, tw.d) * 2; I.p.yaw = Math.atan2(tw.cx - I.p.x, tw.cy - I.p.y); fl('Pied de la tour de contrôle (' + tw.b.h.toFixed(0) + ' m) : entrez, puis 🛗 Ascenseur'); } }
+      if (t.dataset.a === 'win') { var tw2 = tower(); if (!tw2 || I.p.z < 1) fl('La fenêtre ouvrante est à la vigie, en haut de la tour'); else { setWin(!tw2.win.open); fl(tw2.win.open ? 'Fenêtre de la vigie ouverte : attention au vide' : 'Fenêtre fermée'); } }
       if (t.dataset.a === 'out' && Bt) { var D = Bt.DOORS[0]; if (D) { I.p.x = D.x + D.nx * 2.5; I.p.y = D.y + D.ny * 2.5; I.p.yaw = Math.atan2(Bt.ac[0] - I.p.x, Bt.ac[1] - I.p.y); I.fp = false; } }
       refresh(); }); }
   U.style.display = show ? 'flex' : 'none'; refresh(); }
 function refresh(){ if (!U || !I.built) return; U.querySelector('[data-t]').textContent = '🏢 Aérogare ' + I.built.o.k + ' — plan réel (OpenStreetMap), intérieur simulé';
-  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Derrière lui'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run);
-  var q = O().dist(I.built.b, I.p.x, I.p.y); U.querySelector('[data-m]').textContent = (q.in ? '📍 Dans l\'aérogare' : '📍 Dehors, sur l\'aire de trafic') + ' · ' + I.built.gates + ' porte(s), ' + I.built.rows + ' rangées de sièges · flèches, Z Q S D · glisser pour regarder · © contributeurs OpenStreetMap'; }
+  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Derrière lui'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run); U.querySelector('[data-a=follow]').classList.toggle('on', !!I.follow); try { U.querySelector('[data-a=auto]').classList.toggle('on', !!(AUTO && AUTO.on)); } catch (e) {}
+  var q = O().dist(I.built.b, I.p.x, I.p.y); U.querySelector('[data-m]').textContent = ((I.p.z || 0) > 1 ? '📍 Vigie de la tour, ' + Math.round(I.p.z) + ' m' : q.in ? '📍 Dans l\'aérogare' : (I.built.tw && inTower(I.p.x, I.p.y, 0)) ? '📍 Pied de la tour de contrôle' : '📍 Dehors, sur l\'aire de trafic') + ' · ' + I.built.gates + ' porte(s), ' + I.built.rows + ' rangées de sièges · flèches, Z Q S D · glisser pour regarder · © contributeurs OpenStreetMap'; }
 /* clavier (avant les commandes de vol) et regard au doigt / à la souris */
 var KM = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r', z: 'f', w: 'f', s: 'b', q: 'l', a: 'l', d: 'r' };
-addEventListener('keydown', function(e){ if (!I.on) return; var a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return; var k = KM[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) { I.key[k] = 1; e.preventDefault(); e.stopImmediatePropagation(); } if (e.key === 'Escape') exit(); }, true);
+addEventListener('keydown', function(e){ if (!I.on) return; var a = document.activeElement; if (a && /INPUT|SELECT|TEXTAREA/.test(a.tagName)) return; var k = KM[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) { I.key[k] = 1; e.preventDefault(); e.stopImmediatePropagation(); } if (e.key === 'Escape') exit(); if (e.key === ' ') { jump(); e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 addEventListener('keyup', function(e){ if (!I.on) return; var k = KM[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (k) { I.key[k] = 0; e.stopImmediatePropagation(); } }, true);
 var drag = null; addEventListener('pointerdown', function(e){ if (!I.on || e.target.closest('#ps-intui') || e.target.closest('button')) return; drag = { x: e.clientX, y: e.clientY }; }, true);
 addEventListener('pointermove', function(e){ if (!I.on || !drag) return; I.p.yaw -= (e.clientX - drag.x) * -0.005; I.p.pitch = Math.max(-0.7, Math.min(0.7, I.p.pitch - (e.clientY - drag.y) * 0.004)); drag.x = e.clientX; drag.y = e.clientY; }, true);
