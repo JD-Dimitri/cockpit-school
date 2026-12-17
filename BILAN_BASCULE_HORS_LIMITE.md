@@ -14,10 +14,16 @@ Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/1
   - conversations à voix d'hommes et de femmes, adaptées au parcours (`conversations.ts`) ;
   - transitions floutées avec bouton Retour (`transition.ts`).
 - **Registre :** `docs/r3di/GO_3D_SUP.md`, lots P, T, V et B.
-- **Prochaine action :**
-  - corriger les 5 écarts mobiles de `trans.py` ;
+- **17/12 après-midi :**
+  - correction de l'atterrissage hors piste (`axepiste.ts`) ;
+  - thèmes Militaire et Pilote gradé (`themes.ts`) ;
   - laisser passer 12A / 12B / 12C ;
-  - auditer les vitrages (lot V).
+  - stores de hublot et vitres du poste (`vitrages.ts`).
+- **Prochaine action (demandée le 17/12 à 13:10, non commencée) :** lot bâtiments, en commençant par les hangars :
+  - charpente et grandes portes coulissantes articulées, d'après les contours OSM « hangar » de `aeroports.json` (`b`, type de bâtiment) ;
+  - vue depuis la vigie de la tour de contrôle (caméra en haut de la tour OSM, vue à 360° sur les pistes) ;
+  - modèle à suivre : `interieurs.ts` (intérieurs des aérogares).
+- **Compte IA :** Claude à 95 % de la limite hebdomadaire. REINIT. = 20/12/2026 à 14:00 (Europe/Paris, d'après la capture de l'auteur).
 
 ## Projet
 

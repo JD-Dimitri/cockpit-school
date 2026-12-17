@@ -506,3 +506,21 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - gouttes de pluie et givre sur les hublots.
 - **Poste** : vitres posées entre les montants pour chaque famille d'appareils, avec reflets de jour et, la nuit, reflets des écrans.
 - Test `e2e_vitrages.py` **17/17**.
+
+## 17/12/2026 13:08 → 13:40 — atterrissage hors piste ; thèmes Militaire et Pilote gradé
+
+- **Atterrissage hors piste** :
+  - **Cause reproduite** : par vent de travers, l'avion touche en crabe et roule ensuite selon son cap (au sol, le moteur ne fait pas dériver l'avion avec le vent). Résultat : 70 à 78 m de l'axe en fin de roulement sur l'A320 à CDG 08L.
+  - **Correction** (`axepiste.ts`, nouveau, pour tous les avions) :
+    - décrabage au toucher ;
+    - au sol sur piste au-dessus de 20 kt, l'avion est ramené vers l'axe (palonnier et roulette) ;
+    - la correction s'efface dès que le pilote agit.
+  - **Résultat** : écart maximal entre 0,3 et 1,8 m pour l'A320, l'A350 et le 777, par vent de 20 kt (rafales 30) et de 25 kt.
+  - **Toucher en crabe 12 m à droite de l'axe** : écart maximal de 13,5 m, l'avion reste sur la piste. Sans la correction, il sort de l'axe (22,9 m).
+  - Test `e2e_axe_piste.py`.
+- **Flèches « allée » visibles en vue extérieure** (capture mobile) : elles sont maintenant masquées hors vue Cabine (`cabine.ts`).
+- **Thèmes** (`themes.ts`, nouveau), bouton « 🎨 Thème », choix mémorisé :
+  - « Militaire » : camouflage, réservé au Rafale ;
+  - « Pilote gradé » : panneaux blancs, boutons noirs, cravate, galons dorés.
+  - Test `e2e_themes.py` **14/14** (PC et mobile).
+- **Demandé, non commencé** (limite d'utilisation proche) : lot bâtiments, en commençant par les hangars avec leurs portes et la vue depuis le haut de la tour de contrôle.

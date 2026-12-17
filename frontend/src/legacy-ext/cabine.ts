@@ -287,6 +287,8 @@ function cockpitDoor(){ var C = cam(), D = doorMesh(), S2y = CB.seats ? CB.seats
 setInterval(function(){ try { if (typeof view === 'undefined') return; if (view === 'cab') { doorMesh(); if (DOOR && DOOR.open && !DOOR.busy) { DOOR.h.rotation.y = 0; DOOR.open = 0; }   /* 17/12 : retour en cabine avant le relevé suivant : la porte se referme quand même */
       if (DOOR && DOOR.hid && !DOOR.open && !DOOR.busy) { DOOR.hid.forEach(function(o){ o.visible = true; }); DOOR.hid = null; } } else if (DOOR && DOOR.open) { DOOR.h.rotation.y = 0; DOOR.open = 0; } } catch (e) {} }, 1000);
 CB.cockpitDoor = cockpitDoor; CB.door = function(){ return DOOR; };
+/* 17/12 13:08 (capture mobile de l'auteur) : flèches « allée » et cote de cabine encore affichées en vue extérieure : masquées hors vue Cabine */
+setInterval(function(){ try { var cn = document.getElementById('cabnav'); if (cn && typeof view !== 'undefined' && view !== 'cab' && !cn.hidden) cn.hidden = true; } catch (e) {} }, 400);
 // toucher le haut / le bas de la vue : un rang vers l'avant / l'arrière (sans gêner le regard à la souris : simple toucher, sans glisser)
 var down = null;
 addEventListener('pointerdown', function(e){ if (typeof view === 'undefined' || view !== 'cab' || e.target.tagName !== 'CANVAS') { down = null; return; } down = { x:e.clientX, y:e.clientY, t:performance.now() }; }, true);
