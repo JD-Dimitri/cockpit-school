@@ -104,7 +104,7 @@ window.__PS_METEO_PRESETS__ = PRESETS;
    avec la raison. Les incidents proposés dépendent de la météo choisie. Tout est [SIMULÉ]. */
 var CHIPS = [
   ['jour', 'Jour', '☀', 'moment'], ['nuit', 'Nuit', '☾', 'moment'],
-  ['soleil', 'Soleil', '🌞', 'ciel'], ['degage', 'Ciel dégagé', '🔵', 'ciel'], ['nuageux', 'Nuageux', '☁️', 'ciel'],
+  ['soleil', 'Soleil', '🌞', 'ciel'], ['degage', 'Ciel dégagé', '🔵', 'ciel'], ['nuageux', 'Nuageux', '☁️', 'ciel'], ['sec', 'Temps sec (air sec)', '🏜', 'ciel'],
   ['pluie', 'Pluie', '🌧', 'precip'], ['neige', 'Neige', '❄️', 'precip'], ['grele', 'Grêle', '🧊', 'precip'], ['givrage', 'Bruine verglaçante', '🥶', 'precip'],
   ['orage', 'Orage', '⛈', 'phen'], ['brouillard', 'Brouillard', '🌫', 'phen'], ['vent', 'Vent fort', '💨', 'phen'], ['tempete', 'Tempête', '🌪', 'phen'], ['ouragan', 'Ouragan', '🌀', 'phen'],
   ['cu', 'Cumulus de beau temps', '🌤', 'nuages'], ['tcu', 'Cumulus à croissance explosive (TCU)', '🔺', 'nuages'], ['st', 'Stratus (couche basse)', '▁', 'nuages'],
@@ -115,6 +115,12 @@ var CHIPS = [
 var PRECIP_SOL = 'les précipitations tombent de nuages épais qui cachent le soleil';
 var NO = [
   ['jour', 'nuit', 'on ne peut pas être à la fois de jour et de nuit'],
+  /* 17/12 : temps sec, combinable avec le jour OU la nuit, le soleil, le ciel dégagé, le vent, les cumulus, cirrus, turbulences */
+  ['sec', 'pluie', 'il ne pleut pas par temps sec'], ['sec', 'neige', 'il ne neige pas par temps sec'], ['sec', 'grele', 'l\'air sec ne donne ni nuage épais ni précipitation'],
+  ['sec', 'givrage', 'la bruine verglaçante demande un air saturé'], ['sec', 'orage', 'un orage demande un air chaud et humide'],
+  ['sec', 'brouillard', 'le brouillard demande un air saturé (humidité 100 %)'], ['sec', 'ouragan', 'un ouragan est un air tropical saturé'],
+  ['sec', 'tempete', 'une tempête apporte un ciel couvert et des pluies'], ['sec', 'st', 'une couche de stratus bas vient d\'un air humide'],
+  ['sec', 'nuageux', 'un ciel nuageux couvert vient d\'un air humide ; choisissez des cumulus ou des cirrus'], ['sec', 'tcu', 'la croissance explosive demande de l\'air humide et instable'],
   ['soleil', 'nuit', 'il n\'y a pas de soleil la nuit'],
   ['soleil', 'pluie', PRECIP_SOL], ['soleil', 'neige', PRECIP_SOL], ['soleil', 'grele', PRECIP_SOL], ['soleil', 'givrage', PRECIP_SOL],
   ['soleil', 'orage', 'un orage se forme sous un cumulonimbus qui cache le soleil'], ['soleil', 'tempete', 'une tempête se forme sous un ciel couvert'],
@@ -157,7 +163,7 @@ function inc0(set){ return INCS.filter(function(x){ return x[3].some(function(w)
 /* METAR composé à partir des éléments cochés (un seul élément : exactement le scénario d'origine) */
 var ONE = { soleil: 'sec', degage: 'sec', nuageux: 'nuageux', pluie: 'pluie', neige: 'neige', grele: 'grele', givrage: 'givrage', orage: 'orage', brouillard: 'brouillard', vent: 'vent', tempete: 'tempete', ouragan: 'ouragan' };
 function wxOnly(set){ return set.filter(function(k){ return k !== 'jour' && k !== 'nuit'; }); }
-function presetOf(set){ var w = wxOnly(set); if (!w.length) return 'reel'; if (w.length === 1 || (w.length === 2 && w.indexOf('soleil') >= 0 && w.indexOf('degage') >= 0)) return ONE[w[0]]; return null; }
+function presetOf(set){ var w = wxOnly(set); if (!w.length) return 'reel'; if (w.indexOf('sec') >= 0 && w.every(function(k){ return k === 'sec' || k === 'soleil' || k === 'degage'; })) return 'sec'; if (w.length === 1 || (w.length === 2 && w.indexOf('soleil') >= 0 && w.indexOf('degage') >= 0)) return ONE[w[0]]; return null; }
 function metarCombo(icao, set, I){
   I = I || INC.on;
   var r = (MET.real && MET.real[icao]) || WXS.met[icao] || {}, dir = r.vrb || !r.spd ? 240 : r.dir, T0 = r.temp == null ? 15 : r.temp, q = r.qnh || 1013,
@@ -192,7 +198,7 @@ function metarCombo(icao, set, I){
   var cls = Object.keys(lo).map(function(k){ return lo[k]; }).sort(function(a, b){ return a[1] - b[1]; });
   if (I.minima && !cls.some(function(c){ return c[0] === 'VV'; })) cls.unshift(['VV', 1]);
   var clouds = cls.map(function(c, i){ return c[0] + pad(c[1], 3) + ((cb || tcu) && c[0] !== 'VV' && i === cls.findIndex(function(x){ return x[0] !== 'VV'; }) ? (cb ? 'CB' : 'TCU') : ''); }).join(' ');
-  var cavok = !wx.length && !cls.length && vis >= 9999, dp = fz || has('brouillard') ? t : t - (has('pluie') || ts ? 2 : 6);
+  var cavok = !wx.length && !cls.length && vis >= 9999, dp = fz || has('brouillard') ? t : t - (has('pluie') || ts ? 2 : 6); if (has('sec')) dp = Math.min(dp, t - 16);
   var qq = (q + Math.max(-45, dq)), Q = icao[0] === 'K' ? 'A' + pad(Math.round(qq / 33.8639 * 100), 4) : 'Q' + pad(qq, 4);
   return ['METAR', icao, stamp(), D + pad(sp) + (gu > sp ? 'G' + pad(gu) : '') + 'KT', cavok ? 'CAVOK' : pad(vis, 4), wx.join(' '), cavok ? '' : clouds, tmp(t) + '/' + tmp(Math.min(dp, t)), Q].filter(Boolean).join(' ');
 }
@@ -219,17 +225,19 @@ function applySet(set){
   flash(exName() + ' [SIMULÉ]', 'am');
   try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
 }
-function toggle(k){ MET.user = true;
+function toggle(k){ MET.user = true; if (k === 'sec') MET.secUser = MET.set.indexOf('sec') < 0;   /* 17/12 : temps sec coché par l'élève = condition imposée */
   var set = MET.set.slice(), i = set.indexOf(k);
   if (i >= 0) set.splice(i, 1);
-  else { var w = why(k, set); if (w && skyOnly(k, set)) { set = set.filter(function(x){ return SKY_K.indexOf(x) < 0; }); w = ''; }   /* 14/12 : orage, pluie… remplacent le ciel dégagé (par défaut ou choisi) */
+  else { var w = why(k, set); if (w && skyOnly(k, set)) { var sk = skyK(); set = set.filter(function(x){ return sk.indexOf(x) < 0; }); w = ''; }   /* 14/12 : orage, pluie… remplacent le ciel dégagé (par défaut ou choisi) */
     if (w) { flash('Impossible : ' + w, 'red'); return w; } set.push(k); }
   applySet(set); return '';
 }
 var SKY_K = ['soleil', 'degage'];
-function skyOnly(k, set){ return !!why(k, set) && !why(k, set.filter(function(x){ return SKY_K.indexOf(x) < 0; })); }
+/* le temps sec de la météo par défaut se remplace comme le ciel par défaut ; coché par l'élève, il reste une condition */
+function skyK(){ return MET.secUser ? SKY_K : SKY_K.concat(['sec']); }
+function skyOnly(k, set){ var sk = skyK(); return !!why(k, set) && !why(k, set.filter(function(x){ return sk.indexOf(x) < 0; })); }
 function incToggle(k){ var av = inc0(MET.set); if (av.indexOf(k) < 0) return; if (INC.on[k]) delete INC.on[k]; else { INC.on[k] = 1; if (k === 'ws') MET.wsLast = -1e9; if (k === 'foudre') MET.lastStrike = 0; } applySet(MET.set); }
-var NAMES = { cu: 'cumulus', tcu: 'cumulus à croissance explosive', st: 'stratus', sc: 'stratocumulus', ac: 'nuages moyens', ci: 'cirrus', lent: 'nuages lenticulaires', cat: 'turbulence en air clair', meca: 'turbulence mécanique', therm: 'turbulence thermique', sillage: 'turbulence de sillage', soleil: 'soleil', degage: 'ciel dégagé', nuageux: 'nuages', pluie: 'pluie', neige: 'neige', grele: 'grêle', givrage: 'bruine verglaçante', orage: 'orage', brouillard: 'brouillard', vent: 'vent fort', tempete: 'tempête', ouragan: 'ouragan' };
+var NAMES = { sec: 'air sec', cu: 'cumulus', tcu: 'cumulus à croissance explosive', st: 'stratus', sc: 'stratocumulus', ac: 'nuages moyens', ci: 'cirrus', lent: 'nuages lenticulaires', cat: 'turbulence en air clair', meca: 'turbulence mécanique', therm: 'turbulence thermique', sillage: 'turbulence de sillage', soleil: 'soleil', degage: 'ciel dégagé', nuageux: 'nuages', pluie: 'pluie', neige: 'neige', grele: 'grêle', givrage: 'bruine verglaçante', orage: 'orage', brouillard: 'brouillard', vent: 'vent fort', tempete: 'tempête', ouragan: 'ouragan' };
 function list(a){ return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1]; }
 function exName(){
   var w = wxOnly(MET.set).map(function(k){ return NAMES[k]; }), n = MET.set.indexOf('nuit') >= 0 ? ' de nuit' : MET.set.indexOf('jour') >= 0 ? ' de jour' : '';
@@ -607,12 +615,12 @@ try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.ge
 /* 16/12 16:40 : météo par défaut à CHAQUE vol, pour tous les aéronefs (pas seulement au premier) : soleil, air sec, vent calme le jour ;
    ciel dégagé, air frais et sec, vent calme la nuit — sauf si l'élève a lui-même choisi une météo. */
 function calm(){ try { if (MET.user || !MET.defaut || typeof WXR === 'undefined') return; if (WXR.cells) WXR.cells.length = 0; WXR.turb = 0; } catch (e) {} }   /* temps par défaut : aucun orage ni averse sur la route */
-function defWx(){ try { if (MET.user) return; MET.k = null; applySet([isNight() ? 'degage' : 'soleil']); MET.defaut = true; calm(); } catch (e) {} }
+function defWx(){ try { if (MET.user) return; MET.k = null; MET.secUser = false; applySet(isNight() ? ['degage', 'sec'] : ['soleil', 'sec']); MET.defaut = true; calm(); } catch (e) {} }
 var wbD = window.wxBuild; if (typeof wbD === 'function') window.wxBuild = function(){ var r = wbD.apply(this, arguments); calm(); return r; };
 setInterval(calm, 2000);
 if (typeof startMission === 'function') { var _smW = startMission; startMission = function(){ var r = _smW.apply(this, arguments); setTimeout(defWx, 300); setTimeout(defWx, 2500); return r; };
   try { var gbW = document.getElementById('go'); if (gbW) gbW.onclick = function(){ startMission(); }; } catch (e) {} }
-window.__PS_WXMOD__.defWx = defWx; window.__PS_WXMOD__.resetUser = function(){ MET.user = false; };
+window.__PS_WXMOD__.defWx = defWx; window.__PS_WXMOD__.resetUser = function(){ MET.user = false; MET.secUser = false; };
 })();`;
 
 export function installMeteoExt(frame: HTMLIFrameElement | null): boolean {

@@ -78,7 +78,8 @@ const EXT = String.raw`(function(){
     var M = window.__PS_WXMOD__, ex = M.extras(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
     var h = '<div class="hd"><b>⚡ Imprévus météorologiques</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🌦 Météo préparée en salle : ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
-      + '<p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
+      + '<h4>🌦 Météo <small>— cochez ou décochez ; les combinaisons impossibles sont grisées avec la raison</small></h4>' + chipsHtml(M, M.set())
+      + '<h4>⚡ Imprévus</h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
     M.IMP.forEach(function(d){ var n = ex.filter(function(e){ return e.k === d[0]; }).length;
       h += '<button type="button" class="k ic' + (n ? ' on' : '') + '" data-imp="' + d[0] + '"><span class="t"><b>' + (n ? '✓ ' : '') + esc(d[1]) + '</b><span>À décider : ' + esc(d[6]) + '</span></span></button>'; });
     h += '</div>';
@@ -88,20 +89,23 @@ const EXT = String.raw`(function(){
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + '" data-inc="' + x[0] + '"><span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></span></button>'; });
     h += '</div><div class="bt"><button type="button" data-impclr="1">↺ Annuler les imprévus</button></div>';
     return h; }
+  /* 17/12 : choix conditionnés (cocher / décocher, combinaisons impossibles grisées avec la raison) — aussi dans la carte en vol */
+  function chipsHtml(M, set){ var h = '';
+    GROUPS.forEach(function(g){
+      h += '<div class="gl">' + g[1] + '</div><div class="ch">';
+      M.CHIPS.filter(function(c){ return c[3] === g[0]; }).forEach(function(c){
+        var isOn = set.indexOf(c[0]) >= 0, w = isOn || (M.skyOnly && M.skyOnly(c[0], set)) ? '' : M.why(c[0], set);
+        h += '<button type="button" class="k' + (isOn ? ' on' : '') + (w ? ' no' : '') + '" data-chip="' + c[0] + '"' + (w ? ' aria-disabled="true" title="' + esc(w) + '"' : '') + ' aria-pressed="' + isOn + '">'
+          + '<span>' + (isOn ? '✓ ' : '') + c[2] + ' ' + c[1] + (c[0] === 'degage' ? ' <small style="color:#94a3b8">(bleu le jour, étoilé la nuit)</small>' : '') + '</span>' + (w ? '<small>Impossible : ' + esc(w) + '</small>' : '') + '</button>';
+      });
+      h += '</div>'; });
+    return h; }
   function html(){
     var M = window.__PS_WXMOD__, set = M.set(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
     var h = '<div class="hd"><b>⚠ Incidents et exercices</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🎯 ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
       + '<h4>🌦 Météo <small>— cochez ou décochez : chaque choix s\'applique tout de suite</small></h4>';
-    GROUPS.forEach(function(g){
-      h += '<div class="gl">' + g[1] + '</div><div class="ch">';
-      M.CHIPS.filter(function(c){ return c[3] === g[0]; }).forEach(function(c){
-        var isOn = set.indexOf(c[0]) >= 0, w = isOn || (M.skyOnly && M.skyOnly(c[0], set)) ? '' : M.why(c[0], set);   /* incompatible seulement avec le ciel dégagé : reste cliquable, le remplace */
-        h += '<button type="button" class="k' + (isOn ? ' on' : '') + (w ? ' no' : '') + '" data-chip="' + c[0] + '"' + (w ? ' aria-disabled="true" title="' + esc(w) + '"' : '') + ' aria-pressed="' + isOn + '">'
-          + '<span>' + c[2] + ' ' + c[1] + (c[0] === 'degage' ? ' <small style="color:#94a3b8">(bleu le jour, étoilé la nuit)</small>' : '') + '</span>' + (w ? '<small>Impossible : ' + esc(w) + '</small>' : '') + '</button>';
-      });
-      h += '</div>';
-    });
+    h += chipsHtml(M, set);
     h += '<h4>📍 Emplacement <small>— touchez la carte pour placer la météo, ou choisissez</small></h4>' + mini() + '<div class="ch" style="margin-top:6px">'
       + [['all', 'Tout le parcours'], ['ahead', 'Devant l\'avion'], ['dep', 'Au départ'], ['dest', 'À l\'arrivée']].map(function(b){ var L = M.loc(), on = b[0] === 'all' ? !L : L && L.k === b[0];
           return '<button type="button" class="k' + (on ? ' on' : '') + '" data-loc="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';

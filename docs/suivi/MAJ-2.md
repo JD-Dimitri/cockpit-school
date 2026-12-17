@@ -384,3 +384,16 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
     - bombardier d'eau H125 (remplir en stationnaire, 3 largages sur le feu) ;
     - photographie aérienne C172 (châteaux de Versailles et de Rambouillet, photo réelle de la vue notée sur 5) ;
     - repères 3D : panneau H, fumée, cercle cible.
+
+## 17/12 06:41 — Choix météo conditionnés : « Temps sec » et carte en vol
+- Nouvelle puce « 🏜 Temps sec (air sec) » dans le groupe Ciel :
+  - combinable avec jour ou nuit, soleil, ciel dégagé, vent, cumulus, cirrus, altocumulus, lenticulaires et turbulences ;
+  - impossible avec pluie, neige, grêle, bruine verglaçante, orage, brouillard, tempête, ouragan, stratus, nuageux et TCU ; la raison est affichée sur la puce grisée.
+- Jour et nuit restent exclusifs.
+- METAR : point de rosée au moins 16 °C sous la température par temps sec.
+- Météo par défaut = soleil (ou ciel dégagé) + temps sec, puces cochées. Comme le ciel par défaut, ce temps sec est remplacé si l'on choisit pluie ou orage. Coché par l'élève, il devient une condition : les choix incompatibles sont refusés.
+- La carte météo en vol (« Imprévus ») montre aussi les choix conditionnés, en plus des imprévus.
+- Tests :
+  - nouveau test du temps sec 13/13 ;
+  - incidents 33/33, préparation 20/20, météo par pays 32/32, accueil 50/50, téléphone 20/20 ;
+  - météo 3D (gouttes de pluie sur le pare-brise) 9/9, relancé après le dernier changement de la météo par défaut.
