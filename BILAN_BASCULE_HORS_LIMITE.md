@@ -2,6 +2,23 @@
 
 Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.
 
+## Reprise au 17/12/2026 (prioritaire sur les sections datées plus bas)
+
+- **Branche active :** `realistic-3d-immersion` (seule branche autorisée par GO_3D_SUP).
+  - Avancée par fast-forward jusqu'à `meteo-pays` (000f7ca), puis complétée par le lot du 17/12.
+  - Rien n'est fusionné dans `main`. Rien n'est déployé.
+- **Dernier commit :** voir `git log -1 origin/realistic-3d-immersion`.
+- **Fait le 17/12 :**
+  - intérieurs OSM des aérogares (`interieurs.ts`) ;
+  - montée en cabine sans disparition (`cabembarq.ts`) : manifeste, coffres articulés, sacs sous le siège ;
+  - conversations à voix d'hommes et de femmes, adaptées au parcours (`conversations.ts`) ;
+  - transitions floutées avec bouton Retour (`transition.ts`).
+- **Registre :** `docs/r3di/GO_3D_SUP.md`, lots P, T, V et B.
+- **Prochaine action :**
+  - corriger les 5 écarts mobiles de `trans.py` ;
+  - laisser passer 12A / 12B / 12C ;
+  - auditer les vitrages (lot V).
+
 ## Projet
 
 Cockpit School : simulateur de cockpit et école de pilotage dans le navigateur. Le modèle de référence est l'A320. L'interface est en français, avec la priorité au mobile.

@@ -157,3 +157,63 @@ ce registre les complète, il ne les remplace pas.
 
 Rendu navigateur sur téléphone : pas de lancer de rayons ni de nuages volumétriques lourds. Le niveau visé
 est atteint par la lumière, la nuit, les halos et les animations. Sur téléphone, chaque effet a une version allégée.
+
+## Lots du 17/12/2026 (branche `realistic-3d-immersion`)
+
+Quatre cahiers des charges ont été reçus le 17/12/2026 entre 10:33 et 10:47 :
+- §00 à 15 : réalisme des passagers ;
+- §28 à 42 : transitions et cohérence des parcours ;
+- §45 à 58 : vitrages et hublots ;
+- §59 à 75 : intérieurs de tous les bâtiments.
+
+Ce registre garde le texte d'origine ; seuls les statuts évoluent.
+
+### Lot P — Réalisme des passagers (§00–15)
+| Id | Exigence | Statut |
+|----|----------|--------|
+| P02 | Manifeste centralisé : PAX-nnnn, nom, siège / rangée / lettre, ordre, état, bagages, anomalies (siège double ou inexistant) | FAIT (`cabembarq.ts`, `__PS_MANIFEST__`) — à tester |
+| P03 | Configuration cabine par appareil (rangées, lettres, allées) | EXISTANT (moteur `CABLAY`) ; numéros de rangées sur les portes des coffres : FAIT |
+| P04 | Personnages réalistes, diversité, pas de clones | EXISTANT (`humains.ts` : graine nom + siège, même apparence passerelle → cabine → assis) ; respiration et regard : À FAIRE |
+| P05 | Arrivée progressive, file, attente si blocage, salut | FAIT (passerelle + allée, blocage, salut de tête) |
+| P06 | Recherche du siège, hésitation, variations individuelles | FAIT (`cherche`, tempérament tiré du nom) |
+| P07 | Bagages entités persistantes (types, propriétaire, états) | FAIT : valise cabine, sac à dos, sac à main, sacoche, avec leurs états |
+| P08 | Coffres articulés : porte à charnière, ouverture, réservation, capacité, coffre voisin si plein, soute | FAIT ; fermeture par le PNC à la fin : FAIT |
+| P09 | Petit sac gardé, sous le siège de devant (sur les genoux au 1er rang) | FAIT |
+| P10 | Laisser passer (12A avec 12B et 12C assis) | À FAIRE |
+| P11–P12 | Installation décomposée, ceinture modélisée avec clic | PARTIEL (geste « s'asseoir » ; ceinture en état logique seulement) |
+| P13 | Vie à bord après installation | EXISTANT partiel (assis, parle, hoche la tête) |
+| P14 | PNC qui interagissent | PARTIEL (accueil, fermeture des coffres) |
+| P15 | Son spatialisé | À FAIRE |
+
+### Lot T — Transitions et cohérence des parcours (§28–42)
+| Id | Exigence | Statut |
+|----|----------|--------|
+| T29–T31 | Transition universelle : flou plein écran, voile, icône d'avion SVG pulsée au centre, réglages centralisés, réduction des animations | FAIT (`transition.ts`) |
+| T32 | Durée selon la préparation réelle (images rendues, caméra stable), minimum anti-flash, délai maximal | FAIT ; préchargement des étapes voisines : À FAIRE |
+| T34 | Bouton « ← Retour » (historique réel), désactivé à la 1re étape, Alt + ← | FAIT |
+| T35 | Mémorisation et restauration (position, assiette, vitesse, moteurs, train, volets, vue, regard), recommencer l'étape | FAIT (essentiel) ; coffres, passagers et checklists dans l'instantané : À FAIRE |
+| T36–T37 | Contrat de configuration par étape, étapes sautées ≠ réussies | À FAIRE (audit des parcours) |
+| T38 | Son atténué pendant la transition | FAIT (volume général) |
+| T39 | Pas de flou sur les avancées automatiques ou continues | FAIT (seules les navigations de l'élève) |
+| T41 | Erreur : message, Réessayer, Revenir | FAIT |
+
+### Lot V — Vitrages et hublots (§45–58)
+| Id | Exigence | Statut |
+|----|----------|--------|
+| V47–V49 | Hublots : ouvertures réelles, correspondance intérieur / extérieur, définition commune | À AUDITER (`hublots.ts`, `exterieur3d.ts` existants) |
+| V50–V51 | Vitrages du cockpit fidèles par appareil, montants qui masquent | À AUDITER (Rafale fait le 16/12) |
+| V52–V53 | Verre physique (Fresnel, reflets), météo sur les vitres | PARTIEL (pluie et essuie-glaces : FAIT, S2.1–S2.2) |
+| V54 | Stores manœuvrés par les passagers, visibles des deux côtés | À FAIRE |
+| V57 | Tests visuels VIT-01 à VIT-30 | À FAIRE |
+
+### Lot B — Intérieurs de tous les bâtiments (§59–75)
+| Id | Exigence | Statut |
+|----|----------|--------|
+| B61 | Registre des bâtiments (OSM : type, position, dimensions) | PARTIEL (données `aeroports.json`) ; registre exposé : À FAIRE |
+| B62 | Aérogares : hall, enregistrement, portes d'embarquement, baies sur le tarmac | FAIT (`interieurs.ts`, 17/12 09:47) ; zones de contrôle, arrivées, carrousels : À FAIRE |
+| B63–B64 | École de pilotage, salles de briefing et de débriefing reliées au vol | PARTIEL (salle de préparation et bâtiment-type, `salle3d.ts`) |
+| B65 | Hangars : charpente, portes articulées | À FAIRE |
+| B66 | Tour de contrôle : vigie avec vue réelle | À FAIRE |
+| B67–B68 | Autres bâtiments et bâtiments hors aéroport (génération déterministe par type) | À FAIRE |
+| B71 | Escaliers, ascenseurs, escaliers mécaniques, tapis roulants | À FAIRE |
+| B74–B75 | Continuité terminal → avion (même passager, même équipage) | PARTIEL (passerelle → cabine → siège) |

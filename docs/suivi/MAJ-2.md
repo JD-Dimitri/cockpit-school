@@ -475,3 +475,24 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - conversations assemblées au hasard (thème × amorce × réponse × relance × détails personnels) ; 7 sur 10 parlent de la destination ; une réplique déjà entendue n'est pas redite tant qu'il en reste d'autres (mémoire de 400 répliques).
 - Sous-titres dans une bulle déplaçable ; bouton « 💬 Conversations » pour couper ou remettre.
 - Test : 14/14. Sur 40 conversations, 101 à 115 répliques différentes ; destination citée dans 19 à 23 conversations ; timbres distincts.
+
+## 17/12/2026 — 10:33 → 11:xx — Branche `realistic-3d-immersion` (GO_3D_SUP)
+
+- **Transition universelle** (`transition.ts`, §28–42) :
+  - flou plein écran avec l'icône d'avion SVG au centre, à chaque changement d'étape demandé par l'élève ;
+  - durée calée sur la préparation réelle (images rendues, caméra stable), entre 700 ms et 9 s ;
+  - bouton « ← Retour » avec historique et restauration de l'état de l'avion, bouton « ↻ » pour recommencer l'étape, raccourci Alt + ← ;
+  - erreur : message avec Réessayer / Revenir ; pas de flou pendant le vol continu.
+  - Test `trans.py` : **15/20** (5 écarts sur mobile : avance automatique et historique, à reprendre).
+- **Réalisme passagers** (`cabembarq.ts`, §00–15) :
+  - manifeste `__PS_MANIFEST__` : PAX-nnnn, siège, rangée, lettre, état, bagages, anomalies ;
+  - coffres à bagages articulés : 28 portes sur l'A320, numéros de rangées, capacité, réservation ; la porte s'ouvre, la valise est soulevée puis glissée dans un coffre précis, et la valise part en soute si les coffres sont pleins ;
+  - sac personnel (à dos, à main, sacoche) visible, puis glissé sous le siège de devant (sur les genoux au 1er rang) ;
+  - le PNC referme les coffres en fin d'embarquement.
+  - Test `embq.py` : **12/12**.
+- **Registre** : lots P, T, V, B inscrits dans `docs/r3di/GO_3D_SUP.md` avec leurs statuts.
+- **Restant** :
+  - laisser passer (12A / 12B / 12C), ceinture modélisée, son spatialisé ;
+  - vitrages VIT-01 à 30 ;
+  - hangars, tour, écoles, bâtiments hors aéroport ;
+  - audit des contrats d'étape.
