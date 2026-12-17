@@ -496,3 +496,13 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - vitrages VIT-01 à 30 ;
   - hangars, tour, écoles, bâtiments hors aéroport ;
   - audit des contrats d'étape.
+
+## 17/12/2026 12:11 → 13:xx — « Go 12a..12c hublots et cockpit » (branche `realistic-3d-immersion`)
+
+- **Laisser passer** (`cabembarq.ts`) : le passager du hublot attend dans l'allée, ses voisins assis (couloir puis milieu) se lèvent, sortent, reculent derrière le rang, puis reviennent dans l'ordre inverse. Les voisins restent les mêmes personnages (même graine), le manifeste est tenu à jour et une phrase d'excuse est échangée. Test `e2e_cabine_passage.py` **8/8**.
+- **Hublots** (`vitrages.ts`, nouveau) :
+  - un store par hublot, avec le même état dedans et dehors ;
+  - stores ouverts au roulage et sous 10 000 ft, manœuvrés par les passagers en croisière ;
+  - gouttes de pluie et givre sur les hublots.
+- **Poste** : vitres posées entre les montants pour chaque famille d'appareils, avec reflets de jour et, la nuit, reflets des écrans.
+- Test `e2e_vitrages.py` **17/17**.

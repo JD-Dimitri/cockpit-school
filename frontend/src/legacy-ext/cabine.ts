@@ -284,7 +284,8 @@ function cockpitDoor(){ var C = cam(), D = doorMesh(), S2y = CB.seats ? CB.seats
     setTimeout(function(){ try { if (typeof door === 'function') door('ck'); } catch (e) {}
     var t1 = performance.now(); (function o(){ var q = Math.min(1, (performance.now() - t1) / 1600); D.h.rotation.y = 1.75 * (1 - Math.pow(1 - q, 2));   /* s'ouvre vers le poste */ D.open = q;
       if (q < 1) requestAnimationFrame(o); else setTimeout(function(){ D.busy = false; try { setView('ck'); } catch (e) {} }, 900); })(); }, 600); })(); }   /* arrêt devant la porte, ouverture, puis on entre */
-setInterval(function(){ try { if (typeof view === 'undefined') return; if (view === 'cab') { doorMesh(); if (DOOR && DOOR.hid && !DOOR.open && !DOOR.busy) { DOOR.hid.forEach(function(o){ o.visible = true; }); DOOR.hid = null; } } else if (DOOR && DOOR.open) { DOOR.h.rotation.y = 0; DOOR.open = 0; } } catch (e) {} }, 1000);
+setInterval(function(){ try { if (typeof view === 'undefined') return; if (view === 'cab') { doorMesh(); if (DOOR && DOOR.open && !DOOR.busy) { DOOR.h.rotation.y = 0; DOOR.open = 0; }   /* 17/12 : retour en cabine avant le relevé suivant : la porte se referme quand même */
+      if (DOOR && DOOR.hid && !DOOR.open && !DOOR.busy) { DOOR.hid.forEach(function(o){ o.visible = true; }); DOOR.hid = null; } } else if (DOOR && DOOR.open) { DOOR.h.rotation.y = 0; DOOR.open = 0; } } catch (e) {} }, 1000);
 CB.cockpitDoor = cockpitDoor; CB.door = function(){ return DOOR; };
 // toucher le haut / le bas de la vue : un rang vers l'avant / l'arrière (sans gêner le regard à la souris : simple toucher, sans glisser)
 var down = null;

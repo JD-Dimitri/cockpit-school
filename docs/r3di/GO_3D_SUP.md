@@ -179,7 +179,7 @@ Ce registre garde le texte d'origine ; seuls les statuts évoluent.
 | P07 | Bagages entités persistantes (types, propriétaire, états) | FAIT : valise cabine, sac à dos, sac à main, sacoche, avec leurs états |
 | P08 | Coffres articulés : porte à charnière, ouverture, réservation, capacité, coffre voisin si plein, soute | FAIT ; fermeture par le PNC à la fin : FAIT |
 | P09 | Petit sac gardé, sous le siège de devant (sur les genoux au 1er rang) | FAIT |
-| P10 | Laisser passer (12A avec 12B et 12C assis) | À FAIRE |
+| P10 | Laisser passer (12A avec 12B et 12C assis) | FAIT 17/12 12:11 (`cabembarq.ts`) : voisins qui se lèvent, sortent, reculent dans l'allée, attendent, reviennent dans l'ordre inverse, se rassoient ; échange de politesse ; test `e2e_cabine_passage.py` 8/8 |
 | P11–P12 | Installation décomposée, ceinture modélisée avec clic | PARTIEL (geste « s'asseoir » ; ceinture en état logique seulement) |
 | P13 | Vie à bord après installation | EXISTANT partiel (assis, parle, hoche la tête) |
 | P14 | PNC qui interagissent | PARTIEL (accueil, fermeture des coffres) |
@@ -200,11 +200,11 @@ Ce registre garde le texte d'origine ; seuls les statuts évoluent.
 ### Lot V — Vitrages et hublots (§45–58)
 | Id | Exigence | Statut |
 |----|----------|--------|
-| V47–V49 | Hublots : ouvertures réelles, correspondance intérieur / extérieur, définition commune | À AUDITER (`hublots.ts`, `exterieur3d.ts` existants) |
-| V50–V51 | Vitrages du cockpit fidèles par appareil, montants qui masquent | À AUDITER (Rafale fait le 16/12) |
-| V52–V53 | Verre physique (Fresnel, reflets), météo sur les vitres | PARTIEL (pluie et essuie-glaces : FAIT, S2.1–S2.2) |
-| V54 | Stores manœuvrés par les passagers, visibles des deux côtés | À FAIRE |
-| V57 | Tests visuels VIT-01 à VIT-30 | À FAIRE |
+| V47–V49 | Hublots : ouvertures réelles, correspondance intérieur / extérieur, définition commune | EXISTANT vérifié (`hublots.ts` : découpe au pochoir dedans et dehors) ; correspondance des stores hublot par hublot : FAIT (`vitrages.ts`) |
+| V50–V51 | Vitrages du cockpit fidèles par appareil, montants qui masquent | FAIT 17/12 (`vitrages.ts`) : vitres posées entre les montants existants ; 6 vitres sur A320 et 777, 4 sur Learjet 60, 5 sur Cessna 172 et sur les hélicoptères ; Rafale : verrière propre (16/12) ; formes [ESTIMÉ] |
+| V52–V53 | Verre physique (Fresnel, reflets), météo sur les vitres | FAIT (simplifié) : teinte, joint, reflet de jour, reflets des écrans la nuit, vitres latérales plus réfléchissantes ; gouttes sur les hublots (vers le bas au sol, vers l'arrière en vol), givre en croisière froide ; pare-brise : existant S2.1–S2.2 |
+| V54 | Stores manœuvrés par les passagers, visibles des deux côtés | FAIT (`vitrages.ts`) : état unique par hublot, règle PNC (ouverts au roulage et sous 10 000 ft), passagers au hublot en croisière (nuit, côté soleil) ; geste du bras : À FAIRE |
+| V57 | Tests visuels VIT-01 à VIT-30 | PARTIEL : `e2e_vitrages.py` 17/17 (stores dedans et dehors, pluie, vitres de 6 appareils, nuit) |
 
 ### Lot B — Intérieurs de tous les bâtiments (§59–75)
 | Id | Exigence | Statut |

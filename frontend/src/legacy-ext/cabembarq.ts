@@ -110,7 +110,7 @@ function bagHand(W){ var g = W.g, bag = W.bag; if (!bag || bag.parent !== g || !
 var last = performance.now();
 function tick(){ var now = performance.now(), Tt = Math.min(1, (now - last) / 1000); last = now; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; tick1(dt, now); } }
 function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.dirty && !BD.W.length && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {} } if (!BD.W.length) return; var K = cab(); if (!K) return; var fl = K.S2.floor;
-  binTick(dt); BD.W = BD.W.filter(function(W){ var pr = W.per; W.t += dt;
+  binTick(dt); BD.W = BD.W.filter(function(W){ var pr = W.per; W.t += dt; if (W.kind === 'voisin') return voisinTick(W, dt, K, fl);
     if (W.ph === 'marche') { var tg = W.P[W.i]; if (!tg) { W.ph = W.kind === 'pax' ? (pr.hes ? 'cherche' : (W.bag && pr.stow ? 'range' : 'glisse')) : 'fin'; W.t = 0; return true; }
       var dx = tg[0] - W.x, dz = tg[1] - W.z, d = Math.hypot(dx, dz); W.dz = Math.abs(dz) > 0.05 ? Math.sign(dz) : W.dz;
       var bl = d > 0.01 ? blocked(W, dx / d, dz / d) : null;
@@ -132,19 +132,54 @@ function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.di
         b.position.copy(u < 0.55 ? W.b0.clone().lerp(mid, u / 0.55) : mid.clone().lerp(dst, (u - 0.55) / 0.45)); b.quaternion.copy(W.q0).slerp(new T.Quaternion().setFromEuler(new T.Euler(0, 0, B.face * Math.PI / 2)), Math.min(1, u * 1.4));
         if (u >= 1 && B.contents.indexOf(W) < 0) { B.contents.push(W); (BD.bagObjs = BD.bagObjs || []).push(b); W.bag = null; lset(W.id, 'valise', 'RANGÉ EN COMPARTIMENT', 'coffre', B.id); } }
       if (W.t > tL + Math.max(1.2, pr.stow) + 0.5) { B.busy = null; W.ph = 'glisse'; W.t = 0; } }
+    else if (W.ph === 'glisse' && !W.pchk && W.kind === 'pax') { W.pchk = 1; var Bk = blockersOf(W, K); if (Bk.length) { startPass(W, K, Bk); W.ph = 'passage'; W.t = 0; } return true; }
+    else if (W.ph === 'passage') { /* recule d'un pas vers l'avant du rang, attend que les voisins soient sortis */ var G2 = W.grp;
+      if (G2.out < G2.n) { if (mv(W, W.xa, W.seat.z - 0.6, 0.5, dt)) { play(W, W.t < 3 ? 'Idle_Talking_Loop' : pr.wait); W.yaw = 0; } else play(W, 'Walk_Loop'); pset(W.id, 'currentAction', 'attend que ses voisins le laissent passer'); }
+      else { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.6, dt)) { W.ph = 'glisse'; W.t = 0; } } }
     else if (W.ph === 'glisse') { var sx = W.seat.x, dx2 = sx - W.x, st2 = Math.min(Math.abs(dx2), 0.55 * dt); W.x += Math.sign(dx2) * st2; W.yaw = dx2 > 0 ? Math.PI / 2 : -Math.PI / 2; play(W, 'Walk_Loop'); if (Math.abs(dx2) < 0.02) { W.ph = 'assoit'; W.t = 0; W.yaw = (window.__PS_CAB2__ && __PS_CAB2__.sitRy != null) ? __PS_CAB2__.sitRy : Math.PI; } }
-    else if (W.ph === 'assoit') { play(W, 'Sitting_Enter', 0.15); W.z += ((W.seat.z + ((__PS_CAB2__ && __PS_CAB2__.sitDz) || 0.1)) - W.z) * Math.min(1, dt * 3); if (W.t > 1.6) { W.ph = 'assis'; BD.st[W.id] = 'assis'; BD.seated++; BD.dirty = true; underSeat(W, K); pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'boardingStatus', 'INSTALLÉ'); pset(W.id, 'currentAction', 'assis'); drop(W); return false; } }
+    else if (W.ph === 'assoit') { play(W, 'Sitting_Enter', 0.15); W.z += ((W.seat.z + ((__PS_CAB2__ && __PS_CAB2__.sitDz) || 0.1)) - W.z) * Math.min(1, dt * 3); if (W.t > 1.6) { if (W.grp) W.grp.done = true; W.ph = 'assis'; BD.st[W.id] = 'assis'; BD.seated++; BD.dirty = true; underSeat(W, K); pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'boardingStatus', 'INSTALLÉ'); pset(W.id, 'currentAction', 'assis'); drop(W); return false; } }
     else if (W.ph === 'fin') { /* pilote : passe la porte du poste ; PNC : reste à l'office (l'hôtesse « fixe » prend le relais) */ drop(W); return false; }
     /* hochement de tête (réaction) et léger balancement propre à chacun */
     if (W.nod > 0) { W.nod -= dt; play(W, 'Yes', 0.15); if (W.nod <= 0) W.anim = ''; }
     var sw = W.ph === 'marche' && !W.wait ? Math.sin(W.t * 5.4 + pr.ph) * pr.sway : 0;
-    W.g.position.set(W.x + sw * Math.cos(W.yaw), fl, W.z - sw * Math.sin(W.yaw)); W.g.rotation.set(0, W.yaw, 0); if (W.ph === 'marche' || W.ph === 'cherche') bagHand(W); return true; });
+    W.g.position.set(W.x + sw * Math.cos(W.yaw), fl, W.z - sw * Math.sin(W.yaw)); W.g.rotation.set(0, W.yaw, 0); if (W.ph === 'marche' || W.ph === 'cherche') bagHand(W); return true; }); if (BD.add && BD.add.length) { BD.W = BD.W.concat(BD.add); BD.add = []; }
   if (BD.dirty && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { var CB = window.__PS_CAB2__; if (CB && CB.seats && CB.rebuild) CB.rebuild(); } catch (e) {} }
   if (BD.active && now - BD.t0 > 20 * 60000) BD.active = false; }
 /* GO_3D_SUP § 09 : sac gardé avec soi, glissé sous le siège de devant (sur les genoux au premier rang, faute de siège devant) */
 function underSeat(W, K){ var pb = W.pbag; if (!pb) return; var S2 = K.S2, seat = W.seat, front = S2.seats.some(function(s){ return Math.abs(s.x - seat.x) < 0.1 && s.z < seat.z - 0.3 && s.z > seat.z - 1.3 && s.cls !== 'CREW'; });
   K.S2.g.attach(pb); pb.rotation.set(0, Math.PI, 0); pb.scale.set(1, 1, 1); pb.position.set(seat.x, S2.floor, seat.z + (front ? -0.62 : -0.25)); pb.children.forEach(function(c){ c.position.x = 0; c.position.z = 0; c.position.y = front ? 0.14 : 0.6; c.rotation.set(0, 0, 0); });
   (BD.bagObjs = BD.bagObjs || []).push(pb); lset(W.id, 'perso', front ? 'RANGÉ SOUS LE SIÈGE' : 'TENU SUR LES GENOUX SI AUTORISÉ', front ? 'sous le siège de devant' : 'genoux'); W.pbag = null; }
+
+/* ---------- GO_3D_SUP § 10 : laisser passer (ex. 12A arrive, 12B et 12C déjà assis) ----------
+   Les voisins assis entre l'allée et le siège visé se lèvent (du plus proche de l'allée au plus éloigné), sortent dans l'allée,
+   reculent vers l'arrière ; le passager entre, s'assoit ; les voisins reviennent dans l'ordre inverse (le plus proche du hublot
+   d'abord) et se rassoient. Même personnage (même graine nom|siège) avant et après. */
+var PASS = BD.pass = { n: 0, log: [] };
+function blockersOf(W, K){ var S2 = K.S2, seat = W.seat, xa = W.xa, sd = Math.sign(seat.x - xa), L = (window.__PS_CAB2__ && __PS_CAB2__.list) || [];
+  return L.filter(function(p){ var s2 = p.s; if (!s2 || p.id === W.id || Math.abs(s2.z - seat.z) > 0.25) return false; if (Math.sign(s2.x - xa) !== sd || Math.abs(s2.x - xa) >= Math.abs(seat.x - xa) - 0.1) return false; var st = BD.st[norm(p.id)]; return st === 'assis' || st === undefined; /* hors de la liste en cours d'embarquement : déjà assis */ })
+    .sort(function(a, b){ return Math.abs(a.s.x - xa) - Math.abs(b.s.x - xa); }); }
+var EXC = [['Pardon, excusez-moi, je suis au {S}.', 'Bien sûr, je vous laisse passer.'], ['Désolé de vous déranger, ma place est au {S}.', 'Aucun souci, on se lève.'], ['Excusez-moi, je peux passer ? J\'ai le {S}.', 'Oui, attendez, je détache ma ceinture.'], ['Bonjour ! Je crois que je suis à côté de vous, au {S}.', 'Ah, allez-y, je sors.'], ['Pardon… le {S}, c\'est par là ?', 'Oui, c\'est le hublot, je vous laisse la place.']];
+function startPass(W, K, B){ var HU = window.__PS_HUMAN__, S2 = K.S2, n = B.length, grp = { done: false, n: n, out: 0, ids: [] }; W.grp = grp; PASS.n++;
+  B.forEach(function(p, i){ var id = norm(p.id); BD.st[id] = 'debout'; grp.ids.push(id); pset(id, 'currentAction', 'se lève pour laisser passer ' + W.id); pset(id, 'seatbeltFastened', false); pset(id, 'seated', false);
+    var h = HU && HU.ready() ? HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: p.k.charAt(0) === 'c', seed: hash(p.n + '|' + p.id) }) : null; if (!h) { grp.out++; BD.st[id] = 'assis'; return; }
+    var g = new T.Group(); g.add(h.obj); S2.g.add(g); var sdz = (__PS_CAB2__.sitDz != null ? __PS_CAB2__.sitDz : 0.1);
+    (BD.add = BD.add || []).push({ kind: 'voisin', g: g, h: h, id: id, name: p.n, seat: p.s, xa: W.xa, x: p.s.x, z: p.s.z + sdz, yaw: __PS_CAB2__.sitRy != null ? __PS_CAB2__.sitRy : Math.PI, ph: 'leve', t: -i * 0.8, anim: '', grp: grp,
+      slotZ: W.seat.z + 0.8 + 0.6 * (n - 1 - i), back: (n - 1 - i) * 0.9, per: { wait: ['Idle_Loop', 'Idle_FoldArms_Loop', 'Idle_LookAround_Loop'][Math.floor(rnd(hash(p.n), 9) * 3)] } }); });
+  PASS.log.push({ who: W.id, blockers: grp.ids.slice(), t: Math.round(performance.now()) }); if (PASS.log.length > 40) PASS.log.shift();
+  try { if (__PS_CAB2__.seatedTick) __PS_CAB2__.seatedTick(); if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {}
+  try { var CV = window.__PS_CONV__, b0 = B[0]; if (CV && CV.on && !CV.busy && view === 'cab') { var ex = EXC[Math.floor(hash(W.name + W.id) * EXC.length)], sx = function(n){ return window.__PS_SEXE__ ? (/f$/.test(__PS_SEXE__(n)) ? 'f' : 'm') : 'm'; };
+    CV.run({ where: 'Cabine · rang ' + (W.id.match(/\d+/) || [''])[0], pair: [{ n: W.name, sex: sx(W.name), lab: String(W.name).split(/\s+/)[1] || W.name, vol: 0.85 }, { n: b0.n, sex: (b0.k === 'f' || b0.k === 'cf') ? 'f' : 'm', lab: String(b0.n).split(/\s+/)[1] || b0.n, vol: 0.85 }], lines: [[0, ex[0].replace('{S}', W.id)], [1, ex[1]]] }); } } catch (e) {} }
+function mv(W, tx, tz, v, dt){ var dx = tx - W.x, dz = tz - W.z, d = Math.hypot(dx, dz); if (d < 0.02) { W.x = tx; W.z = tz; return true; } var st = Math.min(d, v * dt); W.x += dx / d * st; W.z += dz / d * st; W.yaw = Math.atan2(dx, dz); return false; }
+function voisinTick(W, dt, K, fl){ var G = W.grp, sdz = (__PS_CAB2__.sitDz != null ? __PS_CAB2__.sitDz : 0.1), sry = __PS_CAB2__.sitRy != null ? __PS_CAB2__.sitRy : Math.PI;
+  if (W.ph === 'leve') { if (W.t < 0) play(W, 'Sitting_Idle_Loop', 0); else { play(W, 'Sitting_Exit', 0.15); W.z += ((W.seat.z) - W.z) * Math.min(1, dt * 2); if (W.t > 1.1) { W.ph = 'sort'; W.t = 0; } } }
+  else if (W.ph === 'sort') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.5, dt)) { W.ph = 'recule'; W.t = 0; } }
+  else if (W.ph === 'recule') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.slotZ, 0.7, dt)) { W.ph = 'attend'; W.t = 0; G.out++; W.yaw = Math.PI; pset(W.id, 'currentAction', 'attend dans l\'allée'); } }
+  else if (W.ph === 'attend') { W.yaw = Math.PI; play(W, W.per.wait); if (G.done) { G.dt = (G.dt || 0); if (W.t > W.back && W.tw == null) W.tw = 0; if (W.tw != null) { W.ph = 'revient'; W.t = 0; } } else W.t = 0; }
+  else if (W.ph === 'revient') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.7, dt)) { W.ph = 'rentre'; W.t = 0; } }
+  else if (W.ph === 'rentre') { play(W, 'Walk_Loop'); if (mv(W, W.seat.x, W.seat.z, 0.45, dt)) { W.ph = 'rassoit'; W.t = 0; W.yaw = sry; } }
+  else if (W.ph === 'rassoit') { play(W, 'Sitting_Enter', 0.15); W.z += ((W.seat.z + sdz) - W.z) * Math.min(1, dt * 3); if (W.t > 1.6) { BD.st[W.id] = 'assis'; pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'currentAction', 'assis'); drop(W);
+      try { if (__PS_CAB2__.seatedTick) __PS_CAB2__.seatedTick(); if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {} return false; } }
+  W.g.position.set(W.x, fl, W.z); W.g.rotation.set(0, W.yaw, 0); return true; }
 function drop(W){ try { if (W.g && W.g.parent) W.g.parent.remove(W.g); if (W.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(W.h); } catch (e) {} }
 function clearW(){ BD.W.forEach(drop); BD.W = []; }
 setInterval(function(){ try { tick(); } catch (e) { BD.err = String(e && e.stack || e); } }, 33);
