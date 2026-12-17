@@ -264,6 +264,7 @@ function hazeFrame(){ if (typeof ACK === 'undefined' || typeof MODEL === 'undefi
 function ensureTex(){ var w = renderer.domElement.width, h = renderer.domElement.height; if (HZ.tex && HZ.w === w && HZ.h === h) return; if (HZ.tex) HZ.tex.dispose();
   HZ.tex = new T.DataTexture(new Uint8Array(w * h * 3), w, h, T.RGBFormat); HZ.tex.minFilter = HZ.tex.magFilter = T.LinearFilter; HZ.tex.generateMipmaps = false; HZ.w = w; HZ.h = h; HZ.u.tex.value = HZ.tex; HZ.u.res.value.set(w, h); }
 var _rr = renderer.render.bind(renderer), busy = false, last = performance.now();
+window.__PS_RR__ = _rr;   /* rendu brut, sans loupe ni mirage (vue extérieure des fenêtres de l'aérogare) */
 var HID = [];
 renderer.render = function(sc, cam){ if (LP.legOff && sc === scene) { try { if (GD && GD.markers) GD.markers.visible = false; } catch (e) {} }   /* légendes OFF : pastilles masquées quelle que soit la vue */
   var lo = LP.on && LP.hit && cam === camera && sc === scene; if (lo) { try { frame(); } catch (e) { err(e); }   /* la loupe a le dernier mot sur la caméra (après les corrections de collision, de tête, etc.) */

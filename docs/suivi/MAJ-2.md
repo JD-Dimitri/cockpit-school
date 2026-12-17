@@ -397,3 +397,23 @@ Incidents météorologiques : micro-rafale / cisaillement de vent (orage, grêle
   - nouveau test du temps sec 13/13 ;
   - incidents 33/33, préparation 20/20, météo par pays 32/32, accueil 50/50, téléphone 20/20 ;
   - météo 3D (gouttes de pluie sur le pare-brise) 9/9, relancé après le dernier changement de la météo par défaut.
+
+## 17/12 08:41 — Aérogare parcourable, fenêtres sur la vraie scène (heure, météo, piste)
+- Fenêtres « vivantes » (`salle3d.ts`) :
+  - la baie de la salle de préparation et la façade vitrée du hall montrent la vraie scène du simulateur : ciel, heure, soleil ou étoiles, brouillard, avions, piste ;
+  - point de vue : la façade de la vraie aérogare (OpenStreetMap) la plus proche de l'avion, 1 m devant la vitre, vers l'avion au poste ;
+  - sans aérogare connue : 80 m derrière l'avion, vers la piste la plus proche ;
+  - environ 2 images par seconde, seulement quand le bâtiment est affiché ;
+  - l'avion extérieur est visible même si l'élève est au poste, sans les pastilles du guide ;
+  - gouttes sur les vitres quand il pleut ;
+  - l'écran météo de la salle affiche les vrais METAR du simulateur.
+- Bâtiment parcourable :
+  - parcours : salle de préparation → porte battante (s'ouvre en avançant ou par le bouton) → couloir (affiche sécurité des vols) → hall d'embarquement (porte 12, 3 rangées de sièges, comptoir, écran des départs avec le vol, façade vitrée de 12 m, accès passerelle) ;
+  - le commandant se lève et marche, avec les animations debout et marche du personnage ;
+  - commandes : flèches ▲ ▼ ◀ ▶ à l'écran, flèches du clavier, Z Q S D ou W A S D ;
+  - glisser pour regarder ; vue derrière le personnage ou à ses yeux ;
+  - raccourcis : Table, Entrée, Fenêtre, Hall et pistes ;
+  - obstacles : murs, table, chaises, sièges, comptoir et porte fermée (consigne du 16/12) ;
+  - tant que le commandant est assis, toucher l'image change de vue (comme avant).
+- Dans tous les parcours : bouton « 🏢 Aérogare » (plein écran). Dans la salle de préparation : bouton « ⛶ Plein écran ».
+- Tests : nouveau test du bâtiment 20/20, sur PC et téléphone. Il vérifie notamment la vue réelle par la fenêtre, le passage de la porte, le hall, le mur, le plein écran et l'absence d'erreur.
