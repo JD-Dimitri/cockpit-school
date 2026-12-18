@@ -525,4 +525,32 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
     - Capture : `work/voir/femmes.png`.
     - Non-régression : humains 5/5, vivants 14/14, plafonnier_instr 50/50.
     - Reste : les ourlets dentelés (ceinture, chevilles), déjà présents avant ce changement.
+- 18/12 20:xx (Claude) : personnages (`humains.ts`), demandes de l'auteur 19:51 à 19:53.
+  - **Proportions** : femmes ≈ 18 % plus étroites de face, selon la capture de proportions acceptables fournie par l'auteur ; hommes inchangés.
+  - **Bras** :
+    - après chaque pas d'animation, les bras pendants sont ramenés le long du corps (écart latéral limité à ≈ 7°) ;
+    - poings desserrés : doigts relâchés vers la position de repos.
+    - Les gestes assis et les bras levés ne sont pas touchés.
+  - **Chaussures fermées** sur tous les personnages :
+    - empeigne, semelle, talon pour les femmes ; couleurs variées, noires pour l'équipage ;
+    - posées dans le repère de liaison de la peau, si bien qu'elles suivent le pied ;
+    - le pied nu est rentré à l'intérieur.
+  - **Vêtements moins collés** :
+    - gonflement du haut de 1,4 à 2,6 cm, du bas de 2 à 3 cm ;
+    - lissage du relief musculaire passé de 40 à 70 passes.
+  - Captures : `work/voir/femmes.png` (face), `work/voir/pieds.png` (profil des chaussures).
+  - Tests :
+
+| Test | Résultat |
+|---|---|
+| `cabine_geometry.cjs` | 360 poses OK |
+| humains | 5/5 |
+| vivants | 14/14 |
+| cabine3d | 10/10 |
+| vie_abord | 16/16 |
+| embarquement | 54/54 au 2e passage (1er : document du manifeste pas encore enregistré, minuterie) |
+
+  - Reste :
+    - vrais vêtements séparés (veste, jupe, plis) ;
+    - ourlets dentelés à la ceinture et aux chevilles.
 

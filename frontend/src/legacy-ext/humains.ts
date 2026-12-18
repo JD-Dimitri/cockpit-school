@@ -72,7 +72,7 @@ function drape(g, reg, root){ var P = g.attributes.position, n = P.count, dq = P
   for (var t = 0; t < tri; t += 3) { var A = can[gi(t)], B = can[gi(t + 1)], C = can[gi(t + 2)]; addE(A, B); addE(B, A); addE(B, C); addE(C, B); addE(A, C); addE(C, A); }
   var cur = new Float32Array(nc * 3), cloth = new Uint8Array(nc); for (var q = 0; q < nc; q++) { var r0 = rep[q]; cur[q * 3] = pos[r0 * 3]; cur[q * 3 + 1] = pos[r0 * 3 + 1]; cur[q * 3 + 2] = pos[r0 * 3 + 2]; cloth[q] = reg[r0] < 1.5 ? 1 : 0; }
   var orig = cur.slice(), tmp = new Float32Array(nc * 3);
-  for (var it = 0; it < 40; it++) { var lam = it % 2 ? -0.53 : 0.5; tmp.set(cur);
+  for (var it = 0; it < 70; it++) { var lam = it % 2 ? -0.53 : 0.5; tmp.set(cur);
     for (var v = 0; v < nc; v++) { if (!cloth[v] || !nb[v].length) continue; var L = nb[v], sx = 0, sy = 0, sz = 0; for (var u = 0; u < L.length; u++) { sx += tmp[L[u] * 3]; sy += tmp[L[u] * 3 + 1]; sz += tmp[L[u] * 3 + 2]; }
       cur[v * 3] = tmp[v * 3] + lam * (sx / L.length - tmp[v * 3]); cur[v * 3 + 1] = tmp[v * 3 + 1] + lam * (sy / L.length - tmp[v * 3 + 1]); cur[v * 3 + 2] = tmp[v * 3 + 2] + lam * (sz / L.length - tmp[v * 3 + 2]); } }
   var d = new Float32Array(n * 3); for (var w = 0; w < n; w++) { var cc = can[w]; d[w * 3] = cur[cc * 3] - orig[cc * 3]; d[w * 3 + 1] = cur[cc * 3 + 1] - orig[cc * 3 + 1]; d[w * 3 + 2] = cur[cc * 3 + 2] - orig[cc * 3 + 2]; }
@@ -92,8 +92,8 @@ function prep(root){ root.traverse(function(o){ if (!o.isSkinnedMesh) return; o.
         root.userData.head = { name: hd.name, r: rW, topW: topW.clone() }; } } } catch (e) { console.warn('R3DI tête', e); }
   }); return root; }
 function mat(base, c){ var m = base.clone(); m.skinning = true; m.transparent = false; m.opacity = 1; m.depthTest = true; m.depthWrite = true; m.side = THREE.DoubleSide; m.alphaTest = 0; m.userData.cols = [new THREE.Color(c.top), new THREE.Color(c.pants), new THREE.Color(c.skin), new THREE.Color(c.shoes)];
-  m.onBeforeCompile = function(sh){ sh.uniforms.uCols = { value: m.userData.cols }; sh.uniforms.uFab = { value: c.fab ? 1 : 0 }; sh.uniforms.uSm = { value: 1 }; sh.uniforms.uUpm = { value: c.upm || 1 }; sh.uniforms.uInfT = { value: 0.014 }; sh.uniforms.uInfL = { value: 0.02 }; sh.uniforms.uThin = { value: c.f ? 0.006 : 0.004 }; sh.uniforms.uSkinInf = { value: c.f ? 0.0045 : 0.003 };   /* 18/12/2026 (auteur : « membres souples et pas très fins, voir les femmes ») : amincissement féminin ramené de 3,6 à 0,6 cm, bras et jambes nus légèrement étoffés */
-    sh.vertexShader = 'attribute float aReg;\nattribute vec3 aSm;\nuniform float uSm, uUpm, uInfT, uInfL, uThin, uSkinInf;\nvarying float vReg;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvReg = aReg;\nif (aReg < 1.5) { transformed += aSm * uSm + normalize(normal) * ((aReg < 0.5 ? uInfT : uInfL) - uThin) * uUpm; }\nelse if (aReg < 2.5) { transformed += normalize(normal) * uSkinInf; }');   /* vêtements : drapé + gonflement ; femmes : amincissement */
+  m.onBeforeCompile = function(sh){ sh.uniforms.uCols = { value: m.userData.cols }; sh.uniforms.uFab = { value: c.fab ? 1 : 0 }; sh.uniforms.uSm = { value: 1 }; sh.uniforms.uUpm = { value: c.upm || 1 }; sh.uniforms.uInfT = { value: 0.026 }; sh.uniforms.uInfL = { value: 0.03 };   /* vêtements plus amples (auteur : « pas de vêtement collé ») */ sh.uniforms.uThin = { value: c.f ? 0.006 : 0.004 }; sh.uniforms.uSkinInf = { value: c.f ? 0.0045 : 0.003 };   /* 18/12/2026 (auteur : « membres souples et pas très fins, voir les femmes ») : amincissement féminin ramené de 3,6 à 0,6 cm, bras et jambes nus légèrement étoffés */
+    sh.vertexShader = 'attribute float aReg;\nattribute vec3 aSm;\nuniform float uSm, uUpm, uInfT, uInfL, uThin, uSkinInf;\nvarying float vReg;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvReg = aReg;\nif (aReg < 1.5) { transformed += aSm * uSm + normalize(normal) * ((aReg < 0.5 ? uInfT : uInfL) - uThin) * uUpm; }\nelse if (aReg < 2.5) { transformed += normalize(normal) * uSkinInf; }\nelse { transformed -= normalize(normal) * 0.012 * uUpm; }');   /* vêtements : drapé + gonflement ; femmes : amincissement */
     sh.fragmentShader = 'uniform vec3 uCols[4];\nuniform float uFab;\nvarying float vReg;\n' + sh.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (uFab > 0.5 && vReg < 1.5) { normal = normalize(mix(normal, normalize(vNormal), 0.9)); }').replace('#include <map_fragment>', '#include <map_fragment>\nfloat lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\nif (vReg > 1.5 && vReg < 2.5) { diffuseColor.rgb *= uCols[2] / vec3(0.62, 0.40, 0.26); }\nelse { vec3 cc = vReg < 0.5 ? uCols[0] : vReg < 1.5 ? uCols[1] : uCols[3]; diffuseColor.rgb = vReg > 2.5 ? cc * (0.8 + 0.25 * lu) : (uFab > 0.5 ? cc * (0.95 + 0.08 * lu) : cc * (0.82 + 0.35 * lu)); }'); };   /* équipage : tissu (relief musculaire du mannequin gommé) */
   return m; }
 var SKINS = [0xf1c9a5, 0xe0ac69, 0xc68642, 0x8d5524, 0x5c3a21, 0xffdbac], TOPS = [0x2f4f7f, 0x7a1f2b, 0x3d6b45, 0x6b4c9a, 0xd9d4c7, 0x22262b, 0xb85c1e, 0x4f6d7a, 0x9a8f2b], PANTS = [0x23314a, 0x2b2b2b, 0x5b4636, 0x3b4f63, 0x6d6a63], HAIRS = [0x1b120c, 0x3b2414, 0x6a4a2a, 0xa07a4a, 0xd9c6a0, 0x8c8c8c, 0x101010];
@@ -117,6 +117,31 @@ var STRIPES = {};
 function stripeTex(n){ if (STRIPES[n]) return STRIPES[n]; var c = document.createElement('canvas'); c.width = 128; c.height = 32; var g = c.getContext('2d'); g.fillStyle = '#161411'; g.fillRect(0, 0, 128, 32); g.fillStyle = '#d4af37';
   for (var k = 0; k < n; k++) g.fillRect(70 - k * 15, 4, 8, 24); var t = new THREE.CanvasTexture(c); STRIPES[n] = t; return t; }
 function pin(obj, b, wp, wq, mesh){ var bq = new THREE.Quaternion(), bs = new THREE.Vector3(); b.updateMatrixWorld(true); b.getWorldQuaternion(bq); b.getWorldScale(bs); mesh.position.copy(b.worldToLocal(wp.clone())); mesh.quaternion.copy(bq.invert().multiply(wq || new THREE.Quaternion())); mesh.scale.set(1 / bs.x, 1 / bs.y, 1 / bs.z); b.add(mesh); }
+/* Chaussures (auteur, 18/12/2026 : « mettre des chaussures ») : une chaussure fermée par pied, accrochée à l'os du pied
+   (empeigne arrondie, semelle, talon), posée d'après la position de repos des os foot → ball → ball_leaf. Le pied nu du
+   mannequin est rentré à l'intérieur (shader, région 3). Formes et couleurs estimées, sans modèle de marque. */
+function shoes(obj, f, crew, r, col){ obj.updateMatrixWorld(true);
+  var dark = crew || r * 5.1 % 1 < 0.55, color = crew ? 0x0d0d10 : dark ? [0x111114, 0x2b1a12, 0x3a2416][Math.floor(r * 17) % 3] : (f ? [0x6b1b2a, 0xc9b49a, 0x1d2a44][Math.floor(r * 23) % 3] : [0x5a3a22, 0x6b6b6b, 0x1d2a44][Math.floor(r * 23) % 3]);
+  var up = new THREE.MeshStandardMaterial({ color: color, roughness: dark ? 0.35 : 0.6, metalness: 0.05 }), sole = new THREE.MeshStandardMaterial({ color: f && !crew ? 0x1a1a1a : 0x2a2622, roughness: 0.85 });
+  var sk = null; obj.traverse(function(o){ if (!sk && o.isSkinnedMesh && o.skeleton) sk = o.skeleton; }); if (!sk) return;
+  /* repère de LIAISON de la peau (inverse des boneInverses), et non la pose de repos des nœuds : la chaussure suit le pied déformé */
+  var BW = function(b){ var k = sk.bones.indexOf(b); return k < 0 ? null : new THREE.Matrix4().copy(sk.boneInverses[k]).invert(); };
+  var hb = bone(obj, /^head$/i) || bone(obj, /^neck_01$/i), upB = hb ? BW(hb) : null;
+  ['l', 'r'].forEach(function(sd){ var F = bone(obj, new RegExp('^foot_' + sd + '$', 'i')), Bl = bone(obj, new RegExp('^ball_' + sd + '$', 'i')), T = bone(obj, new RegExp('^ball_leaf_' + sd + '$', 'i')); if (!F || !Bl) return;
+    var MF = BW(F), MB = BW(Bl), MT = T ? BW(T) : null; if (!MF || !MB) return;
+    var pf = new THREE.Vector3().setFromMatrixPosition(MF), pb = new THREE.Vector3().setFromMatrixPosition(MB), pt = MT ? new THREE.Vector3().setFromMatrixPosition(MT) : pb.clone().add(pb.clone().sub(pf).multiplyScalar(0.4));
+    var Lf = pt.distanceTo(pf); if (!(Lf > 1e-6)) return;
+    /* axes du repère de liaison déduits du squelette (il peut ne pas être « y vers le haut ») */
+    var UP = upB ? new THREE.Vector3().setFromMatrixPosition(upB).sub(pf).normalize() : new THREE.Vector3(0, 1, 0);
+    var fwd = pt.clone().sub(pf); fwd.sub(UP.clone().multiplyScalar(fwd.dot(UP))); if (fwd.length() < Lf * 0.3) return; fwd.normalize();
+    var len = Lf * 1.42, w = Lf * (f ? 0.42 : 0.47), h = Lf * (f ? 0.36 : 0.42);
+    var gnd = Math.min(pb.dot(UP), pt.dot(UP)) - Lf * 0.07, ctr = pf.clone().add(fwd.clone().multiplyScalar(Lf * 0.5)); ctr.add(UP.clone().multiplyScalar(gnd - ctr.dot(UP)));
+    var g = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), up); body.scale.set(w, h * 2, len); body.position.y = Lf * 0.035; g.add(body);
+    var so = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 20), sole); so.scale.set(w * 1.04, Lf * (f ? 0.05 : 0.07), len * 1.02); so.position.y = Lf * 0.02; g.add(so);
+    if (f && !crew) { var heel = new THREE.Mesh(new THREE.BoxGeometry(w * 0.45, Lf * 0.16, Lf * 0.16), sole); heel.position.set(0, Lf * 0.04, -len * 0.38); g.add(heel); }
+    var q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(new THREE.Vector3(), fwd.clone().negate(), UP));
+    var SW = new THREE.Matrix4().compose(ctr, q, new THREE.Vector3(1, 1, 1)), Lm = new THREE.Matrix4().copy(sk.boneInverses[sk.bones.indexOf(F)]).multiply(SW);
+    g.matrixAutoUpdate = true; Lm.decompose(g.position, g.quaternion, g.scale); F.add(g); }); }
 function uniform(obj, tpl, body, f, pilot, rank, s){ if (!body) return; var B = function(n){ return bone(obj, new RegExp('^' + n + '$', 'i')); };
   /* surfaces estimées à partir des os (le maillage est quantifié) : poitrine ≈ 11 à 12 cm devant spine_03, cou ≈ 6 cm devant neck_01 [ESTIMÉ] */
   obj.updateMatrixWorld(true);   /* pose de repos des nœuds glTF (skeleton.pose() est faux ici : matrices inverses du maillage quantifié) */
@@ -148,7 +173,7 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
     var mm = T.material.clone(); mm.skinning = true; mm.vertexColors = false; if (col != null) mm.color = new THREE.Color(col); if (/buzzed/i.test(T.name || '') || T.userData.flat) { mm = new THREE.MeshStandardMaterial({ color: new THREE.Color(col).multiplyScalar(0.45), roughness: 0.9, metalness: 0, skinning: true }); }   /* coupe rasée : teinte unie (la texture d'origine virait au violet) */ var hm = new THREE.SkinnedMesh(T.geometry, mm); hm.frustumCulled = false; body.parent.add(hm); hm.bind(new THREE.Skeleton(bones, T.skeleton.boneInverses), T.bindMatrix); return hm; }
   var hcol = o.hair != null ? o.hair : pick([0x2b1d14, 0x4a3020, 0x7a5636, 0x161210, 0xc8a878, 0x9c9c9c, 0x3c2416, 0x6e2a14], r * 11.9), hcolLight = (function(c){ c.r = Math.min(1, c.r); c.g = Math.min(1, c.g); c.b = Math.min(1, c.b); return c.getHex(); })(new THREE.Color(hcol).multiplyScalar(1.8));   /* bornée à 1 : sinon getHex déborde (cheveux violets) */   /* texture des cheveux en gris (≈ 0,55) : teinte multipliée */
   attach(HT, hcolLight); if (!f && !crew && (r * 23 % 1) < 0.3) attach(H.hair && H.hair.beard, hcolLight);
-  var s = (o.child ? 0.62 : 1) * (f ? 0.97 : 1.0) * (0.95 + (r * 13 % 1) * 0.1); obj.scale.setScalar(s);
+  var s = (o.child ? 0.62 : 1) * (f ? 0.97 : 1.0) * (0.95 + (r * 13 % 1) * 0.1); obj.scale.set(s * (f && !o.child ? 0.82 : 1), s, s * (f && !o.child ? 0.9 : 1));   /* 18/12/2026, proportions validées par l'auteur (capture) : silhouettes féminines ≈ 18 % plus étroites de face, hommes inchangés */
   /* cheveux, casquette, cravate ou foulard (accrochés aux os) */
   var head = bone(obj, /head/i), hc = new THREE.MeshStandardMaterial({ color: o.hair != null ? o.hair : (o.skin != null ? pick(HAIRS, r * 11.9) : look(r).hair), roughness: 0.9 });
   var HI = tpl.userData.head; if (HI) { head = null; obj.traverse(function(q){ if (!head && q.isBone && q.name === HI.name) head = q; }); }
@@ -165,13 +190,31 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
   var chest = bone(obj, /spine.?0?3|chest|upperchest|spine2/i) || bone(obj, /spine/i);
   if (crew) { try { uniform(obj, tpl, body, f, pilot, o.rank || 3, s); } catch (e) { console.warn('R3DI uniforme', e); } }
   else if (false && chest) {}
+  try { shoes(obj, f, crew, r, c.shoes); } catch (e) { console.warn('R3DI chaussures', e); }
   var mixer = new THREE.AnimationMixer(obj), cur = null;
   function play(n, fade){ var cl = H.clips[n]; if (!cl) return; var a = mixer.clipAction(cl); if (cur === a) return; a.reset(); a.enabled = true; a.setLoop(/_Loop$/.test(n) ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.time = /_Loop$/.test(n) ? (r * 17) % (cl.duration || 1) : 0; a.play(); if (cur) { if (fade === 0) cur.stop(); else cur.crossFadeTo(a, fade == null ? 0.3 : fade, false); } cur = a; }
-  var h = { obj: obj, mixer: mixer, play: play, mat: m }; H.mix.push(h); obj.userData.psHuman = h; return h; }
+  var h = { obj: obj, mixer: mixer, play: play, mat: m }; H.mix.push(h); obj.userData.psHuman = h; h.rx = relaxPrep(obj); return h; }
+/* Posture (auteur, 18/12/2026 : « les bras ne doivent pas être écartés ; les poings pas serrés ») : après chaque pas d'animation,
+   les bras pendants sont ramenés le long du corps (écart latéral limité à ≈ 7°) et les doigts relâchés vers leur position de repos
+   (main ouverte, légèrement fléchie). Les gestes assis, les bras levés et les mains sur les commandes ne sont pas touchés. */
+function relaxPrep(obj){ var B = {}; obj.traverse(function(o){ if (o.isBone) B[o.name] = o; }); var R = { arms: [], fingers: [] };
+  ['l', 'r'].forEach(function(sd){ if (B['upperarm_' + sd] && B['lowerarm_' + sd]) R.arms.push({ b: B['upperarm_' + sd], low: B['lowerarm_' + sd] });
+    ['index', 'middle', 'ring', 'pinky', 'thumb'].forEach(function(f){ ['01', '02', '03'].forEach(function(n){ var b = B[f + '_' + n + '_' + sd]; if (b) R.fingers.push({ b: b, q0: b.quaternion.clone(), k: f === 'thumb' ? 0.5 : 0.8 }); }); }); });
+  return R; }
+var _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _q = new THREE.Quaternion(), _qp = new THREE.Quaternion(), _ax = new THREE.Vector3();
+function relax(h){ var R = h.rx; if (!R || h.obj.userData.noRelax) return;
+  R.fingers.forEach(function(f){ f.b.quaternion.slerp(f.q0, f.k); });
+  if (!R.arms.length) return; h.obj.updateMatrixWorld(true);
+  R.arms.forEach(function(a){ a.b.getWorldPosition(_v1); a.low.getWorldPosition(_v2); h.obj.worldToLocal(_v1); h.obj.worldToLocal(_v2);
+    var dx = _v2.x - _v1.x, dy = _v2.y - _v1.y, dz = _v2.z - _v1.z, L = Math.hypot(dx, dy, dz); if (!(L > 1e-4) || dy > -0.6 * L) return;   /* bras pendant seulement */
+    var abd = Math.atan2(Math.abs(dx), -dy), lim = 0.12; if (abd <= lim) return;
+    var th = -Math.sign(dx) * (abd - lim) * 0.9;
+    _ax.set(0, 0, 1).transformDirection(h.obj.matrixWorld); a.b.parent.getWorldQuaternion(_qp); _ax.applyQuaternion(_qp.invert()).normalize();
+    a.b.quaternion.premultiply(_q.setFromAxisAngle(_ax, th)); a.b.updateMatrixWorld(true); }); }
 function drop(h){ var i = H.mix.indexOf(h); if (i >= 0) H.mix.splice(i, 1); try { h.mixer.stopAllAction(); } catch (e) {} }
 try { var cv = document.querySelector('canvas'); if (cv) cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); }, false); } catch (e) {}   /* permet la restauration du contexte */
-var last = performance.now(); (function tick(){ requestAnimationFrame(tick); var n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; for (var i = 0; i < H.mix.length; i++) { var h = H.mix[i]; if (h.obj.parent && h.obj.visible !== false) { var p = h.obj.parent; while (p && p.visible !== false) p = p.parent; if (!p) { if (h.sleepHead && h.sleepBase) { h.sleepHead.quaternion.copy(h.sleepBase); h.sleepBase = null; } h.mixer.update(dt); if (h.obj.userData.sleep) { var head = h.sleepHead || (h.sleepHead = bone(h.obj, /^head$/i)); if (head) { h.sleepBase = head.quaternion.clone(); head.rotateZ(0.12); head.rotateX(0.09); } } } } } })();
-window.__PS_HUMAN__ = { LOWMEM: LOWMEM, H: H, LOOKS: LOOKS, look: look, load: load, make: make, drop: drop, ready: function(){ return H.st === 2; }, onReady: function(f){ if (H.st === 2) f(); else { H.cb.push(f); load(); } } };
+var last = performance.now(); (function tick(){ requestAnimationFrame(tick); var n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; for (var i = 0; i < H.mix.length; i++) { var h = H.mix[i]; if (h.obj.parent && h.obj.visible !== false) { var p = h.obj.parent; while (p && p.visible !== false) p = p.parent; if (!p) { if (h.sleepHead && h.sleepBase) { h.sleepHead.quaternion.copy(h.sleepBase); h.sleepBase = null; } h.mixer.update(dt); relax(h); if (h.obj.userData.sleep) { var head = h.sleepHead || (h.sleepHead = bone(h.obj, /^head$/i)); if (head) { h.sleepBase = head.quaternion.clone(); head.rotateZ(0.12); head.rotateX(0.09); } } } } } })();
+window.__PS_HUMAN__ = { LOWMEM: LOWMEM, H: H, LOOKS: LOOKS, look: look, load: load, make: make, drop: drop, relax: relax, ready: function(){ return H.st === 2; }, onReady: function(f){ if (H.st === 2) f(); else { H.cb.push(f); load(); } } };
 })();`;
 
 /** Données intégrées (glb en base64, chargeur glTF et SkeletonUtils de three r128) : posées dans la fenêtre du moteur avant le script. */
