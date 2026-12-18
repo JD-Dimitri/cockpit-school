@@ -78,7 +78,18 @@ export const INSTRUMENTS_EXT = String.raw`(function(){
           g.save(); g.translate(cx, cy); g.rotate((crs - up) * D2R); g.strokeStyle = COL.cy; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -rad * 0.9); g.lineTo(0, -rad * 0.3); g.moveTo(0, rad * 0.3); g.lineTo(0, rad * 0.9); g.stroke();
           g.beginPath(); g.moveTo(-8, -rad * 0.8); g.lineTo(0, -rad * 0.9); g.lineTo(8, -rad * 0.8); g.stroke(); g.strokeStyle = COL.cy; g.lineWidth = 2; var dx = -dev / 10 * rad * 0.4; g.beginPath(); g.moveTo(dx, -rad * 0.25); g.lineTo(dx, rad * 0.25); g.stroke();
           g.fillStyle = '#fff'; [-2, -1, 1, 2].forEach(function(k){ g.beginPath(); g.arc(k * rad * 0.2, 0, 3, 0, 7); g.fill(); }); g.restore(); txt(g, 'CRS ' + String(crs).padStart(3, '0') + '°', x + w - 6, y + 40, COL.cy, h * 0.04, 'right'); } }
-      g.restore(); IN.ndDrawn = (IN.ndDrawn || 0) + 1; } catch (e) { err(e); } return r; }; }
+      g.restore(); trkLine(g, x, y, w, h, ad, cx, cy, rad, up); IN.ndDrawn = (IN.ndDrawn || 0) + 1; } catch (e) { err(e); } return r; }; }
+  /* Ligne jaune de route (demande de l'auteur, 18/12/2026 : « partout la ligne jaune doit être présente ») : du nez de la maquette
+     jusqu'au bord de la rose ou de l'arc, dans la direction de la route suivie (cap au sol ; cap de l'avion à l'arrêt), sur tous
+     les ND (Airbus, Boeing, appareils d'affaires et légers) et dans tous les modes (ARC, ROSE, PLAN). Repère pédagogique. */
+  function trkLine(g, x, y, w, h, ad, cx, cy, rad, up){
+    var gs = (ad && Number.isFinite(ad.gs)) ? ad.gs : (typeof S !== 'undefined' ? S.V / 0.5144 : 0);
+    var dir = (ad && Number.isFinite(ad.trk) && gs > 5 ? ad.trk : ad.hdg) - up;
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(cx, cy); g.rotate(dir * Math.PI / 180);
+    g.strokeStyle = COL.yel; g.lineWidth = Math.max(2, h * 0.006); g.beginPath(); g.moveTo(0, -14); g.lineTo(0, -rad); g.stroke(); g.restore(); IN.trkLine = (IN.trkLine || 0) + 1; }
+  /* ND des appareils sans écran Airbus (drawND d'origine, cap en haut) */
+  if (typeof drawND === 'function') { var ndA = drawND; drawND = function(g, x, y, w, h, ad, style){ var r = ndA.apply(this, arguments);
+      try { if (!(typeof AL === 'function' && AL()) && pw() && irOK()) trkLine(g, x, y, w, h, ad, x + w / 2, y + h * 0.82, h * 0.68, ad.hdg); } catch (e) { err(e); } return r; }; }
   /* =================== ISIS =================== */
   var IS = IN.isis;
   function isisDraw(cv){ var g = cv.getContext('2d'), W = cv.width, H = cv.height, ad = airdata(), on = pw(); g.fillStyle = '#050607'; g.fillRect(0, 0, W, H); if (!on) { IS.on0 = null; return; }

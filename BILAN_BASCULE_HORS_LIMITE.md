@@ -514,4 +514,15 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 | cabine3d | 10/10 |
 | cabine_porte | 11/11 |
 | front | 50/50 |
+- 18/12 19:40 (Claude) : deux demandes de l'auteur.
+  - **Ligne jaune sur tous les ND** (`instruments.ts`) : du nez de la maquette jusqu'au bord de l'arc ou de la rose, selon la route suivie (le cap à l'arrêt).
+    - Couverture : A320, A350, B777, Learjet 60 ; modes ARC, ROSE et PLAN.
+    - Test `e2e_nd_ligne` 13/13.
+    - C172, S-76, H125 et R44 n'ont pas de ND dans le simulateur.
+  - **Membres des personnages moins fins** (`humains.ts`) :
+    - amincissement des femmes ramené de 3,6 à 0,6 cm ;
+    - bras et jambes nus étoffés de 3 à 4,5 mm.
+    - Capture : `work/voir/femmes.png`.
+    - Non-régression : humains 5/5, vivants 14/14, plafonnier_instr 50/50.
+    - Reste : les ourlets dentelés (ceinture, chevilles), déjà présents avant ce changement.
 
