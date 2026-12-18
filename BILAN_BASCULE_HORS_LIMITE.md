@@ -487,3 +487,31 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
     - textes dessinés en Canvas/3D ;
     - phraséologie (traduction pédagogique distincte).
 
+## Correctif du 18/12/2026 — équipage et siège Rafale
+- Code préparé sur les blobs de `realistic-3d-immersion` au commit `369858885fa3b31dc1057195c90b282c6b18ac13`. Le connecteur GitHub a refusé l'écriture (403), aucune fusion ni mise en production effectuée.
+- `hublots.ts` : animation liée à l'état de vol, crash immobilisé, élimination des mains parasites, équipage tandem ancré au modèle ; `rafale.ts` : deux sièges et verrière adaptés à la variante visuelle biplace simulée.
+- Reprise : appliquer le patch sur la branche autorisée, vérifier les différences, exécuter les tests ci-dessus et le build disponible dans le dépôt complet, puis commit/push après validation. La vue subjective n'affiche pas les mains en l'absence de rig HOTAS fiable ; ne pas présenter cette variante comme le Rafale M réel.
+
+## GO-REALISM-AIRCRAFT — 18/12/2026
+- Retour auteur : C172 vide, défauts de géométrie, personnages non réalistes. Ne pas considérer les anciens statuts « fait » comme une recette visuelle.
+- Préparation d'un patch cumulatif sur `369858885fa3b31dc1057195c90b282c6b18ac13` (incluant le correctif Rafale précédent), `hublots.ts` : profils et mobilier procédural adapté, ancrage et états de l'équipage, contrôle de 9 clés aéronefs. Nouveau `tests/e2e_poste_fit.py`. L'audit visuel intégral et la finalisation par maillages réalistes restent à réaliser selon le registre GO_3D_SUP.
+- Transmission à l'agent de reprise : vérifier branche, état Git et version du patch précédent ; ne jamais appliquer en force si les changements sont déjà présents. Aucun push de ce lot effectué via ce workspace.
+- 18/12 17:xx (Claude) : patch GO-REALISM-AIRCRAFT appliqué sur 0be346d.
+  - `hublots.ts`, `rafale.ts`, GO_3D_SUP et les 3 tests du patch : sans conflit. La section BILAN du patch est ajoutée à la fin, car le fichier avait avancé depuis.
+  - Tests du patch :
+    - `node tests/rafale_crew.cjs` PASS ;
+    - `e2e_rafale_crew.py` PASS (8/8 critères) ;
+    - `e2e_poste_fit.py` PASS sur les 9 appareils (C172 4 sièges, H125 5, R44 4, Rafale tandem 0 siège civil).
+    - Les deux tests E2E sont lancés sur la version autonome, sans réseau.
+  - Non-régression :
+
+| Test | Résultat |
+|---|---|
+| vitrages | 17/17 |
+| exterieur3d | 18/18 au 2e passage (1er : « Face » A320 trop tôt, minuterie) |
+| vivants | 14/14 |
+| humains | 5/5 |
+| cabine3d | 10/10 |
+| cabine_porte | 11/11 |
+| front | 50/50 |
+

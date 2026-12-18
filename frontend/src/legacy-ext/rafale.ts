@@ -24,7 +24,7 @@ function err(e){ RF.err = String(e && e.message || e); }
 function C(){ return typeof ACK !== 'undefined' && ACK === K; }
 
 /* ---------- appareil ---------- */
-AC.rafale = { kind: 'fw', name: 'Dassault Rafale M', sub: 'Chasseur omnirôle embarqué · 2 Safran M88-2 avec post-combustion · commandes de vol électriques · Marine nationale', law: 'fbw', cockpit: 'rafale',
+AC.rafale = { kind: 'fw', name: 'Dassault Rafale M (tandem simulé)', sub: 'Configuration pédagogique biplace non réelle · Chasseur omnirôle embarqué · 2 Safran M88-2 avec post-combustion · commandes de vol électriques · Marine nationale', law: 'fbw', cockpit: 'rafale',
   m: 15500, S: 45.7, Tmax: 2 * 75000, CD0: 0.019, k: 0.17, CL0: 0.15, CLa: 4.4, CLmax: 1.8, gearCD: 0.02, Vr: 125, V2: 140, Vmo: 750, Mmo: 1.8, ceil: 50000, range: 1850,
   flaps: [{ n: '0', a: 0, b: 0, c: 0 }, { n: 'AUTO', a: 0, b: 0, c: 0 }], vsMax: 7.5, ownCk: true, ownMis: true,
   eye: [0, 1.02, -3.55], yOff: 1.95, ap: 'fcu', ext: { len: 15.3, span: 10.9 }, fighter: true };
@@ -153,7 +153,7 @@ function delta(pts, th, m){ var s = new THREE.Shape(); s.moveTo(pts[0][0], pts[0
   var g = new THREE.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelThickness: th * 0.45, bevelSize: th * 0.6, bevelSegments: 2 }); g.translate(0, 0, -th / 2); var me = new THREE.Mesh(g, m); me.rotation.x = Math.PI / 2; return me; }
 function rafaleModel(){ var g = new THREE.Group(), L = {}, U = {};
   var skin = mat(0x8d969f, { roughness: 0.6, metalness: 0.2 }), dark = mat(0x5f676f), rad = mat(0x6f767d, { roughness: 0.4 }), blk = mat(0x15171a, { roughness: 0.8 }), noz = mat(0x4a4038, { metalness: 0.8, roughness: 0.35 }),
-    glass = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xc9a85a, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.55 }) : mat(0xc9a85a), tire = mat(0x1a1a1a, { roughness: 0.9 }), strut = mat(0xc9ccd0, { metalness: 0.7, roughness: 0.3 });
+    glass = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xc9a85a, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false }) : mat(0xc9a85a), tire = mat(0x1a1a1a, { roughness: 0.9 }), strut = mat(0xc9ccd0, { metalness: 0.7, roughness: 0.3 });
   /* fuselage : profil de révolution, aplati */
   var prof = [[0, -7.65], [0.08, -7.5], [0.28, -6.9], [0.44, -6.1], [0.55, -5.2], [0.64, -4.2], [0.72, -3.1], [0.82, -1.8], [0.86, 0], [0.84, 2.5], [0.8, 4.5], [0.74, 6.2], [0.66, 7.0]].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
   var fus = new THREE.Mesh(new THREE.LatheGeometry(prof, 36), skin); fus.rotation.x = 0; fus.scale.set(1.18, 1, 0.86);
@@ -162,9 +162,14 @@ function rafaleModel(){ var g = new THREE.Group(), L = {}, U = {};
   var pitot = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.9, 8), strut); pitot.rotation.x = Math.PI / 2; pitot.position.set(0, 0, -8.05); g.add(pitot);
   /* dos et épine dorsale */
   var spine = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 7.6), skin); spine.position.set(0, 0.55, 1.4); g.add(spine);
-  /* verrière dorée */
-  var can = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass); can.scale.set(0.5, 0.55, 1.55); can.position.set(0, 0.45, -3.55); g.add(can); U.canopy = can;
-  var arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 24, Math.PI), blk); arc.position.set(0, 0.45, -2.85); arc.scale.set(1, 1.1, 1); g.add(arc);
+  /* Verrière tandem [SIMULÉ] : le Rafale M de série reste monoplace. */
+  var can = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass); can.scale.set(0.62, 0.77, 2.35); can.position.set(0, 0.45, -2.8); g.add(can); U.canopy = can;
+  var arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 24, Math.PI), blk); arc.position.set(0, 0.45, -2.8); arc.scale.set(1.16, 1.4, 1); g.add(arc);
+  /* Deux sièges fixés au repère local du fuselage, jamais dans la scène au niveau du sol. */
+  U.seats = new THREE.Group(); U.seats.name = "rafale-tandem-seats";
+  [-3.55, -2.05].forEach(function(z, i){ var y = i * 0.06, seat = new THREE.Group(); seat.name = i ? "rear-seat" : "front-seat"; seat.position.set(0, y, z);
+    function piece(w,h,d,x,yy,zz,material,rx){ var o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material); o.position.set(x,yy,zz); o.rotation.x = rx || 0; seat.add(o); }
+    piece(0.46,0.12,0.47,0,0.12,0.1,blk); piece(0.43,0.65,0.12,0,0.43,0.38,blk,-0.16); piece(0.28,0.24,0.18,0,0.86,0.43,dark); U.seats.add(seat); }); g.add(U.seats);
   /* entrées d'air sous les canards */
   [-1, 1].forEach(function(s){ var ia = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 3.8), skin); ia.position.set(s * 0.95, -0.32, -0.9); g.add(ia);
     var mouth = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.66, 0.06), blk); mouth.position.set(s * 0.95, -0.32, -2.81); g.add(mouth);
