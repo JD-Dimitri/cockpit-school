@@ -27,6 +27,15 @@ Object.keys(D).forEach(function(k){ var a = D[k]; if (!a || !a.b || !a.b.length)
   (a.j || []).forEach(function(f){ var p = P2(f), n = p.length; if (n > 3 && Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < 0.2) { add(4, 7, 3.6, [p.slice(0, -1)]); return; }
     for (var i = 0; i < n - 1; i++) { var dx = p[i + 1][0] - p[i][0], dy = p[i + 1][1] - p[i][1], L = Math.hypot(dx, dy); if (L < 1) continue; var u = -dy / L * 1.5, v = dx / L * 1.5;
       add(4, 7, 3.6, [[[p[i][0] + u, p[i][1] + v], [p[i][0] - u, p[i][1] - v], [p[i + 1][0] - u, p[i + 1][1] - v], [p[i + 1][0] + u, p[i + 1][1] + v]]]); } });
+  /* hangars (type 2) : façade de la grande porte coulissante [SIMULÉ] — le plus long côté (15 m au moins) tourné vers le centre
+     de l'aérodrome (aire de trafic) ; ouverture 85 % du côté (90 m au plus), hauteur 75 % du bâtiment (8 m au moins) [ESTIMÉ] */
+  o.B.forEach(function(b){ if (b.t !== 2 || b.h < 8 || b.lo > 2.2) return; var p = b.rs[0], n = p.length, ar = 0, best = null;
+    for (var i = 0; i < n; i++) { var A = p[i], C = p[(i + 1) % n]; ar += A[0] * C[1] - C[0] * A[1]; }
+    for (var i = 0; i < n; i++) { var A = p[i], C = p[(i + 1) % n], dx = C[0] - A[0], dy = C[1] - A[1], L = Math.hypot(dx, dy); if (L < 15) continue;
+      var nx = (ar > 0 ? dy : -dy) / L, ny = (ar > 0 ? -dx : dx) / L, mx = (A[0] + C[0]) / 2, my = (A[1] + C[1]) / 2, dm = Math.hypot(mx, my) || 1, face = -(nx * mx + ny * my) / dm;
+      var sc = L * (0.35 + Math.max(0, face)); if (!best || sc > best.sc) best = { i: i, L: L, nx: nx, ny: ny, sc: sc }; }
+    if (!best) return; var w = Math.min(best.L * 0.85, 90), f0 = (1 - w / best.L) / 2;
+    b.dr = { i: best.i, f0: f0, f1: 1 - f0, w: w, hd: Math.min(b.h - 2.5, Math.max(8, b.h * 0.75)), nx: best.nx, ny: best.ny }; });
   AP[k] = o; });
 function xy(o, la, lo){ return [(lo - o.lo) * o.kx, (la - o.la) * RR]; }
 function at(la, lo, m){ for (var k in AP) { var q = xy(AP[k], la, lo); if (Math.hypot(q[0], q[1]) < AP[k].r + (m || 0)) return AP[k]; } return null; }
@@ -99,7 +108,11 @@ function build(o){ var ap = APTS[o.k]; if (!ap) return; var M = {}, grp = new T.
     q.rs.forEach(function(p, k){ var ar = 0; p.forEach(function(a, i){ var c = p[(i + 1) % p.length]; ar += a[0] * c[1] - c[0] * a[1]; }); var sg = (ar > 0 ? 1 : -1) * (k ? -1 : 1); Z = 0;
       for (var i = 0; i < p.length; i++) { var a = p[i], c = p[(i + 1) % p.length], L = Math.hypot(c[0] - a[0], c[1] - a[1]); if (L < 0.05) continue; var n = [(c[1] - a[1]) / L * sg, 0, (c[0] - a[0]) / L * sg];
         var seg = function(B, lo, hi){ var A = [a[0], lo, -a[1]], C = [c[0], lo, -c[1]], D = [c[0], hi, -c[1]], E = [a[0], hi, -a[1]], u0 = Z / 8, u1 = (Z + L) / 8, v0 = (lo - dz) / 4, v1 = (hi - dz) / 4; tri(B, A, C, D, n, [u0, v0], [u1, v0], [u1, v1]); tri(B, A, D, E, n, [u0, v0], [u1, v1], [u0, v1]); };
-        if (cab) { seg(W, y0, yc); seg(cab, yc, y1); } else seg(W, y0, y1); Z += L; } });
+        if (cab) { seg(W, y0, yc); seg(cab, yc, y1); }
+        else if (q.dr && k === 0 && i === q.dr.i) { /* hangar : baie de la porte coulissante laissée ouverte dans la façade (vantaux : hangars.ts) */
+          var A1 = a, C1 = c, P0 = [a[0] + (c[0] - a[0]) * q.dr.f0, a[1] + (c[1] - a[1]) * q.dr.f0], P1 = [a[0] + (c[0] - a[0]) * q.dr.f1, a[1] + (c[1] - a[1]) * q.dr.f1];
+          c = P0; seg(W, y0, y1); a = P0; c = P1; seg(W, y0 + q.dr.hd, y1); a = P1; c = C1; seg(W, y0, y1); a = A1; c = C1; }
+        else seg(W, y0, y1); Z += L; } });
     var vs = q.rs.map(function(p){ return p.map(function(a){ return new T.Vector2(a[0], a[1]); }); });
     if (T.ShapeUtils.isClockWise(vs[0])) vs[0].reverse(); vs.slice(1).forEach(function(h){ if (!T.ShapeUtils.isClockWise(h)) h.reverse(); }); var all = [].concat.apply([], vs);
     T.ShapeUtils.triangulateShape(vs[0], vs.slice(1)).forEach(function(f){ var v = f.map(function(i){ return [all[i].x, y1, -all[i].y]; }); tri(R, v[0], v[1], v[2], [0, 1, 0], [0, 0], [0, 0], [0, 0]); if (q.lo > 2) { v.forEach(function(w){ w[1] = y0; }); tri(R, v[0], v[2], v[1], [0, -1, 0], [0, 0], [0, 0], [0, 0]); } }); });

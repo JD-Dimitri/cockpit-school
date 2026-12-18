@@ -212,8 +212,8 @@ Ce registre garde le texte d'origine ; seuls les statuts évoluent.
 | B61 | Registre des bâtiments (OSM : type, position, dimensions) | PARTIEL (données `aeroports.json`) ; registre exposé : À FAIRE |
 | B62 | Aérogares : hall, enregistrement, portes d'embarquement, baies sur le tarmac | FAIT (`interieurs.ts`, 17/12 09:47) ; zones de contrôle, arrivées, carrousels : À FAIRE |
 | B63–B64 | École de pilotage, salles de briefing et de débriefing reliées au vol | PARTIEL (salle de préparation et bâtiment-type, `salle3d.ts`) |
-| B65 | Hangars : charpente, portes articulées | À FAIRE |
-| B66 | Tour de contrôle : vigie avec vue réelle | À FAIRE |
+| B65 | Hangars : charpente, portes articulées | FAIT (18/12, `hangars.ts`, `tests/e2e_hangars.py` 8/8) : vrais contours OSM des hangars, baie ouverte dans la façade la plus longue tournée vers l'aérodrome [SIMULÉ], vantaux coulissants en télescope (≈ 0,25 m/s [ESTIMÉ]), dalle, fermes treillis, poteaux, rampes lumineuses ; ouverture automatique quand l'avion approche au sol. RESTE : entrer dans le hangar avec l'avion (collisions du bâtiment encore pleines) |
+| B66 | Tour de contrôle : vigie avec vue réelle | FAIT (17/12, `interieurs.ts` : ascenseur, vigie vitrée au sommet de la tour OSM, vue à 360°, fenêtre ouvrante ; `tests/e2e_vigie.py` 28/28, revérifié le 18/12) |
 | B67–B68 | Autres bâtiments et bâtiments hors aéroport (génération déterministe par type) | À FAIRE |
 | B71 | Escaliers, ascenseurs, escaliers mécaniques, tapis roulants | À FAIRE |
 | B74–B75 | Continuité terminal → avion (même passager, même équipage) | PARTIEL (passerelle → cabine → siège) |

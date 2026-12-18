@@ -66,7 +66,10 @@ Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/1
    - le fichier autonome s'ouvre sans erreur dans Chromium (test du 17/12 19:50, aucune erreur de page) ;
    - sur Android, Chrome n'ouvre pas toujours un fichier HTML local téléchargé : l'ouvrir depuis le gestionnaire de fichiers avec « Ouvrir avec Chrome », ou publier la version autonome en page hébergée (artifact, 13,7 Mo, limite 16 Mio) ;
    - décision de l'auteur attendue.
-3. **Lot bâtiments (GO_3D_SUP §59–75)** : hangars avec portes articulées, étage « départs » des aérogares, escaliers et escaliers mécaniques : À FAIRE.
+3. **Lot bâtiments (GO_3D_SUP §59–75)** :
+   - hangars avec portes articulées : FAIT le 18/12 (B65) ;
+   - vigie de la tour : déjà faite (B66) ;
+   - étage « départs » des aérogares, escaliers et escaliers mécaniques (B71), registre exposé (B61), autres bâtiments (B67–B68) : À FAIRE.
 4. **Lot passagers** : ceinture visible avec son clic, son qui vient de la bonne direction, geste du bras pour les stores : À FAIRE.
 5. **Lot vitrages** : 13 tests visuels sur les 30 demandés (VIT) restent à écrire.
 6. **Lot transitions** : préchargement des étapes voisines ; audit de tous les parcours (contrats d'étape) : À FAIRE.
@@ -456,4 +459,8 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - 18/12 (Claude) : RC03 vie à bord, premier lot (`vieabord.ts`, `tests/e2e_vie_abord.py` 16/16). Le détail est dans GO_3D_SUP, ligne RC03.
   - Un défaut repéré par la non-régression a été corrigé avant le commit : l'index des sièges (`byId`) doit être initialisé avec les allées.
   - Non-régression : cabine3d 10/10, cabine_passage 8/8, cabine_bagages 12/12, embarquement 54/54, humains 5/5, cabine_porte 11/11.
+- 18/12 (Claude) : hangars (B65), `hangars.ts`.
+  - La baie de la porte est laissée ouverte dans la façade OSM (`aeroportreel.ts`).
+  - Test `e2e_hangars` 8/8.
+  - Non-régression : e2e_aeroport_reel 23/23, e2e_aeroport3d 10/10, e2e_vigie 28/28, e2e_roulage 10/10, e2e_front 50/50.
 
