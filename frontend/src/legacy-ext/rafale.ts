@@ -410,7 +410,7 @@ if (typeof startMission === 'function') { var _smR = startMission; startMission 
       var au = !!(document.getElementById('m-auto') || {}).checked; RF.ap = null;
       if (GD.peda !== false || au) { GD.peda = true; GD.on = true; GD.i = 0; GD.seen = new Set(); GD.sig = ''; GD.steps = rafSteps(selMI); buildGuideUI(); goStep(0); }
       if (au) { RF.apStart(selMI); flash('Vol automatique : le simulateur pilote, vous regardez', 'am'); } } } catch (e) { err(e); } return r; };
-  try { var gb = $('go'); if (gb) gb.onclick = function(){ startMission(); }; } catch (e) {} }
+  try { var gb = $('go'); if (gb) { var prevgb = gb.onclick; gb.onclick = function(){ /* garder le gestionnaire déjà posé (scénarios sc-… : CARD du moteur), sinon passer par le nom */ if (prevgb && prevgb.name !== 'startMission') return prevgb.apply(this, arguments); startMission(); }; } } catch (e) {} }
 /* ---------- mode AUTOMATIQUE du Rafale (16/12 13:18 : « ne se lancent pas » — le mode automatique n'avait pas de pilote) :
    le simulateur fait tout le vol : décollage ou catapultage, circuit, approche (pente 3° à terre, 3,5° et optique au porte-avions),
    atterrissage ou appontage avec crosse ; remise des gaz en cas de bolter. Lois de pilotage simplifiées [SIMULÉ]. */

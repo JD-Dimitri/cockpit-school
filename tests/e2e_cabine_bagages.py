@@ -1,6 +1,8 @@
 import json
 from playwright.sync_api import sync_playwright
-THREE='/tmp/plane-trajectories-simulator/tests/node_modules/three/build/three.min.js'
+import os
+THREE=os.environ.get('THREE_PATH','/tmp/plane-trajectories-simulator/tests/node_modules/three/build/three.min.js')
+os.makedirs('/tmp/outputs',exist_ok=True)
 ok=[];bad=[]
 def chk(c,m):
     (ok if c else bad).append(m); print(('OK ' if c else 'KO ')+m, flush=True)
@@ -33,7 +35,7 @@ with sync_playwright() as p:
     chk('range' in phases or 'glisse' in phases,'valise rangée / passage vers le siège')
     chk(s['s']>=1,'passagers assis : %d / %d'%(s['s'],n))
     chk(E("(()=>{ const CB=__PS_CAB2__; return CB.list.filter(p=>__L.some(q=>q.s===p.id)&&!__PS_BOARDING__.hidden(p.id)).length; })()")>=s['s'],'assis = à leur place dans la cabine')
-    tsc=E("JSON.stringify(__PS_BOARDING__.W.map(W=>[W.per.spd.toFixed(2),W.per.wait]))"); print('perso',tsc)
+    tsc=E("JSON.stringify(__PS_BOARDING__.W.filter(W=>W.per&&W.per.spd!=null).map(W=>[W.per.spd.toFixed(2),W.per.wait]))"); print('perso',tsc)
     pg.screenshot(path='/tmp/outputs/cabine-embarquement-3.png')
     M=json.loads(E("JSON.stringify({n:__PS_MANIFEST__.list.length, an:__PS_MANIFEST__.anomalies, p0:__PS_MANIFEST__.list[0], lug:Object.values(__PS_MANIFEST__.luggage).map(l=>l.luggageType+':'+l.luggageStatus+':'+l.storageCompartmentId), bins:(__PS_BOARDING__.bins||[]).length, open:(__PS_BOARDING__.bins||[]).filter(b=>b.ang>0.5).length, full:(__PS_BOARDING__.bins||[]).reduce((a,b)=>a+b.contents.length,0)})")); print(json.dumps(M,ensure_ascii=False)[:900])
     chk(M['n']==n and not M['an'],'manifeste : %d passagers, identifiant PAX, siège, rangée, lettre, aucune anomalie'%M['n'])

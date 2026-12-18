@@ -84,11 +84,15 @@ TR.snap = snap;
 
 /* ---------- bouton « ← Retour » permanent dans le guide ---------- */
 function upd(){ try { var b = document.getElementById('ps-back'); if (b) { b.disabled = !TR.hist.length; b.title = TR.hist.length ? 'Revenir à l\'étape ' + TR.hist[TR.hist.length - 1].i + ' (état restauré)' : 'Première étape visitée : pas de retour'; } } catch (e) {} }
-setInterval(function(){ try { var prev = document.getElementById('g-prev'); if (!prev || document.getElementById('ps-back')) { upd(); return; }
+function ensureBack(){ try { var prev = document.getElementById('g-prev'); if (!prev || document.getElementById('ps-back')) { upd(); return; }
   var b = document.createElement('button'); b.type = 'button'; b.id = 'ps-back'; b.className = 'ps-back'; b.textContent = '← Retour'; b.setAttribute('aria-label', 'Retour à l\'étape précédemment visitée');
   b.onclick = function(e){ e.stopPropagation(); TR.goToPreviousStep(); }; prev.parentNode.insertBefore(b, prev);
   var rs = document.createElement('button'); rs.type = 'button'; rs.id = 'ps-restart'; rs.className = 'ps-back'; rs.textContent = '↻'; rs.title = 'Recommencer l\'étape (conditions initiales)'; rs.onclick = function(e){ e.stopPropagation(); TR.restartCurrentStep(); }; prev.parentNode.insertBefore(rs, prev.nextSibling);
-  prev.title = 'Étape précédente (numéro − 1)'; upd(); } catch (e) {} }, 700);
+  prev.title = 'Étape précédente (numéro − 1)'; upd(); } catch (e) {} }
+setInterval(ensureBack, 700);
+/* le guide reconstruit sa barre à chaque changement d'étape : remettre « ← Retour » et « ↻ » tout de suite (sinon ils manquaient
+   jusqu'à 0,7 s, plus longtemps quand le rendu est lent) */
+if (typeof renderGuide === 'function') { var _rgB = renderGuide; renderGuide = function(){ var r = _rgB.apply(this, arguments); ensureBack(); return r; }; }
 /* raccourci clavier : Alt + ← */
 addEventListener('keydown', function(e){ if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); TR.goToPreviousStep(); } });
 /* nouveau parcours : historique remis à zéro (les passagers et leur identité restent ceux du manifeste) */

@@ -67,9 +67,11 @@ with sync_playwright() as p:
         check('rejouer ne change pas la validation', fr.evaluate("__PS_EMB__.E.done.crew && !!__PS_EMB__.rec().crew"))
         d0 = fr.evaluate("camera.position.distanceTo(new THREE.Vector3())")
         p0 = fr.evaluate("camera.position.toArray()")
-        fr.locator('#ps-embv [data-z=glass]').click(); pg.wait_for_timeout(2500)
-        p1 = fr.evaluate("camera.position.toArray()")
+        fr.locator('#ps-embv [data-z=glass]').click()
         import math
+        for _ in range(20):   # la caméra glisse image par image ; rendu logiciel ≈ 1 image/s : jusqu'à 10 s
+            pg.wait_for_timeout(500); p1 = fr.evaluate("camera.position.toArray()")
+            if math.dist(p0, p1) > 3: break
         check('🪟 Vitres : la caméra s\'approche de la passerelle (zoom)', math.dist(p0, p1) > 3, (p0, p1))
         fr.locator('#ps-embv [data-z=out]').click(); pg.wait_for_timeout(1500)
         if SHOT: pathlib.Path(SHOT).mkdir(parents=True, exist_ok=True); pg.screenshot(path=f'{SHOT}/voir_{ac}.png')

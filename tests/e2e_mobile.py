@@ -40,10 +40,14 @@ with sync_playwright() as p:
                 bar = R.get('bar'); check(bar and bar[3] - bar[1] < 72, f'{t} : barre de boutons sur une seule ligne ({bar and round(bar[3]-bar[1])} px)')
                 # 17/12/2026 14:13 (demande de l'auteur) : barre « ← Retour » + « ☰ Menu » (menubar.ts) ; les onglets sont dans le menu
                 sw = fr.evaluate("(()=>{ const v=[...document.querySelectorAll('#bar > button')].filter(b=>b.offsetParent).map(b=>b.id); return v.join(','); })()")
-                check(sw == 'b-back,b-tabs', f'{t} : barre « ← Retour » + « ☰ Menu », onglets dans le menu ({sw})')
+                # 17/12/2026 19:47 (demande de l'auteur) : « 🧭 Étapes » reste visible dans la barre, après « ☰ Menu »
+                check(sw == 'b-back,b-tabs,b-jump', f'{t} : barre « ← Retour » + « ☰ Menu » + « 🧭 Étapes », onglets dans le menu ({sw})')
                 fr.evaluate("(()=>{ try{ if(typeof SND!=='undefined'&&SND.unlock) SND.unlock(); if(SND.ctx) SND.ctx.suspend(); }catch(e){} })()"); pg.wait_for_timeout(400)
                 n0 = fr.evaluate("__PS_MOB__.sound")
-                fr.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))"); pg.wait_for_timeout(500)
+                fr.evaluate("document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}))")
+                for _ in range(12):   # rendu logiciel ≈ 1 image/s : la page peut mettre plusieurs secondes à traiter le toucher
+                    pg.wait_for_timeout(250)
+                    if fr.evaluate("__PS_MOB__.sound") > n0: break
                 check(fr.evaluate("__PS_MOB__.sound") > n0, f'{t} : son relancé au toucher')
             e = fr.evaluate("__PS_MOB__.err")
             check(not e and not errs, f'{t} : aucune erreur ({e} {errs[:1]})')

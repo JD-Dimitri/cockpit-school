@@ -619,7 +619,7 @@ function defWx(){ try { if (MET.user) return; MET.k = null; MET.secUser = false;
 var wbD = window.wxBuild; if (typeof wbD === 'function') window.wxBuild = function(){ var r = wbD.apply(this, arguments); calm(); return r; };
 setInterval(calm, 2000);
 if (typeof startMission === 'function') { var _smW = startMission; startMission = function(){ var r = _smW.apply(this, arguments); setTimeout(defWx, 300); setTimeout(defWx, 2500); return r; };
-  try { var gbW = document.getElementById('go'); if (gbW) gbW.onclick = function(){ startMission(); }; } catch (e) {} }
+  try { var gbW = document.getElementById('go'); if (gbW) { var prevgbW = gbW.onclick; gbW.onclick = function(){ /* garder le gestionnaire déjà posé (scénarios sc-… : CARD du moteur), sinon passer par le nom */ if (prevgbW && prevgbW.name !== 'startMission') return prevgbW.apply(this, arguments); startMission(); }; } } catch (e) {} }
 window.__PS_WXMOD__.defWx = defWx; window.__PS_WXMOD__.resetUser = function(){ MET.user = false; MET.secUser = false; };
 })();`;
 

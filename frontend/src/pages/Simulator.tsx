@@ -138,6 +138,8 @@ const prepare = (html: string, start = false) =>
   osmPatch(patchNiveau(html)).replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
+    /* bouton « Démarrer » des scénarios (cartes sc-…) : repli par le NOM startMission, pour passer par toutes ses extensions (météo, Rafale…) */
+    .replace('return _go&&_go.apply(this,arguments); }; }', 'return startMission(); }; }')
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')
     .replace('b.onclick=home; box.prepend(b); } }', "b.onclick=home; const ac=box.querySelector('.acad-b'); if(ac) ac.before(b); else box.prepend(b); } }")
     // Bas du poste (demande de l'auteur du 20/11 20:53 : « vide sous les pieds ») : planche, pylône, plancher et parois basses

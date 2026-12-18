@@ -438,3 +438,19 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
   - Nouveaux fichiers : `roulage.ts`, `tests/e2e_roulage.py` (10/10).
   - Non-régression : e2e_alertes3d 10/10, e2e_aeroport3d 10/10, e2e_aeroport_reel 23/23, e2e_tour 110/110, e2e_axe_piste 13/13, e2e_front 50/50.
   - e2e_parcours 36/37 : même écart qu'avant (sc-1549 A350, « MI.start »).
+- 18/12 (Claude) : les 6 échecs de tests antérieurs au patch RC sont réglés.
+  - **Bug réel**, A350 × sc-1549 « MI.start is not a function » : `meteo.ts` et `rafale.ts` remplaçaient le gestionnaire du bouton « Démarrer ». Le moteur lançait alors la carte de scénario au lieu du scénario BIRDS@a350.
+    - Correction : chaînage du gestionnaire existant ; le repli de la carte passe par le nom `startMission`.
+    - Résultat : e2e_parcours 36/36.
+  - **Bug réel**, `transition.ts` : « ← Retour » et « ↻ » disparaissaient à chaque changement d'étape (jusqu'à 0,7 s). Ils sont maintenant remis juste après le rendu du guide.
+    - Résultat : e2e_transition 20/20.
+  - **Tests périmés ou trop serrés** pour le rendu logiciel (≈ 1 image/s), mis à jour sans retirer de vérification :
+    - e2e_mobile 20/20 : « 🧭 Étapes » reste dans la barre (demande du 17/12 19:47) ; attente du réveil du son.
+    - e2e_bulles_deb 13/13 :
+      - « Vue avant » mesuré dans l'horloge de la page ;
+      - fermeture automatique testée selon la règle du 13/12 (après la fin de la montée à bord) ;
+      - une vérification ajoutée : boîte rouverte = pas de fermeture automatique.
+    - e2e_emb_voir 48/48 : attente du glissement de la caméra.
+    - e2e_cabine_bagages 12/12 : la ligne de diagnostic plantait sur les voisins qui se lèvent (sans vitesse propre).
+  - Non-régression : e2e_meteo_pays 32/32.
+

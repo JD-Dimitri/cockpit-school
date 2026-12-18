@@ -27,16 +27,27 @@ with sync_playwright() as p:
     check(fr.evaluate("flashes.length") <= 3, 'au plus 3 bulles à la fois')
     pg.wait_for_timeout(3400)
     check(fr.evaluate("flashes.length") == 0, 'bulles fermées après 3 s')
-    fr.evaluate("setView('ck'); LK.ty=1.2; LK.tp=0.3;"); pg.wait_for_timeout(800)
-    v1 = fr.evaluate("(()=>{ const b=document.getElementById('b-front'); return !b.hidden && getComputedStyle(b).display!=='none'; })()")
-    pg.wait_for_timeout(3500)
-    v2 = fr.evaluate("(()=>{ const b=document.getElementById('b-front'); return !b.hidden && getComputedStyle(b).display!=='none'; })()")
-    check(v1 and not v2, f'« Vue avant » affiché puis rangé après 3 s ({v1} → {v2})')
-    # boîte d'embarquement
-    fr.evaluate("__PS_EMB__.finish('crew', true); __PS_EMB__.open('crew');"); pg.wait_for_timeout(600)
+    # « Vue avant » : apparaît quand le regard est décalé, rangé ~3 s plus tard. Rendu logiciel ≈ 1 image/s : les minuteries
+    # de la page sont retardées, on mesure donc l'instant d'apparition et de disparition dans l'horloge de la page.
+    VIS = "(()=>{ const b=document.getElementById('b-front'); return !b.hidden && getComputedStyle(b).display!=='none'; })()"
+    fr.evaluate("setView('ck'); LK.ty=1.2; LK.tp=0.3;")
+    t_show = t_hide = None
+    for _ in range(40):
+        if t_show is None and fr.evaluate(VIS): t_show = fr.evaluate("performance.now()")
+        elif t_show is not None and not fr.evaluate(VIS): t_hide = fr.evaluate("performance.now()"); break
+        pg.wait_for_timeout(250)
+    dur = (t_hide - t_show) / 1000 if t_show and t_hide else None
+    check(t_show is not None and dur is not None and 2.5 <= dur <= 6, f'« Vue avant » affiché puis rangé après 3 s (affiché {dur} s)')
+    # boîte d'embarquement : fermeture automatique 3 s après la FIN de la montée à bord, boîte ouverte (règle du 13/12 :
+    # une boîte rouverte par l'élève sur un embarquement déjà terminé ne se ferme pas seule)
+    fr.evaluate("__PS_EMB__.open('crew'); __PS_EMB__.finish('crew', true); __PS_EMB__.E.justDone='crew';"); pg.wait_for_timeout(600)
     check(fr.evaluate("!document.getElementById('ps-emb').hidden"), 'boîte d\'embarquement ouverte')
-    pg.wait_for_timeout(4000)
+    for _ in range(24):
+        if fr.evaluate("document.getElementById('ps-emb').hidden"): break
+        pg.wait_for_timeout(250)
     check(fr.evaluate("document.getElementById('ps-emb').hidden"), 'embarquement terminé : la boîte se ferme seule après 3 s')
+    fr.evaluate("__PS_EMB__.open('crew')"); pg.wait_for_timeout(4500)
+    check(not fr.evaluate("document.getElementById('ps-emb').hidden"), 'boîte rouverte par l\'élève : reste ouverte (pas de fermeture automatique)')
     fr.evaluate("__PS_EMB__.open('crew'); document.querySelector('#ps-emb [data-a=x]').click();")
     check(fr.evaluate("document.getElementById('ps-emb').hidden"), 'le × ferme la boîte')
     # débarquement A320 (passerelle)
