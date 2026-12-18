@@ -36,7 +36,7 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   appareils: (p) => <AircraftPage id={p[0]} />,
   // Missions et Aéroports : retirés du menu aussi (demande de l'auteur, 19/11 18:36) ; pages gardées par leur adresse.
   missions: () => <Missions />,
-  aeroports: () => <Airports />,
+  aeroports: (p) => <Airports code={p[0]} />,
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
   admin: () => <Admin />,
   // Parcours : retiré du menu (demande de l'auteur, 20/11 20:01) ; son contenu est dans le choix des aéronefs du simulateur.
@@ -103,9 +103,10 @@ export function App() {
           <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
             {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
           </a>
-          <LangToggle />
         </nav>
       </header>
+      {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
+      <LangToggle />
       {user?.demo && !full && (
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}

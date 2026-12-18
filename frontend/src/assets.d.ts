@@ -11,3 +11,8 @@ declare module '*.txt' {
   const content: string;
   export default content;
 }
+// modèles 3D glTF binaires, intégrés en base64 (R3DI)
+declare module '*.glb' {
+  const b64: string;
+  export default b64;
+}

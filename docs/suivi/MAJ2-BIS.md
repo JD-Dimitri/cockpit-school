@@ -186,3 +186,44 @@ Regard qui balaie chaque pièce pendant l'arrêt ; trains : trappes ouvertes, vu
 - FAIT et testé : calculateur (CALC1, e2e_calc 26/26), « Formulaires de calculs du vol », bande masquée en vol sur téléphone (BANDE2), voix posées (VOIX2) ; non-régression front 48/48, parcours 36/36, tour 114/114.
 - **I18N** (demandé « go » le 24/11 19:27) : drapeaux et sélecteur rangés ; RESTE : traduction complète (site, moteur, cours, QCM, PDF, documents) en 10 langues ; à confier à ChatGPT depuis `calc-convert` ou à reprendre après la réinitialisation de vendredi.
 - Fusion : `calc-convert` + `f21-meteo` + travail local de ChatGPT (`develop-modifications-20261121`, non envoyé) → à faire au point avec ChatGPT.
+
+
+## Commande ->go_all (07/12/2026 02:31)
+
+« Go 1 à 6, Go commits, Go tests, Go 3D » : poursuivre tout le chantier en cours, dans l'ordre des vues de référence (1 à 6), en testant puis en committant et poussant chaque incrément, y compris la 3D réaliste (R3DI).
+
+
+## Commande ->cap_ec (07/12/2026 06:28)
+
+« Fais capture écran passerelle et équipage » : produire les captures d'écran de la passerelle et de l'équipage (et des passagers) qui embarquent. Script : `tests/capture_ec.py` (vue d'ensemble, équipage dans le tunnel, cabine de passerelle à la porte, passagers avec valise ; repères du tour avion masqués, éclairage d'appoint pour la capture seulement).
+
+
+## Commande ->trav_co_nouv_dem (07/12/2026 07:36)
+
+« Continue le travail en cours puis prends en compte cette nouvelle demande » : terminer, tester et pousser le travail en cours, puis traiter la nouvelle demande jointe.
+
+
+## Commande ->go_3d_sup (07/12/2026 09:33)
+
+« Ces images sont des objectifs, des visuels que nous devons intégrer dans la simulation. Prends tout en compte dans le go_3d_sup. Dans go_3d_sup tu regroupes toutes les implémentations 3D supplémentaires. »
+`->go_3d_sup` = réaliser, tester, committer et pousser, lot par lot, toutes les implémentations 3D supplémentaires listées dans `docs/r3di/GO_3D_SUP.md` (issues de la planche de références n° 2, 100 images, `docs/r3di/REFERENCES_2.md`). Toute nouvelle implémentation 3D supplémentaire demandée plus tard s'ajoute à ce registre.
+
+## Commande ->go_ss_aut (07/12/2026 15:14)
+
+« Continue tous les S jusqu'à 100 % SANS INTERRUPTION SAUF SI TU DOIS ME DEMANDER UNE AUTORISATION = ->go_ss_aut »
+`->go_ss_aut` = enchaîner tous les lots S du registre `docs/r3di/GO_3D_SUP.md` (S1 à S10, aéronef par aéronef, A320 d'abord),
+avec tests, commits et poussées sur la branche de travail, sans s'arrêter pour rendre compte ; arrêt uniquement pour une
+décision réservée à l'auteur (fusion dans main, déploiement, suppression, licence payante, clé d'API, opération destructive).
+
+## Cible : ordinateur (07/12/2026 19:09)
+
+« Ne fais pas les corrections sur TEL, car ce COCKPIT SCHOOL est destiné aux ordinateurs. »
+Règle permanente : interface pensée pour l'ordinateur (écran large, souris, clavier) ; plus de « mobile first ».
+Pas de correctifs propres au téléphone. Vérifications d'ergonomie et captures au format ordinateur.
+À venir : informations tirées de vidéos de vrais pilotes, à intégrer au registre `docs/r3di/GO_3D_SUP.md` dès réception.
+
+## Cible : téléphone ET ordinateur (07/12/2026 19:34) — remplace la règle de 19:09
+
+« On rétrograde : on adapte le projet en MOBILE FRIENDLY ET DESKTOP FRIENDLY. »
+Règle permanente : chaque écran doit fonctionner sur téléphone (portrait, tactile) et sur ordinateur (souris, clavier).
+Tests et captures aux deux formats (412 × 860 tactile et 1280 × 720).

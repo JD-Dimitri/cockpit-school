@@ -16,6 +16,7 @@ var css = document.createElement('style');
 css.textContent = '#ps-nar{position:fixed;left:50%;transform:translateX(-50%);bottom:22%;z-index:950;max-width:min(680px,92vw);background:rgba(8,14,24,.86);color:#f2f5f9;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:8px 12px 9px;font:15px/1.35 system-ui,sans-serif;display:none;box-shadow:0 6px 22px rgba(0,0,0,.4);transition:opacity .35s}'
  + '#ps-nar .w{color:#9fd0ff;font-weight:600;margin-right:4px}#ps-nar p{margin:2px 0}#ps-nar small{display:block;color:#b9c4d2;font-size:12.5px;margin-top:3px}'
  + '#ps-nar .hd{display:flex;gap:8px;align-items:center;font-size:11.5px;color:#8fa3b8;margin-bottom:2px}#ps-nar .hd span{flex:1}'
+ + '#ps-nar{pointer-events:none}#ps-nar button{pointer-events:auto}'   /* sous-titres : ne masquent plus les boutons dessous (« Point suivant ▸ » du tour avion, 11/12) */
  + '#ps-nar button{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:6px;font-size:12px;padding:2px 8px;cursor:pointer}'
  + '@media (max-width:700px){#ps-nar{font-size:14px;bottom:auto}}';
 document.head.appendChild(css);
@@ -167,7 +168,8 @@ setInterval(function(){ try {
   if (!NA.done[f] && GD.i === 0) { NA.done[f] = 1; ambience('crew', 14); run(intro(), 'Présentation du vol', function(){ var c = ctx(); if (/Briefing|dossier/i.test(curT())) run(crewDocs(), 'Équipage · dossier de vol'); }); return; }
   var t = curT(), key = f + '|' + GD.i;
   if (NA.amb !== key) { NA.amb = key;
-    if (/Au sol, à pied|Arrivée au parking|Tour avion/i.test(t)) ambience('crew', 10);
+    var stE = GD.steps && GD.steps[GD.i]; if (stE && stE.emb) { /* étapes d'embarquement : leurs propres pas (embarquement.ts), pas de doublon (07/12/2026) */ }
+    else if (/Au sol, à pied|Arrivée au parking|Tour avion/i.test(t)) ambience('crew', 10);
     else if (/Monter à bord|embarquement|passagers|cabine|Installation/i.test(t)) ambience('pax', 40); }
 } catch (e) {} }, 800);
 })();`;

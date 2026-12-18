@@ -32,7 +32,7 @@ export const dirOf = (l: Lang): 'rtl' | 'ltr' => (l === 'ar' ? 'rtl' : 'ltr');
 
 const FR = {
   'nav.simulateur': 'Simulateur', 'nav.cours': 'Cours', 'nav.admin': 'Admin', 'nav.signup': 'Créer un compte', 'nav.login': 'Connexion', 'demo.user': 'Démonstration hors ligne',
-  'nav.aria': 'Navigation principale', 'lang.label': 'Langue', 'loading': 'Chargement…', 'login.required': 'Connexion requise…',
+  'nav.aria': 'Navigation principale', 'lang.label': 'Langue', 'lang.mt': 'Textes pas encore relus : traduits automatiquement par le navigateur (Chrome), sur l’appareil', 'loading': 'Chargement…', 'login.required': 'Connexion requise…',
   'demo': "Version de démonstration hors ligne (sans compte), réservée aux essais. En ligne, le simulateur et les cours s'ouvrent après connexion.",
   'foot': 'Simulateur pédagogique : ne pas utiliser pour la navigation réelle. Données : statuts [RÉFÉRENCÉ] / [ESTIMÉ] / [SIMULÉ] affichés là où elles servent.',
   'home.h1': 'De zéro à la licence de pilote, et au-delà',
@@ -55,7 +55,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   fr: FR,
   en: {
     'nav.simulateur': 'Simulator', 'nav.cours': 'Courses', 'nav.admin': 'Admin', 'nav.signup': 'Create an account', 'nav.login': 'Log in', 'demo.user': 'Offline demo',
-    'nav.aria': 'Main navigation', 'lang.label': 'Language', 'loading': 'Loading…', 'login.required': 'Login required…',
+    'nav.aria': 'Main navigation', 'lang.label': 'Language', 'lang.mt': 'Texts not yet reviewed: translated automatically by the browser (Chrome), on the device', 'loading': 'Loading…', 'login.required': 'Login required…',
     'demo': 'Offline demonstration version (no account), for testing only. Online, the simulator and the courses open after logging in.',
     'foot': 'Training simulator: not for real-world navigation. Data: [REFERENCED] / [ESTIMATED] / [SIMULATED] status shown where it is used.',
     'home.h1': "From zero to a pilot's licence, and beyond",
@@ -74,7 +74,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   },
   de: {
     'nav.simulateur': 'Simulator', 'nav.cours': 'Kurse', 'nav.admin': 'Admin', 'nav.signup': 'Konto erstellen', 'nav.login': 'Anmelden', 'demo.user': 'Offline-Demo',
-    'nav.aria': 'Hauptnavigation', 'lang.label': 'Sprache', 'loading': 'Wird geladen…', 'login.required': 'Anmeldung erforderlich…',
+    'nav.aria': 'Hauptnavigation', 'lang.label': 'Sprache', 'lang.mt': 'Noch nicht geprüfte Texte: automatisch vom Browser (Chrome) auf dem Gerät übersetzt', 'loading': 'Wird geladen…', 'login.required': 'Anmeldung erforderlich…',
     'demo': 'Offline-Demoversion (ohne Konto), nur zum Testen. Online öffnen sich Simulator und Kurse nach der Anmeldung.',
     'foot': 'Lernsimulator: nicht für die reale Navigation verwenden. Daten: Status [BELEGT] / [GESCHÄTZT] / [SIMULIERT] wird dort angezeigt, wo sie verwendet werden.',
     'home.h1': 'Von null zur Pilotenlizenz – und darüber hinaus',
@@ -93,7 +93,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   },
   it: {
     'nav.simulateur': 'Simulatore', 'nav.cours': 'Corsi', 'nav.admin': 'Admin', 'nav.signup': 'Crea un account', 'nav.login': 'Accedi', 'demo.user': 'Demo offline',
-    'nav.aria': 'Navigazione principale', 'lang.label': 'Lingua', 'loading': 'Caricamento…', 'login.required': 'Accesso richiesto…',
+    'nav.aria': 'Navigazione principale', 'lang.label': 'Lingua', 'lang.mt': 'Testi non ancora revisionati: tradotti automaticamente dal browser (Chrome), sul dispositivo', 'loading': 'Caricamento…', 'login.required': 'Accesso richiesto…',
     'demo': "Versione dimostrativa offline (senza account), riservata alle prove. Online, il simulatore e i corsi si aprono dopo l'accesso.",
     'foot': 'Simulatore didattico: non usare per la navigazione reale. Dati: stato [REFERENZIATO] / [STIMATO] / [SIMULATO] indicato dove vengono usati.',
     'home.h1': 'Da zero alla licenza di pilota, e oltre',
@@ -112,7 +112,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   },
   es: {
     'nav.simulateur': 'Simulador', 'nav.cours': 'Cursos', 'nav.admin': 'Admin', 'nav.signup': 'Crear una cuenta', 'nav.login': 'Iniciar sesión', 'demo.user': 'Demo sin conexión',
-    'nav.aria': 'Navegación principal', 'lang.label': 'Idioma', 'loading': 'Cargando…', 'login.required': 'Se requiere iniciar sesión…',
+    'nav.aria': 'Navegación principal', 'lang.label': 'Idioma', 'lang.mt': 'Textos aún no revisados: traducidos automáticamente por el navegador (Chrome), en el dispositivo', 'loading': 'Cargando…', 'login.required': 'Se requiere iniciar sesión…',
     'demo': 'Versión de demostración sin conexión (sin cuenta), solo para pruebas. En línea, el simulador y los cursos se abren tras iniciar sesión.',
     'foot': 'Simulador didáctico: no usar para la navegación real. Datos: estado [REFERENCIADO] / [ESTIMADO] / [SIMULADO] indicado donde se usan.',
     'home.h1': 'De cero a la licencia de piloto, y más allá',
@@ -131,7 +131,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   },
   ja: {
     'nav.simulateur': 'シミュレーター', 'nav.cours': 'コース', 'nav.admin': '管理', 'nav.signup': 'アカウント作成', 'nav.login': 'ログイン', 'demo.user': 'オフラインデモ',
-    'nav.aria': 'メインナビゲーション', 'lang.label': '言語', 'loading': '読み込み中…', 'login.required': 'ログインが必要です…',
+    'nav.aria': 'メインナビゲーション', 'lang.label': '言語', 'lang.mt': '未校閲のテキスト：ブラウザ（Chrome）が端末上で自動翻訳しています', 'loading': '読み込み中…', 'login.required': 'ログインが必要です…',
     'demo': 'オフラインのデモ版（アカウント不要）で、試用専用です。オンラインでは、シミュレーターとコースはログイン後に開きます。',
     'foot': '教育用シミュレーターです。実際の航法には使用しないでください。データ：使用箇所に [出典あり] / [推定] / [シミュレーション] の区分を表示しています。',
     'home.h1': 'ゼロからパイロットライセンスへ、そしてその先へ',
@@ -150,7 +150,7 @@ const T: Record<Lang, Partial<Record<Key, string>>> = {
   },
   ar: {
     'nav.simulateur': 'المحاكي', 'nav.cours': 'الدروس', 'nav.admin': 'الإدارة', 'nav.signup': 'إنشاء حساب', 'nav.login': 'تسجيل الدخول', 'demo.user': 'عرض تجريبي دون اتصال',
-    'nav.aria': 'التنقل الرئيسي', 'lang.label': 'اللغة', 'loading': 'جارٍ التحميل…', 'login.required': 'يلزم تسجيل الدخول…',
+    'nav.aria': 'التنقل الرئيسي', 'lang.label': 'اللغة', 'lang.mt': 'نصوص لم تُراجع بعد: يترجمها المتصفح (Chrome) تلقائيًا على الجهاز', 'loading': 'جارٍ التحميل…', 'login.required': 'يلزم تسجيل الدخول…',
     'demo': 'نسخة تجريبية دون اتصال (بلا حساب)، مخصصة للتجربة فقط. عبر الإنترنت، يُفتح المحاكي والدروس بعد تسجيل الدخول.',
     'foot': 'محاكٍ تعليمي: لا يُستخدم للملاحة الفعلية. البيانات: تُعرض الحالة [موثّق] / [تقديري] / [محاكى] حيث تُستخدم.',
     'home.h1': 'من الصفر إلى رخصة الطيار، وما بعدها',

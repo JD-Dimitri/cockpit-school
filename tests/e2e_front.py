@@ -57,10 +57,12 @@ with sync_playwright() as p:
         check(f'[{tag}] appareils : changement vers le S-76', 'S-76' in pg.inner_text('.ac h2'))
         pg.screenshot(path=str(OUT / f'pro_appareils_{tag}.png'))
 
-        pg.goto(URL + '#/aeroports'); pg.wait_for_selector('.tbl tbody tr')
-        rows = pg.locator('.tbl tbody tr').count()
-        check(f'[{tag}] aéroports : 8 lignes', rows == 8, str(rows))
-        check(f'[{tag}] aéroports : piste 13R/31L de JFK calculée', '13R/31L' in pg.inner_text('.tbl'))
+        pg.goto(URL + '#/aeroports'); pg.wait_for_selector('.apt-card')
+        rows = pg.locator('.apt-card').count()
+        check(f'[{tag}] aéroports : 9 fiches (8 + Landivisiau, 16/12)', rows == 9, str(rows))
+        check(f'[{tag}] aéroports : piste 13R/31L de JFK calculée', '13R/31L' in pg.inner_text('.apt-grid'))
+        pg.goto(URL + '#/aeroports/LFPG'); pg.wait_for_selector('.apt-map svg')
+        check(f'[{tag}] fiche LFPG : vue aérienne (4 pistes, bâtiments OSM)', pg.locator('.apt-map polygon').count() > 500 and '09L/27R' in pg.inner_text('.apt'))
 
         pg.goto(URL + '#/missions'); pg.wait_for_selector('.grid .card')
         n = pg.locator('.grid .card').count()
@@ -70,9 +72,9 @@ with sync_playwright() as p:
         n = pg.locator('.mods li').count()
         import json as _j
         cnt = lambda f: sum(len(x['mods']) for x in _j.loads((ROOT / 'data' / f).read_text())) if (ROOT / 'data' / f).exists() else 0
-        want = cnt('academy-0.json') + cnt('academy.json') + cnt('academy-2.json') + cnt('academy-3.json')
-        check(f'[{tag}] cours : {want} modules listés (Cours 0, I, II et III ; Cours I : 76 modules inchangés)', n == want and cnt('academy.json') == 76, str(n))
-        check(f'[{tag}] cours : quatre cycles', [h.strip().upper() for h in pg.locator('.cycle > h2').all_text_contents()] == ['COURS 0 · PRÉPARATION SCIENTIFIQUE', 'COURS I · INITIATION', 'COURS II · CONFIRMÉ', 'COURS III · SÉLECTION ENAC (TRÈS SÉLECTIF)'])
+        want = cnt('academy-0.json') + cnt('academy.json') + cnt('academy-2.json') + cnt('academy-3.json') + cnt('academy-4.json')
+        check(f'[{tag}] cours : {want} modules listés (Cours 0, I, II, III et IV ; Cours I : 76 modules inchangés)', n == want and cnt('academy.json') == 76, str(n))
+        check(f'[{tag}] cours : cinq cycles', [h.strip().upper() for h in pg.locator('.cycle > h2').all_text_contents()] == ['COURS 0 · PRÉPARATION SCIENTIFIQUE', 'COURS I · INITIATION', 'COURS II · CONFIRMÉ', 'COURS III · SÉLECTION ENAC (TRÈS SÉLECTIF)', 'COURS IV · LE VOL DE A À Z : ÉTAPES, DOCUMENTS, ÉQUIPEMENTS'])
         pg.goto(URL + '#/cours/p1/avion'); pg.wait_for_selector('.quiz fieldset')
         check(f'[{tag}] cours : module « L\'avion et ses parties »', "L'avion et ses parties" in pg.inner_text('h1'))
         nq = pg.locator('.quiz fieldset').count()
@@ -92,9 +94,9 @@ with sync_playwright() as p:
         ver = 0
         for _ in range(50):   # les modules du moteur ajoutent leurs appareils au fil du chargement
             ver = frame.evaluate('typeof AC==="object" ? Object.keys(AC).length : 0')
-            if ver == 8: break
+            if ver >= 9: break
             pg.wait_for_timeout(200)
-        check(f'[{tag}] simulateur : moteur d\'origine chargé (8 appareils)', ver == 8, str(ver))
+        check(f'[{tag}] simulateur : moteur d\'origine chargé (9 appareils, Rafale M compris)', ver == 9, str(ver))
         intro = {}
         for _ in range(25):
             intro = frame.evaluate("(() => { const i = document.getElementById('intro'); const s = i && i.querySelector('.skip'); return { shown: !!i && !i.hidden, skip: !!s && getComputedStyle(s).display !== 'none', later: !!i && /Plus tard/.test(i.textContent) }; })()")
@@ -107,7 +109,9 @@ with sync_playwright() as p:
 
         # Le moteur d'origine tente la météo réelle (aviationweather.gov) : site injoignable depuis
         # l'environnement de test ; le moteur bascule alors sur ses relevés enregistrés. Seul ce cas est toléré.
-        optional = ('aviationweather.gov',)
+        # Photos réelles des aéroports (Wikimedia Commons, liens externes) : quota de Commons souvent atteint depuis l'environnement
+        # de test (429) ; la fiche masque alors la photo et l'indique. Toléré aussi (ressource externe, pas interne).
+        optional = ('aviationweather.gov', 'upload.wikimedia.org')
         other = [u for u in failed if not any(h in u for h in optional)]
         real = [e for e in errs if not (e.startswith('Failed to load resource') and not other)]
         check(f'[{tag}] aucune ressource interne manquante', not other, '; '.join(other[:3]))

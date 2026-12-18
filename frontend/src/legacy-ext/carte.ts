@@ -17,8 +17,8 @@ var L = window.L;   // Leaflet (window.L), même si le moteur a une variable glo
 var MP = window.__PS_MAP2__ = { on:false, map:null };
 try { MP.on = localStorage.getItem('cs-map-sat') === '1'; } catch (e) {}
 var css = document.createElement('style');
-css.textContent = '#mapw .lfl{position:absolute;left:0;right:0;z-index:2;background:#0b1622}#mapw .lfl[hidden]{display:none}' +
-  '#mapw .mh [data-sat].on{background:#e04ad8;color:#fff;border-color:#e04ad8}#mapw .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:normal}' +
+css.textContent = '#mapw .lfl{position:absolute;left:0;right:0;z-index:2;background:#1a1815}#mapw .lfl[hidden]{display:none}' +
+  '#mapw .mh [data-sat].on{background:#e8322a;color:#fff;border-color:#e8322a}#mapw .leaflet-control-attribution{font-size:9px;max-width:100%;white-space:normal}' +
   '#mapw .lfl .off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:#9fb1c1;font:12px Inter,sans-serif;z-index:500;pointer-events:none}' +
   '.ps-ac{font-size:22px;line-height:22px;text-shadow:0 0 3px #000}';
 document.head.appendChild(css);
@@ -34,19 +34,42 @@ function layers(){
   var sat = L.layerGroup([eox, ign]);
   return { 'Satellite (Sentinel-2 monde + IGN France)':sat, 'Plan (OpenStreetMap)':osm };
 }
+// S9 : ombrage cartographique à partir des altitudes Terrarium (mètres), distinct du terrain physique du moteur.
+function terrainMeters(r,g,b){ return r*256+g+b/256-32768; }
+function reliefVisible(agl, zoom){ return Number.isFinite(agl) && agl < 10000 && zoom >= 7; }
+MP.terrainMeters=terrainMeters; MP.reliefVisible=reliefVisible;
+function reliefLayer(){
+  var credits = 'Relief : <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">sources et licences</a>';
+  var R = L.GridLayer.extend({ createTile:function(coords, done){
+    var c=document.createElement('canvas'), size=this.getTileSize(); c.width=size.x; c.height=size.y; var ctx=c.getContext('2d',{willReadFrequently:true});
+    var img=new Image(); img.crossOrigin='anonymous'; img.onload=function(){ try {
+      var w=c.width,h=c.height; ctx.drawImage(img,0,0,w,h); var raw=ctx.getImageData(0,0,w,h), data=raw.data, z=new Float32Array(w*h);
+      for(var i=0;i<z.length;i++) z[i]=terrainMeters(data[i*4],data[i*4+1],data[i*4+2]);
+      var lat = Math.atan(Math.sinh(Math.PI*(1-2*(coords.y+0.5)/Math.pow(2,coords.z)))), meters = 40075016.686*Math.cos(lat)/(Math.pow(2,coords.z)*w);
+      for(var y=0;y<h;y++) for(var x=0;x<w;x++){ var j=y*w+x, ix=j*4;
+        var dx=(z[y*w+Math.min(w-1,x+1)]-z[y*w+Math.max(0,x-1)])/(2*meters), dy=(z[Math.min(h-1,y+1)*w+x]-z[Math.max(0,y-1)*w+x])/(2*meters);
+        var shade=(0.5+0.5*(dx+dy)/Math.sqrt(1+dx*dx+dy*dy)); var relief=Math.min(1,Math.hypot(dx,dy)*2);
+        data[ix]=data[ix+1]=data[ix+2]=shade>0.5?255:0; data[ix+3]=z[j]>0?Math.round(relief*Math.abs(shade-0.5)*150):0;
+      } ctx.putImageData(raw,0,0); done(null,c);
+    } catch(e){ctx.clearRect(0,0,c.width,c.height); done(e,c);} };
+    img.onerror=function(){done(new Error('Relief DEM indisponible'),c);};
+    img.src='https://elevation-tiles-prod.s3.amazonaws.com/terrarium/'+coords.z+'/'+coords.x+'/'+coords.y+'.png'; return c;
+  }}); return new R({minZoom:7,maxNativeZoom:13,maxZoom:19,opacity:0.72,attribution:credits,updateWhenIdle:true,keepBuffer:1,zIndex:4});
+}
 function make(W){
   if (MP.map || typeof L === 'undefined') return;
   var d = document.createElement('div'); d.className = 'lfl'; d.hidden = true; W.appendChild(d); MP.div = d;
   var m = L.map(d, { zoomControl:false, attributionControl:true, worldCopyJump:true, preferCanvas:true }).setView([S.lat, S.lon], 8);
   m.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');
   var B = layers(), first = B[Object.keys(B)[0]]; first.addTo(m); L.control.layers(B, null, { position:'topright', collapsed:true }).addTo(m);
-  MP.route = L.polyline([], { color:'#e04ad8', weight:2, dashArray:'6 6' }).addTo(m);
+  MP.route = L.polyline([], { color:'#e8322a', weight:2, dashArray:'6 6' }).addTo(m);
   MP.track = L.polyline([], { color:'#ffd166', weight:2 }).addTo(m);
   MP.dest = L.circleMarker([0, 0], { radius:6, color:'#3fd0ff', weight:2, fillOpacity:0.3 }).addTo(m);
   MP.ac = L.marker([S.lat, S.lon], { icon:L.divIcon({ className:'ps-ac', html:'<div>✈</div>', iconSize:[22, 22], iconAnchor:[11, 11] }), interactive:false, keyboard:false }).addTo(m);
   MP.follow = true; m.on('dragstart', function(){ MP.follow = false; });
   var off = document.createElement('div'); off.className = 'off'; off.hidden = true; off.textContent = 'Images satellite indisponibles (pas de réseau) : touchez 🛰 pour revenir à la carte dessinée.'; d.appendChild(off); MP.offEl = off;
   var errs = 0; m.eachLayer(function(l){ if (l.on) l.on('tileerror', function(){ if (++errs > 8) off.hidden = false; }); l.on && l.on('tileload', function(){ errs = 0; off.hidden = true; }); });
+  MP.relief=reliefLayer(); MP.relief.on('tileerror',function(){ MP.reliefError=true; }); MP.relief.on('tileload',function(){ MP.reliefError=false; });
   MP.map = m;
 }
 function tick(){
@@ -62,9 +85,10 @@ function tick(){
   if (W.hidden) return;
   if (MP.on) make(W);
   if (!MP.map) return;
-  MP.div.hidden = !MP.on; if (!MP.on) return;
+  MP.div.hidden = !MP.on; if (!MP.on) { if (MP.relief && MP.map.hasLayer(MP.relief)) MP.map.removeLayer(MP.relief); return; }
   geom(W);
   try {
+    var agl = (S.alt-elevAt(S.lat,S.lon))/FT, show = reliefVisible(agl,MP.map.getZoom()); if (MP.relief && show !== MP.map.hasLayer(MP.relief)) { if(show) MP.relief.addTo(MP.map); else MP.map.removeLayer(MP.relief); }
     var p = [S.lat, S.lon]; MP.ac.setLatLng(p); var ic = MP.ac.getElement(); if (ic) ic.firstChild.style.transform = 'rotate(' + Math.round((S.psi * 180 / Math.PI) - 45) + 'deg)';
     var F = window.FPLN; MP.route.setLatLngs(F && F.pts ? F.pts.map(function(q){ return [q[0], q[1]]; }) : []);
     var D = MI && MI.dest && APTS[MI.dest]; if (D) MP.dest.setLatLng([D.lat, D.lon]).bindTooltip(D.n);

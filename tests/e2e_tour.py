@@ -16,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/')
 CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 THREE = os.environ.get('THREE_PATH', str(ROOT.parent / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js'))
+# salle de préparation (07/12) : on la quitte comme l'élève, par son bouton Fermer, dès qu'elle s'ouvre
+PREP_EXIT = "setInterval(function(){ try { if (window.__PS_PREP__ && __PS_PREP__.open) { var b = document.querySelector('#ps-prep [data-close]'); if (b) b.click(); } } catch (e) {} }, 300);"
 checks = []
 def check(name, cond, detail=''):
     checks.append(bool(cond)); print(('✔ ' if cond else '✘ ') + name + (f' — {detail}' if detail and not cond else ''), flush=True)
@@ -33,6 +35,7 @@ with sync_playwright() as p:
         ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         ctx.route('https://aviationweather.gov/**', lambda r: r.abort())
         serveur(ctx)
+        ctx.add_init_script(PREP_EXIT)
         pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL + f'#/simulateur/go:{ac}:{mi}:auto')
         fr = None

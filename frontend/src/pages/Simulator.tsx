@@ -25,11 +25,65 @@ import { MCP777_EXT } from '../legacy-ext/mcp777';
 import { EXT_EXT } from '../legacy-ext/exterieur';
 import { AUTOPILOTES_EXT } from '../legacy-ext/autopilotes';
 import { A350_EXT } from '../legacy-ext/a350poste';
+import { RAFALE_EXT } from '../legacy-ext/rafale';
+import { RAFALE_AT_EXT } from '../legacy-ext/rafaleatelier';
 import { SYSTEMES_EXT } from '../legacy-ext/systemes';
 import { PREP_EXT } from '../legacy-ext/preparation';
+import { ATELIERVOL_EXT } from '../legacy-ext/ateliervol';
 import { CARTES_EXT } from '../legacy-ext/cartes';
 import { EMB_EXT } from '../legacy-ext/embarquement';
 import { WAIT_EXT } from '../legacy-ext/attente';
+import { BRIDGE_EXT } from '../legacy-ext/passerelle';
+import { STAB_EXT } from '../legacy-ext/stabilite';
+import { AMB_EXT } from '../legacy-ext/ambiance';
+import { HUMAN_EXT, HUMAN_DATA_OBJ } from '../legacy-ext/humains';
+import { EXPORTS_EXT } from '../legacy-ext/exports';
+import { SUP3D_EXT } from '../legacy-ext/sup3d';
+import { MARCHE_EXT } from '../legacy-ext/marche';
+import { SALLE3D_EXT } from '../legacy-ext/salle3d';
+import { PHYSIQUE_EXT } from '../legacy-ext/physique';
+import { EXTERIEUR3D_EXT } from '../legacy-ext/exterieur3d';
+import { AEROPORT3D_EXT } from '../legacy-ext/aeroport3d';
+import { POSTE3DRENDU_EXT } from '../legacy-ext/poste3drendu';
+import { CABINELUM_EXT } from '../legacy-ext/cabinelum';
+import { METEO3D_EXT } from '../legacy-ext/meteo3d';
+import { CIEL3D_EXT } from '../legacy-ext/ciel3d';
+import { ALERTES3D_EXT } from '../legacy-ext/alertes3d';
+import { MOBILE_EXT } from '../legacy-ext/mobile';
+import { BULLES_EXT } from '../legacy-ext/bulles';
+import { RENDU2D_EXT } from '../legacy-ext/rendu2d';
+import { ETAPES_EXT } from '../legacy-ext/etapes';
+import { MCDU_EXT } from '../legacy-ext/mcdu';
+import { EQUIPEMENTS_EXT } from '../legacy-ext/equipements';
+import { PLAFONNIER_EXT } from '../legacy-ext/plafonnier';
+import { INSTRUMENTS_EXT } from '../legacy-ext/instruments';
+import { THEME_EXT } from '../legacy-ext/theme';
+import { MICRO_EXT } from '../legacy-ext/micro';
+import { DOCSMIS_EXT } from '../legacy-ext/docsmis';
+import { ECOLE_EXT } from '../legacy-ext/ecole';
+import { INTERIEURS_EXT } from '../legacy-ext/interieurs';
+import { CABEMBARQ_EXT } from '../legacy-ext/cabembarq';
+import { CONV_EXT } from '../legacy-ext/conversations';
+import { TRANSITION_EXT } from '../legacy-ext/transition';
+import { VITRAGES_EXT } from '../legacy-ext/vitrages';
+import { AXEPISTE_EXT } from '../legacy-ext/axepiste';
+import { ROULAGE_EXT } from '../legacy-ext/roulage';
+import { VIEABORD_EXT } from '../legacy-ext/vieabord';
+import { HANGARS_EXT } from '../legacy-ext/hangars';
+import { THEMES_EXT } from '../legacy-ext/themes';
+import { MENUBAR_EXT } from '../legacy-ext/menubar';
+import { SCANNER_EXT } from '../legacy-ext/scanner';
+import { RADIO_EXT } from '../legacy-ext/radiographie';
+import { POSTEAT_EXT } from '../legacy-ext/posteatelier';
+import { DUREE_EXT } from '../legacy-ext/dureereelle';
+import { TETE_EXT } from '../legacy-ext/tete';
+import { PHOTOS_EXT } from '../legacy-ext/photos';
+import { INSPECT_EXT } from '../legacy-ext/inspection';
+import { COLL_EXT } from '../legacy-ext/collisions';
+import { OSMR_EXT, osmCore, osmPatch, type OsmData } from '../legacy-ext/aeroportreel';
+import OSM_DATA from '../../assets/osm/aeroports.json';
+// R3DI : modèles des personnages gardés dans la page (le moteur les lit par window.parent, pas de copie dans le srcdoc)
+(window as unknown as { __PS_HUMAN_DATA__: unknown }).__PS_HUMAN_DATA__ = HUMAN_DATA_OBJ;
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
@@ -40,7 +94,7 @@ import { installCoursExt } from '../legacy-ext/cours-ext';
 import { installMeteoVisExt } from '../legacy-ext/meteo-vis';
 import { installHublotsExt } from '../legacy-ext/hublots';
 import { installCarteExt } from '../legacy-ext/carte';
-import { AIRCRAFT_IMAGES } from '../aircraftImages';
+import { AIRCRAFT_CREDITS, AIRCRAFT_IMAGES } from '../aircraftImages';
 import { CalcPanel } from '../components/CalcPanel';
 
 /** Retouches d'affichage du moteur (version autonome : posées dès le chargement, sans attendre). */
@@ -57,6 +111,14 @@ const CSN_NEW = "{a320:'320',b777:'777',a350:'350',c172:'172',lj60:'60',s76:'76'
  *  à la position de l'avion, éclair, tonnerre. Ajout au chargement, fichier d'origine inchangé. */
 const SND_OLD = 'SND.panel=sndPanel;';
 const SND_NEW = 'SND.panel=sndPanel; SND.wxHere=wxHere; SND.lightning=lightning; SND.thunder=thunder;';
+/* Météo à l'avion cohérente (13/12/2026, capture de l'auteur : grosses gouttes sur le pare-brise par −2 °C sous la neige) :
+   la turbulence n'ajoute plus de « pluie » quand il neige par température négative ou nulle, et les cellules de précipitations
+   stratiformes (pluie, neige continues) ne comptent plus comme orages (pas d'éclairs ni de tonnerre sous une simple averse de neige). */
+const WXH_OLD1 = 'if(WXR.turb>0.05){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
+/* 13/12 18:08 (capture : gouttes sur le pare-brise sous un ciel bleu) : la turbulence ne crée plus du tout de pluie ; la pluie vient du METAR et des cellules */
+const WXH_NEW1 = 'if(false&&WXR.turb>0.05){ o.rain=Math.max(o.rain,cl(WXR.turb*1.3,0,1.6));';
+const WXH_OLD2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90){';
+const WXH_NEW2 = 'for(const c of WXR.cells||[]) if(c.d!=null&&c.d<90&&!c.strat){';
 /** TA1 : plus de bip de recul de véhicule (« signal sonore ») pendant la visite à pied. TA2 : documents du dossier de vol
  *  accessibles à la tablette (DOCS.D). Ajouts au chargement, fichier d'origine inchangé. */
 /** MET2 : densité de l'air réelle (température et QNH du METAR), voir legacy-ext/meteo.ts (__PS_RHOK__). */
@@ -75,9 +137,11 @@ const HELLO_NEW = "if(AL()&&window.__PS_ONCE__('pnc-bonjour',1800000)) setTimeou
 const PA_OLD = 'function paEvent(ph,prev){ ';
 const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
 const prepare = (html: string, start = false) =>
-  patchNiveau(html).replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+  osmPatch(patchNiveau(html)).replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
+    /* bouton « Démarrer » des scénarios (cartes sc-…) : repli par le NOM startMission, pour passer par toutes ses extensions (météo, Rafale…) */
+    .replace('return _go&&_go.apply(this,arguments); }; }', 'return startMission(); }; }')
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')
     .replace('b.onclick=home; box.prepend(b); } }', "b.onclick=home; const ac=box.querySelector('.acad-b'); if(ac) ac.before(b); else box.prepend(b); } }")
     // Bas du poste (demande de l'auteur du 20/11 20:53 : « vide sous les pieds ») : planche, pylône, plancher et parois basses
@@ -85,7 +149,7 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start, AIRCRAFT_CREDITS) + '<script>' + NARRATION_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + A350_EXT + '</script><script>' + RAFALE_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + RAFALE_AT_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + DUREE_EXT + '</script><script>' + TETE_EXT + '</script><script>' + PHOTOS_EXT + '</script><script>' + INSPECT_EXT + '</script><script>' + COLL_EXT + '</script><script>' + OSMR_EXT + '</script><script>' + THEME_EXT + '</script><script>' + MICRO_EXT + '</script><script>' + DOCSMIS_EXT + '</script><script>' + ECOLE_EXT + '</script><script>' + INTERIEURS_EXT + '</script><script>' + CABEMBARQ_EXT + '</script><script>' + CONV_EXT + '</script><script>' + TRANSITION_EXT + '</script><script>' + VITRAGES_EXT + '</script><script>' + AXEPISTE_EXT + '</script><script>' + ROULAGE_EXT + '</script><script>' + VIEABORD_EXT + '</script><script>' + HANGARS_EXT + '</script><script>' + THEMES_EXT + '</script><script>' + MENUBAR_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
@@ -119,7 +183,7 @@ const prepare = (html: string, start = false) =>
     .replace("GD.seen.add(i));}]]},\n {ph:'Cockpit',t:'Monter à bord : poste « cold & dark »'", "GD.seen.add(i));}]]},\n ...(window.__PS_EMB__?[__PS_EMB__.crewStep()]:[]),\n {ph:'Cockpit',t:'Monter à bord : poste « cold & dark »'")
     .replace("return [...C,...P,{ph:'Fin',t:'Mission terminée'", "return [...C,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Mission terminée'")
     .replace("return [...Cf,...P,{ph:'Fin',t:'Vol terminé'", "return [...Cf,...(window.__PS_EMB__?__PS_EMB__.insPax(P):P),{ph:'Fin',t:'Vol terminé'")
-    .replace("useCrew('a320');\n/* ---------- outils de parcours ---------- */", "useCrew('a320'); window.__PS_CREW__=(k)=>useCrew(k||(typeof ACK!=='undefined'?ACK:'a320'));\n/* ---------- outils de parcours ---------- */")
+    .replace("useCrew('a320');\n/* ---------- outils de parcours ---------- */", "useCrew('a320'); window.__PS_CREW__=(k)=>useCrew(k||(typeof ACK!=='undefined'?ACK:'a320')); window.__PS_CREWOF__=(k)=>{ k=KEYOF(k||(typeof ACK!=='undefined'?ACK:'a320')); let sv={}; try{ sv=JSON.parse(localStorage.getItem('sa-crew-'+k)||(k==='a320'?localStorage.getItem('sa-crew'):null)||'{}'); }catch(e){} return sanitize(Object.assign(defFor(k),sv),k); };\n/* ---------- outils de parcours ---------- */")
     // Sous-étapes « Attendre » : avancement ou condition manquante (06/12/2026 18:34, legacy-ext/attente.ts)
     .replace("`<button type=\"button\" class=\"it miss\" data-i=\"${m.i}\" data-j=\"${m.j}\">✗ ${l}<span class=\"go\">", "`<button type=\"button\" class=\"it miss\" data-i=\"${m.i}\" data-j=\"${m.j}\">✗ ${l}${(!m.it[3]&&!m.it[2]&&window.__PS_WAIT__)?__PS_WAIT__.hint(m):''}<span class=\"go\">")
     .replace("if(rate!==R&&!window.FF&&S.onGround", "if(rate!==R&&!window.FF&&!window.__PS_ACCEL__&&S.onGround")
@@ -128,6 +192,12 @@ const prepare = (html: string, start = false) =>
     // Boîte « Durée réelle de l'étape » : ×n accélère vraiment, « J'attends » annule (06/12/2026 20:53)
     .replace("  w.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.r; window.RSEL=n; const sel=document.getElementById('b-rate'); if(sel){ sel.value=String(n); } setRate(n); w.remove(); flash('Temps accéléré ×'+n,'am'); WAIT=i; });\n  w.querySelector('[data-k]').onclick=()=>{ w.remove(); WAIT=i; }; }", "  /* 06/12/2026 20:53 : un appui sur ×n accélère le temps pour cette étape (la boîte reste ouverte, bouton choisi en surbrillance, décompte en direct) ;\n     « J'attends » annule l'accélération (retour au rythme choisi) et ferme la boîte ; on passe à l'étape suivante dès que la durée est écoulée.\n     Avant : ×n changeait RSEL, que le gestionnaire du temps réel (temps.ts) ramenait aussitôt à ×1 : la boîte ne réagissait pas. */\n  const H3=w.querySelector('h3'), P=w.querySelector('p');\n  const back=()=>{ if(window.__PS_ACCEL__&&window.__PS_ACCEL__.dur){ window.__PS_ACCEL__=null; try{ setRate(window.DUR_ON?(window.RSEL||1):1); }catch(e){} } };\n  const live=()=>{ if(!document.body.contains(w)) return clearInterval(tk); const x=info(); if(!x||GD.i!==i-1){ w.remove(); return clearInterval(tk); } const A3=window.__PS_ACCEL__, r=A3&&A3.dur?rate:(window.RSEL||1); H3.textContent=x.totT+' — encore '+x.leftT; P.innerHTML=x.what+' En vol réel, l\\'étape suivante ne commence pas avant. '+(A3&&A3.dur?'<b style=\"color:#ffd166\">Temps accéléré ×'+Math.round(rate)+'</b> : ≈ '+T(x.left/Math.max(1,rate))+' réelles. « J\\'attends » annule l\\'accélération.':'Patientez (≈ '+T(x.left/Math.max(1,r))+' à l\\'accélération actuelle) ou accélérez le temps :'); w.querySelectorAll('[data-r]').forEach(b=>{ b.style.borderColor=(A3&&A3.dur&&+b.dataset.r===A3.r)?'#ffd166':'#2b3d50'; b.style.background=(A3&&A3.dur&&+b.dataset.r===A3.r)?'#5a4a12':'#132232'; }); };\n  const tk=setInterval(live,500);\n  w.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.r; window.__PS_ACCEL__={dur:1,step:GD.i,r:n}; setRate(n); WAIT=i; flash('Temps accéléré ×'+n+' jusqu\\'à la fin de l\\'étape','am'); live(); });\n  w.querySelector('[data-k]').onclick=()=>{ back(); w.remove(); clearInterval(tk); WAIT=i; }; }")
     .replace("function LAY(small){ const k=small==null?CKEY:KEYOF(small);", "window.__PS_LAY__=(s)=>LAY(s); function LAY(small){ const k=small==null?CKEY:KEYOF(small);")
+    // DOCS : titre et existence d'un document (ressources des tâches de la salle de préparation, 07/12/2026)
+    .replace("list:()=>Object.keys(D),forStep};", "list:()=>Object.keys(D),title:(k)=>D[k]&&D[k].t,has:(k)=>!!D[k],forStep};")
+    // Noms des passagers sur tous les documents (07/12/2026 07:48) : feuille d'équipage nettoyée (par appareil) dans le dossier, liste complétée jusqu'au nombre de passagers, répartition nominative sur le devis de masse
+    .replace("Object.assign(LS,keep); } }catch(e){ L={}; }\n let crew={}; try{ crew=JSON.parse(localStorage.getItem('sa-crew')||'{}'); }catch(e){}", "Object.assign(LS,keep); } }catch(e){ L={}; }\n let crew={}; try{ crew=(window.__PS_CREWOF__&&window.__PS_CREWOF__(k))||JSON.parse(localStorage.getItem('sa-crew')||'{}'); }catch(e){}")
+    .replace("const keep=L.slice(0,lay.all.length); fillPax(lay,keep,keep.length); c.paxl=", "const keep=L.slice(0,lay.all.length); fillPax(lay,keep,Math.max(keep.length,c.pax)); c.paxl=")
+    .replace("SIGNATURE : ______`}; }};\nD.fuel={", "SIGNATURE : ______`+(window.__PS_PAXDOC__?__PS_PAXDOC__(c):'')}; }};\nD.fuel={")
     // Cartes et météo du dossier propres au vol choisi (demande du 06/12/2026 15:45, legacy-ext/cartes.ts)
     .replace("D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c);", "const __H=()=>({XY,grid,rline,svgW,apN,metar,proj,route}); D.route={t:'Carte de route (trajet et points de report)',cat:'Plan de vol',svg:1,gen(c){ const p=proj(c), r=route(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.route(c,p,r,__H()); if(o) return o; }catch(e){}")
     .replace("D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c);", "D.temsi={t:'Carte TEMSI (temps significatif)',cat:'Météo',svg:1,gen(c){ const p=proj(c); try{ const o=window.__PS_CARTES__&&__PS_CARTES__.temsi(c,p,route(c),__H()); if(o) return o; }catch(e){}")

@@ -20,7 +20,7 @@ export function installCoursExt(frame: HTMLIFrameElement | null): boolean {
   s.textContent = 'window.__PS_GLOSSDATA__=' + JSON.stringify(glossData()) + ';' + GL_SRC + '(window, window.__PS_GLOSSDATA__);'
     + '(function(){ var run=function(){ var a=document.getElementById("acad"); if(a&&!a.hidden&&window.__GLOSS__) __GLOSS__.mark(a); };'
     + ' var t=0; new MutationObserver(function(){ clearTimeout(t); t=setTimeout(run,60); }).observe(document.body,{childList:true,subtree:true}); run(); })();'
-    + 'var st=document.createElement("style"); st.textContent=".calcd{display:block;margin:8px 0 10px;padding:8px 10px;border-left:3px solid #fbbf24;background:#1f1a0b;border-radius:6px;line-height:1.5}.calcd>b{display:block;color:#fbbf24;margin-bottom:4px}.calcd .st{display:flex;gap:8px;margin:3px 0}.calcd .st i{flex:none;font-style:normal;font-weight:700;color:#0b131b;background:#fbbf24;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px;margin-top:2px}"; document.head.appendChild(st);';
+    + 'var st=document.createElement("style"); st.textContent=".calcd{display:block;margin:8px 0 10px;padding:8px 10px;border-left:3px solid #fbbf24;background:#1f1a0b;border-radius:6px;line-height:1.5}.calcd>b{display:block;color:#fbbf24;margin-bottom:4px}.calcd .st{display:flex;gap:8px;margin:3px 0}.calcd .st i{flex:none;font-style:normal;font-weight:700;color:#171512;background:#fbbf24;border-radius:50%;width:20px;height:20px;display:grid;place-items:center;font-size:12px;margin-top:2px}"; document.head.appendChild(st);';
   d.body.appendChild(s);
   w.__PS_COURS__ = true;
   return true;

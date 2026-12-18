@@ -38,8 +38,8 @@ var OVH350 = { t: 'Panneau plafond (A350)', cols: [
 ]};
 var KEY = { 'DIR': 'DIR', 'PROG': 'POSITION', 'PERF': 'PERF', 'INIT': 'INIT', 'DATA': 'DATA', 'F-PLN': 'F-PLN', 'RAD NAV': 'NAVAID', 'FUEL PRED': 'FUEL&LOAD', 'SEC F-PLN': 'SEC INDEX', 'ATC COMM': 'ATCCOM', 'MCDU MENU': 'MAILBOX', 'AIRPORT': 'DEST' };
 var css = document.createElement('style');
-css.textContent = '.a350mfd .mcdu{border-color:#3a4652}.a350mfd .mtabs{display:flex;gap:3px;margin:0 0 4px}.a350mfd .mtabs span{flex:1;text-align:center;font:700 10px Inter,sans-serif;background:#1b2733;color:#8fd3ff;border-radius:4px 4px 0 0;padding:3px 0}.a350mfd .mtabs span.on{background:#2a3d50;color:#fff}' +
-  '.a350mfd .mfk button{background:#2b333b}.a350mfd .kccu{font:700 10px Inter,sans-serif;color:#9fb3c4;text-align:center;margin:4px 0;letter-spacing:.08em}';
+css.textContent = '.a350mfd .mcdu{border-color:#3a4652}.a350mfd .mtabs{display:flex;gap:3px;margin:0 0 4px}.a350mfd .mtabs span{flex:1;text-align:center;font:700 10px Inter,sans-serif;background:#2c2a27;color:#8fd3ff;border-radius:4px 4px 0 0;padding:3px 0}.a350mfd .mtabs span.on{background:#2a3d50;color:#fff}' +
+  '.a350mfd .mfk button{background:#393734}.a350mfd .kccu{font:700 10px Inter,sans-serif;color:#9fb3c4;text-align:center;margin:4px 0;letter-spacing:.08em}';
 document.head.appendChild(css);
 var b0 = buildA320;
 buildA320 = function(){

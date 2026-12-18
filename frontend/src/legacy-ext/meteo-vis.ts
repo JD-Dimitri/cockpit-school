@@ -22,11 +22,11 @@ const EXT = String.raw`(function(){
   cv.id = 'ps-wx'; cv.setAttribute('aria-hidden', 'true');
   var css = D.createElement('style');
   css.textContent = '#ps-wx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}#ps-precip{display:none!important}'
-    + '#ps-wxb{position:fixed;z-index:61;right:10px;top:calc(92px + env(safe-area-inset-top,0px));height:44px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#0d1a26e6;color:#e0f2fe;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px #0008}'
-    + '#ps-wxp{position:fixed;z-index:3500;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;max-height:78vh;overflow:auto;background:#0d1a26;color:#e8eef2;border:2px solid #38bdf8;border-radius:16px;padding:12px 12px 14px;box-shadow:0 12px 40px #000c;font:14px/1.4 Inter,sans-serif}'
+    + '#ps-wxb{position:fixed;z-index:61;right:10px;top:calc(92px + env(safe-area-inset-top,0px));height:44px;padding:0 12px;border-radius:12px;border:2px solid #38bdf8;background:#1e1c19e6;color:#e0f2fe;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 14px #0008}'
+    + '#ps-wxp{position:fixed;z-index:3500;left:8px;right:8px;bottom:8px;max-width:620px;margin:auto;max-height:78vh;overflow:auto;background:#1e1c19;color:#e8eef2;border:2px solid #38bdf8;border-radius:16px;padding:12px 12px 14px;box-shadow:0 12px 40px #000c;font:14px/1.4 Inter,sans-serif}'
     + '#ps-wxp .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}#ps-wxp .hd b{flex:1;font:700 20px Barlow Condensed,sans-serif;letter-spacing:.05em;color:#7dd3fc;text-transform:uppercase}'
     + '#ps-wxp .x{background:none;border:0;color:#cbd5e1;font-size:22px;cursor:pointer}#ps-wxp .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}'
-    + '#ps-wxp .c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1px solid #23384c;background:#122233;color:#e8eef2;text-align:left;cursor:pointer;min-height:84px}'
+    + '#ps-wxp .c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px;border-radius:12px;border:1px solid #23384c;background:#262421;color:#e8eef2;text-align:left;cursor:pointer;min-height:84px}'
     + '#ps-wxp .c .e{font-size:26px;line-height:1}#ps-wxp .c b{font-size:15px}#ps-wxp .c small{color:#94a3b8;font-size:12px}#ps-wxp .c.now{border-color:#3ddc84;box-shadow:0 0 0 2px #3ddc8455}'
     + '#ps-wxp .nt{margin-top:8px;color:#94a3b8;font-size:12px}';
   D.head.appendChild(css); D.body.appendChild(cv);
@@ -38,11 +38,11 @@ const EXT = String.raw`(function(){
       '#ps-wxp .ex{background:#0a2a1c;border:1px solid #3ddc8466;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-weight:600;color:#bbf7d0}'
     + '#ps-wxp h4{margin:12px 0 6px;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#7dd3fc}#ps-wxp h4 small{text-transform:none;letter-spacing:0;color:#94a3b8;font:400 12px Inter,sans-serif}'
     + '#ps-wxp .gl{color:#94a3b8;font-size:11.5px;margin:6px 0 3px}#ps-wxp .ch{display:flex;flex-wrap:wrap;gap:6px}'
-    + '#ps-wxp .k{text-transform:none;letter-spacing:0;display:inline-flex;flex-direction:column;align-items:flex-start;max-width:200px;padding:7px 10px;border-radius:10px;border:1px solid #2b4459;background:#122233;color:#e8eef2;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}'
+    + '#ps-wxp .k{text-transform:none;letter-spacing:0;display:inline-flex;flex-direction:column;align-items:flex-start;max-width:200px;padding:7px 10px;border-radius:10px;border:1px solid #2b4459;background:#262421;color:#e8eef2;cursor:pointer;font:600 14px Inter,sans-serif;text-align:left}'
     + '#ps-wxp .k.on{border-color:#3ddc84;background:#123524;box-shadow:0 0 0 2px #3ddc8444}#ps-wxp .k.no{opacity:.45;cursor:not-allowed;font-weight:500}#ps-wxp .k small{font:400 11px/1.25 Inter,sans-serif;color:#fca5a5;margin-top:2px}'
     + '#ps-wxp .ic{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:none;flex-direction:row}#ps-wxp .ic .t{flex:1}#ps-wxp .ic .t b{display:block}#ps-wxp .ic .t span{display:block;font:400 12px/1.35 Inter,sans-serif;color:#cbd5e1;margin-top:2px}'
     + '#ps-wxp .ic small{color:#94a3b8}#ps-wxp .ic img{width:96px;border-radius:6px;border:1px solid #2b4459;cursor:zoom-in;flex:none}#ps-wxp .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
-    + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#0d2236;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
+    + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
     + '#ps-wximg{position:fixed;inset:0;z-index:3600;background:#000d;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}#ps-wximg img{max-width:100%;max-height:100%;border-radius:8px}' }));
   var WS_IMG = '__WS_IMG__';
   var btn = D.createElement('button'); btn.type = 'button'; btn.id = 'ps-wxb'; btn.textContent = '🌦 Météo · incidents'; btn.title = 'Incidents et exercices : météo combinable et incidents météorologiques';
@@ -61,11 +61,12 @@ const EXT = String.raw`(function(){
     MB = { la0: la0, la1: la1, lo0: lo0, lo1: lo1, W: W, H: H, cl: cl }; return MB; }
   function xy(b, la, lo){ return [(lo - b.lo0) / (b.lo1 - b.lo0) * b.W, (b.la1 - la) / (b.la1 - b.la0) * b.H]; }
   function mini(){ try {
-    var b = box(), D = APTS[ATC.dep], Z = MI && APTS[MI.dest], o = '<svg id="ps-wxmap" viewBox="0 0 ' + b.W + ' ' + b.H.toFixed(0) + '" style="width:100%;background:#0b2034;border:1px solid #2b4459;border-radius:8px;cursor:crosshair;touch-action:manipulation" role="img" aria-label="Carte : touchez pour placer la météo">';
+    var b = box(), D = APTS[ATC.dep], Z = MI && APTS[MI.dest], o = '<svg id="ps-wxmap" viewBox="0 0 ' + b.W + ' ' + b.H.toFixed(0) + '" style="width:100%;background:#22201d;border:1px solid #2b4459;border-radius:8px;cursor:crosshair;touch-action:manipulation" role="img" aria-label="Carte : touchez pour placer la météo">';
     if (D && Z && typeof gcFrac === 'function') { var pts = []; for (var i = 0; i <= 24; i++) { var q = gcFrac(D.lat, D.lon, Z.lat, Z.lon, i / 24); pts.push(xy(b, q[0], q[1]).map(function(v){ return v.toFixed(1); }).join(',')); }
       o += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#e04ad8" stroke-width="1.5" stroke-dasharray="4 3"/>'; }
     var kpx = b.W / ((b.lo1 - b.lo0) * 111.32 * b.cl);
-    (window.__PS_WXMOD__.regions() || []).forEach(function(r){ var c = xy(b, r.lat, r.lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + Math.max(3, r.r * kpx).toFixed(1) + '" fill="' + (r.k === 'tcu' ? '#ff174455' : '#ff980033') + '" stroke="' + (r.k === 'tcu' || /orage|grele|tempete/.test(r.k) ? '#ff1744' : '#ffb74d') + '" stroke-width="1"/>'; });
+    (window.__PS_WXMOD__.regions() || []).forEach(function(r){ if (r.pays && r.poly) { o += '<path class="ps-pays" d="' + r.poly.map(function(q, i){ var z = xy(b, q[0], q[1]); return (i ? 'L' : 'M') + z[0].toFixed(1) + ' ' + z[1].toFixed(1); }).join('') + 'Z" fill="#ff980026" stroke="#ff9800" stroke-width="1.5" stroke-dasharray="6 4"/>'; return; }
+      var c = xy(b, r.lat, r.lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + Math.max(3, r.r * kpx).toFixed(1) + '" fill="' + (r.k === 'tcu' ? '#ff174455' : '#ff980033') + '" stroke="' + (r.k === 'tcu' || /orage|grele|tempete/.test(r.k) ? '#ff1744' : '#ffb74d') + '" stroke-width="1"/>'; });
     [[D, ATC.dep], [Z, MI && MI.dest]].forEach(function(a){ if (!a[0]) return; var c = xy(b, a[0].lat, a[0].lon); o += '<circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="3.5" fill="#3fd0ff"/><text x="' + (c[0] + 5).toFixed(1) + '" y="' + (c[1] - 4).toFixed(1) + '" font-size="10" fill="#cfe3ff">' + esc(a[1]) + '</text>'; });
     var ac = xy(b, S.lat, S.lon); o += '<text x="' + ac[0].toFixed(1) + '" y="' + (ac[1] + 5).toFixed(1) + '" font-size="14" text-anchor="middle" fill="#ffd166">✈</text>';
     var L = window.__PS_WXMOD__.loc(); if (L) { var c2 = xy(b, L.lat, L.lon); o += '<path d="M' + (c2[0] - 7) + ' ' + c2[1] + 'h14M' + c2[0] + ' ' + (c2[1] - 7) + 'v14" stroke="#fff" stroke-width="2"/>'; }
@@ -77,7 +78,8 @@ const EXT = String.raw`(function(){
     var M = window.__PS_WXMOD__, ex = M.extras(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
     var h = '<div class="hd"><b>⚡ Imprévus météorologiques</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🌦 Météo préparée en salle : ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
-      + '<p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
+      + '<h4>🌦 Météo <small>— cochez ou décochez ; les combinaisons impossibles sont grisées avec la raison</small></h4>' + chipsHtml(M, M.set())
+      + '<h4>⚡ Imprévus</h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
     M.IMP.forEach(function(d){ var n = ex.filter(function(e){ return e.k === d[0]; }).length;
       h += '<button type="button" class="k ic' + (n ? ' on' : '') + '" data-imp="' + d[0] + '"><span class="t"><b>' + (n ? '✓ ' : '') + esc(d[1]) + '</b><span>À décider : ' + esc(d[6]) + '</span></span></button>'; });
     h += '</div>';
@@ -87,20 +89,23 @@ const EXT = String.raw`(function(){
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + '" data-inc="' + x[0] + '"><span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></span></button>'; });
     h += '</div><div class="bt"><button type="button" data-impclr="1">↺ Annuler les imprévus</button></div>';
     return h; }
+  /* 17/12 : choix conditionnés (cocher / décocher, combinaisons impossibles grisées avec la raison) — aussi dans la carte en vol */
+  function chipsHtml(M, set){ var h = '';
+    GROUPS.forEach(function(g){
+      h += '<div class="gl">' + g[1] + '</div><div class="ch">';
+      M.CHIPS.filter(function(c){ return c[3] === g[0]; }).forEach(function(c){
+        var isOn = set.indexOf(c[0]) >= 0, w = isOn || (M.skyOnly && M.skyOnly(c[0], set)) ? '' : M.why(c[0], set);
+        h += '<button type="button" class="k' + (isOn ? ' on' : '') + (w ? ' no' : '') + '" data-chip="' + c[0] + '"' + (w ? ' aria-disabled="true" title="' + esc(w) + '"' : '') + ' aria-pressed="' + isOn + '">'
+          + '<span>' + (isOn ? '✓ ' : '') + c[2] + ' ' + c[1] + (c[0] === 'degage' ? ' <small style="color:#94a3b8">(bleu le jour, étoilé la nuit)</small>' : '') + '</span>' + (w ? '<small>Impossible : ' + esc(w) + '</small>' : '') + '</button>';
+      });
+      h += '</div>'; });
+    return h; }
   function html(){
     var M = window.__PS_WXMOD__, set = M.set(), av = M.available(), on = (window.__PS_INC__ || { on: {} }).on;
     var h = '<div class="hd"><b>⚠ Incidents et exercices</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🎯 ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
       + '<h4>🌦 Météo <small>— cochez ou décochez : chaque choix s\'applique tout de suite</small></h4>';
-    GROUPS.forEach(function(g){
-      h += '<div class="gl">' + g[1] + '</div><div class="ch">';
-      M.CHIPS.filter(function(c){ return c[3] === g[0]; }).forEach(function(c){
-        var isOn = set.indexOf(c[0]) >= 0, w = isOn ? '' : M.why(c[0], set);
-        h += '<button type="button" class="k' + (isOn ? ' on' : '') + (w ? ' no' : '') + '" data-chip="' + c[0] + '"' + (w ? ' aria-disabled="true" title="' + esc(w) + '"' : '') + ' aria-pressed="' + isOn + '">'
-          + '<span>' + c[2] + ' ' + c[1] + (c[0] === 'degage' ? ' <small style="color:#94a3b8">(bleu le jour, étoilé la nuit)</small>' : '') + '</span>' + (w ? '<small>Impossible : ' + esc(w) + '</small>' : '') + '</button>';
-      });
-      h += '</div>';
-    });
+    h += chipsHtml(M, set);
     h += '<h4>📍 Emplacement <small>— touchez la carte pour placer la météo, ou choisissez</small></h4>' + mini() + '<div class="ch" style="margin-top:6px">'
       + [['all', 'Tout le parcours'], ['ahead', 'Devant l\'avion'], ['dep', 'Au départ'], ['dest', 'À l\'arrivée']].map(function(b){ var L = M.loc(), on = b[0] === 'all' ? !L : L && L.k === b[0];
           return '<button type="button" class="k' + (on ? ' on' : '') + '" data-loc="' + b[0] + '">' + b[1] + '</button>'; }).join('') + '</div>';
@@ -139,7 +144,7 @@ const EXT = String.raw`(function(){
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
     var im = t.closest('[data-imp]'); if (im) { try { M.imprevu(im.dataset.imp); } catch (er) {} openP(); return; }
     if (t.closest('[data-impclr]')) { try { M.clearImprevus(); } catch (er) {} openP(); return; }
-    if (t.closest('[data-reset]')) { try { M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }
+    if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
     if (t.closest('[data-fail]')) { closeP(); try { failOpen(true); } catch (er) {} return; }
     if (t.closest('#ps-wxp .x')) closeP();
   }, true);
@@ -169,7 +174,9 @@ const EXT = String.raw`(function(){
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', size); size();
   function rnd(a, b){ return a + Math.random() * (b - a); }
-  function inFlight(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
+  /* simulateur lancé (pluie, neige, éclairs) ; distinct d'inFlight() ci-dessus (en vol = étape hors préparation) : même nom avant le 11/12, la seconde
+     déclaration remplaçait la première, et le bouton de la salle de préparation ouvrait les imprévus au lieu du choix de la météo */
+  function simOn(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
   function groundY(){ try { return elevAt(S.lat, S.lon) - S.alt; } catch (e) { return -2; } }
   function strike(storm){
     var cloudOnly = Math.random() < 0.45, dist = rnd(1.5, storm ? 5 : 9);   // km [SIMULÉ]
@@ -193,10 +200,12 @@ const EXT = String.raw`(function(){
     try {
       if (!wx) return;
       var k = (window.__PS_MET__ || {}).k, storm = k === 'tempete' || k === 'ouragan', bad = (wx.ts ? 0.45 : 0) + (storm ? 0.2 : 0) + Math.min(0.35, (wx.rain || 0) * 0.4) + ((wx.snow || 0) > 0.05 ? 0.3 : 0) + (k === 'nuageux' ? 0.25 : 0) + (k === 'brouillard' || k === 'givrage' ? 0.4 : 0);
+      /* 13/12 : ciel cohérent avec les précipitations à l'avion (neige → ciel couvert gris, pas de ciel bleu ; pluie → gris) */
+      var sn = wx.snow || 0; if (sn > 0.05) bad = Math.max(bad, 0.62 + Math.min(0.15, sn * 0.15)); if ((wx.rain || 0) > 0.15) bad = Math.max(bad, 0.45 + Math.min(0.2, wx.rain * 0.15)); if (wx.ts) bad = Math.max(bad, 0.6);
       bad = Math.min(0.85, bad);
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
       if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
-        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }
+        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
       var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
       sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
       scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });
@@ -210,7 +219,7 @@ const EXT = String.raw`(function(){
     if (now - wxT > 500) { wxT = now; try { wx = SND.wxHere(); } catch (e) { wx = null; } }
     btn.style.display = typeof MI !== 'undefined' && MI ? '' : 'none';
     g.clearRect(0, 0, W, H);
-    var on = !!wx && inFlight();
+    var on = !!wx && simOn();
     var rainA = on ? (wx.rain || 0) : 0, snowA = on ? (wx.snow || 0) : 0, hail = on && !!wx.hail;
     rain.visible = rainA > 0.05; snow.visible = snowA > 0.05 || hail;
     if (!on) { glow = 0; return; }
@@ -237,8 +246,11 @@ const EXT = String.raw`(function(){
         if (j >= nS) { snowP[q + 1] = -1e5; continue; }
         f[3] += dt * 1.7; f[0] += (vs.x + (hail ? 0 : Math.sin(f[3]) * 0.6)) * dt; f[1] += vs.y * dt; f[2] += (vs.z + (hail ? 0 : Math.cos(f[3] * 0.8) * 0.6)) * dt;
         for (var a3 = 0; a3 < 3; a3++) { if (f[a3] < -R3) f[a3] += 2 * R3; else if (f[a3] > R3) f[a3] -= 2 * R3; }
+        /* 13/12 (capture de l'auteur : flocons en grosses « bulles ») : aucun flocon à moins de 9 m de l'œil, donc jamais collé
+           au pare-brise ni dans le poste ; flocons plus fins (≈ 4 à 6 cm à l'écran selon la distance) */
+        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < 81) { snowP[q + 1] = -1e5; continue; }
         snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
-      snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.06 : 0.1;
+      snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.04 : 0.055;
     }
     /* foudre et éclairs */
     if (wx.ts) { if (!nextStrike) nextStrike = now + rnd(2000, 6000); if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); } } else nextStrike = 0;

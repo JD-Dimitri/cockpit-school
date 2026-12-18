@@ -93,7 +93,7 @@ setInterval(function(){ try {
   ind();
 } catch (e) {} }, 1000);
 /* indications en bas du panneau */
-function ind(){ var c = document.getElementById('ovh-c'); if (!c || !ADD[ACK]) return; var b = document.getElementById('ps-ind'); if (!b) { b = document.createElement('div'); b.id = 'ps-ind'; b.style.cssText = 'grid-column:1/-1;font:600 12px JetBrains Mono,monospace;color:#7CFF6B;background:#05090c;border-radius:6px;padding:6px 8px;margin-top:6px'; c.appendChild(b); }
+function ind(){ var c = document.getElementById('ovh-c'); if (!c || !ADD[ACK]) return; var b = document.getElementById('ps-ind'); if (!b) { b = document.createElement('div'); b.id = 'ps-ind'; b.style.cssText = 'grid-column:1/-1;font:600 12px JetBrains Mono,monospace;color:#7CFF6B;background:#0e0c09;border-radius:6px;padding:6px 8px;margin-top:6px'; c.appendChild(b); }
   var t = 'BATT ' + Math.round(Y.batt) + ' % · ' + (genOn() ? 'GÉNÉRATRICE EN LIGNE' : 'SUR BATTERIE');
   if (ACK === 'lj60') t += ' · CABIN ALT ' + Math.round((Y.cab || 0) / 100) * 100 + ' ft · ΔP ' + Math.max(0, ((S.alt / FT - (Y.cab || 0)) / 1000 * 0.5)).toFixed(1) + ' psi';
   if (ACK === 'c172') t += ' · AMPÈREMÈTRE ' + (genOn() ? '+' + (avOn() ? 8 : 3) : (batOn() ? '−' + (avOn() ? 12 : 5) : '0')) + ' A · DÉPRESSION ' + (S.eng[0] ? '5,0' : '0,0') + ' inHg';

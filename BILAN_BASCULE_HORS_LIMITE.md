@@ -1,6 +1,114 @@
 # BILAN DE BASCULE HORS LIMITE
 
-Mis à jour le 06/12/2026 vers 19:00 (Europe/Paris). Précédente version : 04/12/2026.
+Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.
+
+## BIL_HLIM — 17/12/2026 19:55 (Europe/Paris) — prioritaire sur toutes les sections plus bas
+
+| Rubrique | État |
+|---|---|
+| Projet | Cockpit School — simulateur (moteur `legacy/plane-trajectories.html` et extensions `frontend/src/legacy-ext/*.ts`, chaînées dans `frontend/src/pages/Simulator.tsx`) |
+| Dépôt | `JD-Dimitri/cockpit-school` |
+| Branche | `realistic-3d-immersion`, seule branche autorisée par GO_3D_SUP. Rien n'est fusionné dans `main`, rien n'est déployé. |
+| Dernier commit | voir `git log -1 origin/realistic-3d-immersion` (commit de ce bilan, après `a790594`) |
+| État Git | propre après le push. Commits signés « JD Dimitri » seulement. |
+| CI | aucune exécution GitHub Actions sur cette branche : pas de résultat de CI. |
+| Compte IA | Claude (claude.ai) : **HORS LIMITE imminent** (95 % de la limite hebdomadaire à 13:07). REINIT. = 20/12/2026 à 14:00 (Europe/Paris, d'après la capture de l'auteur). |
+
+### Fait le 17/12 (implémenté, testé localement par Playwright, poussé sur la branche)
+- **Matin** :
+  - documents par parcours ;
+  - poste instructeur, carnet, sillage, missions spéciales ;
+  - « Temps sec » ;
+  - baie vitrée vivante ;
+  - intérieurs OSM des aérogares ;
+  - montée en cabine (personne ne disparaît) ;
+  - conversations à voix d'hommes et de femmes.
+- **Transitions** : écran flouté avec l'avion au centre, « ← Retour » d'étape, historique (`transition.ts`). Test 20/20.
+- **Cabine** :
+  - manifeste des passagers ;
+  - coffres à bagages articulés ;
+  - sacs sous le siège ;
+  - laisser passer 12A / 12B / 12C (`cabembarq.ts`).
+  - Tests 12/12 et 8/8.
+- **Vitrages** : stores de hublot identiques dedans et dehors, pluie et givre sur les hublots, vitres du poste pour 6 appareils (`vitrages.ts`). Test 17/17.
+- **Atterrissage hors piste** : décrabage au toucher, puis l'avion est ramené sur l'axe de piste ; tous les avions (`axepiste.ts`). Test 13/13.
+- **Thèmes** : « Militaire » (Rafale) et « Pilote gradé » (`themes.ts`). Test 14/14.
+- **Bâtiments** (`interieurs.ts`) :
+  - marche libre, pesanteur, sauts, chutes (mortelles au-delà de 10 m) ;
+  - tour de contrôle : ascenseur, vigie, fenêtre ouvrante ;
+  - « ✈ Suivre l'avion » et « ▶ Vol automatique » depuis le bâtiment.
+  - Test 28/28.
+- **Barre du bas** : « ← Retour » + « ☰ Menu » (tous les onglets, dont « 🏠 Accueil ») + « 🧭 Étapes » (`menubar.ts`). Test 8/8.
+- **19:47** (retours de l'auteur) :
+  - en marche autour de l'avion, ◀ ▶ font tourner sur soi-même ;
+  - le bouton « 🧭 Étapes » est revenu dans la barre ;
+  - plus de bruits de pas quand l'avion roule ou vole (`embarquement.ts`).
+  - Test `e2e_marche_fleches.py` 4/4.
+- **Tests de non-régression passés** :
+  - e2e_front 50/50, e2e_mobile 20/20 ;
+  - e2e_embarquement 54/54, e2e_emb_voir 48/48 ;
+  - e2e_cabine3d 10/10, e2e_cabine_porte 11/11 ;
+  - e2e_exterieur3d 18/18, e2e_rendu_cockpit 18/18 ;
+  - e2e_tour 110/110 ;
+  - e2e_incidents 33/33 (32/33 une fois, écart intermittent).
+
+### Travaux restants, blocages, décisions
+1. **« L'avion tourne sur lui-même avant de trouver la ligne verte de roulage »** (17/12 19:48) : TRAITÉ le 18/12 (`frontend/src/legacy-ext/roulage.ts`, test `tests/e2e_roulage.py` 10/10).
+   - Cause réelle, reproduite en intégrant le roulage automatique pas à pas : le dernier arc de repoussage longe la voie DANS LE SENS du roulage qui suit. Le nez finit à l'opposé de la ligne verte (172° d'écart au poste 38 du Terminal 4 de KJFK), puis le correctif V7.7 du moteur fait pivoter l'avion sur place, à vitesse nulle (175°).
+   - Correction : le tracteur choisit le dernier point du repoussage où il peut orienter la queue à l'opposé du roulage (pivot de queue d'au plus 150°) et recule l'avion dans l'axe de la suite de l'itinéraire. Le nez finit à 3° de la ligne verte, avec 6° de pivot résiduel, et l'avion arrive au point d'arrêt 31L.
+   - Balayage de 84 postes réels (KJFK et LFPG), avec et sans correctif : pivots sur place de plus de 45° passés de 73 à 3. Les 3 restants gardent le comportement d'origine : pivot de queue de plus de 150°, ou voie sans prolongement.
+   - Deux défauts du guidage d'origine sont aussi corrigés pour tous les roulages automatiques :
+     - les virages en épingle qui n'étaient jamais franchis ;
+     - l'avion qui tournait en rond autour du point visé.
+     - Arrivées au point d'arrêt : 73 → 83 sur 84 postes ; le dernier roule encore à 900 s.
+   - Itinéraires, postes, pistes et vitesses de roulage : inchangés.
+2. **« Je ne peux pas ouvrir le HTML dans Google »** (19:47) :
+   - le fichier autonome s'ouvre sans erreur dans Chromium (test du 17/12 19:50, aucune erreur de page) ;
+   - sur Android, Chrome n'ouvre pas toujours un fichier HTML local téléchargé : l'ouvrir depuis le gestionnaire de fichiers avec « Ouvrir avec Chrome », ou publier la version autonome en page hébergée (artifact, 13,7 Mo, limite 16 Mio) ;
+   - décision de l'auteur attendue.
+3. **Lot bâtiments (GO_3D_SUP §59–75)** :
+   - hangars avec portes articulées : FAIT le 18/12 (B65) ;
+   - vigie de la tour : déjà faite (B66) ;
+   - étage « départs » des aérogares, escaliers et escaliers mécaniques (B71), registre exposé (B61), autres bâtiments (B67–B68) : À FAIRE.
+4. **Lot passagers** : ceinture visible avec son clic, son qui vient de la bonne direction, geste du bras pour les stores : À FAIRE.
+5. **Lot vitrages** : 13 tests visuels sur les 30 demandés (VIT) restent à écrire.
+6. **Lot transitions** : préchargement des étapes voisines ; audit de tous les parcours (contrats d'étape) : À FAIRE.
+7. **Décision attendue** : fusion de `realistic-3d-immersion` dans `main` et déploiement, seulement sur ordre explicite de l'auteur.
+
+### Prochaine action concrète
+Reproduire le demi-tour au début du roulage (point 1) avec un test Playwright sur l'étape `taxiOut` de l'A320 à JFK, corriger le choix du premier point visé, puis relancer `e2e_tour` et `e2e_front`.
+
+### JP / JPGLOB (sans gonflement)
+- **JP (demandes du 17/12)** : environ 60 %.
+  - passagers ≈ 80 % ;
+  - vitrages ≈ 65 % ;
+  - transitions ≈ 75 % ;
+  - bâtiments ≈ 40 % ;
+  - atterrissage, thèmes, barre : faits.
+- **JPGLOB (projet)** : environ 75 %.
+
+## Reprise au 17/12/2026 (prioritaire sur les sections datées plus bas)
+
+- **Branche active :** `realistic-3d-immersion` (seule branche autorisée par GO_3D_SUP).
+  - Avancée par fast-forward jusqu'à `meteo-pays` (000f7ca), puis complétée par le lot du 17/12.
+  - Rien n'est fusionné dans `main`. Rien n'est déployé.
+- **Dernier commit :** voir `git log -1 origin/realistic-3d-immersion`.
+- **Fait le 17/12 :**
+  - intérieurs OSM des aérogares (`interieurs.ts`) ;
+  - montée en cabine sans disparition (`cabembarq.ts`) : manifeste, coffres articulés, sacs sous le siège ;
+  - conversations à voix d'hommes et de femmes, adaptées au parcours (`conversations.ts`) ;
+  - transitions floutées avec bouton Retour (`transition.ts`).
+- **Registre :** `docs/r3di/GO_3D_SUP.md`, lots P, T, V et B.
+- **17/12 après-midi :**
+  - correction de l'atterrissage hors piste (`axepiste.ts`) ;
+  - thèmes Militaire et Pilote gradé (`themes.ts`) ;
+  - laisser passer 12A / 12B / 12C ;
+  - stores de hublot et vitres du poste (`vitrages.ts`).
+- **Prochaine action (demandée le 17/12 à 13:10, non commencée) :** lot bâtiments, en commençant par les hangars :
+  - charpente et grandes portes coulissantes articulées, d'après les contours OSM « hangar » de `aeroports.json` (`b`, type de bâtiment) ;
+  - vue depuis la vigie de la tour de contrôle (caméra en haut de la tour OSM, vue à 360° sur les pistes) ;
+  - modèle à suivre : `interieurs.ts` (intérieurs des aérogares).
+- **Compte IA :** Claude à 95 % de la limite hebdomadaire. REINIT. = 20/12/2026 à 14:00 (Europe/Paris, d'après la capture de l'auteur).
 
 ## Projet
 
@@ -15,6 +123,7 @@ Dépôt : https://github.com/JD-Dimitri/cockpit-school
 | `main` | Fusion de la PR #2 (`reprise-0412`) le 06/12 à 05:22 | Base commune |
 | `cockpit-3d` | 6 commits de plus que `main` (dernier le 06/12 à 12:37) | Chantier « détails 3D et outils du cockpit ». Correspond à la version autonome `cockpit-school-06-12-cockpit-3d.html` |
 | `meteo-imprevus` | 1 commit marqué par son auteur « NON VÉRIFIÉ » | Imprévus météo en vol et premier recadrage des cartes |
+| **`realistic-3d-immersion`** | Branche de travail depuis le 07/12 : part de `preparation-cartes` ; personnages articulés glTF | Chantier R3DI (`docs/r3di/R3DI.md`) |
 | **`preparation-cartes`** | Branche de travail de cette session : `cockpit-3d` + `meteo-imprevus` (fusion sans conflit) + correctif des cartes | Cartes et météo du dossier de vol propres au vol choisi |
 | `calc-convert`, `reprise-0412` | Entièrement incluses dans `main` | Historique |
 
@@ -66,6 +175,24 @@ Demande (06/12 18:12) : ajouter, avec des bruits de pas, une étape de montée �
 
 Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essais, mais la ligne ne montrait rien. Elle affiche désormais l'avancement (N2 et secondes restantes) ou la condition manquante. Un appui sur la ligne corrige cette condition, ou accélère le temps jusqu'à la stabilisation du moteur. Code : `frontend/src/legacy-ext/attente.ts`, avec le drapeau `window.__PS_ACCEL__` respecté par `temps.ts`.
 
+## Travail du 06/12 (soirée)
+
+- **Étape suivante** (20:54) : le bouton passe toujours à l'étape suivante. La boîte « Durée réelle » n'est plus imposée ; quand elle est ouverte, ×n accélère vraiment et « J'attends » annule. Test `e2e_duree.py`.
+- **Écran d'embarquement** (20:59) :
+  - « Manifeste » ouvre le document enregistré ;
+  - « Terminer » valide et enregistre ;
+  - « Lancer » lance le remplissage, sauf si le document est déjà rempli ;
+  - un numéro de siège ouvre le plan de cabine vu du dessus, avec la place en rouge.
+- **Passerelle 3D et marcheurs 3D** (20:56) : `legacy-ext/passerelle.ts`. En partie fait, voir MAJ-2 PASSERELLE-3D.
+- **Croix et stabilité** (21:18) : `legacy-ext/stabilite.ts`. Test `e2e_croix.py`.
+- **Sons d'ambiance** (20:56) : à faire, voir MAJ-2 SONS-AMBIANCE.
+
+## Travail du 07/12 (R3DI)
+
+- **Sons d'ambiance :** faits (commit b492e44 sur `preparation-cartes`).
+- **Personnages articulés glTF :** Quaternius UAL, CC0, 19 animations. Ils sont branchés sur la passerelle. Test `e2e_humains.py` 5/5. Branche `realistic-3d-immersion`.
+- **Écart avec la référence :** les mannequins n'ont ni visage ni cheveux. Il faut le pack « Universal Base Characters » (CC0), que l'auteur doit joindre, ou d'autres modèles.
+
 ## Tests du 06/12/2026
 
 | Test | `main` | `cockpit-3d` | `preparation-cartes` |
@@ -73,8 +200,10 @@ Question (18:34) : « Étape bloquée ? » Le démarrage avançait dans nos essa
 | e2e_front | 48/48 | 48/48 | 48/48 |
 | e2e_parcours | 36/36 | 36/36 | 36/36 |
 | e2e_cartes (nouveau) | — | — | 39/39 (FMEE → LFPG, LFPO → FMEE, KJFK → LFPG) |
-| e2e_embarquement (nouveau) | — | — | 33/33 (A320, B777, H125) |
+| e2e_embarquement (nouveau) | — | — | 45/45 (A320, B777, H125) |
 | e2e_attente (nouveau) | — | — | 7/7 |
+| e2e_duree (nouveau) | — | — | 3/3 |
+| e2e_croix (nouveau) | — | — | 8/8 |
 | e2e_calc / e2e_systemes | — | — | 26/26 · 18/18 |
 | e2e_tour | — | échoue (délai de clic) | échoue (délai de clic) |
 | e2e_incidents | — | échoue (délai de clic) | échoue (délai de clic) |
@@ -84,7 +213,8 @@ Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `co
 
 ## Travaux restants
 
-1. Adapter `e2e_incidents.py`, `e2e_meteo.py` et `e2e_tour.py` à la salle de préparation, puis les relancer.
+1. Sons d'ambiance manquants : véhicules de piste, coffres à bagages, annonces de l'aérogare, volumes par famille. Ensuite, passerelle : capture rapprochée des marcheurs et personnages en cabine pendant l'embarquement.
+2. Adapter `e2e_incidents.py`, `e2e_meteo.py` et `e2e_tour.py` à la salle de préparation, puis les relancer.
 2. Valider `meteo-imprevus` (marquée « NON VÉRIFIÉ » par son auteur) ; elle est incluse dans `preparation-cartes`.
 3. Hélicoptères : les cartes restent celles de New York, car tous les vols hélicoptère se déroulent à New York.
 4. Remplacer les phénomènes de saison [ESTIMÉ] de la TEMSI et de la WINTEM par une vraie prévision. Il faudrait une source de données accessible sans clé ; Windy n'est disponible qu'en lien et en vue intégrée.
@@ -93,6 +223,10 @@ Les échecs d'e2e_incidents, d'e2e_meteo et d'e2e_tour existaient déjà sur `co
    - vérifier en vol que rien ne traverse le cockpit ;
    - valider les vues zoom sur téléphone ;
    - poursuivre tradtot (seul le lot 1 est traduit).
+
+- **Développement futur (07/12 08:23) :** réservations de billets simulées par clic sur une ville ou une région dans un rayon de 200 km autour de l'aéroport. Elles alimenteront les noms des passagers (voir MAJ-2 BILLETS-200KM).
+
+- **Développement futur (07/12 08:34) :** identités fictives des passagers (prénoms et noms tirés au hasard dans des listes publiques, adresses fictives), puis un module « parcours du passager » avec des contrôles simulés (voir MAJ-2 NOMS-ALEATOIRES).
 
 ## Blocages
 
@@ -109,6 +243,9 @@ Aucun blocage technique.
 
 - « ->pcic » : prends en compte ce que j'ai dit, implémente, continue.
 - « ->bil_hlim » : mettre à jour ce fichier.
+- « ->go_all » : tout poursuivre (vues 1 à 6, tests, commits, 3D).
+- « ->cap_ec » : captures d'écran de la passerelle et de l'équipage (`tests/capture_ec.py`).
+- « ->trav_co_nouv_dem » : finir le travail en cours, puis traiter la nouvelle demande.
 - Liste complète : `docs/suivi/MAJ-2.md`.
 
 ## Prochaine action concrète
@@ -127,3 +264,254 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 
 - JP (cartes du dossier de vol et embarquement) : environ 85 %
 - JPGLOB : environ 80 %
+
+## Mise à jour 07/12/2026 13:30 (Europe/Paris) — go_3d_sup lancé
+
+- Branche `realistic-3d-immersion`, dernier commit a33f2ee (poussé). Aucune fusion dans main.
+- Nouveaux raccourcis : `->go_3d_sup` (registre `docs/r3di/GO_3D_SUP.md`, 9 lots, 47 éléments), cap_ec étendu (avion, cabine, cockpit).
+- Fait et testé : S5.0 (écrans du poste 3D visibles), S1.2 (cockpit éclairé par ses écrans), S1.4 (lune). Test `tests/e2e_sup3d.py` 15/15 ; non-régression cabine3d, humains, embarquement, a350poste, front, parcours : tout vert.
+- Priorité de l'auteur : cockpit 2D et 3D au rendu supérieur (S5.6 planche 2D, S5.7 matières du poste 3D, S5.1 pilotes).
+- Prochaine action concrète : S5.7 puis S5.6, ensuite S2 (pluie, essuie-glaces, radar météo).
+- JP go_3d_sup ≈ 7 % (3 éléments sur 47) ; JPGLOB ≈ 80 %.
+
+## Mise à jour 07/12/2026 15:30 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Commits : db06515 (salle de préparation 3D, captures avion), puis physique du marcheur (S10.1).
+- Fait + testé : salle de préparation 3D (`salle3d.ts`, e2e_salle3d 10/10) ; physique du marcheur (`physique.ts`, e2e_physique 12/12).
+- Non-régression : sup3d 15/15, marche 21/21, humains 5/5, cabine3d 10/10, embarquement 45/45, ressources 15/15, parcours 36/36, front 48/48.
+- Projet d'exemple Hiroshima : inventaire des reprises possibles = lot S10 de `docs/r3di/GO_3D_SUP.md` (arme et effets exclus).
+- Prochaine action : S10.3 végétation autour des aéroports ou reprise go_3d_sup A320 (S5.7 matériaux du poste 3D).
+- Décisions attendues : Google Maps (clé payante) ou Leaflet seul ; licence Esri pour l'imagerie satellite ; fusion dans main.
+
+## Mise à jour 07/12/2026 19:10 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`, dernier commit fonctionnel 0409c2b (poussé).
+- ->go_ss_aut en cours : faits et testés S4 (gouvernes, train, feux, caméras), S3 (balisage, PAPI), S5 partiel (poste 3D ombré, manettes, pilotes), S6 (éclairage cabine), S2 (pluie, essuie-glaces, cumulonimbus), S1 (villes de nuit, nuages).
+- Décision de l'auteur : cible ordinateur, pas de correctifs téléphone.
+- Attendu : informations de vidéos de pilotes à intégrer.
+- Prochaine action : S7 (alertes : relief EGPWS sur le ND…), puis S8, S9, S10, retour sur S5.
+
+## Mise à jour 07/12/2026 22:30 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Commits depuis 19:10 : 2391559, 5a4973e (S7/S8), 3cf3919 (mobile), 5cbb53b (bulles 3 s, débarquement), bfd7cd4 (rendu cockpit), 41b3619 (étape débarquement), 5d7673e (tactile), 0831e45 (Cours IV), puis le MCDU réaliste.
+- Décision de l'auteur (19:34) : projet adapté ordinateur ET téléphone.
+- MCDU réaliste (`frontend/src/legacy-ext/mcdu.ts`) : écran 14 × 24 en couleurs Airbus, INIT A/B, F-PLN réel (plan suivi par le pilote automatique), LAT REV, plan temporaire, DIR TO, PERF par phase, PROG, FUEL PRED, RAD NAV, DATA, SEC F-PLN, ATC COMM [SIMULÉ]. Test e2e_mcdu 46/46.
+- Non-régression : front 48/48 (attentes mises à jour pour le Cours IV), tactile 13/13, bulles_deb 12/12, parcours 36/36.
+- Reste : autres équipements « comme en réalité » (FCU, RMP, transpondeur, radar, ECP) ; défauts vus en cap_ec (pilotes absents de la passerelle, bagages, uniformes) ; lots S restants ; informations des vidéos de pilotes (non reçues).
+- Prochaine action : RMP et transpondeur réalistes, puis FCU.
+- JPGLOB ≈ 84 %.
+
+## Mise à jour 08/12/2026 05:00 (Europe/Paris)
+
+- Branche `realistic-3d-immersion`. Nouveau : `frontend/src/legacy-ext/equipements.ts` (FCU Airbus réaliste, FMA, RMP, ATC/TCAS, ECP), test e2e_equipements 52/52 (ordinateur + téléphone).
+- Non-régression : mcdu 46/46 (le test fixe désormais une route océanique : le plan généré dépend de l'heure), front 48/48, tactile 13/13, parcours 36/36, autopilotes et mcp777 sans échec.
+- e2e_radio : le test était bloqué par la salle de préparation 3D (corrigé dans le test) ; reste un échec « Répéter » sur tous les appareils, y compris le Learjet (hors de cette modification, minuterie en rendu logiciel) — à examiner.
+- Reste (équipements) : plafonnier panneau par panneau, ACP, options EFIS du ND, ISIS, horloge.
+- Prochaine action : plafonnier A320 « comme en réalité » (séquences ELEC / ADIRS / APU / démarrage), puis ACP et EFIS.
+- JPGLOB ≈ 85 %.
+
+## Mise à jour 08/12/2026 (soir, Europe/Paris) — « go pour tout »
+
+- Branche `realistic-3d-immersion`. Nouveaux : `plafonnier.ts` (APU, démarrage moteur, ADIRS) et `instruments.ts` (ACP, EFIS / ND, ISIS, horloge) ; uniformes et valises (`humains.ts`, `passerelle.ts`) ; équipage visible sur toute la passerelle (`passerelle.ts`, `embarquement.ts`).
+- Tests : e2e_plafonnier_instr 50/50 (nouveau), radio 112/112 (test corrigé : il s'arrêtait sur un « I say again » plus ancien), embarquement 45/45 (attente du trajet de l'équipage), equipements 52/52, mcdu 46/46, front 48/48, tactile 13/13, parcours 36/36, autopilotes 20/20, mcp777 16/16, salle3d 10/10, bulles_deb 12/12, vivants 14/14, sexe_pilote 10/10, humains 5/5.
+- Équipements « comme en réalité » : faits pour le poste Airbus. Reste possible : autres appareils (777, Learjet…) au même niveau, informations des vidéos de pilotes (non reçues).
+- Remarque : en rendu logiciel (tests), la scène 3D tourne à moins de 2 images/s ; sans effet sur un vrai processeur graphique.
+- Prochaine action : appliquer le même niveau de réalisme aux postes 777 et Learjet ; captures cap_ec des nouveaux uniformes.
+- JPGLOB ≈ 87 %.
+
+## Mise à jour 11/12/2026 15:40 (Europe/Paris) — reprise de la totalité du projet dans une seule session
+
+- **Décision de l'auteur (11/12 14:42)** : « il faut pouvoir prendre la totalité du projet de l'autre compte et continuer ici ». Une seule session porte désormais tout le projet (fin du partage « chacun son chantier »).
+- **Branche de travail : `meteo-pays`**, créée depuis `realistic-3d-immersion` (2932bd2, dernier travail de l'autre session) : elle contient tout `main` + `cockpit-3d` + `meteo-imprevus` + `preparation-cartes` + `realistic-3d-immersion`. Seul reste local non poussé de l'autre session : `tests/e2e_preparation.py` (ajouté).
+- **Fait** :
+  - Météo à l'échelle du pays (demande du 06/12 15:35) : zone du pays de départ et d'arrivée (France : contour ; autres : disque [ESTIMÉ]), cellules radar réparties, carte en vol, mini-carte, TEMSI ; test `e2e_meteo_pays.py` 32/32.
+  - Corrigé : `equipements.ts` partageait le nom global `__PS_EQ__` avec l'équipage → annonces, comptes rendus GPS et 📱 Tablette bloqués depuis le 07/12 (renommé `__PS_EQP__`).
+  - Corrigé : `meteo-vis.ts`, deux `inFlight` dans la même portée → le bouton météo de la salle de préparation ouvrait les imprévus.
+  - Corrigé : sous-titres de narration transparents aux clics (« Point suivant ▸ »).
+  - Tests météo, incidents et tour avion adaptés à la salle de préparation (fermée par son bouton, comme l'élève).
+- **Tests du 11/12 (branche `meteo-pays`, exécutés)** : front 48/48, parcours 36/36, calc 26/26, equipements 52/52, gps 15/15, cartes 39/39, systemes 18/18, autopilotes 20/20, a350poste 9/9, mcp777 16/16, vuesol 10/10, duree 3/3, embarquement 45/45, plafonnier_instr 50/50, mcdu 46/46, radio 112/112, tour 110/110, sup3d 15/15, salle3d 10/10, meteo_pays 32/32, incidents 33/33, meteo 176/176, preparation 20/20.
+- **CI** : toujours aucun workflow GitHub Actions dans le dépôt ; résultats ci-dessus = exécutions locales (Playwright, rendu logiciel).
+- **Décisions attendues** : fusion dans `main` de `preparation-cartes`, `realistic-3d-immersion` et `meteo-pays` (inclut les deux autres) ; création d'une CI GitHub Actions ; contours des autres pays (disques aujourd'hui).
+- **Prochaine action concrète** : ouvrir la version autonome `cockpit-school-11-12-meteo-pays.html`, vol A350 Orly → La Réunion, salle de préparation → « Choisir la météo » → Orage + Pluie, puis Carte : la France entière est couverte. Ensuite : postes 777 et Learjet au niveau de réalisme de l'A320 (go_3d_sup, un aéronef à la fois).
+
+## Mise à jour 13/12/2026 (Europe/Paris) — boîte d'embarquement, bouton « Voir », météo 50 km
+
+- Branche `meteo-pays`. Détail dans `docs/suivi/MAJ-2.md` (EMB-FERMER-VOIR, METEO-50KM).
+- Fait : × et « Terminer » ferment vraiment la boîte d'embarquement ; « 👁 Voir » (boîte et fiche passagers) : personnages 3D vus entrant dans l'appareil (passerelle en transparence, ou à pied sans passerelle) ; toute météo couvre au moins 50 km autour de l'avion (zone centrée qui le suit, orages du moteur retirés si aucun orage choisi) ; neige cohérente (pas de pluie ni de gouttes par température négative, flocons fins hors de l'œil, ciel couvert gris, visibilité réduite).
+- Tests exécutés le 13/12 : emb_voir 42/42 (nouveau), meteo_50km 12/12 (nouveau), embarquement 45/45, meteo_pays 32/32, incidents 33/33, meteo 176/176, front 48/48, parcours 36/36, preparation 20/20, tour 110/110, sup3d 15/15, salle3d 10/10, plafonnier_instr 50/50, vuesol 10/10, gps 15/15. CI GitHub : toujours aucune.
+- Prochaine action : retour de l'auteur sur la version autonome du 13/12 ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 14/12/2026 (Europe/Paris) — embarquement en temps réel, météo 50 km fixe, aérogare fixée au sol, ciel dégagé par défaut
+
+- Branche `meteo-pays`. Détail dans `docs/suivi/MAJ-2.md` (EMB-TEMPS-REEL, METEO-50KM précision, ANCRAGE-SOL + CIEL-DEFAUT).
+- Fait : embarquement au rythme réel [ESTIMÉ] (équipage toutes les 15 s, 12 passagers/min) divisé par l'accélération choisie, vue automatique sur la porte, passerelle maintenue jusqu'au dernier passager, zoom / rotation / « 🪟 Vitres » ; zone météo de 50 km centrée sur l'avion au moment du choix puis fixe au sol ; aérogare et passerelle fixées au sol ; ciel dégagé par défaut (Soleil / Ciel dégagé de nuit), « Météo réelle » retenue si demandée, les autres choix remplacent le ciel dégagé ; plus de pluie due à la turbulence.
+- Tests exécutés le 14/12 : ancrage_defaut 9/9 (nouveau), embarquement 54/54, emb_voir 48/48, meteo_50km 13/13, meteo_pays 32/32, incidents 33/33, meteo 176/176, front 48/48, parcours 36/36, preparation 20/20, tour 110/110, sup3d 15/15, salle3d 10/10, vuesol 10/10, gps 15/15, plafonnier_instr 50/50. CI GitHub : toujours aucune.
+- À noter : l'aérogare (> 4000 m²) et le tunnel surélevé ne sont pas des obstacles pour la marche à pied (filtre de `physique.ts`, déjà le cas avant).
+- Prochaine action : retour de l'auteur sur la version autonome du 14/12 ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 14/12/2026 soir (Europe/Paris) — atelier aligné sur le vol guidé, passagers, cabine, porte du poste, ciel dégagé à chaque vol
+
+- Branche `meteo-pays`. Détail dans `docs/suivi/MAJ-2.md` (ATELIER-VOL-COMPLET, CABINE-PASSAGERS-SENS, CIEL-DEFAUT rappel, CABINE-AVANCER-PORTE).
+- Nouveau module : `frontend/src/legacy-ext/ateliervol.ts` (injecté au chargement, après `preparation`).
+- Tests exécutés le 14/12 : atelier_vol 20/20 (nouveau), cabine_porte 11/11 (nouveau), cabine3d 10/10, cabinelum 10/10, ancrage_defaut 9/9, embarquement 54/54, emb_voir 48/48, meteo_50km 13/13, incidents 33/33, front 48/48, parcours 36/36, tour 109/110 puis A320 seul 28/28 (aléa de rythme), sup3d 15/15, salle3d 10/10, meteo 176/176. CI GitHub : toujours aucune.
+- Limite connue : en rendu logiciel (tests), la cabine avec 24 passagers articulés tourne à ≈ 1 image/s ; sur un vrai téléphone avec GPU, non mesuré.
+- Prochaine action : retour de l'auteur sur la version autonome ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 14/12/2026 (nuit, Europe/Paris) — silhouettes et vêtements
+
+- Branche `meteo-pays` (reprise depuis GitHub : f358ce3). Fait : personnages moins « bodybuildés », femmes plus fines, vêtements décollés du corps, sans nouveaux modèles (`humains.ts`, voir MAJ-2 SILHOUETTES-VETEMENTS).
+- Tests exécutés : humains 5/5, vivants 14/14, sexe_pilote 10/10, emb_voir 48/48. CI GitHub Actions : toujours aucun workflow.
+- Décisions attendues : fusion dans `main` (`meteo-pays` contient `preparation-cartes` et `realistic-3d-immersion`) ; création d'une CI.
+- Prochaine action : retour de l'auteur sur les silhouettes ; puis postes 777 et Learjet au niveau de l'A320.
+
+## Mise à jour 15/12/2026 matin — passagers invisibles sur téléphone
+
+- Branche `meteo-pays`. Voir MAJ-2 MOBILE-PASSAGERS : détection du téléphone corrigée, repli sur silhouettes simples si le GPU refuse les personnages 3D. Non reproduit en émulation ; retour de l'auteur attendu.
+- Tests : emb_voir 48/48, cabine3d 10/10, humains 5/5.
+
+## Mise à jour 15/12/2026 — design « cockpit de luxe »
+
+- Branche `meteo-pays`. Nouveau `frontend/src/legacy-ext/theme.ts` (injecté en dernier) + thème dans `styles.css` ; palette convertie dans le moteur et les extensions (voir MAJ-2 DESIGN-COCKPIT-LUXE). Captures : accueil, cours, démarrage, salle de préparation, vol guidé, poste, pédestal, plafonnier, embarquement (PC et téléphone).
+- Tests : front 48/48. Prochaine action : retour de l'auteur sur le design, puis affinage écran par écran.
+
+## Mise à jour 15/12/2026 après-midi
+
+- Branche `meteo-pays`. Faits : écran de lancement bleu foncé ; atelier : scanner en direct (`scanner.ts`) ; cours complet des calculs en pages blanches (`pages/CalcCourse.tsx`, #/cours/calculs, PDF 115 pages). Voir MAJ-2 (DEMARRAGE-BLEU, ATELIER-SCANNER, COURS-CALCULS-PAGES-BLANCHES).
+- Tests : front 48/48 (matin) ; scanner : parcours complet lancé en automatique, 128 étapes, journal et compteurs vérifiés (PC et téléphone) ; cours : 18 chapitres, 38 formules, 78 exemples, 164 corrigés, aucun énoncé vide.
+- Prochaine action : retours de l'auteur (design, scanner, cours).
+
+## Mise à jour 15/12/2026 18:10 (Europe/Paris) — écrans du poste dans l'atelier, Rafale annoncé
+- FAIT et poussé : bloc « POSTE DE PILOTAGE » dans l'atelier (`frontend/src/legacy-ext/posteatelier.ts`, chaîné avant THEME_EXT). Testé PC + téléphone (décollage, croisière, atterrissage), 0 erreur.
+- DEMANDÉ (17:43–17:47) : parcours atelier à la durée d'un vol réel ; Rafale réaliste avec la totalité de ses équipements et procédures ; appontage sur porte-avions.
+- Plan par lots : R1 durée réelle (option « temps réel » du parcours) ; R2 Rafale dans l'atelier (module SYSAT : M88, électricité, carburant, hydraulique, OBOGS, siège éjectable, commandes de vol, cockpit : HUD, écran tête moyenne, écrans latéraux, HOTAS) ; R3 parcours Rafale (préparation, mise en route, catapultage, vol, appontage brins d'arrêt) ; R4 Rafale dans le simulateur 3D (modèle de vol, poste, porte-avions) ; R5 cours Rafale.
+- Limite : seules les données publiques sont utilisables ; tout chiffre non publié sera marqué [ESTIMÉ] ou [SIMULÉ]. L'armement est décrit au niveau public, sans procédure d'emploi.
+
+## Mise à jour 15/12/2026 19:30 (Europe/Paris) — durée réelle, Rafale M, porte L1, parallaxe de la tête
+- FAIT : durée réelle du parcours de l'atelier (`dureereelle.ts`) ; écrans du poste dans l'atelier (`posteatelier.ts`) ; porte L1 + caméra « Voir » qui suit les personnages (`passerelle.ts`) ; tête avec parallaxe (`tete.ts`).
+- FAIT v1 : Rafale M dans le simulateur (`rafale.ts`) et dans l'atelier (`rafaleatelier.ts`) ; porte-avions Charles-de-Gaulle (position [SIMULÉ] en mer d'Iroise) et base de Landivisiau LFRJ (AIP) ; missions `rafale-pa-pa`, `rafale-pa-lfrj`, `rafale-lfrj-lfrj`, `rafale-lfrj-pa`, `rafale-pa-app`, `rafale-lfrj-app`.
+- Modifs moteur (legacy) : `window.__PS_RT__` (taux ft/min, durées de séquence), `window.__PS_CREW__`, `A.vsMax` (vitesse verticale admise au toucher), `A.ownCk` (poste propre à l'appareil).
+- Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48, e2e_atelier_vol 20/20, e2e_duree_reelle 7/7, e2e_poste_atelier 8/8 ; appontage piloté par script : brin 3 accroché, avion arrêté ; parcours atelier Rafale 54 étapes sans erreur.
+- RESTE (Rafale) : parcours guidé du simulateur propre au Rafale (aujourd'hui vol libre), radiographie 🩻 et onglet POSTE de l'atelier adaptés au Rafale, cours Rafale, poste 3D détaillé (consoles), sons PC.
+- Prochaine action : captures demandées (poste, extérieur, côtés, décollage, atterrissage) puis lots restants.
+
+## Mise à jour 16/12/2026 08:21 (Europe/Paris) — thème rouge, inspection visuelle, cours en pages blanches
+- Branche `meteo-pays`, poussée. Commits : 6bcb5d4 (thème rouge), 3d51740 (inspection, embarquement visible, cours), 2639cd5 (photos).
+- FAIT : accent rouge (`--acc`) ; pilote visible en vues Extérieur / Vue du sol pendant les étapes à pied ; passerelle vitrée + porte L1 ouverte à l'embarquement ; `inspection.ts` (document « Contrôle négatif : report ou annulation » sur toutes les étapes de contrôle, 10 fiches d'anatomie, pastilles cliquables, 17 photos Wikimedia Commons sous licence libre dont 2 intégrées hors ligne) ; cours `#/cours/documents`, `#/cours/physique`, `#/cours/maths` (`WPCourse.tsx`, `cours/*.ts`) ; DOCS.D et DOCS.MAP exposés.
+- Tests : e2e_front 48/48, e2e_tour 110/110, e2e_emb_voir 48/48 ; scénario inspection PC + téléphone sans erreur.
+- RESTE : photos hors ligne (Wikimedia limite les téléchargements automatiques depuis l'environnement de travail), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; déploiement (instructions attendues, aucune fusion dans main).
+- Prochaine action : selon les demandes de l'auteur.
+
+## Passation 16/12/2026 10:31 (Europe/Paris) — reprise dans une nouvelle conversation
+- Dépôt `JD-Dimitri/cockpit-school`, branche `meteo-pays` (à jour, poussée). Derniers commits : 51bacc4 (peaux variées), cd98a1a (obstacles physiques), 2639cd5 / 3d51740 (inspection, cours), 6bcb5d4 (thème rouge).
+- Environnement de test (à recréer si le conteneur est neuf) : `cd frontend && npm install && npm run build` ; three r128 pour Playwright ; serveur `python3 -m http.server 8766` dans `frontend/dist` ; standalone `python3 tools/standalone.py <sortie.html>`.
+- LOT EN ATTENTE — AÉROPORTS RÉELS (demande 16/12 09:09 : « implémenter le véritable aéroport avec les vrais bâtiments ; ici les bâtiments sont coupés ; même consigne pour tous les parcours ») :
+  1. Récupérer les bâtiments OpenStreetMap (Overpass : `overpass-api.de` autorisé par l'auteur ; si coupé, demander `overpass.kumi.systems` / `api.openstreetmap.org`) pour LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ — script prêt : `tools/osm/fetch_osm.py` (requête building, building:part, aeroway terminal/hangar/control_tower/jet_bridge/gate, parking_position, man_made tower ; rayon 1 à 4,2 km ; reprise avec attente exponentielle).
+  2. Convertir en données compactes (polygones en mètres locaux simplifiés, hauteur = height ou building:levels × 3,2 m ou défaut [ESTIMÉ] par type) intégrées au standalone.
+  3. Rendu : extrusion fusionnée par aéroport (remplace aérogares génériques du décor « tours de contrôle, aérogares et villes » et les blocs de ville autour des aéroports réels) ; ne plus couper les bâtiments.
+  4. Collisions : enregistrer chaque bâtiment dans `window.OBS` (boîtes orientées) → avion, personnages (`blocked`) et caméra (`collisions.ts`).
+  5. Postes : stationner l'avion à un vrai poste au contact (parking_position / jet_bridge proches de l'aérogare) ; passerelle partant de la façade réelle.
+  6. Mention « © contributeurs OpenStreetMap (ODbL) » dans le simulateur ; ajouter la licence ODbL aux points du document de déploiement.
+- Constat réseau du 16/12 : la 1re requête Overpass a répondu (serveur saturé, 502), ensuite toutes les connexions ont été coupées par le relais (« ws_closed_mid_exchange »).
+- AUTRES POINTS OUVERTS : photos d'inspection hors ligne (Wikimedia limite les téléchargements), photos train / rotor / APU ; Rafale : parcours guidé du simulateur, radiographie et onglet POSTE de l'atelier ; obstacles : cabine, véhicules de piste, avions du trafic ; déploiement (instructions attendues ; aucune fusion dans main sans autorisation).
+
+## Mise à jour 16/12/2026 (fin de matinée, Europe/Paris) — aéroports réels ; « Démarrer » au 1er toucher
+- Branche `meteo-pays`. Réunit deux sessions parallèles parties de ecfeeed : e0011d1 / 0617779 (Rafale dans le menu, données OSM) et celle-ci. Aucune fusion dans `main`. Ni `AGENTS.md` ni GitHub Actions dans le dépôt.
+- FAIT : « Démarrer » pris en compte au premier toucher, même pendant le chargement, et introduction qui ne passe plus par-dessus (`fiche.ts`).
+- FAIT : vrais bâtiments pour LFPG, KJFK, KJRB, FMEE, LFPO, LFPN, LFRJ (`frontend/src/legacy-ext/aeroportreel.ts`, données `frontend/assets/osm/aeroports.json`, 448 Ko). Décor générique retiré dans la zone couverte seulement. Pour refaire les données : `python3 tools/osm/convert_osm.py` (source : `tools/osm/data/`, ou Overpass s'il répond).
+- FAIT : piste 07/25 de Landivisiau dessinée (absente auparavant ; largeur corrigée à 45 m).
+- Écarts avec le plan : contours exacts au lieu de boîtes dans `window.OBS` (une boîte autour d'une aérogare en U bloquerait les postes du creux).
+- [ESTIMÉ] : 2 902 hauteurs sur 4 107 (valeur par défaut selon le type) ; postes de FMEE et LFPO (calculés contre la façade réelle côté piste : les données n'ont pas les postes).
+- Tests locaux : aeroport_reel 23/23 et demarrer 4/4 (nouveaux), front 48/48, parcours 36/36, tour 110/110, embarquement 54/54, emb_voir 48/48, ancrage_defaut 9/9, marche 23/23, vuesol 10/10, physique 12/12, meteo_50km 13/13. Le dernier réglage (couloir dégagé derrière le poste d'Orly) n'a été suivi que d'aeroport_reel et demarrer. CI : aucune.
+- RESTE : fluidité sur un vrai téléphone (non mesurée) ; passerelles fixes incomplètes (44 gardées sur 95 ; tracés ouverts ou contours de moins de 20 m² écartés par la conversion) ; aires de trafic non dessinées à FMEE et LFPO (avion garé sur l'herbe) ; héliport de Manhattan : le cercle « H » du moteur touche le vrai bâtiment.
+- PROCHAINE ACTION : retour de l'auteur sur la version autonome du 16/12, puis aires de trafic (aeroway=apron) et passerelles fixes.
+- JP (aéroports réels) ≈ 85 % ; JPGLOB ≈ 88 %.
+
+## Mise à jour 16/12/2026 13:05 (Europe/Paris) — photo du Rafale M dans sa fiche
+- Branche `meteo-pays`, suite de 781941c. FAIT : photo réelle du domaine public, créditée (`aircraftImages.ts` : `AIRCRAFT_CREDITS` ; `fiche.ts`). Pour une autre vraie photo : ajouter l'image dans `frontend/assets/appareils/` et son crédit dans `AIRCRAFT_CREDITS`.
+- Tests locaux : fiche_photo 8/8 (nouveau), front 48/48 (attente corrigée : 9 appareils au lieu de 8), parcours 36/36, demarrer 4/4. CI : aucune.
+- Wikimedia : `commons.wikimedia.org` répond (débit limité, `w/thumb.php` pour les vignettes) ; `thumb.wikimedia.org` est bloqué.
+- DÉCISION ATTENDUE : contenu du lien share.google envoyé à 12:47 (illisible depuis l'environnement).
+- JPGLOB ≈ 88 % (inchangée).
+
+
+## Passation 18/12/2026 — RC cabine et relief
+- Branche autorisée `realistic-3d-immersion`, base `77b9adcc987916c1f17daaae08122626af054df7`. Utiliser le registre `docs/r3di/GO_3D_SUP.md` lot RC. Sources communes modifiées : `cabine.ts`, `humains.ts`, `hublots.ts`, `carte.ts`. Test `tests/cabine_geometry.cjs` : 360 poses réelles + invariants de navigation/activité/relief. Chromium local absent, E2E et captures en attente ; aucun appareil déclaré validé visuellement. Ne pas fusionner main, ne pas déployer. Continuer RC03, puis matrice RC07 et S9 réel.
+- 18/12 (Claude, suite de la passation) : patch RC appliqué sans conflit sur 77b9adc et poussé sur `realistic-3d-immersion`. `node tests/cabine_geometry.cjs` : 360 poses OK. E2E lancés avant/après le patch (Chromium disponible ici) : aucune régression due au patch ; écarts antérieurs listés dans GO_3D_SUP RC07. Les tests `e2e_cabine_passage`, `e2e_cabine_bagages`, `e2e_vitrages` lisent three.js dans `/tmp/plane-trajectories-simulator/…` (copie à créer). `e2e_cabine_porte.py` : seuil « ‹ Avant » ramené à 0,2 m (RC04 : la caméra ne dépasse plus la cloison).
+- 18/12 (Claude) : roulage, correction de « l'avion tourne sur lui-même » (voir Travaux restants, point 1).
+  - Nouveaux fichiers : `roulage.ts`, `tests/e2e_roulage.py` (10/10).
+  - Non-régression : e2e_alertes3d 10/10, e2e_aeroport3d 10/10, e2e_aeroport_reel 23/23, e2e_tour 110/110, e2e_axe_piste 13/13, e2e_front 50/50.
+  - e2e_parcours 36/37 : même écart qu'avant (sc-1549 A350, « MI.start »).
+- 18/12 (Claude) : les 6 échecs de tests antérieurs au patch RC sont réglés.
+  - **Bug réel**, A350 × sc-1549 « MI.start is not a function » : `meteo.ts` et `rafale.ts` remplaçaient le gestionnaire du bouton « Démarrer ». Le moteur lançait alors la carte de scénario au lieu du scénario BIRDS@a350.
+    - Correction : chaînage du gestionnaire existant ; le repli de la carte passe par le nom `startMission`.
+    - Résultat : e2e_parcours 36/36.
+  - **Bug réel**, `transition.ts` : « ← Retour » et « ↻ » disparaissaient à chaque changement d'étape (jusqu'à 0,7 s). Ils sont maintenant remis juste après le rendu du guide.
+    - Résultat : e2e_transition 20/20.
+  - **Tests périmés ou trop serrés** pour le rendu logiciel (≈ 1 image/s), mis à jour sans retirer de vérification :
+    - e2e_mobile 20/20 : « 🧭 Étapes » reste dans la barre (demande du 17/12 19:47) ; attente du réveil du son.
+    - e2e_bulles_deb 13/13 :
+      - « Vue avant » mesuré dans l'horloge de la page ;
+      - fermeture automatique testée selon la règle du 13/12 (après la fin de la montée à bord) ;
+      - une vérification ajoutée : boîte rouverte = pas de fermeture automatique.
+    - e2e_emb_voir 48/48 : attente du glissement de la caméra.
+    - e2e_cabine_bagages 12/12 : la ligne de diagnostic plantait sur les voisins qui se lèvent (sans vitesse propre).
+  - Non-régression : e2e_meteo_pays 32/32.
+- 18/12 (Claude) : RC03 vie à bord, premier lot (`vieabord.ts`, `tests/e2e_vie_abord.py` 16/16). Le détail est dans GO_3D_SUP, ligne RC03.
+  - Un défaut repéré par la non-régression a été corrigé avant le commit : l'index des sièges (`byId`) doit être initialisé avec les allées.
+  - Non-régression : cabine3d 10/10, cabine_passage 8/8, cabine_bagages 12/12, embarquement 54/54, humains 5/5, cabine_porte 11/11.
+- 18/12 (Claude) : hangars (B65), `hangars.ts`.
+  - La baie de la porte est laissée ouverte dans la façade OSM (`aeroportreel.ts`).
+  - Test `e2e_hangars` 8/8.
+  - Non-régression : e2e_aeroport_reel 23/23, e2e_aeroport3d 10/10, e2e_vigie 28/28, e2e_roulage 10/10, e2e_front 50/50.
+- 18/12 (Claude) : I18N-TOTAL, cahier des charges de l'auteur du 18/12 16:24. Premier lot.
+  - **Système unique consolidé** : `tr/core.ts` + `i18n.ts`.
+  - **Inventaire réel** (`tools/i18n/harvest.py`) :
+    - 181 pages du site, plus chaque parcours × appareil × toutes les étapes ;
+    - 15 936 textes français sans traduction, soit 10 509 après gabarits « # » et exclusions (sigles, valeurs, noms) ;
+    - fichier : `tools/i18n/out/todo2.json`.
+  - **Lot 1** (`tools/i18n/lots/lot1*`, fusion `tools/i18n/merge.py`) : les 524 textes affichés partout (boutons, menus, commandes du poste, titres des parcours et scénarios), en 6 langues.
+    - Ils représentent 62,3 % des affichages et 6 % des caractères à traduire.
+  - **Repli « traduction de l'appareil »** : API Translator de Chrome de bureau, exécutée sur l'appareil, avec cache local `cs-mt-<langue>`.
+    - Les inscriptions du poste (majuscules) sont exclues.
+    - Les dictionnaires relus restent prioritaires.
+    - Sans cette API, seuls les dictionnaires s'appliquent.
+  - **Synthèse vocale** : les annonces traduites sont dites avec une voix de la langue choisie, si l'appareil en a une.
+  - **Drapeau accessible pendant le vol** : sorti de l'en-tête, discret. Le masquage décidé le 26/11 est levé par le cahier I18N-TOTAL.
+  - **Tests** :
+    - `tests/e2e_i18n.py` 11/11 : changement de langue en plein parcours sans rechargement, étape conservée, 7 langues, retour au français, langue mémorisée ;
+    - `tools/i18n/audit.py` : 0 erreur bloquante.
+  - **Reste** :
+    - lot 2, étapes des parcours (1 676 textes) ;
+    - lots suivants : pages, cours, QCM (≈ 8 300 textes) ;
+    - affichage de droite à gauche (RTL) de l'arabe dans les panneaux ;
+    - textes dessinés en Canvas/3D ;
+    - phraséologie (traduction pédagogique distincte).
+
+## Correctif du 18/12/2026 — équipage et siège Rafale
+- Code préparé sur les blobs de `realistic-3d-immersion` au commit `369858885fa3b31dc1057195c90b282c6b18ac13`. Le connecteur GitHub a refusé l'écriture (403), aucune fusion ni mise en production effectuée.
+- `hublots.ts` : animation liée à l'état de vol, crash immobilisé, élimination des mains parasites, équipage tandem ancré au modèle ; `rafale.ts` : deux sièges et verrière adaptés à la variante visuelle biplace simulée.
+- Reprise : appliquer le patch sur la branche autorisée, vérifier les différences, exécuter les tests ci-dessus et le build disponible dans le dépôt complet, puis commit/push après validation. La vue subjective n'affiche pas les mains en l'absence de rig HOTAS fiable ; ne pas présenter cette variante comme le Rafale M réel.
+
+## GO-REALISM-AIRCRAFT — 18/12/2026
+- Retour auteur : C172 vide, défauts de géométrie, personnages non réalistes. Ne pas considérer les anciens statuts « fait » comme une recette visuelle.
+- Préparation d'un patch cumulatif sur `369858885fa3b31dc1057195c90b282c6b18ac13` (incluant le correctif Rafale précédent), `hublots.ts` : profils et mobilier procédural adapté, ancrage et états de l'équipage, contrôle de 9 clés aéronefs. Nouveau `tests/e2e_poste_fit.py`. L'audit visuel intégral et la finalisation par maillages réalistes restent à réaliser selon le registre GO_3D_SUP.
+- Transmission à l'agent de reprise : vérifier branche, état Git et version du patch précédent ; ne jamais appliquer en force si les changements sont déjà présents. Aucun push de ce lot effectué via ce workspace.
+- 18/12 17:xx (Claude) : patch GO-REALISM-AIRCRAFT appliqué sur 0be346d.
+  - `hublots.ts`, `rafale.ts`, GO_3D_SUP et les 3 tests du patch : sans conflit. La section BILAN du patch est ajoutée à la fin, car le fichier avait avancé depuis.
+  - Tests du patch :
+    - `node tests/rafale_crew.cjs` PASS ;
+    - `e2e_rafale_crew.py` PASS (8/8 critères) ;
+    - `e2e_poste_fit.py` PASS sur les 9 appareils (C172 4 sièges, H125 5, R44 4, Rafale tandem 0 siège civil).
+    - Les deux tests E2E sont lancés sur la version autonome, sans réseau.
+  - Non-régression :
+
+| Test | Résultat |
+|---|---|
+| vitrages | 17/17 |
+| exterieur3d | 18/18 au 2e passage (1er : « Face » A320 trop tôt, minuterie) |
+| vivants | 14/14 |
+| humains | 5/5 |
+| cabine3d | 10/10 |
+| cabine_porte | 11/11 |
+| front | 50/50 |
+

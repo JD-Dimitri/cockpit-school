@@ -1,0 +1,4 @@
+# fichiers intermédiaires de la récolte (régénérables par harvest.py / classify.py)
+lot1.json
+missing_*.json
+todo.json

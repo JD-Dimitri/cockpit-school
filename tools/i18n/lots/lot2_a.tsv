@@ -1,0 +1,150 @@
+0	· coming soon	· demnächst	· prossimamente	· próximamente	· 近日公開	· قريبًا
+1	Document #.	Dokument #.	Documento #.	Documento #.	書類#。	الوثيقة #.
+2	HDG/TRK: heading ↔ track toggle	HDG/TRK: Umschalten Steuerkurs ↔ Kurs über Grund	HDG/TRK: commuta prua ↔ rotta	HDG/TRK: alterna rumbo ↔ derrota	HDG/TRK：機首方位 ↔ 航跡の切替	HDG/TRK: التبديل بين الاتجاه ↔ المسار
+3	First officer flight director (F/D)	Flugdirektor (F/D) Copilot	Direttore di volo (F/D) copilota	Director de vuelo (F/D) del copiloto	副操縦士側フライト・ディレクター（F/D）	موجه الطيران (F/D) لمساعد الطيار
+4	HDG HOLD: hold the current heading	HDG HOLD: aktuellen Steuerkurs halten	HDG HOLD: mantenere la prua attuale	HDG HOLD: mantener el rumbo actual	HDG HOLD：現在の機首方位を保持	HDG HOLD: الحفاظ على الاتجاه الحالي
+5	HDG SEL: follow the displayed heading	HDG SEL: angezeigtem Steuerkurs folgen	HDG SEL: seguire la prua visualizzata	HDG SEL: seguir el rumbo mostrado	HDG SEL：表示方位に従う	HDG SEL: اتباع الاتجاه المعروض
+6	IAS/MACH: knots ↔ Mach toggle	IAS/MACH: Umschalten Knoten ↔ Mach	IAS/MACH: commuta nodi ↔ Mach	IAS/MACH: alterna nudos ↔ Mach	IAS/MACH：ノット ↔ マッハの切替	IAS/MACH: التبديل بين العقد ↔ ماخ
+7	LOC: ILS localizer capture	LOC: Erfassung des ILS-Landekurses	LOC: cattura dell'asse ILS	LOC: captura del eje del ILS	LOC：ILSローカライザー捕捉	LOC: التقاط محور ILS
+8	V/S: displayed vertical speed	V/S: angezeigte Vertikalgeschwindigkeit	V/S: velocità verticale visualizzata	V/S: velocidad vertical mostrada	V/S：表示された昇降率	V/S: السرعة العمودية المعروضة
+9	Captain flight director (F/D)	Flugdirektor (F/D) Kapitän	Direttore di volo (F/D) comandante	Director de vuelo (F/D) del comandante	機長側フライト・ディレクター（F/D）	موجه الطيران (F/D) للقائد
+10	ALT HOLD: hold the current altitude	ALT HOLD: aktuelle Höhe halten	ALT HOLD: mantenere l'altitudine attuale	ALT HOLD: mantener la altitud actual	ALT HOLD：現在高度を保持	ALT HOLD: الحفاظ على الارتفاع الحالي
+11	AUTO / #: altitude selection step	AUTO / #: Schrittweite der Höheneinstellung	AUTO / #: passo di regolazione dell'altitudine	AUTO / #: paso de ajuste de la altitud	AUTO / #：高度設定の刻み	AUTO / #: خطوة ضبط الارتفاع
+12	Right A/P: engages the autopilot	A/P rechts: schaltet den Autopiloten ein	A/P destro: inserisce il pilota automatico	A/P derecho: conecta el piloto automático	右A/P：オートパイロットを作動	A/P الأيمن: يفعّل الطيار الآلي
+13	MASTER CAUTION: level # alert (amber)	MASTER CAUTION: Warnstufe # (bernsteinfarben)	MASTER CAUTION: allarme di livello # (ambra)	MASTER CAUTION: alerta de nivel # (ámbar)	MASTER CAUTION：レベル#警報（琥珀色）	MASTER CAUTION: إنذار من المستوى # (كهرماني)
+14	MASTER WARNING: level # alert (red)	MASTER WARNING: Warnstufe # (rot)	MASTER WARNING: allarme di livello # (rosso)	MASTER WARNING: alerta de nivel # (rojo)	MASTER WARNING：レベル#警報（赤）	MASTER WARNING: إنذار من المستوى # (أحمر)
+15	APP: ILS localizer and glide slope capture	APP: Erfassung von ILS-Landekurs und Gleitpfad	APP: cattura dell'asse e del sentiero ILS	APP: captura del eje y de la senda del ILS	APP：ILSのローカライザーとグライドスロープを捕捉	APP: التقاط محور ومسار انزلاق ILS
+16	LNAV: lateral navigation on the FMC route	LNAV: laterale Navigation auf der FMC-Route	LNAV: navigazione laterale sulla rotta dell'FMC	LNAV: navegación lateral en la ruta del FMC	LNAV：FMC経路での水平航法	LNAV: الملاحة الجانبية على مسار FMC
+17	Right A/T ARM: arms the autothrottle (right engine)	A/T ARM rechts: scharfstellen der Schubautomatik (rechtes Triebwerk)	A/T ARM destro: arma la manetta automatica (motore destro)	A/T ARM derecho: arma el autoacelerador (motor derecho)	右A/T ARM：オートスロットルを準備（右エンジン）	A/T ARM الأيمن: يجهّز الخانق الآلي (المحرك الأيمن)
+18	Left A/T ARM: arms the autothrottle (left engine)	A/T ARM links: scharfstellen der Schubautomatik (linkes Triebwerk)	A/T ARM sinistro: arma la manetta automatica (motore sinistro)	A/T ARM izquierdo: arma el autoacelerador (motor izquierdo)	左A/T ARM：オートスロットルを準備（左エンジン）	A/T ARM الأيسر: يجهّز الخانق الآلي (المحرك الأيسر)
+19	Left A/P: engages the autopilot (key A)	A/P links: schaltet den Autopiloten ein (Taste A)	A/P sinistro: inserisce il pilota automatico (tasto A)	A/P izquierdo: conecta el piloto automático (tecla A)	左A/P：オートパイロットを作動（Aキー）	A/P الأيسر: يفعّل الطيار الآلي (المفتاح A)
+20	FLCH: level change to the displayed altitude	FLCH: Flugflächenwechsel zur angezeigten Höhe	FLCH: cambio di livello verso l'altitudine visualizzata	FLCH: cambio de nivel hacia la altitud mostrada	FLCH：表示高度へのレベル・チェンジ	FLCH: تغيير المستوى نحو الارتفاع المعروض
+21	A/T: autothrottle in speed mode (requires A/T ARM)	A/T: Schubautomatik im Geschwindigkeitsmodus (erfordert A/T ARM)	A/T: manetta automatica in modo velocità (richiede A/T ARM)	A/T: autoacelerador en modo velocidad (requiere A/T ARM)	A/T：速度モードのオートスロットル（A/T ARMが必要）	A/T: الخانق الآلي في وضع السرعة (يتطلب A/T ARM)
+22	A/P DISENGAGE: autopilot disengage bar	A/P DISENGAGE: Abschaltleiste des Autopiloten	A/P DISENGAGE: barra di disinserimento del pilota automatico	A/P DISENGAGE: barra de desconexión del piloto automático	A/P DISENGAGE：オートパイロット解除バー	A/P DISENGAGE: شريط فصل الطيار الآلي
+23	VNAV: vertical navigation (speed and altitude managed by the FMC)	VNAV: vertikale Navigation (Geschwindigkeit und Höhe vom FMC gesteuert)	VNAV: navigazione verticale (velocità e altitudine gestite dall'FMC)	VNAV: navegación vertical (velocidad y altitud gestionadas por el FMC)	VNAV：垂直航法（速度と高度をFMCが管理）	VNAV: الملاحة العمودية (السرعة والارتفاع يديرهما FMC)
+24	CLB/CON: climb thrust (or maximum continuous with one engine failed)	CLB/CON: Steigschub (oder maximaler Dauerschub bei einem ausgefallenen Triebwerk)	CLB/CON: spinta di salita (o massima continua con un motore in avaria)	CLB/CON: empuje de ascenso (o máximo continuo con un motor averiado)	CLB/CON：上昇推力（片発故障時は最大連続推力）	CLB/CON: دفع الصعود (أو الدفع المستمر الأقصى مع تعطل محرك)
+25	[SIMULATED] Simplified layout shared by the simulator's airliners: the controls and their logic are those of a modern twin-jet; the actual location of the Boeing panels differs.	[SIMULIERT] Vereinfachte, gemeinsame Anordnung der Verkehrsflugzeuge des Simulators: Bedienelemente und Logik entsprechen einem modernen zweistrahligen Jet; die tatsächliche Lage der Boeing-Panels weicht ab.	[SIMULATO] Disposizione semplificata comune agli aerei di linea del simulatore: i comandi e la loro logica sono quelli di un bireattore moderno; la posizione reale dei pannelli Boeing è diversa.	[SIMULADO] Disposición simplificada común a los aviones de línea del simulador: los mandos y su lógica son los de un birreactor moderno; la ubicación real de los paneles Boeing es distinta.	[模擬] シミュレーターの旅客機に共通の簡略配置：操作部とその論理は現代の双発ジェットのもの。ボーイングの実際のパネル位置とは異なる。	[محاكى] ترتيب مبسّط مشترك بين طائرات الركاب في المحاكي: أدوات التحكم ومنطقها هي منطق طائرة نفاثة حديثة ثنائية المحرك؛ ويختلف الموضع الحقيقي للوحات بوينغ.
+26	Roll	Rollen	Rollio	Alabeo	ロール	الدوران
+27	simulated #:# · flight #:#	simuliert #:# · Flug #:#	simulato #:# · volo #:#	simulado #:# · vuelo #:#	模擬 #:# · 飛行 #:#	محاكى #:# · الرحلة #:#
+28	Stick: pitch down / up (classic law)	Steuer: drücken / ziehen (klassisches Gesetz)	Barra: picchiare / cabrare (legge classica)	Mando: picar / encabritar (ley clásica)	操縦桿：機首下げ / 上げ（クラシック・ロー）	عصا التحكم: خفض / رفع المقدمة (القانون التقليدي)
+29	Minimise	Verkleinern	Riduci	Reducir	最小化	تصغير
+30	Flaps —	Klappen —	Flap —	Flaps —	フラップ —	القلابات —
+31	Do it for me	Für mich erledigen	Fallo per me	Hazlo por mí	代わりに実行	نفّذ ذلك عني
+32	Next step ▶	Nächster Schritt ▶	Fase successiva ▶	Paso siguiente ▶	次のステップ ▶	الخطوة التالية ▶
+33	Rudder pedals (yaw)	Seitenruderpedale (Gieren)	Pedaliera (imbardata)	Pedales (guiñada)	ラダーペダル（ヨー）	دواسات الدفة (الانعراج)
+34	For teaching only	Nur zu Lehrzwecken	Solo a scopo didattico	Solo con fines pedagógicos	教育目的のみ	لأغراض تعليمية فقط
+35	Official references	Amtliche Referenzen	Riferimenti ufficiali	Referencias oficiales	公式参考資料	المراجع الرسمية
+36	Previous step (number − #)	Vorheriger Schritt (Nummer − #)	Fase precedente (numero − #)	Paso anterior (número − #)	前のステップ（番号 − #）	الخطوة السابقة (الرقم − #)
+37	Collective (up / down)	Kollektiv (steigen / sinken)	Collettivo (salire / scendere)	Colectivo (subir / bajar)	コレクティブ（上昇 / 降下）	الجماعي (صعود / هبوط)
+38	Cyclic: pitch attitude and bank	Zyklus: Längslage und Querneigung	Ciclico: assetto e inclinazione	Cíclico: actitud e inclinación	サイクリック：ピッチ姿勢とバンク	الدوري: وضعية المقدمة والميل
+39	Carry out the actions of this step	Die Aktionen dieses Schritts ausführen	Esegui le azioni di questa fase	Ejecutar las acciones de este paso	このステップの操作を実行	تنفيذ إجراءات هذه الخطوة
+40	Back to the previously visited step	Zurück zum zuvor besuchten Schritt	Torna alla fase visitata in precedenza	Volver al paso visitado anteriormente	前に見たステップに戻る	العودة إلى الخطوة التي زرتها سابقًا
+41	First step visited: no going back	Erster besuchter Schritt: kein Zurück	Prima fase visitata: nessun ritorno	Primer paso visitado: no se puede volver	最初に見たステップ：戻れません	أول خطوة تمت زيارتها: لا رجوع
+42	Restart the step (initial conditions)	Schritt neu beginnen (Ausgangsbedingungen)	Ricomincia la fase (condizioni iniziali)	Reiniciar el paso (condiciones iniciales)	ステップをやり直す（初期条件）	إعادة الخطوة (الظروف الأولية)
+43	: replaces neither the flight manual nor training.	: ersetzt weder das Flughandbuch noch die Ausbildung.	: non sostituisce né il manuale di volo né la formazione.	: no sustituye ni al manual de vuelo ni a la formación.	：飛行規程や訓練の代わりにはなりません。	: لا يحل محل دليل الطيران ولا التدريب.
+44	None.	Keine.	Nessuno.	Ninguno.	なし。	لا شيء.
+45	Why?	Warum?	Perché?	¿Por qué?	なぜ？	لماذا؟
+46	To report	Zu melden	Da segnalare	A notificar	報告事項	للإبلاغ
+47	≈ # ft/min	≈ # ft/min	≈ # ft/min	≈ # ft/min	≈ # ft/min	≈ # ft/min
+48	# · Why	# · Warum	# · Perché	# · Por qué	# · なぜ	# · لماذا
+49	#. Mission complete	#. Mission beendet	#. Missione compiuta	#. Misión terminada	#. ミッション完了	#. اكتملت المهمة
+50	# · In the simulator	# · Im Simulator	# · Nel simulatore	# · En el simulador	# · シミュレーターでは	# · في المحاكي
+51	# · Documents to fill in	# · Auszufüllende Dokumente	# · Documenti da compilare	# · Documentos por rellenar	# · 記入する書類	# · الوثائق الواجب ملؤها
+52	#. End · Mission complete	#. Ende · Mission beendet	#. Fine · Missione compiuta	#. Fin · Misión terminada	#. 終了 · ミッション完了	#. النهاية · اكتملت المهمة
+53	# · What the pilot checks	# · Was der Pilot prüft	# · Cosa controlla il pilota	# · Lo que comprueba el piloto	# · パイロットが確認すること	# · ما يتحقق منه الطيار
+54	## · Anomalies to spot and what to do	## · Zu erkennende Auffälligkeiten und Maßnahmen	## · Anomalie da individuare e cosa fare	## · Anomalías a detectar y qué hacer	## · 見つけるべき異常と対処	## · الأعطال الواجب رصدها وما العمل
+55	📍 Engine display (E/WD: N#, EGT, N#, flaps)	📍 Triebwerksanzeige (E/WD: N#, EGT, N#, Klappen)	📍 Schermo motori (E/WD: N#, EGT, N#, flap)	📍 Pantalla de motores (E/WD: N#, EGT, N#, flaps)	📍 エンジン画面（E/WD：N#、EGT、N#、フラップ）	📍 شاشة المحركات (E/WD: N#، EGT، N#، القلابات)
+56	📘 Step sheet: checks, anomalies, documents	📘 Schrittblatt: Kontrollen, Auffälligkeiten, Dokumente	📘 Scheda della fase: controlli, anomalie, documenti	📘 Ficha del paso: comprobaciones, anomalías, documentos	📘 ステップの解説：確認、異常、書類	📘 بطاقة الخطوة: الفحوص، الأعطال، الوثائق
+57	Teaching summary [ESTIMATED]: the flight manual, the operations manual and the instructor are authoritative.	Didaktische Zusammenfassung [GESCHÄTZT]: Maßgeblich sind Flughandbuch, Betriebshandbuch und Fluglehrer.	Sintesi didattica [STIMATO]: fanno fede il manuale di volo, il manuale operativo e l'istruttore.	Síntesis pedagógica [ESTIMADO]: prevalecen el manual de vuelo, el manual de operaciones y el instructor.	教育用まとめ [推定]：飛行規程、運航規程、教官が優先します。	ملخص تعليمي [تقديري]: المرجع هو دليل الطيران ودليل التشغيل والمدرب.
+58	Do	Ausführen	Esegui	Hacer	実行	تنفيذ
+59	# kg/h	# kg/h	# kg/h	# kg/h	# kg/h	# كغ/س
+60	HDG: selected heading	HDG: gewählter Steuerkurs	HDG: prua selezionata	HDG: rumbo seleccionado	HDG：選択方位	HDG: الاتجاه المختار
+61	VS: vertical speed	VS: Vertikalgeschwindigkeit	VS: velocità verticale	VS: velocidad vertical	VS：昇降率	VS: السرعة العمودية
+62	Flight prohibited as is	Flug in diesem Zustand verboten	Volo vietato in queste condizioni	Vuelo prohibido en este estado	この状態では飛行禁止	الطيران ممنوع على هذه الحال
+63	ALT: altitude hold	ALT: Höhenhaltung	ALT: mantenimento dell'altitudine	ALT: mantenimiento de altitud	ALT：高度保持	ALT: الحفاظ على الارتفاع
+64	YD: yaw damper	YD: Gierdämpfer	YD: smorzatore di imbardata	YD: amortiguador de guiñada	YD：ヨー・ダンパー	YD: مخمد الانعراج
+65	AP/YD DISC: disengage	AP/YD DISC: Abschalten	AP/YD DISC: disinserimento	AP/YD DISC: desconexión	AP/YD DISC：解除	AP/YD DISC: الفصل
+66	APR: approach (LOC + G/S)	APR: Anflug (LOC + G/S)	APR: avvicinamento (LOC + G/S)	APR: aproximación (LOC + G/S)	APR：進入（LOC + G/S）	APR: الاقتراب (LOC + G/S)
+67	Vz = # × # × # = # ft/min.	Vz = # × # × # = # ft/min.	Vz = # × # × # = # ft/min.	Vz = # × # × # = # ft/min.	Vz = # × # × # = # ft/min。	Vz = # × # × # = # ft/min.
+68	BC: localizer back course	BC: Rückwärtiger Landekurs	BC: asse posteriore del localizzatore	BC: eje posterior del localizador	BC：ローカライザーのバックコース	BC: المحور الخلفي للمحدِّد
+69	• Altitude and Mach on the PFD	• Höhe und Mach im PFD	• Altitudine e Mach sul PFD	• Altitud y Mach en el PFD	• PFD上の高度とマッハ	• الارتفاع وماخ على PFD
+70	• Fuel: planned / remaining	• Kraftstoff: geplant / verbleibend	• Carburante: previsto / restante	• Combustible: previsto / restante	• 燃料：計画 / 残量	• الوقود: المخطط / المتبقي
+71	NAV: navigation (flight plan)	NAV: Navigation (Flugplan)	NAV: navigazione (piano di volo)	NAV: navegación (plan de vuelo)	NAV：航法（飛行計画）	NAV: الملاحة (خطة الطيران)
+72	• ND: route and next waypoint	• ND: Route und nächster Wegpunkt	• ND: rotta e prossimo punto	• ND: ruta y próximo punto	• ND：経路と次のポイント	• ND: المسار والنقطة التالية
+73	#/# BANK: bank limited to half	#/# BANK: Querneigung auf die Hälfte begrenzt	#/# BANK: inclinazione limitata alla metà	#/# BANK: inclinación limitada a la mitad	#/# BANK：バンク角を半分に制限	#/# BANK: الميل محدود بالنصف
+74	AP: engages the autopilot (key A)	AP: schaltet den Autopiloten ein (Taste A)	AP: inserisce il pilota automatico (tasto A)	AP: conecta el piloto automático (tecla A)	AP：オートパイロットを作動（Aキー）	AP: يفعّل الطيار الآلي (المفتاح A)
+75	SPD: climb or descent to the displayed altitude at constant speed	SPD: Steig- oder Sinkflug zur angezeigten Höhe bei gehaltener Geschwindigkeit	SPD: salita o discesa verso l'altitudine visualizzata a velocità mantenuta	SPD: ascenso o descenso hacia la altitud mostrada a velocidad mantenida	SPD：速度を保って表示高度へ上昇または降下	SPD: صعود أو هبوط نحو الارتفاع المعروض بسرعة ثابتة
+76	Appendix #	Anhang #	Allegato #	Anexo #	付録#	الملحق #
+77	• Rotor speed (NR)	• Rotordrehzahl (NR)	• Regime del rotore (NR)	• Régimen del rotor (NR)	• ローター回転数（NR）	• سرعة الدوّار (NR)
+78	Overhead panel (A#)	Deckenkonsole (A#)	Pannello superiore (A#)	Panel superior (A#)	オーバーヘッド・パネル（A#）	اللوحة العلوية (A#)
+79	✗ Engine # stabilised	✗ Triebwerk # stabilisiert	✗ Motore # stabilizzato	✗ Motor # estabilizado	✗ エンジン#安定	✗ المحرك # مستقر
+80	• Stable hover	• Stabiler Schwebeflug	• Hovering stabile	• Vuelo estacionario estable	• 安定したホバリング	• تحويم مستقر
+81	# · End-of-step question	# · Frage zum Schrittende	# · Domanda di fine fase	# · Pregunta de fin de paso	# · ステップ終了時の質問	# · سؤال نهاية الخطوة
+82	Collective: PgUp / R to take off	Kollektiv: Bild↑ / R zum Abheben	Collettivo: PagSu / R per decollare	Colectivo: RePág / R para despegar	コレクティブ：PgUp / Rで離陸	الجماعي: PgUp / R للإقلاع
+83	[SIMULATED] Simulator's shared Airbus layout: the real A# has six large displays, a keyboard and trackball (KCCU) and onboard information displays (OIS).	[SIMULIERT] Gemeinsame Airbus-Anordnung des Simulators: Der echte A# hat sechs große Bildschirme, eine Tastatur mit Trackball (KCCU) und Informationsbildschirme (OIS).	[SIMULATO] Disposizione Airbus comune del simulatore: l'A# reale ha sei grandi schermi, una tastiera con trackball (KCCU) e schermi di informazione (OIS).	[SIMULADO] Disposición Airbus común del simulador: el A# real tiene seis grandes pantallas, un teclado con bola de mando (KCCU) y pantallas de información (OIS).	[模擬] シミュレーター共通のエアバス配置：実際のA#は大型画面6面、キーボードとトラックボール（KCCU）、情報表示画面（OIS）を備える。	[محاكى] ترتيب إيرباص المشترك في المحاكي: تحتوي A# الحقيقية على ست شاشات كبيرة ولوحة مفاتيح وكرة تحكم (KCCU) وشاشات معلومات (OIS).
+84	Entry in the technical log (CRM / tech log, Part-M M.A.#) by the captain; maintenance (maintenance control, line mechanic) decides: repair, deferral under the minimum equipment list (MEL, Part-ORO ORO.MLR.#) with placard, or grounding. The mechanic signs the certificate of release to service (CRS) before departure.	Eintrag ins technische Bordbuch (Tech Log, Part-M M.A.#) durch den Kapitän; die Instandhaltung (Maintenance Control, Line-Mechaniker) entscheidet: Reparatur, Rückstellung gemäß Mindestausrüstungsliste (MEL, Part-ORO ORO.MLR.#) mit Hinweisschild oder Stilllegung. Der Mechaniker unterschreibt vor dem Abflug die Freigabebescheinigung (CRS).	Annotazione nel quaderno tecnico (tech log, Part-M M.A.#) da parte del comandante; la manutenzione (controllo manutenzione, tecnico di linea) decide: riparazione, rinvio secondo la lista dell'equipaggiamento minimo (MEL, Part-ORO ORO.MLR.#) con cartellino, o fermo macchina. Il tecnico firma il certificato di riammissione in servizio (CRS) prima della partenza.	Anotación en el libro técnico (tech log, Part-M M.A.#) por el comandante; mantenimiento (control de mantenimiento, mecánico de línea) decide: reparación, aplazamiento según la lista de equipo mínimo (MEL, Part-ORO ORO.MLR.#) con rótulo, o inmovilización. El mecánico firma el certificado de aptitud para el servicio (CRS) antes de la salida.	機長が技術ログ（テックログ、Part-M M.A.#）に記入；整備（整備管理、ライン整備士）が判断：修理、最低装備品目録（MEL、Part-ORO ORO.MLR.#）による表示付き延期、または運航停止。整備士は出発前に整備完了証明（CRS）に署名する。	يدوّن القائد العطل في السجل الفني (tech log، Part-M M.A.#)؛ وتقرر الصيانة (مراقبة الصيانة، ميكانيكي الخط): الإصلاح، أو التأجيل وفق قائمة الحد الأدنى من المعدات (MEL، Part-ORO ORO.MLR.#) مع ملصق، أو إيقاف الطائرة. ويوقّع الميكانيكي شهادة الإفراج للخدمة (CRS) قبل المغادرة.
+85	✗ In flight	✗ Im Flug	✗ In volo	✗ En vuelo	✗ 飛行中	✗ أثناء الطيران
+86	✓ Gear down	✓ Fahrwerk ausgefahren	✓ Carrello estratto	✓ Tren abajo	✓ ギア・ダウン	✓ العجلات ممدودة
+87	Taxi · step # / #	Rollen · Schritt # / #	Rullaggio · fase # / #	Rodaje · paso # / #	地上走行 · ステップ # / #	السير على الأرض · الخطوة # / #
+88	Approach · step # / #	Anflug · Schritt # / #	Avvicinamento · fase # / #	Aproximación · paso # / #	進入 · ステップ # / #	الاقتراب · الخطوة # / #
+89	🌀 Airbus A# wake (cat. J → H)	🌀 Wirbelschleppe Airbus A# (Kat. J → H)	🌀 Scia Airbus A# (cat. J → H)	🌀 Estela Airbus A# (cat. J → H)	🌀 エアバスA#の後方乱気流（区分 J → H）	🌀 الاضطراب الأعقابي لإيرباص A# (الفئة J → H)
+90	Flight KJFK to LFPG on an Airbus A##, in # steps.	Flug KJFK nach LFPG mit einem Airbus A##, in # Schritten.	Volo KJFK verso LFPG su Airbus A##, in # fasi.	Vuelo KJFK a LFPG en Airbus A##, en # pasos.	エアバスA##でのKJFKからLFPGへの飛行、#ステップ。	رحلة من KJFK إلى LFPG على إيرباص A##، في # خطوة.
+91	✗ Landed	✗ Gelandet	✗ Atterrato	✗ Aterrizado	✗ 着陸済み	✗ هبطت
+92	# kg/m³	# kg/m³	# kg/m³	# kg/m³	# kg/m³	# كغ/م³
+93	Fuel	Kraftstoff	Carburante	Combustible	燃料	الوقود
+94	First officer:	Copilot:	Copilota:	Copiloto:	副操縦士：	مساعد الطيار:
+95	Alternate	Ausweichflughafen	Alternato	Alternativo	代替空港	المطار البديل
+96	Go-around	Durchstarten	Riattaccata	Motor y al aire	ゴーアラウンド	الإقلاع المتجدد
+97	Fuel review	Kraftstoffbilanz	Bilancio carburante	Balance de combustible	燃料の確認	حصيلة الوقود
+98	Weight and balance	Masse und Schwerpunkt	Massa e centraggio	Masa y centrado	重量と重心	الوزن والتوازن
+99	I'll land anyway	Ich lande trotzdem	Atterro comunque	Aterrizo de todos modos	それでも着陸する	سأهبط على أي حال
+100	— synthetic voice	— synthetische Stimme	— voce sintetica	— voz sintética	— 合成音声	— صوت مُركَّب
+101	Captain (you):	Kapitän (Sie):	Comandante (voi):	Comandante (usted):	機長（あなた）：	القائد (أنت):
+102	Landing checklist	Landecheckliste	Checklist di atterraggio	Lista de comprobación de aterrizaje	着陸チェックリスト	قائمة فحص الهبوط
+103	#. Starting engine #	#. Anlassen von Triebwerk #	#. Avviamento del motore #	#. Arranque del motor #	#. エンジン#の始動	#. تشغيل المحرك #
+104	Passenger boarding	Einsteigen der Passagiere	Imbarco dei passeggeri	Embarque de pasajeros	乗客の搭乗	صعود الركاب
+105	I'll pull everything back to catch up	Ich nehme alles zurück, um aufzuholen	Riduco tutto per recuperare	Reduzco todo para recuperar	全部絞って取り戻す	سأخفض كل شيء لأستدرك
+106	✈ Airbus H# (AS# B#) only	✈ Nur Airbus H# (AS# B#)	✈ Solo Airbus H# (AS# B#)	✈ Solo Airbus H# (AS# B#)	✈ エアバスH#（AS# B#）のみ	✈ إيرباص H# (AS# B#) فقط
+107	Board the aircraft: “cold & dark” flight deck	An Bord gehen: Cockpit „cold & dark“	Salire a bordo: cabina «cold & dark»	Subir a bordo: cabina «cold & dark»	搭乗：「cold & dark」の操縦室	الصعود إلى الطائرة: قمرة «cold & dark»
+108	#. Start-up · Starting engine #	#. Anlassen · Triebwerk # starten	#. Avviamento · avvio del motore #	#. Puesta en marcha · arranque del motor #	#. 始動 · エンジン#の始動	#. التشغيل · تشغيل المحرك #
+109	ILS approach, circuit, go-around.	ILS-Anflug, Platzrunde, Durchstarten.	Avvicinamento ILS, circuito, riattaccata.	Aproximación ILS, circuito, motor y al aire.	ILS進入、場周飛行、ゴーアラウンド。	اقتراب ILS، دورة المطار، الإقلاع المتجدد.
+110	Unstabilised approach at the gate	Nicht stabilisierter Anflug am Kontrollpunkt	Avvicinamento non stabilizzato al punto di controllo	Aproximación no estabilizada en el punto de control	確認ポイントでの非安定進入	اقتراب غير مستقر عند نقطة التحقق
+111	Go-around: it's not a failure, it's the procedure.	Durchstarten: kein Versagen, sondern das Verfahren.	Riattaccata: non è un fallimento, è la procedura.	Motor y al aire: no es un fracaso, es el procedimiento.	ゴーアラウンド：失敗ではなく、それが手順です。	الإقلاع المتجدد: ليس فشلًا، بل هو الإجراء.
+112	Landing configuration, approach speed, descent path	Landekonfiguration, Anfluggeschwindigkeit, Sinkpfad	Configurazione di atterraggio, velocità di avvicinamento, sentiero di discesa	Configuración de aterrizaje, velocidad de aproximación, senda de descenso	着陸形態、進入速度、降下経路	وضعية الهبوط، سرعة الاقتراب، مسار الهبوط
+113	At # ft, you are # kt too fast and above the path. What do you do?	In # ft sind Sie # kt zu schnell und über dem Pfad. Was tun Sie?	A # ft siete # kt troppo veloci e sopra il sentiero. Cosa fate?	A # ft va # kt demasiado rápido y por encima de la senda. ¿Qué hace?	# ftで、# kt速すぎてパスより上にいます。どうしますか？	عند # ft أنت أسرع بـ # kt وفوق المسار. ماذا تفعل؟
+114	A stabilised approach is the best protection against runway excursions.	Ein stabilisierter Anflug ist der beste Schutz vor Pistenabkommen.	Un avvicinamento stabilizzato è la migliore protezione contro le uscite di pista.	Una aproximación estabilizada es la mejor protección contra las salidas de pista.	安定した進入は滑走路逸脱に対する最良の防御です。	الاقتراب المستقر هو أفضل وقاية من الخروج عن المدرج.
+115	Stabilisation criteria (generally at # ft in IMC, # ft in VMC, depending on the operator)	Stabilisierungskriterien (meist in # ft unter IMC, # ft unter VMC, je nach Betreiber)	Criteri di stabilizzazione (in genere a # ft in IMC, # ft in VMC, secondo l'operatore)	Criterios de estabilización (en general a # ft en IMC, # ft en VMC, según el operador)	安定化基準（一般にIMCで# ft、VMCで# ft、運航者による）	معايير الاستقرار (عادةً عند # ft في IMC و# ft في VMC، حسب المشغّل)
+116	No document; a go-around may be noted in the flight report.	Kein Dokument; ein Durchstarten wird gegebenenfalls im Flugbericht vermerkt.	Nessun documento; una riattaccata può essere annotata nel rapporto di volo.	Ningún documento; un motor y al aire puede anotarse en el informe de vuelo.	書類なし；ゴーアラウンドは必要に応じ飛行報告に記載。	لا وثيقة؛ قد يُدوَّن الإقلاع المتجدد في تقرير الرحلة.
+117	blocked: No electrical power · ENG MODE on IGN START · ENG MASTER # ON · APU not available (MASTER SW then START, ≈ # min) (press to correct)	blockiert: Keine Stromversorgung · ENG MODE auf IGN START · ENG MASTER # auf ON · APU nicht verfügbar (MASTER SW, dann START, ≈ # min) (zum Korrigieren drücken)	bloccato: nessuna alimentazione elettrica · ENG MODE su IGN START · ENG MASTER # su ON · APU non disponibile (MASTER SW poi START, ≈ # min) (premere per correggere)	bloqueado: sin alimentación eléctrica · ENG MODE en IGN START · ENG MASTER # en ON · APU no disponible (MASTER SW y luego START, ≈ # min) (pulse para corregir)	ブロック中：電源なし · ENG MODEをIGN STARTに · ENG MASTER #をONに · APU使用不可（MASTER SW、次にSTART、≈ #分）（押して修正）	محظور: لا تغذية كهربائية · ENG MODE على IGN START · ENG MASTER # على ON · APU غير متاح (MASTER SW ثم START، ≈ # د) (اضغط للتصحيح)
+118	Pace	Tempo	Ritmo	Ritmo	ペース	الإيقاع
+119	☾ Night	☾ Nacht	☾ Notte	☾ Noche	☾ 夜	☾ ليل
+120	Forward	Vorwärts	Avanti	Avanzar	前進	تقدّم
+121	Back	Zurück	Indietro	Retroceder	後退	تراجع
+122	🪑 Table	🪑 Tisch	🪑 Tavolo	🪑 Mesa	🪑 テーブル	🪑 الطاولة
+123	Finish	Beenden	Termina	Terminar	完了	إنهاء
+124	Draw:	Ziehung:	Estrazione:	Sorteo:	抽選：	السحب:
+125	Check	Prüfen	Verifica	Comprobar	確認	تحقق
+126	🚪 Entrance	🚪 Eingang	🚪 Ingresso	🚪 Entrada	🚪 入口	🚪 المدخل
+127	· remaining ≈	· verbleibend ≈	· restante ≈	· restante ≈	· 残り ≈	· المتبقي ≈
+128	🪟 Window	🪟 Fenster	🪟 Finestra	🪟 Ventana	🪟 窓	🪟 النافذة
+129	Debriefing	Nachbesprechung	Debriefing	Debriefing	デブリーフィング	استخلاص المعلومات
+130	Flight weather	Flugwetter	Meteo del volo	Meteorología del vuelo	フライトの気象	طقس الرحلة
+131	Real route:	Reale Strecke:	Tragitto reale:	Trayecto real:	実際の経路：	المسار الحقيقي:
+132	🏢 Briefing	🏢 Vorbereitung	🏢 Preparazione	🏢 Preparación	🏢 準備	🏢 التحضير
+133	✗ Gear up	✗ Fahrwerk eingefahren	✗ Carrello retratto	✗ Tren arriba	✗ ギア・アップ	✗ العجلات مطوية
+134	🌦 Flight weather	🌦 Flugwetter	🌦 Meteo del volo	🌦 Meteorología del vuelo	🌦 フライトの気象	🌦 طقس الرحلة
+135	🧍 Behind them	🧍 Hinter ihm	🧍 Dietro di lui	🧍 Detrás de él	🧍 その後ろ	🧍 خلفه
+136	Fuel decided	Kraftstoff festgelegt	Carburante deciso	Combustible decidido	燃料決定	الوقود المقرَّر
+137	Mission complete	Mission beendet	Missione compiuta	Misión terminada	ミッション完了	اكتملت المهمة
+138	Turn right	Rechts drehen	Gira a destra	Girar a la derecha	右に曲がる	انعطف يمينًا
+139	Turn left	Links drehen	Gira a sinistra	Girar a la izquierda	左に曲がる	انعطف يسارًا
+140	Validate the task	Aufgabe bestätigen	Convalida il compito	Validar la tarea	タスクを確定	اعتماد المهمة
+141	🏛 Real terminal	🏛 Echtes Terminal	🏛 Aerostazione reale	🏛 Terminal real	🏛 実際のターミナル	🏛 مبنى الركاب الحقيقي
+142	🛫 Hall and runways	🛫 Halle und Pisten	🛫 Atrio e piste	🛫 Vestíbulo y pistas	🛫 ホールと滑走路	🛫 البهو والمدارج
+143	Maximum capacity	Maximale Kapazität	Capacità massima	Capacidad máxima	最大容量	السعة القصوى
+144	Start the test	Test starten	Inizia il test	Empezar la prueba	テストを開始	بدء الاختبار
+145	End · step # / #	Ende · Schritt # / #	Fine · fase # / #	Fin · paso # / #	終了 · ステップ # / #	النهاية · الخطوة # / #
+146	Seated at the controls	Am Arbeitsplatz eingerichtet	Installato al posto	Instalado en el puesto	席に着いた	في مقعد القيادة
+147	Wind on the runway	Wind auf der Piste	Vento sulla pista	Viento en la pista	滑走路上の風	الرياح على المدرج
+148	🚪 Open the door	🚪 Tür öffnen	🚪 Apri la porta	🚪 Abrir la puerta	🚪 ドアを開ける	🚪 افتح الباب
+149	#. Fuel review	#. Kraftstoffbilanz	#. Bilancio carburante	#. Balance de combustible	#. 燃料の確認	#. حصيلة الوقود
