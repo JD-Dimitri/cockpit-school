@@ -103,9 +103,10 @@ export function App() {
           <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
             {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
           </a>
-          <LangToggle />
         </nav>
       </header>
+      {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
+      <LangToggle />
       {user?.demo && !full && (
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}

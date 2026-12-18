@@ -1,0 +1,130 @@
+0	See step # (procedure or document)	Schritt # ansehen (Verfahren oder Dokument)	Vedi la fase # (procedura o documento)	Ver el paso # (procedimiento o documento)	ステップ#を見る（手順または書類）	عرض الخطوة # (إجراء أو وثيقة)
+1	# / # kt	# / # kt	# / # kt	# / # kt	# / # kt	# / # kt
+2	AGENT # (engine #).	AGENT # (Triebwerk #).	AGENT # (motore #).	AGENT # (motor #).	AGENT #（エンジン#）。	AGENT # (المحرك #).
+3	A## · Réunion → Paris-CDG	A## · Réunion → Paris-CDG	A## · Riunione → Parigi-CDG	A## · Reunión → París-CDG	A## · レユニオン → パリ＝CDG	A## · لا ريونيون → باريس-CDG
+4	A## · Réunion → Paris-Orly	A## · Réunion → Paris-Orly	A## · Riunione → Parigi-Orly	A## · Reunión → París-Orly	A## · レユニオン → パリ＝オルリー	A## · لا ريونيون → باريس-أورلي
+5	A## · Paris-CDG → Réunion	A## · Paris-CDG → Réunion	A## · Parigi-CDG → Riunione	A## · París-CDG → Reunión	A## · パリ＝CDG → レユニオン	A## · باريس-CDG → لا ريونيون
+6	A## · Paris-Orly → Réunion	A## · Paris-Orly → Réunion	A## · Parigi-Orly → Riunione	A## · París-Orly → Reunión	A## · パリ＝オルリー → レユニオン	A## · باريس-أورلي → لا ريونيون
+7	Air Austral · Réunion → Paris-CDG	Air Austral · Réunion → Paris-CDG	Air Austral · Riunione → Parigi-CDG	Air Austral · Reunión → París-CDG	エール・オストラル · レユニオン → パリ＝CDG	إير أوسترال · لا ريونيون → باريس-CDG
+8	Air Austral · Paris-CDG → Réunion	Air Austral · Paris-CDG → Réunion	Air Austral · Parigi-CDG → Riunione	Air Austral · París-CDG → Reunión	エール・オストラル · パリ＝CDG → レユニオン	إير أوسترال · باريس-CDG → لا ريونيون
+9	Air France · Réunion → Paris-CDG	Air France · Réunion → Paris-CDG	Air France · Riunione → Parigi-CDG	Air France · Reunión → París-CDG	エールフランス · レユニオン → パリ＝CDG	إير فرانس · لا ريونيون → باريس-CDG
+10	Air France · Paris-CDG → Réunion	Air France · Paris-CDG → Réunion	Air France · Parigi-CDG → Riunione	Air France · París-CDG → Reunión	エールフランス · パリ＝CDG → レユニオン	إير فرانس · باريس-CDG → لا ريونيون
+11	Altitude	Höhe	Altitudine	Altitud	高度	الارتفاع
+12	Germanwings # · Barcelona → Düsseldorf	Germanwings # · Barcelona → Düsseldorf	Germanwings # · Barcellona → Düsseldorf	Germanwings # · Barcelona → Düsseldorf	ジャーマンウイングス# · バルセロナ → デュッセルドルフ	جيرمان وينجز # · برشلونة → دوسلدورف
+13	H# / R# · fictional scenarios	H# / R# · fiktive Szenarien	H# / R# · scenari fittizi	H# / R# · escenarios ficticios	H# / R# · 架空のシナリオ	H# / R# · سيناريوهات خيالية
+14	Next step.	Nächster Schritt.	Fase successiva.	Siguiente paso.	次のステップへ。	الخطوة التالية.
+15	Public NTSB report. Next step.	Öffentlicher NTSB-Bericht. Nächster Schritt.	Rapporto NTSB pubblico. Fase successiva.	Informe público de la NTSB. Siguiente paso.	NTSB公開報告書。次のステップへ。	تقرير NTSB العلني. الخطوة التالية.
+16	S#B · Calabasas (#)	S#B · Calabasas (#)	S#B · Calabasas (#)	S#B · Calabasas (#)	S#B · カラバサス（#）	S#B · كالاباساس (#)
+17	Fictional scenario · fuel leak	Fiktives Szenario · Kraftstoffleck	Scenario fittizio · perdita di carburante	Escenario ficticio · fuga de combustible	架空のシナリオ · 燃料漏れ	سيناريو خيالي · تسرب الوقود
+18	Fictional scenario · icing	Fiktives Szenario · Vereisung	Scenario fittizio · formazione di ghiaccio	Escenario ficticio · engelamiento	架空のシナリオ · 着氷	سيناريو خيالي · تكوّن الجليد
+19	Fictional scenario · electrical failure	Fiktives Szenario · Elektrikausfall	Scenario fittizio · avaria elettrica	Escenario ficticio · fallo eléctrico	架空のシナリオ · 電気系統故障	سيناريو خيالي · عطل كهربائي
+20	Scenarios	Szenarien	Scenari	Escenarios	シナリオ	السيناريوهات
+21	Toussus · circuits (in flight)	Toussus · Platzrunden (im Flug)	Toussus · circuiti di traffico (in volo)	Toussus · circuitos de tránsito (en vuelo)	トゥスュ · 場周飛行（飛行中）	توسو · دورات المطار (أثناء الطيران)
+22	Free flight JFK → Paris-CDG	Freier Flug JFK → Paris-CDG	Volo libero JFK → Parigi-CDG	Vuelo libre JFK → París-CDG	自由飛行 JFK → パリ＝CDG	طيران حر JFK → باريس-CDG
+23	Free flight New York	Freier Flug New York	Volo libero New York	Vuelo libre Nueva York	自由飛行 ニューヨーク	طيران حر نيويورك
+24	Free flight Paris-CDG	Freier Flug Paris-CDG	Volo libero Parigi-CDG	Vuelo libre París-CDG	自由飛行 パリ＝CDG	طيران حر باريس-CDG
+25	Free flight Paris-CDG → JFK	Freier Flug Paris-CDG → JFK	Volo libero Parigi-CDG → JFK	Vuelo libre París-CDG → JFK	自由飛行 パリ＝CDG → JFK	طيران حر باريس-CDG → JFK
+26	Coming soon	Demnächst	Prossimamente	Próximamente	近日公開	قريبًا
+27	Logbook, notes and licences	Flugbuch, Notizen und Lizenzen	Libretto di volo, note e brevetti	Libro de vuelo, notas y licencias	航空日誌・メモ・資格	سجل الطيران والملاحظات والشهادات
+28	Mute the conversations	Gespräche stummschalten	Silenzia le conversazioni	Silenciar las conversaciones	会話を消音	كتم المحادثات
+29	Magnifier distance	Lupenabstand	Distanza della lente	Distancia de la lupa	拡大鏡の距離	مسافة العدسة المكبرة
+30	Labels shown	Beschriftungen angezeigt	Etichette visualizzate	Etiquetas visibles	ラベル表示中	التسميات معروضة
+31	Full screen (Esc to exit)	Vollbild (Esc zum Beenden)	Schermo intero (Esc per uscire)	Pantalla completa (Esc para salir)	全画面（Escで終了）	ملء الشاشة (Esc للخروج)
+32	Back to aircraft selection	Zurück zur Flugzeugauswahl	Torna alla scelta dell'aeromobile	Volver a la elección de la aeronave	機体選択に戻る	العودة إلى اختيار الطائرة
+33	Go back to the previous step	Zum vorherigen Schritt zurück	Torna alla fase precedente	Volver al paso anterior	前のステップに戻る	العودة إلى الخطوة السابقة
+34	Try again	Erneut versuchen	Riprova	Reintentar	再試行	إعادة المحاولة
+35	Flight briefing room	Flugvorbereitungsraum	Sala di preparazione del volo	Sala de preparación del vuelo	飛行準備室	غرفة تحضير الرحلة
+36	View from the ground	Ansicht vom Boden	Vista da terra	Vista desde el suelo	地上からの眺め	المنظر من الأرض
+37	© OpenStreetMap contributors (ODbL)	© OpenStreetMap-Mitwirkende (ODbL)	© contributori di OpenStreetMap (ODbL)	© colaboradores de OpenStreetMap (ODbL)	© OpenStreetMap 協力者（ODbL）	© مساهمو OpenStreetMap (ODbL)
+38	Home screen: aircraft and missions	Startbildschirm: Flugzeuge und Missionen	Schermata iniziale: aeromobili e missioni	Pantalla de inicio: aeronaves y misiones	ホーム画面：機体とミッション	الشاشة الرئيسية: الطائرات والمهام
+39	← Back	← Zurück	← Indietro	← Volver	← 戻る	← رجوع
+40	↩ Back to the briefing room	↩ Zurück zum Vorbereitungsraum	↩ Torna alla sala di preparazione	↩ Volver a la sala de preparación	↩ 飛行準備室に戻る	↩ العودة إلى غرفة التحضير
+41	↺ View	↺ Ansicht	↺ Vista	↺ Vista	↺ 視点	↺ المنظر
+42	▶ Auto	▶ Auto	▶ Auto	▶ Auto	▶ 自動	▶ تلقائي
+43	⛶ Full screen	⛶ Vollbild	⛶ Schermo intero	⛶ Pantalla completa	⛶ 全画面	⛶ ملء الشاشة
+44	✕ Quit	✕ Beenden	✕ Esci	✕ Salir	✕ 終了	✕ خروج
+45	🎓 Instructor	🎓 Fluglehrer	🎓 Istruttore	🎓 Instructor	🎓 教官	🎓 المدرب
+46	🎨 Theme	🎨 Design	🎨 Tema	🎨 Tema	🎨 テーマ	🎨 السمة
+47	🎬 Camera	🎬 Kamera	🎬 Telecamera	🎬 Cámara	🎬 カメラ	🎬 الكاميرا
+48	🏠 Home	🏠 Start	🏠 Home	🏠 Inicio	🏠 ホーム	🏠 الرئيسية
+49	🏢 Terminal	🏢 Terminal	🏢 Aerostazione	🏢 Terminal	🏢 ターミナル	🏢 مبنى الركاب
+50	👁 View: pilot (person #)	👁 Ansicht: Pilot (Person #)	👁 Vista: pilota (persona #)	👁 Vista: piloto (persona #)	👁 視点：パイロット（#人称）	👁 المنظر: الطيار (الشخص #)
+51	💬 Conversations	💬 Gespräche	💬 Conversazioni	💬 Conversaciones	💬 会話	💬 المحادثات
+52	📒 Logbook	📒 Flugbuch	📒 Libretto	📒 Libro de vuelo	📒 航空日誌	📒 السجل
+53	🔍 Window	🔍 Fenster	🔍 Oblò	🔍 Ventanilla	🔍 窓	🔍 النافذة
+54	🔍 Magnifier	🔍 Lupe	🔍 Lente	🔍 Lupa	🔍 拡大鏡	🔍 العدسة
+55	🔍 Engine	🔍 Triebwerk	🔍 Motore	🔍 Motor	🔍 エンジン	🔍 المحرك
+56	🔍 Flight deck	🔍 Cockpit	🔍 Cabina di pilotaggio	🔍 Cabina de mando	🔍 操縦室	🔍 قمرة القيادة
+57	Medical evacuation (MEDEVAC) · New York	Ambulanzflug (MEDEVAC) · New York	Evacuazione sanitaria (MEDEVAC) · New York	Evacuación sanitaria (MEDEVAC) · Nueva York	救急搬送（MEDEVAC）· ニューヨーク	إخلاء طبي (MEDEVAC) · نيويورك
+58	Wait another #:# before taking off	Noch #:# vor dem Start warten	Attendere ancora #:# prima del decollo	Esperar #:# más antes de despegar	離陸まであと#:#待つ	انتظر #:# أخرى قبل الإقلاع
+59	🌦 Weather · incidents	🌦 Wetter · Zwischenfälle	🌦 Meteo · imprevisti	🌦 Meteorología · incidentes	🌦 気象 · インシデント	🌦 الطقس · الحوادث
+60	Right tank pump #.	Pumpe rechter Tank #.	Pompa serbatoio destro #.	Bomba del depósito derecho #.	右タンク・ポンプ#。	مضخة الخزان الأيمن #.
+61	Left tank pump #.	Pumpe linker Tank #.	Pompa serbatoio sinistro #.	Bomba del depósito izquierdo #.	左タンク・ポンプ#。	مضخة الخزان الأيسر #.
+62	Course completed	Kurs abgeschlossen	Percorso completato	Recorrido terminado	コース修了	اكتمل المسار
+63	or	oder	o	o	または	أو
+64	Help / close	Hilfe / schließen	Aiuto / chiudi	Ayuda / cerrar	ヘルプ / 閉じる	مساعدة / إغلاق
+65	Drag · wheel · double-click	Ziehen · Mausrad · Doppelklick	Trascina · rotellina · doppio clic	Arrastrar · rueda · doble clic	ドラッグ · ホイール · ダブルクリック	سحب · عجلة الفأرة · نقر مزدوج
+66	Gamepad	Gamepad	Gamepad	Mando de juego	ゲームパッド	ذراع التحكم
+67	Instructor station: failures	Lehrerstation: Ausfälle	Postazione istruttore: avarie	Puesto del instructor: averías	教官席：故障	محطة المدرب: الأعطال
+68	Radio and air traffic control	Funk und Flugverkehrskontrolle	Radio e controllo del traffico aereo	Radio y control del tránsito aéreo	無線と航空交通管制	الراديو والمراقبة الجوية
+69	Turn head / zoom / recentre;	Kopf drehen / Zoom / zentrieren;	Girare la testa / zoom / ricentrare;	Girar la cabeza / zoom / recentrar;	頭を回す / ズーム / 中央に戻す；	تدوير الرأس / تكبير / إعادة التوسيط؛
+70	Phone	Telefon	Telefono	Teléfono	スマートフォン	الهاتف
+71	recentres	zentriert	ricentra	recentra	中央に戻す	يعيد التوسيط
+72	Esc	Esc	Esc	Esc	Esc	Esc
+73	Full pilot course JFK → CDG	Vollständiger Pilotenkurs JFK → CDG	Percorso pilota completo JFK → CDG	Recorrido completo de piloto JFK → CDG	完全パイロット・コース JFK → CDG	مسار الطيار الكامل JFK → CDG
+74	Full pilot course Paris-CDG → JFK	Vollständiger Pilotenkurs Paris-CDG → JFK	Percorso pilota completo Parigi-CDG → JFK	Recorrido completo de piloto París-CDG → JFK	完全パイロット・コース パリ＝CDG → JFK	مسار الطيار الكامل باريس-CDG → JFK
+75	Space	Leertaste	Spazio	Espacio	スペース	مسافة
+76	(held)	(gedrückt halten)	(tenuto premuto)	(mantenido)	（長押し）	(مع الضغط المستمر)
+77	Brakes	Bremsen	Freni	Frenos	ブレーキ	المكابح
+78	Shift	Umschalt	Maiusc	Mayús	Shift	Shift
+79	Throttles	Schubhebel	Manette del gas	Palancas de gases	スロットル	مقابض الخانق
+80	Rudder pedals / ground steering	Seitenruderpedale / Bugradsteuerung	Pedaliera / sterzo a terra	Pedales / dirección en tierra	ラダーペダル / 地上操向	دواسات الدفة / التوجيه الأرضي
+81	Autopilot (in flight)	Autopilot (im Flug)	Pilota automatico (in volo)	Piloto automático (en vuelo)	オートパイロット（飛行中）	الطيار الآلي (أثناء الطيران)
+82	Flaps + / −	Klappen + / −	Flap + / −	Flaps + / −	フラップ + / −	القلابات + / −
+83	Gear down	Fahrwerk ausgefahren	Carrello estratto	Tren abajo	ギア・ダウン	العجلات ممدودة
+84	📄 Documents (#)	📄 Dokumente (#)	📄 Documenti (#)	📄 Documentos (#)	📄 書類（#）	📄 الوثائق (#)
+85	Thrust: PgUp / R · rotation at # kt: ↓	Schub: Bild↑ / R · Rotation bei # kt: ↓	Spinta: PagSu / R · rotazione a # kt: ↓	Empuje: RePág / R · rotación a # kt: ↓	推力：PgUp / R · # ktで機首上げ：↓	الدفع: PgUp / R · الدوران عند # kt: ↓
+86	Instructor:	Fluglehrer:	Istruttore:	Instructor:	教官：	المدرب:
+87	· # min # s left (real time)	· noch # min # s (Echtzeit)	· restano # min # s (tempo reale)	· quedan # min # s (tiempo real)	· 残り#分#秒（実時間）	· متبقٍ # د # ث (الوقت الحقيقي)
+88	Cruise FL#.	Reiseflug FL#.	Crociera FL#.	Crucero FL#.	巡航 FL#。	طيران الرحلة FL#.
+89	APU GEN: APU generator.	APU GEN: APU-Generator.	APU GEN: generatore dell'APU.	APU GEN: generador del APU.	APU GEN：APU発電機。	APU GEN: مولد APU.
+90	ARPT: airports.	ARPT: Flughäfen.	ARPT: aeroporti.	ARPT: aeropuertos.	ARPT：空港。	ARPT: المطارات.
+91	Emergency call from the cabin.	Notruf aus der Kabine.	Chiamata di emergenza dalla cabina.	Llamada de emergencia desde la cabina.	客室からの緊急呼出し。	نداء طوارئ من المقصورة.
+92	Call to the ground mechanic.	Ruf an den Bodenmechaniker.	Chiamata al tecnico a terra.	Llamada al mecánico de tierra.	地上整備士の呼出し。	نداء ميكانيكي الأرض.
+93	Call to the aft cabin crew.	Ruf an die hintere Kabinenbesatzung.	Chiamata al personale di cabina posteriore.	Llamada a la tripulación de cabina trasera.	後方客室乗務員の呼出し。	نداء طاقم المقصورة الخلفي.
+94	Call to the forward cabin crew.	Ruf an die vordere Kabinenbesatzung.	Chiamata al personale di cabina anteriore.	Llamada a la tripulación de cabina delantera.	前方客室乗務員の呼出し。	نداء طاقم المقصورة الأمامي.
+95	Glareshield (FCU · EFIS)	Blendschutz (FCU · EFIS)	Visiera (FCU · EFIS)	Visera (FCU · EFIS)	グレアシールド（FCU · EFIS）	واقي الوهج (FCU · EFIS)
+96	BRK FAN: brake cooling fans.	BRK FAN: Bremsenlüfter.	BRK FAN: ventilazione dei freni.	BRK FAN: ventilación de frenos.	BRK FAN：ブレーキ冷却ファン。	BRK FAN: تهوية المكابح.
+97	CLR: clears the displayed ECAM message	CLR: löscht die angezeigte ECAM-Meldung	CLR: cancella il messaggio ECAM visualizzato	CLR: borra el mensaje ECAM mostrado	CLR：表示中のECAMメッセージを消去	CLR: يمسح رسالة ECAM المعروضة
+98	Inertial reference unit #.	Trägheitsreferenzeinheit #.	Piattaforma inerziale #.	Central inercial #.	慣性基準装置#。	وحدة الملاحة بالقصور الذاتي #.
+99	EIS DMC switching.	EIS-DMC-Umschaltung.	Commutazione EIS DMC.	Conmutación EIS DMC.	EIS DMC切替。	تبديل EIS DMC.
+100	DOME: flight deck dome light.	DOME: Cockpit-Deckenleuchte.	DOME: plafoniera della cabina di pilotaggio.	DOME: luz de techo de la cabina.	DOME：操縦室の天井灯。	DOME: ضوء سقف قمرة القيادة.
+101	EMER CANC: cancels an alert (aural)	EMER CANC: bricht einen Alarm ab (akustisch)	EMER CANC: annulla un allarme (sonoro)	EMER CANC: cancela una alarma (sonora)	EMER CANC：警報（音）を解除	EMER CANC: يلغي إنذارًا (صوتيًا)
+102	EXTRACT: avionics extraction.	EXTRACT: Avionik-Absaugung.	EXTRACT: estrazione dell'avionica.	EXTRACT: extracción de la aviónica.	EXTRACT：電子機器の排気。	EXTRACT: شفط هواء الإلكترونيات.
+103	First officer side windscreen wiper.	Scheibenwischer Copilotenseite.	Tergicristallo lato copilota.	Limpiaparabrisas del lado del copiloto.	副操縦士側ワイパー。	ماسحة الزجاج جهة مساعد الطيار.
+104	Explore (click = explanation)	Erkunden (Klick = Erklärung)	Esplora (clic = spiegazione)	Explorar (clic = explicación)	探索（クリック＝説明）	استكشاف (نقرة = شرح)
+105	FD: flight director on the PFD.	FD: Flugdirektor im PFD.	FD: direttore di volo sul PFD.	FD: director de vuelo en el PFD.	FD：PFD上のフライト・ディレクター。	FD: موجه الطيران على PFD.
+106	FLAP MODE: “TOO LOW FLAPS” alert.	FLAP MODE: Warnung „TOO LOW FLAPS“.	FLAP MODE: allarme «TOO LOW FLAPS».	FLAP MODE: alerta «TOO LOW FLAPS».	FLAP MODE：「TOO LOW FLAPS」警報。	FLAP MODE: إنذار «TOO LOW FLAPS».
+107	Do the first missing step	Den ersten fehlenden Schritt ausführen	Esegui la prima fase mancante	Hacer el primer paso pendiente	最初の未完了ステップを行う	نفّذ أول خطوة ناقصة
+108	Parking brake.	Parkbremse.	Freno di stazionamento.	Freno de estacionamiento.	パーキング・ブレーキ。	فرامل الوقوف.
+109	GPWS G/S: inhibits the glide slope alert.	GPWS G/S: unterdrückt die Gleitpfadwarnung.	GPWS G/S: inibisce l'allarme di sentiero di discesa.	GPWS G/S: inhibe la alerta de senda de planeo.	GPWS G/S：グライドスロープ警報を抑止。	GPWS G/S: يكتم إنذار مسار الانزلاق.
+110	Radar gain.	Radarverstärkung.	Guadagno del radar.	Ganancia del radar.	レーダー・ゲイン。	كسب الرادار.
+111	HYD LEAK MEASUREMENT (maintenance).	HYD LEAK MEASUREMENT (Wartung).	HYD LEAK MEASUREMENT (manutenzione).	HYD LEAK MEASUREMENT (mantenimiento).	HYD LEAK MEASUREMENT（整備）。	HYD LEAK MEASUREMENT (الصيانة).
+112	Printer.	Drucker.	Stampante.	Impresora.	プリンター。	الطابعة.
+113	Radar antenna tilt.	Neigung der Radarantenne.	Inclinazione dell'antenna radar.	Inclinación de la antena del radar.	レーダー・アンテナの傾き。	إمالة هوائي الرادار.
+114	LAND R: right landing light.	LAND R: rechter Landescheinwerfer.	LAND R: faro di atterraggio destro.	LAND R: faro de aterrizaje derecho.	LAND R：右着陸灯。	LAND R: مصباح الهبوط الأيمن.
+115	Flap lever: #, #, #, #, FULL.	Klappenhebel: #, #, #, #, FULL.	Leva dei flap: #, #, #, #, FULL.	Palanca de flaps: #, #, #, #, FULL.	フラップ・レバー：#、#、#、#、FULL。	ذراع القلابات: #، #، #، #، FULL.
+116	MODE SEL: pressurisation AUTO or MAN.	MODE SEL: Druckregelung AUTO oder MAN.	MODE SEL: pressurizzazione AUTO o MAN.	MODE SEL: presurización AUTO o MAN.	MODE SEL：与圧 AUTO または MAN。	MODE SEL: الضغط AUTO أو MAN.
+117	Radar mode: WX, WX+T (turbulence), MAP.	Radarmodus: WX, WX+T (Turbulenz), MAP.	Modo radar: WX, WX+T (turbolenza), MAP.	Modo del radar: WX, WX+T (turbulencia), MAP.	レーダー・モード：WX、WX+T（乱気流）、MAP。	وضع الرادار: WX، WX+T (اضطراب)، MAP.
+118	NDB: NDB beacons.	NDB: NDB-Funkfeuer.	NDB: radiofari NDB.	NDB: radiofaros NDB.	NDB：NDB無線標識。	NDB: منارات NDB.
+119	Open the full pedestal	Komplettes Pedestal öffnen	Apri il piedistallo completo	Abrir el pedestal completo	ペデスタル全体を開く	فتح القاعدة الوسطى كاملة
+120	Skip anyway	Trotzdem überspringen	Salta comunque	Saltar de todos modos	それでもスキップ	التخطي على أي حال
+121	Skip ⏭	Überspringen ⏭	Salta ⏭	Saltar ⏭	スキップ ⏭	تخطٍّ ⏭
+122	Dome light → Pedestal tab	Deckenleuchte → Reiter Pedestal	Plafoniera → scheda Piedistallo	Luz de techo → pestaña Pedestal	天井灯 → ペデスタル・タブ	ضوء السقف ← تبويب القاعدة الوسطى
+123	Centre tank pump #.	Pumpe Mitteltank #.	Pompa serbatoio centrale #.	Bomba del depósito central #.	センター・タンク・ポンプ#。	مضخة الخزان الأوسط #.
+124	Flight deck door: LOCK / NORM / UNLOCK.	Cockpittür: LOCK / NORM / UNLOCK.	Porta della cabina di pilotaggio: LOCK / NORM / UNLOCK.	Puerta de la cabina: LOCK / NORM / UNLOCK.	操縦室ドア：LOCK / NORM / UNLOCK。	باب قمرة القيادة: LOCK / NORM / UNLOCK.
+125	Flight presentation · synthetic voice	Flugvorstellung · synthetische Stimme	Presentazione del volo · voce sintetica	Presentación del vuelo · voz sintética	フライト紹介 · 合成音声	تقديم الرحلة · صوت مُركَّب
+126	Flight presentation, before starting.	Flugvorstellung vor dem Start.	Presentazione del volo, prima di iniziare.	Presentación del vuelo, antes de empezar.	開始前のフライト紹介。	تقديم الرحلة قبل البدء.
+127	RCL: recalls cleared alerts	RCL: ruft gelöschte Meldungen zurück	RCL: richiama gli allarmi cancellati	RCL: recupera las alarmas borradas	RCL：消去した警報を再表示	RCL: يستعيد الإنذارات الممسوحة
+128	Weather radar: OFF / SYS # / SYS #.	Wetterradar: OFF / SYS # / SYS #.	Radar meteo: OFF / SYS # / SYS #.	Radar meteorológico: OFF / SYS # / SYS #.	気象レーダー：OFF / SYS # / SYS #。	رادار الطقس: OFF / SYS # / SYS #.
+129	Enter INIT / PERF from the load sheet	INIT / PERF aus dem Ladeblatt eingeben	Inserisci INIT / PERF dal foglio di carico	Introducir INIT / PERF desde la hoja de carga	ロードシートからINIT / PERFを入力	أدخل INIT / PERF من ورقة التحميل

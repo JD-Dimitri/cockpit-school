@@ -18,11 +18,12 @@ export function LangToggle() {
     return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc); };
   }, [open]);
 
-  const pick = (l: Lang) => { setLang(l); setOpen(false); };
+  // le toucher sur un drapeau autorise le navigateur à préparer sa traduction intégrée (repli des textes non relus, tr/core.ts)
+  const pick = (l: Lang) => { try { (window as any).__TR__?.prepare(l); } catch { /* sans API : dictionnaires seuls */ } setLang(l); setOpen(false); };
   return (
     <div className={open ? 'lang-toggle open' : 'lang-toggle'} ref={root}>
       <button type="button" className="lang-cur" aria-haspopup="listbox" aria-expanded={open}
-        aria-label={t('lang.label') + ' : ' + cur.name} title={t('lang.label') + ' : ' + cur.name} onClick={() => setOpen(!open)}>
+        aria-label={t('lang.label') + ' : ' + cur.name} title={t('lang.label') + ' : ' + cur.name + (lang !== 'fr' ? ' — ' + t('lang.mt') : '')} onClick={() => setOpen(!open)}>
         <img src={FLAGS[lang]} alt="" width={21} height={21} />
       </button>
       {open && (

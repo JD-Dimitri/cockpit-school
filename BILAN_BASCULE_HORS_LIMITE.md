@@ -463,4 +463,27 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
   - La baie de la porte est laissée ouverte dans la façade OSM (`aeroportreel.ts`).
   - Test `e2e_hangars` 8/8.
   - Non-régression : e2e_aeroport_reel 23/23, e2e_aeroport3d 10/10, e2e_vigie 28/28, e2e_roulage 10/10, e2e_front 50/50.
+- 18/12 (Claude) : I18N-TOTAL, cahier des charges de l'auteur du 18/12 16:24. Premier lot.
+  - **Système unique consolidé** : `tr/core.ts` + `i18n.ts`.
+  - **Inventaire réel** (`tools/i18n/harvest.py`) :
+    - 181 pages du site, plus chaque parcours × appareil × toutes les étapes ;
+    - 15 936 textes français sans traduction, soit 10 509 après gabarits « # » et exclusions (sigles, valeurs, noms) ;
+    - fichier : `tools/i18n/out/todo2.json`.
+  - **Lot 1** (`tools/i18n/lots/lot1*`, fusion `tools/i18n/merge.py`) : les 524 textes affichés partout (boutons, menus, commandes du poste, titres des parcours et scénarios), en 6 langues.
+    - Ils représentent 62,3 % des affichages et 6 % des caractères à traduire.
+  - **Repli « traduction de l'appareil »** : API Translator de Chrome de bureau, exécutée sur l'appareil, avec cache local `cs-mt-<langue>`.
+    - Les inscriptions du poste (majuscules) sont exclues.
+    - Les dictionnaires relus restent prioritaires.
+    - Sans cette API, seuls les dictionnaires s'appliquent.
+  - **Synthèse vocale** : les annonces traduites sont dites avec une voix de la langue choisie, si l'appareil en a une.
+  - **Drapeau accessible pendant le vol** : sorti de l'en-tête, discret. Le masquage décidé le 26/11 est levé par le cahier I18N-TOTAL.
+  - **Tests** :
+    - `tests/e2e_i18n.py` 11/11 : changement de langue en plein parcours sans rechargement, étape conservée, 7 langues, retour au français, langue mémorisée ;
+    - `tools/i18n/audit.py` : 0 erreur bloquante.
+  - **Reste** :
+    - lot 2, étapes des parcours (1 676 textes) ;
+    - lots suivants : pages, cours, QCM (≈ 8 300 textes) ;
+    - affichage de droite à gauche (RTL) de l'arabe dans les panneaux ;
+    - textes dessinés en Canvas/3D ;
+    - phraséologie (traduction pédagogique distincte).
 
