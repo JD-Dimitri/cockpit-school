@@ -53,9 +53,15 @@ Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/1
   - e2e_incidents 33/33 (32/33 une fois, écart intermittent).
 
 ### Travaux restants, blocages, décisions
-1. **« L'avion tourne sur lui-même avant de trouver la ligne verte de roulage »** (17/12 19:48) : NON TRAITÉ.
-   - À reproduire : étape « Roulage » (`fly:'taxiOut'`) du parcours ; guidage de roulage du moteur (« roulage : itinéraires réels », vers la ligne 1226 du moteur).
-   - Hypothèse : le guidage vise un point de la ligne situé derrière l'avion au départ (premier point le plus proche), ce qui fait faire un demi-tour sur place. Il faudrait viser le premier point situé devant l'avion.
+1. **« L'avion tourne sur lui-même avant de trouver la ligne verte de roulage »** (17/12 19:48) : TRAITÉ le 18/12 (`frontend/src/legacy-ext/roulage.ts`, test `tests/e2e_roulage.py` 10/10).
+   - Cause réelle, reproduite en intégrant le roulage automatique pas à pas : le dernier arc de repoussage longe la voie DANS LE SENS du roulage qui suit. Le nez finit à l'opposé de la ligne verte (172° d'écart au poste 38 du Terminal 4 de KJFK), puis le correctif V7.7 du moteur fait pivoter l'avion sur place, à vitesse nulle (175°).
+   - Correction : le tracteur choisit le dernier point du repoussage où il peut orienter la queue à l'opposé du roulage (pivot de queue d'au plus 150°) et recule l'avion dans l'axe de la suite de l'itinéraire. Le nez finit à 3° de la ligne verte, avec 6° de pivot résiduel, et l'avion arrive au point d'arrêt 31L.
+   - Balayage de 84 postes réels (KJFK et LFPG), avec et sans correctif : pivots sur place de plus de 45° passés de 73 à 3. Les 3 restants gardent le comportement d'origine : pivot de queue de plus de 150°, ou voie sans prolongement.
+   - Deux défauts du guidage d'origine sont aussi corrigés pour tous les roulages automatiques :
+     - les virages en épingle qui n'étaient jamais franchis ;
+     - l'avion qui tournait en rond autour du point visé.
+     - Arrivées au point d'arrêt : 73 → 83 sur 84 postes ; le dernier roule encore à 900 s.
+   - Itinéraires, postes, pistes et vitesses de roulage : inchangés.
 2. **« Je ne peux pas ouvrir le HTML dans Google »** (19:47) :
    - le fichier autonome s'ouvre sans erreur dans Chromium (test du 17/12 19:50, aucune erreur de page) ;
    - sur Android, Chrome n'ouvre pas toujours un fichier HTML local téléchargé : l'ouvrir depuis le gestionnaire de fichiers avec « Ouvrir avec Chrome », ou publier la version autonome en page hébergée (artifact, 13,7 Mo, limite 16 Mio) ;
@@ -428,3 +434,7 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 ## Passation 18/12/2026 — RC cabine et relief
 - Branche autorisée `realistic-3d-immersion`, base `77b9adcc987916c1f17daaae08122626af054df7`. Utiliser le registre `docs/r3di/GO_3D_SUP.md` lot RC. Sources communes modifiées : `cabine.ts`, `humains.ts`, `hublots.ts`, `carte.ts`. Test `tests/cabine_geometry.cjs` : 360 poses réelles + invariants de navigation/activité/relief. Chromium local absent, E2E et captures en attente ; aucun appareil déclaré validé visuellement. Ne pas fusionner main, ne pas déployer. Continuer RC03, puis matrice RC07 et S9 réel.
 - 18/12 (Claude, suite de la passation) : patch RC appliqué sans conflit sur 77b9adc et poussé sur `realistic-3d-immersion`. `node tests/cabine_geometry.cjs` : 360 poses OK. E2E lancés avant/après le patch (Chromium disponible ici) : aucune régression due au patch ; écarts antérieurs listés dans GO_3D_SUP RC07. Les tests `e2e_cabine_passage`, `e2e_cabine_bagages`, `e2e_vitrages` lisent three.js dans `/tmp/plane-trajectories-simulator/…` (copie à créer). `e2e_cabine_porte.py` : seuil « ‹ Avant » ramené à 0,2 m (RC04 : la caméra ne dépasse plus la cloison).
+- 18/12 (Claude) : roulage, correction de « l'avion tourne sur lui-même » (voir Travaux restants, point 1).
+  - Nouveaux fichiers : `roulage.ts`, `tests/e2e_roulage.py` (10/10).
+  - Non-régression : e2e_alertes3d 10/10, e2e_aeroport3d 10/10, e2e_aeroport_reel 23/23, e2e_tour 110/110, e2e_axe_piste 13/13, e2e_front 50/50.
+  - e2e_parcours 36/37 : même écart qu'avant (sc-1549 A350, « MI.start »).
