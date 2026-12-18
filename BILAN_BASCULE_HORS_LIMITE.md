@@ -453,4 +453,7 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
     - e2e_emb_voir 48/48 : attente du glissement de la caméra.
     - e2e_cabine_bagages 12/12 : la ligne de diagnostic plantait sur les voisins qui se lèvent (sans vitesse propre).
   - Non-régression : e2e_meteo_pays 32/32.
+- 18/12 (Claude) : RC03 vie à bord, premier lot (`vieabord.ts`, `tests/e2e_vie_abord.py` 16/16). Le détail est dans GO_3D_SUP, ligne RC03.
+  - Un défaut repéré par la non-régression a été corrigé avant le commit : l'index des sièges (`byId`) doit être initialisé avec les allées.
+  - Non-régression : cabine3d 10/10, cabine_passage 8/8, cabine_bagages 12/12, embarquement 54/54, humains 5/5, cabine_porte 11/11.
 
