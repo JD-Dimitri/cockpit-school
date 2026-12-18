@@ -553,4 +553,40 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
   - Reste :
     - vrais vêtements séparés (veste, jupe, plis) ;
     - ourlets dentelés à la ceinture et aux chevilles.
+- 18/12 20:50 (Claude) : corrections après les captures de l'auteur (20:14 à 20:34).
+
+  **ND**
+  - La ligne jaune fixe ajoutée à 19:47 (edc5fa2) est retirée, sur demande de l'auteur : « elle doit correspondre aux parcours ».
+  - `instruments.ts` est revenu à l'identique d'avant edc5fa2 ; `tests/e2e_nd_ligne.py` est supprimé, car il vérifiait la ligne retirée.
+  - Le tracé d'origine suit le plan de vol (moteur non modifié) : vert sur Airbus, magenta sur Boeing et Learjet.
+
+  **Passagers assis**
+  - La pose assise laissait les pieds pendre ≈ 8 cm au-dessus du plancher.
+  - Le genou est désormais abaissé (rotation de la cuisse) et le tibia compensé.
+  - Mesure sur les sommets déformés par le squelette (`tests/e2e_assis.py`, 21/21) :
+    - pieds au plancher ;
+    - rien dans les accoudoirs, le dossier ni le plancher ;
+    - coussin comprimé de 4 cm au plus.
+
+  **Couleurs de peau**
+  - Six familles de teintes étaient déjà tirées au hasard, mais tout paraissait noir en cabine.
+  - Ajout d'une lumière d'appoint de 22 % de la teinte propre : peaux et vêtements redeviennent distincts.
+
+  **Parois jaunes**
+  - Cause : la teinte « embarquement » (1, 1, 0,96) était multipliée à chaque image sur les matières que le moteur ne recalcule pas.
+  - Le bleu s'éteignait peu à peu : le rapport bleu/rouge passait de 0,52 à 0,38 en 30 s.
+  - Correction dans `cabinelum.ts` : la teinte repart de la couleur d'avant teinte. Rapport stable à 0,516.
+
+  **Thème « pilote gradé »**
+  - Panneaux noirs à texte clair en vol ; le menu reste blanc.
+  - Garde de contraste : texte < 4,5 recoloré, à chaque passage.
+  - Étape courante en rouge foncé (texte blanc lisible).
+  - `tests/e2e_theme_grade.py` : 6/6.
+
+  **Demandes en attente, dans l'ordre**
+  1. **Physique (demande absolue de l'auteur)** : aucun personnage ne traverse un objet (fuselage, nacelle, véhicules, murs). Un réacteur en marche aspire et tue la personne trop proche, et son souffle projette ce qui est derrière (voiture…). Gravité, lois climatiques et géologiques respectées partout.
+  2. **Personnages** : orientation du corps cohérente avec le sens de déplacement (avance, recule, gauche, droite), sur tous les parcours.
+  3. **Aurores boréales** : là et quand elles sont physiquement possibles (latitude magnétique, nuit).
+  4. **Photoréalisme général** (consigne de l'auteur).
+  5. **Version pro** : outils connectés plus tard.
 

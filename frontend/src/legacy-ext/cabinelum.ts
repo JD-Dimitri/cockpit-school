@@ -58,7 +58,7 @@ export const CABINELUM_EXT = String.raw`(function(){
         if (o.isSkinnedMesh || !m.color || m.blending === T.AdditiveBlending || o.parent && o.parent.isSprite) return;   // personnages : éclairés par la scène
         if (m.userData && m.userData.win) return;
         if (m.__clFrame === CL.frame) return; m.__clFrame = CL.frame;
-        if (m.userData && m.userData.base) m.color.multiply(cur);                                   // matières du moteur : recalculées à chaque image, on teinte par-dessus
+        if (m.userData && m.userData.base) { if (m.__clLast && m.color.equals(m.__clLast)) m.color.copy(m.__clPre); m.__clPre = m.color.clone(); m.color.multiply(cur); m.__clLast = m.color.clone(); }   // matières du moteur : teinte posée par-dessus la couleur de l'image ; si le moteur ne l'a pas recalculée, on repart de la valeur d'avant teinte (sinon la teinte s'accumulait : parois virées au jaune, 18/12/2026)
         else { if (!m.userData.__clBase) m.userData.__clBase = m.color.clone(); m.color.copy(m.userData.__clBase).multiply(cur); } });   // matières ajoutées (sièges, coffres…) : couleur d'origine mémorisée
       CL.frame = (CL.frame || 0) + 1;
       var stripOn = ph.mode === 'ambiance' || ph.mode === 'tamise';

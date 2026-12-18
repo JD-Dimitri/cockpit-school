@@ -221,7 +221,7 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
   Object.keys(CB.art).forEach(function(id){ if (!want[id] || CB.art[id].obj.userData.nom !== want[id].n) { var a = CB.art[id]; dropArt(a); delete CB.art[id]; changed = true; } });
   near.forEach(function(p){ if (CB.art[p.id]) { setActivity(CB.art[p.id], p, S2, clock); return; } var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: seedOf(p.n + '|' + p.id) });
     if (!h) return; h.play('Sitting_Idle_Loop', 0); if (!seatAnchor(h, p, S2)) { HU.drop(h); return; }
-    h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; g.add(h.obj);
+    h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; h.obj.userData.seatFloor = S2.floor; g.add(h.obj);
     // Couverture simple, posée sur les genoux (accessoire indépendant du corps articulé).
     if (/^(a320|a350|b777)$/.test(S2.k)) { var b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(p.s.sw * 0.78, 0.36), 0.065, 0.32), new THREE.MeshLambertMaterial({ color: 0x8298b2, side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.68, p.s.z - 0.13); b.rotation.x = -0.07; g.add(b); h.blanket = b; }
     setActivity(h, p, S2, clock); CB.art[p.id] = h; changed = true; });
