@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check('« Arrière › » : on recule d\'un rang dans l\'allée', p1 > p0 + 0.2, (p0, p1))
     r = fr.evaluate("(()=>{ const b=document.querySelector('#cabnav [data-s=\"1\"]').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; })()")
     pg.mouse.click(bb['x'] + r[0], bb['y'] + r[1]); p2 = settle(p1)
-    check('« ‹ Avant » : on avance d\'un rang vers le poste', p2 < p1 - 0.3, (p1, p2))
+    check('« ‹ Avant » : on avance d\'un rang vers le poste (jusqu\'à la cloison au plus, RC04)', p2 < p1 - 0.2, (p1, p2))
     fr.evaluate("CABIN.setPos(CABIN.cam().rows[8].z)"); pg.wait_for_timeout(800)
     r = fr.evaluate("(()=>{ const b=document.querySelector('#cabnav [data-door]').getBoundingClientRect(); return [b.x+b.width/2, b.y+b.height/2]; })()")
     pg.mouse.click(bb['x'] + r[0], bb['y'] + r[1])

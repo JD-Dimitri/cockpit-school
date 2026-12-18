@@ -29,6 +29,8 @@ const EXT = String.raw`(function(){
     else if (round) { g.lineWidth = 6; g.strokeStyle = 'rgba(214,219,224,.95)'; g.beginPath(); g.ellipse(32, 48, 28, 42, 0, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,128,136,.8)'; g.beginPath(); g.ellipse(32, 48, 25, 39, 0, 0, 7); g.stroke(); }
     var t = new T.CanvasTexture(c); return t; }
   var GT_IN = glassTex(true), GT_OUT = glassTex(true, true);
+  // Masque de découpe ovale : le rectangle de la texture ne doit jamais ouvrir la paroi.
+  var CUT_IN = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 48, 27, 41, 0, 0, Math.PI * 2); g.fill(); return new T.CanvasTexture(c); })();
   /* vue d'un rang de cabine derrière un hublot, vue de dehors : appui-tête, passager (cheveux et peau variés) ou siège vide */
   function seatTex(v){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
     var bg = g.createLinearGradient(0, 0, 0, 96); bg.addColorStop(0, '#d9dde2'); bg.addColorStop(1, '#b9c0c7'); g.fillStyle = bg; g.fillRect(0, 0, 64, 96);   // plafond et paroi opposée
@@ -46,16 +48,16 @@ const EXT = String.raw`(function(){
   /* ---------- cabine (vue intérieure) ---------- */
   var CAB = { sig: '', wins: [], walls: [], overs: [] };
   function prepCabin(){
-    var G = CABIN.G, sig = G.children.length ? G.children[0].uuid + G.children.length : '';
+    var G = CABIN.G, sig = G.children.length ? G.children[0].uuid : '';
     if (sig === CAB.sig) return; CAB.sig = sig; CAB.wins = []; CAB.walls = []; CAB.overs = [];
     var add = [];
     G.traverse(function(o){ if (!o.isMesh || o.__hubGlass) return; var m = o.material;
-      if (m && m.userData && m.userData.win) { CAB.wins.push(o); o.material = writer(); o.renderOrder = -10;
+      if (m && m.userData && m.userData.win) { CAB.wins.push(o); o.userData.winSource = true; o.material = writer(); o.material.side = T.FrontSide; o.material.alphaMap = CUT_IN; o.material.alphaTest = 0.5; o.renderOrder = -10;
         var ov = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, glassMat(GT_IN), o.count) : new T.Mesh(o.geometry, glassMat(GT_IN));
         if (o.isInstancedMesh) { ov.instanceMatrix = o.instanceMatrix; ov.count = o.count; }
         ov.position.copy(o.position); ov.rotation.copy(o.rotation); ov.scale.copy(o.scale); ov.renderOrder = 20; ov.__hubGlass = true; ov.frustumCulled = false; add.push([o.parent, ov]); CAB.overs.push(ov); return; }
       var p = o.geometry && o.geometry.parameters;
-      if (o.geometry && o.geometry.type === 'BoxGeometry' && p && p.width <= 0.06 && p.depth > 1.5) { o.material = o.material.clone(); tested(o.material, true); CAB.walls.push(o); }
+      if (o.parent === G.children[0] && o.geometry && o.geometry.type === 'BoxGeometry' && p && p.width <= 0.06 && p.height > 1 && p.depth > 1.5 && Math.abs(Math.abs(o.position.x) - ((CABIN.cam() || {}).w || 0) / 2) < 0.08) { o.material = o.material.clone(); tested(o.material, true); CAB.walls.push(o); }
     });
     add.forEach(function(a){ a[0].add(a[1]); });
   }
@@ -83,7 +85,7 @@ const EXT = String.raw`(function(){
           w.position.copy(o.position); ov.position.copy(o.position); adds.push([o.parent, w], [o.parent, ov]); EX.planes.push(w); EX.glass.push(ov);
           /* intérieur vu par le hublot : une carte par hublot, 0,3 m derrière la peau (6 variantes : siège vide ou passagers) */
           var bySeat = SEATS.map(function(){ return []; }), side = S[1], par = o.parent, op = o.position.clone();
-          S[0].forEach(function(p, j){ bySeat[(j * 7 + (S[1] > 0 ? 3 : 0)) % SEATS.length].push(p); });
+          S[0].forEach(function(p, j){ bySeat[0].push(p); });
           bySeat.forEach(function(L2, vi){ if (!L2.length) return; var cg = new T.PlaneGeometry(gp.depth * 2.2, gp.height * 2.2); cg.rotateY(S[1] * Math.PI / 2);
             var cm = new T.InstancedMesh(cg, new T.MeshBasicMaterial({ map: SEATS[vi], side: T.DoubleSide, color: 0x9aa1a8 }), L2.length), m3 = new T.Matrix4();
             L2.forEach(function(p, j){ m3.makeTranslation(p.x - S[1] * 0.3, p.y - 0.05, p.z); cm.setMatrixAt(j, m3);
@@ -121,7 +123,7 @@ const EXT = String.raw`(function(){
     var sx = function(n){ n = String(n || '').trim(); return n && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(n)) ? 'f' : 'm'; };
     var sCap = sx(cw.cdb), sFo = sx(cw.opl), key = ACK + ':' + sCap + sFo;
     if (CREW.k === key && CREW.g) return;
-    if (CREW.g) scene.remove(CREW.g);
+    if (CREW.g) { scene.remove(CREW.g); if (CREW.art && window.__PS_HUMAN__) ['cap','fo'].forEach(function(k){ if(CREW.art[k]) __PS_HUMAN__.drop(CREW.art[k]); }); }
     var e = A.eye, g = new T.Group(); g.visible = false; scene.add(g);
     var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86, z = e[2] + 0.12;
     var mk = function(x, cl, k, hc){ return window.__PS_PERSON__([{ x: x, y: seatY, z: z, k: k, pose: 'assis', dir: -1, crew: true, pilot: true, cl: cl, hairc: hc }], g); };   // pilote : chemise blanche, cravate, épaulettes
@@ -191,6 +193,20 @@ const EXT = String.raw`(function(){
   function liveClear(){ var HU = window.__PS_HUMAN__; LIVE.on.forEach(function(a){ release(a, HU); }); LIVE.on = []; }
   function release(a, HU){ try { a.s.cm.setMatrixAt(a.s.j, a.s.m); a.s.cm.instanceMatrix.needsUpdate = true; } catch (e) {}
     if (a.h) { if (a.h.obj.parent) a.h.obj.parent.remove(a.h.obj); if (HU) HU.drop(a.h); } if (a.bg && a.bg.parent) a.bg.parent.remove(a.bg); }
+  // Associer chaque siège de hublot au manifeste réel, au plus une fois par côté.
+  // Les maillages intérieur/extérieur restent distincts : la correspondance longitudinale est normalisée.
+  function windowPassengers(slots){ var CB = window.__PS_CAB2__, map = new Map(); if (!CB) return map;
+    if (!CB.seats || CB.seats.k !== ACK) { try { CABIN.build(ACK); } catch(e) {} }
+    if (!CB.seats || CB.seats.k !== ACK || !CB.list) return map;
+    var sig = ACK + '|' + (window.PAXOF ? PAXOF(ACK) : ''); if (sig !== CB.sig && CB.rebuild) { CB.rebuild(); CB.sig = sig; }
+    [-1,1].forEach(function(side){ var W = slots.filter(function(s){return s.side === side;}).sort(function(a,b){return a.z-b.z;}); if (!W.length) return;
+      var all = CB.seats.seats.filter(function(p){return p.id && Math.sign(p.x) === side;}); if (!all.length) return;
+      var rows = new Map(); all.forEach(function(s){var z=Math.round(s.z*100); if (!rows.has(z)||Math.abs(rows.get(z).x)<Math.abs(s.x)) rows.set(z,s);});
+      var R = Array.from(rows.values()).sort(function(a,b){return a.z-b.z;});
+      var by = new Map(CB.list.map(function(p){return [p.id,p];})); var used = new Set();
+      R.forEach(function(r,i){ var p = by.get(r.id); if (!p || (window.__PS_BOARDING__ && __PS_BOARDING__.hidden(p.id))) return;
+        var u = R.length > 1 ? i / (R.length-1) : 0.5, j = Math.round(u*(W.length-1)); var slot = W[j]; if (!used.has(slot)) { used.add(slot); map.set(slot,p); } });
+    }); return map; }
   function liveTick(want, d){
     var HU = window.__PS_HUMAN__, slots = EX.slots || [];
     if (!want || !HU || !slots.length || d > 60) { if (LIVE.on.length) liveClear(); return; }
@@ -200,12 +216,14 @@ const EXT = String.raw`(function(){
     if (now - LIVE.lastSel < 700) return; LIVE.lastSel = now;
     var K = HU.LOWMEM ? 6 : 12, cp = new T.Vector3(), lp = new T.Vector3();
     var par0 = slots[0].par; par0.updateMatrixWorld(true); cp.copy(camera.position); par0.worldToLocal(cp);
-    var best = slots.slice().sort(function(a, b){ return lp.set(a.x, a.y, a.z).distanceToSquared(cp) - lp.set(b.x, b.y, b.z).distanceToSquared(cp); }).slice(0, K);
-    var keep = []; LIVE.on.forEach(function(a){ if (best.indexOf(a.s) >= 0) keep.push(a); else release(a, HU); }); LIVE.on = keep;
+    var assigned = windowPassengers(slots); var best = slots.filter(function(s){ return assigned.has(s); }).sort(function(a, b){ return lp.set(a.x, a.y, a.z).distanceToSquared(cp) - lp.set(b.x, b.y, b.z).distanceToSquared(cp); }).slice(0, K);
+    var keep = []; LIVE.on.forEach(function(a){ if (best.indexOf(a.s) >= 0 && assigned.get(a.s).id === a.h.obj.userData.seat && assigned.get(a.s).n === a.h.obj.userData.nom) keep.push(a); else release(a, HU); }); LIVE.on = keep;
     if (!LIVE.bgTex) LIVE.bgTex = SEATS[0];
     best.forEach(function(s, i){ if (LIVE.on.some(function(a){ return a.s === s; })) return;
-      var seed = ((s.x * 13.1 + s.z * 7.7) % 1 + 1) % 1, h = HU.make({ sex: seed < 0.5 ? 'f' : 'm', seed: seed }); if (!h) return;
-      h.obj.position.set(s.x - s.side * 0.55, s.y - 1.05, s.z + 0.15); h.obj.rotation.y = Math.PI; s.par.add(h.obj); cycle(h, now - Math.random() * 6000);
+      var p = assigned.get(s), hash = 7, str = p.n + '|' + p.id; for (var k = 0; k < str.length; k++) hash = (hash * 31 + str.charCodeAt(k)) % 100003; var seed = hash / 100003;
+      var h = HU.make({ sex: /f$/.test(p.k) ? 'f' : 'm', child: p.k.charAt(0) === 'c', seed: seed }); if (!h) return;
+      h.play('Sitting_Idle_Loop', 0); var CB = window.__PS_CAB2__; if (!CB.seatAnchor(h, {s:{x:s.x-s.side*0.55,z:s.z}}, {floor:s.y-1.05})) { HU.drop(h); return; }
+      h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; s.par.add(h.obj); cycle(h, now - seed * 6000);
       var bg = new T.Mesh(new T.PlaneGeometry(s.sz * 4.5, s.sz * 3.5), new T.MeshBasicMaterial({ map: LIVE.bgTex, side: T.DoubleSide, color: 0x7d848b }));
       bg.rotation.y = s.side * Math.PI / 2; bg.position.set(s.x - s.side * 1.6, s.y - 0.1, s.z); s.par.add(bg);
       s.cm.setMatrixAt(s.j, LIVE.zero); s.cm.instanceMatrix.needsUpdate = true;
@@ -229,8 +247,8 @@ const EXT = String.raw`(function(){
       else fx.set(0, A.yOff || 0, 0);
       /* intérieur visible de dehors quand on est près (≤ 90 m) */
       var near = ext && d < 90;
-      CAB.wins.forEach(function(o){ o.visible = !ext; });
-      CAB.overs.forEach(function(o){ o.visible = !ext; });
+      CAB.wins.forEach(function(o){ o.visible = v === 'cab'; });
+      CAB.overs.forEach(function(o){ o.visible = v === 'cab'; });
       if (near) {
         if (window.CK3D) { try { if (CK3D.G.children.length === 0) CK3D.build(ACK); } catch (er) {} CK3D.G.visible = true; CK3D.G.quaternion.copy(qAtt); CK3D.G.position.set(0, 0, 0); }
       } else if (v === 'cab') CAB.walls.forEach(function(w){ tested(w.material, true); });

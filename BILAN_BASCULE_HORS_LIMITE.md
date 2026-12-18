@@ -423,3 +423,8 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
 - Wikimedia : `commons.wikimedia.org` répond (débit limité, `w/thumb.php` pour les vignettes) ; `thumb.wikimedia.org` est bloqué.
 - DÉCISION ATTENDUE : contenu du lien share.google envoyé à 12:47 (illisible depuis l'environnement).
 - JPGLOB ≈ 88 % (inchangée).
+
+
+## Passation 18/12/2026 — RC cabine et relief
+- Branche autorisée `realistic-3d-immersion`, base `77b9adcc987916c1f17daaae08122626af054df7`. Utiliser le registre `docs/r3di/GO_3D_SUP.md` lot RC. Sources communes modifiées : `cabine.ts`, `humains.ts`, `hublots.ts`, `carte.ts`. Test `tests/cabine_geometry.cjs` : 360 poses réelles + invariants de navigation/activité/relief. Chromium local absent, E2E et captures en attente ; aucun appareil déclaré validé visuellement. Ne pas fusionner main, ne pas déployer. Continuer RC03, puis matrice RC07 et S9 réel.
+- 18/12 (Claude, suite de la passation) : patch RC appliqué sans conflit sur 77b9adc et poussé sur `realistic-3d-immersion`. `node tests/cabine_geometry.cjs` : 360 poses OK. E2E lancés avant/après le patch (Chromium disponible ici) : aucune régression due au patch ; écarts antérieurs listés dans GO_3D_SUP RC07. Les tests `e2e_cabine_passage`, `e2e_cabine_bagages`, `e2e_vitrages` lisent three.js dans `/tmp/plane-trajectories-simulator/…` (copie à créer). `e2e_cabine_porte.py` : seuil « ‹ Avant » ramené à 0,2 m (RC04 : la caméra ne dépasse plus la cloison).

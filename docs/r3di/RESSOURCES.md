@@ -28,3 +28,7 @@ c362303121649b42353c71b84ed0f4728c04fd84e1a68c01fea02b5a2cd1d3d0  ubc_f.glb
 ```
 
 Réduction reproductible : `tools/r3di_pack.mjs` (animations) ; textures des personnages réduites avec Pillow puis quantification gltf-transform (même principe).
+
+
+### DEM de la carte (18/12/2026, RC06)
+- Terrain Tiles de Mapzen (Registry of Open Data on AWS), données d'altitude mondiales, format Terrarium PNG. Accès documenté : `https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png` ; aucune clé ni abonnement. Décodage et ombrage local (pas de stockage massif). Références : https://registry.opendata.aws/terrain-tiles/ ; https://github.com/tilezen/joerd/blob/master/docs/formats.md ; conditions et crédits complets : https://github.com/tilezen/joerd/blob/master/docs/attribution.md (consultés le 18/12/2026). Les crédits sont accessibles au bas de la carte. Vérification réseau et licences de déploiement à compléter ; aucune modification d'altitude du moteur ou de la logique EGPWS dans cet incrément.
