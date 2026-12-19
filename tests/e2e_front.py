@@ -68,7 +68,8 @@ with sync_playwright() as p:
         n = pg.locator('.grid .card').count()
         check(f'[{tag}] missions : 35 missions', n == 35, str(n))
 
-        pg.goto(URL + '#/cours'); pg.wait_for_selector('.mods li')
+        pg.goto(URL + '#/cours'); pg.wait_for_function("location.hash.includes('preparatoire')")   # 19/12 : la première visite ouvre le cours préparatoire (consigne de l'auteur)
+        pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_selector('.mods li')
         n = pg.locator('.mods li').count()
         import json as _j
         cnt = lambda f: sum(len(x['mods']) for x in _j.loads((ROOT / 'data' / f).read_text())) if (ROOT / 'data' / f).exists() else 0
@@ -111,9 +112,10 @@ with sync_playwright() as p:
         # l'environnement de test ; le moteur bascule alors sur ses relevés enregistrés. Seul ce cas est toléré.
         # Photos réelles des aéroports (Wikimedia Commons, liens externes) : quota de Commons souvent atteint depuis l'environnement
         # de test (429) ; la fiche masque alors la photo et l'indique. Toléré aussi (ressource externe, pas interne).
-        optional = ('aviationweather.gov', 'upload.wikimedia.org')
+        # Relief fin (tuiles AWS Open Data) : service externe facultatif, la grille embarquée le remplace (19/12).
+        optional = ('aviationweather.gov', 'upload.wikimedia.org', 's3.amazonaws.com/elevation-tiles-prod')
         other = [u for u in failed if not any(h in u for h in optional)]
-        real = [e for e in errs if not (e.startswith('Failed to load resource') and not other)]
+        real = [e for e in errs if not (e.startswith('Failed to load resource') and not other) and 'elevation-tiles-prod' not in e]
         check(f'[{tag}] aucune ressource interne manquante', not other, '; '.join(other[:3]))
         check(f'[{tag}] aucune erreur JavaScript', not real, '; '.join(real[:3]))
         ctx.close()

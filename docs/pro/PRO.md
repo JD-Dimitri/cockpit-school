@@ -69,3 +69,69 @@ Le cahier des charges détaillé `GO_PRO_METEO_3D_COURS_PEDAGOGIE_19122026.md` n
 3. Couches nuageuses par étage et par genre, reliées au METAR et au chapitre M04.
 4. Notes personnelles : d'abord le contrat d'API, puis la table.
 5. PDF avec table des matières cliquable.
+
+---
+
+# Livraison du 19/12/2026 (branche `pro/fondations-pedagogie`)
+
+Documents reçus : GO_PRO_METEO (copie reçue : 261 lignes, 15 sections, fin complète ; l'auteur annonce 327 lignes : écart à vérifier par lui), GO_PRO_METEO_SUP, GO_PRO monde géographique et avatar,
+GO_PRO acoustique (PHY-009), GO_PRO radar (PHY-010). Archives ZIP : deux copies identiques, 25 captures et une planche.
+
+## Matrice des phénomènes
+
+| Phénomène | Avant | Maintenant | Effet physique | Cours | Test | Reste |
+|---|---|---|---|---|---|---|
+| Dix genres de nuages | 4 familles | dix genres, base et sommet par couche | visibilité dans la couche | M04 | e2e_atmos | formes encore en images, pas en volumes |
+| Cumulonimbus | boule puis image | image 3D + champ dBZ, enclume | turbulence, givrage, grêle | M10, M18 | e2e_radar | nuage vu du poste et champ dBZ : même place, pas la même silhouette |
+| Pluie, neige, grêle | traversaient le poste | arrêtées par la coque et les toits | piste mouillée, bruit | M05 | e2e_precipitations | bruine peu distincte de la pluie |
+| Brouillard | voile | couche avec sommet | visibilité | M08 | e2e_atmos | — |
+| Turbulence en air clair | cercle | couche séparée, sans écho radar | secousses | M09, M17 | e2e_radar | — |
+| Givrage | zone | tranches 0 à −20 °C dans l'eau liquide | perte de performances | M11 | e2e_atmos | — |
+| Vent, jet | vecteurs | + couches carte | dérive | M06 | e2e_radar | — |
+| Fronts | chapitre seulement | idem | aucun | M07 | — | **non simulés**, dit dans la légende |
+| Cyclone | zone | champ dBZ | vent, turbulence | M12 | — | structure en bandes non modélisée |
+
+## Matrice des cours
+| Bloc | Contenu | Reste |
+|---|---|---|
+| Préparatoire | 12 chapitres | relecture par un instructeur |
+| Météorologie | 18 chapitres | guide Météo-France à relire en détail |
+| Maths et météo | 10 chapitres | — |
+| Annexes, glossaire | 9 annexes, 92 notions en 7 langues | — |
+| Notes, progression, préférences | API `/api/v1`, synchronisées au compte | pas essayé sur l'hébergement réel |
+| PDF | 8 volumes, sommaire cliquable | long texte en français seulement |
+
+Langues : interface, schémas, boutons, notions et glossaire en 7 langues. **Les longs textes des chapitres existent en français** ; ailleurs, ils dépendent de la traduction du navigateur.
+
+## Couverture géographique
+| Niveau | Données | Maille | État |
+|---|---|---|---|
+| 1-2 monde, pays | ETOPO1 (NOAA, domaine public), grille Fatiando (CC BY 4.0) | 10′, environ 18 km | fait, monde entier |
+| 2 couleur du sol | NASA Blue Marble (domaine public), mers Natural Earth | environ 10 km | fait |
+| 3 régional | Terrain Tiles, AWS Open Data (SRTM, GMTED, ETOPO1) | environ 400 m | codé, testé avec un faux serveur ; **vrai service non joignable d'ici** |
+| 4 villes, routes, fleuves | — | — | à faire |
+| 5 aérodromes | données existantes, OSM | bâtiments réels sur quelques terrains | inchangé |
+
+Attribution à afficher si les tuiles sont gardées : « Terrain Tiles, Mapzen, AWS Open Data ; SRTM, GMTED2010, ETOPO1 ».
+
+## Couverture des appareils (mesures automatiques)
+| Appareil | Pluie hors du poste | Voix audibles | Cabine : cloisons, corps |
+|---|---|---|---|
+| A320, A350, 777, Learjet 60, C172, H125, S-76, R44 | oui | oui | oui |
+| Rafale | oui | oui | pas de cabine |
+
+## Limites des modèles humains (gel maintenu)
+Pas de nouvelles morphologies, ni lèvres articulées, ni sourcils animés. Visages de style dessiné, mains aux poses simples, vêtements peints sur le corps. Personnes éloignées : mêmes modèles, figés et allégés.
+
+## Reste à faire
+- Deux parcours Rafale : France / Italie / France (18 étapes) et montée à haute altitude (12 étapes).
+- Villes, fleuves, routes ; déplacement libre dans les bâtiments d'observation ; positions des tours d'après de vrais plans.
+- CODE SCANNER : liaisons rouges entre vrais blocs ; document « Comment Cockpit School Simulator a-t-il été codé ? ».
+- Code d'activation individuel ; gestion des élèves par l'administrateur.
+- Avatar d'après photographie : lot ultérieur, non commencé, comme demandé.
+- Audit visuel des intérieurs : en attente, comme demandé.
+
+## Reprise dans VS Code
+`git fetch && git switch pro/fondations-pedagogie`, puis `cd frontend && npm ci && node build.mjs`, servir `frontend/dist` sur le port 8766 et lancer `python3 tests/e2e_<nom>.py` (variable `THREE_PATH` : three.js r128).
+Serveur : `cd backend && composer install`. Attention : Flex réécrit `.env` et `phpunit.xml.dist` ; faire `git checkout -- .` ensuite. `composer.lock` n'est pas versionné : décision à prendre.
+Relief : `tools/relief/relief.py` et `sol.py`. Textes traduits : `tools/cours_pro/*.psv` puis `textes.py`. PDF : `tools/cours_pro/pdf.py`.

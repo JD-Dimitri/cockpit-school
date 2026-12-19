@@ -1,3 +1,40 @@
+# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, 15:56 (Europe/Paris)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (version PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`.
+- **Dernier commit avant ce bilan** : 314b1bf ; le commit qui contient ce fichier est le point de reprise.
+- **Environnement** : Claude, session utilisée à 92 % (63 % de la semaine). Statut : HORS LIMITE imminent. **REINIT. = 19/12/2026 à 17:40** ; limite hebdomadaire : vendredi 25/12/2026 à 05:00.
+- **Gelée** : `realistic-3d-immersion`. Aucune fusion dans main, aucune mise en production.
+
+## Réalisé
+Source météo unique et synchronisée sur les écrans ; précipitations hors de la cabine ; audio PHY-009 ; monde géographique, vue au sol ; radar 2D/3D PHY-010 ; cours M17, M18, P11, P12 ; Mon profil pilote ; préférences de compte ; personnages de cabine et commandante corrigés. Détail : `docs/pro/PRO.md`.
+Dernière correction : turbulence résiduelle remise à zéro quand il n'y a plus de cellule (`legacy-ext/champ.ts`).
+
+## Tests (dernière exécution)
+- Complets : front 50/50, calc 26/26, refonte3d 55/56 (ancienne version 56/56).
+- auth_pdf 69/71 : le test attend 12 boutons PDF, il y en a 16, y compris sur les versions précédentes. Test à mettre à jour.
+- **Interrompus par la durée, donc NON validés en entier** : meteo, preparation, radar (après la dernière correction), atmos.
+- meteo : « METAR réel rétabli » échoue aussi sur 9365ea3. La correction de turbulence résiduelle n'a plus montré d'échec Orage/Tempête sur l'A320 ; l'A350 reste à vérifier.
+
+## À faire en premier
+1. atmos : échec « vingt minutes plus tard, la zone et son écho ont avancé » (position inchangée ; cause non établie, vent nul à vérifier).
+2. refonte3d : valise tenue pendant le levage (0,13 m et 0,73 m mesurés selon l'essai ; 0,06 m sur l'ancienne version). Régression possible, non exclue.
+3. Relancer seules, sans limite courte : meteo, preparation, radar, atmos.
+4. Vérifier la CI du commit de ce bilan.
+5. Supprimer les arbres de travail temporaires s'ils existent (`git worktree list`).
+
+## Reste ensuite
+Deux parcours Rafale ; villes, fleuves et routes ; CODE SCANNER et documentation développeur ; gestion des élèves. Avatar photo : lot ultérieur.
+
+## Décisions attendues
+Contenu de PHY-002 à PHY-008 ; directive météo annoncée à 327 lignes, reçue à 261 ; versionnement de `composer.lock` ; service externe de tuiles de relief ; hébergement. Aucune écoute humaine du son n'a été faite.
+
+## Jauges (estimations)
+JP (premier ensemble PRO) : 85 %. JPGLOB (projet PRO) : 55 %.
+
+---
+
+# Historique des bilans précédents
+
 # BILAN DE BASCULE HORS LIMITE
 
 Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.

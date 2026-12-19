@@ -2,15 +2,15 @@
  {
   "id": "preparatoire",
   "title": "Cours 00 · Cours préparatoire",
-  "pages": 24,
-  "ko": 796,
+  "pages": 32,
+  "ko": 1072,
   "version": "1.0 (19/12/2026)"
  },
  {
   "id": "meteo",
   "title": "Cours 01 · Météorologie",
-  "pages": 54,
-  "ko": 4266,
+  "pages": 60,
+  "ko": 4441,
   "version": "1.0 (19/12/2026)"
  },
  {
@@ -24,7 +24,7 @@
   "id": "annexes",
   "title": "Annexes et glossaire",
   "pages": 22,
-  "ko": 2124,
+  "ko": 2053,
   "version": "1.0 (19/12/2026)"
  },
  {

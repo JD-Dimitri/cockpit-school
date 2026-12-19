@@ -143,7 +143,7 @@ with sync_playwright() as p:
         check(f'[{tag}] PDF : boutons d\'action masqués', pg.locator('.pmod .body button').first.is_hidden())
         pg.emulate_media(media='screen')
 
-        pg.goto(URL + '#/cours'); pg.wait_for_selector('.titlebar .btn')
+        pg.goto(URL + '#/cours'); pg.wait_for_timeout(1200); pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_selector('.titlebar .btn')   # 1re visite : cours préparatoire (19/12)
         nparts = sum(len(json.load(open(ROOT_DATA + f))) for f in ('academy-0.json', 'academy.json', 'academy-2.json'))
         check(f'[{tag}] liste des cours : un bouton PDF par partie (Cours 0, I et II : {nparts})', pg.locator('.titlebar .btn').count() == nparts)
         sw = pg.evaluate('document.documentElement.scrollWidth')
