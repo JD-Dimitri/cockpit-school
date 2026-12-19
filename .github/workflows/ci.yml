@@ -1,0 +1,70 @@
+# Intégration continue COCKPIT SCHOOL (19/12/2026) : contrôle seulement, aucun déploiement, aucun secret.
+name: CI
+on:
+  push:
+    branches: ['pro/**', 'realistic-3d-immersion']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - name: Types (les 3 erreurs anciennes sont connues ; toute erreur nouvelle bloque)
+        working-directory: frontend
+        run: npx tsc --noEmit > /tmp/tsc.txt || true; cat /tmp/tsc.txt; test "$(grep -c 'error TS' /tmp/tsc.txt)" -le 3
+      - run: node build.mjs
+        working-directory: frontend
+      - name: Contenu des cours, calculs, traductions, liens
+        run: node tests/cours_pro.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium
+      - name: Parcours du bloc COURS dans un navigateur
+        run: |
+          python3 -m http.server 8766 --directory frontend/dist &
+          sleep 2 && python3 tests/e2e_cours_pro.py
+      - name: PDF (signets, liens internes, pages vides)
+        run: python3 tests/pdf_volumes.py
+  serveur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, pdo_sqlite, mbstring, gd', coverage: none }
+      - name: Dépendances (composer.lock absent du dépôt, versions résolues à chaque fois)
+        working-directory: backend
+        run: composer install --no-interaction --no-progress
+      - name: Tests PHP
+        working-directory: backend
+        run: mkdir -p var && vendor/bin/phpunit
+  migration:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: { MARIADB_ROOT_PASSWORD: ci, MARIADB_DATABASE: ci }
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, pdo_mysql, mbstring' }
+      - working-directory: backend
+        run: composer install --no-interaction --no-progress
+      - name: Aller, retour, aller sur une base vide de test
+        working-directory: backend
+        env: { APP_ENV: dev, APP_SECRET: ci, DATABASE_URL: 'mysql://root:ci@127.0.0.1:3306/ci?serverVersion=10.11.0-MariaDB&charset=utf8mb4', MAILER_DSN: 'null://null' }
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:migrations:migrate prev --no-interaction
+          php bin/console doctrine:migrations:migrate --no-interaction
