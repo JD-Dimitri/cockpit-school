@@ -20,8 +20,10 @@ export const METEO3D_EXT = String.raw`(function(){
   var CW = 512, CH = 200, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; var g = cv.getContext('2d');
   var tex = new T.CanvasTexture(cv), glass = new T.Mesh(new T.PlaneGeometry(1.9, 0.75), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
   glass.renderOrder = 30; var GG = new T.Group(); GG.add(glass); GG.visible = false; scene.add(GG);
+  var GK = 5;   /* 4,6 m devant l'œil (avant le 19/12 : 0,92 m, donc devant les montants et la planche : des gouttes y étaient peintes) */
   var D = [], last = performance.now(), wPhase = 0, prevA = [0, 0];
-  function wiperRate(){ var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
+  function aEssuie(){ return SYS.wiper !== undefined || SYS.wiperL !== undefined; }   /* pas de commande d'essuie-glace sur cet appareil → pas de bras dessiné */
+  function wiperRate(){ if (!aEssuie()) return 0; var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
   var SNOW = 0;
   function draw(dt, rain, V){
     g.clearRect(0, 0, CW, CH);
@@ -51,7 +53,7 @@ export const METEO3D_EXT = String.raw`(function(){
       g.strokeStyle = 'rgba(210,225,240,.55)'; g.fillStyle = 'rgba(220,232,245,.42)';
       if (air && (d.vy || d.vx)) { var ln = Math.min(CH * 0.35, Math.hypot(d.vx, d.vy) * 0.045 + d.r * 2), nv = Math.hypot(d.vx, d.vy) || 1; g.lineWidth = Math.max(0.8, d.r * 0.7); g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(d.x - d.vx / nv * ln, d.y - d.vy / nv * ln); g.stroke(); }   /* traînée : filet d'eau derrière la goutte */
       else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
-    if (rate || rain > 0) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
+    if (aEssuie() && (rate || rain > 0)) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
       g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#353330'; g.lineWidth = 2; g.stroke(); }
     W.drops = D.length; tex.needsUpdate = true;
   }
@@ -99,7 +101,8 @@ export const METEO3D_EXT = String.raw`(function(){
       if (SNOW) rain = Math.max(rain, SNOW * 0.5);
       var ck = typeof view !== 'undefined' && view === 'ck';
       GG.visible = ck && (rain > 0.02 || wiperRate() > 0 || D.length > 0);
-      if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6, 0.06, -0.92); draw(dt, rain, S.V || 0); }
+      if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6 * GK, 0.06 * GK, -0.92 * GK); glass.scale.set(GK, GK, 1);   /* même angle de vue, mais au-delà de tout le poste : montants, planche et mains cachent les gouttes par la profondeur */
+        draw(dt, rain, S.V || 0); }
       else if (D.length && !ck) D.length = Math.max(0, D.length - 5);
       W.drops = D.length;   /* compteur toujours à jour (il restait figé quand la vitre était sèche) */
       var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0;

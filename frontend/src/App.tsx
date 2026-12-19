@@ -1,3 +1,4 @@
+import './prefs';
 import { useEffect, useState, type JSX } from 'react';
 import { Home } from './pages/Home';
 import { Simulator } from './pages/Simulator';

@@ -174,6 +174,20 @@ const EXT = String.raw`(function(){
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', size); size();
   function rnd(a, b){ return a + Math.random() * (b - a); }
+  /* ---------- volumes fermés (19/12, PHY) : aucune particule ne naît ni ne passe dans un volume clos ----------
+     Avion : capsule dans le repère de l'appareil (rayon et longueur ci-dessous, [ESTIMÉ] à partir de la largeur du fuselage) ; la particule qui touche la
+     coque s'arrête là, comme une vraie goutte. Bâtiment : si un toit est au-dessus de l'observateur, tout le volume sous ce toit est sec. */
+  var RC = { a320: 2.05, a350: 3.05, b777: 3.15, lj60: 1.0, c172: 0.85, rafale: 0.95, h125: 1.05, s76: 1.1, r44: 0.75 }, HC = null, qInv = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), roof = null, roofT = 0, ray = new T.Raycaster();
+  function coque(){ var e = A.eye, k = ACK, r = RC[k] || Math.max(0.8, Math.min(3, ((A.ext && A.ext.len) || 12) * 0.055)), L = (A.ext && A.ext.len) || 12; qInv.copy(qAtt).invert();
+    HC = { r2: r * r, y: e[1] - r * 0.35 + (r < 1.2 ? 0 : 0.1), z0: e[2] - (r > 2 ? 2.1 : 1.5), z1: e[2] + L * 0.8, gy: 0 }; }
+  function dansCoque(x, y, z, X, Y, Z){ v0.set(x, y, z).applyQuaternion(qInv); v1.set(X, Y, Z).applyQuaternion(qInv); if (Math.max(v0.z, v1.z) < HC.z0 || Math.min(v0.z, v1.z) > HC.z1) return false;
+    var ax = v0.x, ay = v0.y - HC.y, dx = v1.x - v0.x, dy = v1.y - v0.y, n = dx * dx + dy * dy, dz = v1.z - v0.z, ta = 0, tb = 1;
+    if (Math.abs(dz) > 1e-6) { var t0 = (HC.z0 - v0.z) / dz, t1 = (HC.z1 - v0.z) / dz; ta = Math.max(0, Math.min(t0, t1)); tb = Math.min(1, Math.max(t0, t1)); }
+    var t = n > 1e-9 ? Math.max(ta, Math.min(tb, -(ax * dx + ay * dy) / n)) : ta, px = ax + dx * t, py = ay + dy * t; return px * px + py * py < HC.r2; }
+  function toit(now){ if (now - roofT < 700) return; roofT = now; roof = null; if (view !== 'walk') return;
+    try { var c = camera.position, L = []; scene.children.forEach(function(o){ if (o !== rain && o !== snow && o !== MODEL && o.visible && !o.isLight) o.traverseVisible(function(m){ if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position || m.geometry.attributes.position.count > 20000) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); L.push(m); }); });
+      ray.set(c, v0.set(0, 1, 0)); ray.near = 0.3; ray.far = 45; var h = ray.intersectObjects(L, false)[0]; if (h) { var b = new T.Box3().setFromObject(h.object); if (b.max.x - b.min.x > 3 && b.max.z - b.min.z > 3) { b.min.y = -1e5; roof = b; } } } catch (e) {} }
+  function abrite(x, y, z, X, Y, Z){ return dansCoque(x, y, z, X, Y, Z) || !!roof && x > roof.min.x && x < roof.max.x && z > roof.min.z && z < roof.max.z && Math.min(y, Y) < roof.max.y; }
   /* simulateur lancé (pluie, neige, éclairs) ; distinct d'inFlight() ci-dessus (en vol = étape hors préparation) : même nom avant le 11/12, la seconde
      déclaration remplaçait la première, et le bouton de la salle de préparation ouvrait les imprévus au lieu du choix de la météo */
   function simOn(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
@@ -229,6 +243,7 @@ const EXT = String.raw`(function(){
     try { var m = metNear(S.lat, S.lon)[0]; if (m) { wdir = (m[1].dir || 0) * Math.PI / 180; wv = (m[1].spd || 0) * 0.5144; } } catch (e) {}
     var wind = new T.Vector3(-Math.sin(wdir) * wv, 0, Math.cos(wdir) * wv);     // vent qui vient de « dir » (approché dans le repère local)
     var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    var NB = 0; if (rain.visible || snow.visible) { coque(); toit(now); }
     if (rain.visible) {
       var nR = Math.min(NR, Math.round(300 + rainA * 700)), vr = new T.Vector3(wind.x - fwd.x * V, -9 - fwd.y * V, wind.z - fwd.z * V), sl = Math.max(0.03, Math.min(0.06, 1 / (vr.length() + 1)));
       for (var i = 0; i < NR; i++) { var d = drops[i], o = i * 6;
@@ -237,6 +252,7 @@ const EXT = String.raw`(function(){
         for (var a2 = 0; a2 < 3; a2++) { if (d[a2] < -R3) d[a2] += 2 * R3; else if (d[a2] > R3) d[a2] -= 2 * R3; }
         var x = cx + d[0], y = cy + d[1], z = cz + d[2], L = Math.min(9, vr.length() * sl * (V > 30 ? 0.6 : 1) + 0.5);
         var ln = vr.length() || 1;
+        if (abrite(x, y, z, x - vr.x / ln * L, y - vr.y / ln * L, z - vr.z / ln * L)) { NB++; rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
         rainP[o] = x; rainP[o + 1] = y; rainP[o + 2] = z; rainP[o + 3] = x - vr.x / ln * L; rainP[o + 4] = y - vr.y / ln * L; rainP[o + 5] = z - vr.z / ln * L; }
       rainG.attributes.position.needsUpdate = true; rainM.opacity = Math.min(0.6, 0.25 + rainA * 0.25);
     }
@@ -249,9 +265,11 @@ const EXT = String.raw`(function(){
         /* 13/12 (capture de l'auteur : flocons en grosses « bulles ») : aucun flocon à moins de 9 m de l'œil, donc jamais collé
            au pare-brise ni dans le poste ; flocons plus fins (≈ 4 à 6 cm à l'écran selon la distance) */
         if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < 81) { snowP[q + 1] = -1e5; continue; }
+        if (abrite(cx + f[0], cy + f[1], cz + f[2], cx + f[0], cy + f[1] + 0.05, cz + f[2])) { NB++; snowP[q + 1] = -1e5; continue; }
         snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
       snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.04 : 0.055;
     }
+    window.__PS_WXV__.arretees = NB;   /* particules arrêtées par la coque ou un toit à cette image */
     /* foudre et éclairs */
     if (wx.ts) { if (!nextStrike) nextStrike = now + rnd(2000, 6000); if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); } } else nextStrike = 0;
     if (glow > 0.005) glow *= Math.pow(0.03, dt); else glow = 0;
@@ -259,7 +277,7 @@ const EXT = String.raw`(function(){
       if (bolt3.t > bolt3.life) { scene.remove(bolt3.o); bolt3.o.geometry.dispose(); bolt3 = null; } }
   }
   requestAnimationFrame(frame);
-  window.__PS_WXV__ = { open: openP, close: closeP, strike: strike };
+  window.__PS_WXV__ = { open: openP, close: closeP, strike: strike, rain: rain, snow: snow, dansCoque: function(a){ coque(); return dansCoque(a[0], a[1], a[2], a[3], a[4], a[5]); }, toit: function(){ return roof; } };
 })();`;
 
 export function installMeteoVisExt(frame: HTMLIFrameElement | null): boolean {
