@@ -97,6 +97,7 @@ function apply(k){
   var p = PRESETS.filter(function(x){ return x[0] === k; })[0];
   flash('Météo : ' + p[1] + (k === 'reel' ? '' : ' [SIMULÉ]') + ' — ATIS, vent, piste et sons mis à jour', 'am');
   if (k === 'ouragan') setTimeout(function(){ flash('OURAGAN [SIMULÉ] : vent moyen 75 kt, rafales 100 kt, bien au-delà des limites de vent traversier de tous les appareils : aucun décollage ni atterrissage n\'est possible. Avions amarrés ou à l\'abri, aéroport fermé.', 'red'); }, 2700);
+  try { precipTick(); } catch (e) {}
   try { localStorage.setItem('ps-meteo', k); } catch (e) {}
   if (typeof ATC !== 'undefined') { ATC.ver++; atcRender(true); }
 }
@@ -235,7 +236,7 @@ function applySet(set){
     if (typeof ATC !== 'undefined') { ATC.ver++; atcRender(true); }
     if (set.indexOf('ouragan') >= 0) flash('OURAGAN [SIMULÉ] : aucun décollage ni atterrissage n\'est possible.', 'red');
   }
-  setRegions(set);
+  setRegions(set); try { precipTick(); } catch (e) {}   /* pluie ou neige à l'écran tout de suite, sans attendre la minuterie */
   flash(exName() + ' [SIMULÉ]', 'am');
   try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
 }
