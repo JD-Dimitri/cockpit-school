@@ -135,3 +135,13 @@ Pas de nouvelles morphologies, ni lèvres articulées, ni sourcils animés. Visa
 `git fetch && git switch pro/fondations-pedagogie`, puis `cd frontend && npm ci && node build.mjs`, servir `frontend/dist` sur le port 8766 et lancer `python3 tests/e2e_<nom>.py` (variable `THREE_PATH` : three.js r128).
 Serveur : `cd backend && composer install`. Attention : Flex réécrit `.env` et `phpunit.xml.dist` ; faire `git checkout -- .` ensuite. `composer.lock` n'est pas versionné : décision à prendre.
 Relief : `tools/relief/relief.py` et `sol.py`. Textes traduits : `tools/cours_pro/*.psv` puis `textes.py`. PDF : `tools/cours_pro/pdf.py`.
+
+## Couverture au 19/12/2026 au soir
+| Fonction | Appareils | Implémenté | Test automatique | Validation visuelle | Validation sonore | Limite connue |
+|---|---|---|---|---|---|---|
+| Zone météo mobile | tous (moteur commun) | oui | atmos, radar : A320, A350 ; meteo : 8 parcours | captures | sans objet | zones des aérodromes fixes par choix |
+| Retour au METAR réel | tous | oui | 8 parcours | non | sans objet | direct non testé : service bloqué ici |
+| Rangement de la valise | A320, A350, B777 | oui | 27/27 | captures | non | le pas vers le coffre glisse légèrement |
+| Passagers habillés | 8 appareils | oui | 9/9 | captures | sans objet | Rafale : pas de passagers |
+| Blocs de calcul séparés | tous les espaces | oui | 27/27 | captures | sans objet | ordinateur seulement |
+| Son et casque | 10 appareils | oui | mesures du 19/12 midi | sans objet | **à faire par l'auteur** | jamais écouté |

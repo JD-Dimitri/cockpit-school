@@ -144,8 +144,8 @@ with sync_playwright() as p:
         pg.emulate_media(media='screen')
 
         pg.goto(URL + '#/cours'); pg.wait_for_timeout(1200); pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_selector('.titlebar .btn')   # 1re visite : cours préparatoire (19/12)
-        nparts = sum(len(json.load(open(ROOT_DATA + f))) for f in ('academy-0.json', 'academy.json', 'academy-2.json'))
-        check(f'[{tag}] liste des cours : un bouton PDF par partie (Cours 0, I et II : {nparts})', pg.locator('.titlebar .btn').count() == nparts)
+        nparts = sum(len(json.load(open(ROOT_DATA + f))) for f in ('academy-0.json', 'academy.json', 'academy-2.json', 'academy-3.json', 'academy-4.json'))   # Cours III (ENAC) et IV (vol de A à Z) ajoutés le 02/12 : l'attente datait d'avant
+        check(f'[{tag}] liste des cours : un bouton PDF par partie (Cours 0 à IV : {nparts})', pg.locator('.titlebar .btn').count() == nparts)
         sw = pg.evaluate('document.documentElement.scrollWidth')
         check(f'[{tag}] pas de défilement horizontal', sw <= W, f'{sw}')
         check(f'[{tag}] aucune erreur JavaScript', not errs, '; '.join(errs[:3]))

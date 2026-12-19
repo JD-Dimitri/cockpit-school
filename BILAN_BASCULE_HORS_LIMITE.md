@@ -1,4 +1,54 @@
-# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, 16:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, cycle de stabilisation du soir (Europe/Paris)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (version PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`.
+- **Dernier commit de code** : 67b36a5 et le commit de ce bilan (test PDF, matrice). Aucune fusion dans main, aucun déploiement. `realistic-3d-immersion` gelée.
+- **Environnement** : Claude, dans le navigateur. Statut : ACTIF. Consommation de la session : À VÉRIFIER par l'auteur. Limite hebdomadaire : REINIT. = 25/12/2026 à 05:00.
+- **Règles** : lire `AGENTS.md` (créé ce soir).
+
+## Réalisé
+- **STAB-001** zone météo : elle avançait à la bonne vitesse (80 % du vent à 12 000 ft : 14,7 km calculés, 14,6 km mesurés en 20 min), mais sur une minuterie d'une seconde. Une image longue (3,1 s mesurées) laissait lire une position en retard. La position est maintenant recalculée à l'instant simulé à chaque lecture (`meteo.ts`, `champ.ts`). Test inchangé.
+- **STAB-002** valise : elle montait seule au coffre (0,5 à 1,4 m des mains). Nouveau geste : accroupi, poignée, seconde main, un pas, appui sur le rebord, poussée (`cabembarq.ts`, `corps.ts` : `C.bend`, `h.lift`). Coffre central : celui qui s'ouvre vers l'allée du passager.
+- **STAB-003** METAR réel : la météo par défaut, reposée 2,5 s après le départ, écrasait le choix « Réel ». Choix retenu, zones, imprévus, turbulence et givrage remis à zéro.
+- **Régression corrigée** : passagers éloignés en sous-vêtements (clone de matériau sans le code des vêtements, introduit à midi).
+- Espace **Développeur** (documentation complète + **Cours développeur** : 22 blocs de vrai code, 5 chaînes, 16 liens dont 8 prouvés) ; **Admin** réduit à e-mail, prénom, date d'inscription ; **Retour** sur toutes les pages sauf l'accueil.
+- **Calculatrice, Convertisseur, Aviation** séparables, déplaçables, « Rendre visible » dans tous les espaces (ordinateur).
+- Propositions à valider : `docs/pro/PROPOSITION_PHY_002_008.md`, `docs/pro/EVALUATION_RELIEF_EXTERNE.md`.
+
+## Tests automatiques, exécutés jusqu'au bout
+| Suite | Résultat | Remarque |
+|---|---|---|
+| atmos | 72/72 | |
+| meteo (8 parcours) | 175/176 | échec A320 « neige à l'écran » corrigé, A320 rejoué : 22/22 |
+| preparation | 20/20 | environ 25 min ici (rendu logiciel) |
+| radar | 20/20 | dernier code |
+| valise | 27/27 | A320, A350, B777 (le Learjet n'a pas de coffre) |
+| refonte3d | 56/56 | |
+| habillage | 9/9 | huit appareils ; avant : 36 passagers sur 36 non habillés |
+| embarquement / emb_voir | 54/54, 48/48 | embarquement : 53/54 sous charge, 54/54 seul |
+| front / admin / cours_dev / blocs_calcul | 50/50, 36/36, 13/13, 27/27 | |
+| auth_pdf | 71/71 | les 4 boutons en plus sont les Cours III et IV : attente du test mise à jour |
+| Standalone v2 hors ligne | admin 26/26, cours_dev 13/13, blocs 27/27, habillage 3/3 | blocs : 1 passage sur 4 en échec sous charge, non expliqué |
+
+Aucun test ignoré ni désactivé. Non relancés ce soir : son, monde, vuesol2, profil, vigie, incidents, cartes, i18n, marche, dialogue, mobile.
+
+## Validation humaine à faire (PC de l'auteur)
+Son (voix, casque), fluidité 3D, geste de la valise, déplacement des blocs, relief fin en ligne, METAR en direct.
+
+## Prochaine action
+1. Relancer les suites non relancées. 2. Parcours Rafale (France–Italie–France, 18 étapes ; montée haute altitude, 12 étapes). 3. Villes, fleuves, routes. 4. Suite du CODE SCANNER (analyse, dépendances, duplications, sécurité). 5. Gestion pédagogique côté élève. Admin : maintenance.
+
+## Décisions attendues
+PHY-002 à PHY-008 (proposition écrite) ; directive météo : 261 lignes retrouvées au dépôt, les 66 autres introuvables, rien d'inventé ; hébergement (reporté) ; documentation Développeur visible par tous les élèves connectés, ou réservée ?
+**composer.lock** : à versionner (application Symfony). Il est produit par la CI (artefact « composer-lock »), mais son téléchargement est bloqué depuis l'environnement de Claude : le récupérer sur GitHub → Actions, le mettre dans `backend/`.
+
+## Jauges (estimations)
+JP (stabilisation) : 90 %. JPGLOB (projet PRO) : 58 %.
+
+---
+
+# Historique des bilans précédents
+
+## Bilan du 19/12/2026, 16:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (version PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`.
 - **Dernier commit de code** : `412c96b`, poussé ; le commit suivant ne modifie que ce bilan.
@@ -32,10 +82,6 @@ Contenu de PHY-002 à PHY-008 ; directive météo annoncée à 327 lignes, reçu
 
 ## Jauges (estimations)
 JP (premier ensemble PRO) : 85 %. JPGLOB (projet PRO) : 55 %.
-
----
-
-# Historique des bilans précédents
 
 # BILAN DE BASCULE HORS LIMITE
 
