@@ -9,7 +9,7 @@ import { CoursDev } from './CoursDev';
 const Onglets = ({ vue }: { vue?: string }) => (
   <nav className="dev-o" aria-label="Développeur">
     <a href="#/developpeur" aria-current={vue !== 'cours' ? 'page' : undefined}>Comment ce projet a été réalisé ?</a>
-    <a href="#/developpeur/cours" aria-current={vue === 'cours' ? 'page' : undefined}>Cours développeur</a>
+    <a href="#/cours/developpeur">Cours développeur</a>
   </nav>
 );
 

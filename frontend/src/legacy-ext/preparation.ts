@@ -202,7 +202,8 @@ function autoTick(){ try {
   if (!P.open || !(AUTO && AUTO.on)) return; var L = T(), cur = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (!cur) { if (!P.autoGo) { P.autoGo = performance.now(); } else if (performance.now() - P.autoGo > 4000) finish(); return; }
   CUR = cur[0]; if (!P.autoT || P.autoK !== cur[0]) { P.autoK = cur[0]; P.autoT = simMs; cur[3].q.forEach(function(q){ var id = cur[0] + '.' + q[0]; P.ans[id] = q[2]; P.ok[id] = true; }); render();
     setTimeout(function(){ R.querySelectorAll('.cor').forEach(function(d){ d.style.display = 'block'; }); }, 50); }
-  if ((simMs - P.autoT) / 1000 >= cur[2] * 60) { P.done[cur[0]] = 1; P.autoT = 0; render(); }
+  if (P.autoR !== cur[0]) { P.autoR = cur[0]; P.autoR0 = performance.now(); }
+  if ((simMs - P.autoT) / 1000 >= cur[2] * 60 || (!window.DUR_ON && performance.now() - P.autoR0 > 20000)) { P.done[cur[0]] = 1; P.autoT = 0; render(); }
 } catch (e) {} }
 setInterval(autoTick, 1000);
 

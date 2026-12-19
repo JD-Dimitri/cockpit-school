@@ -35,44 +35,6 @@ function info(){ var c = ctx(), dp = PLACE[c.dep] || '', ds = PLACE[c.dest] || '
   return { c: c, dep: dp, dest: ds, depN: CITY[dp] || (APTS[c.dep] && APTS[c.dep].n) || c.dep, destN: CITY[ds] || (APTS[c.dest] && APTS[c.dest].n) || c.dest, km: km, dur: dur, met: met, ac: (typeof ACK !== 'undefined' ? ACK : '') }; }
 function meteoPhrase(I){ var m = I.met; if (!m || m.t == null) return 'je n\'ai pas regardé la météo'; return 'il fait ' + m.t + ' degrés' + (m.pluie ? ' et il pleut' : '') + (m.vent && +m.vent[2] > 15 ? ', avec du vent' : ''); }
 
-/* ---------- dialogues : [n° du personnage (0 ou 1), réplique] ---------- */
-function D(I){ var d = I.dest, A = [];
-  var pax = {
-    reunion: [[[0, 'Ça fait longtemps que tu n\'es pas allé à la Réunion ?'], [1, 'Trois ans ! Ma grand-mère m\'attend à Saint-Pierre, elle a déjà préparé le cari.'], [0, 'Tu as de la chance. Moi je fais le Piton des Neiges avec des amis.'], [1, 'Pense à partir avant le lever du soleil, après les nuages montent.']],
-      [[0, 'Onze heures de vol, je ne sais pas comment je vais tenir.'], [1, 'Un film, un repas, une nuit, et on se réveille au-dessus de l\'océan Indien.']],
-      [[0, 'C\'est la première fois que je vais à la Réunion.'], [1, 'Tu vas adorer. Le volcan, les cirques, et la mer à vingt-cinq degrés.'], [0, 'On m\'a dit de goûter les samoussas dès l\'arrivée.']],
-      [[0, 'Il paraît qu\'à Saint-Denis ' + meteoPhrase(I) + '.'], [1, 'Là-bas c\'est l\'été en ce moment, on a bien fait de prendre des tongs.']]],
-    maurice: [[[0, 'Tu vas à Maurice pour les vacances ?'], [1, 'Pour un mariage, sur la plage du Morne. On fait l\'escale par la Réunion.']]],
-    newyork: [[[0, 'C\'est la première fois que je vais à New York !'], [1, 'Tu verras, Times Square la nuit, c\'est incroyable.'], [0, 'Je veux monter en haut de l\'Empire State Building.'], [1, 'Et traverse le pont de Brooklyn à pied, au coucher du soleil.']],
-      [[0, 'Ça fait longtemps que tu as été à New York ?'], [1, 'Dix ans. Mon frère y travaille, à Manhattan. Il vient nous chercher à l\'aéroport.']],
-      [[0, 'Huit heures de vol, et on arrive presque à l\'heure où on part.'], [1, 'C\'est le décalage horaire : six heures de moins là-bas.']],
-      [[0, 'Il paraît qu\'à New York ' + meteoPhrase(I) + '.'], [1, 'J\'ai pris mon manteau, en décembre ça pique à Central Park.']]],
-    paris: [[[0, 'Tu rentres à Paris pour le travail ou pour les fêtes ?'], [1, 'Pour les fêtes. Je veux voir les illuminations des Champs-Élysées.']],
-      [[0, 'C\'est la première fois que je vais à Paris.'], [1, 'Commence par la tour Eiffel, et après, perds-toi dans le Marais.'], [0, 'Et les croissants, il paraît qu\'ils sont meilleurs là-bas.']],
-      [[0, 'Il paraît qu\'à Paris ' + meteoPhrase(I) + '.'], [1, 'Comme d\'habitude. On prendra le RER en arrivant.']],
-      [[0, 'Ça fait longtemps que tu n\'es pas rentré en France ?'], [1, 'Deux ans. Ma mère m\'a promis une blanquette.']]] };
-  var gen = [[[0, 'Excusez-moi, c\'est bien le ' + (I.c.flt || 'vol') + ' pour ' + I.destN + ' ?'], [1, 'Oui, c\'est le bon. On décolle dans une vingtaine de minutes.']],
-    [[0, 'Vous voulez le hublot ? Moi je préfère le couloir.'], [1, 'Volontiers, merci ! J\'aime bien regarder le décollage.']],
-    [[0, 'Combien de temps de vol jusqu\'à ' + I.destN + ' ?'], [1, 'Environ ' + I.dur + ', d\'après le commandant.']]];
-  var bridge = [[[0, 'Tu as ta carte d\'embarquement ?'], [1, 'Oui, sur mon téléphone. Rangée ' + Math.floor(5 + Math.random() * 20) + '.']],
-    [[0, 'Regarde, on voit l\'avion par la vitre de la passerelle.'], [1, 'Il est énorme ! On part vraiment pour ' + I.destN + '.']],
-    [[0, 'J\'espère qu\'il restera de la place pour ma valise dans les coffres.'], [1, 'On est dans les premiers, ça devrait aller.']]];
-  var crew = [[[0, 'Bonjour ! Bienvenue à bord.'], [1, 'Les premiers passagers arrivent, on se met en place à la porte.']], [[0, 'Le commandant fait le briefing dans cinq minutes.'], [1, 'D\'accord, je préviens l\'arrière.']]];
-  var pil = [[[0, 'Météo à ' + I.destN + ' : ' + (I.met && I.met.raw ? I.met.raw.replace(/^METAR\s+/, '').split(' ').slice(2, 6).join(' ') : 'pas de METAR') + '.'], [1, 'Bien reçu. Donc ' + meteoPhrase(I) + ' à l\'arrivée.']],
-    [[0, 'Tu prends ce vol-ci aux commandes, je fais la radio.'], [1, 'Avec plaisir. Je relis le départ pendant que tu demandes la mise en route.']],
-    [[0, 'Le carburant est conforme au plan de vol ?'], [1, 'Oui, réserves comprises. ' + I.dur + ' de vol prévu jusqu\'à ' + I.destN + '.']],
-    [[0, 'Ça fait longtemps que tu n\'as pas posé à ' + I.destN + ' ?'], [1, 'Six mois. Attention au vent de travers en finale, il est souvent fort là-bas.']]];
-  if (d === 'reunion') pil.push([[0, 'Grande traversée ce soir : la Méditerranée, l\'Afrique, puis l\'océan Indien.'], [1, 'On aura le Kilimandjaro sur la gauche au lever du jour, si c\'est dégagé.']]);
-  if (d === 'newyork') pil.push([[0, 'On passera par les routes de l\'Atlantique Nord, je regarde les tracks du jour.'], [1, 'Et à l\'arrivée, Kennedy est souvent chargé en fin d\'après-midi.']]);
-  if (d === 'paris' && I.dep === 'newyork') pil.push([[0, 'Le jet-stream nous pousse ce soir : on gagne presque une heure.'], [1, 'Parfait. Arrivée à Roissy au petit matin.']]);
-  var ga = [[[0, 'Ce matin on fait la navigation vers Rambouillet, puis Dourdan.'], [1, 'Je garde le cap au compas, et je vérifie l\'heure à chaque point ?'], [0, 'Exactement. Et n\'oublie pas la réchauffe carburateur en descente.']],
-    [[0, 'Attention à la TMA de Paris au-dessus de nous.'], [1, 'Je reste à deux mille cinq cents pieds, sous le plancher.']]];
-  var heli = [[[0, 'Regardez à gauche : la statue de la Liberté !'], [1, 'Magnifique ! On peut faire une photo ?'], [0, 'Je fais un virage doux, vous l\'aurez en plein dans le hublot.']],
-    [[0, 'Bienvenue à bord. Ceintures attachées, casques sur les oreilles.'], [1, 'C\'est la première fois que je monte dans un hélicoptère !']]];
-  var raf = [[[0, 'Charles-de-Gaulle, Rafale Marine en vue, demande un appontage.'], [1, 'Rafale, pont prêt, vent dans l\'axe vingt nœuds, rappelez à l\'initiale.']],
-    [[0, 'Landivisiau, Rafale en transit vers le terrain.'], [1, 'Rafale, piste deux cinq, rappelez en finale.']]];
-  return { pax: (pax[d] || []).concat(gen), bridge: bridge, crew: crew, pil: pil, ga: ga, heli: heli, raf: raf }; }
-
 /* ---------- corpus génératif (17/12 10:14 : « les conversations ne doivent pas être répétitives ; sources : forums de voyage ») ----------
    Thèmes relevés dans les forums de voyageurs (Routard, Voyageforum : forums Réunion, New York, Paris), réécrits en répliques
    originales : partir tôt avant que les nuages montent sur les sommets, Mafate en plusieurs jours de gîte en gîte, la route de Cilaos et
@@ -127,27 +89,89 @@ var TOPIC = {
   { q: ['Vous avez une correspondance ?', 'Vous continuez après {dest} ?'], a: ['Non, c\'est ma destination finale.', 'Oui, une heure de correspondance, j\'espère qu\'on sera à l\'heure.'], f: ['Le commandant a dit qu\'on partait à l\'heure.', 'Bonne chance !'] },
   { q: ['Le bébé derrière va pleurer tout le vol, vous croyez ?', 'Vous voyagez souvent avec des enfants ?'], a: ['Au décollage, ça bouche les oreilles. Après, ils dorment.', 'Mes enfants, c\'est le biberon au décollage et à l\'atterrissage.'], f: ['Pauvres parents, c\'est pas facile.', 'Bon conseil.'] },
   { q: ['Vous regardez par le hublot au décollage ?', 'On voit quoi pendant le vol ?'], a: ['Toujours ! La ville vue d\'en haut, c\'est magnifique.', 'Par beau temps, les montagnes et la côte.'], f: ['On échangera à la descente.', 'Je mettrai l\'appareil photo prêt.'] } ] };
+/* Dialogues complets (d) : question et réponse écrites ensemble, donc toujours accordées. 20/12/2026 (auteur : « des parties se répètent ») : les
+   pilotes n'avaient que 6 sujets, et un échange sur quatre venait d'une ancienne liste tirée sans mémoire (« … ? — Six mois »). */
 var PILOT = [
-  { q: ['Météo à {dest} : {metar}.', 'Tu as le dernier METAR de {dest} ?'], a: ['Bien reçu. Donc {meteo} à l\'arrivée.', 'Rien de méchant. On garde le dégagement prévu.'], f: ['On en reparle avant la descente.', 'Je mets à jour le briefing d\'arrivée.'] },
-  { q: ['Carburant conforme au plan de vol ?', 'On a combien de carburant au bloc ?'], a: ['Oui, réserves comprises, pour {dur} de vol.', 'Conforme. On a même un peu de marge pour l\'attente à l\'arrivée.'], f: ['Parfait, je signe le devis.', 'Je le note sur le plan de vol.'] },
-  { q: ['Ça fait longtemps que tu n\'as pas posé à {dest} ?', 'Tu connais bien {dest} ?'], a: ['{years} mois. Attention au vent de travers en finale, il est souvent fort.', 'Pas mal, oui. La circulation au sol est un peu compliquée, je te guide.'], f: ['Merci, je relirai la carte de l\'aéroport.', 'On fera un briefing roulage détaillé.'] },
-  { q: ['Tu prends les commandes à l\'aller ?', 'Qui est pilote aux commandes sur ce vol ?'], a: ['Avec plaisir. Tu fais la radio ?', 'Toi à l\'aller, moi au retour, comme d\'habitude.'], f: ['Ça marche.', 'Entendu.'] },
-  { q: ['Les NOTAM, rien de particulier ?', 'Tu as vu les NOTAM du départ ?'], a: ['Un taxiway fermé pour travaux, on roulera par l\'autre.', 'Rien qui nous gêne. Juste une grue près de la piste.'], f: ['Je l\'ajoute au briefing.', 'Parfait.'] },
-  { q: ['Combien de passagers ce soir ?', 'Le chargement est terminé ?'], a: ['Presque complet. Le chef de cabine fait le comptage.', 'Les bagages sont en soute, on attend le devis final.'], f: ['On sera à l\'heure, alors.', 'Je prépare la mise en route.'] } ];
+  { d: ['Tu as le dernier METAR de {dest} ?', '{metar}. Donc {meteo} à l\'arrivée.', 'On en reparle avant la descente.'] },
+  { d: ['Le carburant est conforme au plan de vol ?', 'Conforme, réserves comprises, pour {dur} de vol.', 'Je le note sur le plan de vol.'] },
+  { d: ['Tu as déjà posé à {dest} cette année ?', 'Une fois, au printemps. Je relirai quand même la carte de l\'aéroport.', 'On fera un briefing roulage détaillé.'] },
+  { d: ['Qui est aux commandes sur ce vol ?', 'Toi à l\'aller, moi au retour.', 'Entendu. Tu fais la radio, alors.'] },
+  { d: ['Tu as vu les NOTAM du départ ?', 'Oui, je les ai surlignés. On les relit ensemble avant le roulage.', 'Parfait.'] },
+  { d: ['Le chargement est terminé ?', 'Les bagages sont en soute. On attend le devis de masse définitif.', 'Je ne valide rien avant de l\'avoir lu.'] },
+  { d: ['Si on perd un moteur avant V1 ?', 'On s\'arrête. Tu annonces, je freine, inverseurs.', 'Et après V1, on décolle. D\'accord.'] },
+  { d: ['Le terrain de dégagement, tu as regardé sa météo ?', 'Oui, au-dessus de nos minima. Je l\'ai gardé dans le plan de vol.', 'Bien. On a un plan B.'] },
+  { d: ['Les freins sont froids ?', 'Les températures sont basses et égales des deux côtés.', 'Alors on n\'attend pas.'] },
+  { d: ['On vérifie le code transpondeur ?', 'Affiché, et relu avec l\'autorisation.', 'Deux paires d\'yeux, c\'est mieux qu\'une.'] },
+  { d: ['L\'altimètre est bien calé ?', 'Même QNH des deux côtés, et l\'écart avec l\'altitude du terrain est correct.', 'Contrôlé.'] },
+  { d: ['Tu es reposé, ce soir ?', 'Oui. Et toi ? On se le dit si la fatigue arrive.', 'Promis. C\'est aussi ça, la sécurité.'] },
+  { d: ['On a un élément en tolérance technique ?', 'J\'ai lu le compte rendu matériel : rien d\'ouvert pour ce vol.', 'Signé. L\'avion est à nous.'] },
+  { d: ['Tu as comparé les trois vitesses de décollage ?', 'Calculées chacun de notre côté, on trouve la même chose.', 'C\'est le but de la double vérification.'] },
+  { d: ['Les volets pour le décollage ?', 'Comme sur la fiche. Je les vérifie à la sortie et avant l\'alignement.', 'Deux fois, toujours.'] },
+  { d: ['Le groupe auxiliaire est stable ?', 'Oui, il fournit le courant et l\'air. On peut libérer le groupe de parc.', 'Je préviens le sol.'] },
+  { d: ['Quelqu\'un a ouvert le hublot du poste ?', 'Moi, pour parler au mécanicien. Il est refermé et verrouillé.', 'Merci, je préfère demander.'] },
+  { d: ['On garde quel sujet interdit sous dix mille pieds ?', 'Tous ceux qui n\'ont rien à voir avec le vol.', 'Poste stérile, donc. Parfait.'] },
+  { d: ['Tu préfères quelle piste pour le départ ?', 'Celle que donnera le contrôle. J\'ai préparé les deux cas.', 'Bonne habitude.'] },
+  { d: ['Les passagers sont tous là ?', 'Le chef de cabine fait le dernier comptage.', 'On ferme dès qu\'il confirme.'] },
+  { d: ['Combien de temps pour le dégivrage, s\'il en faut ?', 'Ça dépend du produit et des précipitations. On regardera la table.', 'Et on ne décolle pas hors délai.'] },
+  { d: ['Tu as la trajectoire en cas de panne ?', 'Oui, elle est dans le système et sur la carte papier.', 'Montre-moi le premier virage.'] },
+  { d: ['On a un oiseau signalé près de la piste ?', 'Rien sur l\'ATIS. Je garde l\'œil dehors au roulage.', 'Moi aussi.'] },
+  { d: ['Comment tu vois la croisière ?', 'On monte par étapes : l\'avion s\'allège, il vole mieux plus haut.', 'Et on surveille le vent à chaque niveau.'] },
+  { d: ['Café ou thé pour la route ?', 'Café. Et pas le même plateau-repas que toi.', 'Évidemment : jamais le même repas pour les deux pilotes.'] },
+  { d: ['On relit la check-list ensemble ?', 'Tu lis, je réponds en regardant chaque commande.', 'Pas de mémoire, on regarde.'] } ];
+var PILOT_VERS = {
+  reunion: [{ d: ['Belle traversée : la Méditerranée, l\'Afrique, puis l\'océan Indien.', 'Et beaucoup de centres de contrôle différents à contacter.', 'Je prépare les fréquences.'] }],
+  newyork: [{ d: ['Sur l\'Atlantique Nord, tu as les routes du jour ?', 'Oui, et notre autorisation océanique est à demander avant l\'entrée.', 'On vérifiera chaque point ensemble.'] }],
+  paris: [{ d: ['L\'arrivée sur Paris, c\'est souvent chargé ?', 'Oui. J\'ai prévu du carburant pour une attente.', 'Bonne idée.'] }] };
 var BRIDGE = [
-  { q: ['Tu as ta carte d\'embarquement ?', 'C\'est quelle rangée, déjà ?'], a: ['Oui, sur mon téléphone. Rangée {row}.', 'Rangée {row}, côté hublot.'], f: ['Super, on est presque à côté.', 'Moi je suis un peu plus loin.'] },
-  { q: ['Regarde, on voit l\'avion par la vitre !', 'Il est énorme, cet avion.'], a: ['On part vraiment pour {dest} !', 'J\'ai hâte d\'être assis.'], f: ['Une photo avant d\'entrer ?', 'Allez, on avance.'] },
-  { q: ['Pourvu qu\'il reste de la place pour ma valise.', 'On a bien fait d\'arriver tôt.'], a: ['On est dans les premiers, ça devrait aller.', 'Sinon l\'équipage la mettra en soute.'], f: ['Croisons les doigts.', 'Tant mieux.'] } ];
+  { d: ['Tu as ta carte d\'embarquement ?', 'Oui, sur mon téléphone. Rangée {row}.', 'Moi je suis un peu plus loin.'] },
+  { d: ['Regarde, on voit l\'avion par la vitre !', 'On part vraiment pour {dest} !', 'Une photo avant d\'entrer ?'] },
+  { d: ['Pourvu qu\'il reste de la place pour ma valise.', 'On est dans les premiers, ça devrait aller.', 'Sinon elle ira en soute.'] },
+  { d: ['Tu as pensé à éteindre le chauffage ?', 'Oui, et j\'ai fermé l\'eau.', 'Alors on part tranquilles.'] },
+  { d: ['Pourquoi la passerelle bouge un peu ?', 'Elle est sur roues, elle suit la hauteur de l\'avion.', 'Je n\'avais jamais remarqué.'] },
+  { d: ['On embarque par l\'avant, pourquoi ?', 'La passerelle se pose sur la porte avant gauche, c\'est l\'usage.', 'D\'où la file d\'un seul côté.'] },
+  { d: ['J\'ai gardé ma bouteille d\'eau vide.', 'Bien vu, tu la rempliras à bord.', 'C\'est long, {dur}.'] },
+  { d: ['Les enfants sont excités comme tout.', 'Laisse-les près du hublot, ils dormiront après.', 'On peut rêver.'] } ];
+var EQUIPAGE = [
+  { d: ['Bonjour ! Bienvenue à bord.', 'Les premiers passagers arrivent, on se met en place à la porte.'] },
+  { d: ['Le commandant fait le briefing dans cinq minutes.', 'D\'accord, je préviens l\'arrière.'] },
+  { d: ['Tu as vérifié les extincteurs de ton secteur ?', 'Pression bonne, plombs en place.', 'Pareil à l\'avant.'] },
+  { d: ['Combien de passagers à assister aujourd\'hui ?', 'Deux, je les installe en premier.', 'Je garde les bagages près d\'eux.'] },
+  { d: ['On arme les toboggans quand ?', 'Portes fermées, sur l\'ordre du chef de cabine, avec contrôle croisé.', 'Je contrôle la tienne, tu contrôles la mienne.'] },
+  { d: ['La démonstration de sécurité, tu prends quelle rangée ?', 'Les ailes : je montre les issues de secours.', 'Moi l\'avant.'] } ];
+var AEROCLUB = [
+  { d: ['Ce matin, on fait la navigation vers Rambouillet, puis Dourdan.', 'Je garde le cap au compas, et je vérifie l\'heure à chaque point ?', 'Exactement. Et n\'oublie pas la réchauffe carburateur en descente.'] },
+  { d: ['Attention à la TMA de Paris au-dessus de nous.', 'Je reste sous le plancher indiqué sur la carte.', 'Très bien. Tu me montres où c\'est écrit ?'] },
+  { d: ['Que fais-tu si le moteur s\'arrête en l\'air ?', 'Vitesse de meilleur plané, je choisis un champ, puis je cherche la panne.', 'Dans cet ordre. Toujours piloter d\'abord.'] },
+  { d: ['Pourquoi on purge le carburant ?', 'Pour voir s\'il y a de l\'eau au fond.', 'Et pour vérifier sa couleur.'] },
+  { d: ['Ta vitesse d\'approche ?', 'Celle du manuel de vol, corrigée du vent.', 'Et si tu es trop haut, tu fais quoi ?', 'Je remets les gaz si ce n\'est pas stable.'] },
+  { d: ['Le regard, il est où en tour de piste ?', 'Dehors, surtout. Un coup d\'œil aux instruments.', 'C\'est le voir et éviter.'] },
+  { d: ['Les commandes sont libres ?', 'Manche à gauche, aileron gauche levé. Dans le bon sens.', 'Parfait, beaucoup ne regardent pas le sens.'] } ];
+var HELICO = [
+  { d: ['Bienvenue à bord. Ceintures attachées, casques sur les oreilles.', 'C\'est la première fois que je monte dans un hélicoptère !', 'Vous verrez, on ne sent presque pas le décollage.'] },
+  { d: ['À quoi sert le petit rotor derrière ?', 'Sans lui, la cabine tournerait dans l\'autre sens que les pales.', 'C\'est l\'anticouple, alors.'] },
+  { d: ['On peut ouvrir la porte en vol ?', 'Non, elle reste verrouillée. Et gardez vos affaires à l\'intérieur.', 'Compris.'] },
+  { d: ['Et si le moteur s\'arrête ?', 'L\'air fait tourner le rotor pendant la descente : c\'est l\'autorotation.', 'C\'est rassurant.'] },
+  { d: ['Pourquoi on s\'approche toujours par l\'avant ?', 'Pour rester dans ma vue, et loin du rotor arrière.', 'Je m\'en souviendrai au débarquement.'] } ];
+var RAFALE = [
+  { d: ['Contrôle, Rafale en transit vers le terrain.', 'Rafale, rappelez à l\'initiale.', 'Rappelle à l\'initiale, Rafale.'] },
+  { d: ['Contrôle, Rafale, demande la météo du terrain.', 'Rafale, vent calme, visibilité supérieure à dix kilomètres.', 'Reçu, merci.'] },
+  { d: ['Contrôle, Rafale, carburant conforme au prévu.', 'Rafale, reçu. Poursuivez.', 'Je poursuis, Rafale.'] } ];
 function fill(s, I, sd){ var d = I.dest, T = TOWN[d] || TOWN.paris; return String(s).replace(/\{years\}/g, String(2 + Math.floor(sd() * 12))).replace(/\{who\}/g, function(){ var w = WHO[Math.floor(sd() * WHO.length)]; return w; }).replace(/\{town\}/g, T[Math.floor(sd() * T.length)])
   .replace(/\{dest\}/g, I.destN).replace(/\{dur\}/g, I.dur).replace(/\{meteo\}/g, meteoPhrase(I)).replace(/\{row\}/g, String(3 + Math.floor(sd() * 30))).replace(/\{metar\}/g, I.met && I.met.raw ? I.met.raw.replace(/^METAR\s+/, '').split(' ').slice(2, 6).join(' ') : 'pas de METAR')
   .replace(/^(.)/, function(c){ return c.toUpperCase(); }).replace(/([.!?]\s+)([a-zàâçéèêëîïôûùüÿœ])/g, function(m, p, c){ return p + c.toUpperCase(); }); }
 var USED = []; try { USED = JSON.parse(localStorage.getItem('ps-conv-used') || '[]'); } catch (e) {}
 function used(t){ return USED.indexOf(t) >= 0; } function mark(t){ USED.push(t); if (USED.length > 400) USED = USED.slice(-400); try { localStorage.setItem('ps-conv-used', JSON.stringify(USED)); } catch (e) {} }
-function freshPick(arr, key){ var c = arr.filter(function(x){ return !used(key + '|' + x); }); if (!c.length) { USED = USED.filter(function(u){ return u.indexOf(key + '|') !== 0; }); c = arr; } var x = c[Math.floor(Math.random() * c.length)]; mark(key + '|' + x); return x; }
-function talk(kind, I){ var dz = (TOPIC[I.dest] || []).concat(I.dep && I.dep !== I.dest && TOPIC[I.dep] && Math.random() < 0.3 ? TOPIC[I.dep] : []), lieu = dz.length && Math.random() < 0.7;   /* 7 fois sur 10 : la destination */
-  var pool = kind === 'pil' ? PILOT : kind === 'bridge' ? BRIDGE : lieu ? dz : TOPIC.vol;
-  var tk = kind + '|' + I.dest + (kind === 'pax' ? (lieu ? '|l' : '|v') : ''), ti = freshPick(pool.map(function(_, i){ return i; }), 't|' + tk), tp = pool[ti], r = Math.random, L = [[0, fill(freshPick(tp.q, 'q|' + tk + ti), I, r)], [1, fill(freshPick(tp.a, 'a|' + tk + ti), I, r)]];
-  if (tp.f && r() < 0.8) L.push([0, fill(freshPick(tp.f, 'f|' + tk + ti), I, r)]); CV.topic = tk + '#' + ti; return L; }
+/* Aucun sujet deux fois dans le même vol. D'un vol à l'autre : le plus anciennement entendu d'abord. Tout a été dit ? Silence, plutôt qu'une redite. */
+CV.vol = {}; setInterval(function(){ var m = document.getElementById('menu'); if (m && !m.hidden) CV.vol = {}; }, 1500);
+function age(k){ return USED.lastIndexOf(k); }
+function plusAncien(arr, key){ var c = arr.map(function(x){ return { x: x, a: age(key + '|' + (x.k != null ? x.k : x)) }; }), m = Math.min.apply(null, c.map(function(o){ return o.a; })); c = m < 0 ? c.filter(function(o){ return o.a < 0; }) : c.filter(function(o){ return o.a === m; }); return c[Math.floor(Math.random() * c.length)].x; }
+function choisir(pool, key){ var c = pool.map(function(t, i){ return { k: (t.d ? t.d[0] : t.q[0]), t: t }; }).filter(function(o){ return !CV.vol[key + '|' + o.k]; }); if (!c.length) return null; var o = plusAncien(c, 's|' + key); CV.vol[key + '|' + o.k] = 1; mark('s|' + key + '|' + o.k); CV.topic = key + '#' + o.k; return o.t; }
+function varier(arr, key){ var x = plusAncien(arr, key); mark(key + '|' + x); return x; }
+function dialogue(tp, key, I){ var r = Math.random; if (!tp) return null; if (tp.d) return tp.d.map(function(t, i){ return [i % 2, fill(t, I, r)]; });
+  var k = key + tp.q[0], L = [[0, fill(varier(tp.q, 'q|' + k), I, r)], [1, fill(varier(tp.a, 'a|' + k), I, r)]]; if (tp.f && r() < 0.8) L.push([0, fill(varier(tp.f, 'f|' + k), I, r)]); return L; }
+function talk(kind, I){ var P = { pil: PILOT.concat(PILOT_VERS[I.dest] || []), bridge: BRIDGE, crew: EQUIPAGE, ga: AEROCLUB, heli: HELICO, raf: RAFALE }[kind]; if (P) return dialogue(choisir(P, kind), kind, I);
+  var dz = (TOPIC[I.dest] || []).concat(I.dep && I.dep !== I.dest && TOPIC[I.dep] && Math.random() < 0.3 ? TOPIC[I.dep] : []), lieu = dz.length && Math.random() < 0.7;   /* 7 fois sur 10 : la destination */
+  return dialogue(choisir(lieu ? dz : TOPIC.vol, 'pax') || choisir(lieu ? TOPIC.vol : dz, 'pax'), 'pax', I); }
 /* ---------- voix propres à chaque personnage ---------- */
 var MALE = /thomas|paul|henri|claude|nicolas|mathieu|guillaume|antoine|daniel|male|homme|fr-fr-x-(frd|vlf|frb)/i, FEM = /amelie|amélie|audrey|aurelie|julie|marie|hortense|denise|celine|léa|virginie|female|femme|fr-fr-x-(fra|frc)/i;
 function voices(){ try { return speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); }); } catch (e) { return []; } }
@@ -170,11 +194,11 @@ function show(where, sp, txt){ box.style.display = 'block'; box.querySelector('.
 function hide(){ box.style.display = 'none'; }
 
 /* ---------- qui parle, où ---------- */
-function scene(){ var v = typeof view !== 'undefined' ? view : '', I = info(), Dg = D(I), crewF = {};
+function scene(){ var v = typeof view !== 'undefined' ? view : '', I = info(), crewF = {};
   try { crewF = (window.__PS_CREW__ && __PS_CREW__()) || {}; } catch (e) {}
   var cdb = { role: 'cap', n: crewF.cdb || 'Commandant', sex: sexOf(crewF.cdb || ''), lab: 'Commandant ' + (crewF.cdb || ''), vol: 1 }, opl = { role: 'fo', n: crewF.opl || 'Copilote', sex: sexOf(crewF.opl || ''), lab: 'Copilote ' + (crewF.opl || ''), vol: 1 };
   if (window.__PS_INT__ && __PS_INT__.on) return { where: 'Aérogare · voyageurs', pair: [{ n: 'Voyageuse A', sex: 'f', lab: 'Une voyageuse', vol: 0.7 }, { n: 'Voyageur B', sex: 'm', lab: 'Un voyageur', vol: 0.7 }], lines: talk(Math.random() < 0.5 ? 'bridge' : 'pax', I) };
-  if (I.ac === 'rafale') return v === 'ck' || v === 'ext' ? { where: 'Radio · Rafale', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Contrôle', sex: 'm', lab: 'Contrôle', vol: 0.8 }], lines: pickA(Dg.raf) } : null;
+  if (I.ac === 'rafale') return v === 'ck' || v === 'ext' ? { where: 'Radio · Rafale', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Contrôle', sex: 'm', lab: 'Contrôle', vol: 0.8 }], lines: talk('raf', I) } : null;
   if (v === 'cab') { var CB = window.__PS_CAB2__, BD = window.__PS_BOARDING__; if (!CB || !CB.list || !CB.seats) return null; var g = CB.seats.g, cp = g.worldToLocal(camera.position.clone());
     var L = CB.list.filter(function(p){ var ar = CB.art && CB.art[p.id]; return !(BD && BD.hidden && BD.hidden(p.id)) && !(ar && (ar.obj.userData.sleep || ar.brace)); /* une personne endormie n'est pas engagée dans une conversation */ }).map(function(p){ return { p: p, d: Math.hypot(p.s.x - cp.x, p.s.z - cp.z) }; }).sort(function(a, b){ return a.d - b.d; });
     var a = L[0], b = L.filter(function(x){ return x !== a && a && Math.abs(x.p.s.z - a.p.s.z) < 1.2; })[0] || L[1]; if (!a || !b || a.d > 12) return null;
@@ -182,29 +206,29 @@ function scene(){ var v = typeof view !== 'undefined' ? view : '', I = info(), D
     return { where: 'Cabine · rang ' + (String(a.p.id).replace(/\D+$/, '') || '?'), pair: [a.p, b.p].map(function(p){ var s = sexOf(p.n); return { id: p.id, n: p.n, sex: s, lab: first(p.n) + ' (' + p.id + ')', vol: vol }; }), lines: talk('pax', I) }; }
   var BR = window.__PS_BRIDGE__, W = BR && BR.B && BR.B.walkers || [], vis = W.filter(function(w){ return w.g && w.g.visible; });
   if ((v === 'emb' || v === 'ext' || v === 'walk' || v === 'sol') && vis.length >= 2) { var i = Math.floor(Math.random() * (vis.length - 1)), w1 = vis[i], w2 = vis[i + 1], cr = w1.crew && w2.crew;
-    return { where: cr ? 'Passerelle · équipage' : 'Passerelle', pair: [w1, w2].map(function(w){ var n = w.p.n || ''; return { w: w, n: n, sex: w.crew ? (w.p.f ? 'f' : 'm') : sexOf(n), lab: w.crew ? (w.p.s || 'Équipage') : first(n), vol: 0.85 }; }), lines: cr ? pickA(Dg.crew) : talk('bridge', I) }; }
-  if (v === 'ck') { if (I.ac === 'c172') return { where: 'Cessna 172 · instruction', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Instructeur', vol: 0.9 }, { role: 'fo', n: opl.n, sex: opl.sex, lab: 'Élève', vol: 0.9 }], lines: pickA(Dg.ga) };
-    if (A && A.kind === 'rw') return { where: 'Hélicoptère', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Passagère Emma', sex: 'f', lab: 'Passagère', vol: 0.8 }], lines: pickA(Dg.heli) };
-    if (S && S.onGround && S.V < 15) return { where: 'Poste de pilotage', pair: [cdb, opl], lines: Math.random() < 0.25 ? pickA(Dg.pil) : talk('pil', I) }; }
+    return { where: cr ? 'Passerelle · équipage' : 'Passerelle', pair: [w1, w2].map(function(w){ var n = w.p.n || ''; return { w: w, n: n, sex: w.crew ? (w.p.f ? 'f' : 'm') : sexOf(n), lab: w.crew ? (w.p.s || 'Équipage') : first(n), vol: 0.85 }; }), lines: talk(cr ? 'crew' : 'bridge', I) }; }
+  if (v === 'ck') { if (I.ac === 'c172') return { where: 'Cessna 172 · instruction', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Instructeur', vol: 0.9 }, { role: 'fo', n: opl.n, sex: opl.sex, lab: 'Élève', vol: 0.9 }], lines: talk('ga', I) };
+    if (A && A.kind === 'rw') return { where: 'Hélicoptère', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Passagère Emma', sex: 'f', lab: 'Passagère', vol: 0.8 }], lines: talk('heli', I) };
+    if (S && S.onGround && S.V < 15) return { where: 'Poste de pilotage', pair: [cdb, opl], lines: talk('pil', I) }; }
   return null; }
 
 /* ---------- déroulement : une conversation, puis un silence de 12 à 30 s ---------- */
 function audible(){ try { return !(window.SND && SND.muted); } catch (e) { return true; } }
-function busy(){ return !!window.__PS_NAR_BUSY__ || !!window.__PS_RADIO_BUSY__ || (window.speechSynthesis && speechSynthesis.speaking && !CV.busy); }
+function busy(){ return (typeof paused !== 'undefined' && paused) || (window.__PS_EQ_BUSY__ && __PS_EQ_BUSY__()) || !!window.__PS_NAR_BUSY__ || !!window.__PS_RADIO_BUSY__ || (window.speechSynthesis && speechSynthesis.speaking && !CV.busy); }
 /* 19/12/2026 : chaque dialogue est un événement (CV.cur) avec identifiant, participants, réplique et état de parole, lu par dialogue.ts ; CV.stop l'annule proprement */
 var TOK = 0; function ev(k){ try { (CV.events = CV.events || []).push({ k: k, id: CV.cur && CV.cur.id, t: Math.round(performance.now()) }); if (CV.events.length > 40) CV.events.shift(); } catch (e) {} }
 CV.stop = function(why){ if (!CV.cur && !CV.busy) return; TOK++; clearTimeout(CV.guard); ev('annule:' + (why || '')); if (CV.utt) { try { speechSynthesis.cancel(); } catch (e) {} CV.utt = null; } CV.cur = null; CV.busy = false; hide(); };
 function say(sp, txt, where, done){ show(where, sp, txt); var fin = false, tk = TOK; function end(){ if (fin || tk !== TOK) return; fin = true; CV.utt = null; if (CV.cur) CV.cur.sp = -1; CV.wait = setTimeout(function(){ if (tk === TOK) done(); }, 450 + Math.random() * 500); }
-  var guard = CV.guard = setTimeout(end, Math.max(2200, txt.length * 75 + 800));
-  try { if (!window.speechSynthesis || !audible()) return; var u = new SpeechSynthesisUtterance(txt), V = voiceFor(sp); u.lang = 'fr-FR'; if (V.v) u.voice = V.v; u.pitch = V.pitch; u.rate = V.rate; u.volume = Math.max(0, Math.min(1, sp.vol == null ? 1 : sp.vol));
-    u.onend = function(){ clearTimeout(guard); end(); }; u.onerror = function(){ clearTimeout(guard); if (tk !== TOK) return; CV.guard = setTimeout(end, Math.max(1200, txt.length * 50)); }; CV.utt = u; speechSynthesis.speak(u); } catch (e) {} }
+  var min = Math.max(2200, txt.length * 75 + 800), SO = window.__PS_SON__, guard = 0;   /* 20/12 : on passe à la suite quand la voix a fini, pas avant */
+  try { if (!window.speechSynthesis || !audible()) { if (SO && SO.veille) SO.veille({}, min, end); else CV.guard = setTimeout(end, min); return; } var u = new SpeechSynthesisUtterance(txt), V = voiceFor(sp); u.lang = 'fr-FR'; if (V.v) u.voice = V.v; u.pitch = V.pitch; u.rate = V.rate; u.volume = Math.max(0, Math.min(1, sp.vol == null ? 1 : sp.vol));
+    u.onend = function(){ clearTimeout(guard); end(); }; u.onerror = function(){ clearTimeout(guard); if (tk !== TOK) return; CV.guard = setTimeout(end, Math.max(1200, txt.length * 50)); }; CV.utt = u; u.__cat = 'paxv'; if (sp.role) u.__cat = 'pil'; speechSynthesis.speak(u); if (SO && SO.veille) SO.veille(u, min, end); else guard = CV.guard = setTimeout(end, min); } catch (e) { CV.guard = setTimeout(end, min); } }
 function run(sc){ if (CV.cur) CV.stop('remplacée'); var tk = ++TOK; CV.busy = true; CV.n++; CV.cur = { id: 'conv-' + CV.n, pair: sc.pair, where: sc.where, sp: -1, text: '', turn: '' }; ev('début'); CV.last = { where: sc.where, who: sc.pair.map(function(p){ return p.lab + ' [' + p.sex + ']'; }), lines: sc.lines.map(function(l){ return l[1]; }) }; var i = 0;
-  var waitT = 0; (function nx(){ if (tk !== TOK) return; if (!CV.on || i >= sc.lines.length) { ev('fin'); CV.cur = null; CV.busy = false; hide(); return; } if (window.__PS_NAR_BUSY__ && waitT < 30) { waitT++; setTimeout(nx, 1000); return; }   /* l'instructeur parle : on attend qu'il ait fini */
+  var waitT = 0; (function nx(){ if (tk !== TOK) return; if (!CV.on || i >= sc.lines.length) { ev('fin'); CV.cur = null; CV.busy = false; hide(); return; } var pz = typeof paused !== 'undefined' && paused; if (pz || (window.__PS_NAR_BUSY__ || window.__PS_RADIO_BUSY__ || (window.__PS_EQ_BUSY__ && __PS_EQ_BUSY__())) && waitT < 45) { if (!pz) waitT++; setTimeout(nx, pz ? 400 : 1000); return; }   /* l'instructeur parle : on attend qu'il ait fini */
     var l = sc.lines[i++]; CV.cur.sp = sc.pair[l[0]] ? l[0] : 0; CV.cur.text = l[1]; CV.cur.turn = CV.cur.id + '/' + i; ev('parole:' + CV.cur.sp); say(sc.pair[l[0]] || sc.pair[0], l[1], sc.where, nx); })(); }
 var nextT = performance.now() + 6000;
 setInterval(function(){ try { if (!CV.on || CV.busy || performance.now() < nextT || busy()) return; if (typeof MI === 'undefined' || !MI || (document.getElementById('menu') && !document.getElementById('menu').hidden)) return;
-  var sc = scene(); nextT = performance.now() + 12000 + Math.random() * 18000; if (sc && sc.lines) run(sc); } catch (e) { CV.err = String(e && e.message || e); } }, 1000);
-CV.scene = scene; CV.talk = talk; CV.TOPIC = TOPIC; CV.run = run; CV.info = info; CV.dialogs = function(){ return D(info()); }; CV.voiceFor = voiceFor;
+  var sc = scene(); nextT = performance.now() + 20000 + Math.random() * 25000; if (sc && sc.lines) run(sc); } catch (e) { CV.err = String(e && e.message || e); } }, 1000);
+CV.scene = scene; CV.talk = talk; CV.TOPIC = TOPIC; CV.run = run; CV.info = info; CV.corpus = { pil: PILOT, bridge: BRIDGE, crew: EQUIPAGE, ga: AEROCLUB, heli: HELICO, raf: RAFALE }; CV.voiceFor = voiceFor;
 function setOn(on){ CV.on = on; try { localStorage.setItem('ps-conv', on ? '1' : '0'); } catch (e) {} if (!on) { if (CV.stop) CV.stop('coupée'); hide(); } var b = $('b-conv'); if (b) { b.textContent = on ? '💬 Conversations' : '🔇 Conversations'; b.classList.toggle('on', on); } }
 CV.set = setOn;
 setInterval(function(){ if ($('b-conv')) return; var ref = $('b-carnet') || $('b-docs'); if (!ref) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'b-conv'; b.title = 'Conversations d\'ambiance (voix de femmes et d\'hommes) : couper / remettre'; b.onclick = function(){ setOn(!CV.on); }; ref.parentNode.insertBefore(b, ref.nextSibling); setOn(CV.on); }, 1000);

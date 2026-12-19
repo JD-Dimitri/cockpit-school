@@ -250,6 +250,7 @@ const prepare = (html: string, start = false) =>
     .replace(SOL_AVANT[0], SOL_APRES[0]).replace(SOL_AVANT[1], SOL_APRES[1]).replace(SOL_AVANT[2], SOL_APRES[2])
     .replace("A.m=x.createGain(); A.m.gain.value=0; A.m.connect(x.destination);", "A.m=x.createGain(); A.m.gain.value=0; A.m.connect((window.__PS_AUBUS__&&__PS_AUBUS__(x))||x.destination);")
     .replace("if(b.dataset.nx!=null){ close(); try{ goStep(GD.i+1); }catch(er){} return; }", "if(b.dataset.nx!=null){ try{ goStep(GD.i+1); }catch(er){} setTimeout(()=>{ try{ CKL.open(); }catch(er){} },80); return; }")
+    .replace("window.ANO={get:()=>GD.ano,", "window.ANO={fiche:wpOf,get:()=>GD.ano,").replace("const whyW=n=>{", "const whyW=window.__PS_WHYW__=n=>{")   // panneau de contrôle de la visite (20/12)
     .replace("if(m) gotoItem(m); else close(); return; }", "if(m) gotoItem(m); return; }")
     .replace("const f=PEND; PEND=null; close(); if(f){", "const f=PEND; PEND=null; setTimeout(()=>{ try{ CKL.open(); }catch(er){} },120); if(f){")
     // Calculateur visible aussi dans la barre réduite du téléphone (sinon rangé sous « ⋯ Plus »), 24/11/2026

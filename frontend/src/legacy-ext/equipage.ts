@@ -174,7 +174,7 @@ function voice(who, en){
   try { if (!audible() || !window.speechSynthesis) return;
     var u = new SpeechSynthesisUtterance(en.replace(/\bV1\b/g, 'V one').replace(/\bQNH\b/g, 'Q N H')); u.lang = 'en-GB'; u.rate = 1.05; u.pitch = who === 'OPL' ? 1.15 : 0.85;
     var v = speechSynthesis.getVoices().filter(function(x){ return /^en/i.test(x.lang); }); if (v.length > 2) u.voice = v[who === 'OPL' ? 2 : 1];
-    speechSynthesis.speak(u); } catch (e) {}
+    u.__cat = 'pil'; speechSynthesis.speak(u); return u; } catch (e) {}
 }
 function head(title){
   box.style.display = 'block';
@@ -195,14 +195,15 @@ setInterval(function(){ if (box.style.display === 'block') place(); }, 500);
 function line(L){ var old = box.querySelectorAll('p'); for (var i = 0; i < old.length - 1; i++) old[i].remove();
   place(); fade(); var p = document.createElement('p');
   p.innerHTML = '<span class="w">' + (L[0] === 'CDB' ? (twoCrew() ? 'Commandant (vous)' : 'Pilote (vous)') : 'Copilote') + ' :</span> « ' + L[1] + ' » <small>' + L[2] + '</small>';
-  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); voice(L[0], L[1]); }
+  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); return voice(L[0], L[1]); }
 var Q = [], busy = false;
 function hush(){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 /* annonce en direct (V1, rotation, minima…) : prioritaire, elle remplace ce qui restait à dire */
 function say3(lines){ if (!lines || !lines.length) return; if (box.style.display !== 'block') head('annonces'); Q = lines.slice(); hush(); busy = false; clearTimeout(EQ.tm); pump(); }
-function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(); line(L); EQ.tm = setTimeout(function(){ busy = false; pump(); }, 900 + L[1].length * 30); }
+function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(), VU = line(L); (function att(d){ EQ.tm = setTimeout(function(){ if (VU && VU.__parle) return att(250); busy = false; pump(); }, d); })(900 + L[1].length * 30); }   /* la voix a fini avant la réplique suivante */
+window.__PS_EQ_BUSY__ = function(){ return busy || Q.length > 0; };
 /* conversation lancée (panneau Radio ou étape du parcours) : elle remplace ce qui était en cours */
-function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { head(ph.t); Q = []; hush(); busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
+function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { head(ph.t); Q = []; if (window.__PS_SON__ && __PS_SON__.finir) __PS_SON__.finir('pil'); else hush(); /* ne coupe plus la phrase en cours de l'instructeur ou d'un dialogue */ busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
 window.__PS_EQ_PLAY__ = function(k){ var ph = P().filter(function(x){ return x.k === k; })[0]; if (ph) play(ph); };
 
 /* déclenchement par l'étape du parcours guidé */

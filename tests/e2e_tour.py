@@ -63,7 +63,7 @@ with sync_playwright() as p:
         fr.evaluate(f"goStep({k}); AUTO.on = true;"); pg.wait_for_timeout(1200)
         r = fr.evaluate(STEP + "(4000)")
         held = fr.evaluate("(() => ({left: (__PS_TA__.until - performance.now()) / 1000, hold: __PS_TA__.hold}))()")
-        check(f'{tag} : arrivé au point {r["cur"] + 1}, arrêt de 3 min devant la pièce', r['cur'] >= 0 and held['hold'] == 180 and held['left'] > 170, f'{r} {held}')
+        check(f'{tag} : arrivé au point {r["cur"] + 1}, arrêt de 30 s devant la pièce (demande du 19/12 22:55)', r['cur'] >= 0 and held['hold'] == 30 and held['left'] > 20, f'{r} {held}')
         pos = fr.evaluate("(() => { const a = [GD.walk.x, GD.walk.z]; for (let i = 0; i < 60; i++) { autoWalk(0.1); walkCheck(); } return Math.hypot(GD.walk.x - a[0], GD.walk.z - a[1]); })()")
         check(f'{tag} : pendant l\'arrêt, le marcheur ne bouge pas (donc pas de bruit de pas)', pos < 1e-6, f'{pos:.3f} m')
         pg.wait_for_timeout(400)
@@ -72,7 +72,7 @@ with sync_playwright() as p:
         check(f'{tag} : flèche rouge vers la pièce contrôlée', arrow['d'] == 'block' and name in arrow['t'], f'{arrow} / {name}')
         pg.wait_for_timeout(1200)
         nb = fr.locator('#ps-ta [data-ta=next]:not([hidden])')
-        check(f'{tag} : compte à rebours et bouton « Point suivant ▸ »', nb.count() == 1 and 'min' in fr.locator('#ps-ta').inner_text())
+        check(f'{tag} : compte à rebours et bouton « Point suivant ▸ »', nb.count() == 1 and 'contrôle en cours' in fr.locator('#ps-ta').inner_text())
         prev = fr.evaluate("__PS_TA__.cur")
         if nb.count():
             nb.click()

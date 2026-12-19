@@ -86,7 +86,7 @@ DL.post = function(h, dt){ if (!DL.on) return; try { var C = current(), idx = -1
 /* geste impossible ici (signalé par la validation) : abandonné, la main revient au repos */
 DL.refuse = function(h){ if (h.dial && h.dial.g) { h.dial.g = null; DL.stats.abandons++; } h.gest = null; };
 
-/* ---------- arrêts : pause, accident, retour au menu, autre mission, entrée ou sortie d'un bâtiment ---------- */
+/* ---------- arrêts : accident (en pause, la conversation est suspendue puis reprend : 20/12), retour au menu, autre mission, entrée ou sortie d'un bâtiment ---------- */
 var last = { p: null, m: null, i: null };
-DL.watch = function(){ var CV = window.__PS_CONV__; try { var p = typeof paused !== 'undefined' && !!paused, m = typeof MI !== 'undefined' ? MI : null, i = !!(window.__PS_INT__ && __PS_INT__.on), menu = document.getElementById('menu'), why = ''; if (p && last.p === false) why = 'pause'; else if (last.m !== null && m !== last.m) why = 'mission'; else if (last.i !== null && i !== last.i) why = 'lieu'; else if (menu && !menu.hidden) why = 'menu'; if (typeof crashed !== 'undefined' && crashed) why = 'accident'; last.p = p; last.m = m; last.i = i; if (why && CV && CV.cur && CV.stop) CV.stop(why); } catch (e) { DL.err = String(e); } };
+DL.watch = function(){ var CV = window.__PS_CONV__; try { var p = typeof paused !== 'undefined' && !!paused, m = typeof MI !== 'undefined' ? MI : null, i = !!(window.__PS_INT__ && __PS_INT__.on), menu = document.getElementById('menu'), why = ''; if (last.m !== null && m !== last.m) why = 'mission'; else if (last.i !== null && i !== last.i) why = 'lieu'; else if (menu && !menu.hidden) why = 'menu'; if (typeof crashed !== 'undefined' && crashed) why = 'accident'; last.p = p; last.m = m; last.i = i; if (why && CV && CV.cur && CV.stop) CV.stop(why); } catch (e) { DL.err = String(e); } };
 })();`;

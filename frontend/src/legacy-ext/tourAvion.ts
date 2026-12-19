@@ -8,11 +8,13 @@
  *  - flèches rouges qui montrent la pièce à contrôler (et le bord de l'écran quand elle est hors champ) ;
  *  - bouton « Bilan contrôle visuel » à la fin : tableau des points (contrôlé, anomalie, durée) → « Valider » → le bilan est
  *    rangé dans les documents de vol (📁 Documents, rubrique « Appareil et équipage »).
+ *  - 20/12/2026 : 30 secondes par point, bouton Pause, panneau « But · À contrôler · Pas de vol si » ; en mode automatique, les contrôles, les
+ *    anomalies et le bilan se valident seuls ; en mode guidé, l'élève coche lui-même.
  * Limite honnête : les trappes de train ne s'ouvrent pas encore en 3D (texte et vue seulement). « On améliorera encore après. »
  */
 export const TOUR_EXT = String.raw`(function(){
 if (window.__PS_TA__ || typeof WALKPTS === 'undefined' || typeof autoWalk !== 'function') return;
-var TA = window.__PS_TA__ = { hold: 180, cur: -1, until: 0, t0: {}, dur: {}, last: 0, bilan: null, key: '' };
+var TA = window.__PS_TA__ = { hold: 30, pause: false, ck: {}, cur: -1, until: 0, t0: {}, dur: {}, last: 0, bilan: null, key: '' };
 
 /* ---------- 1. Logements de train : contrôle de l'intérieur ---------- */
 var WELL = ' Intérieur du logement de train (trappes ouvertes, accroupi, lampe) : pas de fuite hydraulique ni de liquide, ' +
@@ -26,15 +28,28 @@ function isGear(i){ var p = (WALKPTS[ACK] || [])[i]; return !!p && /train/i.test
 function seenN(){ return GD && GD.seen ? GD.seen.size : 0; }
 function nextIdx(){ var pts = WALKPTS[ACK] || [], i = 0; while (i < pts.length && GD.seen.has(i)) i++; return i; }
 function key(){ return (typeof MI !== 'undefined' && MI ? (MI.n || '') : '') + '|' + ACK; }
-function reset(){ TA.asked = 0; TA.cur = -1; TA.until = 0; TA.t0 = {}; TA.dur = {}; TA.last = 0; TA.bilan = null; }
+function reset(){ TA.asked = 0; TA.cur = -1; TA.until = 0; TA.t0 = {}; TA.dur = {}; TA.last = 0; TA.bilan = null; TA.ck = {}; TA.pause = false; }
+function auto(){ return typeof AUTO !== 'undefined' && !!AUTO.on; }
+function gele(){ return TA.pause || (typeof paused !== 'undefined' && !!paused); }
 var walkBox0 = window.walkBox;
 window.walkBox = function(i){
   walkBox0(i);
   var now = performance.now();
   if (TA.cur >= 0 && TA.t0[TA.cur] != null && TA.dur[TA.cur] == null) TA.dur[TA.cur] = (now - TA.t0[TA.cur]) / 1000;
-  TA.cur = i; TA.t0[i] = now; TA.until = now + TA.hold * 1000;
+  if (TA.cur === i && TA.t0[i] != null) return;   /* même point réaffiché : le compte à rebours ne repart pas */
+  TA.pause = false; TA.fz = null; TA.cur = i; TA.t0[i] = now; TA.until = now + TA.hold * 1000;
   decorate();
 };
+/* un point à la fois (20/12/2026) : le moteur validait d'un coup tous les points proches (la porte L1 et « Retour porte L1 » sont à 2 m) ; deux ou trois
+   points passaient sans contrôle. En automatique : ordre numéroté. Guidé : ordre libre, mais le dernier point (monter à bord) vient en dernier. */
+window.walkCheck = function(){ var pts = WALKPTS[ACK] || [], R = A.kind === 'fw' ? 5 : 2.6, dist = function(i){ var q = m2l(pts[i][0], pts[i][1]); return Math.hypot(GD.walk.x - q[0], GD.walk.z - q[1]); };
+  var tenu = TA.cur >= 0 && TA.until > performance.now() && dist(TA.cur) < R, best = -1, bd = R;
+  if (!tenu) { if (auto()) { var nx = nextIdx(); if (nx < pts.length && dist(nx) < (nx === pts.length - 1 ? Math.min(R, 2) : R)) best = nx; }
+    else for (var i = 0; i < pts.length; i++) { if (GD.seen.has(i) || (i === pts.length - 1 && seenN() < pts.length - 1)) continue; var d = dist(i); if (d < bd) { bd = d; best = i; } } }
+  if (best >= 0) { GD.seen.add(best); window.walkBox(best); }
+  if (GD.markers) GD.markers.children.forEach(function(s){ s.material.opacity = GD.seen.has(s.userData.i) ? 0.35 : 1; s.material.transparent = true; }); };
+/* visite terminée et bilan validé : on n'attend pas la fin de la « durée réelle » de l'étape devant un avion déjà contrôlé */
+(function(){ var d0 = window.DUR_LEFT; if (typeof d0 === 'function') window.DUR_LEFT = function(){ try { var st = GD.steps[GD.i]; if (TA.bilan && st && st.walk && /Tour|visite/i.test(st.t)) return 0; } catch (e) {} return d0.apply(this, arguments); }; })();
 var auto0 = window.autoWalk;
 window.autoWalk = function(dt){
   if (key() !== TA.key) { TA.key = key(); reset(); }
@@ -51,8 +66,9 @@ window.autoWalk = function(dt){
 function walked(){ var n = (WALKPTS[ACK] || []).length; return n > 0 && Object.keys(TA.t0).length >= n; }
 var done0 = window.walkDone;
 window.walkDone = function(){ var d = done0(); if (!d || !walked()) return d; if (!TA.bilan && !document.getElementById('ps-bilan') && !TA.asked) { TA.asked = 1; setTimeout(bilanOpen, 600); } return !!TA.bilan; };
-/* pause : le temps d'arrêt ne s'écoule pas */
-setInterval(function(){ try { if (typeof paused !== 'undefined' && paused && TA.until) TA.until += 500; } catch (e) {} }, 500);
+/* pause (bouton du panneau ou pause du simulateur) : le compte à rebours et la durée du point s'arrêtent */
+function gel(){ var n = performance.now(); try { if (gele() && TA.cur >= 0) { if (TA.fz == null) TA.fz = { r: TA.until - n, e: n - TA.t0[TA.cur] }; if (TA.fz.r > 0) { TA.until = n + TA.fz.r; TA.t0[TA.cur] = n - TA.fz.e; } } else TA.fz = null; } catch (e) {} }
+setInterval(gel, 200);
 /* vue accroupie vers le haut devant un logement de train */
 var cam0 = window.placeWalkCam;
 window.placeWalkCam = function(){
@@ -68,10 +84,12 @@ css.textContent = '#ps-arrow{position:fixed;left:0;top:0;width:0;height:0;pointe
  + '#ps-arrow svg{position:absolute;left:-60px;top:-60px;width:120px;height:120px;overflow:visible;filter:drop-shadow(0 0 3px #000)}'
  + '@media (max-width:600px){#ps-arrow span{font-size:11px!important;max-width:46vw;overflow:hidden;text-overflow:ellipsis}}'
  + '#ps-arrow span{position:absolute;left:18px;top:24px;white-space:nowrap;background:#d7261e;color:#fff;font:700 13px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.04em;padding:3px 7px;border-radius:4px}'
- + '#ps-ta{position:fixed;left:50%;bottom:var(--ps-ta-b,120px);transform:translateX(-50%);z-index:65;width:min(560px,calc(100vw - 20px));background:#191714ee;border:1px solid #2b3d50;border-left:4px solid #d7261e;border-radius:10px;padding:8px 10px;color:#e8eef2;font:13px/1.35 Inter,sans-serif;display:none}'
+ + '#ps-ta{position:fixed;left:50%;bottom:var(--ps-ta-b,120px);transform:translateX(-50%);z-index:65;width:min(520px,calc(100vw - 20px));background:#191714ee;border:1px solid #2b3d50;border-left:4px solid #d7261e;border-radius:10px;padding:8px 10px;color:#e8eef2;font:13px/1.35 Inter,sans-serif;display:none}'
  + '.ps-hold{flex-wrap:wrap;gap:6px 8px;align-items:center}.ps-hold [hidden]{display:none!important}.ps-hold .ps-pt{flex:1 1 100%;font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.04em}.ps-hold .bar{flex:1 1 120px;height:6px;background:#353330;border-radius:3px;overflow:hidden}.ps-hold .bar i{display:block;height:100%;background:#d7261e}'
  + '.ps-hold button,.ps-bilan button{background:#262421;color:#fff;border:1px solid #2b3d50;border-radius:8px;padding:6px 10px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;cursor:pointer}'
  + '.ps-hold button.go,.ps-bilan button.go{background:#1f8a4c;border-color:#3ddc84}'
+ + '#ps-ta h4{margin:0;flex:1 1 100%;font:700 12px Inter,sans-serif;color:#ffb4a8}#ps-ta .ps-why,#ps-ta .ps-no{flex:1 1 100%;margin:0}#ps-ta .ps-no{color:#ffb4a8}#ps-ta ul{flex:1 1 100%;list-style:none;margin:0;padding:0;max-height:26vh;overflow:auto}#ps-ta li label{display:flex;gap:8px;align-items:flex-start;padding:3px 0;cursor:pointer}#ps-ta li input{margin:2px 0 0;width:16px;height:16px;accent-color:#3ddc84;flex:none}#ps-ta li.ok{color:#a9efc5}#ps-ta .ps-et{flex:1 1 100%;font-size:12px;color:#9fb3c4}'
+ + '@media (min-width:1000px){#ps-ta{left:45%}}@media (max-width:600px){#ps-ta{max-height:46vh;overflow:auto}}'
  + '#ps-bilan{position:fixed;inset:0;z-index:72;background:#000a;display:flex;align-items:center;justify-content:center;padding:12px}'
  + '#ps-bilan .ps-bilan{background:#1c1a17;color:#e8eef2;border:1px solid #2b3d50;border-radius:12px;max-width:680px;width:100%;max-height:90vh;overflow:auto;padding:14px 16px;font:14px/1.45 Inter,sans-serif}'
  + '#ps-bilan table{width:100%;border-collapse:collapse;font-size:13px}#ps-bilan td,#ps-bilan th{border-bottom:1px solid #33312e;padding:5px 4px;text-align:left;vertical-align:top}'
@@ -107,28 +125,44 @@ setInterval(arrowTick, 100);
 /* bandeau propre à la visite, toujours visible (le panneau du guide peut être replié) ; structure fixe : les boutons ne sont
    jamais recréés pendant le compte à rebours, ils restent cliquables */
 var ctl = document.createElement('div'); ctl.id = 'ps-ta'; ctl.className = 'ps-hold'; ctl.setAttribute('role', 'status');
-ctl.innerHTML = '<b class="ps-pt"></b><span class="ps-left"></span><span class="bar"><i></i></span><button type="button" data-ta="next">Point suivant ▸</button>'
+ctl.innerHTML = '<b class="ps-pt"></b><span class="ps-left"></span><span class="bar"><i></i></span><p class="ps-why"></p><h4>À contrôler</h4><ul></ul><p class="ps-no"></p><span class="ps-et"></span><button type="button" data-ta="pause" aria-pressed="false">❚❚ Pause</button><button type="button" data-ta="next">Point suivant ▸</button>'
   + '<button type="button" class="go" data-ta="bilan">Bilan contrôle visuel</button>';
 document.body.appendChild(ctl);
+/* fiche du point : but, contrôles et cas de refus viennent des fiches du moteur (ANO.fiche), sinon du texte du point */
+function fiche(i){ var p = (WALKPTS[ACK] || [])[i]; if (!p) return null; var f = null, w = ''; try { f = window.ANO && ANO.fiche ? ANO.fiche(p[2]) : null; } catch (e) {} try { w = window.__PS_WHYW__ ? __PS_WHYW__(p[2]) : ''; } catch (e) {}
+  var c = f && f.check && f.check.length ? f.check.slice() : String(p[3]).split(/[;.]\s+/).map(function(x){ return x.trim().replace(/\.$/, ''); }).filter(function(x){ return x.length > 3; });
+  if (isGear(i) && !c.some(function(x){ return /logement/i.test(x); })) c.push('Intérieur du logement de train : pas de fuite, câbles et canalisations attachés, pas de corps étranger');
+  return { why: w || 'Constater de ses yeux que la pièce est en état avant le vol.', check: c, stop: (f && f.ano || []).filter(function(a){ return a[1] === 'stop'; }).map(function(a){ return a[0]; }) }; }
+TA.fiche = fiche;
+var FI = -1; function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+function remplir(i){ var k = ACK + i; if (FI === k) return; FI = k; var F = fiche(i); if (!F) return; TA.ck[i] = TA.ck[i] || F.check.map(function(){ return false; });
+  ctl.querySelector('.ps-why').innerHTML = '<b>But :</b> ' + esc(F.why); ctl.querySelector('ul').innerHTML = F.check.map(function(c, j){ return '<li><label><input type="checkbox" data-ck="' + j + '"> <span>' + esc(c) + '</span></label></li>'; }).join('');
+  ctl.querySelector('.ps-no').innerHTML = F.stop.length ? '<b>Pas de vol si :</b> ' + esc(F.stop.join(' ; ')) : ''; }
+ctl.addEventListener('change', function(e){ var j = e.target.dataset && e.target.dataset.ck; if (j == null || TA.cur < 0) return; TA.ck[TA.cur][+j] = e.target.checked; decorate(); });
+function cocher(left){ var C = TA.ck[TA.cur]; if (!C) return; if (auto()) { var fait = TA.hold - left; C.forEach(function(v, j){ if (fait >= TA.hold * (j + 1) / (C.length + 0.6) || left <= 0) C[j] = true; }); }   /* mode automatique : l'instructeur contrôle point après point */
+  ctl.querySelectorAll('li').forEach(function(li, j){ var b = li.querySelector('input'); if (b.checked !== C[j]) b.checked = C[j]; b.disabled = auto(); li.classList.toggle('ok', !!C[j]); });
+  var n = C.filter(Boolean).length, t = n === C.length ? 'Point contrôlé (' + n + '/' + C.length + ')' : (auto() ? 'L\'instructeur contrôle : ' : 'Cochez ce que vous avez contrôlé : ') + n + '/' + C.length; var E = ctl.querySelector('.ps-et'); if (E.textContent !== t) E.textContent = t; }
 function decorate(){
   // toujours juste au-dessus de la barre de boutons (sa hauteur change : 1 à 3 rangées selon l'écran)
   try { var bar = document.getElementById('bar'); if (bar && bar.getBoundingClientRect().height > 0) ctl.style.setProperty('--ps-ta-b', Math.round(innerHeight - bar.getBoundingClientRect().top + 8) + 'px'); } catch (e) {}
   var pts = WALKPTS[ACK] || [], inWalk = typeof view !== 'undefined' && view === 'walk' && MI && $('menu').hidden;
-  var left = Math.max(0, (TA.until - performance.now()) / 1000), done = seenN() >= pts.length && pts.length > 0;
-  var holding = typeof AUTO !== 'undefined' && AUTO.on && left > 0 && TA.cur >= 0;
+  gel(); var left = Math.max(0, (TA.until - performance.now()) / 1000), done = seenN() >= pts.length && pts.length > 0;
+  var holding = left > 0 && TA.cur >= 0;
   ctl.style.display = inWalk && (holding || done || TA.cur >= 0) ? 'flex' : 'none';
   var P = ctl.querySelector('.ps-pt'), nm = TA.cur >= 0 && pts[TA.cur] ? (TA.cur + 1) + ' · ' + pts[TA.cur][2] : '';
   if (P.textContent !== nm) P.textContent = nm;
-  var t = 'contrôle en cours : ' + Math.floor(left / 60) + ' min ' + String(Math.floor(left % 60)).padStart(2, '0') + ' s';
+  if (TA.cur >= 0 && pts[TA.cur]) { remplir(TA.cur); cocher(left); }
+  var t = (TA.pause ? 'en pause : ' : 'contrôle en cours : ') + Math.ceil(left) + ' s'; var pb = ctl.querySelector('[data-ta=pause]'), pl = TA.pause ? '▶ Reprendre' : '❚❚ Pause'; if (pb.textContent !== pl) { pb.textContent = pl; pb.setAttribute('aria-pressed', TA.pause); } pb.hidden = !holding;
   var L = ctl.querySelector('.ps-left'); if (L.textContent !== t) L.textContent = t;
   L.hidden = !holding; ctl.querySelector('.bar').hidden = !holding; ctl.querySelector('[data-ta=next]').hidden = !holding;
   ctl.querySelector('.bar i').style.width = Math.round(100 * (1 - left / TA.hold)) + '%';
   ctl.querySelector('[data-ta=bilan]').hidden = !done;
 }
-setInterval(function(){ try { decorate(); } catch (e) {} }, 500);
+setInterval(function(){ try { decorate(); } catch (e) { TA.err = String(e && e.stack || e); } }, 250);
 document.addEventListener('click', function(e){
   var b = e.target.closest && e.target.closest('[data-ta]'); if (!b) return;
-  if (b.dataset.ta === 'next') { TA.until = 0; decorate(); }
+  if (b.dataset.ta === 'next') { TA.pause = false; if (auto() && TA.ck[TA.cur]) TA.ck[TA.cur] = TA.ck[TA.cur].map(function(){ return true; }); TA.until = 0; decorate(); }
+  if (b.dataset.ta === 'pause') { gel(); TA.pause = !TA.pause; gel(); decorate(); }
   if (b.dataset.ta === 'bilan') bilanOpen();
   if (b.dataset.ta === 'ok') bilanValidate();
   if (b.dataset.ta === 'x') { var m = document.getElementById('ps-bilan'); if (m) m.remove(); }
@@ -139,7 +173,7 @@ function rows(){
   if (TA.cur >= 0 && TA.t0[TA.cur] != null && TA.dur[TA.cur] == null) TA.dur[TA.cur] = (performance.now() - TA.t0[TA.cur]) / 1000;
   return pts.map(function(p, i){
     var a = ano.filter(function(x){ return x.pt === p[2] || x.pt === (i + 1) + '. ' + p[2] || String(x.pt).indexOf(p[2]) >= 0; })[0];
-    return { n: i + 1, pt: p[2], seen: GD.seen.has(i), dur: TA.dur[i] || 0, ano: a ? a.txt + ' — ' + a.act : '' };
+    return { n: i + 1, pt: p[2], seen: GD.seen.has(i), ck: TA.ck[i] ? TA.ck[i].filter(Boolean).length + '/' + TA.ck[i].length : '', dur: TA.dur[i] || 0, ano: a ? a.txt + ' — ' + a.act : '' };
   });
 }
 function fmtD(s){ s = Math.round(s); return s >= 60 ? Math.floor(s / 60) + ' min ' + String(s % 60).padStart(2, '0') + ' s' : s + ' s'; }
@@ -149,12 +183,14 @@ function bilanOpen(){
   m = document.createElement('div'); m.id = 'ps-bilan'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Bilan contrôle visuel');
   m.innerHTML = '<div class="ps-bilan"><h3>Bilan contrôle visuel</h3><p>' + A.name + ' · ' + R.length + ' points · durée ' + fmtD(tot) + ' · '
     + (nA ? nA + ' anomalie(s) traitée(s)' : 'aucune anomalie') + '</p><table><tr><th>N°</th><th>Point</th><th>État</th><th>Durée</th></tr>'
-    + R.map(function(r){ return '<tr><td>' + r.n + '</td><td>' + r.pt + '</td><td class="' + (r.ano ? 'ano' : 'ok') + '">' + (r.seen ? (r.ano ? r.ano : 'Contrôlé · RAS') : 'non contrôlé') + '</td><td>' + (r.dur ? fmtD(r.dur) : '—') + '</td></tr>'; }).join('')
+    + R.map(function(r){ return '<tr><td>' + r.n + '</td><td>' + r.pt + '</td><td class="' + (r.ano ? 'ano' : 'ok') + '">' + (r.seen ? (r.ano ? r.ano : 'Contrôlé · RAS' + (r.ck ? ' · ' + r.ck : '')) : 'non contrôlé') + '</td><td>' + (r.dur ? fmtD(r.dur) : '—') + '</td></tr>'; }).join('')
     + '</table><p style="font-size:12px;color:#8fa4b8">Le commandant de bord (ou son délégué) atteste la visite ; une anomalie est inscrite au compte rendu matériel et traitée avant le vol. [SIMULÉ]</p>'
     + '<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap"><button type="button" data-ta="x">Fermer</button><button type="button" class="go" data-ta="ok">Valider</button></div></div>';
   document.body.appendChild(m);
+  /* mode automatique : le bilan reste 10 s à l'écran, puis se valide seul */
+  if (auto()) { var ok = m.querySelector('[data-ta=ok]'), rest = 10, iv = setInterval(function(){ if (!m.isConnected) return clearInterval(iv); if (!gele()) rest -= 0.5; ok.textContent = 'Valider (' + Math.ceil(Math.max(0, rest)) + ' s)'; if (rest <= 0) { clearInterval(iv); bilanValidate(true); } }, 500); }
 }
-function bilanValidate(){
+function bilanValidate(seul){
   var R = rows(), d = new Date(), tot = R.reduce(function(a, r){ return a + r.dur; }, 0);
   TA.bilan = { date: d.toISOString().slice(0, 16).replace('T', ' ') + 'Z', ac: A.name, rows: R, tot: tot };
   if (window.DOCS && DOCS.D) {
@@ -169,7 +205,7 @@ function bilanValidate(){
   var m = document.getElementById('ps-bilan'); if (m) m.remove();
   decorate();
   flash('Bilan contrôle visuel validé : rangé dans 📁 Documents (Appareil et équipage)', 'am');
-  try { DOCS.open('walkcheck'); } catch (e) {}
+  if (!seul && !auto()) try { DOCS.open('walkcheck'); } catch (e) {}   /* mode automatique : rangé sans ouvrir de document à refermer */
 }
 
 /* ---------- 5. Moteurs en marche : zones de danger (MET2, demande de l'auteur du 20/11 08:41) ----------

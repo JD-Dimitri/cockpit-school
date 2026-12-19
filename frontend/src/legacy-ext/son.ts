@@ -52,8 +52,33 @@ var ROL = { pnf: 'pil', capt: 'pil', pnc: 'crew', cdb: 'crew', pncEn: 'crew', so
 function dans(o, k, f){ var g = o && o[k]; if (typeof g !== 'function') return; o[k] = function(){ var a = N.cat; N.cat = f(arguments); try { return g.apply(this, arguments); } finally { N.cat = a; } }; }
 dans(window, 'speak', function(){ return 'atc'; }); dans(SND, 'say', function(a){ return ROL[a[0]] || 'pil'; });
 function type(u){ if (N.cat) return N.cat; var C = window.__PS_CONV__; if (C && C.busy) return 'paxv'; if (window.__PS_RADIO_BUSY__) return 'atc'; if (window.__PS_NAR_BUSY__) return 'peda'; return /^en/i.test(u.lang || '') ? 'atc' : 'peda'; }
-var sp = speechSynthesis.speak.bind(speechSynthesis);
-speechSynthesis.speak = function(u){ try { if (u && u.text && u.text.trim()) { var c = u.__cat || type(u), k = c === 'ac' ? 1 : N.cfg.v[c], dehors = view === 'ext' || view === 'sol' || view === 'walk', int = c === 'pil' || c === 'paxv' || c === 'crew';
+/* ---------- file unique des voix (20/12/2026, auteur : « certaines parties sont coupées ») ----------
+   Trois causes relevées : le sous-titre avançait sur un minuteur plus court que la voix ; une annonce vidait toute la file du navigateur, phrase en
+   cours comprise ; Chrome interrompt les voix en ligne au-delà d'une quinzaine de secondes. Ici, une seule phrase est confiée au navigateur à la
+   fois. Les textes longs sont dits phrase par phrase. finir(catégorie) retire ce qui attend SANS couper la phrase en cours ; cancel() reste l'arrêt
+   immédiat (son coupé, menu, annonce urgente). En pause, la phrase commencée se termine et la suite attend la reprise. */
+var SS = speechSynthesis, nSpeak = SS.speak.bind(SS), nCancel = SS.cancel.bind(SS), FILE = [], EC = null, ECT = 0, TK = 0;
+var dSpeak = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(SS) || {}, 'speaking'); function nParle(){ try { return dSpeak && dSpeak.get ? dSpeak.get.call(SS) : false; } catch (e) { return false; } }
+try { Object.defineProperty(SS, 'speaking', { configurable: true, get: function(){ return !!EC || nParle(); } }); } catch (e) {}
+function enPause(){ try { return !!paused; } catch (e) { return false; } }
+function emet(u, k){ if (k !== 'start') u.__parle = false; try { u.dispatchEvent(new Event(k)); } catch (e) {} }
+function decoupe(t){ if (t.length <= 170) return [t]; var P = t.match(/[^.!?;:]+[.!?;:]*\s*/g) || [t], o = [''], q; P.forEach(function(x){ if (o[o.length - 1].length + x.length > 170 && o[o.length - 1]) o.push(''); o[o.length - 1] += x; }); return o.map(function(x){ return x.trim(); }).filter(Boolean); }
+N.decoupe = decoupe;
+function suite(){ if (EC) return; var i = 0; if (enPause()) while (i < FILE.length && /paxv|pil|crew/.test(FILE[i].__c)) i++; if (i >= FILE.length) return;
+  var u = EC = FILE.splice(i, 1)[0], tk = ++TK, S2 = decoupe(u.text), j = 0, fini = 0; ECT = performance.now();
+  function fin(k){ if (tk !== TK || fini) return; fini = 1; EC = null; if (S2.length > 1 || k !== 'end') emet(u, k); else u.__parle = false; setTimeout(suite, 60); }
+  if (S2.length === 1) { u.addEventListener('end', function(){ fin('end'); }); u.addEventListener('error', function(){ if (tk === TK && !fini) { fini = 1; EC = null; u.__parle = false; setTimeout(suite, 60); } }); nSpeak(u); return; }
+  (function dire(){ if (tk !== TK) return; if (j >= S2.length) return fin('end'); var v = new SpeechSynthesisUtterance(S2[j]); v.lang = u.lang; if (u.voice) v.voice = u.voice; v.pitch = u.pitch; v.rate = u.rate; v.volume = u.volume; u.__v = v;
+    if (!j) v.onstart = function(){ if (tk === TK) emet(u, 'start'); }; v.onend = function(){ if (tk !== TK) return; ECT = performance.now(); j++; dire(); }; v.onerror = function(){ fin('error'); }; nSpeak(v); })(); }
+function sp(u){ u.__parle = true; FILE.push(u); suite(); }
+/* voix absente ou bloquée : le navigateur ne signale jamais la fin ; on libère la file */
+setInterval(function(){ if (EC) { var d = performance.now() - ECT, l = Math.min(170, EC.text.length); if ((!nParle() && d > 3500 + l * 20) || d > 9000 + l * 190) { var e = EC; EC = null; TK++; try { nCancel(); } catch (x) {} emet(e, 'error'); } } suite(); }, 500);
+SS.cancel = function(){ var L = FILE, e = EC; FILE = []; EC = null; TK++; nCancel(); if (e) emet(e, 'error'); L.forEach(function(u){ emet(u, 'error'); }); };
+N.finir = function(c){ var L = FILE.filter(function(u){ return !c || u.__c === c; }); FILE = FILE.filter(function(u){ return L.indexOf(u) < 0; }); L.forEach(function(u){ emet(u, 'error'); }); };
+N.file = function(){ return { en: EC && EC.text, attente: FILE.map(function(u){ return u.text; }) }; };
+/* fin d'une réplique : quand la voix a fini ; sans voix, après un temps de lecture. Le temps de pause ne compte pas. */
+N.veille = function(u, min, end){ var a = 0, t = performance.now(), o = { stop: false }; (function v(){ if (o.stop) return; var n = performance.now(); if (!enPause()) a += Math.min(1500, n - t); t = n; if (a >= min && !u.__parle) return end(); if (a > min * 4 + 30000) return end(); setTimeout(v, 200); })(); return o; };
+speechSynthesis.speak = function(u){ try { if (u && u.text && u.text.trim()) { var c = u.__c = u.__cat || type(u), k = c === 'ac' ? 1 : N.cfg.v[c], dehors = view === 'ext' || view === 'sol' || view === 'walk', int = c === 'pil' || c === 'paxv' || c === 'crew';
     u.volume = Math.max(0, Math.min(1, (u.volume == null ? 1 : u.volume) * (k == null ? 1 : k))); if (dehors && (c === 'paxv' || int && !N.cfg.dehors)) u.volume = 0;
     var L = { c: c, t: u.text.trim(), h: simMs, vol: u.volume, re: !!u.__re, hors: dehors && int, u: { lang: u.lang, voice: u.voice, pitch: u.pitch, rate: u.rate } };
     var deb = function(){ N.parle = L; afficher(L); }, fin = function(){ if (N.parle === L) N.parle = null; }; u.addEventListener('start', deb); u.addEventListener('end', fin); u.addEventListener('error', fin);

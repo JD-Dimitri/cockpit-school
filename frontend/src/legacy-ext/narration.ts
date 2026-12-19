@@ -43,13 +43,13 @@ function pick(w){ var v = frVoices(); if (!v.length) return null;
   if (w === 'OPL') return m[1] || m[0] || v[1] || v[0];
   return m[0] || v[0]; }
 function speak(L, done){ var t = L[3] || L[1], fin = false; function end(){ if (fin) return; fin = true; done(); }
-  var guard = setTimeout(end, Math.max(2600, t.length * 80 + 900));
-  try { if (!window.speechSynthesis) return;
+  var SO = window.__PS_SON__, guard = 0, min = Math.max(2600, t.length * 80 + 900);   /* 20/12 : la réplique suivante attend la fin réelle de la voix */
+  try { if (!window.speechSynthesis) { setTimeout(end, min); return; }
     var u = new SpeechSynthesisUtterance(t.replace(/\bV1\b/g, 'V 1').replace(/\bQNH\b/g, 'Q N H').replace(/\bOFP\b/g, 'O F P').replace(/\bMEL\b/g, 'M E L'));
     u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = L[0] === 'NAR' ? 0.72 : L[0] === 'OPL' ? 0.98 : 0.85; u.volume = audible() ? 1 : 0;
     var v = pick(L[0]); if (v) u.voice = v;
-    u.onend = function(){ clearTimeout(guard); setTimeout(end, 350); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1500, t.length * 55)); };
-    speechSynthesis.speak(u); } catch (e) {} }
+    u.__cat = 'peda'; u.onend = function(){ clearTimeout(guard); setTimeout(end, 350); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1500, t.length * 55)); };
+    speechSynthesis.speak(u); if (SO && SO.veille) SO.veille(u, min, end); else guard = setTimeout(end, min); } catch (e) { setTimeout(end, min); } }
 /* file de répliques : [qui, texte affiché, sous-titre explicatif, texte prononcé (facultatif)] */
 var Q = [], TITLE = '', onEmpty = null;
 function run(lines, title, then){ NA.tok++; Q = lines.slice(); TITLE = title; onEmpty = then || null; window.__PS_NAR_BUSY__ = true; next(NA.tok); }

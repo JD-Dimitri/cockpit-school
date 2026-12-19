@@ -2,6 +2,7 @@
  * Bloc COURS (GO_PRO_METEO, 19/12/2026) : 00 préparatoire, 01 météo, 02 mathématiques et calculs, 03 lien maths et météo,
  * 04 autres cours, annexes, glossaire, notes, lecteur PDF. Les cours existants gardent leurs adresses et leur contenu.
  */
+import { CoursOnglets } from '../components/CoursOnglets';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import DOMPurify from 'dompurify';
 import { useUser } from '../auth';
@@ -216,6 +217,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
   const carte = (n: string, href: string, c?: ProCourse) => <li className={'pc-k k' + n}><a href={href}><span className="pc-num">{n}</span><b>{t('u.c' + n)}</b><span>{t(`u.c${n}d`)}</span>{c && <span className="pc-pr"><progress max={c.chapters.length} value={fait(c)} aria-label={t('u.c' + n)} /><small className="notr">{fait(c)} / {c.chapters.length}</small></span>}</a></li>;
   return (
     <section className="page pc-home">
+      <CoursOnglets actif="aviation" />
       <h1>{t('u.cours')}</h1><p className="lead">{t('u.lead')}</p>
       <p>{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       <ul className="pc-ks">{carte('00', '#/cours/preparatoire', PREPARATOIRE)}{carte('01', '#/cours/meteo', METEO)}{carte('02', '#/cours/mathematiques')}{carte('03', '#/cours/liaison', LIAISON)}</ul>
