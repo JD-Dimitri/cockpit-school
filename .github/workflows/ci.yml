@@ -46,9 +46,9 @@ jobs:
         run: composer install --no-interaction --no-progress
       - name: Tests PHP
         working-directory: backend
-        # Flex ajoute ses recettes à l'installation (dont un phpunit.dist.xml prioritaire) : la configuration du dépôt est donc désignée
+        # Flex réécrit des fichiers du dépôt à l'installation (.env, phpunit.xml.dist, config) : on teste le dépôt, donc on les rétablit
         env: { APP_ENV: test }
-        run: git status --short . ; mkdir -p var && vendor/bin/phpunit -c phpunit.xml.dist
+        run: git checkout -- . && git clean -fdq -e vendor . && mkdir -p var && vendor/bin/phpunit -c phpunit.xml.dist
   migration:
     runs-on: ubuntu-latest
     services:
