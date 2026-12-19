@@ -35,7 +35,8 @@ final class AuthControllerTest extends WebTestCase
     {
         $r = $this->post('/api/register', ['name' => 'Alex', 'email' => 'Alex@Example.org', 'password' => 'decollage2026']);
         self::assertResponseStatusCodeSame(201);
-        self::assertSame(['email' => 'alex@example.org', 'name' => 'Alex'], $r);
+        // « admin » fait partie du contrat depuis le 20/11 (User::toArray) ; un compte créé par inscription n'est jamais administrateur
+        self::assertSame(['email' => 'alex@example.org', 'name' => 'Alex', 'admin' => false], $r);
 
         $this->client->request('GET', '/api/me');
         self::assertResponseIsSuccessful();

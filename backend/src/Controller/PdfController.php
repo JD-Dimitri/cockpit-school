@@ -6,6 +6,7 @@ use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -20,6 +21,22 @@ final class PdfController extends AbstractController
     public function __construct(
         #[Autowire('%kernel.project_dir%/../data')] private readonly string $dataDir,
     ) {
+    }
+
+    /** Volumes des cours (19/12/2026) : PDF préparés par tools/cours_pro/pdf.py (signets, sommaire et liens réels), réservés aux comptes. */
+    #[Route('/api/pdf/volume/{file}', name: 'api_pdf_volume', methods: ['GET'], requirements: ['file' => '(?:[a-z0-9-]+\.pdf|index\.json)'])]
+    public function volume(string $file): BinaryFileResponse
+    {
+        $path = $this->dataDir.'/pdf/'.$file;
+        if (!is_file($path)) {
+            throw new NotFoundHttpException('Volume introuvable.');
+        }
+        $r = new BinaryFileResponse($path);
+        $r->headers->set('Content-Type', str_ends_with($file, '.pdf') ? 'application/pdf' : 'application/json; charset=utf-8');
+        $r->setPrivate();
+        $r->setMaxAge(3600);
+
+        return $r;
     }
 
     #[Route('/api/pdf/cours/{part}/{mod}', name: 'api_pdf_course', methods: ['GET'], requirements: ['part' => '[a-z0-9-]+', 'mod' => '[a-z0-9-]+'], defaults: ['mod' => null])]

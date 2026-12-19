@@ -23,7 +23,8 @@ final class DataControllerTest extends WebTestCase
         self::loggedIn($client);
         $client->request('GET', '/api/data/aircraft');
         self::assertResponseIsSuccessful();
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        // fichier servi (BinaryFileResponse) : le contenu envoyé se lit dans la réponse interne du navigateur de test
+        $data = json_decode($client->getInternalResponse()->getContent(), true);
         self::assertCount(8, $data);
         self::assertSame('Airbus A350-900', $data['a350']['name']);
     }
@@ -65,6 +66,6 @@ final class DataControllerTest extends WebTestCase
         $client->request('GET', '/api/moteur');
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('X-Frame-Options', 'SAMEORIGIN');
-        self::assertStringContainsString('<html', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('<html', $client->getInternalResponse()->getContent());
     }
 }
