@@ -2,6 +2,38 @@
 
 Mis à jour le 07/12/2026 vers 08:15 (Europe/Paris). Précédente version : 04/12/2026.
 
+## BILAN — 19/12/2026 (Europe/Paris) — prioritaire sur toutes les sections plus bas
+
+| Rubrique | État |
+|---|---|
+| Dépôt, branche | `JD-Dimitri/cockpit-school`, `realistic-3d-immersion` |
+| Dernier commit de code | `e937232` |
+| Fusion | `main` contient la branche jusqu'au 18/12 19:34 (PR n° 4). Rien de ce jour n'est fusionné ni déployé. |
+| CI | aucun workflow dans le dépôt, donc aucun résultat |
+| AGENTS.md | absent du dépôt |
+
+**Fait** : lot REFONTE (détail dans `docs/r3di/GO_3D_SUP.md`), gel 3D, audit PRO-00 et audit météo (`docs/pro/PRO.md`).
+
+**Tests exécutés le 19/12**
+
+| Test | Résultat |
+|---|---|
+| `corps_penetration.cjs` | 0 sommet de main dans le corps sur 178 410 (8 695 avant résolution) |
+| `apparence.cjs` | réussi |
+| `e2e_refonte3d` | 56/56 |
+| `e2e_dialogue` | 19/19 |
+| assis, front, parcours, tour | 23/23, 50/50, 36/36, 110/110 |
+| vie_abord, salle3d, cabinelum, vivants, cabine_bagages | 16/16, 10/10, 10/10, 14/14, 12/12 |
+| rafale_crew, poste_fit (version autonome) | réussis |
+| cabine3d, cabine_porte, sens_marche, emb_voir, humains | 10/10, 11/11, 9/9, 48/48, 5/5, sur une version du jour antérieure au commit |
+| **embarquement** | **50/54**, à départager : 53/54 plus tôt dans la journée, relance interrompue |
+| **exterieur3d, vitrages, vigie** | **17/18, 16/17, 27/28** : un échec chacun, non expliqué |
+
+**Prochaine action** : relancer seuls `e2e_embarquement`, `e2e_exterieur3d`, `e2e_vitrages` et `e2e_vigie` ; corriger s'ils échouent encore. Puis lire le cahier des charges GO_PRO_METEO et commencer le bloc COURS.
+Captures de tous les intérieurs : script prêt, jamais exécuté (`tests/capture_interieurs.py`).
+
+**Décisions attendues** : branche PRO ; sculpture de cibles de bouche et de sourcils (exclue par le gel) ; données GPL.
+
 ## BIL_HLIM — 17/12/2026 19:55 (Europe/Paris) — prioritaire sur toutes les sections plus bas
 
 | Rubrique | État |
