@@ -1,7 +1,10 @@
-# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, 15:56 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, 16:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (version PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`.
-- **Dernier commit avant ce bilan** : 314b1bf ; le commit qui contient ce fichier est le point de reprise.
+- **Dernier commit de code** : `412c96b`, poussé ; le commit suivant ne modifie que ce bilan.
+- **État Git** : dossier propre, branche locale et distante identiques.
+- **CI sur 412c96b** : verte (interface, serveur, migration), exécution 50502028857.
+- **Version standalone** : COCKPIT_SCHOOL_PRO_19122026.html (32 Mo), construite depuis ce code et remise à l'auteur ; testée hors ligne avant la dernière correction de turbulence, pas après.
 - **Environnement** : Claude, session utilisée à 92 % (63 % de la semaine). Statut : HORS LIMITE imminent. **REINIT. = 19/12/2026 à 17:40** ; limite hebdomadaire : vendredi 25/12/2026 à 05:00.
 - **Gelée** : `realistic-3d-immersion`. Aucune fusion dans main, aucune mise en production.
 
@@ -19,8 +22,7 @@ Dernière correction : turbulence résiduelle remise à zéro quand il n'y a plu
 1. atmos : échec « vingt minutes plus tard, la zone et son écho ont avancé » (position inchangée ; cause non établie, vent nul à vérifier).
 2. refonte3d : valise tenue pendant le levage (0,13 m et 0,73 m mesurés selon l'essai ; 0,06 m sur l'ancienne version). Régression possible, non exclue.
 3. Relancer seules, sans limite courte : meteo, preparation, radar, atmos.
-4. Vérifier la CI du commit de ce bilan.
-5. Supprimer les arbres de travail temporaires s'ils existent (`git worktree list`).
+4. Supprimer les arbres de travail temporaires s'ils existent (`git worktree list`).
 
 ## Reste ensuite
 Deux parcours Rafale ; villes, fleuves et routes ; CODE SCANNER et documentation développeur ; gestion des élèves. Avatar photo : lot ultérieur.
