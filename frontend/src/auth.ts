@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 const API = 'api/';
 
+import type { CoursD } from './pages/CoursDev';
 /** Seules données d'un élève visibles par l'administrateur (demande de l'auteur, 19/12) : jamais sa progression. */
 export interface Inscrit { email: string; prenom: string; inscrit: string }
 export interface User { email: string; name: string; demo?: boolean; admin?: boolean }
@@ -54,6 +55,7 @@ export const auth = {
   forgot: (email: string) => call<{ message: string }>('password/forgot', { email }),
   reset: (token: string, password: string) => call<{ message: string }>('password/reset', { token, password }),
   devDoc: () => call<{ title: string; html: string }>('developpeur/doc'),
+  devCours: () => call<CoursD>('developpeur/cours'),
   eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),
 };
 
@@ -67,7 +69,7 @@ export function passwordProblem(p: string): string | null {
 type Listener = (u: User | null) => void;
 const listeners = new Set<Listener>();
 declare global {
-  interface Window { __PT_DEMO__?: boolean; __PT_DEV_DOC__?: { title: string; html: string } }
+  interface Window { __PT_DEMO__?: boolean; __PT_DEV_DOC__?: { title: string; html: string }; __PT_DEV_COURS__?: CoursD }
 }
 /**
  * Version autonome (fichier unique, sans serveur) : aucune connexion possible. Elle est construite en

@@ -15,6 +15,8 @@ final class DeveloppeurControllerTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/api/developpeur/doc');
         self::assertResponseStatusCodeSame(401);
+        $client->request('GET', '/api/developpeur/cours');
+        self::assertResponseStatusCodeSame(401);
     }
 
     public function testEleveAutorise(): void
@@ -26,5 +28,8 @@ final class DeveloppeurControllerTest extends WebTestCase
         $doc = json_decode((string) $client->getResponse()->getContent(), true);
         self::assertSame('Comment ce projet a été réalisé ?', $doc['title']);
         self::assertStringContainsString('Three.js', $doc['html']);
+        $client->request('GET', '/api/developpeur/cours');
+        self::assertResponseIsSuccessful();
+        self::assertCount(5, json_decode((string) $client->getResponse()->getContent(), true)['chaines']);
     }
 }

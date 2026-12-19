@@ -53,7 +53,7 @@ def main():
             # espace Développeur : documentation intégrée au fichier (en ligne : /api/developpeur/doc, compte connecté)
             'window.__PT_DEV_DOC__=' + js_string(json.dumps({'title': 'Comment ce projet a été réalisé ?',
                 'html': (ROOT / 'backend/content/developpeur/realisation.html').read_text(encoding='utf-8')}, ensure_ascii=False)) + ';'
-            'window.__PT_DEV_DOC__=JSON.parse(window.__PT_DEV_DOC__);</script>\n')
+            'window.__PT_DEV_DOC__=JSON.parse(window.__PT_DEV_DOC__);window.__PT_DEV_COURS__=JSON.parse(' + js_string((ROOT / 'backend/content/developpeur/cours.json').read_text(encoding='utf-8')) + ');</script>\n')
     html = html.replace('<script type="module" src="app.js"></script>',
                         boot + '<script type="module">' + app.replace('</script', '<\\/script') + '</script>')
     out.write_text(html, encoding='utf-8')

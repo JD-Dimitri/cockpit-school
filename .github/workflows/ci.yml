@@ -24,6 +24,9 @@ jobs:
         run: npx tsc --noEmit > /tmp/tsc.txt || true; cat /tmp/tsc.txt; test "$(grep -c 'error TS' /tmp/tsc.txt)" -le 3
       - run: node build.mjs
         working-directory: frontend
+      - name: Cours développeur identique au code
+        run: python3 tools/scanner/cours.py --verifier
+        working-directory: .
       - name: Contenu des cours, calculs, traductions, liens
         run: node tests/cours_pro.mjs
       - uses: actions/setup-python@v5

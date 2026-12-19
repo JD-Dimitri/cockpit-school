@@ -44,7 +44,7 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   aeroports: (p) => <Airports code={p[0]} />,
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
   admin: () => <Admin />,
-  developpeur: () => <Developpeur />,
+  developpeur: (p) => <Developpeur vue={p[0]} />,
   profil: () => <div className="wrap"><Profil /></div>,
   // Parcours : retiré du menu (demande de l'auteur, 20/11 20:01) ; son contenu est dans le choix des aéronefs du simulateur.
   // La page reste ouverte par son adresse (liens existants, fiches des appareils).

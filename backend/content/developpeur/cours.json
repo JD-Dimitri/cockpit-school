@@ -1,0 +1,427 @@
+{
+ "blocs": {
+  "page": {
+   "titre": "La page Admin (React)",
+   "fichier": "frontend/src/pages/Admin.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 17,
+   "a": 20,
+   "fonction": "Admin",
+   "role": "Quand la page s'affiche, elle demande la liste des inscrits, puis la garde en mémoire avec setList : React redessine alors le tableau.",
+   "partiel": false,
+   "code": "useEffect(() => {\n  if (!user || user.demo || !user.admin) return;\n  auth.eleves().then((r) => (r.ok ? setList(r.data.eleves) : setErr(r.status === 403 ? 'Espace réservé aux administrateurs.' : r.message)));\n}, [user]);"
+  },
+  "api": {
+   "titre": "Le guichet unique vers le serveur",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 59,
+   "a": 59,
+   "fonction": "auth.eleves",
+   "role": "Une seule ligne décrit la demande : quelle adresse appeler et quelle forme aura la réponse.",
+   "partiel": false,
+   "code": "eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),"
+  },
+  "symfony": {
+   "titre": "Le contrôleur (Symfony)",
+   "fichier": "backend/src/Controller/AdminController.php",
+   "langage": "PHP (Symfony)",
+   "de": 18,
+   "a": 22,
+   "fonction": "AdminController::eleves",
+   "role": "Symfony reçoit l'adresse, vérifie le rôle administrateur (security.yaml) et appelle cette fonction, qui répond en JSON.",
+   "partiel": false,
+   "code": "#[Route('/api/admin/eleves', name: 'api_admin_eleves', methods: ['GET'])]\npublic function eleves(UserRepository $users): JsonResponse\n{\n    return new JsonResponse(['eleves' => $users->inscrits()]);\n}"
+  },
+  "bdd": {
+   "titre": "La question posée à la base",
+   "fichier": "backend/src/Repository/UserRepository.php",
+   "langage": "PHP (Symfony)",
+   "de": 30,
+   "a": 39,
+   "fonction": "UserRepository::inscrits",
+   "role": "Doctrine traduit ces lignes en SQL : SELECT email, name, created_at. Trois colonnes, rien de plus.",
+   "partiel": false,
+   "code": "public function inscrits(): array\n{\n    $rows = $this->createQueryBuilder('u')\n        ->select('u.email', 'u.name', 'u.createdAt')\n        ->orderBy('u.createdAt', 'DESC')->addOrderBy('u.id', 'DESC')\n        ->getQuery()->getArrayResult();\n\n    return array_map(static fn (array $r): array => [\n        'email' => $r['email'], 'prenom' => $r['name'], 'inscrit' => $r['createdAt']->format(\\DATE_ATOM),\n    ], $rows);"
+  },
+  "coord": {
+   "titre": "Latitude et longitude → case de la carte",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 25,
+   "a": 25,
+   "fonction": "merc",
+   "role": "La Terre est ronde, la carte est un carré découpé en cases. Cette formule (Mercator) donne le numéro de la case où l'on se trouve.",
+   "partiel": false,
+   "code": "function merc(la, lo){ var n = 1 << Z, s = Math.sin(Math.max(-85, Math.min(85, la)) * D2R); return [(lo + 180) / 360 * n, (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; }"
+  },
+  "tuile": {
+   "titre": "Demander les cases autour de l'avion",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 30,
+   "a": 31,
+   "fonction": "demander",
+   "role": "L'avion est au milieu d'un damier de 3 × 3 cases. Quand il change de case, on en demande neuf nouvelles.",
+   "partiel": false,
+   "code": "function demander(la, lo){ if (!GEO.enLigne || navigator.onLine === false || Math.abs(la) > 80) return; var m = merc(la, lo), cx = Math.floor(m[0]), cy = Math.floor(m[1]); if (JEU && JEU.cx === cx && JEU.cy === cy || att && att.cx === cx && att.cy === cy || performance.now() < tEssai) return;\n  var J = att = { cx: cx, cy: cy, t: {} }, n = 9, ko = false; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) (function(i, j){ tuile(cx + i, cy + j, function(h){ if (!h) ko = true; J.t[i + ',' + j] = h; if (--n) return; if (att !== J) return; att = null; if (ko) { tEssai = performance.now() + 60000; return; } poser(J); }); })(i, j); }"
+  },
+  "lire": {
+   "titre": "Image → altitudes",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 27,
+   "a": 27,
+   "fonction": "tuile",
+   "role": "Chaque case est une image. Sa couleur cache une altitude : rouge × 256 + vert + bleu ÷ 256 − 32 768.",
+   "partiel": true,
+   "code": "for (var i = 0; i < 65536; i++) h[i] = Math.max(0, p[i * 4] * 256 + p[i * 4 + 1] + p[i * 4 + 2] / 256 - 32768);"
+  },
+  "relief": {
+   "titre": "Altitude du sol en un point",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 37,
+   "a": 37,
+   "fonction": "relief",
+   "role": "Trois sources empilées : la grille embarquée (hors ligne), les sommets connus, puis le relief fin s'il est arrivé.",
+   "partiel": false,
+   "code": "function relief(la, lo){ var b = grille(la, lo) + pics(la, lo); b = fine(la, lo, b); return b < 1.5 ? 0 : b; }"
+  },
+  "sol": {
+   "titre": "Hauteur au-dessus du sol",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 59,
+   "a": 59,
+   "fonction": "__PS_MONDE__.etat",
+   "role": "Altitude (au-dessus de la mer) moins terrain = hauteur (au-dessus du sol). Deux notions à ne jamais confondre.",
+   "partiel": true,
+   "code": "GEO.etat = function(){ var h = elevAt(S.lat, S.lon), q = null; try { q = window.__PS_ATM__.sample(S.lat, S.lon, S.alt / FT); } catch (e) {} return { lat: S.lat, lon: S.lon, altitudeM: S.alt, terrainM: h, hauteurM: S.alt - h"
+  },
+  "hublot": {
+   "titre": "Le hublot découpé dans la paroi",
+   "fichier": "frontend/src/legacy-ext/hublots.ts",
+   "langage": "TypeScript",
+   "de": 20,
+   "a": 20,
+   "fonction": "masque du hublot",
+   "role": "Comme un pochoir : la carte graphique marque les points du hublot, et la paroi n'est pas peinte à ces endroits. On voit donc le terrain derrière.",
+   "partiel": false,
+   "code": "m.stencilWrite = true; m.stencilRef = REF; m.stencilFunc = T.AlwaysStencilFunc; m.stencilZPass = T.ReplaceStencilOp; m.stencilFail = T.KeepStencilOp; m.stencilZFail = T.KeepStencilOp; return m; }"
+  },
+  "vol": {
+   "titre": "Pilote automatique : tenir une altitude",
+   "fichier": "frontend/src/engine/flight.ts",
+   "langage": "TypeScript",
+   "de": 185,
+   "a": 185,
+   "fonction": "step",
+   "role": "Écart entre l'altitude demandée et l'altitude réelle (st.alt) : c'est lui qui décide de monter ou de descendre.",
+   "partiel": false,
+   "code": "const altE = AP.alt * FT - (env.airliner && MI ? env.altInd() : st.alt), vsMax = (AP.vs || 1800) * FT / 60,"
+  },
+  "oeil": {
+   "titre": "L'observateur au sol regarde l'avion",
+   "fichier": "frontend/src/legacy-ext/vuesol.ts",
+   "langage": "TypeScript",
+   "de": 40,
+   "a": 40,
+   "fonction": "caméra au sol",
+   "role": "Position verticale de l'œil par rapport à l'avion. Le dernier terme, d² ÷ 2R, est la courbure de la Terre.",
+   "partiel": false,
+   "code": "var y = elevAt(SO.o.lat, SO.o.lon) + SO.o.eye - S.alt - d * d / (2 * RE), D3 = Math.hypot(d, y - A.yOff); SO.d = D3;"
+  },
+  "cache": {
+   "titre": "L'avion est-il caché ?",
+   "fichier": "frontend/src/legacy-ext/vuesol.ts",
+   "langage": "TypeScript",
+   "de": 24,
+   "a": 24,
+   "fonction": "raison du masquage",
+   "role": "On demande au monde si une montagne coupe la ligne entre l'œil et l'avion.",
+   "partiel": false,
+   "code": "if (M && M.obstacle([SO.o.lat, SO.o.lon, z0], [S.lat, S.lon, S.alt]) != null) c = 'caché par le relief ou l\\'horizon';"
+  },
+  "obst": {
+   "titre": "Suivre la ligne de vue",
+   "fichier": "frontend/src/legacy-ext/relief.ts",
+   "langage": "TypeScript",
+   "de": 57,
+   "a": 57,
+   "fonction": "__PS_MONDE__.obstacle",
+   "role": "On avance pas à pas de l'œil vers l'avion, et on compare la hauteur de la ligne à celle du sol.",
+   "partiel": true,
+   "code": "GEO.obstacle = function(a, b){ var d = gcKm(a[0], a[1], b[0], b[1]) * 1000, n = Math.max(12, Math.min(220, Math.round(d / 500))); for (var i = 1; i < n; i++) { var t = i / n, p = gcFrac(a[0], a[1], b[0], b[1], t), x = d * t, y = a[2] + (b[2] - a[2]) * t - x"
+  },
+  "pluie": {
+   "titre": "La météo allume la pluie",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 238,
+   "a": 238,
+   "fonction": "boucle des précipitations",
+   "role": "La météo donne une intensité. Au-dessus de 0,05, les gouttes sont dessinées.",
+   "partiel": false,
+   "code": "rain.visible = rainA > 0.05; snow.visible = snowA > 0.05 || hail;"
+  },
+  "goutte": {
+   "titre": "Chaque goutte est contrôlée",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 255,
+   "a": 255,
+   "fonction": "boucle des gouttes",
+   "role": "Une goutte abritée est envoyée très loin sous la terre : elle existe encore, mais on ne la voit plus.",
+   "partiel": false,
+   "code": "if (abrite(x, y, z, x - vr.x / ln * L, y - vr.y / ln * L, z - vr.z / ln * L)) { NB++; rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }"
+  },
+  "abri": {
+   "titre": "Suis-je à l'abri ?",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 190,
+   "a": 190,
+   "fonction": "abrite",
+   "role": "Deux abris possibles : la coque de l'avion, ou le toit du bâtiment où l'on marche.",
+   "partiel": false,
+   "code": "function abrite(x, y, z, X, Y, Z){ return dansCoque(x, y, z, X, Y, Z) || !!roof && x > roof.min.x && x < roof.max.x && z > roof.min.z && z < roof.max.z && Math.min(y, Y) < roof.max.y; }"
+  },
+  "coque": {
+   "titre": "Le test du cylindre",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 183,
+   "a": 186,
+   "fonction": "dansCoque",
+   "role": "La cabine est comparée à un cylindre. Si le trait de la goutte passe plus près de l'axe que le rayon, elle traverserait la coque : refusée. On compare des carrés pour éviter une racine carrée.",
+   "partiel": false,
+   "code": "function dansCoque(x, y, z, X, Y, Z){ v0.set(x, y, z).applyQuaternion(qInv); v1.set(X, Y, Z).applyQuaternion(qInv); if (Math.max(v0.z, v1.z) < HC.z0 || Math.min(v0.z, v1.z) > HC.z1) return false;\n    var ax = v0.x, ay = v0.y - HC.y, dx = v1.x - v0.x, dy = v1.y - v0.y, n = dx * dx + dy * dy, dz = v1.z - v0.z, ta = 0, tb = 1;\n    if (Math.abs(dz) > 1e-6) { var t0 = (HC.z0 - v0.z) / dz, t1 = (HC.z1 - v0.z) / dz; ta = Math.max(0, Math.min(t0, t1)); tb = Math.min(1, Math.max(t0, t1)); }\n    var t = n > 1e-9 ? Math.max(ta, Math.min(tb, -(ax * dx + ay * dy) / n)) : ta, px = ax + dx * t, py = ay + dy * t; return px * px + py * py < HC.r2; }"
+  },
+  "choix": {
+   "titre": "Ton choix dans « Mon profil pilote »",
+   "fichier": "frontend/src/pages/Profil.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 27,
+   "a": 27,
+   "fonction": "Profil",
+   "role": "Le personnage est un choix explicite. Le prénom ne décide jamais.",
+   "partiel": true,
+   "code": "<input type=\"radio\" name=\"avatar\" value={k} checked={p.avatar === k} onChange={() => maj({ avatar: k })} />"
+  },
+  "pref": {
+   "titre": "Enregistrer sur le compte",
+   "fichier": "frontend/src/prefs.ts",
+   "langage": "TypeScript",
+   "de": 15,
+   "a": 19,
+   "fonction": "prefs.ecrire",
+   "role": "D'abord sur l'appareil, puis sur le serveur si tu es connecté. Sans réseau, rien n'est perdu.",
+   "partiel": true,
+   "code": "async ecrire(k: CleP, data: unknown): Promise<'compte' | 'appareil'> {\n  try { localStorage.setItem(loc(k), JSON.stringify(data)); } catch { /* stockage indisponible */ }\n  if (!(await connecte())) return 'appareil';\n  try { const r = await fetch('api/v1/preferences/' + k, { method: 'PUT', credentials: 'same-origin', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ data }) }); return r.ok ? 'compte' : 'appareil'; } catch { return 'appareil'; }\n}"
+  },
+  "lirep": {
+   "titre": "Le simulateur relit le profil",
+   "fichier": "frontend/src/legacy-ext/profil.ts",
+   "langage": "TypeScript",
+   "de": 8,
+   "a": 8,
+   "fonction": "chargement du profil",
+   "role": "Le simulateur vit dans une page à l'intérieur de la page. Il demande le profil à sa page parente.",
+   "partiel": false,
+   "code": "try { parent.__PS_PREFS__ && parent.__PS_PREFS__.lire('profil').then(function(d){ if (d) pose(d); }); } catch (e) {}"
+  },
+  "equip": {
+   "titre": "Ton nom dans l'équipage",
+   "fichier": "frontend/src/legacy-ext/profil.ts",
+   "langage": "TypeScript",
+   "de": 12,
+   "a": 12,
+   "fonction": "__PS_CREW__",
+   "role": "La fonction d'origine donne l'équipage ; celle-ci y place ton nom, au rôle choisi. C'est le principe du décorateur.",
+   "partiel": false,
+   "code": "window.__PS_CREW__ = function(k){ var c = c0(k), n = nom(); if (n && c) { var r = P.d.role === 'opl' ? 'opl' : 'cdb'; if (c[r] !== n) c[r] = n; } return c; };"
+  }
+ },
+ "chaines": [
+  {
+   "id": "react",
+   "titre": "REACT → API → SYMFONY → BASE DE DONNÉES",
+   "intro": "Le trajet d'une demande, du bouton jusqu'à la base, puis le retour. C'est la chaîne la plus courante du métier.",
+   "liens": [
+    {
+     "de": "page",
+     "vers": "api",
+     "statut": "observé",
+     "preuve": "eleves",
+     "donnees": "aucune donnée envoyée ; en retour, une liste",
+     "mecanisme": "appel de fonction, réponse plus tard (promesse)",
+     "explication": "La page ne connaît ni l'adresse ni le serveur. Elle dit seulement « donne-moi les élèves ». Le mot .then signifie : quand la réponse arrive, fais ceci."
+    },
+    {
+     "de": "api",
+     "vers": "symfony",
+     "statut": "observé",
+     "preuve": "admin/eleves",
+     "donnees": "requête HTTP GET + cookie de session",
+     "mecanisme": "réseau (HTTP)",
+     "explication": "Les deux programmes sont sur deux ordinateurs différents. Leur seul point commun est ce texte : l'adresse. Si l'un la change sans l'autre, le lien casse : erreur 404."
+    },
+    {
+     "de": "symfony",
+     "vers": "bdd",
+     "statut": "observé",
+     "preuve": "inscrits",
+     "donnees": "aucune ; en retour, un tableau PHP",
+     "mecanisme": "appel de méthode (injection de dépendances)",
+     "explication": "Le contrôleur ne parle pas à la base. Il demande à un spécialiste, le « repository ». Symfony le lui fournit tout seul, parce qu'il est écrit dans les paramètres."
+    }
+   ]
+  },
+  {
+   "id": "carte",
+   "titre": "CARTE → COORDONNÉES → TERRAIN 3D → HUBLOT",
+   "intro": "Comment une latitude et une longitude deviennent la montagne que tu vois par le hublot.",
+   "liens": [
+    {
+     "de": "tuile",
+     "vers": "coord",
+     "statut": "observé",
+     "preuve": "merc(",
+     "donnees": "latitude et longitude en degrés",
+     "mecanisme": "appel de fonction",
+     "explication": "Avant de demander une image, il faut savoir laquelle. La fonction rend deux nombres : colonne et ligne."
+    },
+    {
+     "de": "tuile",
+     "vers": "lire",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "numéro de case, puis image",
+     "mecanisme": "téléchargement, puis lecture des pixels",
+     "explication": "Entre les deux, le navigateur télécharge l'image. Quand elle est là, on lit ses 65 536 points un par un."
+    },
+    {
+     "de": "lire",
+     "vers": "relief",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "65 536 altitudes en mètres",
+     "mecanisme": "tableau gardé en mémoire",
+     "explication": "Les altitudes lues servent à la couche « fine » du relief. Sans connexion, cette couche manque et la grille embarquée suffit."
+    },
+    {
+     "de": "relief",
+     "vers": "hublot",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "forme du terrain",
+     "mecanisme": "dessin par la carte graphique",
+     "explication": "Aucun appel direct : le terrain est dessiné d'abord, puis la paroi avec un trou à l'endroit du hublot. Ton œil fait le lien."
+    }
+   ]
+  },
+  {
+   "id": "vol",
+   "titre": "MOTEUR DE VOL → ALTITUDE → VUE DU SOL",
+   "intro": "Le même nombre, l'altitude, sert au pilote automatique, au calcul de hauteur et à la personne qui regarde du sol.",
+   "liens": [
+    {
+     "de": "vol",
+     "vers": "sol",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "altitude en mètres",
+     "mecanisme": "état partagé (st.alt dans ce module, S.alt dans le simulateur)",
+     "explication": "Le moteur change l'altitude, les autres la lisent. Un seul module écrit, beaucoup lisent : c'est ce qui évite les incohérences."
+    },
+    {
+     "de": "sol",
+     "vers": "oeil",
+     "statut": "observé",
+     "preuve": "S.alt",
+     "donnees": "altitude et position de l'avion",
+     "mecanisme": "lecture du même état",
+     "explication": "Les deux blocs lisent S.alt. Si chacun gardait sa copie, l'avion serait à deux endroits à la fois."
+    },
+    {
+     "de": "cache",
+     "vers": "obst",
+     "statut": "observé",
+     "preuve": "obstacle",
+     "donnees": "deux points : l'œil et l'avion",
+     "mecanisme": "appel de fonction, réponse oui ou non",
+     "explication": "La vue au sol ne sait rien des montagnes. Elle pose la question au module du monde, qui répond."
+    }
+   ]
+  },
+  {
+   "id": "pluie",
+   "titre": "MÉTÉO → PARTICULES → COLLISION VITRAGE",
+   "intro": "Pourquoi il pleut sur la vitre, mais jamais dans la cabine.",
+   "liens": [
+    {
+     "de": "pluie",
+     "vers": "goutte",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "visible ou non, intensité",
+     "mecanisme": "même boucle, à chaque image",
+     "explication": "Si la pluie est visible, la boucle passe sur chaque goutte, environ 60 fois par seconde."
+    },
+    {
+     "de": "goutte",
+     "vers": "abri",
+     "statut": "observé",
+     "preuve": "abrite(",
+     "donnees": "deux points : début et fin du trait de pluie",
+     "mecanisme": "appel de fonction, réponse vrai ou faux",
+     "explication": "On teste un trait et non un point : une goutte rapide pourrait sinon sauter par-dessus la paroi entre deux images."
+    },
+    {
+     "de": "abri",
+     "vers": "coque",
+     "statut": "observé",
+     "preuve": "dansCoque(",
+     "donnees": "les mêmes six nombres",
+     "mecanisme": "appel de fonction",
+     "explication": "Le signe || veut dire « ou ». Si la coque protège déjà, l'ordinateur ne teste même pas le toit."
+    }
+   ]
+  },
+  {
+   "id": "profil",
+   "titre": "COMPTE → PROFIL → AVATAR → ÉQUIPAGE",
+   "intro": "Comment ton choix arrive jusqu'au siège du pilote.",
+   "liens": [
+    {
+     "de": "choix",
+     "vers": "pref",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "nom, personnage, rôle",
+     "mecanisme": "bouton Enregistrer",
+     "explication": "Le formulaire garde ton choix en mémoire. Il n'est écrit qu'au moment où tu enregistres."
+    },
+    {
+     "de": "pref",
+     "vers": "lirep",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "le profil, en texte JSON",
+     "mecanisme": "stockage, puis relecture",
+     "explication": "L'un écrit, l'autre lit plus tard, parfois un autre jour. Le compte sert de boîte aux lettres."
+    },
+    {
+     "de": "lirep",
+     "vers": "equip",
+     "statut": "schéma",
+     "preuve": null,
+     "donnees": "P.d, le profil chargé",
+     "mecanisme": "variable partagée du module",
+     "explication": "La fonction pose(d) range le profil dans P.d ; celle-ci le relit à chaque fois qu'on demande l'équipage."
+    }
+   ]
+  }
+ ]
+}

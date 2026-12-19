@@ -24,4 +24,11 @@ final class DeveloppeurController
 
         return new JsonResponse(['title' => 'Comment ce projet a été réalisé ?', 'html' => $html]);
     }
+
+    /** Cours développeur : extraits du vrai code et leurs liens, construits par tools/scanner/cours.py. */
+    #[Route('/api/developpeur/cours', name: 'api_developpeur_cours', methods: ['GET'])]
+    public function cours(): JsonResponse
+    {
+        return JsonResponse::fromJsonString((string) file_get_contents($this->dir.'/cours.json'));
+    }
 }

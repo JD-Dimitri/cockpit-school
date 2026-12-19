@@ -36,6 +36,7 @@ def serveur(ctx, connecte=True, admin=False):
         if not etat['connecte']: return r.fulfill(status=401, json={'message': 'Connexion requise.'})
         r.fulfill(json={'title': 'Comment ce projet a été réalisé ?', 'html': (ROOT / 'backend/content/developpeur/realisation.html').read_text(encoding='utf-8')})
     ctx.route('**/api/developpeur/doc', dev_doc)
+    ctx.route('**/api/developpeur/cours', lambda r: r.fulfill(status=200 if etat['connecte'] else 401, content_type='application/json', body=(ROOT / 'backend/content/developpeur/cours.json').read_text(encoding='utf-8') if etat['connecte'] else '{"message":"Connexion requise."}'))
     def eleves(r):   # AdminController : 401 sans compte, 403 pour un élève (access_control ^/api/admin → ROLE_ADMIN)
         if not etat['connecte']: return r.fulfill(status=401, json={'message': 'Connectez-vous.'})
         if not QUI['admin']: return r.fulfill(status=403, json={'message': 'Accès refusé.'})
