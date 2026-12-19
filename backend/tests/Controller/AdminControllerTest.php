@@ -14,7 +14,7 @@ final class AdminControllerTest extends WebTestCase
     public function testVisiteurRefuse(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/api/admin/doc');
+        $client->request('GET', '/api/admin/eleves');
         self::assertResponseStatusCodeSame(401);
     }
 
@@ -22,7 +22,7 @@ final class AdminControllerTest extends WebTestCase
     {
         $client = static::createClient();
         self::loggedIn($client);
-        $client->request('GET', '/api/admin/doc');
+        $client->request('GET', '/api/admin/eleves');
         self::assertResponseStatusCodeSame(403);
         $client->request('GET', '/api/me');
         self::assertFalse(json_decode((string) $client->getResponse()->getContent(), true)['admin']);
@@ -35,11 +35,16 @@ final class AdminControllerTest extends WebTestCase
         $u->setRoles(['ROLE_ADMIN']);
         static::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($u);
-        $client->request('GET', '/api/admin/doc');
+        $client->request('GET', '/api/admin/eleves');
         self::assertResponseIsSuccessful();
-        $doc = json_decode((string) $client->getResponse()->getContent(), true);
-        self::assertSame('Comment ce projet a été réalisé ?', $doc['title']);
-        self::assertStringContainsString('Three.js', $doc['html']);
+        $eleves = json_decode((string) $client->getResponse()->getContent(), true)['eleves'];
+        self::assertCount(1, $eleves);
+        // Règle de l'auteur : e-mail, prénom, date d'inscription, et RIEN d'autre (ni progression, ni rôle, ni mot de passe).
+        self::assertSame(['email', 'prenom', 'inscrit'], array_keys($eleves[0]));
+        self::assertSame('eleve@example.org', $eleves[0]['email']);
+        self::assertNotFalse(\DateTimeImmutable::createFromFormat(\DATE_ATOM, $eleves[0]['inscrit']));
+        $client->request('GET', '/api/admin/doc');
+        self::assertResponseStatusCodeSame(404);
         $client->request('GET', '/api/me');
         self::assertTrue(json_decode((string) $client->getResponse()->getContent(), true)['admin']);
     }

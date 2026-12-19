@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 
 const API = 'api/';
 
+/** Seules données d'un élève visibles par l'administrateur (demande de l'auteur, 19/12) : jamais sa progression. */
+export interface Inscrit { email: string; prenom: string; inscrit: string }
 export interface User { email: string; name: string; demo?: boolean; admin?: boolean }
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
@@ -51,7 +53,8 @@ export const auth = {
   register: (name: string, email: string, password: string) => call<User>('register', { name, email, password }),
   forgot: (email: string) => call<{ message: string }>('password/forgot', { email }),
   reset: (token: string, password: string) => call<{ message: string }>('password/reset', { token, password }),
-  adminDoc: () => call<{ title: string; html: string }>('admin/doc'),
+  devDoc: () => call<{ title: string; html: string }>('developpeur/doc'),
+  eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),
 };
 
 /** Règle de mot de passe, identique côté serveur (Assert\Length(min: 10) + PasswordStrength). */
@@ -64,7 +67,7 @@ export function passwordProblem(p: string): string | null {
 type Listener = (u: User | null) => void;
 const listeners = new Set<Listener>();
 declare global {
-  interface Window { __PT_DEMO__?: boolean; __PT_ADMIN_DOC__?: { title: string; html: string } }
+  interface Window { __PT_DEMO__?: boolean; __PT_DEV_DOC__?: { title: string; html: string } }
 }
 /**
  * Version autonome (fichier unique, sans serveur) : aucune connexion possible. Elle est construite en

@@ -11,7 +11,7 @@ Chaque partie dit ce qui a été fait, pourquoi, et ce qu'il faut en retenir pou
 <li><a href="#" data-to="d-legacy">Faire vivre l'ancien moteur dans le nouveau site</a></li>
 <li><a href="#" data-to="d-meteo-radio">Météo et radio : étendre sans casser</a></li>
 <li><a href="#" data-to="d-donnees">Les données : ne jamais rien inventer</a></li>
-<li><a href="#" data-to="d-comptes">Comptes, sécurité et espace Admin</a></li>
+<li><a href="#" data-to="d-comptes">Comptes, sécurité, espaces Développeur et Admin</a></li>
 <li><a href="#" data-to="d-cours">Les cours, les exercices et les PDF</a></li>
 <li><a href="#" data-to="d-tests">Les tests : prouver que ça marche</a></li>
 <li><a href="#" data-to="d-autonome">La version autonome (un seul fichier)</a></li>
@@ -187,7 +187,7 @@ donc un <b>statut</b> :</p>
 <p>Quelques règles sont fixes : aucune voix réelle d'équipage n'est fabriquée, aucune image d'accident ou de victime n'est utilisée, et les
 marques des compagnies sont fictives (Aéralis, Vectra…).</p>
 
-<h2 id="d-comptes">9. Comptes, sécurité et espace Admin</h2>
+<h2 id="d-comptes">9. Comptes, sécurité, espaces Développeur et Admin</h2>
 <ul>
 <li><b>Mots de passe</b> : jamais stockés en clair. Symfony les hache avec l'algorithme « auto » (aujourd'hui bcrypt ou argon2).</li>
 <li><b>Session</b> : un cookie <code>HttpOnly</code> posé par le serveur. Le JavaScript de la page ne peut pas le lire, ce qui limite les vols de
@@ -197,7 +197,9 @@ session.</li>
 existe ou non, pour ne pas révéler qui est inscrit.</li>
 <li><b>Contrôle d'accès côté serveur</b> (<code>security.yaml</code>, <code>access_control</code>) : sans compte, l'API refuse les données, le
 moteur et les PDF. Masquer un bouton dans React ne protège rien, car n'importe qui peut appeler l'API directement.</li>
-<li><b>Espace Admin</b> : rôle <code>ROLE_ADMIN</code>. La route <code>/api/admin/…</code> répond 401 sans compte, 403 pour un élève et 200 pour un
+<li><b>Espace Développeur</b> : cette documentation, ouverte à tout compte connecté (<code>/api/developpeur/doc</code>).</li>
+<li><b>Espace Admin</b> : il sert à gérer le site, pas à surveiller les élèves. Il affiche seulement l'e-mail, le prénom et la date
+d'inscription ; jamais la progression ni les résultats. Rôle <code>ROLE_ADMIN</code>. La route <code>/api/admin/…</code> répond 401 sans compte, 403 pour un élève et 200 pour un
 administrateur. Le premier administrateur est créé en ligne de commande, et le mot de passe est tapé au clavier, masqué :</li>
 </ul>
 <pre><code>php bin/console app:admin:create vous@cockpitschool.com</code></pre>
@@ -225,8 +227,8 @@ de frappe dans un corrigé fait perdre la confiance d'un élève.</div>
 </table>
 <p>Pour tester l'interface sans serveur Symfony, un <b>serveur simulé</b> (<code>tests/serveur_simule.py</code>) répond comme les vrais
 contrôleurs. Il ne remplace pas les tests PHPUnit. Une règle est fixe : <b>on ne remplace jamais une vraie dépendance par un faux pour
-déclarer un test réussi</b>. Les tests PHPUnit sont écrits, mais ils n'ont pas encore été exécutés : les bibliothèques PHP (Packagist)
-étaient inaccessibles dans l'environnement de développement. Ils seront lancés lors de l'installation chez o2switch.</p>
+déclarer un test réussi</b>. Les tests PHPUnit sont exécutés à chaque envoi sur GitHub (GitHub Actions), avec les migrations
+rejouées sur une vraie base MariaDB.</p>
 
 <h2 id="d-autonome">12. La version autonome (un seul fichier)</h2>
 <p><code>tools/standalone.py</code> fabrique un seul fichier HTML d'environ 4,5 Mo. Il contient le CSS, le JavaScript, Three.js, toutes les

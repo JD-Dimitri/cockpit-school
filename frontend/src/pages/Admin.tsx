@@ -1,38 +1,52 @@
 import { useEffect, useState } from 'react';
-import { auth, useUser } from '../auth';
+import { auth, useUser, type Inscrit } from '../auth';
+import { useLang } from '../i18n';
 
 /**
- * Espace administrateur : documentation interne « Comment ce projet a été réalisé ? ».
- * En ligne, le texte vient de /api/admin/doc, réservé à ROLE_ADMIN par le serveur (un élève reçoit 403) : il n'est pas
- * dans le code de l'interface. Version autonome (démonstration de l'auteur) : texte intégré au fichier.
+ * Espace administrateur (demande de l'auteur, 19/12/2026) : gérer le site, pas les élèves.
+ * Seules trois données par compte : e-mail, prénom, date d'inscription. Ni progression, ni notes, ni résultats.
+ * Maintenance et modification du projet : prévues plus tard, annoncées comme telles, sans faux bouton.
+ * L'accès est contrôlé par le serveur (/api/admin/… : ROLE_ADMIN).
  */
 export function Admin() {
   const user = useUser();
-  const [doc, setDoc] = useState<{ title: string; html: string } | null>(window.__PT_ADMIN_DOC__ ?? null);
+  const [lang] = useLang();
+  const [list, setList] = useState<Inscrit[] | null>(null);
   const [err, setErr] = useState('');
+  const [q, setQ] = useState('');
   useEffect(() => {
-    if (doc || !user || user.demo) return;
-    auth.adminDoc().then((r) => (r.ok ? setDoc(r.data) : setErr(r.status === 403 ? 'Espace réservé aux administrateurs.' : r.message)));
+    if (!user || user.demo || !user.admin) return;
+    auth.eleves().then((r) => (r.ok ? setList(r.data.eleves) : setErr(r.status === 403 ? 'Espace réservé aux administrateurs.' : r.message)));
   }, [user]);
-  useEffect(() => {
-    // sommaire : ancres internes sans changer la route (#/admin)
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest('a[data-to]') as HTMLAnchorElement | null;
-      if (!a) return;
-      e.preventDefault();
-      document.getElementById(a.dataset.to!)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
-  }, []);
   if (user && !user.admin) return <section className="page"><h1>Admin</h1><p>Espace réservé aux administrateurs.</p></section>;
-  if (err) return <section className="page"><h1>Admin</h1><p role="alert">{err}</p></section>;
-  if (!doc) return <p className="page">Chargement…</p>;
+  const k = q.trim().toLowerCase();
+  const seen = (list ?? []).filter((e) => !k || (e.email + ' ' + e.prenom).toLowerCase().includes(k));
   return (
-    <section className="page course admin-doc">
-      <p className="crumb">Espace administrateur · documentation interne</p>
-      <h1>{doc.title}</h1>
-      <article className="body" dangerouslySetInnerHTML={{ __html: doc.html }} />
+    <section className="page admin">
+      <h1>Admin</h1>
+      <h2>Élèves inscrits</h2>
+      <p className="crumb">E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.</p>
+      {err && <p role="alert">{err}</p>}
+      {user?.demo && <p>La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.</p>}
+      {!user?.demo && !err && !list && <p>Chargement…</p>}
+      {list && (
+        <>
+          <label className="admin-q">Rechercher <input type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label>
+          <div className="admin-t">
+            <table>
+              <thead><tr><th>E-mail</th><th>Prénom</th><th>Date d'inscription</th></tr></thead>
+              <tbody translate="no">
+                {seen.map((e) => <tr key={e.email}><td>{e.email}</td><td>{e.prenom}</td><td>{new Date(e.inscrit).toLocaleDateString(lang)}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          {!seen.length && <p>Aucun élève trouvé.</p>}
+        </>
+      )}
+      <h2>Maintenance du site</h2>
+      <p>À venir : mettre le site en maintenance, puis le rouvrir.</p>
+      <h2>Modifier le projet</h2>
+      <p>À définir.</p>
     </section>
   );
 }

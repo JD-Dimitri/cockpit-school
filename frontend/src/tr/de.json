@@ -1929,5 +1929,18 @@
 "🧳 Écran d'embarquement": "🧳 Boarding-Anzeige",
 "🪑 Table": "🪑 Tisch",
 "🪟 Fenêtre": "🪟 Fenster",
-"🪟 Vitres": "🪟 Scheiben"
+"🪟 Vitres": "🪟 Scheiben",
+"Espace réservé aux administrateurs.": "Nur für Administratoren.",
+"Élèves inscrits": "Registrierte Schüler",
+"E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.": "Nur E-Mail, Vorname und Anmeldedatum. Die Arbeit der Schüler ist hier nicht sichtbar.",
+"La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.": "Die Schülerliste gibt es auf der Online-Website, nicht in der Offline-Version.",
+"Date d'inscription": "Anmeldedatum",
+"Prénom": "Vorname",
+"Aucun élève trouvé.": "Kein Schüler gefunden.",
+"Maintenance du site": "Wartung der Website",
+"À venir : mettre le site en maintenance, puis le rouvrir.": "Später: Website in den Wartungsmodus versetzen und wieder öffnen.",
+"Modifier le projet": "Projekt bearbeiten",
+"À définir.": "Noch festzulegen.",
+"Espace développeur · documentation": "Entwicklerbereich · Dokumentation",
+"Comment ce projet a été réalisé ?": "Wie wurde dieses Projekt umgesetzt?"
 }

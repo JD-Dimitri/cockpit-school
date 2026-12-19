@@ -50,10 +50,10 @@ def main():
             # --profil "Nom:m" ou "Nom:f" : profil pilote proposé au premier lancement de ce fichier (choix explicite de l'auteur, jamais déduit)
             + ("try{if(!localStorage.getItem('ps-pref-profil'))localStorage.setItem('ps-pref-profil'," + js_string(json.dumps({'nom': profil[0], 'avatar': profil[1], 'role': 'cdb', 'niveau': 'debut'}, ensure_ascii=False)) + ')}catch(e){};' if profil else '') +
             'window.__PT_DEMO__=true;'
-            # espace Admin : documentation interne intégrée seulement dans ce fichier d'essai (en ligne : /api/admin/doc, ROLE_ADMIN)
-            'window.__PT_ADMIN_DOC__=' + js_string(json.dumps({'title': 'Comment ce projet a été réalisé ?',
-                'html': (ROOT / 'backend/content/admin/realisation.html').read_text(encoding='utf-8')}, ensure_ascii=False)) + ';'
-            'window.__PT_ADMIN_DOC__=JSON.parse(window.__PT_ADMIN_DOC__);</script>\n')
+            # espace Développeur : documentation intégrée au fichier (en ligne : /api/developpeur/doc, compte connecté)
+            'window.__PT_DEV_DOC__=' + js_string(json.dumps({'title': 'Comment ce projet a été réalisé ?',
+                'html': (ROOT / 'backend/content/developpeur/realisation.html').read_text(encoding='utf-8')}, ensure_ascii=False)) + ';'
+            'window.__PT_DEV_DOC__=JSON.parse(window.__PT_DEV_DOC__);</script>\n')
     html = html.replace('<script type="module" src="app.js"></script>',
                         boot + '<script type="module">' + app.replace('</script', '<\\/script') + '</script>')
     out.write_text(html, encoding='utf-8')

@@ -1929,5 +1929,18 @@
 "🧳 Écran d'embarquement": "🧳 Schermo d'imbarco",
 "🪑 Table": "🪑 Tavolo",
 "🪟 Fenêtre": "🪟 Finestra",
-"🪟 Vitres": "🪟 Vetrate"
+"🪟 Vitres": "🪟 Vetrate",
+"Espace réservé aux administrateurs.": "Area riservata agli amministratori.",
+"Élèves inscrits": "Allievi iscritti",
+"E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.": "Solo e-mail, nome e data di iscrizione. Il lavoro degli allievi non è visibile qui.",
+"La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.": "L'elenco degli allievi è disponibile sul sito online, non nella versione offline.",
+"Date d'inscription": "Data di iscrizione",
+"Prénom": "Nome",
+"Aucun élève trouvé.": "Nessun allievo trovato.",
+"Maintenance du site": "Manutenzione del sito",
+"À venir : mettre le site en maintenance, puis le rouvrir.": "In arrivo: mettere il sito in manutenzione e poi riaprirlo.",
+"Modifier le projet": "Modificare il progetto",
+"À définir.": "Da definire.",
+"Espace développeur · documentation": "Area sviluppatore · documentazione",
+"Comment ce projet a été réalisé ?": "Come è stato realizzato questo progetto?"
 }

@@ -75,12 +75,12 @@ a.card:hover { border-color: var(--cy); }
 .course .body img, .course .body svg { max-width: 100%; height: auto; }
 .course .body table { border-collapse: collapse; display: block; overflow-x: auto; }
 .course .body td, .course .body th { border: 1px solid var(--line); padding: 4px 8px; }
-/* documentation Admin : blocs de code et sommaire */
-.admin-doc pre { background: #0b1520; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
-.admin-doc code { font-size: 13px; }
-.admin-doc .toc { columns: 2 240px; padding-left: 20px; }
-.admin-doc .toc a { color: var(--cy); }
-.admin-doc h2 { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); }
+/* documentation Développeur : blocs de code et sommaire */
+.dev-doc pre { background: #0b1520; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: 13px; line-height: 1.45; }
+.dev-doc code { font-size: 13px; }
+.dev-doc .toc { columns: 2 240px; padding-left: 20px; }
+.dev-doc .toc a { color: var(--cy); }
+.dev-doc h2 { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); }
 .quiz { margin-top: 28px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
 .quiz h3 { margin: 0 0 8px; font: 600 18px var(--cond); }
 .quiz fieldset { border: 0; padding: 0; margin: 0 0 16px; }
@@ -423,3 +423,11 @@ h1, h2, .titlebar h1, .titlebar h2 { letter-spacing: .06em; }
 /* profil pilote */
 .av-l{border:0;padding:0;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap}.av-l label{display:grid;justify-items:center;gap:6px;padding:10px 14px;border:2px solid #b8c4cc;border-radius:10px;cursor:pointer;background:#eef3f6;color:#16232c}.av-l label.on{border-color:#1463c4;box-shadow:0 0 0 2px #1463c455}.av-l img{height:190px;width:auto}.profil select{min-height:44px;font-size:16px;padding:4px 10px}
 .profil,.profil label,.profil legend,.profil [role=status],.profil .wp-t{color:#16232c}.profil .wp-t{border-collapse:collapse;width:min(520px,100%)}.profil .wp-t th{text-align:left;font-weight:600}.profil .wp-t th,.profil .wp-t td{padding:8px 10px;border-bottom:1px solid #d5dde2}
+
+/* 19/12 : « ← Retour » dans l'en-tête de toutes les pages, liste des inscrits de l'espace Admin */
+.back { font: inherit; font-size: 14px; color: inherit; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 7px 11px; min-height: 36px; white-space: nowrap; cursor: pointer; }
+.back:hover { border-color: var(--cy); } .back:focus-visible { outline: 2px solid var(--cy); outline-offset: 2px; }
+.admin h2 { margin-top: 32px; } .admin-t { overflow-x: auto; margin-top: 12px; }
+.admin-t table { border-collapse: collapse; width: 100%; } .admin-t th, .admin-t td { text-align: start; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+/* téléphone : avec « Retour », le nom du site est réduit à son symbole (l'en-tête tient dans l'écran) */
+@media (max-width: 520px) { .top .back + .brand .brand-name { display: none; } }

@@ -1,0 +1,49 @@
+# AGENTS.md — COCKPIT SCHOOL – PLANE SIMULATOR
+
+Règles pour tout assistant ou développeur qui intervient sur ce dépôt. Elles reprennent les instructions permanentes de l'auteur (JD Dimitri) et J3DS AI SYNC. En cas de conflit, la dernière consigne écrite de l'auteur l'emporte.
+
+## Commencer
+1. Lire ce fichier, puis `BILAN_BASCULE_HORS_LIMITE.md`, puis `docs/pro/PRO.md` et les directives `docs/pro/GO_PRO_*.md`.
+2. `git fetch`, `git status`, branche active, dernier commit distant, divergences, derniers résultats GitHub Actions.
+3. Comparer avant de modifier. Ne jamais supposer que sa copie est la plus récente, ni refaire ce qui existe.
+
+GitHub est la source de vérité. Plusieurs assistants travaillent sur ce projet : **un seul à la fois**.
+
+## Branches
+- Développement PRO : `pro/fondations-pedagogie`. Commits et push incrémentaux autorisés par l'auteur après chaque ensemble cohérent et testé.
+- `realistic-3d-immersion` : gelée pour les nouvelles fonctions 3D.
+- `main` : intouchable sans accord.
+
+## Interdit sans accord explicite de l'auteur
+Fusion dans `main` ; déploiement ou migration en production ; suppression de données, de dépôts, de branches ou de fonctionnalités ; force push ; réécriture de l'historique ; modification des secrets ; toute opération destructive ; abonnement payant ; import de nouveaux modèles d'aéronefs ou humains.
+
+## Toujours
+- Aucun secret ni donnée personnelle dans le dépôt ; aucune photographie d'utilisateur.
+- Ne pas falsifier l'auteur des commits. Aucune mention attribuant le travail à un assistant dans les fichiers ou l'historique, hors obligation légale.
+- Un test n'est « réussi » que s'il a été exécuté jusqu'au bout. Un test interrompu est noté interrompu.
+- Ne jamais désactiver, alléger ou modifier un test seulement pour le rendre vert. S'il est faux, écrire pourquoi.
+- Distinguer : implémenté, testé, validé, synchronisé, déployé ; validation automatique et validation humaine.
+- Une fonction générique est vérifiée sur tous les aéronefs et parcours concernés.
+- Un seul moteur par domaine : pas de second moteur météo, audio ou physique.
+- Données : statuts [OFFICIEL], [RÉFÉRENCÉ], [OBSERVÉ], [CALCULÉ], [ESTIMÉ], [SIMULÉ]. Ne jamais inventer une valeur. Outil pédagogique, sans prétention de certification.
+- Textes de l'interface : français d'origine, traduits dans les six autres langues (`frontend/src/tr/*.json`, `i18n.ts`).
+
+## Décisions de l'auteur à respecter
+- **Admin** : gérer le site (maintenance, plus tard). Des élèves, il ne voit que l'e-mail, le prénom et la date d'inscription. Il ne contrôle pas leur travail.
+- **Développeur** : documentation du projet et Cours développeur (blocs de code reliés par des flèches).
+- **Retour** : bouton « ← Retour » sur toutes les pages, sauf l'accueil.
+- Expressions faciales : développement arrêté. `tests/capture_interieurs.py` : en attente, ne pas lancer.
+
+## Commandes
+```
+cd frontend && npm install && node build.mjs          # compile dans frontend/dist
+python3 -m http.server 8766 --directory frontend/dist # serveur local des tests
+python3 tests/e2e_<suite>.py                          # une suite, seule : la 3D logicielle est lente
+python3 tools/standalone.py SORTIE.html --three <three.min.js r128> --profil "Dimitri:m"
+cd backend && composer install && php bin/phpunit     # serveur (exécuté aussi par la CI)
+```
+
+## Finir
+Mettre à jour `BILAN_BASCULE_HORS_LIMITE.md`, contrôler l'absence de secrets, committer, pousser, vérifier le commit distant et la CI. Sauvegarder tôt, avant toute limite de session (format `REINIT. = JJ/MM/AAAA à HH:mm`, Europe/Paris, jamais inventé).
+
+Terminer chaque intervention par **F → TF → RF → BIL → JP → JPGLOB**, sans pourcentage gonflé.

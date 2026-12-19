@@ -1,6 +1,6 @@
 """Serveur Symfony SIMULÉ pour les tests d'interface (Packagist inaccessible ici : le vrai serveur est testé par PHPUnit).
 
-Réponses au format exact des contrôleurs : /api/health, /api/me, /api/login, /api/logout, /api/moteur, /api/data/<nom>, /api/admin/doc.
+Réponses au format exact des contrôleurs : /api/health, /api/me, /api/login, /api/logout, /api/moteur, /api/data/<nom>, /api/developpeur/doc, /api/admin/eleves.
 admin=True : le compte connecté est administrateur (ROLE_ADMIN).
 connecte=True : un élève est connecté (F41 : tout est ouvert) ; False : personne (seules les pages publiques s'ouvrent).
 Sans effet en version autonome (file://) : elle n'appelle jamais le serveur.
@@ -32,9 +32,13 @@ def serveur(ctx, connecte=True, admin=False):
         f = ROOT / 'data' / (nom + '.json')
         r.fulfill(path=str(f), content_type='application/json') if f.exists() else r.fulfill(status=404, json={'message': 'Introuvable.'})
     ctx.route('**/api/data/*', data)
-    def admin_doc(r):   # AdminController : 401 sans compte, 403 pour un élève (access_control ^/api/admin → ROLE_ADMIN)
+    def dev_doc(r):   # DeveloppeurController : 401 sans compte, ouvert à tout compte connecté
         if not etat['connecte']: return r.fulfill(status=401, json={'message': 'Connexion requise.'})
+        r.fulfill(json={'title': 'Comment ce projet a été réalisé ?', 'html': (ROOT / 'backend/content/developpeur/realisation.html').read_text(encoding='utf-8')})
+    ctx.route('**/api/developpeur/doc', dev_doc)
+    def eleves(r):   # AdminController : 401 sans compte, 403 pour un élève (access_control ^/api/admin → ROLE_ADMIN)
+        if not etat['connecte']: return r.fulfill(status=401, json={'message': 'Connectez-vous.'})
         if not QUI['admin']: return r.fulfill(status=403, json={'message': 'Accès refusé.'})
-        r.fulfill(json={'title': 'Comment ce projet a été réalisé ?', 'html': (ROOT / 'backend/content/admin/realisation.html').read_text(encoding='utf-8')})
-    ctx.route('**/api/admin/doc', admin_doc)
+        r.fulfill(json={'eleves': [{'email': ELEVE['email'], 'prenom': 'Élève test', 'inscrit': '2026-12-18T09:30:00+01:00'}, {'email': ADMIN['email'], 'prenom': 'Admin test', 'inscrit': '2026-11-20T10:00:00+01:00'}]})
+    ctx.route('**/api/admin/eleves', eleves)
     return etat

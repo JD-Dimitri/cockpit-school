@@ -2,27 +2,22 @@
 
 namespace App\Controller;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use App\Repository\UserRepository;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * Espace administrateur. Réservé à ROLE_ADMIN par security.yaml (access_control ^/api/admin) :
- * un élève connecté reçoit 403, un visiteur 401. Le contenu n'est jamais dans le code de l'interface.
+ * un élève connecté reçoit 403, un visiteur 401.
+ *
+ * Règle de l'auteur (19/12/2026) : l'administrateur ne contrôle pas le travail des élèves. Cette API ne renvoie donc QUE
+ * l'e-mail, le prénom (ou pseudonyme) et la date d'inscription ; jamais la progression, les notes ni les résultats.
  */
 final class AdminController
 {
-    public function __construct(
-        #[Autowire('%kernel.project_dir%/content/admin')] private readonly string $dir,
-    ) {
-    }
-
-    /** Documentation « Comment ce projet a été réalisé ? » (HTML écrit par l'équipe, servi tel quel). */
-    #[Route('/api/admin/doc', name: 'api_admin_doc', methods: ['GET'])]
-    public function doc(): JsonResponse
+    #[Route('/api/admin/eleves', name: 'api_admin_eleves', methods: ['GET'])]
+    public function eleves(UserRepository $users): JsonResponse
     {
-        $html = file_get_contents($this->dir.'/realisation.html');
-
-        return new JsonResponse(['title' => 'Comment ce projet a été réalisé ?', 'html' => $html]);
+        return new JsonResponse(['eleves' => $users->inscrits()]);
     }
 }

@@ -1929,5 +1929,18 @@
 "🧳 Écran d'embarquement": "🧳 Pantalla de embarque",
 "🪑 Table": "🪑 Mesa",
 "🪟 Fenêtre": "🪟 Ventana",
-"🪟 Vitres": "🪟 Cristaleras"
+"🪟 Vitres": "🪟 Cristaleras",
+"Espace réservé aux administrateurs.": "Espacio reservado a los administradores.",
+"Élèves inscrits": "Alumnos inscritos",
+"E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.": "Solo correo, nombre y fecha de inscripción. El trabajo de los alumnos no se ve aquí.",
+"La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.": "La lista de alumnos está disponible en el sitio en línea, no en la versión sin conexión.",
+"Date d'inscription": "Fecha de inscripción",
+"Prénom": "Nombre",
+"Aucun élève trouvé.": "Ningún alumno encontrado.",
+"Maintenance du site": "Mantenimiento del sitio",
+"À venir : mettre le site en maintenance, puis le rouvrir.": "Más adelante: poner el sitio en mantenimiento y volver a abrirlo.",
+"Modifier le projet": "Modificar el proyecto",
+"À définir.": "Por definir.",
+"Espace développeur · documentation": "Espacio de desarrollador · documentación",
+"Comment ce projet a été réalisé ?": "¿Cómo se realizó este proyecto?"
 }

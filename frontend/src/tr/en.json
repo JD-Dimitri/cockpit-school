@@ -1929,5 +1929,18 @@
 "🧳 Écran d'embarquement": "🧳 Boarding screen",
 "🪑 Table": "🪑 Table",
 "🪟 Fenêtre": "🪟 Window",
-"🪟 Vitres": "🪟 Windows"
+"🪟 Vitres": "🪟 Windows",
+"Espace réservé aux administrateurs.": "Administrators only.",
+"Élèves inscrits": "Registered students",
+"E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.": "Email, first name and sign-up date only. Students' work is not visible here.",
+"La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.": "The student list is available on the online site, not in the offline version.",
+"Date d'inscription": "Sign-up date",
+"Prénom": "First name",
+"Aucun élève trouvé.": "No student found.",
+"Maintenance du site": "Site maintenance",
+"À venir : mettre le site en maintenance, puis le rouvrir.": "Coming later: put the site into maintenance, then reopen it.",
+"Modifier le projet": "Edit the project",
+"À définir.": "To be defined.",
+"Espace développeur · documentation": "Developer area · documentation",
+"Comment ce projet a été réalisé ?": "How was this project built?"
 }

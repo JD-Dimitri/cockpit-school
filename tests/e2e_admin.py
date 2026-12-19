@@ -1,8 +1,8 @@
-"""Espace administrateur (20/11) : lien « Admin » et documentation « Comment ce projet a été réalisé ? ».
+"""Espaces Développeur et Admin, bouton « ← Retour » (demandes de l'auteur, 19/12/2026).
 
-Élève connecté : pas de lien, #/admin → « réservé aux administrateurs » (le serveur répond 403).
-Administrateur : lien dans le menu, documentation complète (17 parties, sommaire qui défile), ordinateur et téléphone.
-Version autonome (démonstration de l'auteur) : documentation intégrée au fichier. Le texte n'est jamais dans app.js.
+Développeur : « Comment ce projet a été réalisé ? » (17 parties), lien en pied de page, ouvert à tout compte connecté.
+Admin : seulement e-mail, prénom, date d'inscription ; un élève est refusé (403) ; la documentation n'y est plus.
+Retour : sur toutes les pages sauf l'accueil ; page précédente du site, ou niveau au-dessus si la page est ouverte directement.
 """
 import os, pathlib, sys
 from playwright.sync_api import sync_playwright
@@ -12,6 +12,7 @@ from serveur_simule import serveur
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/')
 AUTONOME = URL.startswith('file:')
+OUT = ROOT / 'tests/out'; OUT.mkdir(exist_ok=True)
 checks = []
 def check(name, cond, detail=''):
     checks.append(bool(cond)); print(('✔ ' if cond else '✘ ') + name + (f' — {detail}' if detail and not cond else ''))
@@ -26,27 +27,52 @@ with sync_playwright() as p:
         check('élève : pas de lien « Admin » dans le menu', pg.locator('.top nav a[href="#/admin"]').count() == 0)
         pg.goto(URL + '#/admin'); pg.wait_for_timeout(800)
         check('élève : #/admin → « Espace réservé aux administrateurs »', 'réservé aux administrateurs' in pg.locator('main').inner_text())
+        pg.locator('.foot a[href="#/developpeur"]').click(); pg.wait_for_selector('.dev-doc h1')
+        check('élève : la documentation Développeur est ouverte', pg.locator('.dev-doc h2').count() == 17)
         c.close()
+        c = b.new_context(); serveur(c, connecte=False); pg = c.new_page(); pg.goto(URL); pg.wait_for_selector('.foot')
+        check('visiteur : pas de lien « Développeur » (compte demandé)', pg.locator('.foot a[href="#/developpeur"]').count() == 0)
+        pg.goto(URL + '#/inscription'); pg.wait_for_selector('.back'); pg.locator('.back').click(); pg.wait_for_timeout(400)
+        check('visiteur : Retour fonctionne aussi sur la page d\'inscription', pg.evaluate('location.hash') in ('', '#/'), pg.evaluate('location.hash')); c.close()
     for w, h in ((1280, 800), (390, 844)):
         c = b.new_context(viewport={'width': w, 'height': h})
         if not AUTONOME: serveur(c, admin=True)
         pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        tag = ('autonome' if AUTONOME else 'administrateur') + f' ({w} px)'
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a')
-        tag = 'autonome' if AUTONOME else 'administrateur'
-        link = pg.locator('.top nav a[href="#/admin"]')
-        check(f'{tag} ({w} px) : lien « Admin » dans le menu', link.count() == 1)
-        link.click(); pg.wait_for_selector('.admin-doc h1')
-        t = pg.locator('.admin-doc h1').inner_text(); n = pg.locator('.admin-doc h2').count()
-        check(f'{tag} ({w} px) : documentation « Comment ce projet a été réalisé ? », 17 parties', t == 'Comment ce projet a été réalisé ?' and n == 17, f'{t} / {n}')
-        txt = pg.locator('.admin-doc').inner_text()
-        check(f'{tag} ({w} px) : 3D expliquée (scène, caméra, boucle de rendu), volet entrepreneurial, commande admin',
-              all(k in txt for k in ('Scène', 'Caméra', 'requestAnimationFrame', 'Le volet entrepreneurial', 'app:admin:create')))
-        y0 = pg.evaluate('scrollY'); pg.locator('.admin-doc .toc a', has_text='Glossaire').click(); pg.wait_for_timeout(900)
-        check(f'{tag} ({w} px) : le sommaire fait défiler jusqu\'à la partie, l\'adresse reste #/admin', pg.evaluate('scrollY') > y0 + 500 and pg.evaluate('location.hash') == '#/admin')
-        over = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
-        check(f'{tag} ({w} px) : pas de défilement horizontal de la page', over <= 1, str(over))
-        check(f'{tag} ({w} px) : aucune erreur JavaScript', not errs, str(errs[:2]))
-        c.close()
+        link = pg.locator('.top nav a[href="#/admin"]'); check(f'{tag} : lien « Admin » dans le menu', link.count() == 1)
+        link.click(); pg.wait_for_selector('.admin h1'); pg.wait_for_timeout(400); txt = pg.locator('main').inner_text()
+        check(f'{tag} : la documentation n\'est plus dans Admin', 'entrepreneurial' not in txt and 'Three.js' not in txt)
+        check(f'{tag} : maintenance annoncée « à venir », sans faux bouton', 'À venir' in txt and pg.locator('.admin button').count() == 0)
+        if AUTONOME: check(f'{tag} : liste des élèves annoncée comme indisponible hors ligne', 'pas dans la version hors ligne' in txt)
+        else:
+            check(f'{tag} : trois colonnes seulement (e-mail, prénom, date)', [x.strip().lower() for x in pg.locator('.admin th').all_inner_texts()] == ['e-mail', 'prénom', "date d'inscription"], str(pg.locator('.admin th').all_inner_texts()))
+            check(f'{tag} : élève listé', 'eleve@example.org' in txt and '18/12/2026' in txt)
+            pg.locator('.admin input').fill('admin@'); check(f'{tag} : recherche', pg.locator('.admin tbody tr').count() == 1)
+        pg.screenshot(path=str(OUT / f'admin_{w}.png'))
+        pg.locator('.foot a[href="#/developpeur"]').click(); pg.wait_for_selector('.dev-doc h1')
+        t = pg.locator('.dev-doc h1').inner_text(); n = pg.locator('.dev-doc h2').count()
+        check(f'{tag} : Développeur « Comment ce projet a été réalisé ? », 17 parties', t == 'Comment ce projet a été réalisé ?' and n == 17, f'{t} / {n}')
+        txt = pg.locator('.dev-doc').inner_text()
+        check(f'{tag} : tout le bloc est présent (3D, météo, tests, entrepreneurial, commandes, glossaire)', all(k in txt for k in ('Scène', 'Caméra', 'requestAnimationFrame', 'brkEff', 'OpenSky', 'PHPUnit', 'Le volet entrepreneurial', 'app:admin:create', 'RGPD')))
+        y0 = pg.evaluate('scrollY'); pg.locator('.dev-doc .toc a', has_text='Glossaire').click(); pg.wait_for_timeout(900)
+        check(f'{tag} : le sommaire fait défiler jusqu\'à la partie, l\'adresse reste #/developpeur', pg.evaluate('scrollY') > y0 + 500 and pg.evaluate('location.hash') == '#/developpeur')
+        pg.evaluate('scrollTo(0,0)'); pg.screenshot(path=str(OUT / f'developpeur_{w}.png'))
+        # Retour : historique du site, dans l'ordre
+        pg.locator('.back').click(); pg.wait_for_timeout(400); a1 = pg.evaluate('location.hash')
+        pg.locator('.back').click(); pg.wait_for_timeout(400); a2 = pg.evaluate('location.hash')
+        check(f'{tag} : Retour remonte page par page (Développeur → Admin → Parcours)', (a1, a2) == ('#/admin', '#/parcours'), str((a1, a2)))
+        manque, large = [], []
+        for r in ('simulateur', 'cours', 'cours/p1', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'admin', 'developpeur', 'profil'):
+            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); e = pg.locator('.top .back')
+            if not (e.count() == 1 and e.is_visible()): manque.append(r)
+            o = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
+            if o > 1: large.append((r, o))
+        check(f'{tag} : Retour visible sur les 12 pages', not manque, str(manque)); check(f'{tag} : pas de défilement horizontal', not large, str(large))
+        pg.goto(URL + '#/'); pg.wait_for_timeout(300); check(f'{tag} : pas de Retour sur l\'accueil', pg.locator('.back').count() == 0)
+        q = c.new_page(); q.goto(URL + '#/cours/p1'); q.wait_for_selector('.back'); q.wait_for_timeout(600); h0 = q.evaluate('location.hash'); q.locator('.back').click(); q.wait_for_timeout(500)
+        check(f'{tag} : page ouverte directement → Retour remonte d\'un niveau sans quitter le site', q.evaluate('location.hash') == '#/cours', h0 + ' → ' + q.evaluate('location.hash'))
+        check(f'{tag} : aucune erreur JavaScript', not errs, str(errs[:2])); c.close()
     b.close()
 
 print(f'{sum(checks)}/{len(checks)} vérifications')

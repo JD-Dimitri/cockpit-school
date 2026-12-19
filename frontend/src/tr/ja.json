@@ -1929,5 +1929,18 @@
 "🧳 Écran d'embarquement": "🧳 搭乗案内画面",
 "🪑 Table": "🪑 テーブル",
 "🪟 Fenêtre": "🪟 窓",
-"🪟 Vitres": "🪟 窓ガラス"
+"🪟 Vitres": "🪟 窓ガラス",
+"Espace réservé aux administrateurs.": "管理者専用のページです。",
+"Élèves inscrits": "登録済みの受講者",
+"E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.": "メールアドレス、名前、登録日のみです。受講者の学習内容はここには表示されません。",
+"La liste des élèves est disponible sur le site en ligne, pas dans la version hors ligne.": "受講者一覧はオンライン版でのみ表示できます。",
+"Date d'inscription": "登録日",
+"Prénom": "名前",
+"Aucun élève trouvé.": "該当する受講者はいません。",
+"Maintenance du site": "サイトのメンテナンス",
+"À venir : mettre le site en maintenance, puis le rouvrir.": "今後追加予定：サイトをメンテナンス状態にし、その後再開する機能。",
+"Modifier le projet": "プロジェクトの変更",
+"À définir.": "未定です。",
+"Espace développeur · documentation": "開発者ページ · ドキュメント",
+"Comment ce projet a été réalisé ?": "このプロジェクトはどのように作られたか"
 }
