@@ -86,7 +86,7 @@ export const SALLE3D_EXT = String.raw`(function(){
   function drawWx(){ if (!wxTex) return; var c = ctx(), q = wxTex.__q, w = wxTex.__c.width, hh = wxTex.__c.height, L = metarLines(c), now = new Date();
     q.fillStyle = '#161411'; q.fillRect(0, 0, w, hh); q.fillStyle = '#38bdf8'; q.font = 'bold 22px monospace'; q.fillText('MÉTÉO · ' + (c.dep || '') + ' → ' + (c.dest || ''), 16, 34);
     q.fillStyle = '#9ef0b5'; q.font = '14px monospace'; var y = 72; L.forEach(function(l){ var s = String(l); while (s.length) { q.fillText(s.slice(0, 52), 16, y); s = s.slice(52); y += 22; } y += 6; });
-    q.fillStyle = '#cfe6ff'; q.fillText('Météo choisie : ' + ((window.__PS_MET__ && __PS_MET__.k) || 'réelle / défaut') + '  [SIMULÉ]', 16, hh - 16); wxTex.needsUpdate = true; }
+    q.fillStyle = '#cfe6ff'; q.fillText('Météo choisie : ' + ((window.__PS_WXMOD__ && __PS_WXMOD__.name && __PS_WXMOD__.name()) || (window.__PS_MET__ && __PS_MET__.k) || 'réelle / défaut') + '  [SIMULÉ]', 16, hh - 16); wxTex.needsUpdate = true; }
 
   function build(){
     var c = ctx(), dep = c.dep || 'LFPG', dst = c.dest || 'LFMN', flt = c.flt || 'VOL';
@@ -176,7 +176,9 @@ export const SALLE3D_EXT = String.raw`(function(){
     cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 60);
     rt = new THREE.WebGLRenderTarget(W, H); SL.built = true;
   }
-  function placePilot(){ if (!pg || !h) return; if (!SL.walk) { h.play('Sitting_Idle_Loop', 0); pg.position.set(0, 0, 0.70); pg.rotation.y = Math.PI; } else { pg.position.set(SL.p.x, 0, SL.p.z); pg.rotation.y = SL.p.yaw; } }
+  function placePilot(){ if (!pg || !h) return; if (!SL.walk) { h.play('Sitting_Idle_Loop', 0); pg.rotation.y = Math.PI; pg.position.set(0, 0, 0.70);
+      /* 19/12 14:02 : le bassin est posé SUR l'assise, devant le dossier (il était derrière : le corps traversait la chaise) */
+      h.mixer.update(0); pg.updateMatrixWorld(true); var hp = null; h.obj.traverse(function(o){ if (!hp && o.isBone && /^(pelvis|hips)$/i.test(o.name)) hp = o; }); if (hp) { var v = hp.getWorldPosition(new THREE.Vector3()); pg.position.x += 0 - v.x; pg.position.y += 0.60 - v.y; pg.position.z += 0.745 - v.z; SL.hanche = [0, 0.60, 0.745]; } } else { pg.position.set(SL.p.x, 0, SL.p.z); pg.rotation.y = SL.p.yaw; } }
 
   /* ---------- déplacements ---------- */
   var KEY = { f: 0, b: 0, l: 0, r: 0 }, lastStep = performance.now();

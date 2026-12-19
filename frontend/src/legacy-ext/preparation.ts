@@ -190,6 +190,13 @@ function finish(){ hide(); P.finished = P.key; flash('Préparation du vol termin
 window.__PS_PREP_OPEN__ = show; P.T = T; P.check = check;
 setInterval(function(){ if (P.open) { var e = R.querySelector('.clk b'); if (e) e.textContent = hm(elapsed()); } }, 1000);
 
+/* 19/12 14:02 (« l'affichage doit correspondre et être synchronisé ») : la météo change → METAR, questions et documents ouverts sont refaits.
+   Une réponse validée avec l'ancienne météo, devenue fausse, est à revoir ; les autres réponses sont gardées. */
+var SIGM = null; setInterval(function(){ try { var c = C(), g = [c.dep, c.dest].map(function(k){ return met(k).raw || ''; }).join('|'); if (SIGM === g) return; var prem = SIGM == null; SIGM = g; if (prem || P.t0 == null) return;
+  if (P.open) R.querySelectorAll('input[data-q]').forEach(function(i){ if (i.value !== '') P.ans[i.dataset.q] = i.value; });
+  T().forEach(function(t){ t[3].q.forEach(function(q){ var id = t[0] + '.' + q[0]; if (P.ok[id] === true && !check(q, P.ans[id])) { P.ok[id] = false; delete P.done[t[0]]; } }); }); P.meteoN = (P.meteoN || 0) + 1;
+  if (P.open) render(); var v = document.getElementById('docv'); if (v && !v.hidden && /metar|atis|temsi|wintem|route/.test(String(DOCS.cur && (DOCS.cur.id || DOCS.cur)))) DOCS.reopen(); } catch (e) {} }, 700);
+
 /* ---------- mode automatique : l'instructeur prépare devant l'élève, au rythme choisi ---------- */
 function autoTick(){ try {
   if (!P.open || !(AUTO && AUTO.on)) return; var L = T(), cur = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (!cur) { if (!P.autoGo) { P.autoGo = performance.now(); } else if (performance.now() - P.autoGo > 4000) finish(); return; }

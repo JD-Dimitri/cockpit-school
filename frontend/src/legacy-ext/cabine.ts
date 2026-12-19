@@ -41,93 +41,38 @@ var CLOTH = [0x2f5d8a, 0x8a2f3d, 0x3d7a4a, 0x6b4f9a, 0x444b55, 0xb5843a, 0x1f2a3
 var SKIN = [0xf1c9a5, 0xe0ac84, 0xc68863, 0x8d5a3b, 0x5c3a24, 0xf5d7bd];
 var HAIR = [0x1c1714, 0x3a2a1e, 0x6b4a2b, 0xb08a52, 0x8e8e8e, 0x2a1d14];
 /* Silhouettes réalistes (03/12/2026, « apparences réalistes des passagers et de l'équipage ») : formes arrondies (buste,
-   épaules, cou, tête ovale, yeux, cheveux en calotte ou longs, deux bras, deux jambes, mains, chaussures), éclairées par la
+   [remplacé le 19/12/2026] épaules, cou, tête ovale, yeux, cheveux en calotte ou longs, deux bras, deux jambes, mains, chaussures), éclairées par la
    lumière de la scène ; teintes de peau, de cheveux et de vêtements variées. Équipage : uniforme bleu marine, foulard rouge.
    PERSON(list, g) : list = [{x, y (assise), z, k ('m','f','cm','cf','cn','n'), pose ('assis'|'debout'), dir (+1 regarde vers
    l'arrière), cl (vêtement), crew}], instanciation groupée (une seule passe de dessin par partie du corps). */
-function PERSON(list, g){
-  var N = list.length, G = new THREE.Group();
-  if (!N) return G;
-  var MAT = function(){ return new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x262626 }); };
-  var geo = {
-    cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12), cylT: new THREE.CylinderGeometry(0.5, 0.42, 1, 14),
-    sph: new THREE.SphereGeometry(0.5, 22, 16), cap: new THREE.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), box: new THREE.BoxGeometry(1, 1, 1)
-  };
-  /* détails ajoutés le 06/12/2026 (« ON AUGMENTE LES DETAILS DES VISAGES ET CORPS ») : menton, oreilles, nez, bouche, sourcils, blanc
-     des yeux et pupilles, lunettes pour certains passagers, bassin, ceinture, col de chemise, cravate (équipage masculin et pilotes),
-     épaulettes dorées des pilotes, coudes, genoux et pouces. Toujours des silhouettes génériques, sans visage de personne réelle. */
-  var parts = {}, cnt = { torso:1, shoulder:1, neck:1, head:1, jaw:1, ear:2, nose:1, mouth:1, brow:2, white:2, eye:2, lens:2, hair:1, hairL:1, scarf:1, collar:2, tie:1, epaul:2,
-    pelvis:1, belt:1, thigh:2, knee:2, shin:2, shoe:2, uarm:2, elbow:2, farm:2, hand:2, thumb:2 };
-  var G2 = { torso:'cylT', shoulder:'sph', neck:'cyl', head:'sph', jaw:'sph', ear:'sph', nose:'sph', mouth:'box', brow:'box', white:'sph', eye:'sph', lens:'box', hair:'cap', hairL:'sph',
-    scarf:'box', collar:'box', tie:'box', epaul:'box', pelvis:'sph', belt:'cyl', thigh:'cyl', knee:'sph', shin:'cyl', shoe:'box', uarm:'cyl', elbow:'sph', farm:'cyl', hand:'sph', thumb:'sph' };
-  Object.keys(cnt).forEach(function(k){ var m = new THREE.InstancedMesh(geo[G2[k]], MAT(), N * cnt[k]); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * cnt[k] * 3), 3); m.frustumCulled = false; parts[k] = m; G.add(m); });
-  var mx = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sv = new THREE.Vector3(), c = new THREE.Color(), idx = {};
-  Object.keys(cnt).forEach(function(k){ idx[k] = 0; });
-  function put(k, x, y, z, sx, sy, sz, col, rx, ry, rz){ e.set(rx || 0, ry || 0, rz || 0); q.setFromEuler(e); v.set(x, y, z); sv.set(sx, sy, sz); mx.compose(v, q, sv); var i = idx[k]++; parts[k].setMatrixAt(i, mx); c.setHex(col); parts[k].setColorAt(i, c); }
-  function hide(k){ put(k, 0, -999, 0, 0.0001, 0.0001, 0.0001, 0); }
-  var seed = 9871, rnd = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  list.forEach(function(p){
-    if (Number.isFinite(p.seed)) seed = 1 + Math.floor(p.seed * 2147483645);
-    var child = (p.k || 'm').charAt(0) === 'c', fem = p.k === 'f' || p.k === 'cf', sc = child ? 0.7 : (fem ? 0.95 : 1), d = p.dir || -1;   // d = −1 : regarde vers l'avant (−z)
-    var sk = p.skin || SKIN[Math.floor(rnd() * SKIN.length)], hr = p.hairc || HAIR[Math.floor(rnd() * HAIR.length)], cl = p.cl || CLOTH[Math.floor(rnd() * CLOTH.length)];
-    var pant = p.crew ? 0x1b2a49 : [0x2b3440, 0x23262b, 0x3b4a5e, 0x54483a][Math.floor(rnd() * 4)], shoe = 0x15171a, sh = (fem ? 0.36 : 0.42) * sc, x = p.x, z = p.z;
-    var stand = p.pose === 'debout', yh = stand ? p.y + 0.86 * sc : p.y;    // y = hauteur de l'assise (ou du sol pour « debout »)
-    // buste, épaules, cou, tête
-    if (p.pilot) cl = 0xf4f6f8;   // pilotes en chemise blanche
-    put('torso', x, yh + 0.3 * sc, z, sh, 0.56 * sc, 0.24 * sc, cl);
-    put('shoulder', x, yh + 0.55 * sc, z, sh * 1.05, 0.12 * sc, 0.24 * sc, cl);
-    put('neck', x, yh + 0.65 * sc, z, 0.09 * sc, 0.1 * sc, 0.09 * sc, sk);
-    var hy = yh + 0.79 * sc;
-    put('head', x, hy, z, 0.18 * sc, 0.235 * sc, 0.2 * sc, sk);
-    put('jaw', x, hy - 0.06 * sc, z + d * 0.012 * sc, 0.15 * sc, 0.13 * sc, 0.17 * sc, sk);                              // menton et mâchoire
-    var c2 = new THREE.Color(sk).multiplyScalar(0.9).getHex(), lip = fem ? 0xa8505a : new THREE.Color(sk).multiplyScalar(0.72).getHex(), brow = p.k === 'n' || p.k === 'cn' ? 0x6d7278 : hr;
-    put('nose', x, hy - 0.01 * sc, z + d * 0.1 * sc, 0.024 * sc, 0.043 * sc, 0.032 * sc, c2);
-    put('mouth', x, hy - 0.058 * sc, z + d * 0.094 * sc, 0.038 * sc, 0.009 * sc, 0.01 * sc, lip);
-    [-1, 1].forEach(function(s2){
-      put('ear', x + s2 * 0.09 * sc, hy - 0.005 * sc, z, 0.02 * sc, 0.05 * sc, 0.035 * sc, c2);
-      put('white', x + s2 * 0.038 * sc, hy + 0.02 * sc, z + d * 0.088 * sc, 0.034 * sc, 0.022 * sc, 0.014 * sc, 0xf1efe8);
-      put('eye', x + s2 * 0.038 * sc, hy + 0.02 * sc, z + d * 0.095 * sc, 0.016 * sc, 0.017 * sc, 0.008 * sc, rnd() < 0.3 ? 0x2f5d7a : 0x2a1a10);   // iris
-      put('brow', x + s2 * 0.04 * sc, hy + 0.047 * sc, z + d * 0.094 * sc, 0.045 * sc, 0.009 * sc, 0.012 * sc, brow, 0, 0, -s2 * 0.12);
-    });
-    if (!p.crew && !child && rnd() < 0.22) [-1, 1].forEach(function(s2){ put('lens', x + s2 * 0.04 * sc, hy + 0.02 * sc, z + d * 0.106 * sc, 0.048 * sc, 0.032 * sc, 0.004, 0x1d2329); });   // lunettes
-    else { hide('lens'); hide('lens'); }
-    if (p.k === 'n' || p.k === 'cn') put('hair', x, hy + 0.035 * sc, z - d * 0.01, 0.205 * sc, 0.2 * sc, 0.215 * sc, 0x8a8f96);          // bonnet gris (silhouette neutre)
-    else put('hair', x, hy + 0.025 * sc, z - d * 0.012, 0.195 * sc, 0.21 * sc, 0.212 * sc, hr, d < 0 ? 0.18 : -0.18);
-    if (fem) put('hairL', x, hy - 0.1 * sc, z - d * 0.07 * sc, 0.2 * sc, 0.34 * sc, 0.1 * sc, hr); else hide('hairL');
-    if (p.crew && fem && !p.pilot) put('scarf', x, yh + 0.6 * sc, z + d * 0.11 * sc, 0.1 * sc, 0.07 * sc, 0.03, 0xb3122e); else hide('scarf');
-    // col de chemise (équipage, pilotes, une partie des passagers), cravate (pilotes et équipage masculin), épaulettes (pilotes)
-    var shirt = p.pilot ? 0xf4f6f8 : 0xe9edf2, tie = (p.crew && !fem) || p.pilot;
-    if (p.crew || p.pilot || rnd() < 0.35) [-1, 1].forEach(function(s2){ put('collar', x + s2 * 0.035 * sc, yh + 0.63 * sc, z + d * 0.112 * sc, 0.055 * sc, 0.03 * sc, 0.012, shirt, 0, 0, s2 * 0.55); });   // pointes du col
-    else { hide('collar'); hide('collar'); }
-    if (tie) put('tie', x, yh + 0.43 * sc, z + d * 0.125 * sc, 0.035 * sc, 0.26 * sc, 0.012, p.pilot ? 0x14181f : 0x1b2a49); else hide('tie');
-    if (p.pilot) [-1, 1].forEach(function(s2){ put('epaul', x + s2 * sh * 0.36, yh + 0.61 * sc, z, 0.1 * sc, 0.014, 0.06 * sc, 0xd4af37); });
-    else { hide('epaul'); hide('epaul'); }
-    // bassin et ceinture
-    put('pelvis', x, yh + 0.03 * sc, z + (stand ? 0 : d * 0.04 * sc), sh * 0.95, 0.17 * sc, 0.24 * sc, pant);
-    if (!fem || p.crew) put('belt', x, yh + 0.07 * sc, z, sh * 0.9, 0.035 * sc, 0.245 * sc, 0x24201c); else hide('belt');
-    // bras : le long du buste, avant-bras vers l'avant (accoudoirs) ou le long du corps (debout)
-    [-1, 1].forEach(function(s){
-      var ax = x + s * (sh / 2 + 0.035 * sc);
-      put('uarm', ax, yh + 0.38 * sc, z, 0.075 * sc, 0.3 * sc, 0.075 * sc, cl);
-      put('elbow', ax, yh + 0.24 * sc, z, 0.072 * sc, 0.072 * sc, 0.072 * sc, cl);
-      if (stand) { put('farm', ax, yh + 0.1 * sc, z, 0.065 * sc, 0.27 * sc, 0.065 * sc, cl); put('hand', ax, yh - 0.06 * sc, z, 0.07 * sc, 0.09 * sc, 0.06 * sc, sk); put('thumb', ax - s * 0.01, yh - 0.04 * sc, z + d * 0.03 * sc, 0.025 * sc, 0.045 * sc, 0.025 * sc, sk); }
-      else { put('farm', ax, yh + 0.22 * sc, z + d * 0.14 * sc, 0.065 * sc, 0.28 * sc, 0.065 * sc, cl, Math.PI / 2); put('hand', ax, yh + 0.22 * sc, z + d * 0.3 * sc, 0.07 * sc, 0.05 * sc, 0.09 * sc, sk); put('thumb', ax - s * 0.03 * sc, yh + 0.235 * sc, z + d * 0.28 * sc, 0.025 * sc, 0.025 * sc, 0.045 * sc, sk); }
-      var lx = x + s * sh * 0.24;
-      if (stand) { put('thigh', lx, yh - 0.2 * sc, z, 0.13 * sc, 0.44 * sc, 0.13 * sc, pant); put('knee', lx, yh - 0.41 * sc, z, 0.11 * sc, 0.1 * sc, 0.11 * sc, pant); put('shin', lx, yh - 0.62 * sc, z, 0.1 * sc, 0.44 * sc, 0.1 * sc, pant);
-        put('shoe', lx, p.y + 0.04, z + d * 0.05, 0.1 * sc, 0.07, 0.25 * sc, shoe); }
-      else { put('thigh', lx, yh + 0.02 * sc, z + d * 0.2 * sc, 0.135 * sc, 0.42 * sc, 0.135 * sc, fem && !p.crew && rnd() < 0.3 ? cl : pant, Math.PI / 2);
-        put('knee', lx, yh + 0.02 * sc, z + d * 0.4 * sc, 0.125 * sc, 0.12 * sc, 0.125 * sc, pant);
-        put('shin', lx, yh - 0.2 * sc, z + d * 0.4 * sc, 0.105 * sc, 0.42 * sc, 0.105 * sc, pant);
-        put('shoe', lx, yh - 0.42 * sc, z + d * 0.46 * sc, 0.1 * sc, 0.07, 0.24 * sc, shoe); }
-    });
-  });
-  Object.keys(parts).forEach(function(k){ var m = parts[k]; m.count = idx[k]; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
-  if (g) g.add(G);
-  return G;
-}
+/* 19/12 14:02 (« le personnage grotesque géométrique est à supprimer ») : plus aucune silhouette de cylindres et de sphères. Les personnes
+   éloignées sont les vrais modèles articulés, figés dans leur pose, allégés puis dessinés en série. Tant que ces modèles ne sont pas chargés,
+   la place reste vide. */
+var FIG = {}, hip0 = new THREE.Vector3(), attente = 0;
+function uni(a){ if (!a.normalized) return 1; var r = a.array; return r instanceof Int16Array ? 1 / 32767 : r instanceof Uint16Array ? 1 / 65535 : r instanceof Int8Array ? 1 / 127 : r instanceof Uint8Array ? 1 / 255 : 1; }
+/* un corps articulé → maillages fixes. Sommets regroupés par cellules (9 mm à la tête, 16 mm ailleurs) : environ cinq fois moins de triangles */
+function figer(h, assis){ var o = h.obj, out = [], v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), pel = null, tete = null; o.position.set(0, 0, 0); o.rotation.set(0, 0, 0); h.mixer.update(0); o.updateMatrixWorld(true); o.traverse(function(x){ if (!x.isBone) return; if (!pel && /^(pelvis|hips)$/i.test(x.name)) pel = x; if (!tete && /^head$/i.test(x.name)) tete = x; }); hip0.set(0, 0, 0); if (assis && pel) pel.getWorldPosition(hip0); var yT = tete ? tete.getWorldPosition(new THREE.Vector3()).y - 0.1 : 1e9;
+  o.traverseVisible(function(m){ if (!m.isMesh || !m.geometry.attributes.position) return; var g = m.geometry, P = g.attributes.position, n = P.count, q = uni(P), X = new Float32Array(n * 3), sk = m.isSkinnedMesh && m.skeleton, SI = g.attributes.skinIndex, SW = g.attributes.skinWeight, uw = SW ? uni(SW) : 1, M = [], i, k;
+    if (sk) { sk.update(); for (i = 0; i < sk.bones.length; i++) M.push(new THREE.Matrix4().fromArray(sk.boneMatrices, i * 16)); }
+    for (i = 0; i < n; i++) { v.set(P.getX(i) * q, P.getY(i) * q, P.getZ(i) * q); if (sk) { v.applyMatrix4(m.bindMatrix); b.set(0, 0, 0); var t = 0, I = [SI.getX(i), SI.getY(i), SI.getZ(i), SI.getW(i)], Wt = [SW.getX(i), SW.getY(i), SW.getZ(i), SW.getW(i)]; for (k = 0; k < 4; k++) { var w = Wt[k] * uw; if (w <= 0 || !M[I[k]]) continue; a.copy(v).applyMatrix4(M[I[k]]); b.addScaledVector(a, w); t += w; } v.copy(b).multiplyScalar(1 / (t || 1)).applyMatrix4(m.bindMatrixInverse); } v.applyMatrix4(m.matrixWorld); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; }
+    var mats = Array.isArray(m.material) ? m.material : [m.material], ix = g.index, tot = ix ? ix.count : n, grs = Array.isArray(m.material) && g.groups.length ? g.groups : [{ start: 0, count: tot, materialIndex: 0 }], U = g.attributes.uv, C = g.attributes.color, uu = U ? uni(U) : 1, uc = C ? uni(C) : 1;
+    grs.forEach(function(gr){ var mt = mats[gr.materialIndex || 0]; if (!mt || mt.visible === false) return; var map = new Map(), pos = [], uv = [], col = [], idx = [], id = function(i){ var y = X[i * 3 + 1], c = y > yT ? 0.009 : 0.016, key = Math.round(X[i * 3] / c) + ',' + Math.round(y / c) + ',' + Math.round(X[i * 3 + 2] / c) + (C ? ',' + Math.round(C.getX(i) * uc * 5) + ',' + Math.round(C.getZ(i) * uc * 5) : ''), r = map.get(key); if (r == null) { r = pos.length / 3; map.set(key, r); pos.push(X[i * 3] - hip0.x, X[i * 3 + 1] - hip0.y, X[i * 3 + 2] - hip0.z); if (U) uv.push(U.getX(i) * uu, U.getY(i) * uu); if (C) col.push(C.getX(i) * uc, C.getY(i) * uc, C.getZ(i) * uc); } return r; };
+      for (var e = gr.start; e < Math.min(tot, gr.start + gr.count); e += 3) { var A0 = id(ix ? ix.getX(e) : e), B0 = id(ix ? ix.getX(e + 1) : e + 1), C0 = id(ix ? ix.getX(e + 2) : e + 2); if (A0 !== B0 && B0 !== C0 && A0 !== C0) idx.push(A0, B0, C0); } if (!idx.length) return;
+      var G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (U) G2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); if (C) G2.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); G2.setIndex(idx); G2.computeVertexNormals(); G2.userData.partage = 1; var m2 = mt.clone(); m2.skinning = false; m2.morphTargets = false; m2.userData = { partage: 1 }; out.push({ g: G2, m: m2, t: idx.length / 3 }); }); });
+  return out; }
+function variante(p){ var k = p.k || 'm', c = k.charAt(0) === 'c', f = k === 'f' || k === 'cf', n = p.pilot || p.crew ? 1 : c ? 2 : 5, s = p.seed == null ? Math.abs(Math.sin((p.x || 0) * 12.9 + (p.z || 0) * 78.2)) : p.seed; return { key: [p.pose || 'assis', c ? 'c' : 'a', f ? 'f' : 'm', p.pilot ? 'p' : p.crew ? 'e' : 'v', Math.floor(s * 0.999 * n)].join('-'), c: c, f: f, i: Math.floor(s * 0.999 * n), fam: [p.pose || 'assis', c, f, !!p.pilot, !!p.crew].join() }; }
+/* liste de personnes → un dessin en série par variante. refaire : rappelé quand les modèles sont prêts */
+function PERSON(list, g, refaire){ var G = new THREE.Group(), HU = window.__PS_HUMAN__; g.add(G); if (!list.length) return G; if (!HU || !HU.ready()) { if (HU) { HU.load(); HU.onReady && HU.onReady(function(){ if (refaire) refaire(); else if (G.parent) remplir(); }); } return G; }
+  function remplir(){ var neuf = 0, manque = false, par = {}; list.forEach(function(p){ var v = variante(p), F = FIG[v.key]; if (!F && neuf < 2) { neuf++; var h = HU.make({ sex: v.f ? 'f' : 'm', child: v.c, seed: 0.11 + v.i * 0.19, crew: !!(p.crew || p.pilot), pilot: !!p.pilot }); if (h) { h.play((p.pose || 'assis') === 'assis' ? 'Sitting_Idle_Loop' : 'Idle_Loop', 0); try { F = FIG[v.key] = figer(h, (p.pose || 'assis') === 'assis'); F.fam = v.fam; } catch (e) { console.warn('personnage figé', e); } HU.drop(h); } }
+      if (!F) { manque = true; var alt = Object.keys(FIG).filter(function(k){ return FIG[k].fam === v.fam; })[0]; if (!alt) return; v.key = alt; } (par[v.key] = par[v.key] || []).push(p); });
+    while (G.children.length) { var o = G.children[0]; G.remove(o); if (o.dispose) o.dispose(); }
+    var mx = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), un = new THREE.Vector3(1, 1, 1), ps = new THREE.Vector3(); Object.keys(par).forEach(function(k){ FIG[k].forEach(function(u){ var L = par[k], I = new THREE.InstancedMesh(u.g, u.m, L.length); I.frustumCulled = false; I.name = 'personnes-figees'; L.forEach(function(p, i){ var as = (p.pose || 'assis') === 'assis'; q.setFromAxisAngle(up, (p.dir || -1) < 0 ? Math.PI : 0); ps.set(p.x, p.y + (as ? 0.1 : 0), p.z - (as ? 0.04 : 0)); mx.compose(ps, q, un); I.setMatrixAt(i, mx); }); I.instanceMatrix.needsUpdate = true; G.add(I); }); });
+    if (manque) { clearTimeout(attente); attente = setTimeout(function(){ if (G.parent) remplir(); else if (refaire) refaire(); }, 60); } }
+  remplir(); return G; }
+CB.figes = FIG;
 window.__PS_PERSON__ = PERSON;
 function people(k, seats, floor, g){
-  if (CB.people) { if (CB.people.parent) CB.people.parent.remove(CB.people); var geometries = new Set(), materials = new Set(); CB.people.traverse(function(o){ if (o.geometry) geometries.add(o.geometry); if (o.material) materials.add(o.material); }); geometries.forEach(function(o){ o.dispose(); }); materials.forEach(function(o){ o.dispose(); }); }
+  if (CB.people) { if (CB.people.parent) CB.people.parent.remove(CB.people); var geometries = new Set(), materials = new Set(); CB.people.traverse(function(o){ if (o.geometry && !o.geometry.userData.partage) geometries.add(o.geometry); if (o.material && !(o.material.userData || {}).partage) materials.add(o.material); }); geometries.forEach(function(o){ o.dispose(); }); materials.forEach(function(o){ o.dispose(); }); }
   var L = paxList(), by = {}; seats.forEach(function(s){ if (s.id) by[s.id] = s; });
   var used = Object.create(null); var list = L.filter(function(p){ if (!p.s || !by[p.s] || used[p.s]) return false; used[p.s] = true; return true; }).map(function(p){ return { s:by[p.s], k:sexe(p.n), n:p.n, id:p.s }; });
   CB.list = list; var skip = CB.skip || {};
@@ -136,7 +81,9 @@ function people(k, seats, floor, g){
   var pl = list.filter(function(p){ var child = p.k.charAt(0) === 'c'; CB.stats[child ? 'c' : p.k === 'n' ? 'n' : p.k]++; return !skip[p.id] && !(hid && hid(p.id)); }).map(function(p){
     return { x: p.s.x, y: floor + 0.5 - (window.__PS_GEO__ ? __PS_GEO__.drop(k) : 0), z: p.s.z + 0.1, k: p.k, seed: seedOf(p.n + '|' + p.id), pose: 'assis', dir: -1 }; });
   // Pas de figurants anonymes dans les cloisons : l'équipage mobile appartient au système d'embarquement / service.
-  var P = PERSON(pl, g); P.name = 'passagers'; CB.people = P;
+  /* seules les personnes proches de l'œil sont dessinées : au-delà, les dossiers les cachent */
+  try { var cp = g.worldToLocal(camera.position.clone()), mxn = window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM ? 36 : 110; if (pl.length > mxn) pl = pl.sort(function(a, b){ return Math.abs(a.z - cp.z) - Math.abs(b.z - cp.z); }).slice(0, mxn); CB.zc = cp.z; } catch (e) {}
+  var P = PERSON(pl, g, function(){ var s2 = CB.seats; if (s2) people(s2.k, s2.seats, s2.floor, s2.g); }); P.name = 'passagers'; CB.people = P;
 }
 /* détails de la cabine (06/12/2026, « ON AUGMENTE LES DETAILS 3D … INTÉRIEUR ») : housses d'appui-tête, écrans de divertissement
    et poches au dos des sièges (avions de ligne), balisage lumineux du sol le long de l'allée. Placés d'après les cotes des sièges
@@ -229,6 +176,7 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
     if (/^(a320|a350|b777)$/.test(S2.k)) { var b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(p.s.sw * 0.78, 0.36), 0.065, 0.32), new THREE.MeshLambertMaterial({ color: 0x8298b2, side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.68, p.s.z - 0.13); b.rotation.x = -0.07; g.add(b); h.blanket = b; }
     setActivity(h, p, S2, clock); CB.art[p.id] = h; changed = true; });
   updateScreens(clock);
+  if (CB.zc != null && Math.abs(cp.z - CB.zc) > 4 && CB.list.length > 40) changed = true;   /* l'œil a avancé dans l'allée : autres personnes proches */
   if (changed) { CB.skip = {}; Object.keys(CB.art).forEach(function(id){ CB.skip[id] = 1; }); people(S2.k, S2.seats, S2.floor, S2.g); }
 } catch (e) { console.warn('cabine R3DI', e); } }
 function dropArt(a){ if (a.obj.parent) a.obj.parent.remove(a.obj); if (a.blanket) { if (a.blanket.parent) a.blanket.parent.remove(a.blanket); a.blanket.geometry.dispose(); a.blanket.material.dispose(); } if (window.__PS_HUMAN__) __PS_HUMAN__.drop(a); }
