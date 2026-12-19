@@ -1,4 +1,32 @@
-# BILAN_BASCULE_HORS_LIMITE — 19/12/2026, cycle de stabilisation du soir (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 20/12/2026, demandes du 19/12 à 22:55 (Europe/Paris)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Ni fusion, ni déploiement.
+- **Environnement** : Claude, navigateur. Statut : ACTIF. REINIT. hebdomadaire = 25/12/2026 à 05:00.
+
+## Réalisé
+- **Redites** (`conversations.ts`) : ancienne liste sans mémoire retirée ; 27 dialogues de pilotes au lieu de 6, passerelle 8, cabine 6, aéroclub 7, hélicoptère 5, Rafale 3. Jamais deux fois dans un vol ; sujets épuisés : silence.
+- **Voix coupées** (`son.ts`, `N.finir`, `N.veille`) : une file unique ; la suite attend la fin réelle de la voix ; textes longs dits phrase par phrase ; en pause, la phrase finit et le dialogue reprend ensuite.
+- **Contrôle visuel** (`tourAvion.ts`) : 30 s par point, Pause, panneau « But · À contrôler · Pas de vol si ». Automatique : coches, anomalie, bilan et étape suivante sans clic. Un seul point à la fois, dans l'ordre (avant : plusieurs points validés d'un coup).
+- **Cours** : deux onglets, Cours aviation (`#/cours`) et Cours développeur (`#/cours/developpeur`).
+- **Vêtements** : aucun personnage déshabillé trouvé avec le code actuel (cabine : 8 appareils ; autres lieux : A320 et A350). Le défaut est dans la version HTML du 19/12 à 16 h.
+
+## Tests
+voix_visite 27/27 ; tour 110/110 (en plusieurs passages) ; dialogue 19/19 ; son A320 19/19 ; preparation 20/20 ; cours_pro 76/76 ; front 50/50 ; admin 36/36 ; auth_pdf 71/71 ; cours_dev 13/13. `e2e_habillage_lieux.py` : A320 complet, A350 jusqu'au poste ; interrompu ensuite (C172 et S-76 non vérifiés hors cabine).
+Mode automatique A320 déroulé des batteries au roulage sans clic ; embarquements laissés à leur durée normale.
+Non relancés : monde, vuesol2, profil, vigie, incidents, cartes, i18n, marche, mobile.
+
+## À écouter et voir par l'auteur
+Vraies voix du PC (essais faits avec une voix simulée), rythme de 30 s, lisibilité du panneau.
+
+## Prochaine action
+Suites non relancées, puis parcours Rafale. Décisions toujours attendues : voir le bilan suivant.
+
+## Jauges (estimations)
+JP (demandes du 19/12 à 22:55) : 95 %. JPGLOB (projet PRO) : 59 %.
+
+---
+
+## Bilan du 19/12/2026, cycle de stabilisation du soir (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (version PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`.
 - **Dernier commit de code** : 67b36a5 et le commit de ce bilan (test PDF, matrice). Aucune fusion dans main, aucun déploiement. `realistic-3d-immersion` gelée.

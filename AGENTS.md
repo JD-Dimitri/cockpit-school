@@ -31,6 +31,9 @@ Fusion dans `main` ; déploiement ou migration en production ; suppression de do
 ## Décisions de l'auteur à respecter
 - **Admin** : gérer le site (maintenance, plus tard). Des élèves, il ne voit que l'e-mail, le prénom et la date d'inscription. Il ne contrôle pas leur travail.
 - **Développeur** : documentation du projet et Cours développeur (blocs de code reliés par des flèches).
+- **Cours** : deux parties, Cours aviation et Cours développeur.
+- **Mode automatique** : tout se valide sans intervention. Contrôle visuel : 30 s par point, pause possible.
+- **Dialogues** : jamais deux fois le même dans un vol ; une voix n'est jamais coupée en pleine phrase, sauf arrêt voulu ou annonce urgente.
 - **Retour** : bouton « ← Retour » sur toutes les pages, sauf l'accueil.
 - Expressions faciales : développement arrêté. `tests/capture_interieurs.py` : en attente, ne pas lancer.
 

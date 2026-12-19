@@ -37,6 +37,7 @@ window.walkBox = function(i){
   var now = performance.now();
   if (TA.cur >= 0 && TA.t0[TA.cur] != null && TA.dur[TA.cur] == null) TA.dur[TA.cur] = (now - TA.t0[TA.cur]) / 1000;
   if (TA.cur === i && TA.t0[i] != null) return;   /* même point réaffiché : le compte à rebours ne repart pas */
+  if (auto() && TA.cur >= 0 && TA.ck[TA.cur]) TA.ck[TA.cur] = TA.ck[TA.cur].map(function(){ return true; });   /* temps du point écoulé : contrôle complet, même si l'affichage a pris du retard */
   TA.pause = false; TA.fz = null; TA.cur = i; TA.t0[i] = now; TA.until = now + TA.hold * 1000;
   decorate();
 };
@@ -170,6 +171,7 @@ document.addEventListener('click', function(e){
 function anomalies(){ return (window.ANO_LOG || []).slice(); }
 function rows(){
   var pts = WALKPTS[ACK] || [], ano = anomalies();
+  if (auto() && TA.cur >= 0 && TA.ck[TA.cur] && TA.until <= performance.now()) TA.ck[TA.cur] = TA.ck[TA.cur].map(function(){ return true; });
   if (TA.cur >= 0 && TA.t0[TA.cur] != null && TA.dur[TA.cur] == null) TA.dur[TA.cur] = (performance.now() - TA.t0[TA.cur]) / 1000;
   return pts.map(function(p, i){
     var a = ano.filter(function(x){ return x.pt === p[2] || x.pt === (i + 1) + '. ' + p[2] || String(x.pt).indexOf(p[2]) >= 0; })[0];
