@@ -47,6 +47,9 @@ jobs:
       - name: Dépendances (composer.lock absent du dépôt, versions résolues à chaque fois)
         working-directory: backend
         run: composer install --no-interaction --no-progress
+      - name: Verrou des dépendances (à récupérer une fois pour le versionner)
+        uses: actions/upload-artifact@v4
+        with: { name: composer-lock, path: backend/composer.lock, retention-days: 5 }
       - name: Tests PHP
         working-directory: backend
         # Flex réécrit des fichiers du dépôt à l'installation (.env, phpunit.xml.dist, config) : on teste le dépôt, donc on les rétablit
