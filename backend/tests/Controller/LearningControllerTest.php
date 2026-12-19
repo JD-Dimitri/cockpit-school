@@ -134,4 +134,21 @@ final class LearningControllerTest extends WebTestCase
         $this->c->request('GET', '/api/pdf/volume/preparatoire.pdf');
         self::assertResponseStatusCodeSame(401);
     }
+
+    public function testPreferencesPropresAuCompte(): void
+    {
+        self::assertNull($this->send('GET', 'preferences/audio')['data']);
+        $d = ['casque' => true, 'v' => ['atc' => 0.9]];
+        self::assertSame($d, $this->send('PUT', 'preferences/audio', ['data' => $d])['data']);
+        self::assertSame($d, $this->send('GET', 'preferences/audio')['data']);
+        self::assertNull($this->send('GET', 'preferences/profil')['data']);
+        $this->send('PUT', 'preferences/audio', ['data' => ['x' => str_repeat('a', 9000)]]);
+        self::assertResponseStatusCodeSame(422);
+        $this->send('PUT', 'preferences/audio', ['data' => 'texte']);
+        self::assertResponseStatusCodeSame(422);
+        $this->send('GET', 'preferences/secret');
+        self::assertResponseStatusCodeSame(404);
+        $this->other();
+        self::assertNull($this->send('GET', 'preferences/audio')['data']);
+    }
 }

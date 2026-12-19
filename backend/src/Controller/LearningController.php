@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\LearningNote;
 use App\Entity\LearningProgress;
 use App\Entity\User;
+use App\Entity\UserPreference;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -134,6 +135,34 @@ final class LearningController
     }
 
     private const PRIVATE_HEADERS = ['Cache-Control' => 'no-store, private'];
+
+    #[Route('/preferences/{ref}', name: 'api_v1_preference', methods: ['GET'], requirements: ['ref' => 'audio|profil'])]
+    public function preference(string $ref, #[CurrentUser] User $user): JsonResponse
+    {
+        $p = $this->em->find(UserPreference::class, ['user' => $user->getId(), 'ref' => $ref]);
+
+        return self::json(['ref' => $ref, 'data' => $p?->data]);
+    }
+
+    #[Route('/preferences/{ref}', name: 'api_v1_preference_put', methods: ['PUT'], requirements: ['ref' => 'audio|profil'])]
+    public function putPreference(string $ref, Request $request, #[CurrentUser] User $user): JsonResponse
+    {
+        $b = self::body($request);
+        if ($b instanceof JsonResponse) {
+            return $b;
+        }
+        $d = $b['data'] ?? null;
+        if (!\is_array($d) || \strlen((string) json_encode($d)) > 8192) {
+            return self::json(['message' => 'Préférences invalides.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $p = $this->em->find(UserPreference::class, ['user' => $user->getId(), 'ref' => $ref]) ?? new UserPreference($user, $ref);
+        $p->data = $d;
+        $p->updatedAt = new \DateTimeImmutable();
+        $this->em->persist($p);
+        $this->em->flush();
+
+        return self::json(['ref' => $ref, 'data' => $p->data]);
+    }
 
     private static function json(array $d, int $s = 200): JsonResponse
     {
