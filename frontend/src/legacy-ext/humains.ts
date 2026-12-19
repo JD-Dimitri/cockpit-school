@@ -192,8 +192,10 @@ function make(o){ o = o || {}; if (H.st !== 2) { load(); return null; } var r = 
   else if (false && chest) {}
   try { shoes(obj, f, crew, r, c.shoes); } catch (e) { console.warn('R3DI chaussures', e); }
   var mixer = new THREE.AnimationMixer(obj), cur = null;
-  function play(n, fade){ var cl = H.clips[n]; if (!cl) return; var a = mixer.clipAction(cl); if (cur === a) return; a.reset(); a.enabled = true; a.setLoop(/_Loop$/.test(n) ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.time = /_Loop$/.test(n) ? (r * 17) % (cl.duration || 1) : 0; a.play(); if (cur) { if (fade === 0) cur.stop(); else cur.crossFadeTo(a, fade == null ? 0.3 : fade, false); } cur = a; }
-  var h = { obj: obj, mixer: mixer, play: play, mat: m }; H.mix.push(h); obj.userData.psHuman = h; h.rx = relaxPrep(obj); return h; }
+  function play(n, fade){ var cl = H.clips[n]; if (!cl) return; var a = mixer.clipAction(cl); if (cur === a) return; a.reset(); a.timeScale = 1; a.enabled = true; a.setLoop(/_Loop$/.test(n) ? THREE.LoopRepeat : THREE.LoopOnce); a.clampWhenFinished = true; a.time = /_Loop$/.test(n) ? (r * 17) % (cl.duration || 1) : 0; a.play(); if (cur) { if (fade === 0) cur.stop(); else cur.crossFadeTo(a, fade == null ? 0.3 : fade, false); } cur = a; }
+  /* sens de marche (auteur, 19/12/2026 : « avancer, reculer… dans le bon sens de déplacement ») : en reculant, le pas est joué à l'envers et plus lent, jamais une glissade avec un pas en avant */
+  function dir(sg){ if (cur) cur.timeScale = sg < 0 ? -0.75 : 1; }
+  var h = { obj: obj, mixer: mixer, play: play, dir: dir, mat: m }; H.mix.push(h); obj.userData.psHuman = h; h.rx = relaxPrep(obj); return h; }
 /* Posture (auteur, 18/12/2026 : « les bras ne doivent pas être écartés ; les poings pas serrés ») : après chaque pas d'animation,
    les bras pendants sont ramenés le long du corps (écart latéral limité à ≈ 7°) et les doigts relâchés vers leur position de repos
    (main ouverte, légèrement fléchie). Les gestes assis, les bras levés et les mains sur les commandes ne sont pas touchés. */

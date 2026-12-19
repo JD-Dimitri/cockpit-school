@@ -170,25 +170,26 @@ function canGo(x, y){ var P = I.p, tw = I.built.tw;
 var lastStep = performance.now();
 function step(){ var now = performance.now(), Tt = Math.min(1, (now - lastStep) / 1000); lastStep = now; if (!I.on || !I.built) return; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; step1(dt); } npcStep(Math.min(1, (now - (I.npcT || now)) / 1000)); I.npcT = now; doors(); }
 function step1(dt){ var k = I.key, p = I.p, mv = k.f - k.b, tr = k.r - k.l; if (I.dead) return; if (p.z == null) { p.z = 0; p.vz = 0; p.zmax = 0; } tower(); p.yaw += tr * dt * 1.7;
-  if (mv) { var sp = 1.4 * mv * (k.run ? 2.2 : 1) * (p.inj && performance.now() < p.inj ? 0.45 : 1) * (p.air ? 0.8 : 1), stuck = !canGo(p.x, p.y), done = false;
+  if (mv) { var sp = 1.4 * mv * (mv < 0 ? 0.55 : k.run ? 2.2 : 1) * (p.inj && performance.now() < p.inj ? 0.45 : 1) * (p.air ? 0.8 : 1), stuck = !canGo(p.x, p.y), done = false;
     [0, 0.52, -0.52, 1.05, -1.05, 1.4, -1.4].some(function(a){ var c = Math.cos(a), nx = p.x + Math.sin(p.yaw + a) * sp * c * dt, ny = p.y + Math.cos(p.yaw + a) * sp * c * dt; if (stuck || canGo(nx, ny)) { p.x = nx; p.y = ny; done = true; return true; } return false; });
     I.blocked = done ? 0 : (I.blocked || 0) + dt; }
   /* verticale : pesanteur, sauts, chutes */
   var fz = floorAt(p.x, p.y); if (p.z > fz + 0.001 || p.vz > 0) { if (!p.air) { p.air = true; p.zmax = p.z; } p.vz -= GRAV * dt; p.z += p.vz * dt; p.zmax = Math.max(p.zmax, p.z);
     if (p.z <= fz) { var v = -p.vz, h = p.zmax - fz; p.z = fz; p.vz = 0; p.air = false; if (fz < 1) towerGlass(false); hurt(h, v); } }
-  if (I.h) { var want = mv ? 'Walk_Loop' : 'Idle_Loop'; if (I.anim !== want) { I.h.play(want, 0.25); I.anim = want; } } }
+  if (I.h) { var want = mv ? 'Walk_Loop' : 'Idle_Loop'; if (I.anim !== want) { I.h.play(want, 0.25); I.anim = want; } if (I.h.dir) I.h.dir(mv); } }
 function doors(){ (I.built.DOORS || []).forEach(function(D){ var near = Math.hypot(I.p.x - D.x, I.p.y - D.y) < 4 || I.npc.some(function(n){ return Math.hypot(n.x - D.x, n.y - D.y) < 3; }); D.o = Math.max(0, Math.min(1, (D.o || 0) + (near ? 0.08 : -0.05)));
   D.panels.forEach(function(P){ var off = 0.6 + D.o * 1.1; P.m.position.set(D.x + D.ux * P.s * off, I.built.y0 + 1.15, -(D.y + D.uy * P.s * off)); }); }); }
 /* voyageurs : marchent entre des points de l'aérogare, contournent les obstacles en changeant de but */
-function npcStep(dt){ I.npc.forEach(function(n){ if (!n.t || Math.hypot(n.t[0] - n.x, n.t[1] - n.y) < 1 || n.stuck > 1.5) { n.t = rndPt(); n.stuck = 0; }
+function npcStep(dt){ I.npc.forEach(function(n){ /* 19/12 : créés avant que le commandant soit placé, les passants restaient figés au point (0, 0), hors de l'aérogare */ if ((n.stuck > 1.5 && !walkableIn(n.x, n.y)) || Math.hypot(n.x - I.p.x, n.y - I.p.y) > 150) { var q0 = rndPt(); if (walkableIn(q0[0], q0[1])) { n.x = q0[0]; n.y = q0[1]; n.t = null; n.stuck = 0; } }
+  if (!n.t || Math.hypot(n.t[0] - n.x, n.t[1] - n.y) < 1 || n.stuck > 1.5) { n.t = rndPt(); n.stuck = 0; }
   var dx = n.t[0] - n.x, dy = n.t[1] - n.y, d = Math.hypot(dx, dy) || 1, nx = n.x + dx / d * 1.25 * dt, ny = n.y + dy / d * 1.25 * dt;
-  if (walkableIn(nx, ny)) { n.x = nx; n.y = ny; n.yaw = Math.atan2(dx, dy); } else n.stuck += dt; n.g.position.set(n.x, I.built.y0, -n.y); n.g.rotation.y = n.yaw; }); }
+  if (walkableIn(nx, ny)) { n.x = nx; n.y = ny; n.yaw = Math.atan2(dx, dy); } else n.stuck += dt; n.g.position.set(n.x, I.built.y0, -n.y); n.g.rotation.y = Math.PI - n.yaw; }); }
 function walkableIn(x, y){ var q = O().dist(I.built.b, x, y); if (!q.in || q.d < 1) return false; var Bt = I.built; for (var i = 0; i < Bt.OB.length; i++) { var o = Bt.OB[i], dx = x - o.x, dy = y - o.y; if (Math.abs(dx * o.ux + dy * o.uy) < o.hw + 0.4 && Math.abs(-dx * o.uy + dy * o.ux) < o.hd + 0.4) return false; } return true; }
 function rndPt(){ var b = I.built.b; for (var i = 0; i < 40; i++) { var x = I.p.x + (Math.random() - 0.5) * 80, y = I.p.y + (Math.random() - 0.5) * 80; if (walkableIn(x, y)) return [x, y]; } return [I.p.x, I.p.y]; }
 
 /* ---------- caméra : derrière le commandant ou à ses yeux, dans la vraie scène ---------- */
 function cam(){ if (!I.on || !I.built) return; var p = I.p, fx = Math.sin(p.yaw), fy = Math.cos(p.yaw); I.built.G.updateMatrixWorld(true);
-  var pz = p.z || 0; if (I.pg) { I.pg.position.set(p.x, I.built.y0 + pz, -p.y); I.pg.rotation.y = p.yaw; I.pg.rotation.x = I.dead ? -Math.PI / 2 : 0; I.pg.visible = !I.fp || !!I.dead; }
+  var pz = p.z || 0; if (I.pg) { I.pg.position.set(p.x, I.built.y0 + pz, -p.y); I.pg.rotation.y = Math.PI - p.yaw;   /* le plan (x, y) devient (x, −z) dans la scène et le mannequin regarde vers +z : sans ce demi-tour, il marchait à reculons dès qu'il allait vers le nord ou le sud (19/12/2026) */ I.pg.rotation.x = I.dead ? -Math.PI / 2 : 0; I.pg.visible = !I.fp || !!I.dead; }
   var up = new T.Vector3(0, 1, 0).transformDirection(I.built.G.matrixWorld), eye, tgt;
   if (I.fp && !I.dead) { eye = local(p.x + fx * 0.15, p.y + fy * 0.15, pz + 1.64); tgt = local(p.x + fx * 5, p.y + fy * 5, pz + 1.64 + Math.tan(p.pitch) * 5); }
   else { var d = I.dead ? 4 : 3.2; while (d > 0.8 && !I.dead && pz < 1 && !walkable(p.x - fx * d, p.y - fy * d)) d -= 0.2; eye = local(p.x - fx * d, p.y - fy * d, pz + (I.dead ? 3 : 2.1)); tgt = local(p.x + fx * 2, p.y + fy * 2, pz + (I.dead ? 0.2 : 1.3) + Math.tan(p.pitch) * 3); }

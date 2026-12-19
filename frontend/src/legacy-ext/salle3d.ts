@@ -186,10 +186,10 @@ export const SALLE3D_EXT = String.raw`(function(){
     /* porte : ouverture / fermeture progressive */
     var tgt = SL.doorT, d0 = SL.door; SL.door += Math.sign(tgt - SL.door) * Math.min(Math.abs(tgt - SL.door), dt * 1.6); if (door) door.rotation.y = -SL.door * Math.PI / 2 * 0.95; if (SL.door !== d0) lastMv = now;
     var mv = KEY.f - KEY.b, tr = KEY.r - KEY.l; if (!mv && !tr) { if (SL.walk && h && SL.moving) { h.play('Idle_Loop', 0.25); SL.moving = false; } return; }
-    standUp(); var p = SL.p; p.yaw -= tr * dt * 1.7; if (mv) { var sp = 1.35 * mv, nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt;
+    standUp(); var p = SL.p; p.yaw -= tr * dt * 1.7; if (mv) { var sp = 1.35 * mv * (mv < 0 ? 0.55 : 1), nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt;
       var moved = true; if (inZone(nx, nz, 0.25)) { p.x = nx; p.z = nz; } else if (Math.abs(nx - p.x) > 0.004 && inZone(nx, p.z, 0.25)) p.x = nx; else if (Math.abs(nz - p.z) > 0.004 && inZone(p.x, nz, 0.25)) p.z = nz; else moved = false;
       if (!moved && door && SL.doorT === 0 && Math.abs(p.x + 2.75) < 0.6 && p.z > 1.6 && p.z < 2.7) { SL.doorT = 1; SL.msg = 'La porte s\'ouvre'; } }
-    if (h && !SL.moving && mv) { h.play('Walk_Loop', 0.2); SL.moving = true; } if (h && SL.moving && !mv) { h.play('Idle_Loop', 0.2); SL.moving = false; }
+    if (h && !SL.moving && mv) { h.play('Walk_Loop', 0.2); SL.moving = true; } if (h && SL.moving && !mv) { h.play('Idle_Loop', 0.2); SL.moving = false; } if (h && SL.moving && h.dir) h.dir(mv);
     SL.room = zoneOf(p.x); placePilot(); lastMv = now; }
   function goSpot(k){ var s = SPOTS[k]; if (!s) return; standUp(); if (s.open) { SL.doorT = 1; SL.door = 1; } SL.p.x = s.x; SL.p.z = s.z; SL.p.yaw = s.yaw; SL.p.pitch = s.fp ? -0.05 : 0; SL.fp = !!s.fp; SL.room = zoneOf(s.x); SL.msg = s.n; placePilot(); lastMv = performance.now(); ui(); }
   function camPose(){ var p = SL.p, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
