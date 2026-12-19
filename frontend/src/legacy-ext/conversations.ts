@@ -172,37 +172,40 @@ function hide(){ box.style.display = 'none'; }
 /* ---------- qui parle, où ---------- */
 function scene(){ var v = typeof view !== 'undefined' ? view : '', I = info(), Dg = D(I), crewF = {};
   try { crewF = (window.__PS_CREW__ && __PS_CREW__()) || {}; } catch (e) {}
-  var cdb = { n: crewF.cdb || 'Commandant', sex: sexOf(crewF.cdb || ''), lab: 'Commandant ' + (crewF.cdb || ''), vol: 1 }, opl = { n: crewF.opl || 'Copilote', sex: sexOf(crewF.opl || ''), lab: 'Copilote ' + (crewF.opl || ''), vol: 1 };
+  var cdb = { role: 'cap', n: crewF.cdb || 'Commandant', sex: sexOf(crewF.cdb || ''), lab: 'Commandant ' + (crewF.cdb || ''), vol: 1 }, opl = { role: 'fo', n: crewF.opl || 'Copilote', sex: sexOf(crewF.opl || ''), lab: 'Copilote ' + (crewF.opl || ''), vol: 1 };
   if (window.__PS_INT__ && __PS_INT__.on) return { where: 'Aérogare · voyageurs', pair: [{ n: 'Voyageuse A', sex: 'f', lab: 'Une voyageuse', vol: 0.7 }, { n: 'Voyageur B', sex: 'm', lab: 'Un voyageur', vol: 0.7 }], lines: talk(Math.random() < 0.5 ? 'bridge' : 'pax', I) };
-  if (I.ac === 'rafale') return v === 'ck' || v === 'ext' ? { where: 'Radio · Rafale', pair: [{ n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Contrôle', sex: 'm', lab: 'Contrôle', vol: 0.8 }], lines: pickA(Dg.raf) } : null;
+  if (I.ac === 'rafale') return v === 'ck' || v === 'ext' ? { where: 'Radio · Rafale', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Contrôle', sex: 'm', lab: 'Contrôle', vol: 0.8 }], lines: pickA(Dg.raf) } : null;
   if (v === 'cab') { var CB = window.__PS_CAB2__, BD = window.__PS_BOARDING__; if (!CB || !CB.list || !CB.seats) return null; var g = CB.seats.g, cp = g.worldToLocal(camera.position.clone());
-    var L = CB.list.filter(function(p){ return !(BD && BD.hidden && BD.hidden(p.id)); }).map(function(p){ return { p: p, d: Math.hypot(p.s.x - cp.x, p.s.z - cp.z) }; }).sort(function(a, b){ return a.d - b.d; });
+    var L = CB.list.filter(function(p){ var ar = CB.art && CB.art[p.id]; return !(BD && BD.hidden && BD.hidden(p.id)) && !(ar && (ar.obj.userData.sleep || ar.brace)); /* une personne endormie n'est pas engagée dans une conversation */ }).map(function(p){ return { p: p, d: Math.hypot(p.s.x - cp.x, p.s.z - cp.z) }; }).sort(function(a, b){ return a.d - b.d; });
     var a = L[0], b = L.filter(function(x){ return x !== a && a && Math.abs(x.p.s.z - a.p.s.z) < 1.2; })[0] || L[1]; if (!a || !b || a.d > 12) return null;
     var vol = Math.max(0.15, Math.min(1, 1.15 - a.d / 10));
-    return { where: 'Cabine · rang ' + (String(a.p.id).replace(/\D+$/, '') || '?'), pair: [a.p, b.p].map(function(p){ var s = sexOf(p.n); return { n: p.n, sex: s, lab: first(p.n) + ' (' + p.id + ')', vol: vol }; }), lines: talk('pax', I) }; }
+    return { where: 'Cabine · rang ' + (String(a.p.id).replace(/\D+$/, '') || '?'), pair: [a.p, b.p].map(function(p){ var s = sexOf(p.n); return { id: p.id, n: p.n, sex: s, lab: first(p.n) + ' (' + p.id + ')', vol: vol }; }), lines: talk('pax', I) }; }
   var BR = window.__PS_BRIDGE__, W = BR && BR.B && BR.B.walkers || [], vis = W.filter(function(w){ return w.g && w.g.visible; });
   if ((v === 'emb' || v === 'ext' || v === 'walk' || v === 'sol') && vis.length >= 2) { var i = Math.floor(Math.random() * (vis.length - 1)), w1 = vis[i], w2 = vis[i + 1], cr = w1.crew && w2.crew;
-    return { where: cr ? 'Passerelle · équipage' : 'Passerelle', pair: [w1, w2].map(function(w){ var n = w.p.n || ''; return { n: n, sex: w.crew ? (w.p.f ? 'f' : 'm') : sexOf(n), lab: w.crew ? (w.p.s || 'Équipage') : first(n), vol: 0.85 }; }), lines: cr ? pickA(Dg.crew) : talk('bridge', I) }; }
-  if (v === 'ck') { if (I.ac === 'c172') return { where: 'Cessna 172 · instruction', pair: [{ n: cdb.n, sex: cdb.sex, lab: 'Instructeur', vol: 0.9 }, { n: opl.n, sex: opl.sex, lab: 'Élève', vol: 0.9 }], lines: pickA(Dg.ga) };
-    if (A && A.kind === 'rw') return { where: 'Hélicoptère', pair: [{ n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Passagère Emma', sex: 'f', lab: 'Passagère', vol: 0.8 }], lines: pickA(Dg.heli) };
+    return { where: cr ? 'Passerelle · équipage' : 'Passerelle', pair: [w1, w2].map(function(w){ var n = w.p.n || ''; return { w: w, n: n, sex: w.crew ? (w.p.f ? 'f' : 'm') : sexOf(n), lab: w.crew ? (w.p.s || 'Équipage') : first(n), vol: 0.85 }; }), lines: cr ? pickA(Dg.crew) : talk('bridge', I) }; }
+  if (v === 'ck') { if (I.ac === 'c172') return { where: 'Cessna 172 · instruction', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Instructeur', vol: 0.9 }, { role: 'fo', n: opl.n, sex: opl.sex, lab: 'Élève', vol: 0.9 }], lines: pickA(Dg.ga) };
+    if (A && A.kind === 'rw') return { where: 'Hélicoptère', pair: [{ role: 'cap', n: cdb.n, sex: cdb.sex, lab: 'Pilote', vol: 0.9 }, { n: 'Passagère Emma', sex: 'f', lab: 'Passagère', vol: 0.8 }], lines: pickA(Dg.heli) };
     if (S && S.onGround && S.V < 15) return { where: 'Poste de pilotage', pair: [cdb, opl], lines: Math.random() < 0.25 ? pickA(Dg.pil) : talk('pil', I) }; }
   return null; }
 
 /* ---------- déroulement : une conversation, puis un silence de 12 à 30 s ---------- */
 function audible(){ try { return !(window.SND && SND.muted); } catch (e) { return true; } }
 function busy(){ return !!window.__PS_NAR_BUSY__ || !!window.__PS_RADIO_BUSY__ || (window.speechSynthesis && speechSynthesis.speaking && !CV.busy); }
-function say(sp, txt, where, done){ show(where, sp, txt); var fin = false; function end(){ if (fin) return; fin = true; setTimeout(done, 450 + Math.random() * 500); }
-  var guard = setTimeout(end, Math.max(2200, txt.length * 75 + 800));
+/* 19/12/2026 : chaque dialogue est un événement (CV.cur) avec identifiant, participants, réplique et état de parole, lu par dialogue.ts ; CV.stop l'annule proprement */
+var TOK = 0; function ev(k){ try { (CV.events = CV.events || []).push({ k: k, id: CV.cur && CV.cur.id, t: Math.round(performance.now()) }); if (CV.events.length > 40) CV.events.shift(); } catch (e) {} }
+CV.stop = function(why){ if (!CV.cur && !CV.busy) return; TOK++; clearTimeout(CV.guard); ev('annule:' + (why || '')); if (CV.utt) { try { speechSynthesis.cancel(); } catch (e) {} CV.utt = null; } CV.cur = null; CV.busy = false; hide(); };
+function say(sp, txt, where, done){ show(where, sp, txt); var fin = false, tk = TOK; function end(){ if (fin || tk !== TOK) return; fin = true; CV.utt = null; if (CV.cur) CV.cur.sp = -1; CV.wait = setTimeout(function(){ if (tk === TOK) done(); }, 450 + Math.random() * 500); }
+  var guard = CV.guard = setTimeout(end, Math.max(2200, txt.length * 75 + 800));
   try { if (!window.speechSynthesis || !audible()) return; var u = new SpeechSynthesisUtterance(txt), V = voiceFor(sp); u.lang = 'fr-FR'; if (V.v) u.voice = V.v; u.pitch = V.pitch; u.rate = V.rate; u.volume = Math.max(0, Math.min(1, sp.vol == null ? 1 : sp.vol));
-    u.onend = function(){ clearTimeout(guard); end(); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1200, txt.length * 50)); }; speechSynthesis.speak(u); } catch (e) {} }
-function run(sc){ CV.busy = true; CV.n++; CV.last = { where: sc.where, who: sc.pair.map(function(p){ return p.lab + ' [' + p.sex + ']'; }), lines: sc.lines.map(function(l){ return l[1]; }) }; var i = 0;
-  var waitT = 0; (function nx(){ if (!CV.on || i >= sc.lines.length) { CV.busy = false; hide(); return; } if (window.__PS_NAR_BUSY__ && waitT < 30) { waitT++; setTimeout(nx, 1000); return; }   /* l'instructeur parle : on attend qu'il ait fini */
-    var l = sc.lines[i++]; say(sc.pair[l[0]] || sc.pair[0], l[1], sc.where, nx); })(); }
+    u.onend = function(){ clearTimeout(guard); end(); }; u.onerror = function(){ clearTimeout(guard); if (tk !== TOK) return; CV.guard = setTimeout(end, Math.max(1200, txt.length * 50)); }; CV.utt = u; speechSynthesis.speak(u); } catch (e) {} }
+function run(sc){ if (CV.cur) CV.stop('remplacée'); var tk = ++TOK; CV.busy = true; CV.n++; CV.cur = { id: 'conv-' + CV.n, pair: sc.pair, where: sc.where, sp: -1, text: '', turn: '' }; ev('début'); CV.last = { where: sc.where, who: sc.pair.map(function(p){ return p.lab + ' [' + p.sex + ']'; }), lines: sc.lines.map(function(l){ return l[1]; }) }; var i = 0;
+  var waitT = 0; (function nx(){ if (tk !== TOK) return; if (!CV.on || i >= sc.lines.length) { ev('fin'); CV.cur = null; CV.busy = false; hide(); return; } if (window.__PS_NAR_BUSY__ && waitT < 30) { waitT++; setTimeout(nx, 1000); return; }   /* l'instructeur parle : on attend qu'il ait fini */
+    var l = sc.lines[i++]; CV.cur.sp = sc.pair[l[0]] ? l[0] : 0; CV.cur.text = l[1]; CV.cur.turn = CV.cur.id + '/' + i; ev('parole:' + CV.cur.sp); say(sc.pair[l[0]] || sc.pair[0], l[1], sc.where, nx); })(); }
 var nextT = performance.now() + 6000;
 setInterval(function(){ try { if (!CV.on || CV.busy || performance.now() < nextT || busy()) return; if (typeof MI === 'undefined' || !MI || (document.getElementById('menu') && !document.getElementById('menu').hidden)) return;
   var sc = scene(); nextT = performance.now() + 12000 + Math.random() * 18000; if (sc && sc.lines) run(sc); } catch (e) { CV.err = String(e && e.message || e); } }, 1000);
 CV.scene = scene; CV.talk = talk; CV.TOPIC = TOPIC; CV.run = run; CV.info = info; CV.dialogs = function(){ return D(info()); }; CV.voiceFor = voiceFor;
-function setOn(on){ CV.on = on; try { localStorage.setItem('ps-conv', on ? '1' : '0'); } catch (e) {} if (!on) { hide(); } var b = $('b-conv'); if (b) { b.textContent = on ? '💬 Conversations' : '🔇 Conversations'; b.classList.toggle('on', on); } }
+function setOn(on){ CV.on = on; try { localStorage.setItem('ps-conv', on ? '1' : '0'); } catch (e) {} if (!on) { if (CV.stop) CV.stop('coupée'); hide(); } var b = $('b-conv'); if (b) { b.textContent = on ? '💬 Conversations' : '🔇 Conversations'; b.classList.toggle('on', on); } }
 CV.set = setOn;
 setInterval(function(){ if ($('b-conv')) return; var ref = $('b-carnet') || $('b-docs'); if (!ref) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'b-conv'; b.title = 'Conversations d\'ambiance (voix de femmes et d\'hommes) : couper / remettre'; b.onclick = function(){ setOn(!CV.on); }; ref.parentNode.insertBefore(b, ref.nextSibling); setOn(CV.on); }, 1000);
 })();`;

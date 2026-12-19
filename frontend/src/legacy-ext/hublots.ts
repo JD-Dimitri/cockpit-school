@@ -28,7 +28,7 @@ const EXT = String.raw`(function(){
     if (round && out) { g.lineWidth = 3; g.strokeStyle = 'rgba(70,78,86,.85)'; g.beginPath(); g.ellipse(32, 48, 30, 46, 0, 0, 7); g.stroke(); }   // joint de hublot vu de dehors : fin et sombre
     else if (round) { g.lineWidth = 6; g.strokeStyle = 'rgba(214,219,224,.95)'; g.beginPath(); g.ellipse(32, 48, 28, 42, 0, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,128,136,.8)'; g.beginPath(); g.ellipse(32, 48, 25, 39, 0, 0, 7); g.stroke(); }
     var t = new T.CanvasTexture(c); return t; }
-  var GT_IN = glassTex(true), GT_OUT = glassTex(true, true);
+  var GT_RECT = glassTex(false), GT_IN = glassTex(true), GT_OUT = glassTex(true, true);
   // Masque de découpe ovale : le rectangle de la texture ne doit jamais ouvrir la paroi.
   var CUT_IN = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 48, 27, 41, 0, 0, Math.PI * 2); g.fill(); return new T.CanvasTexture(c); })();
   /* vue d'un rang de cabine derrière un hublot, vue de dehors : appui-tête, passager (cheveux et peau variés) ou siège vide */
@@ -53,7 +53,7 @@ const EXT = String.raw`(function(){
     var add = [];
     G.traverse(function(o){ if (!o.isMesh || o.__hubGlass) return; var m = o.material;
       if (m && m.userData && m.userData.win) { CAB.wins.push(o); o.userData.winSource = true; o.material = writer(); o.material.side = T.FrontSide; o.material.alphaMap = CUT_IN; o.material.alphaTest = 0.5; o.renderOrder = -10;
-        var ov = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, glassMat(GT_IN), o.count) : new T.Mesh(o.geometry, glassMat(GT_IN));
+        var ov = o.isInstancedMesh ? new T.InstancedMesh(o.geometry, glassMat(GT_IN), o.count) : new T.Mesh(o.geometry, glassMat(o.userData.rect ? GT_RECT : GT_IN));   /* hublot à coins arrondis : pas de cadre ovale (19/12) */
         if (o.isInstancedMesh) { ov.instanceMatrix = o.instanceMatrix; ov.count = o.count; }
         ov.position.copy(o.position); ov.rotation.copy(o.rotation); ov.scale.copy(o.scale); ov.renderOrder = 20; ov.__hubGlass = true; ov.frustumCulled = false; add.push([o.parent, ov]); CAB.overs.push(ov); return; }
       var p = o.geometry && o.geometry.parameters;

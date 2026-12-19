@@ -36,12 +36,12 @@ export const CABINELUM_EXT = String.raw`(function(){
     var C = CABIN.cam && CABIN.cam(); if (!C || !C.rows) return; var G = CABIN.G, floor = C.y - 1.62, top = C.y + 0.42, half = (C.w || 3) / 2;
     if (C.w < 1.6) return;                                    // petites cabines (hélicoptères, Learjet) : pas de bandeau ni de consignes par rangée
     [-1, 1].forEach(function(sd){ var len = Math.abs(C.zmax - C.zmin) + 2, m = new T.Mesh(new T.BoxGeometry(0.03, 0.02, len), new T.MeshBasicMaterial({ color: 0xffffff }));
-      m.position.set(C.x + sd * (half - 0.55), top, (C.zmin + C.zmax) / 2); G.add(m); CL.strips.push(m); });
+      var GE = window.__PS_GEO__, gp = GE && GE.P[ACK]; if (gp && gp.bins) m.position.set(sd * (GE.binX(ACK, GE.H) + 0.12), floor + GE.H - 0.135, (C.zmin + C.zmax) / 2); else m.position.set(C.x + sd * (half - 0.55), top, (C.zmin + C.zmax) / 2);   /* gorge lumineuse au-dessus des coffres */ G.add(m); CL.strips.push(m); });
     C.rows.forEach(function(r, i){ if (i % 2) return; [-1, 1].forEach(function(sd){ var s = new T.Mesh(new T.PlaneGeometry(0.16, 0.06), new T.MeshBasicMaterial({ map: TEX_OFF, side: T.DoubleSide }));
-      s.position.set(C.x + sd * (half * 0.45), top - 0.12, r.z); s.rotation.x = -Math.PI / 2 + 0.5; G.add(s); CL.signs.push(s); }); });
+      var GE = window.__PS_GEO__, gp = GE && GE.P[ACK]; if (gp && gp.bins) s.position.set(sd * (GE.binX(ACK, GE.H) + 0.2), floor + GE.H - 0.64, r.z); else if (gp) s.position.set(C.x + sd * (half * 0.45), floor + GE.ceilingY(ACK, C.x + sd * half * 0.45) - 0.05, r.z); else s.position.set(C.x + sd * (half * 0.45), top - 0.12, r.z); s.rotation.x = -Math.PI / 2 + 0.5; G.add(s); CL.signs.push(s); }); });
     var CB = window.__PS_CAB2__, seats = CB && CB.seats && CB.seats.seats; if (seats && seats.length) {
       var rnd = 13; seats.forEach(function(st){ rnd = (rnd * 9301 + 49297) % 233280; if (rnd / 233280 > 0.2) return;
-        var sp = new T.Sprite(new T.SpriteMaterial({ map: spotTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); sp.scale.setScalar(0.18); sp.position.set(st.x, top - 0.05, st.z + 0.25);
+        var sp = new T.Sprite(new T.SpriteMaterial({ map: spotTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); sp.scale.setScalar(0.18); var GE = window.__PS_GEO__, gp = GE && GE.P[ACK], ly = gp ? (gp.bins && Math.abs(st.x) > GE.binX(ACK, GE.H) ? GE.H - 0.62 : gp.mid && Math.abs(st.x) < 0.8 ? GE.H - 0.5 : GE.ceilingY(ACK, st.x) - 0.03) + floor : top - 0.05; sp.position.set(st.x, ly, st.z + 0.25);
         var cg = new T.ConeGeometry(0.28, 0.95, 16, 1, true); cg.translate(0, -0.475, 0);
         var cone = new T.Mesh(cg, new T.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.09, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); cone.position.copy(sp.position);
         var grp = new T.Group(); grp.add(sp); grp.add(cone); grp.visible = false; G.add(grp); CL.reads.push(grp); }); }

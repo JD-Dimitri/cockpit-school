@@ -1,0 +1,81 @@
+/**
+ * GO_3D_SUP, morphologies (demande de l'auteur, 19/12/2026) — profils d'apparence et cibles morphologiques des personnages.
+ *
+ * Contrat fourni par l'auteur (characterAppearance.js) : CHARACTER_PROFILES, applyCharacterAppearance(root, profil, plan), strict (aucune
+ * application partielle). Repris tel quel dans son comportement ; les cibles Appearance_* existent réellement dans ubc_m.glb et ubc_f.glb
+ * (sculptées par tools/morpho/sculpter.py).
+ *
+ * Plan de maillages constaté : le modèle n'a pas de vêtements séparés. Corps, tête, haut et pantalon sont un seul maillage
+ * (SuperHero_Male / Superhero_Female), qui porte donc les cinq cibles ; yeux et sourcils n'en ont aucune.
+ *
+ * Chemin « géométrie finalisée » (prévu au § 5.3 de la demande) : après validation et application des poids, le résultat est figé dans une
+ * géométrie par profil, partagée par tous ses personnages : normales recalculées, articulation de l'épaule déplacée avec la chair (extras du
+ * GLB), cibles d'apparence retirées du shader. Raison : cinq cibles et leurs normales dépassent les 16 attributs de sommet garantis sur
+ * téléphone. Les autres cibles (expressions, parole), s'il y en a, sont conservées avec leurs poids.
+ */
+export const APPEAR_EXT = String.raw`(function(){
+if (window.__PS_APPEAR__ || typeof THREE === 'undefined') return;
+var PREFIX = 'Appearance_', own = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
+var N = ['FaceRefined', 'BodySlim', 'ShoulderNatural', 'MuscleNatural', 'GarmentFit'].map(function(n){ return PREFIX + n; });
+function ref(a){ var o = {}; N.forEach(function(n, i){ o[n] = a[i]; }); return Object.freeze(o); }
+/* F01 à H03 : les six personnages de la planche, poids fournis par l'auteur. F04, F05, H04, H05 : silhouettes ajoutées pour la diversité
+   des autres passagers (la demande exclut une morphologie unique par sexe). */
+var PROFILES = Object.freeze({
+  F01: ref([0.65, 0.70, 0.65, 0.80, 0.70]), H01: ref([0.10, 0.15, 0.40, 0.65, 0.15]), F02: ref([0.60, 0.65, 0.60, 0.80, 0.65]),
+  H02: ref([0.15, 0.12, 0.45, 0.70, 0.12]), F03: ref([0.70, 0.68, 0.60, 0.80, 0.68]), H03: ref([0.10, 0.18, 0.40, 0.65, 0.18]),
+  F04: ref([0.35, 0.25, 0.55, 0.70, 0.95]), F05: ref([0.50, 0.95, 0.75, 0.90, 0.55]), H04: ref([0.05, 0.02, 0.35, 0.52, 0.28]), H05: ref([0.35, 0.38, 0.55, 0.80, 0.14]),
+  E01: ref([0.80, 0.55, 0.75, 0.90, 0.16]) });   /* enfant, fille ou garçon : buste plat, épaules étroites (avant, une fille avait un corps de femme réduit) */
+/* identités visuelles de la planche */
+var REFS = {
+  F01: { sex: 'f', hairStyle: 'long', hair: 0x8d9296, skin: 0xf1cfb4, top: 0xf07c1e, pants: 0x4f739c, shoes: 0x17171a },
+  H01: { sex: 'm', hairStyle: 'none', hair: 0x1a1210, skin: 0x6b4429, top: 0x2a52b4, pants: 0x45474c, shoes: 0x17171a },
+  F02: { sex: 'f', hairStyle: 'long', hair: 0x4a3020, skin: 0xae7a50, top: 0xb32a48, pants: 0x4f739c, shoes: 0xf0f0ee },
+  H02: { sex: 'm', hairStyle: 'simpleparted', hair: 0x1c1410, skin: 0xc08a5e, top: 0xa52a3a, pants: 0x46484d, shoes: 0xc4c6ca },
+  F03: { sex: 'f', hairStyle: 'buns', hair: 0x7a3018, skin: 0xf1cfb4, top: 0x2a52b4, pants: 0x9b8467, shoes: 0x17171a },
+  H03: { sex: 'm', hairStyle: 'simpleparted', hair: 0x1c1410, skin: 0xb07c52, top: 0x84bcbc, pants: 0xc9c0b2, shoes: 0x3a2416 } };
+var PLAN = { m: [{ mesh: 'SuperHero_Male', morphs: N.slice() }], f: [{ mesh: 'Superhero_Female', morphs: N.slice() }] };
+
+function applyCharacterAppearance(root, profileId, meshPlan){
+  if (!root || typeof root.traverse !== 'function') throw new Error('Racine 3D invalide');
+  if (!own(PROFILES, profileId)) throw new Error('Profil inconnu : ' + profileId); var weights = PROFILES[profileId];
+  if (!Array.isArray(meshPlan) || !meshPlan.length) throw new Error('Manifeste morphologique absent');
+  var byName = new Map(), dup = new Set(), pending = [], covered = new Set(), planned = new Set();
+  root.traverse(function(n){ if (!n.isMesh) return; if (byName.has(n.name)) dup.add(n.name); byName.set(n.name, n); });
+  meshPlan.forEach(function(e){ if (!e || typeof e.mesh !== 'string' || !Array.isArray(e.morphs) || !e.morphs.length) throw new Error('Entrée de manifeste invalide');
+    var mesh = byName.get(e.mesh); if (!mesh || dup.has(e.mesh) || planned.has(e.mesh)) throw new Error('Mesh absent, ambigu ou dupliqué : ' + e.mesh); planned.add(e.mesh);
+    var d = mesh.morphTargetDictionary, v = mesh.morphTargetInfluences; if (!d || !Array.isArray(v)) throw new Error('Morph targets absents : ' + e.mesh);
+    new Set(e.morphs).forEach(function(m){ if (typeof m !== 'string' || m.indexOf(PREFIX) !== 0 || !own(d, m) || !own(weights, m)) throw new Error('Morph d\'apparence manquant : ' + e.mesh + '/' + m); var i = d[m], w = weights[m]; if (!Number.isInteger(i) || i < 0 || i >= v.length) throw new Error('Index de morph invalide : ' + m); if (!Number.isFinite(w) || w < 0 || w > 1) throw new Error('Poids d\'apparence invalide : ' + m); pending.push([mesh, i, w]); covered.add(m); });
+    Object.keys(d).forEach(function(m){ if (m.indexOf(PREFIX) === 0 && e.morphs.indexOf(m) < 0) throw new Error('Morph d\'apparence non déclaré : ' + e.mesh + '/' + m); }); });
+  byName.forEach(function(mesh, name){ if (Object.keys(mesh.morphTargetDictionary || {}).some(function(m){ return m.indexOf(PREFIX) === 0; }) && (!planned.has(name) || dup.has(name))) throw new Error('Mesh d\'apparence non déclaré ou ambigu : ' + name); });
+  Object.keys(weights).forEach(function(m){ if (weights[m] !== 0 && !covered.has(m)) throw new Error('Profil incomplet : ' + m); });
+  pending.forEach(function(p){ p[0].morphTargetInfluences[p[1]] = p[2]; }); root.userData.appearanceProfileId = profileId; root.updateMatrixWorld(true); return { profileId: profileId, applied: pending.length }; }
+
+function unit(a){ if (!a.normalized) return 1; var r = a.array; return r instanceof Int16Array ? 1 / 32767 : r instanceof Uint16Array ? 1 / 65535 : r instanceof Int8Array ? 1 / 127 : 1 / 255; }
+/* fige les cibles d'apparence du maillage dans sa propre géométrie (clonée) ; les autres cibles restent vivantes */
+function bake(mesh){ var d = mesh.morphTargetDictionary || {}, v = mesh.morphTargetInfluences || [], g = mesh.geometry.clone(), P = mesh.geometry.attributes.position, MA = mesh.geometry.morphAttributes.position || [], n = P.count, dq = unit(P), pos = new Float32Array(n * 3), i;
+  for (i = 0; i < n; i++) { pos[i * 3] = P.getX(i) * dq; pos[i * 3 + 1] = P.getY(i) * dq; pos[i * 3 + 2] = P.getZ(i) * dq; }
+  var key = {}, can = new Int32Array(n), nc = 0; for (i = 0; i < n; i++) { var k = Math.round(pos[i * 3] * 2e4) + '_' + Math.round(pos[i * 3 + 1] * 2e4) + '_' + Math.round(pos[i * 3 + 2] * 2e4); if (key[k] == null) key[k] = nc++; can[i] = key[k]; }   /* soudure d'après la pose d'origine */
+  var names = Object.keys(d), keep = names.filter(function(m){ return m.indexOf(PREFIX) !== 0; });
+  names.forEach(function(m){ if (m.indexOf(PREFIX) !== 0 || !v[d[m]]) return; var A = MA[d[m]], w = v[d[m]] * unit(A); for (var q = 0; q < n; q++) { pos[q * 3] += A.getX(q) * w; pos[q * 3 + 1] += A.getY(q) * w; pos[q * 3 + 2] += A.getZ(q) * w; } });
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  /* normales : moyenne des faces autour de chaque sommet soudé (aucune couture visible) */
+  var nn = new Float64Array(nc * 3), I = g.index, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); for (var t = 0; t < I.count; t += 3) { var x = I.getX(t), y = I.getX(t + 1), z = I.getX(t + 2); a.fromArray(pos, x * 3); b.fromArray(pos, y * 3).sub(a); c.fromArray(pos, z * 3).sub(a); b.cross(c); [x, y, z].forEach(function(s){ var o = can[s] * 3; nn[o] += b.x; nn[o + 1] += b.y; nn[o + 2] += b.z; }); }
+  var nor = new Float32Array(n * 3); for (i = 0; i < n; i++) { var o = can[i] * 3, l = Math.hypot(nn[o], nn[o + 1], nn[o + 2]) || 1; nor[i * 3] = nn[o] / l; nor[i * 3 + 1] = nn[o + 1] / l; nor[i * 3 + 2] = nn[o + 2] / l; } g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  var dict = {}, inf = [], left = []; keep.forEach(function(m){ dict[m] = left.length; left.push(MA[d[m]]); inf.push(v[d[m]]); }); g.morphAttributes = left.length ? { position: left } : {}; g.computeBoundingBox(); g.computeBoundingSphere(); mesh.geometry = g;
+  if (left.length) { mesh.morphTargetDictionary = dict; mesh.morphTargetInfluences = inf; } else { mesh.morphTargetDictionary = undefined; mesh.morphTargetInfluences = undefined; if (mesh.material) { mesh.material = mesh.material.clone(); mesh.material.morphTargets = false; mesh.material.morphNormals = false; } } return g; }
+/* articulations déplacées avec la chair : position de l'os et matrice de liaison (poids et rotations inchangés) */
+function moveJoints(root, mesh, weights, extras){ var sh = new THREE.Vector3(), any = false; Object.keys(extras || {}).forEach(function(m){ if (extras[m].upperarm && weights[m]) { sh.addScaledVector(new THREE.Vector3().fromArray(extras[m].upperarm), weights[m]); any = true; } }); if (!any) return;
+  root.updateMatrixWorld(true); var B = {}; root.traverse(function(o){ if (o.isBone) B[o.name] = o; }); var sks = []; root.traverse(function(o){ if (o.isSkinnedMesh) { o.skeleton = new THREE.Skeleton(o.skeleton.bones, o.skeleton.boneInverses.map(function(q){ return q.clone(); })); sks.push(o); } });
+  ['l', 'r'].forEach(function(s){ var u = B['upperarm_' + s], dl = sh.clone(); if (s === 'r') dl.x *= -1; if (!u) return; var bones = []; u.traverse(function(o){ if (o.isBone) bones.push(o); });
+    sks.forEach(function(o){ bones.forEach(function(b){ var i = o.skeleton.bones.indexOf(b); if (i < 0) return; var S = new THREE.Matrix4().multiplyMatrices(b.matrixWorld, o.skeleton.boneInverses[i]).invert(), p0 = new THREE.Vector3().applyMatrix4(S), p1 = dl.clone().applyMatrix4(S).sub(p0); o.skeleton.boneInverses[i].multiply(new THREE.Matrix4().makeTranslation(-p1.x, -p1.y, -p1.z)); }); });
+    var pi = new THREE.Matrix4().copy(u.parent.matrixWorld).invert(), z = new THREE.Vector3().applyMatrix4(pi); u.position.add(dl.clone().applyMatrix4(pi).sub(z)); }); root.updateMatrixWorld(true); }
+/* modèle d'un profil : clone du modèle d'origine, profil appliqué puis figé ; mis en cache par l'appelant */
+function build(raw, sex, id){ var root = THREE.SkeletonUtils.clone(raw); applyCharacterAppearance(root, id, PLAN[sex]); var mesh = root.getObjectByName(PLAN[sex][0].mesh); bake(mesh); moveJoints(root, mesh, PROFILES[id], (mesh.userData || {}).articulations); root.userData.appearanceProfileId = id; return root; }
+function profileFor(sex, r, ref){ if (ref && own(PROFILES, ref)) return ref; var L = sex === 'f' ? ['F01', 'F02', 'F03', 'F04', 'F05'] : ['H01', 'H02', 'H03', 'H04', 'H05']; return L[Math.floor(((r * 31.7) % 1) * L.length) % L.length]; }
+/* les clips viennent d'un mannequin dont les os n'ont pas les longueurs de nos corps : leurs pistes de position étiraient les épaules des femmes
+   de 8 cm de chaque côté et allongeaient les bras de 10 %. On ne garde que les rotations, et la position du bassin à l'échelle des jambes. */
+function retarget(clips, root){ var B = {}, out = {}; root.traverse(function(o){ if (o.isBone) B[o.name] = o; }); var leg = B.calf_l.position.length() + B.foot_l.position.length();
+  Object.keys(clips).forEach(function(n){ var c = clips[n], T = {}; c.tracks.forEach(function(t){ T[t.name] = t; }); var q = T['calf_l.position'], f = T['foot_l.position'], L = q && f ? Math.hypot(q.values[0], q.values[1], q.values[2]) + Math.hypot(f.values[0], f.values[1], f.values[2]) : leg, k = leg / L;
+    out[n] = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(function(t){ return !/\.(position|scale)$/.test(t.name) || t.name === 'pelvis.position' || /\.morphTargetInfluences/.test(t.name) && !new RegExp(PREFIX).test(t.name); }).map(function(t){ if (t.name !== 'pelvis.position') return t; t = t.clone(); for (var i = 0; i < t.values.length; i++) t.values[i] *= k; return t; })); }); return out; }
+window.__PS_APPEAR__ = { PROFILES: PROFILES, REFS: REFS, PLAN: PLAN, NAMES: N, apply: applyCharacterAppearance, bake: bake, build: build, profileFor: profileFor, retarget: retarget };
+})();`;
