@@ -60,11 +60,11 @@ function buildBins(K){ var S2 = K.S2; if (S2.binsK === S2 && BINS.length) return
       var hinge = new T.Group(); var face = f.center ? f.side : -f.side; hinge.position.set(x0 + face * 0.006, ytop, (z0 + z1) / 2);
       var mat = new T.MeshStandardMaterial({ color: 0xffffff, map: binTex(rr.length ? (rr[0] + (rr.length > 1 ? '–' + rr[rr.length - 1] : '')) : ''), roughness: 0.5 });
       var GE = window.__PS_GEO__, door = new T.Mesh(GE ? GE.binDoor(face, f.h, sl - 0.012) : new T.BoxGeometry(0.016, f.h - 0.02, sl - 0.03), mat); if (GE) { mat = door.material = new T.MeshBasicMaterial({ map: mat.map, color: 0xf0f0ee, side: T.DoubleSide }); }   /* même éclairage que la coque */ else door.position.set(face * 0.008, -(f.h - 0.02) / 2, 0); hinge.add(door); g.add(hinge);
-      BINS.push({ id: 'BIN-' + (f.center ? 'C' : '') + (f.side < 0 ? 'G' : 'D') + '-' + (i + 1), side: f.side, center: !!f.center, face: face, x: x0, inX: x0 - face * (f.center ? 0.4 : 0.3), y: ytop - f.h / 2, z0: z0, z1: z1, rows: rr, door: hinge, ang: 0, target: 0, state: 'FERMÉ', cap: Math.max(1, Math.floor((sl - 0.1) / 0.4)), contents: [], busy: null }); } });
+      BINS.push({ id: 'BIN-' + (f.center ? 'C' : '') + (f.side < 0 ? 'G' : 'D') + '-' + (i + 1), side: f.side, center: !!f.center, face: face, x: x0, inX: x0 - face * (f.center ? 0.4 : 0.3), y: ytop - f.h / 2, yb: ytop - f.h + 0.015, z0: z0, z1: z1, rows: rr, door: hinge, ang: 0, target: 0, state: 'FERMÉ', cap: Math.max(1, Math.floor((sl - 0.1) / 0.4)), contents: [], busy: null }); } });
   BD.bins = BINS; }
 setInterval(function(){ try { if (view === 'cab' && window.__PS_GEO__) { var K = cab(); if (K) buildBins(K); } } catch (e) { BD.err = String(e && e.stack || e); } }, 500);   /* les portes des coffres existent dès que la cabine est vue (caissons creux, geometrie3d.ts) */
 function binFor(seat, xa, z){ var side = seat.x < xa ? -1 : 1, center = Math.abs(seat.x) < 0.9 && BINS.some(function(b){ return b.center; });
-  var c = BINS.filter(function(b){ return (center ? b.center && b.side === side : !b.center && b.side === side); }); if (!c.length) c = BINS.filter(function(b){ return b.side === side; });
+  var c = BINS.filter(function(b){ return (center ? b.center && b.face === (xa > b.x ? 1 : -1) : !b.center && b.side === side); });   /* coffre central : celui qui s'ouvre vers SON allée (avant : parfois pris par le dos) */ if (!c.length) c = BINS.filter(function(b){ return b.side === side; });
   c.sort(function(a, b){ return Math.abs((a.z0 + a.z1) / 2 - z) - Math.abs((b.z0 + b.z1) / 2 - z); }); return c.filter(function(b){ return b.contents.length < b.cap && Math.abs((b.z0 + b.z1) / 2 - z) < 4; })[0] || null; }
 function binTick(dt){ BINS.forEach(function(b){ var d = b.target - b.ang; if (Math.abs(d) > 0.001) { b.ang += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8); b.state = d > 0 ? 'EN OUVERTURE' : 'EN FERMETURE'; } else b.state = b.ang > 0.5 ? (b.busy ? 'EN COURS D\'UTILISATION' : (b.contents.length >= b.cap ? 'PLEIN' : 'OUVERT')) : 'FERMÉ';
   b.door.rotation.z = b.face * b.ang * 1.32; }); }
@@ -112,6 +112,47 @@ function blocked(W, hx, hz){ for (var i = 0; i < BD.W.length; i++) { var o = BD.
 function bagHand(W){ var g = W.g, bag = W.bag; if (!bag || bag.parent !== g || !W.h) return; if (g.userData.hand === undefined) return; var hb = g.userData.hand; if (!hb) return; g.updateMatrixWorld(true);
   var H = g.worldToLocal(hb.getWorldPosition(_v.set(0, 0, 0))), L = 1.155, hy = Math.min(L * 0.92, Math.max(0.2, H.y - 0.02)), r = Math.sqrt(L * L - hy * hy), Wp = new T.Vector3(H.x + 0.07, 0, H.z - r), d = new T.Vector3(H.x - Wp.x, hy, H.z - Wp.z).normalize();
   bag.position.copy(Wp).add(new T.Vector3(0, 0, 0.08)); bag.quaternion.setFromUnitVectors(_up, d); }
+/* ---------- prendre, soulever et ranger la valise (STAB-002, 19/12) ----------
+   Avant, la valise suivait son propre trajet et les mains essayaient de la rejoindre : au-delà de 60 % du geste elle montait seule (0,5 à 1,4 m
+   des mains, pour un bras de 0,47 m). Désormais la charge est toujours ramenée dans la portée des bras ; c'est le corps qui s'accroupit, avance
+   d'un pas, se penche et tend les bras. Temps u : 0 à côté ; 0,14 devant soi ; 0,22 poignée rentrée (accroupi) ; 0,40 à hauteur de poitrine,
+   seconde main ; 0,62 le haut de la valise posé sur le rebord du coffre ; 0,90 poussée à bout de bras, plus de la moitié de la valise est dans
+   le coffre ; 1 elle a fini de glisser à plat, mains lâchées. */
+/* pas vers le coffre : ce qui manque à l'allonge des bras, 46 cm au plus (debout devant le siège d'allée) */
+function pasDe(W, B){ var d = B.x - W.x; return (Math.sign(d) || 1) * Math.max(0, Math.min(0.46, Math.abs(d) - 0.25)); }
+/* place libre du coffre la plus proche de sa rangée (valises à 38 cm d'axe en axe au moins) */
+function placeLibre(B, z0){ var b = null, d = 99, pris = B.contents.map(function(c){ return c.zs; }); for (var z = B.z0 + 0.2; z <= B.z1 - 0.2 + 1e-6; z += 0.04) { if (pris.some(function(q){ return q != null && Math.abs(q - z) < 0.38; })) continue; if (Math.abs(z - z0) < d) { d = Math.abs(z - z0); b = z; } } return b == null ? Math.min(B.z1 - 0.2, B.z0 + 0.22 + B.contents.length * 0.4) : b; }
+function rangee(zs, z0){ var b = z0, d = Math.abs(zs - z0) < 0.3 ? 0 : 9; if (d) try { __PS_CAB2__.list.forEach(function(p){ var z = p.s && p.s.z; if (z != null && Math.abs(z - zs) < d) { d = Math.abs(z - zs); b = z; } }); } catch (e) {} return b; }
+function ez(a, b, u){ u = Math.max(0, Math.min(1, (u - a) / (b - a))); return u * u * (3 - 2 * u); }
+function takeBag(W, B, zs, K, fl){ var b = W.bag, g = K.S2.g, h = W.h, fd = Math.sign(B.x - W.x) || 1, HAUT = 1.195, DESSUS = 0.60; g.attach(b);
+  var b0 = b.position.clone(), q0 = b.quaternion.clone(), sd = b0.z > W.z ? 1 : -1, yaw = Math.atan2(fd, 0), qUp = new T.Quaternion().setFromAxisAngle(_up, yaw);
+  var tel = b.children.filter(function(c){ return c.position.y > 0.8; }).map(function(c){ return { c: c, y: c.position.y, s: c.scale.y, tube: c.position.y < 1 }; });
+  lset(W.id, 'valise', 'EN COURS DE LEVAGE');
+  var X = W.x, Z = W.z, REB = new T.Vector3(B.x, B.yb + 0.11, 0), P = function(x, y, z){ return new T.Vector3(X + fd * x, y, z); }, LI = W.load = { A: null, hold: { l: 0, r: 0 }, gp: {}, ecart: 0, libre: 0 };
+  var FIN = new T.Vector3(B.x + fd * 0.08, B.yb + 0.11, zs), chemin = [[0, P(0.04, fl, Z + sd * 0.40)], [0.14, P(0.34, fl, Z + sd * 0.06)], [0.22, P(0.34, fl, Z)], [0.40, P(0.34, fl + 0.86, Z)], [0.62, P(Math.min(0.72, Math.abs(B.x - X) - 0.14), Math.min(B.yb - 0.2, fl + 1.5), Z + (zs - Z) * 0.6)], [0.80, FIN], [1, FIN]], kT = 1;
+  function desire(u, o){ var i = 1; while (i < chemin.length - 1 && u > chemin[i][0]) i++; var a = chemin[i - 1], c = chemin[i]; o.copy(a[1]).lerp(c[1], ez(a[0], c[0], u)); kT = ez(0, 0.55, W.t); if (kT < 1) o.lerpVectors(b0, o.clone(), kT); return o; }
+  /* inclinaison : debout, puis le haut de la valise appuyé sur le rebord du coffre, puis à plat */
+  function oriente(u, o){ if (kT < 1) { b.quaternion.copy(q0).slerp(qUp, kT); return; } var k = ez(0.46, 0.60, u), dx = Math.max(0.05, (REB.x - o.x) * fd), an = Math.atan2(REB.y - o.y, dx); an = Math.max(0, Math.min(Math.PI / 2, an)) * (1 - ez(0.90, 0.98, u)); an = Math.PI / 2 + (an - Math.PI / 2) * k;
+    b.quaternion.setFromAxisAngle(new T.Vector3(0, 0, 1), -fd * (Math.PI / 2 - an)).multiply(qUp); }
+  function poignee(u){ var e = 1 - ez(0.15, 0.22, u); tel.forEach(function(t){ if (t.tube) { t.c.scale.y = Math.max(0.02, t.s * e); t.c.position.y = 0.59 + (t.y - 0.59) * e; } else t.c.position.y = DESSUS + (t.y - DESSUS) * e; }); return DESSUS + (HAUT - DESSUS) * e; }
+  function prises(u){ var hy = poignee(u), hA = new T.Vector3(0, hy, hy > 0.62 ? -0.09 : 0), ly = 0.33 - 0.25 * ez(0.46, 0.62, u), G = {}, k = ez(0.42, 0.48, u);
+    var cote = function(s){ return new T.Vector3(LI.sg[s] * 0.19, ly, 0); }; LI.w = {}; var R = ez(0.90, 0.97, u);
+    ['l', 'r'].forEach(function(s){ if (s === LI.A) { G[s] = hA.clone().lerp(cote(s), k); LI.w[s] = ez(0, 0.25, W.t) * (1 - R); } else { G[s] = cote(s); LI.w[s] = ez(0.36, 0.42, u) * (1 - R); } }); return G; }
+  var v1 = new T.Vector3(), v2 = new T.Vector3(), pos = new T.Vector3();
+  LI.place = function(hh){ var u = W.u || 0; desire(u, pos); if (!hh) { oriente(u, pos); poignee(u); b.position.copy(pos); return; }
+    var R = hh.rig.B, S = {}, L = {}; ['l', 'r'].forEach(function(s){ var a = R['upperarm_' + s].getWorldPosition(new T.Vector3()), m = R['lowerarm_' + s].getWorldPosition(v1), e = R['hand_' + s].getWorldPosition(v2); L[s] = (a.distanceTo(m) + m.distanceTo(e)) * 0.985; S[s] = g.worldToLocal(a); });
+    if (!LI.A) { v1.copy(b0); LI.A = S.l.distanceTo(v1) < S.r.distanceTo(v1) ? 'l' : 'r'; LI.sg = {}; v1.set(1, 0, 0).applyQuaternion(qUp); var zl = S.l.z - S.r.z; LI.sg.l = v1.z * zl > 0 ? 1 : -1; LI.sg.r = -LI.sg.l; }
+    var G = prises(u), tmp = {}, voulu = pos.clone();
+    for (var it = 0; it < 16; it++) { var bouge = 0; oriente(u, pos); tmp.l = G.l.clone().applyQuaternion(b.quaternion); tmp.r = G.r.clone().applyQuaternion(b.quaternion); ['l', 'r'].forEach(function(s){ if (LI.w[s] < 0.5) return; v1.copy(pos).add(tmp[s]).sub(S[s]); var d = v1.length(); if (d > L[s]) { pos.addScaledVector(v1, (L[s] / d - 1) * 0.8); bouge = 1; } }); if (pos.y < fl) pos.y = fl; if (!bouge) break; }
+    /* 0,90 → 1 : la valise glisse sur l'élan, depuis le point où les bras tendus l'ont laissée */
+    if (u >= 0.90) { if (!LI.fin) { LI.fin = (LI.dern || pos).clone(); LI.glisse = LI.fin.distanceTo(voulu); LI.appui = 0.33 - Math.hypot(LI.fin.x - REB.x, LI.fin.y - REB.y); } pos.copy(LI.fin).lerp(voulu, ez(0.90, 1, u)); } else LI.dern = pos.clone(); oriente(u, pos);
+    b.position.copy(pos); b.updateMatrixWorld(true); LI.G = G; };
+  if (!h) return; var cible = function(s){ var f = function(){ f.w = LI.w ? LI.w[s] : 0; return LI.G && f.w > 0.001 ? b.localToWorld(LI.G[s].clone()) : null; }; return f; };
+  h.targets = { arm_l: cible('l'), arm_r: cible('r') };
+  h.lift = { pre: function(hh){ var u = W.u || 0, acc = ez(0.14, 0.22, u) * (1 - ez(0.25, 0.38, u)), pen = ez(0.55, 0.85, u) * (1 - ez(0.92, 1, u)); __PS_CORPS__.bend(hh, 0.75 * acc + (Math.abs(B.x - X) > 0.8 ? 0.62 : 0.35) * pen, 0.30 * acc * Math.min(1, (hh.rig.H || 1.7) / 1.7)); LI.place(hh); },
+    post: function(hh){ if (!LI.G || !b.parent) return; var n = 0, d = new T.Vector3(), e = 0; ['l', 'r'].forEach(function(s){ if (LI.w[s] < 0.99) return; v1.copy(LI.G[s]); b.localToWorld(v1); g.worldToLocal(v1); hh.rig.B['hand_' + s].getWorldPosition(v2); g.worldToLocal(v2); d.add(v2).sub(v1); n++; });
+      if (n) { d.divideScalar(n); b.position.add(d); if (b.position.y < fl) b.position.y = fl; b.updateMatrixWorld(true); ['l', 'r'].forEach(function(s){ if (LI.w[s] < 0.99) return; v1.copy(LI.G[s]); b.localToWorld(v1); if (v1.distanceTo(hh.rig.B['hand_' + s].getWorldPosition(v2)) > 0.01) __PS_CORPS__.reach(hh, 'arm', s, v1.clone()); e = Math.max(e, v1.distanceTo(hh.rig.B['hand_' + s].getWorldPosition(v2))); }); } LI.ecart = e; LI.tenue = n; } }; }
+BD.ez = ez; BD.pasDe = pasDe;
 var last = performance.now();
 function tick(){ var now = performance.now(), Tt = Math.min(1, (now - last) / 1000); last = now; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; tick1(dt, now); } }
 function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.dirty && !BD.W.length && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {} } if (!BD.W.length) return; var K = cab(); if (!K) return; var fl = K.S2.floor;
@@ -127,22 +168,19 @@ function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.di
     } else if (W.ph === 'cherche') { play(W, 'Idle_LookAround_Loop'); if (W.t > 1.4) { W.ph = W.bag && pr.stow ? 'range' : 'glisse'; W.t = 0; } }
     else if (W.ph === 'range') { /* GO_3D_SUP § 08 : s'arrêter, se tourner vers le coffre, l'ouvrir, soulever la valise, la glisser, vérifier */
       if (!W.bin) { W.bin = binFor(W.seat, W.xa, W.seat.z); if (!W.bin) { if (!W.soute) { W.soute = 1; lset(W.id, 'valise', 'TRANSFÉRÉ EN SOUTE', 'soute', ''); if (W.bag) W.bag.visible = false; try { flash('Coffres pleins : valise de ' + W.name + ' confiée au PNC pour la soute', 'am'); } catch (e) {} } W.ph = 'glisse'; W.t = 0; return true; } }
-      var B = W.bin; if (B.busy && B.busy !== W) { play(W, pr.wait); W.t = 0; return true; } B.busy = W; pset(W.id, 'currentAction', 'range sa valise');
-      W.yaw = B.face > 0 ? -Math.PI / 2 : Math.PI / 2; if (B.center) W.yaw = B.face > 0 ? -Math.PI / 2 : Math.PI / 2; W.yaw = Math.atan2(B.x - W.x, 0) || W.yaw;
-      if (!W.st0) { W.st0 = 1; W.openT = B.ang > 0.9 ? 0 : 0.9; if (W.openT) { play(W, 'Interact', 0.2); setTimeout(function(){ B.target = 1; }, 350); } }
-      var tL = W.openT + 0.3;   /* la valise : poignée rentrée, soulevée au-dessus des épaules, glissée à plat dans le coffre */
-      if (W.t > tL && !W.lift) { W.lift = 1; play(W, 'PickUp_Table', 0.2); var b = W.bag; if (b) { K.S2.g.attach(b); W.b0 = b.position.clone(); W.q0 = b.quaternion.clone(); lset(W.id, 'valise', 'EN COURS DE LEVAGE');
-          /* préhension : les deux mains tiennent les flancs de la valise pendant tout le levage (cinématique inverse, corps.ts) */
-          var grip = function(sd){ return function(){ return b.localToWorld(new T.Vector3(sd * 0.21, 0.24, 0)); }; }, gl = grip(1), gr = grip(-1); if (W.h) W.h.targets = { arm_l: function(h){ var p = gl(), q = gr(), s = h.rig.B.upperarm_l.getWorldPosition(new T.Vector3()); return s.distanceTo(p) <= s.distanceTo(q) ? p : q; }, arm_r: function(h){ var p = gl(), q = gr(), s = h.rig.B.upperarm_l.getWorldPosition(new T.Vector3()); return s.distanceTo(p) <= s.distanceTo(q) ? q : p; } }; } }
-      if (W.lift && W.bag) { var u = Math.min(1, (W.t - tL) / Math.max(1.2, pr.stow)), b = W.bag, slot = B.contents.indexOf(W) >= 0 ? B.contents.indexOf(W) : B.contents.length, zs = Math.min(B.z1 - 0.22, B.z0 + 0.22 + slot * 0.4);
-        /* trajet de la valise : contournée par le côté (elle était derrière lui), soulevée DEVANT lui à deux mains, puis poussée dans le coffre ;
-           avant (19/12), la ligne droite la faisait traverser le corps */
-        var fd = Math.sign(B.x - W.x) || 1, PT = [[0, W.b0], [0.14, new T.Vector3(W.x - fd * 0.05, fl + 0.12, W.z + (W.b0.z > W.z ? 0.46 : -0.46))], [0.28, new T.Vector3(W.x + fd * 0.36, fl + 0.70, W.z)], [0.62, new T.Vector3(W.x + fd * 0.44, B.y + 0.02, zs + (W.z - zs) * 0.6)], [1, new T.Vector3(B.inX - fd * 0.22, B.y - 0.03, zs)]], pi = 1; while (pi < 4 && u > PT[pi][0]) pi++;
-        W.u = u; b.position.copy(PT[pi - 1][1]).lerp(PT[pi][1], Math.min(1, (u - PT[pi - 1][0]) / (PT[pi][0] - PT[pi - 1][0])));
-        var qUp = new T.Quaternion().setFromAxisAngle(_up, W.yaw), qIn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 0, 1), B.face * Math.PI / 2).multiply(qUp); if (u < 0.28) b.quaternion.copy(W.q0).slerp(qUp, u / 0.28); else b.quaternion.copy(qUp).slerp(qIn, Math.max(0, Math.min(1, (u - 0.36) / 0.26)));
-        if (u > 0.35 && !W.slid) { W.slid = 1; play(W, 'Interact', 0.2); lset(W.id, 'valise', 'EN COURS DE RANGEMENT'); }
-        if (u >= 1 && B.contents.indexOf(W) < 0) { if (W.h) W.h.targets = null; B.contents.push(W); (BD.bagObjs = BD.bagObjs || []).push(b); W.bag = null; lset(W.id, 'valise', 'RANGÉ EN COMPARTIMENT', 'coffre', B.id); } }
-      if (W.t > tL + Math.max(1.2, pr.stow) + 0.5) { B.busy = null; if (W.h) W.h.targets = null; W.ph = 'glisse'; W.t = 0; } }
+      var B = W.bin; if (!W.stowed && B.busy && B.busy !== W) { play(W, pr.wait); W.t = 0; return true; } if (!W.stowed) { B.busy = W; pset(W.id, 'currentAction', 'range sa valise'); }
+      if (W.zs == null) W.zs = placeLibre(B, W.seat.z); var zs = W.zs, zc = rangee(zs, W.seat.z);   /* place dans le coffre ; rangée où se tenir (devant un siège, là où l'on a la place d'avancer) */
+      /* d'abord se placer en face de la place libre, valise à la main : on ne lance pas une valise à un mètre de soi */
+      if (!W.st0 && Math.abs(W.z - zc) > 0.05 && W.t < 6) { W.roule = 1; play(W, 'Walk_Loop'); mv(W, W.xa, zc, 0.6, dt); }
+      else if (W.stowed) { /* rangée : retour à sa rangée */ if (Math.abs(W.z - W.seat.z) < 0.05 || W.t > 8) { W.ph = 'glisse'; W.t = 0; } else { play(W, 'Walk_Loop'); mv(W, W.xa, W.seat.z, 0.6, dt); } }
+      else { var yT = Math.atan2(B.x - W.x, 0); if (!W.st0) { W.st0 = 1; W.roule = 0; W.t = 0; W.openT = B.ang > 0.9 ? 0 : 0.9; play(W, 'Idle_Loop', 0.2); if (W.openT) setTimeout(function(){ B.target = 1; }, 350); if (W.bag) { W.lift = 1; takeBag(W, B, zs, K, fl); } }
+        var dy = yT - W.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); W.yaw += dy * Math.min(1, dt * 6);   /* il se tourne vers le coffre */
+        var tL = W.openT + 0.3, dur = Math.max(2.8, pr.stow + 1); W.u = Math.max(0, Math.min(1, (W.t - tL) / dur));
+        W.pas = W.bag || W.u < 1 ? ez(0.48, 0.62, W.u) * (1 - ez(0.95, 1, W.u)) * pasDe(W, B) : 0; play(W, W.u > 0.49 && W.u < 0.61 ? 'Walk_Loop' : 'Idle_Loop', 0.15);   /* un pas vers le coffre, entre les rangées */
+        if (W.u > 0.42 && !W.slid) { W.slid = 1; lset(W.id, 'valise', 'EN COURS DE RANGEMENT'); }
+        if (W.bag && !(W.h && W.h.rig && window.__PS_CORPS__ && __PS_CORPS__.on)) W.load && W.load.place(null);   /* corps non calculé (téléphone, secours) : la valise suit le même trajet */
+        if (W.bag && W.u >= 1) { if (W.h) { W.h.targets = null; W.h.lift = null; } W.load.place(null); B.contents.push(W); (BD.bagObjs = BD.bagObjs || []).push(W.bag); W.bag = null; lset(W.id, 'valise', 'RANGÉ EN COMPARTIMENT', 'coffre', B.id); }
+        if (W.t > tL + dur + 0.4) { B.busy = null; if (W.h) { W.h.targets = null; W.h.lift = null; } W.stowed = 1; W.pas = 0; W.t = 0; } } }
     else if (W.ph === 'glisse' && !W.pchk && W.kind === 'pax') { W.pchk = 1; var Bk = blockersOf(W, K); if (Bk.length) { startPass(W, K, Bk); W.ph = 'passage'; W.t = 0; } return true; }
     else if (W.ph === 'passage') { /* recule d'un pas vers l'avant du rang, attend que les voisins soient sortis */ var G2 = W.grp;
       if (G2.out < G2.n) { if (mv(W, W.xa, W.seat.z - 0.6, 0.5, dt)) { play(W, W.t < 3 ? 'Idle_Loop' : pr.wait); W.yaw = 0; } else play(W, 'Walk_Loop'); pset(W.id, 'currentAction', 'attend que ses voisins le laissent passer'); }
@@ -153,7 +191,7 @@ function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.di
     /* hochement de tête (réaction) et léger balancement propre à chacun */
     if (W.nod > 0) { W.nod -= dt; play(W, 'Yes', 0.15); if (W.nod <= 0) W.anim = ''; }
     var sw = W.ph === 'marche' && !W.wait ? Math.sin(W.t * 5.4 + pr.ph) * pr.sway : 0;
-    W.g.position.set(W.x + sw * Math.cos(W.yaw), fl, W.z - sw * Math.sin(W.yaw)); W.g.rotation.set(0, W.yaw, 0); if (W.ph === 'marche' || W.ph === 'cherche') bagHand(W); return true; }); if (BD.add && BD.add.length) { BD.W = BD.W.concat(BD.add); BD.add = []; }
+    W.g.position.set(W.x + (W.pas || 0) + sw * Math.cos(W.yaw), fl, W.z - sw * Math.sin(W.yaw)); W.g.rotation.set(0, W.yaw, 0); if (W.ph === 'marche' || W.ph === 'cherche' || W.roule) bagHand(W); return true; }); if (BD.add && BD.add.length) { BD.W = BD.W.concat(BD.add); BD.add = []; }
   sep(dt);
   if (BD.dirty && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { var CB = window.__PS_CAB2__; if (CB && CB.seats && CB.rebuild) CB.rebuild(); } catch (e) {} }
   if (BD.active && now - BD.t0 > 20 * 60000) BD.active = false; }

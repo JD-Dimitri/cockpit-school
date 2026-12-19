@@ -144,7 +144,7 @@ const EXT = String.raw`(function(){
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
     var im = t.closest('[data-imp]'); if (im) { try { M.imprevu(im.dataset.imp); } catch (er) {} openP(); return; }
     if (t.closest('[data-impclr]')) { try { M.clearImprevus(); } catch (er) {} openP(); return; }
-    if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
+    if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.reel(); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
     if (t.closest('[data-fail]')) { closeP(); try { failOpen(true); } catch (er) {} return; }
     if (t.closest('#ps-wxp .x')) closeP();
   }, true);

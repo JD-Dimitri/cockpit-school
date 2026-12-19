@@ -75,15 +75,19 @@ function snapshotReal(){ if (MET.real) return; MET.real = {}; MET.realSrc = WXS.
 var wxSet0 = window.wxSet;
 /* Pendant un scénario choisi, un METAR réel qui arrive (direct) est gardé pour le retour à « Réel », sans écraser le scénario */
 window.wxSet = function(raw, src){
-  if (MET.k !== 'reel' && src !== 'sim' && src !== 'user') { var m = parseMetar(raw); if (m) { MET.real = MET.real || {}; MET.real[m.icao] = m; return true; } }
+  if (MET.k !== 'reel' && src !== 'sim' && src !== 'user') { var m = parseMetar(raw); if (m) { MET.real = MET.real || {}; MET.real[m.icao] = m; MET.direct = true; return true; } }
   return wxSet0(raw, src);
 };
 function apply(k){
+  /* choix direct de l'élève (pas un réglage interne) : retenu pour la suite de la visite */
+  if (!MET.inSet) { try { if (k === 'reel') { MET.user = true; MET.defaut = false; localStorage.setItem('ps-wx-reel', '1'); } else localStorage.removeItem('ps-wx-reel'); } catch (e) {} }
   if (k === MET.k) return;
   if (!MET.inSet) { var back = { sec: ['soleil'] }; MET.set = k === 'reel' ? [] : back[k] || [k]; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); setTimeout(function(){ try { setRegions(MET.set); } catch (e) {} }, 0); }
   if (k === 'reel') {
     WXS.met = {}; if (MET.real) for (var i in MET.real) WXS.met[i] = MET.real[i];
-    WXS.src = MET.realSrc || 'samples'; WXS.live = !!MET.realLive; MET.real = null; MET.k = 'reel';
+    WXS.src = MET.direct ? 'live' : MET.realSrc || 'samples'; WXS.live = !!(MET.direct || MET.realLive); MET.real = null; MET.direct = false; MET.k = 'reel'; MET.defaut = false;
+    /* plus rien de l'ancien scénario : zone choisie, imprévus, turbulence et givrage de cellule */
+    MET.loc = null; if (MET.extra) MET.extra = []; try { WXR.turb = 0; WXR.ice = false; } catch (e) {}
   } else {
     snapshotReal(); MET.k = k;
     airports().forEach(function(icao){ wxSet0(metarFor(icao, k), 'sim'); });
@@ -460,7 +464,7 @@ function imprevu(id){ var d = IMP.filter(function(x){ return x[0] === id; })[0];
   EXC = {}; applySet(MET.set);
   flash('IMPRÉVU MÉTÉO [SIMULÉ] : ' + d[1] + '. À décider : ' + d[6] + '.', 'red'); return e; }
 function clearImprevus(){ MET.extra = []; EXC = {}; applySet(MET.set); }
-window.__PS_WXLAB__ = LAB; window.__PS_WXMOD__ = { user: function(){ MET.user = true; MET.defaut = false; }, TOP: TOP, defaut: function(){ return !!MET.defaut; }, skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+window.__PS_WXLAB__ = LAB; window.__PS_WXMOD__ = { reel: function(){ MET.loc = null; MET.extra = []; EXC = {}; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); applySet([]); apply('reel'); }, user: function(){ MET.user = true; MET.defaut = false; }, TOP: TOP, defaut: function(){ return !!MET.defaut; }, skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;
@@ -643,7 +647,10 @@ try { var k0 = localStorage.getItem('ps-meteo'), c0 = JSON.parse(localStorage.ge
 /* 16/12 16:40 : météo par défaut à CHAQUE vol, pour tous les aéronefs (pas seulement au premier) : soleil, air sec, vent calme le jour ;
    ciel dégagé, air frais et sec, vent calme la nuit — sauf si l'élève a lui-même choisi une météo. */
 function calm(){ try { if (MET.user || !MET.defaut || typeof WXR === 'undefined') return; if (WXR.cells) WXR.cells.length = 0; WXR.turb = 0; } catch (e) {} }   /* temps par défaut : aucun orage ni averse sur la route */
-function defWx(){ try { if (MET.user) return; MET.k = null; MET.secUser = false; applySet(isNight() ? ['degage', 'sec'] : ['soleil', 'sec']); MET.defaut = true; calm(); } catch (e) {} }
+/* STAB-003 (19/12) : « ↺ Météo réelle » est un choix de l'élève. Avant, la météo par défaut, reposée 0,3 s et 2,5 s après chaque départ, l'écrasait
+   en silence : les METAR réels semblaient ne jamais revenir. */
+function reelVoulu(){ try { return localStorage.getItem('ps-wx-reel') === '1'; } catch (e) { return false; } }
+function defWx(){ try { if (MET.user || reelVoulu()) return; MET.k = null; MET.secUser = false; applySet(isNight() ? ['degage', 'sec'] : ['soleil', 'sec']); MET.defaut = true; calm(); } catch (e) {} }
 var wbD = window.wxBuild; if (typeof wbD === 'function') window.wxBuild = function(){ var r = wbD.apply(this, arguments); calm(); return r; };
 setInterval(calm, 2000);
 if (typeof startMission === 'function') { var _smW = startMission; startMission = function(){ var r = _smW.apply(this, arguments); setTimeout(defWx, 300); setTimeout(defWx, 2500); return r; };
