@@ -1942,5 +1942,15 @@
 "Modifier le projet": "Modificare il progetto",
 "À définir.": "Da definire.",
 "Espace développeur · documentation": "Area sviluppatore · documentazione",
-"Comment ce projet a été réalisé ?": "Come è stato realizzato questo progetto?"
+"Comment ce projet a été réalisé ?": "Come è stato realizzato questo progetto?",
+"Rendre visible": "Tieni visibile",
+"Toujours visible": "Sempre visibile",
+"Séparer": "Stacca",
+"Regrouper": "Riunisci",
+"Garder ce bloc affiché dans tous les espaces": "Tieni questo pannello visibile in tutte le aree",
+"Poser ce bloc dans sa propre fenêtre": "Metti questo pannello in una finestra propria",
+"Remettre ce bloc dans la fenêtre commune": "Rimetti questo pannello nella finestra comune",
+"Calculatrice": "Calcolatrice",
+"Convertisseur": "Convertitore",
+"Aviation": "Aviazione"
 }

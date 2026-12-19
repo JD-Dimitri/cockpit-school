@@ -393,6 +393,10 @@ function moveStep(){ try { if (typeof simMs === 'undefined' || !MI) return; if (
   (MET.regions || []).forEach(function(r){ var v = window.__PS_MOVE__(r); if (!v) return; var q = ll(r.lat, r.lon, v[1] * dt, v[0] * dt), da = q[0] - r.lat, d0 = q[1] - r.lon; r.lat = q[0]; r.lon = q[1];
     (WXR.cells || []).forEach(function(c){ if (c.reg === r) { c.lat += da; c.lon += d0; } }); }); } catch (e) {} }
 setInterval(moveStep, 1000);
+/* STAB-001 (19/12) : la minuterie seule laissait lire une position en retard quand une image longue bloquait la page (3 s mesurées). Lire les
+   zones recalcule d'abord leur position à l'instant simulé : carte, coupe, radar, 3D et effets voient tous la même, pause et temps accéléré compris. */
+(function(){ var R = MET.regions, busy = false; Object.defineProperty(MET, 'regions', { configurable: true, enumerable: true, set: function(v){ R = v; },
+  get: function(){ if (!busy) { busy = true; try { moveStep(); } finally { busy = false; } } return R; } }); window.__PS_WXNOW__ = function(){ return MET.regions; }; })();
 var wb0 = window.wxBuild; if (typeof wb0 === 'function') window.wxBuild = function(){ var r = wb0.apply(this, arguments); try { MET.regions = regions(MET.set); placeCells(); } catch (e) {} return r; };
 /* sur la carte de position en vol (moteur : crochet ajouté dans prepare()) */
 function paysLab(r){ return 'Météo ' + r.pays + ' : ' + (r.ks || [r.k]).map(function(k){ return LAB[k] || k; }).join(', ') + ' [SIMULÉ]'; }

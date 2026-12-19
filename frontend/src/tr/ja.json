@@ -1942,5 +1942,15 @@
 "Modifier le projet": "プロジェクトの変更",
 "À définir.": "未定です。",
 "Espace développeur · documentation": "開発者ページ · ドキュメント",
-"Comment ce projet a été réalisé ?": "このプロジェクトはどのように作られたか"
+"Comment ce projet a été réalisé ?": "このプロジェクトはどのように作られたか",
+"Rendre visible": "常に表示",
+"Toujours visible": "常に表示中",
+"Séparer": "切り離す",
+"Regrouper": "まとめる",
+"Garder ce bloc affiché dans tous les espaces": "このパネルをすべてのページで表示する",
+"Poser ce bloc dans sa propre fenêtre": "このパネルを独立したウィンドウにする",
+"Remettre ce bloc dans la fenêtre commune": "このパネルを共通ウィンドウに戻す",
+"Calculatrice": "電卓",
+"Convertisseur": "単位変換",
+"Aviation": "航空"
 }

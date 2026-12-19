@@ -1942,5 +1942,15 @@
 "Modifier le projet": "Edit the project",
 "À définir.": "To be defined.",
 "Espace développeur · documentation": "Developer area · documentation",
-"Comment ce projet a été réalisé ?": "How was this project built?"
+"Comment ce projet a été réalisé ?": "How was this project built?",
+"Rendre visible": "Keep visible",
+"Toujours visible": "Always visible",
+"Séparer": "Detach",
+"Regrouper": "Reattach",
+"Garder ce bloc affiché dans tous les espaces": "Keep this panel on screen in every area",
+"Poser ce bloc dans sa propre fenêtre": "Put this panel in its own window",
+"Remettre ce bloc dans la fenêtre commune": "Put this panel back in the shared window",
+"Calculatrice": "Calculator",
+"Convertisseur": "Converter",
+"Aviation": "Aviation"
 }

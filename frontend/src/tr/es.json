@@ -1942,5 +1942,15 @@
 "Modifier le projet": "Modificar el proyecto",
 "À définir.": "Por definir.",
 "Espace développeur · documentation": "Espacio de desarrollador · documentación",
-"Comment ce projet a été réalisé ?": "¿Cómo se realizó este proyecto?"
+"Comment ce projet a été réalisé ?": "¿Cómo se realizó este proyecto?",
+"Rendre visible": "Mantener visible",
+"Toujours visible": "Siempre visible",
+"Séparer": "Separar",
+"Regrouper": "Reagrupar",
+"Garder ce bloc affiché dans tous les espaces": "Mantener este bloque visible en todos los espacios",
+"Poser ce bloc dans sa propre fenêtre": "Colocar este bloque en su propia ventana",
+"Remettre ce bloc dans la fenêtre commune": "Devolver este bloque a la ventana común",
+"Calculatrice": "Calculadora",
+"Convertisseur": "Conversor",
+"Aviation": "Aviación"
 }

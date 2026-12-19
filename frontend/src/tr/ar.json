@@ -1942,5 +1942,15 @@
 "Modifier le projet": "تعديل المشروع",
 "À définir.": "يُحدَّد لاحقًا.",
 "Espace développeur · documentation": "مساحة المطوّر · توثيق",
-"Comment ce projet a été réalisé ?": "كيف أُنجز هذا المشروع؟"
+"Comment ce projet a été réalisé ?": "كيف أُنجز هذا المشروع؟",
+"Rendre visible": "إبقاء مرئيًا",
+"Toujours visible": "مرئي دائمًا",
+"Séparer": "فصل",
+"Regrouper": "إعادة الجمع",
+"Garder ce bloc affiché dans tous les espaces": "إبقاء هذه اللوحة ظاهرة في كل الأقسام",
+"Poser ce bloc dans sa propre fenêtre": "وضع هذه اللوحة في نافذة مستقلة",
+"Remettre ce bloc dans la fenêtre commune": "إعادة هذه اللوحة إلى النافذة المشتركة",
+"Calculatrice": "الآلة الحاسبة",
+"Convertisseur": "المحوّل",
+"Aviation": "الطيران"
 }

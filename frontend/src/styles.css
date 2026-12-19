@@ -266,7 +266,18 @@ html.sim-vol .top, html.sim-vol .demo { display: none; }
 .sim-calc-window { position: fixed; right: 16px; top: 16px; width: 380px; height: min(680px, calc(100vh - 32px)); z-index: 1000;
   border-radius: 12px; overflow: hidden; box-shadow: 0 8px 32px rgba(0, 0, 0, .55); pointer-events: auto; }
 @media (max-width: 700px) { .sim-calc-window { inset: 0; width: auto; height: auto; border-radius: 0; } }
-.sim-calc-window .cc-root { --cc-accent: #3fd0ff; }
+.sim-calc-window .cc-root, .calc-pane .cc-root { --cc-accent: #3fd0ff; }
+/* blocs séparés (19/12) : Calculatrice, Convertisseur, Aviation ; barre de titre pour déplacer, coin pour la taille */
+.sim-calc-window, .calc-pane { display: flex; flex-direction: column; background: #000; }
+.sim-calc-window .cc-root, .calc-pane .cc-root { flex: 1; min-height: 0; height: auto; }
+.calc-pane { position: fixed; min-width: 300px; min-height: 300px; border: 1px solid #2c3a46; border-radius: 12px; overflow: hidden; resize: both; box-shadow: 0 8px 32px rgba(0, 0, 0, .55); color: #f2f2f2; }
+.calc-bar { display: flex; align-items: center; gap: 6px; flex: none; padding: 6px 8px 6px 12px; background: #16202a; color: #f2f2f2; cursor: move; user-select: none; touch-action: none; font-size: 13px; }
+.calc-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.calc-bar button { font: inherit; font-size: 12px; color: inherit; background: #0b1520; border: 1px solid #3a4a58; border-radius: 7px; padding: 4px 8px; min-height: 28px; cursor: pointer; white-space: nowrap; }
+.calc-bar button:hover { border-color: #3fd0ff; } .calc-bar button:focus-visible { outline: 2px solid #3fd0ff; outline-offset: 1px; }
+.calc-bar button[aria-pressed="true"] { background: #3fd0ff; border-color: #3fd0ff; color: #04121c; font-weight: 600; }
+.calc-pane .cc-tabs { visibility: hidden; } .calc-pane:not([data-tool="calculator"]) .cc-topbar { display: none !important; }
+@media print { .calc-dock { display: none; } }
 .cours-calc { margin-left: 8px; }
 /* Sélecteur de langue : drapeau rond à 1 mm du bord (≈ 4 px), toujours au même endroit (24/11) ; les autres drapeaux se déploient verticalement dessous (26/11) */
 .lang-toggle { position: fixed; top: 4px; right: 4px; z-index: 1100; display: flex; flex-direction: column; align-items: center; }

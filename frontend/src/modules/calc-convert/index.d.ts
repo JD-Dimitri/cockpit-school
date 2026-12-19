@@ -6,6 +6,8 @@ export interface CalcConvertProps {
   initialTab?: 'calculator' | 'converter' | 'aviation';
   variant?: 'cours' | 'simulateur';
   tabs?: Array<'calculator' | 'converter' | 'aviation'>;
+  tab?: 'calculator' | 'converter' | 'aviation';
+  onTab?: (t: 'calculator' | 'converter' | 'aviation') => void;
   onClose?: () => void;
   className?: string;
   style?: CSSProperties;

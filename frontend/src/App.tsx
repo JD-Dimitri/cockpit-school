@@ -14,6 +14,7 @@ import { useUser, rememberNext } from './auth';
 import { Welcome } from './pages/Welcome';
 import { Admin } from './pages/Admin';
 import { Developpeur } from './pages/Developpeur';
+import { CalcDock } from './components/CalcDock';
 import { BackButton } from './components/BackButton';
 import { Profil } from './pages/Profil';
 import { dirOf, useLang } from './i18n';
@@ -114,6 +115,7 @@ export function App() {
       </header>
       {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
       <LangToggle />
+      {user && head !== 'imprimer' && <CalcDock space={head} />}
       {user?.demo && !full && (
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}

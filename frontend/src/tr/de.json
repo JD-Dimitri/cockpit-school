@@ -1942,5 +1942,15 @@
 "Modifier le projet": "Projekt bearbeiten",
 "À définir.": "Noch festzulegen.",
 "Espace développeur · documentation": "Entwicklerbereich · Dokumentation",
-"Comment ce projet a été réalisé ?": "Wie wurde dieses Projekt umgesetzt?"
+"Comment ce projet a été réalisé ?": "Wie wurde dieses Projekt umgesetzt?",
+"Rendre visible": "Sichtbar halten",
+"Toujours visible": "Immer sichtbar",
+"Séparer": "Lösen",
+"Regrouper": "Zurückführen",
+"Garder ce bloc affiché dans tous les espaces": "Dieses Fenster in allen Bereichen anzeigen",
+"Poser ce bloc dans sa propre fenêtre": "Dieses Fenster eigenständig platzieren",
+"Remettre ce bloc dans la fenêtre commune": "Dieses Fenster ins gemeinsame Fenster zurücklegen",
+"Calculatrice": "Rechner",
+"Convertisseur": "Umrechner",
+"Aviation": "Luftfahrt"
 }
