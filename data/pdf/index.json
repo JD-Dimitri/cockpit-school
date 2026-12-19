@@ -1,0 +1,58 @@
+[
+ {
+  "id": "preparatoire",
+  "title": "Cours 00 · Cours préparatoire",
+  "pages": 24,
+  "ko": 796,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "meteo",
+  "title": "Cours 01 · Météorologie",
+  "pages": 54,
+  "ko": 4266,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "liaison",
+  "title": "Cours 03 · Mathématiques et météo",
+  "pages": 27,
+  "ko": 1175,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "annexes",
+  "title": "Annexes et glossaire",
+  "pages": 22,
+  "ko": 2124,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "maths",
+  "title": "Mathématiques du pilote",
+  "pages": 13,
+  "ko": 366,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "physique",
+  "title": "Physique du vol",
+  "pages": 19,
+  "ko": 459,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "documents",
+  "title": "Les documents du pilote",
+  "pages": 19,
+  "ko": 445,
+  "version": "1.0 (19/12/2026)"
+ },
+ {
+  "id": "calculs",
+  "title": "Les calculs du pilote",
+  "pages": 113,
+  "ko": 1929,
+  "version": "1.0 (19/12/2026)"
+ }
+]

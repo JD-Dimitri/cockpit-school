@@ -26,6 +26,10 @@ if (!prod) {
 } else {
   cpSync(resolve(here, 'public.htaccess'), resolve(out, '.htaccess'));
 }
+// lecteur PDF (pdf.js, Apache-2.0) : fichiers à part, chargés seulement à l'ouverture du lecteur
+const pj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'pdfjs-dist/build');
+mkdirSync(resolve(out, 'vendor/pdfjs'), { recursive: true });
+for (const f of ['pdf', 'pdf.worker']) cpSync(resolve(pj, f + '.min.mjs'), resolve(out, 'vendor/pdfjs', f + '.min.js'));
 writeFileSync(resolve(out, 'index.html'), readFileSync(resolve(here, 'index.html'), 'utf8'));
 
 const opts = {

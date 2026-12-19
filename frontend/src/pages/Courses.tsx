@@ -5,10 +5,15 @@ import { DOCS_PILOTE } from '../cours/docsPilote';
 import { PHYSIQUE } from '../cours/physique';
 import { MATHS } from '../cours/maths';
 import { enrichHtml } from '../cours-plus';
-import { glossData, makeGlossary } from '../glossaire';
+import { COURANTS, glossData, makeGlossary, notionExtra } from '../glossaire';
 import { withFormules } from '../formules';
 import { CalcPanel } from '../components/CalcPanel';
 import { CalcCourse } from './CalcCourse';
+import { Accueil, CoursPro, PRO_PARTS } from './CoursPro';
+import { LecteurPdf } from './LecteurPdf';
+import { etat } from '../cours/pro/etat';
+
+(window as any).__GLOSS_EXTRA__ = notionExtra;
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
 function CoursCalc() {
@@ -91,8 +96,8 @@ function useGlossary(dep: string) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const G = makeGlossary(window, glossData());
-    const run = () => root.querySelectorAll('.body, .why').forEach((el) => G.mark(el));
+    const G = makeGlossary(window, glossData(true));
+    const run = () => root.querySelectorAll('.body, .why').forEach((el) => G.mark(el, { skip: COURANTS }));
     run();
     let t = 0;
     const mo = new MutationObserver(() => { clearTimeout(t); t = window.setTimeout(run, 50); });
@@ -105,7 +110,13 @@ function useGlossary(dep: string) {
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS };
-export function Courses({ part, mod }: { part?: string; mod?: string }) {
+export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
+  // première ouverture de COURS : le cours préparatoire (consigne GO_PRO_METEO § 5) ; ensuite l'accueil et la reprise
+  const premiere = !part && !etat.seen();
+  useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/preparatoire/p-aeronef'); } }, [premiere]);
+  if (premiere) return <p className="page">Chargement…</p>;
+  if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
+  if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;
   if (part && WP[part]) return <WPCourse c={WP[part]} />;
   return <CoursesMain part={part} mod={mod} />;
@@ -153,9 +164,8 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
       </ol>
     </div>
   );
-  return (
-    <section className="page">
-      <h1>Cours</h1>
+  const autres = (
+    <div className="pc-autres">
       <p className="lead">Quatre cycles, du plus simple au plus exigeant, jusqu'au concours le plus sélectif. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
       <p><CoursCalc /></p>
       {P ? partBlock(P) : cycles.map((c) => (
@@ -165,6 +175,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
           {c.parts.length ? c.parts.map(partBlock) : <p className="note">En cours de rédaction.</p>}
         </section>
       ))}
-    </section>
+    </div>
   );
+  return P ? <section className="page"><p className="crumb"><a href="#/cours">Cours</a></p>{autres}</section> : <Accueil autres={autres} />;
 }

@@ -18,7 +18,7 @@ import { LangToggle } from './components/LangToggle';
 const ROUTES = [
   { path: '', label: 'Accueil', el: () => <Home /> },
   { path: 'simulateur', label: 'Simulateur', el: (p: string[]) => <Simulator action={p[0]} /> },
-  { path: 'cours', label: 'Cours', el: (p: string[]) => <Courses part={p[0]} mod={p[1]} /> },
+  { path: 'cours', label: 'Cours', el: (p: string[]) => <Courses part={p[0]} mod={p[1]} sec={p[2]} /> },
 ] as const;
 
 /** Pages ouvertes sans compte (F41) : accueil public et pages du compte. Tout le reste demande une connexion. */

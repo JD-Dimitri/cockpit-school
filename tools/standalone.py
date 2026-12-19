@@ -10,7 +10,7 @@ Intègre dans frontend/dist/index.html :
 Usage : python3 tools/standalone.py SORTIE.html [--three CHEMIN_three.min.js]
 À lancer après « node frontend/build.mjs ».
 """
-import json, pathlib, sys
+import base64, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
@@ -36,11 +36,16 @@ def main():
         sys.exit('Balise three.js du CDN introuvable dans legacy/ : version autonome non construite.')
     legacy = legacy.replace(CDN_TAG, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
 
+    vols = [v for v in json.loads((ROOT / 'data/pdf/index.json').read_text(encoding='utf-8')) if v['id'] in ('preparatoire', 'meteo', 'liaison', 'annexes')]
+    pdf = {'index': vols, 'files': {v['id']: base64.b64encode((ROOT / f"data/pdf/{v['id']}.pdf").read_bytes()).decode() for v in vols},
+           'lib': (DIST / 'vendor/pdfjs/pdf.min.js').read_text(encoding='utf-8'), 'worker': (DIST / 'vendor/pdfjs/pdf.worker.min.js').read_text(encoding='utf-8')}
     html = html.replace('<link rel="stylesheet" href="app.css">', '<style>\n' + css + '\n</style>')
     boot = ('<script>window.__PT_DATA__=' + js_string(json.dumps(data, ensure_ascii=False)) + ';'
             'window.__PT_DATA__=JSON.parse(window.__PT_DATA__);'
             'window.__PT_LEGACY__=' + js_string(legacy) + ';'
             # pas de serveur, donc pas de connexion possible : version de démonstration (bandeau), pour les essais de l'auteur
+            # lecteur PDF hors ligne : quatre volumes des cours PRO et pdf.js (les autres volumes restent sur le site)
+            'window.__PT_PDF__=JSON.parse(' + js_string(json.dumps(pdf, ensure_ascii=False)) + ');'
             'window.__PT_DEMO__=true;'
             # espace Admin : documentation interne intégrée seulement dans ce fichier d'essai (en ligne : /api/admin/doc, ROLE_ADMIN)
             'window.__PT_ADMIN_DOC__=' + js_string(json.dumps({'title': 'Comment ce projet a été réalisé ?',
