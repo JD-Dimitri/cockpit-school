@@ -4,7 +4,7 @@ import type { ProCourse } from './types';
 
 export const METEO: ProCourse = {
   id: 'meteo', num: '01', title: 'Cours météorologiques', version: '1.0 (19/12/2026)',
-  sub: 'Seize chapitres, de l\'air que l\'on respire au dossier météo d\'un vol.',
+  sub: 'Dix-huit chapitres, de l\'air que l\'on respire au dossier météo d\'un vol.',
   chapters: [
     { id: 'm01', code: 'M01', title: 'L\'atmosphère terrestre', pre: ['p-air'], src: ['isa', 'faa'],
       obj: ['Décrire les couches utiles au pilote', 'Utiliser l\'atmosphère type comme référence'],
@@ -276,6 +276,54 @@ export const METEO: ProCourse = {
         { q: '« 120/040 » à côté d\'une zone nuageuse signifie…', o: ['Sommet FL120, base FL040', 'Vent 120° à 40 kt', 'Base FL120, sommet FL040'], c: 0, why: 'Le nombre du haut est le sommet, celui du bas la base.' },
         { q: 'La carte est valable à 12 h. Vous passez la zone à 15 h. Il faut…', o: ['S\'y fier sans réserve', 'Chercher une carte plus proche de 15 h et l\'évolution prévue'], c: 1, why: 'Un front avance souvent de 25 à 50 km par heure.' },
       ], gl: ['metar', 'taf', 'sigmet', 'temsi', 'wintem', 'cat', 'radarmeteo', 'fl', 'plafond'], sim: 'genres', links: [['#/cours/annexes/a-carte', 'Annexe : lire une carte'], ['#/cours/v-c/eq-wxr', 'Équipement : le radar météo'], ['#/cours/liaison/l-couche', 'L08 · Géométrie d\'une couche']] },
+
+    { id: 'm17', code: 'M17', title: 'Lire une carte radar : réflectivité, couleurs, cellules', pre: ['m05', 'm10', 'm16'], src: ['faa', 'easa-radar'],
+      obj: ['Dire ce que mesure un radar météorologique', 'Lire les couleurs sans les confondre avec un danger unique', 'Reconnaître une cellule convective et une pluie étendue'],
+      blocks: [
+        { p: 'Un radar envoie une onde, puis écoute. Les gouttes lui renvoient une partie de cette onde. Plus elles sont **grosses et nombreuses**, plus l\'écho est fort. Le radar ne voit donc pas le nuage : il voit l\'**eau qui tombe**.' },
+        { h: 'La réflectivité, en dBZ' },
+        { p: 'La force de l\'écho s\'appelle la **réflectivité**. Elle varie tellement (de 1 à plusieurs millions) qu\'on l\'écrit sur une échelle logarithmique : le **dBZ**. Dix dBZ de plus, c\'est un écho **dix fois** plus fort.' },
+        { p: 'On estime ensuite la pluie avec une relation moyenne, dite de Marshall et Palmer : Z = 200 × R^1,6, où R est la pluie en millimètres par heure. C\'est une **estimation** : la grêle, la neige et la bruine ne suivent pas cette loi.' },
+        { tb: [['Couleur du simulateur', 'Réflectivité', 'Pluie estimée'], ['Bleu, très faible', 'à partir de 10 dBZ', '0,2 mm/h'], ['Vert, faible', 'à partir de 20 dBZ', '0,6 mm/h'], ['Vert clair, modérée', 'à partir de 30 dBZ', '3 mm/h'], ['Jaune, soutenue', 'à partir de 38 dBZ', '9 mm/h'], ['Orange, forte', 'à partir de 45 dBZ', '24 mm/h'], ['Rouge, très forte', 'à partir de 50 dBZ', '49 mm/h'], ['Magenta, extrême', 'à partir de 60 dBZ', '205 mm/h, souvent de la grêle']], head: true },
+        { p: 'Chaque pays et chaque appareil a sa **palette**. Avant de lire une couleur, on lit la légende.' },
+        { ex: 'Un point de la carte est à 40 dBZ. Combien pleut-il ?', steps: ['Z = 10^(40 ÷ 10) = **10 000**.', 'R^1,6 = 10 000 ÷ 200 = 50.', 'R = 50^(1 ÷ 1,6) = 50^0,625 ≈ **11,5 mm/h** : une averse soutenue.'] },
+        { h: 'Deux formes à reconnaître' },
+        { ul: ['**Pluie étendue** : grande zone verte, bords flous, intensité régulière. L\'air monte lentement.', '**Cellule convective** : tache compacte, couleurs serrées du vert au rouge en quelques kilomètres. Plus les couleurs sont serrées, plus le **gradient** est fort, et plus l\'air y est agité.'] },
+        { p: 'Une cellule naît, grossit, atteint sa maturité, puis se dissipe, souvent en moins d\'une heure. Deux cellules voisines peuvent fusionner. La carte montre un **instant** : comparez toujours deux images successives.' },
+        { h: 'Ce qu\'une couleur ne dit pas' },
+        { tb: [['Grandeur', 'Ce qui la révèle', 'Piège'], ['Précipitations', 'Radar, en dBZ', 'Un nuage sans pluie reste invisible'], ['Turbulence', 'Prévision, comptes rendus, mode TURB dans la pluie', 'En air clair, aucun écho'], ['Givrage', 'Température et eau liquide', 'Fort givrage possible sous 20 dBZ']], head: true },
+        { p: '**Dans le simulateur** : ouvrez la carte, choisissez « Orage et pluie », puis cochez une couche à la fois. La turbulence a sa propre couche, jamais la palette de la pluie.' },
+        { err: 'Passer dans le vert « parce que ce n\'est pas rouge ». Près d\'une cellule, la turbulence déborde largement de l\'écho.' },
+      ],
+      sum: ['Le radar voit l\'eau qui tombe, pas le nuage.', '10 dBZ de plus = écho dix fois plus fort.', 'Couleurs serrées = cellule convective.', 'Pluie, turbulence et givrage : trois grandeurs, trois échelles.'],
+      quiz: [
+        { q: 'De 30 à 50 dBZ, l\'écho est…', o: ['20 fois plus fort', '100 fois plus fort', 'Un peu plus fort'], c: 1, why: 'Deux fois 10 dBZ : 10 × 10 = 100.' },
+        { q: 'Des bandes de couleur très serrées indiquent…', o: ['Une pluie étendue', 'Une cellule convective', 'Une erreur de la carte'], c: 1, why: 'L\'intensité change vite sur une courte distance.' },
+        { q: 'L\'écran est vert pâle à −8 °C, dans un nuage. Le givrage est-il exclu ?', o: ['Oui, l\'écho est faible', 'Non : le radar ne mesure pas le givrage'], c: 1, why: 'De petites gouttes surfondues givrent sans presque d\'écho.' },
+      ], gl: ['reflectivite', 'radarmeteo', 'convection', 'cumulonimbus', 'givrage', 'cat'], sim: 'orage', links: [['#/cours/meteo/m16', 'M16 · De la carte au cockpit'], ['#/cours/annexes/a-carte', 'Annexe : lire une carte']] },
+
+    { id: 'm18', code: 'M18', title: 'Le radar en trois dimensions : coupes, faisceau, limites', pre: ['m17'], src: ['faa', 'easa-radar'],
+      obj: ['Lire une coupe verticale', 'Régler l\'inclinaison d\'un radar de bord', 'Distinguer observation, prévision et simulation'],
+      blocks: [
+        { p: 'Une carte radar est un plan. Un orage est un **volume** : il peut monter à 45 000 ft. La **coupe verticale** tranche ce volume comme un gâteau et montre ses étages.' },
+        { fig: 'coupedbz' },
+        { ul: ['Le **noyau** (rouge) est dans la moitié basse : c\'est là que les gouttes et les grêlons sont les plus gros.', 'Le **sommet des échos** est plus bas que le sommet du nuage : les cristaux renvoient très peu.', 'L\'**enclume** s\'étale sous le vent, avec un écho faible.', 'Dans une pluie étendue, une **bande brillante** apparaît juste sous l\'isotherme 0 °C : les flocons qui fondent se couvrent d\'eau et renvoient davantage.'] },
+        { h: 'Le faisceau du radar de bord' },
+        { p: 'L\'antenne émet un faisceau étroit, environ 3,5° sur un avion de ligne. Comme celui d\'une lampe, il **s\'élargit avec la distance**. Trop haut, il passe au-dessus de la pluie. Trop bas, il frappe le sol et couvre l\'écran de faux échos.' },
+        { ex: 'Faisceau de 3,5°. Quelle hauteur couvre-t-il à 60 NM ?', steps: ['60 NM × 6 076 ≈ **364 600 ft**.', 'Largeur = 364 600 × tan 3,5° ≈ 364 600 × 0,061 ≈ **22 300 ft**.', 'À cette distance, un seul balayage mélange donc plusieurs étages.'] },
+        { p: 'Une forte pluie absorbe l\'onde : ce qui est derrière paraît plus faible, ou disparaît. C\'est l\'**atténuation**. Une zone noire derrière un noyau rouge n\'est pas une zone calme.' },
+        { h: 'Observation, prévision, simulation' },
+        { tb: [['', 'Vient de', 'Vaut pour'], ['Observation', 'Un instrument, à une heure donnée', 'Cette heure-là'], ['Prévision', 'Un calcul, revu par un prévisionniste', 'Une période future, avec un risque d\'erreur'], ['Simulation', 'Un modèle écrit pour apprendre', 'Le simulateur seulement']], head: true },
+        { p: 'Le simulateur calcule **un seul champ** de réflectivité. La carte, la coupe, le radar de bord, la pluie sur le pare-brise et les secousses le lisent tous. Ce champ est inventé pour l\'exercice : il ne sert jamais à préparer un vol réel.' },
+        { p: '**À vous** : dans « Explorer en 3D », choisissez « Radar 3D », tournez la coupe et déplacez l\'altitude. Puis, dans le poste d\'un avion de ligne, montez l\'inclinaison du radar : l\'orage disparaît de l\'écran. Il est toujours là.' },
+        { err: 'Croire que l\'orage s\'est dissipé alors que le faisceau passe au-dessus.' },
+      ],
+      sum: ['Coupe : le noyau est bas, l\'enclume est haute.', 'Le faisceau s\'élargit : environ 22 000 ft à 60 NM.', 'Derrière une forte pluie, l\'écran peut mentir.', 'Une simulation n\'est ni une mesure, ni une prévision.'],
+      quiz: [
+        { q: 'L\'écho d\'un orage disparaît quand vous relevez l\'antenne. Pourquoi ?', o: ['L\'orage est fini', 'Le faisceau passe au-dessus de la pluie', 'Le radar est en panne'], c: 1, why: 'Le haut d\'un orage contient surtout des cristaux, qui renvoient peu.' },
+        { q: 'La bande brillante se trouve…', o: ['Au sommet du nuage', 'Juste sous l\'isotherme 0 °C', 'Au sol'], c: 1, why: 'Les flocons y fondent et se couvrent d\'eau.' },
+        { q: 'À 120 NM, un faisceau de 3,5° couvre environ…', o: ['11 000 ft', '22 000 ft', '45 000 ft'], c: 2, why: 'Distance double, largeur double.' },
+      ], gl: ['reflectivite', 'radarmeteo', 'cumulonimbus'], sim: 'orage', links: [['#/cours/liaison/l-couche', 'L08 · Géométrie d\'une couche'], ['#/cours/liaison/l-incertitude', 'L10 · Observation et prévision']] },
 
     { id: 'm14', code: 'M14', title: 'Préparation météorologique d\'un vol', pre: ['m13'], src: ['mf', 'sofia'],
       obj: ['Étudier un dossier dans un ordre logique', 'Formuler une décision avec ses limites'],

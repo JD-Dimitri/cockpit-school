@@ -13,6 +13,7 @@ import { Parcours } from './pages/Parcours';
 import { useUser, rememberNext } from './auth';
 import { Welcome } from './pages/Welcome';
 import { Admin } from './pages/Admin';
+import { Profil } from './pages/Profil';
 import { dirOf, useLang } from './i18n';
 import { LangToggle } from './components/LangToggle';
 
@@ -40,6 +41,7 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   aeroports: (p) => <Airports code={p[0]} />,
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
   admin: () => <Admin />,
+  profil: () => <div className="wrap"><Profil /></div>,
   // Parcours : retiré du menu (demande de l'auteur, 20/11 20:01) ; son contenu est dans le choix des aéronefs du simulateur.
   // La page reste ouverte par son adresse (liens existants, fiches des appareils).
   parcours: (p) => <Parcours mi={p[0]} ac={p[1]} />,
@@ -114,7 +116,7 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')}
+          {t('foot')} · <a href="#/profil">Mon profil pilote</a>
         </footer>
       )}
     </div>

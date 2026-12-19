@@ -7,7 +7,7 @@ const f = resolve(mkdtempSync(resolve(tmpdir(), 'cp-')), 'm.mjs'); writeFileSync
 let ok = 0, ko = 0; const t = (c, m) => { if (c) ok++; else { ko++; console.log('ÉCHEC', m); } };
 const T = JSON.parse(readFileSync(resolve(F, 'src/cours/pro/textes.json'))), schem = readFileSync(resolve(F, 'src/cours/pro/Schema.tsx'), 'utf8'), act = readFileSync(resolve(F, 'src/cours/pro/Activites.tsx'), 'utf8'), meteoTs = readFileSync(resolve(F, 'src/legacy-ext/meteo.ts'), 'utf8');
 const C = [M.PREPARATOIRE, M.METEO, M.LIAISON], chs = C.flatMap((c) => c.chapters.map((x) => ({ ...x, course: c.id }))), ids = new Set(chs.map((c) => c.id)), N = new Set(M.NOTIONS.map((n) => n.id)), AX = new Set(M.ANNEXES.map((a) => a.id));
-t(M.PREPARATOIRE.chapters.length === 10 && M.METEO.chapters.length === 16 && M.LIAISON.chapters.length === 10, '10 + 16 + 10 chapitres'); t(ids.size === chs.length, 'identifiants uniques');
+t(M.PREPARATOIRE.chapters.length === 12 && M.METEO.chapters.length === 18 && M.LIAISON.chapters.length === 10, '12 + 18 + 10 chapitres'); t(ids.size === chs.length, 'identifiants uniques');
 t(M.METEO.chapters.every((c, i) => c.code === 'M' + String(i + 1).padStart(2, '0')), 'ordre M01 à M16');
 const acad = new Set(); for (const x of ['academy-0', 'academy', 'academy-2', 'academy-3', 'academy-4']) for (const p of JSON.parse(readFileSync(resolve(R, `data/${x}.json`)))) { acad.add(p.id); p.mods.forEach((m) => acad.add(p.id + '/' + m.id)); }
 const pages = new Set(['preparatoire', 'meteo', 'liaison', 'annexes', 'glossaire', 'notes', 'mathematiques', 'pdf', 'preparation', 'entrainement', 'maths', 'physique', 'documents', 'calculs']);

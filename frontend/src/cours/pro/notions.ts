@@ -87,5 +87,11 @@ export const NOTIONS: Notion[] = [
   { id: 'degagement', terms: ["dégagement"], ch: 'm14' },
   { id: 'ventdetravers', terms: ["vent de travers"], ch: 'l-travers', ax: 'a-vecteurs' },
   { id: 'radarmeteo', terms: ["radar météo", "radar météorologique", "radar de bord"], ch: 'm16' },
+  { id: 'reflectivite', terms: ["réflectivité", "dBZ"], ch: 'm17' },
+  { id: 'latitude', terms: ["latitude", "latitudes", "longitude", "longitudes"], ch: 'p-monde' },
+  { id: 'horizon', terms: ["distance de l'horizon"], ch: 'p-monde' },
+  { id: 'decibel', terms: ["décibel", "décibels"], ch: 'p-son' },
+  { id: 'doppler', terms: ["effet Doppler"], ch: 'p-son' },
+  { id: 'signalbruit', terms: ["rapport signal sur bruit"], ch: 'p-son' },
 ];
 export const PAR_ID: Record<string, Notion> = Object.fromEntries(NOTIONS.map((n) => [n.id, n]));

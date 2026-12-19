@@ -419,3 +419,7 @@ h1, h2, .titlebar h1, .titlebar h2 { letter-spacing: .06em; }
 @media (prefers-reduced-motion:reduce){.pc *{scroll-behavior:auto!important}}
 .pc button,.pdf button,.pc .pc-b,.pc .pc-mini,.glb button{box-shadow:none;text-transform:none;letter-spacing:0;text-shadow:none}.pc-a h1,.pc-a h2,.pc-a h3,.pv h1,.pv h2,.pv h3{letter-spacing:0;text-shadow:none;text-transform:none}
 @media print{.wp-partt + .wp-ch{page-break-before:avoid!important;break-before:avoid!important;margin-top:20px}}
+
+/* profil pilote */
+.av-l{border:0;padding:0;margin:14px 0;display:flex;gap:14px;flex-wrap:wrap}.av-l label{display:grid;justify-items:center;gap:6px;padding:10px 14px;border:2px solid #b8c4cc;border-radius:10px;cursor:pointer;background:#eef3f6;color:#16232c}.av-l label.on{border-color:#1463c4;box-shadow:0 0 0 2px #1463c455}.av-l img{height:190px;width:auto}.profil select{min-height:44px;font-size:16px;padding:4px 10px}
+.profil,.profil label,.profil legend,.profil [role=status],.profil .wp-t{color:#16232c}.profil .wp-t{border-collapse:collapse;width:min(520px,100%)}.profil .wp-t th{text-align:left;font-weight:600}.profil .wp-t th,.profil .wp-t td{padding:8px 10px;border-bottom:1px solid #d5dde2}
