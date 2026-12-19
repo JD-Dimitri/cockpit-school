@@ -205,7 +205,7 @@ function bilanValidate(seul){
   var m = document.getElementById('ps-bilan'); if (m) m.remove();
   decorate();
   flash('Bilan contrôle visuel validé : rangé dans 📁 Documents (Appareil et équipage)', 'am');
-  if (!seul && !auto()) try { DOCS.open('walkcheck'); } catch (e) {}   /* mode automatique : rangé sans ouvrir de document à refermer */
+  if (!seul) try { DOCS.open('walkcheck'); } catch (e) {}   /* validation automatique : rangé sans ouvrir de document à refermer */
 }
 
 /* ---------- 5. Moteurs en marche : zones de danger (MET2, demande de l'auteur du 20/11 08:41) ----------

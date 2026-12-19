@@ -70,9 +70,11 @@ function suite(){ if (EC) return; var i = 0; if (enPause()) while (i < FILE.leng
   if (S2.length === 1) { u.addEventListener('end', function(){ fin('end'); }); u.addEventListener('error', function(){ if (tk === TK && !fini) { fini = 1; EC = null; u.__parle = false; setTimeout(suite, 60); } }); nSpeak(u); return; }
   (function dire(){ if (tk !== TK) return; if (j >= S2.length) return fin('end'); var v = new SpeechSynthesisUtterance(S2[j]); v.lang = u.lang; if (u.voice) v.voice = u.voice; v.pitch = u.pitch; v.rate = u.rate; v.volume = u.volume; u.__v = v;
     if (!j) v.onstart = function(){ if (tk === TK) emet(u, 'start'); }; v.onend = function(){ if (tk !== TK) return; ECT = performance.now(); j++; dire(); }; v.onerror = function(){ fin('error'); }; nSpeak(v); })(); }
-function sp(u){ u.__parle = true; FILE.push(u); suite(); }
+/* appareil sans voix installée : rien ne démarre jamais ; après un premier essai de 2 s, les textes avancent au temps de lecture */
+N.muet = false;
+function sp(u){ u.__parle = !N.muet; u.addEventListener('start', function(){ N.muet = false; u.__dit = 1; }); FILE.push(u); suite(); }
 /* voix absente ou bloquée : le navigateur ne signale jamais la fin ; on libère la file */
-setInterval(function(){ if (EC) { var d = performance.now() - ECT, l = Math.min(170, EC.text.length); if ((!nParle() && d > 3500 + l * 20) || d > 9000 + l * 190) { var e = EC; EC = null; TK++; try { nCancel(); } catch (x) {} emet(e, 'error'); } } suite(); }, 500);
+setInterval(function(){ if (EC) { var d = performance.now() - ECT, l = Math.min(170, EC.text.length); if (!EC.__dit && !nParle() && d > 2000) { N.muet = true; FILE.forEach(function(u){ u.__parle = false; }); } if ((!nParle() && d > (N.muet ? 1 : 3500 + l * 20)) || d > 9000 + l * 190) { var e = EC; EC = null; TK++; try { nCancel(); } catch (x) {} emet(e, 'error'); } } suite(); }, 500);
 SS.cancel = function(){ var L = FILE, e = EC; FILE = []; EC = null; TK++; nCancel(); if (e) emet(e, 'error'); L.forEach(function(u){ emet(u, 'error'); }); };
 N.finir = function(c){ var L = FILE.filter(function(u){ return !c || u.__c === c; }); FILE = FILE.filter(function(u){ return L.indexOf(u) < 0; }); L.forEach(function(u){ emet(u, 'error'); }); };
 N.file = function(){ return { en: EC && EC.text, attente: FILE.map(function(u){ return u.text; }) }; };
