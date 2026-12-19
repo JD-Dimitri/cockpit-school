@@ -3,7 +3,8 @@
  *
  * S6.1 Éclairage d'ambiance selon la phase, comme en ligne : plein blanc à l'embarquement ; tamisé (bleuté) au roulage, au
  *      décollage et à l'atterrissage de nuit (procédure : les yeux s'habituent à l'obscurité en cas d'évacuation) ; de nuit en
- *      croisière, éclairage d'ambiance : violet-bleu sur A350 et B777, ambré sur les autres ; plein jour sinon.
+ *      croisière, éclairage d'ambiance tamisé, à peine lavande sur A350 et B777, à peine ambré sur les autres (19/12/2026 : la cabine
+ *      n'est plus peinte en violet) ; plein jour sinon.
  *      Bandeaux lumineux le long des coffres à bagages, de la couleur de l'ambiance.
  * S6.2 Consignes « ceinture » et « non-fumeur » au-dessus des rangées, allumées selon les interrupteurs du poste (SIGNS) ;
  *      liseuses allumées au-dessus d'environ un passager sur cinq de nuit en croisière (cône de lumière).
@@ -19,7 +20,7 @@ export const CABINELUM_EXT = String.raw`(function(){
     var engines = !!(S.eng && (S.eng[0] || S.eng[1]));
     if (S.onGround && (S.V || 0) < 2 && !engines) return { mode: 'embarquement', c: [1, 1, 0.96], night: night };
     if (night > 0.35 && (S.onGround || agl < 10000)) return { mode: 'tamise', c: [0.36, 0.4, 0.52], night: night };
-    if (night > 0.35) { var purple = /a350|b777/.test(ACK); return { mode: 'ambiance', c: purple ? [0.58, 0.46, 0.85] : [0.85, 0.62, 0.42], night: night }; }
+    if (night > 0.35) { var purple = /a350|b777/.test(ACK); return { mode: 'ambiance', c: purple ? [0.66, 0.63, 0.74] : [0.8, 0.72, 0.6], night: night }; }   /* 19/12/2026 (consigne : « ne pas appliquer systématiquement une couleur violette à toute la cabine ») : lumière tamisée à peine teintée ; l'accent coloré reste sur les bandeaux */
     return { mode: 'jour', c: [1, 1, 1], night: night };
   }
   function signTex(on){ var c = document.createElement('canvas'); c.width = 128; c.height = 48; var g = c.getContext('2d');

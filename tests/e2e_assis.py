@@ -33,6 +33,16 @@ with sync_playwright() as p:
         check(x['cnt']['armL'] + x['cnt']['armR'] + x['cnt']['back'] + x['cnt']['floor'] == 0, f"{x['id']} : rien dans les accoudoirs, le dossier ni le plancher")
         check(x['dep2']['cush'] <= 0.04, f"{x['id']} : coussin comprimé de {x['dep2']['cush']} m au plus")
     check(len(set(x['skin'] for x in R)) >= 3, f"teintes de peau variées ({sorted(set(x['skin'] for x in R))})")
+    # caméra dans un corps : on amène la tête d'un passager sur l'œil de la caméra ; son corps n'est plus dessiné, puis il revient
+    E("""(()=>{ const id=Object.keys(__PS_CAB2__.art)[0], h=__PS_CAB2__.art[id], o=h.obj, hd=o.getObjectByName('Head'); const c=camera.getWorldPosition(new THREE.Vector3()), q=hd.getWorldPosition(new THREE.Vector3());
+       window.__CH={h, p0:o.position.clone()}; const d=o.parent.worldToLocal(c.clone()).sub(o.parent.worldToLocal(q.clone())); o.position.add(d); paused=false; })()""")
+    pg.wait_for_timeout(2500)
+    r = E("[!!__CH.h.camHid, __CH.h.cmesh? __CH.h.cmesh.filter(m=>m.visible).length : -1, Object.values(__PS_CAB2__.art).filter(h=>h!==__CH.h && h.camHid).length]")
+    print('   caméra dans un corps', r)
+    check(r[0] and r[1] == 0, f'œil de la caméra dans une tête : ce corps n\'est pas dessiné ({r})')
+    E("__CH.h.obj.position.copy(__CH.p0)"); pg.wait_for_timeout(2500)
+    r = E("[!!__CH.h.camHid, __CH.h.cmesh.filter(m=>m.visible).length]")
+    check(not r[0] and r[1] > 0, f'caméra ressortie : le passager est de nouveau visible ({r})')
     check(not errs, f'aucune erreur ({errs[:2]})')
     b.close()
 print(f'\n{ok}/{ok + ko} vérifications réussies')

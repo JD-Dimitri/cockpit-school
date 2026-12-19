@@ -589,4 +589,47 @@ Ouvrir la version autonome `cockpit-school-06-12-preparation-cartes.html`. Chois
   3. **Aurores boréales** : là et quand elles sont physiquement possibles (latitude magnétique, nuit).
   4. **Photoréalisme général** (consigne de l'auteur).
   5. **Version pro** : outils connectés plus tard.
+- 19/12 09:10 (Claude) : physique des personnages, lot 1 ; réception de la consigne GO_3D_SUP « refonte architecturale et physique 3D intégrale » (texte complet : `docs/r3di/GO_3D_SUP_REFONTE_19122026.md`).
+  - Fait et testé :
+    - **embarquement sans interpénétration** :
+      - file d'attente sur la passerelle et au pied de l'escalier (0,8 m au moins entre deux personnes) ;
+      - la porte de cabine est réservée : on attend qu'elle soit libre ;
+      - en cabine, personne ne s'avance à moins de 0,42 m d'une autre ;
+      - le passager qui fait la queue recule d'un pas (pas joué à l'envers) pour laisser passer ;
+      - mesure : 12 passagers, distance minimale 0,43 à 0,59 m ; avant correction, plusieurs personnes au même point (0,01 m) et file bloquée à la porte ;
+    - **sens de marche dans l'aérogare** : le commandant et les passants marchaient à reculons dès qu'ils allaient vers le nord ou le sud, car le plan (x, y) devient (x, −z) dans la scène. Corrigé ; la marche arrière garde le regard devant, avec un pas joué à l'envers et plus lent ;
+    - **passants de l'aérogare** : créés avant que le commandant soit placé, ils restaient figés hors de l'aérogare. Ils sont replacés ;
+    - **caméra dans un corps** (« crâne vide ») : un corps dont la tête est à moins de 0,45 m de l'œil (0,32 m du buste) n'est pas dessiné tant que la caméra y est, comme en vue subjective ;
+    - **cabine** : plus de violet de nuit, lumière tamisée à peine teintée.
+  - Tests :
+
+| Test | Résultat |
+|---|---|
+| `e2e_sens_marche.py` (nouveau) | 9/9 |
+| assis | 23/23 |
+| cabinelum | 10/10 |
+| humains | 5/5 |
+| vivants | 14/14 |
+| cabine3d | 10/10 |
+| cabine_passage | 8/8 |
+| embarquement | 54/54 au 2e passage (1er : document du manifeste, minuterie connue) |
+| emb_voir | 48/48 |
+| cabine_bagages | 12/12 |
+| vie_abord | 16/16 |
+| vigie | 28/28 |
+| salle3d | 10/10 |
+
+  - Consigne GO_3D_SUP du 19/12, état des critères bloquants (§ 20) : **non atteints dans leur ensemble**.
+    - Partiel : personnages imbriqués (embarquement seulement) ; personnage traversant un siège (assis seulement) ; caméra dans un corps.
+    - À faire :
+      - système de collision centralisé à volumes articulés et pipeline de pose (limites, IK, auto-collision, validation) (§ 9-10) ;
+      - fuselages et cabines courbes, par lissage de sections propres à chaque appareil (§ 3-4, 8) ;
+      - cockpits reconstruits, appareil par appareil (§ 5) ;
+      - Rafale B (§ 6) et Cessna (§ 7) ;
+      - machine à états des gestes, individuelle (§ 13) ;
+      - audit des maillages humains (trous, crâne) (§ 14) ;
+      - collision complète des caméras (§ 15) ;
+      - bâtiments (§ 16) et son (§ 17) ;
+      - mode diagnostic (§ 19).
+    - Demandes antérieures toujours ouvertes : réacteur (aspiration, souffle), aurores boréales, photoréalisme.
 

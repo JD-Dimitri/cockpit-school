@@ -225,7 +225,17 @@ function relax(h){ var R = h.rx; if (!R) return; if (h.obj.userData.seatFloor !=
     a.b.quaternion.premultiply(_q.setFromAxisAngle(_ax, th)); a.b.updateMatrixWorld(true); }); }
 function drop(h){ var i = H.mix.indexOf(h); if (i >= 0) H.mix.splice(i, 1); try { h.mixer.stopAllAction(); } catch (e) {} }
 try { var cv = document.querySelector('canvas'); if (cv) cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); }, false); } catch (e) {}   /* permet la restauration du contexte */
-var last = performance.now(); (function tick(){ requestAnimationFrame(tick); var n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; for (var i = 0; i < H.mix.length; i++) { var h = H.mix[i]; if (h.obj.parent && h.obj.visible !== false) { var p = h.obj.parent; while (p && p.visible !== false) p = p.parent; if (!p) { if (h.sleepHead && h.sleepBase) { h.sleepHead.quaternion.copy(h.sleepBase); h.sleepBase = null; } h.mixer.update(dt); relax(h); if (h.obj.userData.sleep) { var head = h.sleepHead || (h.sleepHead = bone(h.obj, /^head$/i)); if (head) { h.sleepBase = head.quaternion.clone(); head.rotateZ(0.12); head.rotateX(0.09); } } } } } })();
+/* Caméra et corps (auteur, 19/12/2026, capture : la caméra de cabine dans le crâne d'un passager, « crâne vide ») : une caméra ne doit
+   jamais entrer dans un corps. Quand l'œil est à moins de 0,45 m de la tête ou 0,32 m du buste d'une personne, c'est que la caméra
+   occupe sa place (vue depuis son siège, ou quelqu'un passe devant l'objectif) : ce corps n'est pas dessiné tant que l'œil y est,
+   comme en vue subjective où l'on ne voit pas son propre corps. H.camHid compte les corps ainsi retirés (diagnostic). */
+var _ce = new THREE.Vector3(), _cb = new THREE.Vector3(); H.camHid = 0;
+function camClip(h){ if (typeof camera === 'undefined' || !camera) return; var o = h.obj; camera.getWorldPosition(_ce); o.getWorldPosition(_cb); var far = _cb.distanceToSquared(_ce) > 6.25;
+  var near = false; if (!far) { if (!h.cbones) h.cbones = [bone(o, /^head$/i), bone(o, /^spine_03$/i), bone(o, /^pelvis$/i)];
+    var hb = h.cbones[0], sb = h.cbones[1], pb = h.cbones[2]; if (hb && hb.getWorldPosition(_cb).distanceTo(_ce) < 0.45) near = true; else if (sb && sb.getWorldPosition(_cb).distanceTo(_ce) < 0.32) near = true; else if (pb && pb.getWorldPosition(_cb).distanceTo(_ce) < 0.3) near = true; }
+  if (near === !!h.camHid) return; h.camHid = near; H.camHid += near ? 1 : -1; if (!h.cmesh) { h.cmesh = []; o.traverse(function(m){ if (m.isMesh) h.cmesh.push(m); }); }
+  h.cmesh.forEach(function(m){ if (near) { m.userData.cv = m.visible; m.visible = false; } else m.visible = m.userData.cv !== false; }); }
+var last = performance.now(); (function tick(){ requestAnimationFrame(tick); var n = performance.now(), dt = Math.min(0.1, (n - last) / 1000); last = n; for (var i = 0; i < H.mix.length; i++) { var h = H.mix[i]; if (h.obj.parent && h.obj.visible !== false) { var p = h.obj.parent; while (p && p.visible !== false) p = p.parent; if (!p) { if (h.sleepHead && h.sleepBase) { h.sleepHead.quaternion.copy(h.sleepBase); h.sleepBase = null; } h.mixer.update(dt); relax(h); camClip(h); if (h.obj.userData.sleep) { var head = h.sleepHead || (h.sleepHead = bone(h.obj, /^head$/i)); if (head) { h.sleepBase = head.quaternion.clone(); head.rotateZ(0.12); head.rotateX(0.09); } } } } } })();
 window.__PS_HUMAN__ = { LOWMEM: LOWMEM, H: H, LOOKS: LOOKS, look: look, load: load, make: make, drop: drop, relax: relax, ready: function(){ return H.st === 2; }, onReady: function(f){ if (H.st === 2) f(); else { H.cb.push(f); load(); } } };
 })();`;
 
