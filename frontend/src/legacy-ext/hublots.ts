@@ -106,7 +106,10 @@ const EXT = String.raw`(function(){
           for (var q = 0; q < col.count; q++) if (isG(q)) cN.setXYZ(q, sk[0], sk[1], sk[2]);
           EX.cols.push({ g: o.geometry, far: col, near: cN }); } catch (er) {}
         if (tri.length >= 9) { var geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(tri, 3)); geo.computeVertexNormals();
-          var w2 = new T.Mesh(geo, writer()), gl = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x2c4a60, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide }));
+          /* GRA-3D-03 (20/12/2026) : le pochoir du pare-brise était dessiné des deux côtés (writer() : DoubleSide) et avant le fuselage ; la vitre du côté opposé,
+             cachée derrière le nez, perçait donc aussi la peau du côté vu : intérieur et vitrages opposés visibles à travers la structure. Comme pour les hublots,
+             seules les faces tournées vers l'observateur découpent désormais (triangles repris du fuselage, même sens d'enroulement que sa peau extérieure). */
+          var w2 = new T.Mesh(geo, writer()); w2.material.side = T.FrontSide; var gl = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x2c4a60, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide }));
           [w2, gl].forEach(function(x){ x.position.copy(o.position); x.rotation.copy(o.rotation); x.scale.copy(o.scale); x.__hub = true; x.visible = false; x.frustumCulled = false; });
           w2.renderOrder = -10; gl.renderOrder = 20; adds.push([o.parent, w2], [o.parent, gl]); EX.wins.push(w2); EX.glass.push(gl); }
       }
