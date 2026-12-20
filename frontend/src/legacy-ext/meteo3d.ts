@@ -17,8 +17,10 @@ export const METEO3D_EXT = String.raw`(function(){
   function WXH(){ try { if (typeof wxHere === 'function') return wxHere() || {}; if (typeof SND !== 'undefined' && SND.wxHere) return SND.wxHere() || {}; } catch (e) {} return {}; }
   var T = THREE, W = window.__PS_WX3D__ = { drops: 0, wiper: 0, ang: 0, flash: 0, cb: 0, err: '', rain: 0 };
   /* ---------- S2.1 / S2.2 : vitre du poste ---------- */
-  var CW = 512, CH = 200, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; var g = cv.getContext('2d');
-  var tex = new T.CanvasTexture(cv), glass = new T.Mesh(new T.PlaneGeometry(1.9, 0.75), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  /* 20/12/2026 (directive « neige délimitée verticalement ») : la vitre était une PLAQUE PLANE de ± 46° : dès que le regard tournait, son bord vertical coupait
+     net les flocons et les gouttes. Elle enveloppe maintenant le poste (cylindre de ± 100°) et ses bords s'effacent progressivement. */
+  var CW = 1112, CH = 320, CM = 512, cv = document.createElement('canvas'); cv.width = CW; cv.height = CH; var g = cv.getContext('2d');
+  var tex = new T.CanvasTexture(cv), glass = new T.Mesh(new T.CylinderGeometry(0.92, 0.92, 1.2, 48, 1, true, Math.PI - 1.745, 3.49), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.BackSide })); tex.wrapS = T.RepeatWrapping; tex.repeat.x = -1; W.vitre = glass;   /* vue de l'intérieur : texture retournée */
   glass.renderOrder = 30; var GG = new T.Group(); GG.add(glass); GG.visible = false; scene.add(GG);
   var GK = 5;   /* 4,6 m devant l'œil (avant le 19/12 : 0,92 m, donc devant les montants et la planche : des gouttes y étaient peintes) */
   var D = [], last = performance.now(), wPhase = 0, prevA = [0, 0];
@@ -32,17 +34,17 @@ export const METEO3D_EXT = String.raw`(function(){
        - sur la vitre, l'écoulement d'air pousse chaque goutte vers le haut et vers l'extérieur à ≈ 3,5 % de la vitesse air (≈ 2,5 m/s à 140 kt :
          elle traverse le pare-brise en moins d'une demi-seconde) ; les grosses gouttes, moins retenues par la tension superficielle, vont plus vite ;
        - au-delà, traînées rectilignes (filets d'eau) dont la longueur suit la vitesse ; à l'arrêt, les gouttes restent et coulent lentement. */
-    var Vms = Math.max(0, (V || 0) * 0.5144), pxm = CH / 0.9;
-    var add = rain > 0.02 ? Math.min(900, rain * 15 * (6 + Vms)) * dt : 0; W.vg = 0; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
-    if (D.length > 900) D.splice(0, D.length - 900);
-    if (SNOW && D.length > 260) D.splice(0, D.length - 260);   /* flocons posés : ils fondent au contact de la vitre chauffée, pas d'accumulation qui masque la vue */
+    var Vms = Math.max(0, (V || 0) * 0.5144), pxm = 222;
+    var add = rain > 0.02 ? Math.min(900, rain * 15 * (6 + Vms)) * dt * CW / CM * CH / 200 : 0; W.vg = 0; while (add > 0) { if (Math.random() < add) D.push({ x: Math.random() * CW, y: Math.random() * CH, r: SNOW ? 0.5 + Math.random() * 1.1 : 1 + Math.random() * 2.6, t: 0, sn: !!SNOW }); add -= 1; }
+    if (D.length > 2400) D.splice(0, D.length - 2400);
+    if (SNOW && D.length > 760) D.splice(0, D.length - 760);   /* flocons posés : ils fondent au contact de la vitre chauffée, pas d'accumulation qui masque la vue */
     if (rain < 0.02 && D.length) D.length = 0;   /* 16/12 16:40 « supprimer les gouttes sur la vitre » : temps sec → vitre sèche aussitôt */   // temps sec : les gouttes sèchent ou ruissellent peu à peu
     var air = V > 15, vg = air ? Math.min(7, 0.035 * Vms) : 0; W.vg = vg;   /* vitesse de la goutte sur la vitre, m/s */
     /* essuie-glaces : deux bras pivotant en bas de chaque moitié, balayage ±70° */
     var rate = wiperRate(); W.wiper = rate; wPhase += dt * rate * Math.PI; var a = rate ? Math.sin(wPhase) * 1.22 : -1.22; W.ang = a;
-    var piv = [[CW * 0.26, CH + 8], [CW * 0.74, CH + 8]], L = CH * 1.05;
+    var piv = [[CW / 2 - CM * 0.24, CH + 8], [CW / 2 + CM * 0.24, CH + 8]], L = 210;
     D = D.filter(function(d){ d.t += dt;
-      if (air && !d.sn) { var k = (0.7 + d.r * 0.12) * vg * pxm, ox = (d.x - CW / 2) / (CW / 2); d.vx = ox * 0.45 * k; d.vy = -k; d.x += d.vx * dt; d.y += d.vy * dt; }
+      if (air && !d.sn) { var k = (0.7 + d.r * 0.12) * vg * pxm, ox = Math.max(-1.6, Math.min(1.6, (d.x - CW / 2) / (CM / 2))); d.vx = ox * 0.45 * k; d.vy = -k; d.x += d.vx * dt; d.y += d.vy * dt; }
       else if (!d.sn) { d.vx = 0; d.vy = 0; d.y += (d.r > 2.6 ? 20 : 2) * dt; }
       if (d.y < -10 || d.y > CH + 10 || d.x < -10 || d.x > CW + 10) return false;
       if (rate) for (var k = 0; k < 2; k++) { var dx = d.x - piv[k][0], dy = piv[k][1] - d.y, dist = Math.hypot(dx, dy); if (dist > L) continue;
@@ -55,6 +57,7 @@ export const METEO3D_EXT = String.raw`(function(){
       else { g.beginPath(); g.ellipse(d.x, d.y, d.r, d.r * 1.25, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(d.x - d.r * 0.3, d.y - d.r * 0.5, 1, 1); } });
     if (aEssuie() && (rate || rain > 0)) for (var k2 = 0; k2 < 2; k2++) { var px = piv[k2][0], py = piv[k2][1]; g.strokeStyle = '#0d0f12'; g.lineWidth = 5; g.beginPath(); g.moveTo(px, py);
       g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke(); g.strokeStyle = '#353330'; g.lineWidth = 2; g.stroke(); }
+    g.globalCompositeOperation = 'destination-out'; [[0, 0, 130, 0], [CW, 0, CW - 130, 0], [0, 0, 0, 70]].forEach(function(q){ var gr = g.createLinearGradient(q[0], q[1], q[2], q[3]); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, CW, CH); }); g.globalCompositeOperation = 'source-over';
     W.drops = D.length; tex.needsUpdate = true;
   }
   /* ---------- S2.3 : éclair dans le poste et la cabine ---------- */
@@ -101,7 +104,7 @@ export const METEO3D_EXT = String.raw`(function(){
       if (SNOW) rain = Math.max(rain, SNOW * 0.5);
       var ck = typeof view !== 'undefined' && view === 'ck';
       GG.visible = ck && (rain > 0.02 || wiperRate() > 0 || D.length > 0);
-      if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(-e[0] * 0.6 * GK, 0.06 * GK, -0.92 * GK); glass.scale.set(GK, GK, 1);   /* même angle de vue, mais au-delà de tout le poste : montants, planche et mains cachent les gouttes par la profondeur */
+      if (GG.visible) { var e = A.eye; GG.position.set(e[0], e[1], e[2]).applyQuaternion(qAtt); GG.quaternion.copy(qAtt); glass.position.set(0, 0.285 * GK, 0); glass.scale.set(GK, GK, GK);   /* même angle de vue, mais au-delà de tout le poste : montants, planche et mains cachent les gouttes par la profondeur */
         draw(dt, rain, S.V || 0); }
       else if (D.length && !ck) D.length = Math.max(0, D.length - 5);
       W.drops = D.length;   /* compteur toujours à jour (il restait figé quand la vitre était sèche) */

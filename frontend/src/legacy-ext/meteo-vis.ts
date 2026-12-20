@@ -153,7 +153,8 @@ const EXT = String.raw`(function(){
      cabine et le relief les cachent (on ne les voit qu'à travers le pare-brise et les hublots). Le ciel s'assombrit, le
      brouillard prend la teinte du mauvais temps et la lumière du soleil baisse sous les nuages. La foudre est un arc en 3D au
      loin, caché par le relief ; l'éclair illumine la scène. */
-  var T = THREE, R3 = 70, NR = 1400, NS = 900;
+  /* 20/12 : chaque particule a SA boîte, de taille tirée au hasard : la densité décroît en douceur avec la distance, aucune face de volume n'est visible */
+  var T = THREE, R3 = 70, NR = 1400, NS = 1700;
   var rainG = new T.BufferGeometry(), rainP = new Float32Array(NR * 6); rainG.setAttribute('position', new T.BufferAttribute(rainP, 3));
   var rainM = new T.LineBasicMaterial({ color: 0xc4d2e2, transparent: true, opacity: 0.4, depthWrite: false, fog: true });
   var rain = new T.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.renderOrder = 5;
@@ -164,8 +165,8 @@ const EXT = String.raw`(function(){
   var snow = new T.Points(snowG, snowM); snow.frustumCulled = false; snow.renderOrder = 5;
   scene.add(rain); scene.add(snow);
   var drops = [], flakes = [];
-  for (var i0 = 0; i0 < NR; i0++) drops.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3)]);
-  for (var i1 = 0; i1 < NS; i1++) flakes.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3), rnd(0, 6.28)]);
+  for (var i0 = 0; i0 < NR; i0++) { var rb = 20 + 50 * Math.random(); drops.push([rnd(-rb, rb), rnd(-rb, rb), rnd(-rb, rb), rb]); }
+  for (var i1 = 0; i1 < NS; i1++) { var rf = 12 + 58 * Math.pow(Math.random(), 1.7); flakes.push([rnd(-rf, rf), rnd(-rf, rf), rnd(-rf, rf), rnd(0, 6.28), rf]); }
   /* voile du ciel et teinte du brouillard */
   var veil = null; try { var rad = (SKY.mesh.geometry.boundingSphere || (SKY.mesh.geometry.computeBoundingSphere(), SKY.mesh.geometry.boundingSphere)).radius * 0.97;
     veil = new T.Mesh(new T.SphereGeometry(rad, 24, 16), new T.MeshBasicMaterial({ color: 0x59626c, transparent: true, opacity: 0, side: T.BackSide, depthWrite: false, depthTest: false, fog: false }));
@@ -243,28 +244,28 @@ const EXT = String.raw`(function(){
     try { var m = metNear(S.lat, S.lon)[0]; if (m) { wdir = (m[1].dir || 0) * Math.PI / 180; wv = (m[1].spd || 0) * 0.5144; } } catch (e) {}
     var wind = new T.Vector3(-Math.sin(wdir) * wv, 0, Math.cos(wdir) * wv);     // vent qui vient de « dir » (approché dans le repère local)
     var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
-    var NB = 0; if (rain.visible || snow.visible) { coque(); toit(now); }
+    var solY = groundY(); var NB = 0; if (rain.visible || snow.visible) { coque(); toit(now); }
     if (rain.visible) {
       var nR = Math.min(NR, Math.round(300 + rainA * 700)), vr = new T.Vector3(wind.x - fwd.x * V, -9 - fwd.y * V, wind.z - fwd.z * V), sl = Math.max(0.03, Math.min(0.06, 1 / (vr.length() + 1)));
       for (var i = 0; i < NR; i++) { var d = drops[i], o = i * 6;
         if (i >= nR) { rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
         d[0] += vr.x * dt; d[1] += vr.y * dt; d[2] += vr.z * dt;
-        for (var a2 = 0; a2 < 3; a2++) { if (d[a2] < -R3) d[a2] += 2 * R3; else if (d[a2] > R3) d[a2] -= 2 * R3; }
+        for (var a2 = 0; a2 < 3; a2++) { var h2 = 2 * d[3]; if (d[a2] < -d[3] || d[a2] > d[3]) d[a2] -= h2 * Math.floor((d[a2] + d[3]) / h2); }
         var x = cx + d[0], y = cy + d[1], z = cz + d[2], L = Math.min(9, vr.length() * sl * (V > 30 ? 0.6 : 1) + 0.5);
         var ln = vr.length() || 1;
-        if (abrite(x, y, z, x - vr.x / ln * L, y - vr.y / ln * L, z - vr.z / ln * L)) { NB++; rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
+        if (y < solY || abrite(x, y, z, x - vr.x / ln * L, y - vr.y / ln * L, z - vr.z / ln * L)) { NB++; rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
         rainP[o] = x; rainP[o + 1] = y; rainP[o + 2] = z; rainP[o + 3] = x - vr.x / ln * L; rainP[o + 4] = y - vr.y / ln * L; rainP[o + 5] = z - vr.z / ln * L; }
       rainG.attributes.position.needsUpdate = true; rainM.opacity = Math.min(0.6, 0.25 + rainA * 0.25);
     }
     if (snow.visible) {
-      var fall = hail ? -16 : -1.3, nS = Math.min(NS, Math.round(hail ? 450 : 250 + snowA * 600)), vs = new T.Vector3(wind.x - fwd.x * V, fall - fwd.y * V, wind.z - fwd.z * V);
+      var fall = hail ? -16 : -1.3, nS = Math.min(NS, Math.round(hail ? 800 : 450 + snowA * 1200)), vs = new T.Vector3(wind.x - fwd.x * V, fall - fwd.y * V, wind.z - fwd.z * V);
       for (var j = 0; j < NS; j++) { var f = flakes[j], q = j * 3;
         if (j >= nS) { snowP[q + 1] = -1e5; continue; }
         f[3] += dt * 1.7; f[0] += (vs.x + (hail ? 0 : Math.sin(f[3]) * 0.6)) * dt; f[1] += vs.y * dt; f[2] += (vs.z + (hail ? 0 : Math.cos(f[3] * 0.8) * 0.6)) * dt;
-        for (var a3 = 0; a3 < 3; a3++) { if (f[a3] < -R3) f[a3] += 2 * R3; else if (f[a3] > R3) f[a3] -= 2 * R3; }
+        for (var a3 = 0; a3 < 3; a3++) { var h3 = 2 * f[4]; if (f[a3] < -f[4] || f[a3] > f[4]) f[a3] -= h3 * Math.floor((f[a3] + f[4]) / h3); }
         /* 13/12 (capture de l'auteur : flocons en grosses « bulles ») : aucun flocon à moins de 9 m de l'œil, donc jamais collé
            au pare-brise ni dans le poste ; flocons plus fins (≈ 4 à 6 cm à l'écran selon la distance) */
-        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < 81) { snowP[q + 1] = -1e5; continue; }
+        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < (view === 'ck' || view === 'cab' ? 81 : 12) || cy + f[1] < solY) { snowP[q + 1] = -1e5; continue; }
         if (abrite(cx + f[0], cy + f[1], cz + f[2], cx + f[0], cy + f[1] + 0.05, cz + f[2])) { NB++; snowP[q + 1] = -1e5; continue; }
         snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
       snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.04 : 0.055;
