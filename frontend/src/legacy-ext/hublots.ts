@@ -375,15 +375,24 @@ const EXT = String.raw`(function(){
       EX.fus.forEach(function(o){ tested(o.material, near); });
       if (EX.nearCol !== near) { EX.nearCol = near; (EX.cols || []).forEach(function(c){ c.g.setAttribute('color', near ? c.near : c.far); }); }
       /* équipage du poste */
-      if (CREW.g) { CREW.g.visible = (near || (v === 'ck' && ACK !== 'rafale')) && !!inFlight; neutralOrigin(CREW.g,near);
-        crewArt(); var ca = CREW.art;
+      if (CREW.g) { CREW.g.visible = (near || (v === 'ck' && ACK !== 'rafale')) && !!inFlight;
+        /* GRA-3D-02 / OBS-01 (20/12/2026) : après un accident, les pilotes restaient assis en l'air. Cause : le groupe de l'équipage, enfant de la scène,
+           recopiait l'orientation de l'avion AVANT que l'épave soit couchée (alertes3d.ts, MODEL.rotateZ à chaque image) ; l'épave basculait, pas eux.
+           Désormais, dès l'accident, l'équipage devient enfant de l'appareil (mêmes cotes que neutralOrigin, exprimées dans le repère de l'avion) :
+           il suit l'épave, sur son siège, sans flotter ni sortir de la structure. Au redémarrage du vol, il revient dans la scène. */
         var failed = typeof crashed !== 'undefined' && !!crashed;
+        if (failed && MODEL) { if (CREW.g.parent !== MODEL) MODEL.add(CREW.g); var sc = MODEL.scale.x || 1; CREW.g.quaternion.identity(); CREW.g.scale.setScalar(1 / sc);
+          CREW.g.position.set(0, ACK !== 'rafale' ? -A.yOff / sc : 0, 0); CREW.g.visible = near || v === 'ck'; }
+        else { if (CREW.g.parent !== scene) { scene.add(CREW.g); CREW.g.scale.setScalar(1); } neutralOrigin(CREW.g,near); }
+        OCC.etat = failed ? { phase: 'après accident', lieu: 'dans l\'appareil, sur leur siège', ceinture: 'attachée', medical: 'indéterminé', evacuation: 'en attente des secours' } : { phase: S.onGround ? 'au sol' : 'en vol', lieu: 'poste de pilotage', ceinture: 'attachée', medical: 'non évalué' };
+        crewArt(); var ca = CREW.art;
         if (CREW.cap) CREW.cap.visible = !(ca && ca.cap) && v !== 'ck' && !failed; if (CREW.fo) CREW.fo.visible = !(ca && ca.fo) && !failed;
         if (ca) { if (ca.cap) ca.cap.obj.visible = v !== 'ck'; if (ca.fo) ca.fo.obj.visible = true; } }
       /* passagers vivants derrière les hublots les plus proches de la caméra */
       liveTick(near && !!inFlight, d);
     } catch (e) { if (!window.__PS_HUBERR__) { window.__PS_HUBERR__ = String(e); console.warn('hublots', e); } }
   }
+  var OCC = window.__PS_OCC__ = { etat: null, note: 'État des occupants [SIMULÉ] : aucune déduction médicale à partir de l\'énergie de l\'impact ; « indéterminé » tant qu\'aucune donnée ne le permet.' };
   window.__PS_HUB__ = { CAB: CAB, EX: function(){ return EX; }, tick: hubTick, live: LIVE, crew: CREW, focus: function(z){ FOCUS = z; fcur = null; try { LK.ty = 0; LK.tp = 0; LK.tz = 1; } catch (er) {} } };
 })();`;
 
