@@ -8,7 +8,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 /**
  * Compte rendu d'un accident ou d'un événement de sûreté survenu dans le simulateur : causes, enregistrements, enseignements.
- * Les enseignements (lessons) sont relus par les vols COMMENCÉS APRÈS occurredAt : c'est le « bilan pour les futurs vols ».
+ * Les enseignements proposés ici vivent ensuite dans SafetyLesson (validation, date d'effet) ; le compte rendu, lui, ne change plus.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'flight_report')]
@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 class FlightReport
 {
     #[ORM\Column(length: 12)]
-    #[Assert\Choice(choices: ['accident', 'surete'], message: 'Type invalide.')]
+    #[Assert\Choice(choices: ['accident', 'incident', 'surete'], message: 'Type invalide.')]
     public string $kind = 'accident';
 
     #[ORM\Column(length: 12)]
@@ -43,6 +43,10 @@ class FlightReport
     #[ORM\Column(type: Types::JSON)]
     public array $recorder = [];
 
+    /** Empreinte des données d'origine, calculée à la réception. */
+    #[ORM\Column(length: 64, nullable: true)]
+    public ?string $sha256 = null;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: User::class)]
@@ -60,6 +64,19 @@ class FlightReport
         $a = ['id' => $this->id, 'kind' => $this->kind, 'aircraft' => $this->aircraft, 'occurredAt' => $this->occurredAt->format(\DATE_ATOM),
             'title' => $this->title, 'summary' => $this->summary, 'lessons' => $this->lessons];
 
+        $a['sha256'] = $this->sha256;
+
         return $full ? $a + ['recorder' => $this->recorder] : $a;
+    }
+
+    /** Référence lisible du dossier. */
+    public function ref(): string
+    {
+        return 'FIS-'.$this->occurredAt->format('Ymd').'-'.strtoupper(substr($this->id, 0, 8));
+    }
+
+    public function id(): string
+    {
+        return $this->id;
     }
 }

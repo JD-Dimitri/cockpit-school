@@ -1,13 +1,13 @@
 {# Compte rendu d'exercice : émis par COCKPIT SCHOOL, jamais au nom d'une autorité réelle (BEA, NTSB). #}
 <!doctype html><html lang="fr"><head><meta charset="utf-8"><title>{{ r.title }}</title><style>
-@page{margin:22mm 18mm 20mm}body{font:11pt "DejaVu Sans",sans-serif;color:#16202a}h1{font-size:17pt;margin:0 0 4pt}h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #9fb0bf;padding-bottom:2pt}
+@page{margin:22mm 18mm 24mm}body{font:11pt "DejaVu Sans",sans-serif;color:#16202a}h1{font-size:17pt;margin:0 0 4pt}h3{font-size:11pt;margin:8pt 0 2pt}ul{margin:2pt 0}h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #9fb0bf;padding-bottom:2pt}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #d5dde4;padding:4pt;text-align:left;vertical-align:top;font-size:10pt}.org{font-size:9.5pt;color:#44586a;margin-bottom:12pt}.pied{position:fixed;bottom:-12mm;left:0;right:0;font-size:8pt;color:#5a6b7a;text-align:center}
-</style></head><body><div class="pied">COCKPIT SCHOOL - PLANE SIMULATOR · compte rendu d'exercice sur simulateur · {{ r.occurredAt|date('d/m/Y H:i') }} UTC</div>
-<div class="org">COCKPIT SCHOOL · Cellule d'analyse des vols simulés</div><h1>{{ r.title }}</h1>
+</style></head><body><div class="pied">COCKPIT SCHOOL SIMULATOR — Rapport pédagogique de simulation · {{ r.ref }} · version 1<br>Document non officiel, sans affiliation avec le BEA, le NTSB ou une autorité aéronautique.</div>
+<div class="org">COCKPIT SCHOOL SIMULATOR — Rapport pédagogique de simulation · dossier {{ r.ref }}</div><h1>{{ r.title }}</h1>
 <h2>1. Renseignements de base</h2><table>{% for l in s.base|default([]) %}<tr><th style="width:34%">{{ l[0]|default('') }}</th><td>{{ l[1]|default('') }}</td></tr>{% endfor %}</table>
-<h2>2. Causes</h2><p>{{ s.cause|default('') }}</p>{% if s.facteurs|default([]) %}<p><b>Facteurs contributifs</b></p><ul>{% for f in s.facteurs %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+<h2>2. Analyse</h2><p><b>{{ s.cause|default('') }}</b></p>{% for t in s.analyse|default([]) %}<h3>{{ t[0]|default('') }}</h3><ul>{% for x in t[1]|default([]) %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}
 <h2>3. Derniers instants enregistrés</h2><table><tr>{% for c in s.colonnes|default([]) %}<th>{{ c }}</th>{% endfor %}</tr>{% for l in s.fin|default([])|slice(0, 40) %}<tr>{% for c in l %}<td>{{ c }}</td>{% endfor %}</tr>{% endfor %}</table>
 <h2>4. Voix et communications</h2><table>{% for l in s.voix|default([])|slice(-60) %}<tr><td style="width:16%">{{ l[0]|default('') }}</td><td style="width:22%">{{ l[1]|default('') }}</td><td>{{ l[2]|default('') }}</td></tr>{% endfor %}</table>
 <h2>5. Alerte et secours</h2><p>{{ s.secours|default('') }}</p>
-<h2>6. Enseignements pour les vols suivants</h2><table>{% for l in r.lessons %}<tr><th style="width:34%">{{ l.procedure }}</th><td>{{ l.texte }}</td></tr>{% endfor %}</table>
-<h2>7. Cadre d'enquête</h2><p>{{ s.cadre|default('') }}</p></body></html>
+<h2>6. Enseignements pour les vols suivants</h2><table>{% for l in r.lessons %}<tr><th style="width:34%">{{ l.procedure }}</th><td>{{ l.texte }}{% if l.nature|default('rappel') == 'hypothese' %} (lié à une hypothèse non confirmée){% endif %}</td></tr>{% endfor %}</table>
+<h2>7. Cadre d'enquête</h2><p>{{ s.cadre|default('') }}</p>{% if s.sources|default([]) %}<p>Références publiques : {{ s.sources|join(' ; ') }}</p>{% endif %}{% if r.sha256 %}<p style="font-size:8pt">Empreinte SHA-256 des données d'origine : {{ r.sha256 }}</p>{% endif %}</body></html>

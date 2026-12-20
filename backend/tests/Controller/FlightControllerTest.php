@@ -82,7 +82,7 @@ final class FlightControllerTest extends WebTestCase
         self::assertSame('Contact avec le sol, train rentré', $r['title']);
     }
 
-    public function testPdfAndMailToOwnAddress(): void
+    public function testPdfAndMailToChosenAddress(): void
     {
         $this->send('PUT', 'reports/'.self::ID, $this->report());
         $this->c->request('GET', '/api/v1/reports/'.self::ID.'/pdf');
@@ -92,8 +92,11 @@ final class FlightControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertEmailCount(1);
         $m = self::getMailerMessage();
-        self::assertEmailAddressContains($m, 'To', 'eleve@example.org');
+        self::assertEmailAddressContains($m, 'To', 'quelqu-un@example.com');
         self::assertEmailAttachmentCount($m, 1);
+        self::assertEmailTextBodyContains($m, 'Document non officiel, sans affiliation avec le BEA, le NTSB');
+        $l = $this->send('GET', 'mails')['items'];
+        self::assertSame(['quelqu-un@example.com', 'accepte'], [$l[0]['recipient'], $l[0]['status']]);
     }
 
     public function testReportsOfOthersAreHidden(): void
@@ -110,5 +113,57 @@ final class FlightControllerTest extends WebTestCase
         $this->send('POST', 'reports/'.self::ID.'/mail', []);
         self::assertResponseStatusCodeSame(404);
         self::assertCount(0, $this->send('GET', 'reports')['items']);
+    }
+
+    public function testMailIsRefusedToAuthoritiesAndBadAddresses(): void
+    {
+        $this->send('PUT', 'reports/'.self::ID, $this->report());
+        foreach (['contact@bea.aero', 'x@mail.ntsb.gov', 'x@interieur.gouv.fr', 'pas-une-adresse'] as $to) {
+            $this->send('POST', 'reports/'.self::ID.'/mail', ['to' => $to]);
+            self::assertResponseStatusCodeSame(422);
+        }
+        self::assertEmailCount(0);
+        self::assertCount(0, $this->send('GET', 'mails')['items']);
+    }
+
+    public function testLessonMustBeValidatedBeforeItApplies(): void
+    {
+        $h = '0b0e7c1a-4444-4222-8333-abcdefabcdef';
+        $this->send('PUT', 'reports/'.self::ID, $this->report(['lessons' => [['procedure' => 'Approche', 'texte' => 'Approche stabilisée.', 'nature' => 'rappel'], ['id' => $h, 'procedure' => 'Panne', 'texte' => 'Peut-être une panne.', 'nature' => 'hypothese']]]));
+        $l = $this->send('GET', 'lessons')['items'];
+        self::assertCount(2, $l);
+        self::assertSame(['propose'], array_values(array_unique(array_column($l, 'status'))));
+        self::assertCount(0, $this->send('GET', 'lessons?before=2099-01-01T00:00:00Z')['items']);
+        $this->send('PUT', 'lessons/'.$h, ['status' => 'applicable']);
+        self::assertResponseStatusCodeSame(422);
+        $id = array_values(array_filter($l, static fn (array $x) => 'rappel' === $x['nature']))[0]['id'];
+        self::assertNotNull($this->send('PUT', 'lessons/'.$id, ['status' => 'applicable'])['effectiveAt']);
+        self::assertCount(1, $this->send('GET', 'lessons?before=2099-01-01T00:00:00Z')['items']);
+        self::assertCount(0, $this->send('GET', 'lessons?before=2026-01-01T00:00:00Z')['items']);
+        self::assertSame('propose', $this->send('PUT', 'reports/'.self::ID, $this->report())['lessons'] ? 'propose' : '');
+        $this->send('PUT', 'lessons/'.$id, ['status' => 'propose']);
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testEventsAndTelemetryAreFrozen(): void
+    {
+        $this->send('PUT', 'flights/'.self::ID, $this->flight());
+        $e = ['flightId' => self::ID, 'category' => 'technique', 'severity' => 'incident', 'phase' => 'Croisière', 'title' => 'Panne hydraulique', 'occurredAt' => '2026-12-20T10:30:00Z', 'simulatedAt' => '2026-07-01T04:00:00Z', 'elapsedMs' => 1800000];
+        $this->send('PUT', 'events/'.self::ID, $e);
+        self::assertResponseStatusCodeSame(201);
+        self::assertSame('Panne hydraulique', $this->send('PUT', 'events/'.self::ID, ['title' => 'Autre'] + $e)['title']);
+        $this->send('PUT', 'events/0b0e7c1a-5555-4222-8333-abcdefabcdef', ['category' => 'inconnue'] + $e);
+        self::assertResponseStatusCodeSame(422);
+        $this->send('PUT', 'flights/'.self::ID.'/telemetry/0', ['P' => [[1, 2]]]);
+        self::assertResponseStatusCodeSame(201);
+        $this->send('PUT', 'flights/'.self::ID.'/telemetry/0', ['P' => [[9, 9]]]);
+        self::assertResponseStatusCodeSame(200);
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+        $t = $this->send('GET', 'flights/'.self::ID.'/telemetry');
+        self::assertFalse($t['more']);
+        self::assertTrue($t['items'][0]['intact']);
+        self::assertSame([[1, 2]], $t['items'][0]['data']['P']);
+        $this->send('PUT', 'flights/0b0e7c1a-9999-4222-8333-abcdefabcdef/telemetry/0', ['P' => []]);
+        self::assertResponseStatusCodeSame(404);
     }
 }
