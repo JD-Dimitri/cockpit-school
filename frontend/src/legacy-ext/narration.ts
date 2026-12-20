@@ -55,7 +55,7 @@ var Q = [], TITLE = '', onEmpty = null;
 function run(lines, title, then){ NA.tok++; Q = lines.slice(); TITLE = title; onEmpty = then || null; window.__PS_NAR_BUSY__ = true; next(NA.tok); }
 function next(tk){ if (tk !== NA.tok) return; if (!Q.length) { window.__PS_NAR_BUSY__ = false; hide(); var f = onEmpty; onEmpty = null; if (f) f(); return; }
   var L = Q.shift(); NA.cur = L; show(L, TITLE); speak(L, function(){ next(tk); }); }
-function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); }
+function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); } NA.stop = stop;
 window.__PS_NAR_STOP__ = stop;
 window.__PS_NAR_BRIEF__ = function(){ try { run(crewDocs(), 'Équipage · dossier de vol'); } catch (e) {} };   // briefing lancé depuis la salle de préparation
 /* ---------- 1. présentation des étapes du vol ---------- */

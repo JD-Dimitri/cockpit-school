@@ -1,0 +1,1177 @@
+COCKPIT SCHOOL SIMULATOR PRO
+FIS — FLIGHT INVESTIGATION & SAFETY
+ACCIDENTOLOGIE, ENQUÊTES, BOÎTES NOIRES ET RETOUR D'EXPÉRIENCE
+
+NOUVELLE DEMANDE DU 20/12/2026
+
+==================================================
+0. CONSIGNES FONDAMENTALES
+==================================================
+
+Cette demande constitue un nouveau chantier.
+
+Toutes les précédentes demandes sont encore en cours
+d'implémentation et doivent être préservées.
+
+Ne pas interrompre, annuler ou remplacer les travaux
+précédemment engagés.
+
+Le présent chantier concerne la VERSION PRO du projet.
+
+Stack technique :
+- React pour le frontend ;
+- Symfony pour le backend ;
+- base de données relationnelle persistante ;
+- API sécurisée ;
+- moteur de simulation 3D existant ;
+- architecture modulaire et évolutive.
+
+Préserver les acquis du projet.
+
+Toutes les fonctionnalités demandées doivent être
+applicables à tous les modèles d'aéronefs, à tous les
+parcours et à tous les scénarios compatibles.
+
+==================================================
+1. DÉTECTION DES ACCIDENTS ET INCIDENTS
+==================================================
+
+Créer un système transversal de détection et de
+classification des événements aéronautiques simulés.
+
+Prendre en compte les différentes situations :
+
+- accident au décollage ;
+- accident à l'atterrissage ;
+- accident pendant le roulage ;
+- accident en vol ;
+- impact au sol ;
+- amerrissage d'urgence ;
+- collision ;
+- sortie de piste ;
+- panne technique ;
+- incident météorologique ;
+- incident opérationnel ;
+- événement médical ;
+- incident de sûreté ;
+- événement dont la cause reste indéterminée.
+
+Le système doit également pouvoir enregistrer les
+incidents qui ne provoquent aucun accident.
+
+Ne pas limiter cette fonctionnalité aux événements
+déjà présents dans les scénarios.
+
+Chaque événement doit avoir un identifiant unique.
+
+==================================================
+2. FENÊTRE D'ANALYSE APRÈS UN ACCIDENT
+==================================================
+
+Lorsqu'un crash survient, ouvrir automatiquement
+une fenêtre :
+
+« ANALYSE DE L'ACCIDENT »
+
+La fenêtre doit afficher :
+
+- identifiant du dossier ;
+- date et heure de l'événement ;
+- heure réelle de la session ;
+- heure simulée ;
+- modèle d'aéronef ;
+- identification du vol ;
+- phase de vol ;
+- localisation géographique ;
+- coordonnées ;
+- conditions météorologiques ;
+- état des équipements ;
+- dernière checklist utilisée ;
+- configuration de l'aéronef ;
+- faits constatés ;
+- anomalies détectées ;
+- premières hypothèses ;
+- données disponibles ;
+- niveau de confiance ;
+- état de l'enquête.
+
+Distinguer obligatoirement :
+
+A. FAITS ÉTABLIS PAR LE SIMULATEUR
+B. CAUSES POSSIBLES
+C. FACTEURS CONTRIBUTIFS
+D. CAUSE PROBABLE
+E. CAUSE INDÉTERMINÉE
+F. LIMITATIONS DE L'ANALYSE
+
+Ne pas présenter une simple alerte comme la cause
+certaine d'un accident.
+
+Exemple :
+La présence d'une alerte TOO LOW GEAR ne suffit pas
+à démontrer que le train d'atterrissage est la cause
+principale de l'événement.
+
+Analyser la trajectoire, les données physiques,
+les systèmes et la chronologie complète.
+
+Ajouter les boutons :
+
+- Voir les causes et hypothèses
+- Accès à la boîte noire
+- Reconstituer le vol
+- Voir les opérations de secours
+- Ouvrir le dossier d'enquête
+- Enregistrer en PDF
+- Envoyer par e-mail
+- Bilan pour les futurs vols
+- Retour au menu
+
+Garantir une interface responsive, sans chevauchement
+ni masquage des informations nécessaires.
+
+==================================================
+3. INTERVENTION DES SECOURS EN 3D
+==================================================
+
+Après un accident, permettre de visualiser
+les opérations de secours.
+
+Selon le contexte :
+
+- véhicules de police ;
+- véhicules de gendarmerie ;
+- ambulances ;
+- véhicules de pompiers ;
+- services de secours aéroportuaires ;
+- équipes médicales ;
+- hélicoptères de secours ;
+- moyens spécialisés en montagne ;
+- moyens de sauvetage maritime ;
+- équipes de recherche et de sauvetage ;
+- personnels chargés de la sécurisation du site.
+
+Les interventions doivent correspondre à la localisation
+et aux caractéristiques de l'événement simulé.
+
+Cas d'un accident dans un aéroport :
+Prendre en compte les moyens de secours disponibles
+sur la plateforme et les services extérieurs.
+
+Cas d'un accident dans une zone urbaine :
+Tenir compte des voies d'accès et des contraintes
+de circulation.
+
+Cas d'un accident en forêt :
+Tenir compte des routes disponibles, du relief,
+de la végétation et des possibilités d'accès.
+
+Cas d'un accident en montagne :
+Tenir compte de la difficulté du terrain, de la météo
+et des moyens spécialisés éventuellement nécessaires.
+
+Cas d'un accident en mer :
+Représenter les moyens de recherche et de sauvetage
+appropriés au contexte maritime.
+
+Les secours ne doivent pas apparaître instantanément
+sur le lieu de l'événement.
+
+Prévoir des délais simulés dépendant :
+- de la détection de l'événement ;
+- du déclenchement de l'alerte ;
+- de la localisation ;
+- de la météo ;
+- des infrastructures ;
+- de l'accessibilité du terrain ;
+- de la disponibilité des moyens ;
+- de la durée estimée du déplacement.
+
+Ne pas présenter ces délais comme des engagements
+réels des services de secours.
+
+Les véhicules doivent emprunter des trajectoires
+cohérentes et respecter les collisions et le relief.
+
+Prévoir des représentations non graphiques des
+opérations de secours, sans blessures explicites.
+
+==================================================
+4. CAUSES INCONNUES POST PILOTAGE
+==================================================
+
+Ajouter une fonctionnalité portant exactement le nom :
+
+« CAUSES INCONNUES POST PILOTAGE »
+
+Cette fonctionnalité regroupera les événements
+nécessitant une analyse complémentaire après
+une session de pilotage.
+
+Prévoir des sous-catégories :
+
+- cause technique indéterminée ;
+- événement opérationnel inexpliqué ;
+- incident médical ;
+- comportement dangereux d'un passager ;
+- incident de sûreté ;
+- alerte à la bombe ;
+- tentative de détournement ;
+- autres événements nécessitant une enquête.
+
+Distinguer les causes inconnues des incidents de
+sûreté dont la nature est déjà identifiée.
+
+Pour les événements de sûreté, privilégier
+l'apprentissage de la coordination, de la prévention,
+de la protection des occupants, de la communication
+avec les autorités et de la gestion des conséquences.
+
+Ne pas reproduire de méthodes d'attaque, de
+contournement des dispositifs de sûreté ou de
+procédures sensibles non publiques.
+
+Les procédures pédagogiques doivent être fondées
+sur des informations publiques autorisées et validées.
+
+==================================================
+5. INCIDENTS LIÉS AUX PASSAGERS
+==================================================
+
+Développer les scénarios de passagers perturbateurs,
+agressifs ou violents.
+
+Prévoir :
+
+- signalement de l'événement ;
+- réaction du personnel navigant ;
+- communication avec le cockpit ;
+- coordination de l'équipage ;
+- protection des autres passagers ;
+- analyse de la situation ;
+- communication avec les services compétents ;
+- éventuelle modification du parcours ;
+- atterrissage si la situation le nécessite ;
+- accueil par les services compétents ;
+- interpellation simulée si justifiée ;
+- traitement de l'événement après le vol ;
+- rapport et retour d'expérience.
+
+Le scénario ne doit pas obligatoirement se terminer
+par un accident.
+
+Il doit pouvoir se terminer par une résolution
+appropriée de l'incident.
+
+==================================================
+6. BUREAU VIRTUEL D'ENQUÊTE
+==================================================
+
+Créer un espace 3D accessible après les événements
+nécessitant une analyse.
+
+Créer des parcours pédagogiques d'enquête
+inspirés des méthodes publiques :
+
+- du BEA pour la France et les situations relevant
+  de sa compétence ;
+- du NTSB pour les États-Unis et les situations
+  relevant de sa compétence ;
+- des autres autorités compétentes selon le pays ;
+- des principes internationaux applicables.
+
+Ne pas usurper l'identité de ces organismes.
+
+Distinguer les enquêtes de sécurité aéronautique,
+les opérations de secours et les investigations
+judiciaires ou de sûreté.
+
+Créer plusieurs états d'avancement de l'enquête :
+
+1. Événement enregistré
+2. Collecte des données
+3. Préservation des éléments
+4. Analyse préliminaire
+5. Examens complémentaires
+6. Reconstitution
+7. Étude des facteurs contributifs
+8. Conclusions pédagogiques
+9. Recommandations
+10. Clôture et archivage
+
+Une enquête doit pouvoir rester ouverte lorsque
+les éléments sont insuffisants.
+
+==================================================
+7. SYSTÈME DE BOÎTES NOIRES
+==================================================
+
+Ajouter un bouton permanent :
+
+« ACCÈS À LA BOÎTE NOIRE »
+
+Créer deux mécanismes principaux :
+
+CVR :
+Cockpit Voice Recorder.
+
+FDR :
+Flight Data Recorder.
+
+Ajouter également un enregistreur étendu propre
+au simulateur :
+
+SER :
+Simulator Extended Recorder.
+
+La distinction est importante :
+
+- les véritables CVR et FDR enregistrent des
+  catégories de données définies ;
+- le SER conserve l'ensemble des données étendues
+  nécessaires à l'analyse pédagogique.
+
+Ne pas prétendre que tous les aéronefs réels
+disposent des mêmes enregistreurs.
+
+Pour un aéronef non équipé de CVR ou FDR dans la
+réalité, conserver les données dans le SER sans
+inventer un équipement embarqué.
+
+==================================================
+8. DONNÉES VOCALES À ENREGISTRER
+==================================================
+
+Enregistrer, dans la mesure où elles sont disponibles
+dans la simulation :
+
+- conversations pilote/copilote ;
+- communications ATC ;
+- échanges cockpit/cabine ;
+- communications avec le personnel au sol ;
+- annonces techniques ;
+- alertes vocales ;
+- alarmes sonores ;
+- sons des équipements ;
+- événements acoustiques pertinents.
+
+Conserver également les transcriptions des voix
+générées par le simulateur.
+
+Créer des pistes distinctes lorsque pertinent.
+
+Synchroniser les données sonores et les événements
+avec les horodatages du moteur de simulation.
+
+Ne pas enregistrer le microphone de l'utilisateur
+sans activation explicite et information claire.
+
+Prévoir une politique de confidentialité,
+de conservation et de suppression des données.
+
+==================================================
+9. DONNÉES DE VOL ET AVIONIQUES
+==================================================
+
+Enregistrer toutes les données disponibles et
+pertinentes du moteur de simulation :
+
+- latitude ;
+- longitude ;
+- altitude ;
+- vitesse indiquée ;
+- vitesse vraie TAS ;
+- vitesse sol ;
+- cap ;
+- route ;
+- vitesse verticale ;
+- tangage ;
+- roulis ;
+- lacet ;
+- accélérations ;
+- position des commandes ;
+- position des gouvernes ;
+- état du train ;
+- volets ;
+- puissance ;
+- régime des moteurs ;
+- carburant ;
+- consommation ;
+- masse ;
+- centrage ;
+- nombre de passagers ;
+- répartition du chargement ;
+- données météorologiques ;
+- paramètres FMS/FMC ;
+- paramètres MCDU/CDU ;
+- état des équipements ;
+- modes du pilote automatique ;
+- alertes ;
+- actions du pilote ;
+- actions du copilote ;
+- communications ;
+- progression des checklists ;
+- parcours ;
+- changements de configuration ;
+- défaillances simulées.
+
+Enregistrer les modifications pertinentes de
+chaque paramètre.
+
+Prévoir des fréquences d'échantillonnage adaptées
+aux différents types de données.
+
+Éviter l'enregistrement inutilement répétitif
+des données statiques.
+
+Documenter les unités, les sources et les fréquences.
+
+==================================================
+10. ORDINATEUR D'ANALYSE 3D
+==================================================
+
+Créer un véritable espace d'analyse en 3D.
+
+L'utilisateur doit pouvoir entrer dans une salle
+d'enquête virtuelle équipée de :
+
+- bureaux ;
+- ordinateurs ;
+- écrans ;
+- équipements de consultation ;
+- représentations des enregistreurs ;
+- tableaux de reconstitution.
+
+L'écran de l'ordinateur 3D doit être interactif.
+
+Il doit afficher :
+
+- chronologie du vol ;
+- trajectoire sur carte ;
+- trajectoire 3D ;
+- graphiques des paramètres de vol ;
+- données moteurs ;
+- état des instruments ;
+- événements ;
+- alertes ;
+- transcriptions ;
+- lecteur audio ;
+- conclusions préliminaires.
+
+Ajouter un mode agrandi en 2D afin de garantir
+la lisibilité sur PC, tablette et smartphone.
+
+Les deux affichages doivent exploiter les mêmes données.
+
+==================================================
+11. RECONSTITUTION COMPLÈTE DU VOL
+==================================================
+
+Ajouter un bouton :
+
+« RECONSTITUER LE VOL »
+
+Permettre de revoir une session enregistrée.
+
+Fonctionnalités :
+
+- lecture ;
+- pause ;
+- retour en arrière ;
+- avance rapide ;
+- sélection d'un instant ;
+- navigation dans la chronologie ;
+- changement de caméra ;
+- vue cockpit ;
+- vue extérieure ;
+- vue cartographique ;
+- consultation simultanée des paramètres.
+
+Lorsqu'un instant est sélectionné :
+
+- actualiser la position de l'aéronef ;
+- actualiser les instruments ;
+- actualiser les équipements ;
+- actualiser les graphiques ;
+- synchroniser les communications ;
+- afficher les conditions météorologiques ;
+- sélectionner les événements correspondants.
+
+Toutes les représentations doivent correspondre
+au même instant enregistré.
+
+Ne pas recalculer arbitrairement un vol historique
+avec les règles d'une version ultérieure du simulateur.
+
+Conserver la version du moteur utilisée pendant
+la session originale.
+
+==================================================
+12. BASE DE DONNÉES DES PARCOURS
+==================================================
+
+Créer une véritable persistance des parcours dans
+la version Symfony / React.
+
+Auditer les entités existantes avant d'ajouter
+de nouvelles structures.
+
+Prévoir notamment les entités suivantes :
+
+User
+Aircraft
+AircraftConfiguration
+FlightSession
+FlightPlan
+FlightEvent
+FlightTelemetry
+FlightRecording
+VoiceRecording
+VoiceTranscript
+WeatherSnapshot
+AircraftSystemSnapshot
+ChecklistExecution
+PassengerManifest
+LoadSnapshot
+SafetyIncident
+Investigation
+InvestigationEvidence
+InvestigationFinding
+RescueOperation
+SafetyRecommendation
+LearningOutcome
+ProcedureVersion
+FlightDocument
+DocumentExport
+MailDelivery
+AuditLog
+SourceReference
+
+Chaque parcours doit disposer d'un identifiant
+unique et rester indépendant des autres parcours.
+
+Enregistrer :
+
+- utilisateur ;
+- aéronef ;
+- scénario ;
+- date de création ;
+- date de début ;
+- date de fin ;
+- durée ;
+- heures UTC ;
+- heures simulées ;
+- fuseau horaire ;
+- version du simulateur ;
+- état initial ;
+- état final ;
+- événements rencontrés ;
+- résultats ;
+- documents ;
+- conclusions éventuelles.
+
+Prévoir des relations cohérentes entre les entités.
+
+Utiliser des index adaptés aux recherches par date,
+utilisateur, aéronef, événement et parcours.
+
+==================================================
+13. HORODATAGE ET HISTORIQUE
+==================================================
+
+Horodater tous les événements significatifs.
+
+Distinguer :
+
+A. DATE RÉELLE DE LA SESSION
+B. DATE ET HEURE DE LA SIMULATION
+C. TEMPS ÉCOULÉ DU PARCOURS
+D. DATE DE CRÉATION DU RAPPORT
+E. DATE DE VALIDATION D'UNE RECOMMANDATION
+F. DATE D'ENTRÉE EN APPLICATION PÉDAGOGIQUE
+
+Utiliser des horodatages UTC dans le backend.
+
+Afficher les dates dans le fuseau choisi
+par l'utilisateur.
+
+Associer chaque enregistrement à une chronologie
+monotone permettant de synchroniser les flux.
+
+Ne pas confondre temps réel, temps simulé,
+temps accéléré et date historique d'un scénario.
+
+==================================================
+14. BILAN POUR LES FUTURS VOLS
+==================================================
+
+Ajouter un bouton :
+
+« BILAN POUR LES FUTURS VOLS »
+
+Ce module doit transformer les enseignements
+d'une enquête en éléments pédagogiques réutilisables.
+
+Pour chaque événement analysé, identifier :
+
+- anomalies ;
+- facteurs contributifs ;
+- difficultés rencontrées ;
+- connaissances à renforcer ;
+- procédures à revoir ;
+- exercices complémentaires ;
+- mesures préventives ;
+- recommandations ;
+- conditions d'application ;
+- modèles d'aéronefs concernés.
+
+Créer un système de validation des enseignements.
+
+Statuts possibles :
+
+- proposé ;
+- en cours d'analyse ;
+- validé pédagogiquement ;
+- applicable ;
+- remplacé ;
+- archivé.
+
+EXEMPLE :
+
+Un crash survient le 20/12/2026 à 11:13 UTC.
+
+La session est enregistrée.
+Le dossier d'enquête est créé.
+Les données sont analysées.
+Des enseignements pédagogiques sont proposés.
+Les enseignements sont validés.
+
+Les vols postérieurs à leur date de prise d'effet
+doivent pouvoir exploiter ces enseignements.
+
+Les parcours historiques antérieurs ne doivent
+pas être modifiés rétroactivement.
+
+Ne pas appliquer une hypothèse non confirmée
+comme une nouvelle procédure.
+
+Ne pas modifier automatiquement les procédures
+officielles des aéronefs.
+
+Distinguer :
+- procédure officielle de référence ;
+- rappel pédagogique ;
+- recommandation issue d'une simulation ;
+- exercice supplémentaire ;
+- adaptation validée pour le simulateur.
+
+==================================================
+15. INTÉGRATION AUX DOCUMENTS DES VOLS
+==================================================
+
+Lorsqu'un accident ou un incident est rencontré,
+l'événement doit apparaître dans les documents
+du parcours concerné.
+
+Ajouter selon la situation :
+
+- rapport de vol ;
+- dossier d'événement ;
+- rapport préliminaire ;
+- données de synthèse des enregistreurs ;
+- journal chronologique ;
+- rapport d'analyse ;
+- bilan pédagogique ;
+- recommandations ;
+- historique des enseignements applicables.
+
+Associer les documents au parcours d'origine.
+
+Les documents pédagogiques des vols ultérieurs
+doivent pouvoir mentionner les enseignements
+pertinents issus des parcours précédents.
+
+Ne pas modifier les documents historiques originaux.
+
+Créer une nouvelle version lorsqu'une actualisation
+est nécessaire.
+
+==================================================
+16. EXPORT PDF
+==================================================
+
+Ajouter un bouton :
+
+« ENREGISTRER EN PDF »
+
+Créer des documents professionnels comprenant :
+
+- identité visuelle COCKPIT SCHOOL SIMULATOR ;
+- identifiant du dossier ;
+- date ;
+- aéronef ;
+- scénario ;
+- contexte ;
+- chronologie ;
+- tableaux ;
+- graphiques ;
+- cartes ;
+- faits constatés ;
+- hypothèses ;
+- conclusions ;
+- recommandations pédagogiques ;
+- références publiques utilisées ;
+- version du document.
+
+Ne pas inscrire les termes « FACTICE » ou « SPÉCIMEN ».
+
+Utiliser à la place une identification explicite
+et professionnelle :
+
+« COCKPIT SCHOOL SIMULATOR —
+Rapport pédagogique de simulation »
+
+et :
+
+« Document non officiel, sans affiliation avec
+le BEA, le NTSB ou une autorité aéronautique. »
+
+Cette identification doit rester présente dans
+les PDF téléchargés et envoyés par e-mail.
+
+Ne pas reproduire les signatures, cachets,
+identifiants officiels ou en-têtes authentiques
+d'une autorité d'enquête.
+
+Les documents doivent être crédibles pédagogiquement
+sans pouvoir être confondus avec un rapport officiel.
+
+==================================================
+17. ENVOI RÉEL PAR E-MAIL
+==================================================
+
+Ajouter un bouton :
+
+« ENVOYER PAR E-MAIL »
+
+L'envoi doit réellement fonctionner dans la
+version PRO lorsque le serveur de messagerie
+est configuré.
+
+Utiliser le système Symfony Mailer et, si compatible
+avec l'architecture existante, Symfony Messenger
+pour la gestion asynchrone des envois.
+
+Fonctionnalités :
+
+- saisie de l'adresse du destinataire ;
+- validation de l'adresse ;
+- aperçu du document ;
+- sélection des pièces jointes ;
+- confirmation de l'envoi ;
+- génération du document ;
+- traitement de l'envoi ;
+- suivi du statut ;
+- gestion des erreurs ;
+- historique.
+
+Statuts :
+
+- en attente ;
+- accepté par le serveur ;
+- envoyé ;
+- échec ;
+- livraison confirmée si disponible.
+
+Ne pas afficher « envoyé » si aucun serveur
+n'a accepté le message.
+
+Ne pas confondre acceptation SMTP et confirmation
+effective de livraison.
+
+Ne jamais adresser automatiquement des rapports
+d'exercice à de véritables autorités ou services
+de secours.
+
+Prévoir la limitation des envois et les protections
+contre les abus.
+
+Ne jamais enregistrer les identifiants SMTP dans Git.
+
+==================================================
+18. SOURCES PUBLIQUES DU BEA ET DU NTSB
+==================================================
+
+Créer un module documentaire utilisant les sources
+publiques officielles.
+
+BEA :
+
+https://bea.aero/
+
+https://bea.aero/enquetes-de-securite/deroulement-dune-enquete/phases-denquete/
+
+https://bea.aero/lenquete-de-securite/enregistreurs/
+
+https://bea.aero/recommandations-de-securite/introduction/
+
+NTSB :
+
+https://www.ntsb.gov/
+
+https://my.ntsb.gov/
+
+https://www.ntsb.gov/news/pages/cvr_fdr.aspx
+
+https://www.ntsb.gov/about/organization/AS/Pages/aviation-classification.aspx
+
+Rechercher également les ressources officielles
+publiquement accessibles de l'OACI, de l'EASA,
+de la FAA et des autorités compétentes.
+
+Pour chaque source, enregistrer :
+
+- organisme ;
+- titre ;
+- URL ;
+- date de publication ;
+- date de consultation ;
+- référence documentaire ;
+- domaine ;
+- aéronefs concernés ;
+- nature de l'information ;
+- conditions d'utilisation ;
+- niveau de validation.
+
+Distinguer les rapports d'accidents réels
+des rapports issus du simulateur.
+
+Respecter les droits d'auteur, les restrictions de
+diffusion et les conditions d'accès.
+
+Ne pas inventer de rapports ni de références.
+
+Ne pas supposer que les enregistrements vocaux
+originaux d'accidents réels sont accessibles.
+
+Utiliser les données publiques autorisées,
+les transcriptions légalement accessibles
+et les enregistrements générés par le simulateur.
+
+==================================================
+19. BIBLIOTHÈQUE D'ACCIDENTOLOGIE
+==================================================
+
+Créer une bibliothèque pédagogique des accidents
+et incidents aéronautiques fondée sur les
+documents publics autorisés.
+
+Permettre des recherches par :
+
+- type d'aéronef ;
+- date ;
+- pays ;
+- phase de vol ;
+- catégorie d'événement ;
+- facteurs humains ;
+- facteurs techniques ;
+- météorologie ;
+- facteurs organisationnels ;
+- recommandations de sécurité.
+
+Présenter principalement les enseignements,
+les mesures de prévention et les facteurs
+contributifs documentés.
+
+Ne pas transformer les événements réels
+en scénarios de reproduction d'actes malveillants.
+
+Prévoir des liens entre :
+
+- références documentaires ;
+- cours théoriques ;
+- exercices ;
+- incidents simulés ;
+- recommandations ;
+- bilans pédagogiques.
+
+==================================================
+20. TABLEAU DE BORD SÉCURITÉ
+==================================================
+
+Créer un espace :
+
+« SÉCURITÉ ET RETOUR D'EXPÉRIENCE »
+
+Permettre de consulter :
+
+- historique des vols ;
+- historique des incidents ;
+- historique des accidents ;
+- enquêtes ouvertes ;
+- enquêtes clôturées ;
+- rapports disponibles ;
+- recommandations validées ;
+- enseignements applicables ;
+- exercices à refaire ;
+- progression de l'élève ;
+- évolution des compétences.
+
+Présenter des statistiques fondées exclusivement
+sur les données réellement enregistrées.
+
+Ne pas générer arbitrairement des résultats
+ou des statistiques de réussite.
+
+==================================================
+21. SÉCURITÉ ET CONFIDENTIALITÉ
+==================================================
+
+Prévoir :
+
+- authentification ;
+- autorisations par rôle ;
+- isolation des données des utilisateurs ;
+- contrôle d'accès aux sessions ;
+- protection des enregistrements audio ;
+- protection des fichiers PDF ;
+- protection des API ;
+- sécurisation des téléchargements ;
+- limitation des envois d'e-mails ;
+- journalisation ;
+- sauvegardes ;
+- politique de conservation ;
+- mécanismes de suppression autorisés.
+
+Empêcher un utilisateur d'accéder aux parcours
+et aux enregistrements d'un autre utilisateur
+sans autorisation.
+
+Préserver l'intégrité des enregistrements historiques.
+
+Conserver les données brutes indépendamment
+des interprétations ultérieures.
+
+Utiliser des empreintes d'intégrité et une
+journalisation des modifications lorsque pertinent.
+
+==================================================
+22. ARCHITECTURE SYMFONY / REACT
+==================================================
+
+Organiser le backend en domaines fonctionnels :
+
+- Flight Management ;
+- Simulation Recording ;
+- Telemetry ;
+- Investigation ;
+- Incident Management ;
+- Rescue Simulation ;
+- Safety Recommendations ;
+- Learning Management ;
+- Document Management ;
+- Mail Management ;
+- Knowledge Base ;
+- Security.
+
+Utiliser les conventions Symfony déjà adoptées
+dans le dépôt.
+
+Envisager :
+
+- Doctrine ORM ;
+- migrations versionnées ;
+- validation Symfony ;
+- Symfony Security ;
+- Symfony Messenger ;
+- Symfony Mailer ;
+- stockage des fichiers ;
+- API REST ;
+- documentation OpenAPI.
+
+Pour les données volumineuses :
+
+- stockage par blocs pour la télémétrie ;
+- stockage dédié des fichiers audio ;
+- conservation des métadonnées en base ;
+- compression lorsque pertinente ;
+- pagination ;
+- chargement progressif ;
+- traitement asynchrone.
+
+Ne pas transmettre toutes les données de vol
+image par image à la base de données.
+
+Ne pas stocker inutilement des fichiers audio
+volumineux directement dans les tables.
+
+Adapter l'architecture aux contraintes
+réelles d'hébergement du projet.
+
+Frontend React :
+
+- composants réutilisables ;
+- lecteur de télémétrie ;
+- chronologie ;
+- graphiques ;
+- cartes ;
+- reconstitution 3D ;
+- espace enquête ;
+- visualiseur PDF ;
+- gestion des envois ;
+- tableau de bord sécurité ;
+- interface responsive ;
+- internationalisation complète.
+
+Préserver la cohérence avec le moteur existant.
+
+==================================================
+23. TESTS
+==================================================
+
+Prévoir des tests unitaires, d'intégration
+et de bout en bout.
+
+Vérifier :
+
+- enregistrement d'un vol normal ;
+- enregistrement d'un accident ;
+- enregistrement d'un incident sans accident ;
+- persistance après actualisation de la page ;
+- synchronisation des différents horodatages ;
+- synchronisation audio/télémétrie ;
+- intégrité des enregistrements ;
+- reconstitution du vol ;
+- cohérence des causes proposées ;
+- intervention des secours selon le contexte ;
+- ouverture du bureau virtuel ;
+- consultation des données ;
+- génération effective du PDF ;
+- envoi effectif d'un e-mail de test vers
+  une adresse autorisée ;
+- gestion des échecs d'envoi ;
+- validation des recommandations ;
+- application aux futurs parcours ;
+- non-modification des parcours historiques ;
+- isolation des utilisateurs ;
+- performances ;
+- conformité responsive ;
+- fonctionnement multilingue.
+
+Tester tous les modèles d'aéronefs.
+
+Documenter les exceptions et les fonctionnalités
+qui nécessitent une validation spécialisée.
+
+==================================================
+24. PHASAGE DU CHANTIER
+==================================================
+
+PHASE 1
+Audit du moteur actuel, des événements,
+de la persistance et des fonctionnalités existantes.
+
+PHASE 2
+Architecture des données et horodatage.
+
+PHASE 3
+Enregistrement CVR, FDR et SER.
+
+PHASE 4
+Détection et classification des événements.
+
+PHASE 5
+Fenêtre d'analyse des accidents.
+
+PHASE 6
+Interventions des secours en 3D.
+
+PHASE 7
+Bureau virtuel d'enquête et ordinateur interactif.
+
+PHASE 8
+Reconstitution du vol.
+
+PHASE 9
+Rapports et export PDF.
+
+PHASE 10
+Envoi réel par e-mail.
+
+PHASE 11
+Bibliothèque documentaire BEA/NTSB.
+
+PHASE 12
+Retour d'expérience et recommandations.
+
+PHASE 13
+Intégration pédagogique aux futurs vols.
+
+PHASE 14
+Tableau de bord, sécurité et confidentialité.
+
+PHASE 15
+Tests transversaux et audit global de cohérence.
+
+==================================================
+25. DIRECTIVES GIT ET SUIVI
+==================================================
+
+Lire AGENTS.md et les documents de passation.
+
+Vérifier la branche et l'état Git avant intervention.
+
+Préserver les chantiers précédemment engagés.
+
+Appliquer J3DS AI SYNC.
+
+Créer un registre de suivi spécifique au chantier FIS.
+
+Actualiser les documents de suivi après chaque lot.
+
+Contrôler les différences.
+
+Exécuter les tests disponibles.
+
+Effectuer les commits et push incrémentaux
+uniquement dans le cadre des autorisations existantes.
+
+Ne rien fusionner dans main.
+
+Ne rien déployer en production.
+
+Ne publier aucun secret.
+
+Documenter les choix d'architecture.
+
+Ne pas déclarer terminée une fonctionnalité
+qui n'a pas été implémentée et vérifiée.
+
+Terminer chaque cycle par :
+
+F -> TF -> RF -> BIL -> JP -> JPGLOB
+
+==================================================
+OBJECTIF FINAL
+==================================================
+
+Faire de COCKPIT SCHOOL SIMULATOR PRO un
+environnement pédagogique persistant capable :
+
+- d'enregistrer chaque parcours ;
+- de détecter les accidents et incidents ;
+- de représenter les opérations de secours ;
+- de préserver les éléments d'analyse ;
+- de reconstituer les événements ;
+- d'expliquer les causes et facteurs contributifs ;
+- de produire des rapports pédagogiques ;
+- de transmettre les documents par e-mail ;
+- de capitaliser les enseignements ;
+- de les réutiliser lors des futurs parcours.
+
+Prévoir une architecture suffisamment évolutive
+pour les prochaines fonctionnalités demandées.
+
+Ce module constitue une aide pédagogique et
+non un organisme officiel d'enquête, un dispositif
+de sécurité certifié ou un simulateur homologué.
