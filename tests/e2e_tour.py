@@ -83,7 +83,7 @@ with sync_playwright() as p:
         for _ in range(60):
             r = fr.evaluate(STEP + "(4000)")
             if fr.evaluate("__PS_TA__.cur >= 0 && /train/i.test(WALKPTS[ACK][__PS_TA__.cur][2]) && performance.now() < __PS_TA__.until"):
-                y = fr.evaluate("(() => { placeWalkCam(); return camera.position.y; })()")
+                y = fr.evaluate("(() => { for (let k = 0; k < 60; k++) placeWalkCam(); return camera.position.y; })()")
                 gear_seen = gear_seen or y < 1.0
             if r['seen'] >= r['n']: break
             fr.evaluate("__PS_TA__.until = 0")

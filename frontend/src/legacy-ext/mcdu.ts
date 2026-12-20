@@ -224,7 +224,7 @@ export const MCDU_EXT = String.raw`(function(){
     else if (pg === 'SEC') { var Ac = active(); if (k === 'L1' && Ac) { m.sec = { pts: Ac.pts.map(function(p){ return p.slice(); }), i: Ac.i, dense: 1 }; flash('SEC F-PLN COPIÉ', 'am'); }
       else if (k === 'L2' && m.sec && Ac) { var tmp = m.sec; m.sec = { pts: Ac.pts.map(function(p){ return p.slice(); }), i: Ac.i, dense: 1 }; window.FPLN = tmp; flash('SEC F-PLN ACTIVÉ', 'am'); } else if (k === 'L3' && m.sec) m.sec = null; }
     else if (pg === 'ATC') { var a = m.atc = m.atc || {}; if (k === 'L5') { if (/^[A-Z]{4}$/.test(v)) { a.ctr = v; a.st = 'NOT CONNECTED'; done(); } else if (v) bad(); }
-      else if (k === 'R6') { if (!a.ctr) return msg('ENTER ATC CENTER', true); a.st = 'NOTIFYING'; setTimeout(function(){ a.st = 'CONNECTED'; flash('ATC : connexion CPDLC établie avec ' + a.ctr + ' [SIMULÉ]', 'am'); mcduDraw(); }, 4000); }
+      else if (k === 'R6') { if (!a.ctr) return msg('ENTER ATC CENTER', true); a.st = 'NOTIFYING'; setTimeout(function(){ var b = M().atc || a; b.st = a.st = 'CONNECTED'; /* l'état du MCDU peut avoir été recréé entre-temps */ flash('ATC : connexion CPDLC établie avec ' + a.ctr + ' [SIMULÉ]', 'am'); mcduDraw(); }, 4000); }
       else if (/^[LR][1-4]$/.test(k)) msg(a.st === 'CONNECTED' ? 'MESSAGE ENVOYÉ [SIMULÉ]' : 'NO ACTIVE ATC', a.st !== 'CONNECTED'); else if (k === 'L6') m.page = 'MENU'; }
     SYS.fmsInit = !!(f.zfw && f.block && f.v1 && f.vr && f.v2) || SYS.fmsInit;
   }
