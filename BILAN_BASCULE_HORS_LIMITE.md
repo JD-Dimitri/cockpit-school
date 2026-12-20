@@ -19,7 +19,7 @@
 ## Tests exécutés jusqu'au bout
 parity_flight 20/20 ; e2e_communications 9/9 ; e2e_zoombar 15/15 (1366×768, 1920×1080, 390×844) ; e2e_occupants 33/33 mesurées sur 9 appareils (777, A320, A350 : écart avant/après NON MESURÉ, équipage non affiché à la distance du test) ; e2e_meteo_coherence 7/7 ; e2e_incidents 33/33.
 e2e_son : 83/91 ; version d'avant les changements (0d033b7) : 80/91. Échecs dans les deux sur les niveaux d'ambiance sous rendu logiciel, variables d'un passage à l'autre ; aucun lié à la file des voix.
-e2e_dialogue : voir la ligne ajoutée en fin de session.
+e2e_dialogue : 17/19, et 17/19 aussi sur la version d'avant (0d033b7), avec des vérifications en échec différentes à chaque passage : suite instable, antérieure à ce lot. Corrigé en route : « Retard… » dit par un passager était pris pour l'alarme RETARD ; les alarmes ne sont plus reconnues que dans les énoncés anglais.
 
 ## Non fait, à reprendre
 - GRA-3D-01 (Rafale et modèles détaillés), OBS-10 (personnages articulés importés) : aucun téléchargement de modèle possible depuis l'environnement de travail (accès réseau limité aux registres de paquets). Accord de l'auteur noté dans AGENTS.md (licences libres, sans achat).

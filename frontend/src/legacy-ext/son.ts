@@ -56,7 +56,7 @@ var ALARME = /^(whoop|pull up|sink rate|terrain|too low|glideslope|glide slope|s
 N.ALARME = ALARME;
 function dans(o, k, f){ var g = o && o[k]; if (typeof g !== 'function') return; o[k] = function(){ var a = N.cat; N.cat = a || f(arguments); try { return g.apply(this, arguments); } finally { N.cat = a; } }; }
 dans(window, 'speak', function(a){ return ALARME.test(String(a[0] || '').trim()) ? 'ac' : 'atc'; }); dans(SND, 'say', function(a){ return ROL[a[0]] || 'pil'; });
-function type(u){ if (N.cat) return N.cat; if (ALARME.test(String(u.text || '').trim())) return 'ac'; var C = window.__PS_CONV__; if (C && C.busy) return 'paxv'; if (window.__PS_RADIO_BUSY__) return 'atc'; if (window.__PS_NAR_BUSY__) return 'peda'; return /^en/i.test(u.lang || '') ? 'atc' : 'peda'; }
+function type(u){ if (N.cat) return N.cat; if (/^en/i.test(u.lang || '') && ALARME.test(String(u.text || '').trim())) return 'ac';   /* alarmes de bord : énoncés anglais seulement (« Retard… » d'un passager n'est pas l'annonce RETARD) */ var C = window.__PS_CONV__; if (C && C.busy) return 'paxv'; if (window.__PS_RADIO_BUSY__) return 'atc'; if (window.__PS_NAR_BUSY__) return 'peda'; return /^en/i.test(u.lang || '') ? 'atc' : 'peda'; }
 /* ---------- file unique des voix (20/12/2026, auteur : « certaines parties sont coupées ») ----------
    Trois causes relevées : le sous-titre avançait sur un minuteur plus court que la voix ; une annonce vidait toute la file du navigateur, phrase en
    cours comprise ; Chrome interrompt les voix en ligne au-delà d'une quinzaine de secondes. Ici, une seule phrase est confiée au navigateur à la
