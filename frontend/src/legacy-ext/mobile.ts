@@ -68,7 +68,7 @@ export const MOBILE_EXT = String.raw`(function(){
     /* en haut à droite (ordinateur et téléphone) : bouton météo sous la liste à vérifier */
     /* 16/12 20:18 : si la liste à vérifier a été déplacée ailleurs (glissée au milieu), le bouton météo reste en haut à droite (il disparaissait sous le guide) */
     var ckr = ckl && vis(ckl) ? ckl.getBoundingClientRect() : null, ckTop = ckr && ckr.right > innerWidth - 90 && ckr.top < 160;
-    if (wxb && ckTop) setPx(wxb, 'top', ckr.bottom + 6); else if (wxb) clear(wxb, 'top');
+    if (wxb && wxb.classList.contains('ps-place')) { /* déplacé hors d'un panneau ouvert */ } else if (wxb && ckTop) setPx(wxb, 'top', ckr.bottom + 6); else if (wxb) clear(wxb, 'top');
     /* pile du haut (téléphone ET ordinateur) : fiche du vol, barre d'arrivée, guide — jamais l'un sur l'autre */
     var y = 6;
     if (vis(hud)) y = hud.getBoundingClientRect().bottom + 4;
@@ -79,7 +79,7 @@ export const MOBILE_EXT = String.raw`(function(){
     var bh = vis(bar) ? innerHeight - bar.getBoundingClientRect().top : 8; document.documentElement.style.setProperty('--psbar', Math.round(bh) + 'px');
     var yb = bh + 6;
     if (fcu && fcu.classList.contains('open')) { setPx(fcu, 'bottom', yb + 4); var f2 = $('fcu'); if (f2 && vis(f2)) yb += f2.getBoundingClientRect().height + 8; }
-    if (nar && vis(nar)) { setPx(nar, 'bottom', yb); clear(nar, 'top'); yb += nar.getBoundingClientRect().height + 6; }
+    if (nar && vis(nar) && !window.__PS_SOUS__) { /* 20/12 : place choisie par soustitres.ts */ setPx(nar, 'bottom', yb); clear(nar, 'top'); yb += nar.getBoundingClientRect().height + 6; }
     [sl, sr].forEach(function(s){ if (s && vis(s)) { setPx(s, 'bottom', yb); s.style.setProperty('top', 'auto', 'important'); } });
   }
   /* voix de l'instructeur : repliable d'un toucher sur téléphone */

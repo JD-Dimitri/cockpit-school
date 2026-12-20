@@ -7,15 +7,20 @@ import importlib.util
 from playwright.sync_api import sync_playwright
 src = (pathlib.Path(__file__).resolve().parent / 'e2e_visite3d.py').read_text().split('with sync_playwright() as p:')[0]
 exec(src)          # mêmes outils : check(), ouvrir()
+TAILLES = [tuple(map(int, a.split('x'))) for a in ARGS if a[0].isdigit()]
 def veut(k): return not ARGS or k in ARGS
 def poste(p, ac, mi, w, h):
     b, pg, fr, er = ouvrir(p, ac, mi, False, w, h); pg.wait_for_timeout(1500)
-    fr.evaluate("(()=>{ for(const id of ['br-skip','br-go']){const q=document.getElementById(id); if(q&&q.offsetParent&&!q.hidden){q.click();break;}} const r=document.getElementById('rtprop'); if(r) r.remove(); ATC.voice=false; const k=GD.steps.findIndex(s=>/cold|Monter à bord/i.test(s.t)); goStep(k); AUTO.on=true; setView('ck'); })()"); pg.wait_for_timeout(3500); return b, pg, fr, er
+    fr.evaluate("(()=>{ for(const id of ['br-skip','br-go']){const q=document.getElementById(id); if(q&&q.offsetParent&&!q.hidden){q.click();break;}} const r=document.getElementById('rtprop'); if(r) r.remove(); ATC.voice=false; const k=GD.steps.findIndex(s=>/cold|Monter à bord/i.test(s.t)); goStep(k); AUTO.on=true; setView('ck'); })()"); pg.wait_for_timeout(3500)
+    for _ in range(30):
+        if fr.evaluate("!!document.querySelector('#abub .jstrip')"): break
+        pg.wait_for_timeout(1000)
+    return b, pg, fr, er
 BLOC = """(()=>{ const a=document.getElementById('abub'); if(!a||a.hidden) return null; const r=a.getBoundingClientRect(), t=a.querySelector('.at b'), c=a.querySelector('.clk'), s=[...a.querySelectorAll('.jstrip button')], l=parseFloat(getComputedStyle(t).lineHeight)||20;
  return {r:[r.left,r.top,r.right,r.bottom].map(Math.round), W:innerWidth, H:innerHeight, lignes:Math.round(t.getBoundingClientRect().height/l), clkSous:c.getBoundingClientRect().top>=t.getBoundingClientRect().bottom-2, n:s.length, N:GD.steps.length+1, visibles:s.filter(q=>{const z=q.getBoundingClientRect();return z.left>=r.left-1&&z.right<=r.right+1}).length, defile:getComputedStyle(a.querySelector('.jstrip')).overflowX, large:document.documentElement.scrollWidth<=innerWidth+1}; })()"""
 with sync_playwright() as p:
     if veut('tailles'):
-        for w, h in ((320, 568), (390, 844), (430, 932), (768, 1024), (1024, 768), (1366, 768), (1920, 1080), (2560, 1440), (3840, 2160), (844, 390)):
+        for w, h in TAILLES or ((320, 568), (390, 844), (430, 932), (768, 1024), (1024, 768), (1366, 768), (1920, 1080), (2560, 1440), (3840, 2160), (844, 390)):
             b, pg, fr, er = poste(p, 'b777', 'full-777-af', w, h); q = fr.evaluate(BLOC); r = q and q['r']
             check(f'777 {w}×{h} : bloc d\'étapes entier dans l\'écran, titre lisible, chronomètre sur sa ligne', q and r[0] >= -1 and r[2] <= w + 1 and r[1] >= -1 and r[3] <= h + 1 and q['lignes'] <= 3 and q['clkSous'], q)
             check(f'777 {w}×{h} : les {q and q["N"]} boutons d\'étapes accessibles, pas de débordement horizontal', q and q['n'] == q['N'] and (q['visibles'] == q['n'] or q['defile'] == 'auto') and q['large'], q)
