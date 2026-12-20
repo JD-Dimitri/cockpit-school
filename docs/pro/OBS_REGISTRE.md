@@ -10,35 +10,43 @@ Import de nouveaux modèles 3D d'aéronefs et de personnages **autorisé** s'ils
 ## Observations
 | Réf. | Sujet | Gravité | Lot | Cause dans le code | État |
 |---|---|---|---|---|---|
-| OBS-01 | Rafale rudimentaire, postures après crash, fuselage transparent, cockpit en blocs | Critique | F, G, N | à établir | À FAIRE |
+| OBS-01 | Rafale rudimentaire, postures après crash, fuselage transparent, cockpit en blocs | Critique | F, G, N | postures : équipage enfant de la scène, non rattaché à l'épave (hublots.ts) ; transparence : pochoir du pare-brise DoubleSide (hublots.ts) | PARTIEL : postures et transparence corrigées ; modèle Rafale et cockpits non refaits |
 | OBS-02 | Cabine : écrans épais, sièges, appuie-têtes, éclairage | Majeure | G | à établir | À FAIRE |
 | OBS-03 | Dépressurisation : chute et port des masques à oxygène | Majeure | J | à établir | À FAIRE |
 | OBS-04 | Démonstration de sécurité avant le décollage | Majeure | I | à établir | À FAIRE |
 | OBS-05 | Clic/tap sur un personnage : nom ; nom au manifeste : portrait | Majeure | K | à établir | À FAIRE |
 | OBS-06 | Réactions humoristiques sur 4 niveaux (mode désactivable) | Mineure | L | à établir | À FAIRE |
 | OBS-07 | Paysage réel en mouvement par les hublots | Majeure | M | à établir | À FAIRE |
-| OBS-08 | Annonce de descente normale pendant une alerte STALL | Critique | E | à établir | À FAIRE |
-| OBS-09 | Météo combinée impossible, couplage physique insuffisant | Critique | C | à établir | À FAIRE |
+| OBS-08 | Annonce de descente normale pendant une alerte STALL | Critique | E | file de voix unique, dans l'ordre d'arrivée, sans priorité ni contrôle de la situation (son.ts) | FAIT (testé : e2e_communications 9/9) |
+| OBS-09 | Météo combinée impossible, couplage physique insuffisant | Critique | C | imprévus ajoutés sans contrôle de compatibilité (meteo.ts) ; givrage déjà borné de −40 à +3 °C | PARTIEL : validation + mode instructeur (e2e_meteo_coherence 7/7) ; couplage aérodynamique non réaudité au-delà du givrage et des rafales |
 | OBS-10 | Personnages articulés GLB/glTF (squelette, IK, visage) | Majeure | H | — | À FAIRE |
 | OBS-11 | Réactions physiques et émotionnelles des occupants | Majeure | H | à établir | À FAIRE |
-| OBS-12 | Aucune issue physique en situation critique prolongée | Critique | B | à établir | À FAIRE |
-| OBS-13 | « Stall, stall » attribué au contrôle aérien | Critique | E | à établir | À FAIRE |
-| OBS-14 | Altitude différente entre bloc de vol et carte | Critique | B | à établir | À FAIRE |
-| OBS-15 | Spirales répétées, concordance carte / physique | Critique | B, D | à établir | À FAIRE |
-| OBS-16 | Boutons POSTE / HUBLOT / MOTEUR / VUE sur la carte météo | Majeure | O | à établir | À FAIRE |
+| OBS-12 | Aucune issue physique en situation critique prolongée | Critique | B | pas de traînée de décrochage ; AP et ATHR restaient engagés en décrochage (fwStep) | FAIT (testé : parité 20/20 ; FL350 → sol en 3 à 4,5 min au lieu de 19 à 23) |
+| OBS-13 | « Stall, stall » attribué au contrôle aérien | Critique | E | l'habillage de speak() écrasait la catégorie « ac » fixée par SND.say (son.ts) | FAIT (testé : e2e_communications 9/9) |
+| OBS-14 | Altitude différente entre bloc de vol et carte | Critique | B | la carte météo affiche l'altitude ÉTUDIÉE (réglage figé à l'ouverture, arrondi à 500 ft), pas celle de l'avion (atmos.ts) | FAIT : réglage nommé, altitude vraie affichée à côté (non testé automatiquement) |
+| OBS-15 | Spirales répétées, concordance carte / physique | Critique | B, D | spirale = inclinaison maintenue en décrochage prolongé (7,7 tours à 30°) ; trace de la carte issue de la position calculée | PARTIEL : durée corrigée par OBS-12 ; concordance carte non testée automatiquement |
+| OBS-16 | Boutons POSTE / HUBLOT / MOTEUR / VUE sur la carte météo | Majeure | O | barre fixée en bas au centre, sans tenir compte des panneaux (hublots.ts) | FAIT (testé : e2e_zoombar 15/15, 3 tailles d'écran) |
 
 ## Références du complément 3D
 | Réf. | Sujet | Lié à | État |
 |---|---|---|---|
 | GRA-3D-01 | Fidélité des modèles d'aéronefs | OBS-01 | À FAIRE |
-| GRA-3D-02 | Occupants après accident | OBS-01, OBS-11 | À FAIRE |
-| GRA-3D-03 | Transparence et occultation | OBS-01 | À FAIRE |
+| GRA-3D-02 | Occupants après accident | OBS-01, OBS-11 | FAIT pour l'équipage du poste (e2e_occupants 33/33 mesurées ; 777, A320, A350 non mesurés à la distance du test) ; passagers non traités |
+| GRA-3D-03 | Transparence et occultation | OBS-01 | PARTIEL : pare-brise corrigé, captures AVANT/APRÈS du 777 ; les zones sombres peintes du pare-brise vu de loin restent |
 | GRA-3D-04 | Séparation intérieur / extérieur | OBS-01 | À FAIRE |
 | GRA-3D-05 | Géométrie détaillée des cockpits | OBS-01 | À FAIRE |
 | GRA-3D-06 | Cohérence des modèles et des caméras | OBS-01, OBS-07 | À FAIRE |
 | FIS-3D-01 | Représentation structurelle des accidents | FIS | À FAIRE |
-| FIS-3D-02 | Synchronisation occupants et secours | FIS | À FAIRE |
+| FIS-3D-02 | Synchronisation occupants et secours | FIS | PARTIEL : état des occupants (indéterminé) et annonces annulées dans le compte rendu ; secours non reliés |
 
 ## Ordre proposé
 A audit → B physique, altitudes, collisions (OBS-12, 14, 15) → C météo couplée (OBS-09) → D cartes → E communications (OBS-08, 13) → F/G structures, cockpits, cabines → H personnages articulés → I à M séquences cabine → N après accident → O interfaces (OBS-16) → P tests.
 Pour chaque observation, renseigner : capture, cause trouvée, fichiers, tests, résultats, limitations, commit.
+
+## Nouvelle demande du 20/12/2026, 22:32
+| Réf. | Sujet | État |
+|---|---|---|
+| TRAFIC-ADSB-01 | Récepteur ADS-B (Raspberry Pi + clé RTL-SDR, readsb/dump1090) comme source de trafic [OBSERVÉ], via le serveur Symfony, distinct du trafic [SIMULÉ] ; réception seulement, jamais une source de navigation, pas de publication des positions | À FAIRE (matériel de l'auteur à confirmer) |
+
+## Blocage relevé le 20/12/2026
+- Modèles 3D sous licence libre (GRA-3D-01, OBS-10) : l'environnement de développement de cette session n'atteint que les registres de paquets ; aucun téléchargement de modèle GLB n'a été possible. À faire depuis le PC de l'auteur, licence notée dans `LICENCES_MODELES_3D.md`.

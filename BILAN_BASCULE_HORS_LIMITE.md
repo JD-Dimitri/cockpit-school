@@ -1,3 +1,42 @@
+# BILAN_BASCULE_HORS_LIMITE — 20/12/2026, 23:00 (Europe/Paris)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
+- **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
+- **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
+- **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
+- **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Réalisé (cause trouvée dans le code avant chaque correction)
+- **OBS-12** physique : traînée de décrochage (plaque plane 2·sin²α, [ESTIMÉ]) et désengagement AP/ATHR en décrochage, dans le moteur d'origine et le moteur Pro. FL350 → sol en décrochage tenu : 3 à 4,5 min (avant : 19 à 23 min).
+- **OBS-14** : la carte météo affichait l'altitude ÉTUDIÉE (réglage figé, arrondi à 500 ft) ; nommée comme telle, altitude vraie de l'avion affichée à côté.
+- **OBS-13** : « Stall, stall » sous « Contrôle aérien » : la catégorie « ac » était écrasée par l'habillage de speak() ; alarmes GPWS/TCAS attribuées à l'appareil.
+- **OBS-08** : hiérarchie P1 à P5 dans la file des voix ; alarme en tête et interrompt une annonce ordinaire ; annonces ordinaires annulées en urgence, notées pour FIS.
+- **OBS-16** : barre « Poste · Hublot · Moteur · Vue » placée dans une zone libre, sinon repliée.
+- **OBS-09** : imprévus météo validés (même table d'incompatibilités) ; mode instructeur « TEST ARTIFICIEL ».
+- **GRA-3D-02 / FIS-3D-02** : équipage rattaché à l'épave après un accident ; état des occupants « indéterminé » et annonces annulées dans le compte rendu.
+- **GRA-3D-03** : pochoir du pare-brise en face avant seulement ; captures AVANT/APRÈS dans `docs/pro/captures-20122026/`.
+
+## Tests exécutés jusqu'au bout
+parity_flight 20/20 ; e2e_communications 9/9 ; e2e_zoombar 15/15 (1366×768, 1920×1080, 390×844) ; e2e_occupants 33/33 mesurées sur 9 appareils (777, A320, A350 : écart avant/après NON MESURÉ, équipage non affiché à la distance du test) ; e2e_meteo_coherence 7/7 ; e2e_incidents 33/33.
+e2e_son : 83/91 ; version d'avant les changements (0d033b7) : 80/91. Échecs dans les deux sur les niveaux d'ambiance sous rendu logiciel, variables d'un passage à l'autre ; aucun lié à la file des voix.
+e2e_dialogue : voir la ligne ajoutée en fin de session.
+
+## Non fait, à reprendre
+- GRA-3D-01 (Rafale et modèles détaillés), OBS-10 (personnages articulés importés) : aucun téléchargement de modèle possible depuis l'environnement de travail (accès réseau limité aux registres de paquets). Accord de l'auteur noté dans AGENTS.md (licences libres, sans achat).
+- OBS-02, 03, 04, 05, 06, 07, 11 ; GRA-3D-04 à 06 ; FIS-3D-01 ; zones sombres peintes du pare-brise vu de loin.
+- TRAFIC-ADSB-01 (nouvelle demande, récepteur ADS-B sur Raspberry Pi).
+
+## À voir et écouter par l'auteur
+Décrochage prolongé (rythme de descente), alarme « Stall » par-dessus une annonce, barre des vues sur mobile, épave avec équipage, pare-brise du 777 de face. Aucune validation humaine faite.
+
+## Prochaine action
+OBS-03 (dépressurisation et masques), puis OBS-04 (démonstration de sécurité) : séquences cabine qui reposent sur l'équipage et les passagers existants.
+
+## Jauges (estimations)
+JP (lot correctif n°02, 16 observations + 8 références 3D) : 30 % (8 corrigées et testées ou partielles sur 24 ; les plus lourdes, modèles 3D et personnages articulés, restent). JPGLOB : 56 %.
+
+---
+
 # BILAN_BASCULE_HORS_LIMITE — 20/12/2026, 15:20 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
