@@ -108,7 +108,7 @@ function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[
 function femme(n){ return /^(Léa|Emma|Chloé|Inès|Jade|Louise|Alice|Lina|Rose|Anna|Ana|Mei|Fatou|Aïcha|Claire|Sofia|Marie|Camille|Sarah|Julie|Laura|Nina|Zoé|Yasmine|Amina|Hana|Elena|Maria|Lucie|Manon)/i.test(String(n || '').split(/\s+/)[1] || ''); }
 function human(p, crew){ var HU = window.__PS_HUMAN__; if (!HU) return null; if (!HU.ready()) { HU.load(); return null; }
   var pil = crew && /Commandant|Copilote/.test(p.s || ''), h = HU.make({ sex: crew ? (p.f ? 'f' : 'm') : ((window.__PS_SEXE__ ? /f$/.test(__PS_SEXE__(p.n)) : femme(p.n)) ? 'f' : 'm'), crew: crew, pilot: pil, rank: crew && /Commandant/.test(p.s || '') ? 4 : 3, child: !crew && (/enfant|CHD/i.test(p.n) || (window.__PS_SEXE__ && /^c/.test(__PS_SEXE__(p.n)))), seed: (function(t){ var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; return h / 100003; })(String(p.n) + '|' + (p.s || '')) });   /* variété : graine tirée du nom et du siège */
-  if (!h) return null; h.play(crew ? 'Walk_Formal_Loop' : 'Walk_Loop', 0); var g = new THREE.Group(); g.add(h.obj); g.userData.h = h;
+  if (!h) return null; h.obj.userData.trajet = 1; h.play(crew ? 'Walk_Formal_Loop' : 'Walk_Loop', 0); var g = new THREE.Group(); g.add(h.obj); g.userData.h = h;
   if (p.bag) g.add(bagOf(p));
   return g; }
 /* valise cabine à roulettes (08/12/2026, défaut vu en cap_ec : « bagages incomplets ») : coque, coins arrondis, fermeture éclair,

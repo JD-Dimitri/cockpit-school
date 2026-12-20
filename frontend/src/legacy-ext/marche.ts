@@ -28,7 +28,7 @@ export const MARCHE_EXT = String.raw`(function(){
     drop();
     var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: 4 }); if (!h) return false;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
-    MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
+    h.obj.userData.dehors = 1; MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }
   function drop(){ if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); if (MW.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(MW.h); MW.g = null; MW.h = null; MW.act = ''; }
   function play(n){ if (!MW.h || MW.act === n) return; MW.act = n; try { MW.h.play(n, 0.25); } catch (e) {} }
@@ -47,6 +47,7 @@ export const MARCHE_EXT = String.raw`(function(){
     MW.last = { x: w.x, z: w.z, t: now };
     MW.g.position.set(w.x, 0, w.z);
     if (sp > 0.25) { var ry = Math.atan2(dx, dz), cur = MW.g.rotation.y, d = ry - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; MW.g.rotation.y = cur + d * Math.min(1, dt * 10); }
+    else if (MW.face) { var rf = Math.atan2(MW.face.x - w.x, MW.face.z - w.z), df = rf - MW.g.rotation.y; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI; MW.g.rotation.y += df * Math.min(1, dt * 3); }   /* à l'arrêt : il fait face à la pièce qu'il contrôle */
     var n = GD.seen ? GD.seen.size : 0;
     if (n > MW.seen) { interactUntil = now + 1800; }
     MW.seen = n;

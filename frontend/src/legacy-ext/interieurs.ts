@@ -213,7 +213,7 @@ function leaveScene(){ if (!I.built) return; try { world.remove(I.built.G); } ca
 function spawnPeople(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { HU.load(); HU.onReady && HU.onReady(function(){ if (I.built && !I.h) spawnPeople(); }); return; }
   var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn)));
   I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: 4 }); if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
-  var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
+  var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; h.obj.userData.trajet = 1; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
 I.enter = enter; I.exit = exit; I.walkable = walkable;
 
 /* ---------- commandes à l'écran ---------- */

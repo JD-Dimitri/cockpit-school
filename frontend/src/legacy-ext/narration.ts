@@ -24,7 +24,7 @@ var box = document.createElement('div'); box.id = 'ps-nar'; box.setAttribute('ro
 document.body.appendChild(box);
 box.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.skip != null) stop(); });
-function place(){ try { if (innerWidth > 700) { box.style.bottom = '22%'; box.style.top = 'auto'; return; }
+function place(){ if (window.__PS_SOUS__) { setTimeout(__PS_SOUS__.placer, 0); return; } try { if (innerWidth > 700) { box.style.bottom = '22%'; box.style.top = 'auto'; return; }
   var bar = document.getElementById('bar'), y = innerHeight; if (bar && bar.getBoundingClientRect().height > 0) y = bar.getBoundingClientRect().top;
   box.style.top = 'auto'; box.style.bottom = Math.round(innerHeight - y + 10) + 'px'; } catch (e) {} }
 function audible(){ try { return !!(window.SND && SND.on); } catch (e) { return false; } }

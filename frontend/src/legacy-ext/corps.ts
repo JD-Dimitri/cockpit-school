@@ -228,7 +228,7 @@ function solve0(h){ if (!C.on || !h || !h.obj || !rig(h)) return null; try { var
     return res; } catch (e) { C.err = String(e && e.stack || e); return null; } }
 /* appelé par humains.ts à chaque image, pour les personnages proches de l'œil */
 var cw = V(), hw = V();
-C.frame = function(h){ if (!C.on) return; if (typeof camera !== 'undefined' && camera) { camera.getWorldPosition(cw); h.obj.getWorldPosition(hw); if (cw.distanceTo(hw) > (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM ? 5 : C.RANGE)) return; } solve(h); };
+C.frame = function(h){ if (!C.on) return; if (typeof camera !== 'undefined' && camera) { camera.getWorldPosition(cw); h.obj.getWorldPosition(hw); if (cw.distanceTo(hw) > (h.obj.userData.dehors ? 40 : window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM ? 5 : C.RANGE)) return; } solve(h); };
 C.solve = solve; C.rig = rig; C.capsules = capsules; C.validate = function(h){ if (!rig(h)) return null; h.obj.updateMatrixWorld(true); capsules(h); h.rig.near = near(h); h.rig.near.forEach(function(o){ capsules(o); }); h.rig.furn = furn(h); return validatePose(h); }; C.limits = applyJointLimits;
 
 /* ---------- § 19 : mode diagnostic (développeur) : Ctrl + Alt + D, ou __PS_CORPS__.diag(true) ---------- */
