@@ -35,6 +35,7 @@ Fusion dans `main` ; déploiement ou migration en production ; suppression de do
 - **Mode automatique** : tout se valide sans intervention. Contrôle visuel : 30 s par point, pause possible.
 - **Dialogues** : jamais deux fois le même dans un vol ; une voix n'est jamais coupée en pleine phrase, sauf arrêt voulu ou annonce urgente.
 - **Retour** : bouton « ← Retour » sur toutes les pages, sauf l'accueil.
+- **Modèles 3D (20/12/2026)** : import de modèles d'aéronefs et de personnages autorisé s'ils sont sous licence libre (CC0, CC-BY ou compatible), sans achat ; provenance et licence notées dans `docs/pro/LICENCES_MODELES_3D.md`. Registre du lot correctif n°02 : `docs/pro/OBS_REGISTRE.md`.
 - Expressions faciales : développement arrêté. `tests/capture_interieurs.py` : en attente, ne pas lancer.
 
 ## Commandes
