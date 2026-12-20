@@ -1,4 +1,39 @@
-# BILAN_BASCULE_HORS_LIMITE — 20/12/2026, demandes du 19/12 à 22:55 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 20/12/2026, 15:20 (Europe/Paris)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
+- **Dernier commit** : voir `git log -1` (code du lot accident : 4f49292 ; serveur FIS : commit suivant). **CI** : résultats dans GitHub Actions, voir `docs/pro/FIS_REGISTRE.md`.
+- **Environnement** : Claude, navigateur. Statut : ACTIF (consommation À VÉRIFIER par l'auteur). Dernière REINIT. hebdomadaire connue = 25/12/2026 à 05:00.
+- **Demandes du jour** : sept directives dans `docs/pro/directives-20122026/` (01 à 07). La 07 (chantier FIS : accidents, enquêtes, boîtes noires, retour d'expérience) s'ajoute aux autres, elle ne les remplace pas.
+
+## Réalisé le 20/12
+- **Textes** : un seul bloc de sous-titres par phrase, placé hors des fenêtres (`soustitres.ts`). Fenêtres redimensionnables, position gardée (`fenetres.ts`).
+- **Visite extérieure** : pilote devant l'équipement, vue mobile autour, vue basse pour les trains, mains naturelles ; pieds et sols (`sol.ts`, `marche.ts`, `humains.ts`, `tourAvion.ts`).
+- **Météo et personnages** (`tenue.ts`) : imperméable, parka, gilet, vent, froid. Neige coupée verticalement : corrigée (`meteo3d.ts`).
+- **Ligne jaune TAS** sur le ND, distincte de la route (`instruments.ts`).
+- **Accident** (`enquete.ts`) : une seule boîte, causes tirées des enregistrements, secours qui arrivent avec un délai selon le lieu, boîte noire sur écran, PDF, bilan daté repris dans les documents et les étapes ; passager violent, alerte à la bombe, détournement.
+- **Serveur** : vols horodatés, rapports figés avec empreinte, événements, enseignements à valider, télémétrie par blocs, e-mail vers une adresse saisie avec suivi. Migrations 20261220140000 et 20261220170000.
+
+## Tests exécutés
+e2e_enquete : huit appareils (les deux échecs du C172 corrigés, puis C172 et H125 : 22/22) et sûreté 4/4. e2e_visite3d : huit appareils. e2e_interface : bloc, neige, TAS, dix tailles d'écran. precipitations 63/63 ; marche 23/23 ; physique 12/12 ; mobile 20/20 ; croix 8/8 ; voix_visite 27/27.
+**Échecs ouverts** : mcdu 45/46 (« ATC COMM : connexion établie », échoue aussi sur la version précédente, cause non trouvée) ; tour A320 27/28 (attente de la lecture question/réponse, instable) ; son A320 interrompu, donc non validé.
+**Non relancés** : monde, vuesol2, profil, vigie, incidents, cartes, i18n, dialogue, preparation, cours_pro, front, admin, auth_pdf, refonte3d, embarquement, emb_voir, valise, habillage, meteo, atmos, radar, cabine.
+
+## À voir et écouter par l'auteur
+Rien de ce lot n'a encore été validé par un humain : visuel, son, fluidité.
+
+## Prochaine action
+Suivre `docs/pro/FIS_REGISTRE.md` : aligner l'interface sur la directive 07 (faits, hypothèses, cause probable ou indéterminée ; validation des enseignements ; destinataire de l'e-mail ; reconstitution du vol).
+Ensuite : matrice d'audit du réalisme ; MCDU/CDU par appareil (plafonnier du 777 encore de type Airbus) ; météo avec équipage, contrôle et passagers ; parcours Rafale ; villes, fleuves, routes ; CODE SCANNER ; gestion des élèves.
+
+## Blocages et décisions attendues
+`MAILER_DSN` à régler par l'auteur sur son serveur (secret, jamais dans Git) : sans lui, aucun e-mail réel. Directive MÉTÉO-SYNC-01 coupée à la fin (« sans nécessiter son »). PHY-002 à PHY-008. `composer.lock`. Espace Développeur : visible par tous ou réservé ? 30 s par point ou pour toute la visite ?
+
+## Jauges (estimations)
+JP (demandes du 20/12 avant FIS) : 60 %. JP (chantier FIS) : 20 %. JPGLOB : 55 % (le périmètre a grandi avec FIS ; il n'y a pas de recul).
+
+---
+
+## Bilan du 20/12/2026, nuit — demandes du 19/12 à 22:55 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Ni fusion, ni déploiement.
 - **Environnement** : Claude, navigateur. Statut : ACTIF. REINIT. hebdomadaire = 25/12/2026 à 05:00.
