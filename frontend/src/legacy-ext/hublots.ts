@@ -206,6 +206,24 @@ const EXT = String.raw`(function(){
   st.textContent = '#ps-zoom{position:fixed;z-index:55;left:50%;transform:translateX(-50%);bottom:calc(var(--barh,56px) + 70px);display:none;gap:6px;flex-wrap:wrap;justify-content:center}'
     + '#ps-zoom button{height:38px;padding:0 10px;border-radius:10px;border:1px solid #38bdf8;background:#1e1c19e6;color:#e0f2fe;font:700 14px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer}#ps-zoom button.on{background:#38bdf8;color:#151310}';
   document.head.appendChild(st); document.body.appendChild(bar);
+  /* OBS-16 (20/12/2026) : la barre était fixée en bas au centre et passait sur la carte météo et ses réglages. Elle cherche maintenant une place libre :
+     bas centre, haut centre, colonne à gauche, colonne à droite ; à défaut, elle se replie en un seul bouton « 🔍 » qui la déplie au-dessus des panneaux. */
+  st.textContent += '#ps-zoom.ps-z-top{bottom:auto;top:calc(var(--toph,48px) + 10px)}#ps-zoom.ps-z-l,#ps-zoom.ps-z-r{bottom:auto;top:50%;left:8px;transform:translateY(-50%);flex-direction:column}#ps-zoom.ps-z-r{left:auto;right:8px}#ps-zoom.ps-z-tl,#ps-zoom.ps-z-tr,#ps-zoom.ps-z-bl,#ps-zoom.ps-z-br{transform:none;left:8px;right:auto}#ps-zoom.ps-z-tl,#ps-zoom.ps-z-tr{bottom:auto;top:calc(var(--toph,48px) + 10px)}#ps-zoom.ps-z-tr,#ps-zoom.ps-z-br{left:auto;right:8px}#ps-zoom.ps-z-bl,#ps-zoom.ps-z-br{bottom:calc(var(--barh,56px) + 10px)}'
+    + '#ps-zoom.ps-z-mini button:not(.ps-z-tog){display:none}#ps-zoom .ps-z-tog{display:none}#ps-zoom.ps-z-mini .ps-z-tog{display:inline-block}#ps-zoom.ps-z-mini.ps-z-ouv button{display:inline-block}#ps-zoom.ps-z-mini.ps-z-ouv{z-index:90}';
+  var tog = document.createElement('button'); tog.type = 'button'; tog.className = 'ps-z-tog'; tog.textContent = '🔍'; tog.title = 'Vues rapprochées'; tog.setAttribute('aria-label', 'Vues rapprochées');
+  tog.addEventListener('click', function(e){ e.stopPropagation(); bar.classList.toggle('ps-z-ouv'); }); bar.insertBefore(tog, bar.firstChild);
+  function panneaux(){ var vw = innerWidth, vh = innerHeight, out = [];
+    document.querySelectorAll('body *').forEach(function(e){ if (e === bar || bar.contains(e) || e.contains(bar)) return; var cs = getComputedStyle(e); if (cs.position !== 'fixed' && cs.position !== 'absolute') return;
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0 || e.hidden) return; if (cs.position === 'absolute' && e.parentElement !== document.body) return;
+      var r = e.getBoundingClientRect(); if (r.width < 110 || r.height < 60 || r.width * r.height > vw * vh * 0.85) return; if (cs.pointerEvents === 'none') return; out.push(r); }); return out; }
+  function libre(rs){ var b = bar.getBoundingClientRect(); if (b.width < 2) return true; if (b.left < 0 || b.top < 0 || b.right > innerWidth || b.bottom > innerHeight) return false;
+    return !rs.some(function(r){ return b.left < r.right - 2 && b.right > r.left + 2 && b.top < r.bottom - 2 && b.bottom > r.top + 2; }); }
+  var POS = ['', 'ps-z-top', 'ps-z-l', 'ps-z-r', 'ps-z-tl', 'ps-z-tr', 'ps-z-bl', 'ps-z-br'];
+  function poser(c){ POS.forEach(function(x){ if (x) bar.classList.remove(x); }); if (c) bar.classList.add(c); }
+  function placer(){ try { if (getComputedStyle(bar).display === 'none' || bar.classList.contains('ps-z-ouv')) return; var rs = panneaux();
+      for (var m = 0; m < 2; m++) { bar.classList.toggle('ps-z-mini', m === 1); for (var i = 0; i < POS.length; i++) { poser(POS[i]); if (libre(rs)) { ZB.pos = (m ? 'replié · ' : '') + (POS[i] || 'bas'); ZB.libre = true; return; } } }
+      poser('ps-z-tr'); bar.classList.add('ps-z-mini'); ZB.pos = 'replié · aucune place libre'; ZB.libre = false; } catch (e) { ZB.err = String(e && e.message || e); } }
+  var ZB = window.__PS_ZOOMBAR__ = { placer: placer, pos: 'bas', err: '' }; setInterval(placer, 700); addEventListener('resize', placer);
   bar.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; FOCUS = b.dataset.z || null; fcur = null; try { LK.ty = 0; LK.tp = 0; LK.tz = 1; } catch (er) {}
     bar.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x === b && !!FOCUS); }); });
   /* point visé et direction de la caméra, dans le repère de l'avion (x à droite, y en haut, −z vers l'avant) */

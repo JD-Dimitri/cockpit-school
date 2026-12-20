@@ -49,9 +49,14 @@ setInterval(tick, 100);
 /* ---------- 3. voix : type, volume, historique ---------- */
 var NOM = { peda: 'Instructeur', atc: 'Contrôle aérien', pil: 'Équipage de conduite', crew: 'Équipage de cabine et sol', paxv: 'Passagers', ac: 'Voix de l\'appareil' }, NAT = { peda: 'instruction pédagogique', atc: 'radio', pil: 'interphone du poste', crew: 'annonce', paxv: 'conversation', ac: 'alarme ou annonce automatique' };
 var ROL = { pnf: 'pil', capt: 'pil', pnc: 'crew', cdb: 'crew', pncEn: 'crew', sol: 'crew', ac: 'ac' };
-function dans(o, k, f){ var g = o && o[k]; if (typeof g !== 'function') return; o[k] = function(){ var a = N.cat; N.cat = f(arguments); try { return g.apply(this, arguments); } finally { N.cat = a; } }; }
-dans(window, 'speak', function(){ return 'atc'; }); dans(SND, 'say', function(a){ return ROL[a[0]] || 'pil'; });
-function type(u){ if (N.cat) return N.cat; var C = window.__PS_CONV__; if (C && C.busy) return 'paxv'; if (window.__PS_RADIO_BUSY__) return 'atc'; if (window.__PS_NAR_BUSY__) return 'peda'; return /^en/i.test(u.lang || '') ? 'atc' : 'peda'; }
+/* OBS-13 (20/12/2026) : « Stall, stall » apparaissait sous « Contrôle aérien — radio ». Cause : SND.say('ac', …) passe par speak(), dont l'habillage
+   remplaçait la catégorie déjà fixée (« ac ») par « atc ». Désormais, la catégorie fixée par l'appelant le plus extérieur est conservée ; et les alarmes
+   embarquées dites directement par speak() (GPWS, TCAS, décrochage, cisaillement) sont attribuées à l'appareil, jamais au contrôle aérien. */
+var ALARME = /^(whoop|pull up|sink rate|terrain|too low|glideslope|glide slope|stall|traffic, traffic|clear of conflict|monitor vertical speed|climb, climb|descend, descend|adjust vertical speed|bank angle|windshear|minimums?|retard|dual input|priority (left|right)|overspeed|[0-9]{2,4}$|hundred above)/i;
+N.ALARME = ALARME;
+function dans(o, k, f){ var g = o && o[k]; if (typeof g !== 'function') return; o[k] = function(){ var a = N.cat; N.cat = a || f(arguments); try { return g.apply(this, arguments); } finally { N.cat = a; } }; }
+dans(window, 'speak', function(a){ return ALARME.test(String(a[0] || '').trim()) ? 'ac' : 'atc'; }); dans(SND, 'say', function(a){ return ROL[a[0]] || 'pil'; });
+function type(u){ if (N.cat) return N.cat; if (ALARME.test(String(u.text || '').trim())) return 'ac'; var C = window.__PS_CONV__; if (C && C.busy) return 'paxv'; if (window.__PS_RADIO_BUSY__) return 'atc'; if (window.__PS_NAR_BUSY__) return 'peda'; return /^en/i.test(u.lang || '') ? 'atc' : 'peda'; }
 /* ---------- file unique des voix (20/12/2026, auteur : « certaines parties sont coupées ») ----------
    Trois causes relevées : le sous-titre avançait sur un minuteur plus court que la voix ; une annonce vidait toute la file du navigateur, phrase en
    cours comprise ; Chrome interrompt les voix en ligne au-delà d'une quinzaine de secondes. Ici, une seule phrase est confiée au navigateur à la
@@ -72,7 +77,25 @@ function suite(){ if (EC) return; var i = 0; if (enPause()) while (i < FILE.leng
     if (!j) v.onstart = function(){ if (tk === TK) emet(u, 'start'); }; v.onend = function(){ if (tk !== TK) return; ECT = performance.now(); j++; dire(); }; v.onerror = function(){ fin('error'); }; nSpeak(v); })(); }
 /* appareil sans voix installée : rien ne démarre jamais ; après un premier essai de 2 s, les textes avancent au temps de lecture */
 N.muet = false;
-function sp(u){ u.__parle = !N.muet; u.addEventListener('start', function(){ N.muet = false; u.__dit = 1; }); FILE.push(u); suite(); }
+/* OBS-08 (20/12/2026) : hiérarchie des communications. P1 alarmes de l'appareil (ac) ; P2 radio et interphone du poste (atc, pil) ; P3 consignes
+   de sécurité aux passagers ; P4 annonces ordinaires (crew) ; P5 conversations (paxv). Avant : file unique dans l'ordre d'arrivée, si bien qu'une annonce
+   de début de descente pouvait être diffusée pendant une alarme STALL, et l'alarme attendait la fin de l'annonce.
+   Maintenant : une alarme passe en tête et interrompt une annonce ordinaire ou une conversation en cours (cas « annonce urgente » d'AGENTS.md) ;
+   en situation d'urgence, les annonces ordinaires et conversations sont annulées comme devenues obsolètes (jamais reportées automatiquement),
+   et notées dans N.annulees pour le module FIS. Les consignes de sécurité (P3) restent diffusées. [SIMULÉ : hiérarchie logicielle, adaptée par appareil plus tard] */
+var SURETE = /urgence|emergency|brace|t[êe]te baiss|heads? down|masque|oxyg|[ée]vacu|restez assis|stay seated|attachez|fasten|gilet|life ?vest|issues? de secours/i;
+N.annulees = [];
+function prio(u){ var c = u.__c; if (c === 'ac') return 1; if (c === 'atc' || c === 'pil' || c === 'peda') return 2; if (c === 'crew') return SURETE.test(u.text || '') ? 3 : 4; return 5; }
+function urgence(){ try { if (typeof crashed !== 'undefined' && crashed) return true; if (!S || S.onGround) return false; if (S.stall) return true; if (typeof GPWS !== 'undefined' && GPWS.t && performance.now() - GPWS.t < 6000) return true; if (typeof E320 !== 'undefined' && E320.cab > 9550) return true; } catch (e) {} return false; }
+N.urgence = urgence; N.prio = prio;
+function annuler(u, pourquoi){ N.annulees.push({ t: String(u.text || '').slice(0, 160), c: u.__c, h: (typeof simMs !== 'undefined' ? simMs : 0), r: pourquoi }); if (N.annulees.length > 40) N.annulees.shift(); }
+function sp(u){ u.__parle = !N.muet; u.addEventListener('start', function(){ N.muet = false; u.__dit = 1; });
+  var p = prio(u);
+  if (p >= 4 && urgence()) { annuler(u, 'situation d\'urgence'); setTimeout(function(){ emet(u, 'error'); }, 0); return; }
+  if (p === 1) { FILE.unshift(u); if (EC && prio(EC) >= 4) { var e = EC; EC = null; TK++; try { nCancel(); } catch (x) {} annuler(e, 'interrompue par une alarme'); emet(e, 'error'); } }
+  else FILE.push(u);
+  if (urgence()) FILE = FILE.filter(function(x){ if (prio(x) >= 4) { annuler(x, 'situation d\'urgence'); setTimeout(function(){ emet(x, 'error'); }, 0); return false; } return true; });
+  suite(); }
 /* voix absente ou bloquée : le navigateur ne signale jamais la fin ; on libère la file */
 setInterval(function(){ if (EC) { var d = performance.now() - ECT, l = Math.min(170, EC.text.length); if (!EC.__dit && !nParle() && d > 2000) { N.muet = true; FILE.forEach(function(u){ u.__parle = false; }); } if ((!nParle() && d > (N.muet ? 1 : 3500 + l * 20)) || d > 9000 + l * 190) { var e = EC; EC = null; TK++; try { nCancel(); } catch (x) {} emet(e, 'error'); } } suite(); }, 500);
 SS.cancel = function(){ var L = FILE, e = EC; FILE = []; EC = null; TK++; nCancel(); if (e) emet(e, 'error'); L.forEach(function(u){ emet(u, 'error'); }); };
