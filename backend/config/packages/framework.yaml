@@ -18,6 +18,11 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # comptes rendus envoyés à sa propre adresse
+        report_mail:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
     mailer:
         dsn: '%env(MAILER_DSN)%'
 
