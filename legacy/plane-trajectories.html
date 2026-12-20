@@ -525,7 +525,7 @@ function fwStep(dt){ const a=A, st=S, rho=isaRho(st.alt), sig=rho/1.225, fl=a.fl
   const ice=MI&&typeof ICE!=='undefined'?ICE.a:0, CL0=a.CL0+fl.a, CLmax=(a.CLmax+fl.b)*(1-0.22*ice), CD0=a.CD0+fl.c+(st.gear?a.gearCD:0)+(st.spoil?0.03:0)+0.010*ice;   // givrage : Clmax −22 %, traînée +100 points au maximum [ESTIMÉ, ordres de grandeur publiés]
   const gu=!st.onGround&&MI&&typeof GUST!=='undefined'?GUST:{u:0,w:0}, hw=st.onGround&&MI?windHead():0, V=Math.max(st.V+hw+gu.u,0.1), q=0.5*rho*V*V, alpha=st.th-st.gam+gu.w/Math.max(V,30);   // rafales : incidence et vitesse air   // au sol S.V = vitesse sol ; vitesse air = S.V + vent de face
   let CL=CL0+a.CLa*alpha; st.stall=!st.onGround && CL>CLmax; if(st.stall) CL=CLmax*0.72;
-  const Mm=st.mass||a.m, L=q*a.S*CL, Dg=q*a.S*(CD0+a.k*CL*CL), nEng=a.single?(st.eng[0]?1:0):st.eng.filter(Boolean).length/2, T=a.prop?nEng*a.Tmax*(0.05+0.95*st.thr)*(st.pk??1)*sig*Math.max(0.25,1-V/a.prop):st.thr*a.Tmax*nEng*Math.pow(sig,0.8), W=Mm*G0;   // hélice (moteur à pistons) : traction maximale au point fixe, décroissante avec la vitesse [ESTIMÉ]
+  const Mm=st.mass||a.m, L=q*a.S*CL, Dg=q*a.S*(CD0+a.k*CL*CL+(st.stall?2*Math.sin(alpha)*Math.sin(alpha):0)), nEng=a.single?(st.eng[0]?1:0):st.eng.filter(Boolean).length/2, T=a.prop?nEng*a.Tmax*(0.05+0.95*st.thr)*(st.pk??1)*sig*Math.max(0.25,1-V/a.prop):st.thr*a.Tmax*nEng*Math.pow(sig,0.8), W=Mm*G0;   // hélice (moteur à pistons) : traction maximale au point fixe, décroissante avec la vitesse [ESTIMÉ]
   const elev=elevAt(st.lat,st.lon);
   // commandes (pilote ou pilote auto)
   const pin=IN.pitch, rin=IN.roll;
@@ -539,6 +539,7 @@ function fwStep(dt){ const a=A, st=S, rho=isaRho(st.alt), sig=rho/1.225, fl=a.fl
     st.th=clamp(st.th,0,14*D2R); st.ph=0; st.gam=0; st.alt=elev;
     if(L>W*1.02 && st.th>2*D2R){ st.onGround=false; st.gam=0.01; AP.gamHold=0.05; st.V=V; }
   } else {
+    if(st.stall&&(AP.on||AP.ath)){ AP.on=false; AP.ath=false; flash('AP OFF — DÉCROCHAGE','red'); }   // OBS-12 (20/12/2026) : pilote automatique et automanette ne restent pas engagés en décrochage [SIMULÉ]
     const Vc=Math.max(V,25);
     st.V+=((T-Dg)/Mm-G0*Math.sin(st.gam))*dt; st.V=Math.max(st.V,5);
     st.gam+=((L*Math.cos(st.ph)-W*Math.cos(st.gam))/(Mm*Vc))*dt;
