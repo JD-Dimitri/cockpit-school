@@ -79,11 +79,15 @@ const EXT = String.raw`(function(){
     var h = '<div class="hd"><b>⚡ Imprévus météorologiques</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🌦 Météo préparée en salle : ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
       + '<h4>🌦 Météo <small>— cochez ou décochez ; les combinaisons impossibles sont grisées avec la raison</small></h4>' + chipsHtml(M, M.set())
-      + '<h4>⚡ Imprévus</h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
+      + '<h4>⚡ Imprévus</h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p>'
+      + (M.mode ? '<label class="nt" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" data-wxmode="1"' + (M.mode() === 'instructeur' ? ' checked' : '') + '> Mode instructeur — test de robustesse : les combinaisons impossibles sont acceptées et signalées « TEST ARTIFICIEL »</label>' : '')
+      + (M.refus && M.refus() ? '<p class="nt" style="color:#ff8a80;margin:0 0 8px">Refusé : ' + esc(M.refus().n) + ' — ' + esc(M.refus().c[0]) + '</p>' : '')
+      + (M.artificiel && M.artificiel() ? '<p class="nt" style="color:#ffd54a;margin:0 0 8px">⚠ TEST ARTIFICIEL en cours : cette combinaison n\'est pas une situation météorologique naturelle.</p>' : '')
+      + '<div class="ch">';
     M.IMP.forEach(function(d){ var n = ex.filter(function(e){ return e.k === d[0]; }).length;
       h += '<button type="button" class="k ic' + (n ? ' on' : '') + '" data-imp="' + d[0] + '"><span class="t"><b>' + (n ? '✓ ' : '') + esc(d[1]) + '</b><span>À décider : ' + esc(d[6]) + '</span></span></button>'; });
     h += '</div>';
-    if (ex.length) h += '<h4>En cours <small>— ' + ex.length + ' imprévu(s)</small></h4><div class="nt">' + ex.map(function(e){ var d = new Date(e.t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' Z — ' + esc(e.n); }).join('<br>') + '</div>';
+    if (ex.length) h += '<h4>En cours <small>— ' + ex.length + ' imprévu(s)</small></h4><div class="nt">' + ex.map(function(e){ var d = new Date(e.t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' Z — ' + esc(e.n) + (e.artificiel ? ' <b style="color:#ffd54a">[TEST ARTIFICIEL]</b>' : ''); }).join('<br>') + '</div>';
     h += '<h4>⚡ Incidents liés à la météo préparée</h4><div class="ch">';
     M.INCS.forEach(function(x){ var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]]; if (!ok) return;
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + '" data-inc="' + x[0] + '"><span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></span></button>'; });
@@ -142,6 +146,7 @@ const EXT = String.raw`(function(){
       try { M.setLoc(l); } catch (er) {} openP(); return; }
     var c = t.closest('[data-chip]'); if (c) { try { M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
+    var wm = t.closest('[data-wxmode]'); if (wm) { try { M.mode(wm.checked ? 'instructeur' : 'coherent'); } catch (er) {} openP(); return; }
     var im = t.closest('[data-imp]'); if (im) { try { M.imprevu(im.dataset.imp); } catch (er) {} openP(); return; }
     if (t.closest('[data-impclr]')) { try { M.clearImprevus(); } catch (er) {} openP(); return; }
     if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.reel(); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
