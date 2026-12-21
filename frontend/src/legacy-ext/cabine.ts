@@ -188,7 +188,7 @@ function clearArt(){ Object.keys(CB.art).forEach(function(id){ dropArt(CB.art[id
 // Une ronde toutes les trois heures simulées. Les phases non adaptées et la consigne ceinture suspendent les déplacements.
 var patrol = { mission:null, airStart:null, lastClock:null, h:null, g:null, t:0, period:-1, z:0, done:false };
 function dropPatrol(){ if (patrol.h) { if (patrol.h.obj.parent) patrol.h.obj.parent.remove(patrol.h.obj); if (window.__PS_HUMAN__) __PS_HUMAN__.drop(patrol.h); } patrol.h = null; patrol.g = null; }
-function serviceAllowed(){ try { return cruiseState() && !(SYS.belts === true || SYS.belts === 'ON' || SYS.belts === 'AUTO') && !(window.__PS_BOARDING__ && __PS_BOARDING__.active); } catch (e) { return false; } }
+function serviceAllowed(){ try { return !(window.__PS_MASK__ && __PS_MASK__.on) && cruiseState() &&   /* OBS-03 : masques tombés, service interrompu */ !(SYS.belts === true || SYS.belts === 'ON' || SYS.belts === 'AUTO') && !(window.__PS_BOARDING__ && __PS_BOARDING__.active); } catch (e) { return false; } }
 function serviceTick(){ try {
   var clock = typeof simMs === 'number' ? simMs : 0, mission = typeof MI !== 'undefined' ? MI : null, S2 = CB.seats, now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - patrol.t) / 1000)); patrol.t = now;
   if (mission !== patrol.mission || (patrol.lastClock != null && clock < patrol.lastClock - 60000)) { dropPatrol(); patrol.mission = mission; patrol.airStart = null; patrol.period = -1; patrol.done = false; }
