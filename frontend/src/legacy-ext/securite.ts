@@ -24,18 +24,36 @@ var JAUNE = new T.MeshStandardMaterial({ color: 0xf2c400, roughness: 0.55 }), RO
   TUYAU = new T.MeshStandardMaterial({ color: 0xe8e2c8, roughness: 0.7 });
 function err(e){ SE.err = String(e && e.message || e); }
 function os(h){ if (h.__os) return h.__os; var B = {}; h.obj.traverse(function(o){ if (o.isBone) B[o.name] = o; }); return (h.__os = B); }
-/* repère du personnage (le modèle regarde vers −z local) exprimé dans un os (même principe que teteRepos de humains.ts), pris à la pose courante */
+/* repère du personnage (avant +z, gauche +x) exprimé dans un os (même principe que teteRepos de humains.ts), pris à la pose courante */
 function repere(h, os1){ var b = os(h)[os1]; if (!b) return null; h.obj.updateMatrixWorld(true); var bq = b.getWorldQuaternion(new T.Quaternion()), bs = b.getWorldScale(new T.Vector3());
   return { b: b, q: bq.invert().multiply(h.obj.getWorldQuaternion(new T.Quaternion())), k: h.obj.scale.y / bs.x }; }
 
-/* ---------- gilet de sauvetage : deux boudins avant, col autour du cou, sangle de taille ---------- */
-function gilet(h){ if (h.gilet) return h.gilet; var R = repere(h, 'spine_03') || repere(h, 'spine_02'); if (!R) return null; var g = new T.Group();
-  [-1, 1].forEach(function(s){ var l = new T.Mesh(new T.SphereGeometry(1, 14, 10), JAUNE); l.scale.set(0.085, 0.16, 0.05); l.position.set(s * 0.075, 0.03, -0.125); g.add(l); });
-  var col = new T.Mesh(new T.TorusGeometry(0.095, 0.035, 8, 20), JAUNE); col.rotation.x = Math.PI / 2 - 0.25; col.position.set(0, 0.2, -0.02); g.add(col);
-  var sg = new T.Mesh(new T.TorusGeometry(0.16, 0.008, 4, 24), NOIR); sg.rotation.x = Math.PI / 2; sg.scale.set(1, 0.72, 1); sg.position.set(0, -0.16, -0.02); g.add(sg);
-  [-1, 1].forEach(function(s){ var t = new T.Mesh(new T.BoxGeometry(0.012, 0.06, 0.008), ROUGE); t.position.set(s * 0.05, -0.12, -0.16); g.add(t); });   /* poignées rouges de gonflage */
-  g.position.set(0, 0, 0); g.quaternion.copy(R.q); g.scale.setScalar(R.k); R.b.add(g); g.userData.gonfle = 0; g.visible = false; h.gilet = g; return g; }
-function gonfler(g, k){ if (!g) return; g.userData.gonfle = k; g.children.forEach(function(c, i){ if (i < 2) { c.scale.set(0.085 + 0.03 * k, 0.16 + 0.03 * k, 0.05 + 0.06 * k); c.position.z = -(0.125 + 0.03 * k); } }); }
+/* ---------- gilet de sauvetage (modèle des gilets d'avion de ligne : deux chambres avant reliées par un col autour du cou,
+   sangle de taille, poignées rouges de percussion, embouts buccaux, bandes réfléchissantes [RÉFÉRENCÉ, notices de sécurité publiques ;
+   dimensions ESTIMÉ]). Repère : l'avant du corps est +z, la gauche +x (vérifié sur le squelette : pieds en +z, os « _l » en +x).
+   À bord il reste PLAT (non gonflé, consigne) ; gonflé seulement après un amerrissage ou à la démonstration. ---------- */
+var REFL = new T.MeshStandardMaterial({ color: 0xd9dde2, metalness: 0.5, roughness: 0.3 });
+function gilet(h){ if (h.gilet) return h.gilet; var R = repere(h, 'spine_03') || repere(h, 'spine_02'); if (!R) return null; var g = new T.Group(); g.name = 'gilet';
+  var lobes = [];
+  [-1, 1].forEach(function(s){
+    var l = new T.Mesh(new T.SphereGeometry(1, 18, 12), JAUNE); l.userData.s = s; g.add(l); lobes.push(l);
+    var r = new T.Mesh(new T.BoxGeometry(0.05, 0.012, 0.004), REFL); r.userData.refl = s; g.add(r);                       /* bande réfléchissante */
+    var t = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.05, 6), ROUGE); t.userData.tab = s; g.add(t);               /* poignée de percussion */
+    var m = new T.Mesh(new T.CylinderGeometry(0.004, 0.004, 0.07, 6), new T.MeshStandardMaterial({ color: 0x2a2a2a })); m.userData.emb = s; g.add(m);   /* embout buccal */
+    var b = new T.Mesh(new T.BoxGeometry(0.03, 0.12, 0.012), JAUNE); b.userData.bret = s; g.add(b);                       /* bretelle vers le col */
+  });
+  var col = new T.Mesh(new T.TorusGeometry(0.075, 0.016, 8, 28, Math.PI * 1.35), JAUNE); col.userData.col = 1; g.add(col);   /* col (ouvert devant) */
+  var sg = new T.Mesh(new T.TorusGeometry(0.15, 0.006, 4, 32), NOIR); sg.rotation.x = Math.PI / 2; sg.scale.set(1.05, 0.78, 1); sg.position.set(0, -0.2, -0.04); g.add(sg);   /* sangle de taille */
+  var bk = new T.Mesh(new T.BoxGeometry(0.035, 0.02, 0.012), NOIR); bk.position.set(0, -0.2, 0.135); g.add(bk);             /* boucle */
+  g.quaternion.copy(R.q); g.scale.setScalar(R.k); R.b.add(g); g.visible = false; h.gilet = g; gonfler(g, 0); return g; }
+function gonfler(g, k){ if (!g) return; g.userData.gonfle = k; var z0 = 0.118 + 0.025 * k;
+  g.children.forEach(function(c){ var d = c.userData;
+    if (d.s) { c.scale.set(0.068 + 0.02 * k, 0.12 + 0.02 * k, 0.016 + 0.05 * k); c.position.set(d.s * 0.072, -0.02, z0); c.rotation.z = -d.s * 0.12; }
+    else if (d.refl) c.position.set(d.refl * 0.075, 0.03, z0 + 0.018 + 0.05 * k);
+    else if (d.tab) c.position.set(d.tab * 0.07, -0.16, z0 + 0.01 + 0.03 * k);
+    else if (d.emb) { c.position.set(d.emb * 0.035, 0.1, z0 + 0.012 + 0.04 * k); c.rotation.x = 0.3; }
+    else if (d.bret) { c.position.set(d.bret * 0.065, 0.14, 0.06 + 0.02 * k); c.rotation.x = -0.6; }
+    else if (d.col) { c.geometry.dispose(); c.geometry = new T.TorusGeometry(0.075 + 0.012 * k, 0.016 + 0.03 * k, 8, 28, Math.PI * 1.35); c.rotation.set(Math.PI / 2, 0, -Math.PI * 0.175 + Math.PI / 2); c.position.set(0, 0.2, -0.01); } }); }
 
 /* ---------- objets tenus en main ---------- */
 function enMain(h, cote, fab){ var b = os(h)['hand_' + cote]; if (!b) return null; var R = repere(h, 'hand_' + cote), g = new T.Group(); fab(g); if (R) { g.quaternion.copy(R.q); g.scale.setScalar(R.k); }
@@ -81,7 +99,7 @@ function postes(){ var C = CABIN.cam(), A2 = (C.aisles && C.aisles.length ? C.ai
   if (A2.length < 2) { P.push([A2[0], z1], [A2[0], zMid]); } else A2.forEach(function(x){ P.push([x, z1], [x, zMid]); });
   return { P: P, floor: C.floor != null ? C.floor : C.y - 1.62 }; }
 function creerPnc(){ var HU = window.__PS_HUMAN__; if (!HU || !HU.ready()) { if (HU) HU.load(); return false; } var S2 = __PS_CAB2__.seats, L = postes(); SE.pnc = [];
-  L.P.forEach(function(p, i){ var h = HU.make({ sex: i % 3 === 1 ? 'm' : 'f', crew: true, seed: 0.23 + i * 0.17 }); if (!h) return; var o = h.obj; o.position.set(p[0], L.floor, p[1]); o.rotation.y = Math.PI;   /* le modèle regarde vers −z local : demi-tour pour faire face aux passagers (vers l'arrière) */
+  L.P.forEach(function(p, i){ var h = HU.make({ sex: i % 3 === 1 ? 'm' : 'f', crew: true, seed: 0.23 + i * 0.17 }); if (!h) return; var o = h.obj; o.position.set(p[0], L.floor, p[1]); o.rotation.y = 0;   /* face aux passagers : les passagers sont tournés de π (cabine.ts, seatAnchor) ; vérifié par calcul (avant du navigant vers les rangées) */
     o.userData.tenueFixe = 1; o.userData.dehors = true; o.userData.nom = 'Équipage de cabine · démonstration de sécurité'; h.play('Idle_Loop', 0); S2.g.add(o);
     h.props = { ceinture: [enMain(h, 'l', ceintureG), enMain(h, 'r', ceintureD)], masque: [enMain(h, 'r', masqueG)], gilet: [enMain(h, 'r', giletG)], tel: [enMain(h, 'r', telG)] }; gilet(h);
     SE.pnc.push(h); }); return SE.pnc.length > 0; }
@@ -99,7 +117,7 @@ function tick(){ try {
   var E = ETAPES[i], u = (t - acc) / duree(E);
   if (i !== ET) { ET = i; SE.etape = E.k; dire('pnc', E.fr); setTimeout(function(){ if (SE.etat === 'en cours' && SE.etape === E.k) dire('pncEn', E.en); }, (E.fr.length / 15) * 1000);
     SE.pnc.forEach(function(h){ montrer(h, E.obj || ''); if (h.gilet) { h.gilet.visible = false; gonfler(h.gilet, 0); } }); }
-  SE.pnc.forEach(function(h){ var g = E.g(u), L = function(p){ return function(){ return h.obj.localToWorld(new T.Vector3(-p[0], p[1], -p[2])); }; };   /* points donnés face vers +z, gauche = +x : convertis dans le repère du modèle (face vers −z) */ h.targets = { arm_l: L(g.l), arm_r: L(g.r) };
+  SE.pnc.forEach(function(h){ var g = E.g(u), L = function(p){ return function(){ return h.obj.localToWorld(new T.Vector3(p[0], p[1], p[2])); }; };   /* repère du personnage : avant +z, gauche +x */ h.targets = { arm_l: L(g.l), arm_r: L(g.r) };
     if (E.k === 'gilet') { var on = u > 0.38; h.gilet.visible = on; montrer(h, on ? '' : 'gilet'); gonfler(h.gilet, u > 0.72 ? Math.min(1, (u - 0.72) / 0.1) : 0); } });
 } catch (e) { err(e); } }
 /* déclenchement : au roulage vers la piste (au sol, moteur en marche, l'avion avance), une fois par vol */
@@ -120,7 +138,7 @@ function gilets(){ try { var s = situation(), H = window.__PS_HUMAN__ && __PS_HU
   SE.gilets = n; } catch (e) { err(e); } }
 
 /* ---------- bouton dans la vue Cabine ---------- */
-setInterval(function(){ try { var nav = document.getElementById('cabnav'); if (!nav || nav.querySelector('[data-secu]')) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.secu = '1';
+setInterval(function(){ try { var nav = document.getElementById('cabnav'), ex = nav && nav.querySelector('[data-secu]'); if (ex) { ex.hidden = !/^(a320|a350|b777)$/.test(ACK); return; } if (!nav) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.secu = '1';
   b.textContent = '🦺 Démo sécurité'; b.title = 'Démonstration de sécurité par l\'équipage de cabine'; b.style.cssText = 'width:auto;min-width:46px;padding:0 10px;font:700 13px "Barlow Condensed",sans-serif';
   b.onclick = function(e){ e.stopPropagation(); if (!SE.lancer()) { try { flash(eligible() ? 'Démonstration déjà en cours ou personnages en chargement' : 'Démonstration de sécurité : A320, A350 et 777', 'am'); } catch (er) {} } };
   nav.appendChild(b); } catch (e) {} }, 1500);

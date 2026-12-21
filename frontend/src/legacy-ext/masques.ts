@@ -73,8 +73,17 @@ function cabine(){
   INS.door.instanceMatrix.needsUpdate = INS.cup.instanceMatrix.needsUpdate = INS.tube.instanceMatrix.needsUpdate = true;
   passagers(S2, H);
 }
+/* 21/12/2026 (auteur : formes réalistes) : coque bucco-nasale arrondie (profil de révolution), embout de raccord, sac réservoir
+   transparent et élastique, au lieu d'un simple cylindre [formes ESTIMÉ d'après les masques passagers publics]. */
+function coqueG(){ var P = [], i; for (i = 0; i <= 10; i++) { var t = i / 10, r = 0.018 + 0.034 * Math.sin(t * Math.PI / 2), y = -0.036 + 0.072 * (1 - Math.cos(t * Math.PI / 2)); P.push(new THREE.Vector2(r, y)); }
+  P.push(new THREE.Vector2(0.054, 0.04)); var g = new THREE.LatheGeometry(P, 22); g.rotateX(-Math.PI / 2); return g; }
+function masque3D(){ var cup = new THREE.Mesh(coqueG(), new THREE.MeshLambertMaterial({ color: JAUNE, side: THREE.DoubleSide }));
+  var emb = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, 0.02, 10), new THREE.MeshLambertMaterial({ color: 0xd9a81f })); emb.rotation.x = Math.PI / 2; emb.position.z = -0.045; cup.add(emb);
+  var sac = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 10), new THREE.MeshLambertMaterial({ color: 0xcfe9d8, transparent: true, opacity: 0.45, depthWrite: false })); sac.scale.set(0.03, 0.06, 0.02); sac.position.set(0, -0.08, -0.05); cup.add(sac);
+  var el = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.0025, 4, 24, Math.PI), new THREE.MeshLambertMaterial({ color: 0x1d1d1d })); el.rotation.y = Math.PI / 2; el.position.z = 0.03; cup.add(el);
+  return cup; }
 function construire(S2){ var n = S2.seats.length; G = new THREE.Group(); G.name = 'masques-oxygene'; S2.g.add(G);
-  var cupG = new THREE.CylinderGeometry(0.048, 0.034, 0.07, 14, 1, true); cupG.rotateX(Math.PI / 2);
+  var cupG = coqueG();
   var tubeG = new THREE.CylinderGeometry(0.004, 0.004, 1, 6); tubeG.translate(0, 0, 0);
   var doorG = new THREE.BoxGeometry(0.22, 0.012, 0.10); doorG.translate(0, 0, 0.05);
   function inst(g, m){ var x = new THREE.InstancedMesh(g, m, n); x.frustumCulled = false; G.add(x); return x; }
@@ -88,7 +97,7 @@ function enfant(p){ return p && p.k && p.k.charAt(0) === 'c'; }
 function passagers(S2, H){ var CB = window.__PS_CAB2__, list = CB.list || [], par = {}; list.forEach(function(p){ par[p.id] = p; });
   Object.keys(HOOK).forEach(function(id){ if (!CB.art[id] || CB.art[id] !== HOOK[id].h) { var k = HOOK[id]; if (k.cup.parent) k.cup.parent.remove(k.cup); if (k.tube.parent) k.tube.parent.remove(k.tube); delete HOOK[id]; } });
   Object.keys(CB.art).forEach(function(id){ var h = CB.art[id], p = par[id]; if (!p || HOOK[id]) return;
-    var cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.034, 0.07, 14, 1, true), new THREE.MeshLambertMaterial({ color: JAUNE, side: THREE.DoubleSide })); cup.geometry.rotateX(Math.PI / 2);
+    var cup = masque3D();
     var tube = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 6), new THREE.MeshBasicMaterial({ color: TUBE, transparent: true, opacity: 0.55, depthWrite: false }));
     G.add(cup); G.add(tube); var st = MK.pax[id] || (MK.pax[id] = { ph: 'attente', d: 1.4 + seed(p.n + '|' + id) * 3.2, enfant: enfant(p), t: 0 });
     HOOK[id] = { h: h, p: p, cup: cup, tube: tube, st: st }; });

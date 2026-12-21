@@ -31,7 +31,7 @@ function list(k){
   var f = fullOf(k); if (MISSIONS[f]) out.push({ key: f, n: MISSIONS[f].n, d: MISSIONS[f].d, full: true });
   var fwK = keys.filter(function(x){ return AC[x].kind === 'fw' && !AC[x].sep; }), rwK = keys.filter(function(x){ return AC[x].kind !== 'fw'; });
   Object.keys(MISSIONS).forEach(function(key){ var m = MISSIONS[key];
-    if ((/^full|^parcours/.test(key) && !/^full-777/.test(key)) || fulls[key] || m.soon || m.link || /^sc-/.test(key)) return;   /* 21/12 : les scénarios ne sont plus dans les parcours, ils ont leur rubrique en tête du simulateur */
+    if ((/^full|^parcours/.test(key) && !/^full-(777|lj60)/.test(key)) || fulls[key] || m.soon || m.link || /^sc-/.test(key)) return;   /* 21/12 : les scénarios ne sont plus dans les parcours, ils ont leur rubrique en tête du simulateur */
     var ks = m.acs ? m.acs.filter(function(x){ return AC[x]; }) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
     if (AC[k].ownMis && m.ac !== k) return;   // appareil militaire : ses propres missions seulement
     if (ks.indexOf(k) >= 0) out.push({ key: key, n: m.n, d: m.d, full: false }); });

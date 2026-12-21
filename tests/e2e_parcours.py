@@ -44,8 +44,9 @@ with sync_playwright() as p:
         pg.screenshot(path=str(OUT / f'pro_parcours_liste_{tag}.png'))
         pg.click('.pcard[href="#/parcours/full-fw"]'); pg.wait_for_selector('.accard')
         names = pg.locator('.accard b').all_text_contents()
-        check(f'[{tag}] parcours avion complet : fiches A320 et Learjet 60 (les autres ont leur propre parcours)', names == ['Airbus A320-200', 'Learjet 60'], str(names))
-        check(f'[{tag}] chaque fiche de choix a sa vignette', pg.locator('.accard .aclogo img').count() == 2)
+        # 21/12/2026 (auteur, 19:26) : le Learjet 60 a désormais ses propres parcours complets (learjet.ts) ; full-fw ne concerne plus que l'A320
+        check(f'[{tag}] parcours avion complet : fiche A320 (les autres ont leur propre parcours)', names == ['Airbus A320-200'], str(names))
+        check(f'[{tag}] chaque fiche de choix a sa vignette', pg.locator('.accard .aclogo img').count() == len(names))
         pg.goto(URL + '#/parcours/sc-eng'); pg.wait_for_selector('.accard')
         check(f'[{tag}] scénario « panne moteur » : 8 appareils au choix', pg.locator('.accard').count() == 8)
         pg.goto(URL + '#/parcours/full-fw'); pg.wait_for_selector('.accard')

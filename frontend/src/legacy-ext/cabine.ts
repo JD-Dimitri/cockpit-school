@@ -148,7 +148,9 @@ function setActivity(h, p, S2, clock){
   var sd = seedOf(p.n + '|' + p.id), night = !!(typeof SKY !== 'undefined' && SKY.u && SKY.u.night && SKY.u.night.value > 0.35);
   var a = cabinActivity(sd, clock, night, cruiseState());
   if (h.activity === a) return;
-  h.activity = a; h.obj.userData.activity = a; h.brace = a === 'securite';   /* position de sécurité : buste penché, mains vers le siège de devant (corps.ts) */
+  h.activity = a; h.obj.userData.activity = a; h.brace = a === 'securite';   /* 21/12 (auteur : « leurs têtes ne doivent pas traverser le siège ») : penchée réduite quand le pas des sièges est court ;
+     en classe économique (≈ 0,76 m) la tête s'arrête contre le dossier de devant au lieu de le traverser [ESTIMÉ] */
+  if (h.brace) { var dd = S2 && S2.dimensions, pt = dd && dd.pitch ? Math.min.apply(null, Object.keys(dd.pitch).map(function(c){ return dd.pitch[c]; })) : 1; try { var cz = p.cls || (p.s && p.s.cls); if (cz && dd.pitch[cz]) pt = dd.pitch[cz]; } catch (e) {} h.braceK = Math.max(0.4, Math.min(1, (pt - 0.6) / 0.5)); }   /* position de sécurité : buste penché, mains vers le siège de devant (corps.ts) */
   h.play(a === 'calme' && sd > 0.6 ? 'Sitting_Nodding_Loop' : 'Sitting_Idle_Loop', 0.5);
   h.obj.userData.sleep = a === 'repos' || a === 'couverture';
   h.mixer.timeScale = a === 'securite' ? 0 : a === 'repos' || a === 'couverture' ? 0.45 + sd * 0.2 : 0.8 + sd * 0.35;

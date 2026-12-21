@@ -134,6 +134,78 @@
    "elev": 2
   }
  },
+ "full-lj60-ele": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Austin → North Eleuthera (Bahamas) · Learjet 60",
+  "d": "La route de l'étude N722BD (Learjet 60, 1er novembre 2026), volée normalement : l'accident n'est pas rejoué. Stationnement à Austin, tour avion, mise en route, décollage 36L, croisière ≈ FL410 au-dessus du golfe du Mexique et de la Floride, arrivée piste 25 à North Eleuthera (≈ 2 000 km, ≈ 2 h 45).",
+  "full": true,
+  "dep": "KAUS",
+  "depRw": "36L",
+  "dest": "MYEH",
+  "destRw": "25",
+  "start": {
+   "lat": 30.182551,
+   "lon": -97.680857,
+   "hdg": 89,
+   "elev": 165
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-pbi": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Austin → Palm Beach · Learjet 60",
+  "d": "Stationnement à Austin, tour avion, mise en route, décollage 36L, croisière ≈ FL410 au-dessus du golfe du Mexique, descente au-dessus des Everglades, arrivée piste 10L à Palm Beach (≈ 1 800 km, ≈ 2 h 30).",
+  "full": true,
+  "dep": "KAUS",
+  "depRw": "36L",
+  "dest": "KPBI",
+  "destRw": "10L",
+  "start": {
+   "lat": 30.182551,
+   "lon": -97.680857,
+   "hdg": 89,
+   "elev": 165
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-teb": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet New York-Teterboro → Palm Beach · Learjet 60",
+  "d": "L'aéroport d'affaires de New York. Décollage piste 19 de Teterboro, croisière le long de la côte Atlantique, arrivée piste 10L à Palm Beach (≈ 1 650 km, ≈ 2 h 15).",
+  "full": true,
+  "dep": "KTEB",
+  "depRw": "19",
+  "dest": "KPBI",
+  "destRw": "10L",
+  "start": {
+   "lat": 40.855064,
+   "lon": -74.056549,
+   "hdg": 273,
+   "elev": 3
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-nce": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Paris-Le Bourget → Nice · Learjet 60",
+  "d": "Le premier aéroport d'affaires d'Europe. Décollage piste 25 du Bourget, croisière ≈ FL390 au-dessus de la Bourgogne et des Alpes, arrivée piste 04L à Nice-Côte d'Azur, au bord de la mer (≈ 690 km, ≈ 1 h 10).",
+  "full": true,
+  "dep": "LFPB",
+  "depRw": "25",
+  "dest": "LFMN",
+  "destRw": "04L",
+  "start": {
+   "lat": 48.971146,
+   "lon": 2.455587,
+   "hdg": 338,
+   "elev": 66
+  },
+  "aircraft": "lj60"
+ },
  "af-cdg-run": {
   "fw": true,
   "ac": "b777",

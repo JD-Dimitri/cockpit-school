@@ -6,6 +6,13 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 21/12/2026 à 21:15 (Europe/Paris)
+
+- Réalisé : parcours Learjet 60 (4, `learjet.ts`), aéroports du bloc Aéroports, bâtiment d'affaires et escalier ; gilets et masques réalistes ; navigants de la démonstration tournés vers les passagers (vérifié par calcul) ; mouvements des membres adoucis (`corps.ts`) ; tête en position de sécurité limitée par le pas des sièges (`cabine.ts`, `corps.ts`).
+- Tests : parity_flight 20/20, e2e_parcours (attente mise à jour : le Learjet 60 a ses propres parcours, décision de l'auteur du 21/12 19:26), e2e_fiche_lancement 4/4, e2e_assis 23/23, corps_penetration OK, cabine_geometry OK.
+- Restes : voir `docs/pro/OBS_REGISTRE.md`, ajouts du 21/12 (nuit) : PERSO-01 en cours, REALISME-01, PHYSIQUE-01, CRASH-01, VITRES-LJ, unité d'altitude du bloc Aéroports ; audio N722BD attendu.
+- Prochaine action : VITRES-LJ, puis REALISME-01 par lots (tracteur, véhicules, nez du Learjet).
+
 ## Bilan du 21/12/2026 à 19:00 (Europe/Paris)
 
 - Projet : COCKPIT SCHOOL SIMULATOR PRO · dépôt JD-Dimitri/cockpit-school · branche `pro/fondations-pedagogie` · dernier commit : voir `git log -1`.
