@@ -79,7 +79,7 @@ function trous(dk, DECK){ var sh = new THREE.Shape(); sh.moveTo(DECK[0][0], DECK
   var g = new THREE.ExtrudeGeometry(sh, { depth: 2.5, bevelEnabled: false }); dk.geometry.dispose(); dk.geometry = g; }
 /* ---------- équipe de pont : silhouettes en tenue de pont (gilet, casque cranial, lunettes, protège-oreilles) ---------- */
 var TENUES = { jaune: [0xf2c200, 'Directeur de pont d\'envol (« chien jaune »)'], vert: [0x2f9a3e, 'Catapultes et brins d\'arrêt'], rouge: [0xc8242b, 'Sécurité incendie, armement'], violet: [0x7a3fb0, 'Carburant'],
-  bleu: [0x2a5fb8, 'Manutention, tracteurs, cales'], marron: [0x7a4a24, 'Mécanicien, chef d\'avion'], blanc: [0xeeeeee, 'Sécurité, officier d\'appontage, médical'] };
+  bleu: [0x2a5fb8, 'Manutention, tracteurs, cales'], marron: [0x5a3618, 'Mécanicien, chef d\'avion'], blanc: [0xeeeeee, 'Sécurité, officier d\'appontage, médical'] };
 var PEAU = [0xe0b18f, 0xc68d6b, 0x9a6648, 0x6e452e, 0xf0c8a8];
 function marin(t, k){ var c = TENUES[t][0], g = new THREE.Group(), jer = M(c, { roughness: 0.9 }), pant = M(t === 'marron' ? 0x4a3a2a : 0x2a3340), peau = M(PEAU[k % PEAU.length]), noir = M(0x15171a);
   [-0.11, 0.11].forEach(function(x){ var l = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 8), pant); at(l, x, 0.47, 0); g.add(l); var f = B(0.12, 0.08, 0.27, noir); at(f, x, 0.04, -0.05); g.add(f); });
@@ -127,8 +127,8 @@ function avia(deckY){ var g = new THREE.Group(), x0 = 26, z0 = -22.5, y0 = deckY
   var fond = B(0.2, 4.8, 25, M(0x9aa2a8)); at(fond, x0 + 4.5, y0 + 2.45, z0); g.add(fond);
   var av = B(8.8, 4.8, 0.2, M(0x9aa2a8)); at(av, x0, y0 + 2.45, z0 - 12.5); g.add(av);
   for (var i = 0; i < 5; i++) { var c = B(1.6, 1.0, 0.8, SOMBRE); at(c, x0 - 3.2, y0 + 0.6, z0 - 9 + i * 4.2); g.add(c);
-    var e = B(1.3, 0.7, 0.05, new THREE.MeshBasicMaterial({ color: [0x2c6a8a, 0x2f7d4a, 0x6a5a2a, 0x2c6a8a, 0x4a3a7a][i] })); e.rotation.x = -0.45; at(e, x0 - 3.2, y0 + 1.25, z0 - 9 + i * 4.2 - 0.1); g.add(e);
-    var s = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.5, 10), M(0x1f2328)); at(s, x0 - 1.9, y0 + 0.45, z0 - 9 + i * 4.2); g.add(s); }
+    var e = B(1.3, 0.7, 0.05, new THREE.MeshBasicMaterial({ color: [0x2c6a8a, 0x2f7d4a, 0x6a5a2a, 0x2c6a8a, 0x4a3a7a][i] })); e.rotation.x = 0.45; at(e, x0 - 3.2, y0 + 1.25, z0 - 9 + i * 4.2 + 0.36); g.add(e);
+    var s = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.51, 12), M(0x1f2328)); at(s, x0 - 3.2, y0 + 0.355, z0 - 9 + i * 4.2 + 1.45);   /* opérateur face aux vitres (−z), écran côté opérateur ; assise à 0,51 m */ g.add(s); }
   /* table du pont : maquette du pont d'envol avec ses pastilles (méthode décrite publiquement) */ var tb = B(2.2, 0.9, 5.5, M(0x6d5a44)); at(tb, x0 + 1.5, y0 + 0.45, z0 + 6); g.add(tb);
   var pt = B(1.6, 0.02, 5, M(0x5a6066)); at(pt, x0 + 1.5, y0 + 0.91, z0 + 6); g.add(pt);
   for (var k = 0; k < 9; k++) { var j = B(0.12, 0.05, 0.16, new THREE.MeshBasicMaterial({ color: [0x3fae4f, 0xd8c13a, 0xc0392b][k % 3] })); at(j, x0 + 1.1 + (k % 3) * 0.35, y0 + 0.94, z0 + 4 + Math.floor(k / 3) * 1.4); g.add(j); }
@@ -146,16 +146,49 @@ P3.complete = function(g, PA, X){ var dY = PA.deck, DECK = window.__PS_RAFALE__ 
   /* intérieurs (visibles seulement depuis l'intérieur) */ var hg = hangar(dY); g.add(hg); P3.hangar = hg; var av = avia(dY); g.add(av); P3.avia = av;
   try { var RF2 = window.__PS_RAFALE__; if (RF2 && RF2.rafaleModel) [[-5, -48, 30], [9, -32, -30], [-5, -14, 30], [9, 24, -30], [-5, 40, 30], [9, 54, -30]].forEach(function(p){ var r = RF2.rafaleModel(); r.position.set(hg.userData.xc + p[0], hg.userData.y0 + 1.95, p[1]); r.rotation.y = p[2] * D2; hg.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
   [['marron', -9, -38], ['bleu', -8, -20], ['marron', 13, -28], ['bleu', 6, 36], ['marron', -9, 60], ['jaune', 12, 10], ['bleu', 13, 44], ['marron', -2, 72]].forEach(function(p, i){ var m = marin(p[0], i + 3); at(m, hg.userData.xc + p[1], hg.userData.y0, p[2]); m.rotation.y = i; hg.add(m); P3.equipe.push(m); });
-  [[-3.2, -9], [-3.2, -4.8], [-3.2, -0.6], [1.5, 6]].forEach(function(p, i){ var m = marin(i === 3 ? 'jaune' : 'blanc', i + 7); at(m, av.userData.x0 + p[0] + (i < 3 ? 1.1 : 0), av.userData.y0, av.userData.z0 + p[1]); m.rotation.y = i < 3 ? Math.PI / 2 : 0; if (i < 3) m.scale.y = 0.78; av.add(m); P3.equipe.push(m); });
-  P3.stats = compter(); P3.g = g; };
+  [[-3.2, -9], [-3.2, -4.8], [-3.2, -0.6], [1.5, 6]].forEach(function(p, i){ var m = marin(i === 3 ? 'jaune' : 'blanc', i + 7); at(m, av.userData.x0 + p[0], av.userData.y0 + 0.1, av.userData.z0 + p[1] + (i < 3 ? 1.08 : 0)); m.rotation.y = 0; if (i < 3) { m.scale.y = 0.78; m.userData.assis = true; } av.add(m); P3.equipe.push(m); });
+  P3.stats = compter(); P3.g = g; vivants(); };
 function mkNum(t, h){ var c = document.createElement('canvas'); c.width = 256; c.height = 256; var x = c.getContext('2d'); x.fillStyle = '#e9ecef'; x.font = '900 190px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 136);
   return new THREE.Mesh(new THREE.PlaneGeometry(h, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); }
 function compter(){ var o = { pont: 0, hangar: 0, avia: 0, parTenue: {} }; P3.equipe.forEach(function(m){ var w = m.parent === P3.hangar ? 'hangar' : m.parent === P3.avia ? 'avia' : 'pont'; o[w]++; var t = m.userData.t; o.parTenue[t] = (o.parTenue[t] || 0) + 1; }); return o; }
+/* ---------- personnages articulés (auteur, 21/12/2026 07:29 : « Tu dois créer les mêmes personnages que pour l'avion ») ----------
+   Mêmes personnages que la cabine et le poste (humains.ts : squelette, animations, mains, cinématique inverse de corps.ts), habillés
+   en tenue de pont : maillot de la couleur de la fonction, gilet à bandes réfléchissantes, casque « cranial » de la même couleur avec
+   coquilles anti-bruit et lunettes ; les silhouettes en blocs ne restent qu'en secours (personnages pas encore chargés ou carte
+   graphique insuffisante). Gestes : directeur de pont = bras levés qui alternent, officier d'appontage = bras tendu vers l'avant,
+   passerelle aviation = assis aux consoles. Téléphones mobiles et appareils pauvres : 24 personnages articulés au plus (les plus utiles). */
+var POSES = ['Idle_Loop', 'Idle_LookAround_Loop', 'Idle_Loop', 'Idle_FoldArms_Loop'];
+function casque(h, t){ var R = h.obj.userData.teteRepos, hd = null; h.obj.traverse(function(o){ if (!hd && o.isBone && o.name === 'Head') hd = o; }); if (!R || !hd) return;
+  var g = new THREE.Group(), c = TENUES[t][0], coq = M(c, { roughness: 0.55, metalness: 0.05 }), noir = M(0x141619, { roughness: 0.5 });
+  var s = new THREE.Mesh(new THREE.SphereGeometry(0.132, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), coq); s.scale.set(0.95, 1.0, 1.1); s.position.set(0, 0.075, -0.004); g.add(s);
+  var bord = new THREE.Mesh(new THREE.TorusGeometry(0.128, 0.008, 6, 30), coq); bord.rotation.x = Math.PI / 2; bord.scale.set(0.95, 1.1, 1); bord.position.set(0, 0.075, -0.004); g.add(bord);
+  [-1, 1].forEach(function(sd){ var ec = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.035, 16), noir); ec.rotation.z = Math.PI / 2; ec.position.set(sd * 0.093, 0.025, -0.01); g.add(ec);
+    var an = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.006, 5, 16, Math.PI * 0.55), noir); an.rotation.y = Math.PI / 2; an.rotation.z = Math.PI / 2 - 0.86; an.position.set(sd * 0.075, 0.07, -0.01); });
+  var bande = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.007, 5, 28, Math.PI * 1.1), noir); bande.rotation.set(0, 0, Math.PI * -0.05); bande.rotation.x = 0.15; bande.rotation.z = Math.PI + Math.PI * -0.05 + 0.0; bande.position.set(0, 0.105, 0.0); bande.rotation.order = 'YXZ'; bande.rotation.set(0.12, 0, Math.PI * 0.95 - Math.PI * 0.1); g.add(bande);
+  var lun = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.042, 0.03), M(0x2a3a4a, { metalness: 0.7, roughness: 0.15 })); lun.position.set(0, 0.11, 0.115); lun.rotation.x = -0.35; g.add(lun);
+  [-1, 1].forEach(function(sd){ var b = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.02, 0.05), M(0xdfe4e8, { emissive: 0x333333 })); b.position.set(sd * 0.05, 0.19, -0.02); g.add(b); });   /* bandes réfléchissantes du casque */
+  g.position.copy(R.p); g.quaternion.copy(R.q); g.scale.setScalar(R.k); hd.add(g); (h.obj.userData.cheveux || []).forEach(function(o){ o.visible = false; }); h.casque = g; }
+function vivant(m, k){ var HU = window.__PS_HUMAN__, u = m.userData, t = u.t, f = k % 6 === 4, assis = !!u.assis;
+  var h = HU.make({ sex: f ? 'f' : 'm', seed: (0.071 + k * 0.1373) % 1, top: TENUES[t][0], pants: t === 'marron' ? 0x3a2e22 : 0x1f2733, shoes: 0x18140f, hairStyle: f ? 'buns' : 'buzzed' }); if (!h) return null;
+  var o = h.obj; o.position.copy(m.position); if (!assis) o.position.y = m.position.y; o.rotation.y = m.rotation.y + Math.PI;   /* silhouette : face vers −z ; personnage : face vers +z */
+  o.userData.tenueFixe = 1; o.userData.dehors = !assis;   /* « dehors » : gestes résolus jusqu'à 40 m de la caméra (corps.ts) */ o.userData.t = t; o.userData.geste = u.geste; o.userData.nom = 'Équipe de pont · ' + TENUES[t][1];
+  if (h.mat && h.mat.userData.uCoat) { h.mat.userData.uCoat.value = 0.35; h.mat.userData.uBand.value = 1; }
+  if (assis) { o.userData.seatFloor = m.position.y; h.play('Sitting_Idle_Loop', 0); } else h.play(u.geste ? 'Idle_Loop' : POSES[k % POSES.length], 0);
+  try { casque(h, t); } catch (e) { P3.err = 'casque : ' + (e && e.message || e); }
+  var L = function(x, y, z){ return o.localToWorld(new THREE.Vector3(x, y, z)); }, ph = k * 1.7;
+  if (u.geste === 'signal') h.targets = { arm_l: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(0.42, 1.62 + 0.3 * a, 0.18); }, arm_r: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(-0.42, 1.62 - 0.3 * a, 0.18); } };
+  else if (u.geste === 'lso') h.targets = { arm_r: function(){ return L(-0.2, 1.38, 0.5); } };
+  m.parent.add(o); m.visible = false; m.userData.h = h; return h; }
+function vivants(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { if (!P3.attente) { P3.attente = 1; HU.onReady(function(){ P3.attente = 0; vivants(); }); } return; }
+  var max = HU.LOWMEM ? 24 : 999, n = 0, ord = P3.equipe.slice().sort(function(a, b){ return (b.userData.geste ? 1 : 0) - (a.userData.geste ? 1 : 0); });
+  ord.forEach(function(m, i){ if (m.userData.h || n >= max) return; try { if (vivant(m, P3.equipe.indexOf(m))) n++; } catch (e) { P3.err = 'personnage : ' + (e && e.message || e); } });
+  P3.articules = P3.equipe.filter(function(m){ return m.userData.h; }).length; }
+P3.vivants = vivants;
 /* ---------- animation : gestes, radars, ascenseurs, intérieurs visibles seulement de l'intérieur ---------- */
 var t0 = performance.now();
 function anim(){ try { var R = window.__PS_RAFALE__, PA = R && R.PA; if (!PA || !PA.mesh || !PA.mesh.visible || !P3.g) return; var t = (performance.now() - t0) / 1000;
   (P3.radars || []).forEach(function(r, i){ r.rotation.y = t * (i ? 2.4 : 1.1); });
-  P3.equipe.forEach(function(m){ var u = m.userData, b = u.bras; if (!b) return; var ph = u.ph + t;
+  P3.equipe.forEach(function(m){ var u = m.userData, b = u.bras; if (!b || u.h) return; var ph = u.ph + t;
     if (u.geste === 'signal') { b[0].rotation.z = -1.2 - 0.6 * Math.sin(ph * 2.2); b[1].rotation.z = 1.2 + 0.6 * Math.sin(ph * 2.2); }
     else if (u.geste === 'lso') { b[1].rotation.x = -1.3; b[0].rotation.z = -0.15; }
     else { b[0].rotation.x = 0.08 * Math.sin(ph * 0.7); b[1].rotation.x = -0.08 * Math.sin(ph * 0.7); } });
@@ -164,7 +197,7 @@ function anim(){ try { var R = window.__PS_RAFALE__, PA = R && R.PA; if (!PA || 
 } catch (e) { P3.err = String(e && e.message || e); } }
 setInterval(anim, 40);
 /* ---------- visites : caméras placées dans le repère du navire ---------- */
-var VUES = { ensemble: { p: [-150, 70, 210], c: [0, 10, -10] }, pont: { p: [-6, 18.3, 112], c: [8, 17, -60] }, avia: { p: [29.6, 25.3, -32], c: [-14, 15.5, 22] }, hangar: { p: [3.5, 11.2, 77], c: [3.5, 9.3, -40] }, passerelle: { p: [26, 30.6, -29], c: [0, 16.5, -140] } };
+var VUES = { equipe: { p: [-4, 18.2, -58], c: [4, 17.2, -72] }, ensemble: { p: [-150, 70, 210], c: [0, 10, -10] }, pont: { p: [-6, 18.3, 112], c: [8, 17, -60] }, avia: { p: [29.6, 25.3, -32], c: [-14, 15.5, 22] }, hangar: { p: [3.5, 11.2, 77], c: [3.5, 9.3, -40] }, passerelle: { p: [26, 30.6, -29], c: [0, 16.5, -140] } };
 P3.vues = Object.keys(VUES);
 P3.voir = function(k){ P3.vue = VUES[k] ? k : null; try { if (P3.vue && typeof setView === 'function' && view !== 'ext') setView('ext'); } catch (e) {} };
 /* la caméra de visite est posée juste avant le rendu : d'autres modules la déplacent après placeCamera (constaté : +6 m dans le hangar) */
@@ -194,7 +227,7 @@ var bt = document.createElement('button'); bt.id = 'ps-pab'; bt.type = 'button';
 var pn = document.createElement('div'); pn.id = 'ps-pap'; document.body.appendChild(pn);
 function rendre(){ var R = window.__PS_RAFALE__, c = R && R.config ? R.config() : { zone: 'iroise', hdg: 250, kt: 15 }, s = P3.stats || compter();
   var h = '<button class="x" data-pa="fermer">✕</button><b>Porte-avions Charles-de-Gaulle (R91)</b>'
-    + '<h4>Visiter</h4>' + [['ensemble', 'Vue d\'ensemble'], ['pont', 'Pont d\'envol'], ['passerelle', 'Passerelle de navigation'], ['avia', 'Passerelle aviation'], ['hangar', 'Hangar']].map(function(v){ return '<button data-vue="' + v[0] + '"' + (P3.vue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '<button data-vue="">Vue normale</button>'
+    + '<h4>Visiter</h4>' + [['ensemble', 'Vue d\'ensemble'], ['pont', 'Pont d\'envol'], ['equipe', 'Équipe de pont (de près)'], ['passerelle', 'Passerelle de navigation'], ['avia', 'Passerelle aviation'], ['hangar', 'Hangar']].map(function(v){ return '<button data-vue="' + v[0] + '"' + (P3.vue === v[0] ? ' class="on"' : '') + '>' + v[1] + '</button>'; }).join('') + '<button data-vue="">Vue normale</button>'
     + '<div class="nt">Glisser horizontalement pour tourner le regard.</div>'
     + '<h4>Ascenseurs (36 t)</h4><button data-asc="0">Ascenseur 1 ' + (P3.asc[0] && P3.asc[0].userData.cible === 'bas' ? '▲ monter' : '▼ descendre') + '</button><button data-asc="1">Ascenseur 2 ' + (P3.asc[1] && P3.asc[1].userData.cible === 'bas' ? '▲ monter' : '▼ descendre') + '</button>'
     + '<h4>Configuration [SIMULÉ]</h4><label>Zone <select data-cfg="zone">' + Object.keys(ZONES).map(function(k){ return '<option value="' + k + '"' + (c.zone === k ? ' selected' : '') + '>' + esc(ZONES[k][0]) + '</option>'; }).join('') + '<option value="libre"' + (c.zone === 'libre' ? ' selected' : '') + '>Position libre</option></select></label>'
