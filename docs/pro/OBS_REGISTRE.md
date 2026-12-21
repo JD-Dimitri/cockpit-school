@@ -50,3 +50,11 @@ Pour chaque observation, renseigner : capture, cause trouvée, fichiers, tests, 
 
 ## Blocage relevé le 20/12/2026
 - Modèles 3D sous licence libre (GRA-3D-01, OBS-10) : l'environnement de développement de cette session n'atteint que les registres de paquets ; aucun téléchargement de modèle GLB n'a été possible. À faire depuis le PC de l'auteur, licence notée dans `LICENCES_MODELES_3D.md`.
+
+## Ajouts du 21/12/2026
+- MENU-PARCOURS-01 — Fiche de l'appareil : « Parcours n » + sous-choix Pédagogique / Automatique, sans répéter le nom de l'appareil. IMPLÉMENTÉ (9b6495d). Reste : scénarios pédagogiques en tête du menu SIMULATEUR.
+- NUAGES-HORIZON-01 — Limite droite entre nuages et sol par temps couvert. CORRIGÉ (3492dbf) : nappes jusqu'à 220 km, brume grise commune sous plafond.
+- NUAGES-FORMES-01 — Cumulus aux formes artificielles. AMÉLIORÉ (3492dbf) : textures calculées. Reste : volume réel (nuages volumétriques) hors de portée du rendu actuel.
+- RAFALE-VERRIERE-01 — Têtes au-dessus de la verrière. CORRIGÉ (3492dbf).
+- RAFALE-MONTEE-01 — Parcours n° 2 montée rapide à haute altitude. IMPLÉMENTÉ (1e66578).
+- KOUROU-01 — Base de Kourou et lancements de fusées : proposé en projet séparé (comme COCKPIT OCEAN SCHOOL), en partageant le globe, l'atmosphère et le ciel. NON COMMENCÉ, décision de l'auteur attendue.
