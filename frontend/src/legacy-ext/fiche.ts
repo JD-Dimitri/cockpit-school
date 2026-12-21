@@ -31,7 +31,7 @@ function list(k){
   var f = fullOf(k); if (MISSIONS[f]) out.push({ key: f, n: MISSIONS[f].n, d: MISSIONS[f].d, full: true });
   var fwK = keys.filter(function(x){ return AC[x].kind === 'fw' && !AC[x].sep; }), rwK = keys.filter(function(x){ return AC[x].kind !== 'fw'; });
   Object.keys(MISSIONS).forEach(function(key){ var m = MISSIONS[key];
-    if ((/^full|^parcours/.test(key) && !/^full-777/.test(key)) || fulls[key] || m.soon || m.link) return;
+    if ((/^full|^parcours/.test(key) && !/^full-777/.test(key)) || fulls[key] || m.soon || m.link || /^sc-/.test(key)) return;   /* 21/12 : les scénarios ne sont plus dans les parcours, ils ont leur rubrique en tête du simulateur */
     var ks = m.acs ? m.acs.filter(function(x){ return AC[x]; }) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
     if (AC[k].ownMis && m.ac !== k) return;   // appareil militaire : ses propres missions seulement
     if (ks.indexOf(k) >= 0) out.push({ key: key, n: m.n, d: m.d, full: false }); });
@@ -89,6 +89,48 @@ function open(k){
   d.querySelectorAll('.go').forEach(function(b){ b.onclick = function(){ go(k, b.dataset.mi, b.dataset.mode); }; });
 }
 window.__PS_FICHE__ = open;
+/* ---------- rubrique SCÉNARIOS en tête du menu du simulateur (auteur, 21/12/2026 09:01 : « réorganiser tous les scénarios et les intégrer au
+   début du simulateur, mais pas dans les parcours eux-mêmes ») : reconstitutions historiques puis scénarios fictifs d'entraînement, chacun
+   avec ses appareils ; les missions-scénarios (sc-…) et les scénarios pédagogiques détaillés (avec débriefing) sont réunis ici. ---------- */
+var st2 = document.createElement('style');
+st2.textContent = '#ps-scn-top{margin:4px 0 14px;border:1px solid #7a2a24;border-radius:14px;padding:10px 12px;background:#1c1916}#ps-scn-top>h2{margin:0 0 2px}#ps-scn-top .sn{font-size:12.5px;opacity:.75;margin:0 0 8px}'
+ + '#ps-scn-top h3{font:700 13px Barlow Condensed,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff7a6e;margin:10px 0 6px}#ps-scn-top .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}'
+ + '#ps-scn-top .sc{border:1px solid #2b3d50;border-radius:12px;padding:9px 11px;background:#1d1b18;display:flex;flex-direction:column;gap:3px}#ps-scn-top .sc b{font-size:14px}#ps-scn-top .sc span{font-size:12px;opacity:.78}#ps-scn-top .sc small{font:700 10.5px Barlow Condensed,sans-serif;letter-spacing:.12em;color:#3fd0ff;text-transform:uppercase}'
+ + '#ps-scn-top .ab{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}#ps-scn-top .ab button{font:600 12.5px Inter,sans-serif;padding:6px 9px;border-radius:8px;border:1px solid #3fd0ff;background:#24221f;color:#fff;cursor:pointer}#ps-scn-top .ab button.d{border-color:#f0463a}'
+ + '#ps-scn-top details>summary{cursor:pointer;list-style:none}#ps-scn-top details>summary::-webkit-details-marker{display:none}#ps-scn-top details>summary h2:after{content:" ▾";color:#ff7a6e}#ps-scn-top details:not([open])>summary h2:after{content:" ▸"}';
+document.head.appendChild(st2);
+var HIST = { 'sc-1549': 1, 'sc-9525': 1, 'sc-n722': 1, 'sc-s76': 1 }, LIEN = { 'sc-1549': 'US1549' };
+function acsOf(key){ var m = MISSIONS[key] || {}, keys = Object.keys(AC); var fwK = keys.filter(function(x){ return AC[x].kind === 'fw' && !AC[x].sep; }), rwK = keys.filter(function(x){ return AC[x].kind !== 'fw'; });
+  var mi = typeof MI_AC !== 'undefined' ? MI_AC[key] : null; return m.acs ? m.acs.filter(function(x){ return AC[x]; }) : mi ? [mi] : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : []; }
+function court(k){ return (AC[k] && AC[k].name || k).replace(/^(Airbus|Boeing|Dassault|Sikorsky|Robinson|Cessna)\s+/, '').replace(/\s*\(.*\)$/, ''); }
+function scnTop(){ var box = document.querySelector('#menu .box'); if (!box) return;
+  /* les missions-scénarios restent dans la liste d'origine (leurs boutons servent au lancement) mais n'y sont plus affichées */
+  var nomsSc = {}; Object.keys(MISSIONS).forEach(function(k){ if (/^sc-/.test(k)) nomsSc[MISSIONS[k].n] = 1; });
+  box.querySelectorAll('.m2-mis .m2-card').forEach(function(c){ var t = c.querySelector('b'); if (c.querySelector('[data-mi^="sc-"]') || (t && nomsSc[t.textContent])) c.style.display = 'none'; });
+  var h2 = box.querySelector('.m2-mis h2'); if (h2) h2.textContent = 'Missions et vols libres — un clic lance';
+  var S0 = []; try { S0 = SCNS || []; } catch (e) {}
+  var mk = Object.keys(MISSIONS).filter(function(k){ return /^sc-/.test(k); });
+  function carte(o){ return '<div class="sc"><small>' + o.tag + '</small><b>' + esc(o.n) + '</b>' + (o.d ? '<span>' + esc(String(o.d).slice(0, 190)) + (String(o.d).length > 190 ? '…' : '') + '</span>' : '') + '<div class="ab">' + o.b + '</div></div>'; }
+  function mis(k){ var m = MISSIONS[k], lk = LIEN[k] && S0.find(function(x){ return x.id === LIEN[k]; });
+    if (m.link || m.soon) return carte({ tag: HIST[k] ? 'Reconstitution' : 'Scénario fictif', n: m.n, d: m.d, b: m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener" style="color:#3fd0ff;font-size:12.5px">Ouvrir l\'étude ↗</a>' : '<span>À venir</span>' });
+    var nn = String(m.n).replace(/^Scénario fictif\s*·\s*/, ''); nn = nn.charAt(0).toUpperCase() + nn.slice(1);
+    return carte({ tag: HIST[k] ? 'Reconstitution' : 'Scénario fictif', n: nn, d: m.d, b: acsOf(k).map(function(a){ return '<button type="button" data-smi="' + k + '" data-sk="' + a + '">▶ ' + esc(court(a)) + '</button>'; }).join('') + (lk ? '<button type="button" class="d" data-scn="' + lk.id + '">▶ Version détaillée avec débriefing</button>' : '') }); }
+  function base(x){ var n = String(x.name), c = court(x.ac); return n.replace(new RegExp('\\s*·\\s*' + c.replace(/[-.()]/g, '.') + '\\s*$'), '').replace(/\s*·\s*(Boeing 777|A350-900|Learjet 60|Cessna 172)\s*$/, ''); }
+  function grp(list){ var G = [], ix = {}; list.forEach(function(x){ var b = base(x); if (ix[b] == null) { ix[b] = G.length; G.push({ n: b, d: x.context, cat: x.cat, L: [] }); } G[ix[b]].L.push(x); }); return G; }
+  function det(g){ return carte({ tag: g.cat === 'B' ? 'Reconstitution · débriefing' : 'Entraînement · débriefing', n: g.n, d: g.d, b: g.L.map(function(x){ return '<button type="button" class="d" data-scn="' + x.id + '">▶ ' + esc(court(x.ac)) + '</button>'; }).join('') }); }
+  var lies = {}; Object.keys(LIEN).forEach(function(k){ lies[LIEN[k]] = 1; });
+  var H = mk.filter(function(k){ return HIST[k]; }).map(mis).concat(grp(S0.filter(function(x){ return x.cat === 'B' && !lies[x.id]; })).map(det)),
+      F = mk.filter(function(k){ return !HIST[k]; }).map(mis).concat(grp(S0.filter(function(x){ return x.cat === 'A'; })).map(det));
+  var el = document.getElementById('ps-scn-top'), open0 = el ? el.querySelector('details').open : true;
+  if (!el) { el = document.createElement('section'); el.id = 'ps-scn-top'; var sub = box.querySelector('.sub'); if (sub && sub.parentNode === box) sub.after(el); else box.insertBefore(el, box.firstChild); }
+  el.innerHTML = '<details' + (open0 ? ' open' : '') + '><summary><h2>Scénarios — reconstitutions et urgences</h2></summary><p class="sn">Séparés des parcours : situations d\'entraînement (pannes, urgences) et reconstitutions d\'événements réels d\'après les rapports officiels. Une reconstitution n\'est jamais une reproduction exacte [SIMULÉ].</p>'
+    + '<h3>Reconstitutions historiques</h3><div class="sg">' + H.join('') + '</div><h3>Scénarios fictifs d\'entraînement</h3><div class="sg">' + F.join('') + '</div></details>';
+  el.querySelectorAll('[data-smi]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var t = box.querySelector('.m2-mis [data-mi="' + b.dataset.smi + '"][data-k="' + b.dataset.sk + '"]'); if (t) { BYP = 1; try { t.click(); } finally { BYP = 0; } } }; });
+  el.querySelectorAll('[data-scn]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); try { scnStart(b.dataset.scn); } catch (er) { console.warn('scénario', er); } }; });
+}
+try { if (typeof renderMenu === 'function') { var _rmS = renderMenu; renderMenu = function(){ var r = _rmS.apply(this, arguments); try { scnTop(); } catch (e) { console.warn('rubrique scénarios', e); } return r; }; setTimeout(function(){ try { scnTop(); } catch (e) {} }, 0); } } catch (e) {}
+window.__PS_SCNTOP__ = scnTop;
+
 /* Calculateur (24/11/2026) : bouton « 🧮 Calculatrice » de la barre ; la page affiche le module par-dessus le simulateur.
    Mode automatique (observation) → version « cours » ; vol libre et mode guidé → version « simulateur » et pause du vol,
    reprise à la fermeture (seulement si c'est le calculateur qui a mis en pause). Échange par messages (sans accès au cadre). */
