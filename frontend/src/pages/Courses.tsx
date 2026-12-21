@@ -169,7 +169,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
   );
   const autres = (
     <div className="pc-autres">
-      <p className="lead">Quatre cycles, du plus simple au plus exigeant, jusqu'au concours le plus sélectif. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
+      <p className="lead">Six cycles, du plus simple au plus exigeant, jusqu'aux concours les plus sélectifs. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
       <p><CoursCalc /></p>
       {P ? partBlock(P) : cycles.map((c) => (
         <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>

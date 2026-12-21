@@ -221,7 +221,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <h1>{t('u.cours')}</h1><p className="lead">{t('u.lead')}</p>
       <p>{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       <ul className="pc-ks">{carte('00', '#/cours/preparatoire', PREPARATOIRE)}{carte('01', '#/cours/meteo', METEO)}{carte('02', '#/cours/mathematiques')}{carte('03', '#/cours/liaison', LIAISON)}</ul>
-      <ul className="pc-ks"><li className="pc-k prep"><a href="#/cours/preparation"><b>{t('u.preparation')}</b><span>{t('u.preparationd')}</span></a></li></ul>
+      <ul className="pc-ks"><li className="pc-k prep"><a href="#/cours/preparation"><b>{t('u.preparation')}</b><span>{t('u.preparationd')}</span></a></li><li className="pc-k prep"><a href="#/cours/p5-intro"><b>{t('u.officier')}</b><span>{t('u.officierd')}</span></a></li></ul>
       <ul className="pc-ks mini">{[['entrainement', 'u.entrainement'], ['annexes', 'u.annexes'], ['glossaire', 'u.glossaire'], ['notes', 'u.notes'], ['pdf', 'u.pdf']].map(([h, k]) => <li key={h} className="pc-k"><a href={'#/cours/' + h}><b>{t(k)}</b></a></li>)}</ul>
       <h2 id="autres"><span className="pc-num">04</span> <span>{t('u.c04')}</span></h2><p className="sub">{t('u.c04d')}</p>
       {autres}

@@ -460,3 +460,11 @@ h1, h2, .titlebar h1, .titlebar h2 { letter-spacing: .06em; }
 .cd-e { border-left: 0; margin: 12px 0 34px; } .cd-e dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; } .cd-e dt { font-weight: 600; } .cd-e dd { margin: 0; }
 .cd-st { display: inline-block; margin: 0 0 8px; padding: 3px 10px; border-radius: 7px; border: 1px solid var(--line); font-size: 13px; font-weight: 600; } .cd-st[data-statut="observé"] { background: #ff5a4e; border-color: #ff5a4e; color: #150302; }
 @media (max-width: 860px) { .cd-v { grid-template-columns: minmax(0, 1fr); } .cd-fl { height: 70px; } .cd-fl::before { left: 50%; right: auto; top: 0; bottom: 9px; border-top: 0; border-left: 2px dashed #ff5a4e; } .cd-fl::after { right: auto; left: 50%; top: auto; bottom: 0; transform: translateX(-45%); border: 6px solid transparent; border-top: 10px solid #ff5a4e; border-bottom: 0; } .cd-n button { grid-template-columns: 1fr 64px 1fr; font-size: 13px; } .cd-e dl { grid-template-columns: 1fr; } }
+/* Cours V (21/12/2026) : exercices corrigés, encadrés « Dans la vraie vie », définitions, schémas */
+.course .body .ex{border:1px solid var(--line);border-left:4px solid #3fd0ff;border-radius:10px;padding:8px 12px;margin:12px 0;background:rgba(63,208,255,.05)}
+.course .body .ex details{margin-top:6px}.course .body .ex summary{cursor:pointer;font-weight:600;color:#1f7fa8;min-height:32px;display:flex;align-items:center}
+.course .body .ex .corr{border-top:1px dashed var(--line);margin-top:6px;padding-top:6px}
+.course .body .vv{border-left:4px solid #f0a020;background:rgba(240,160,32,.08);border-radius:10px;padding:8px 12px;margin:12px 0}
+.course .body .def{border:1px solid #7a8a9a;border-radius:10px;padding:8px 12px;margin:12px 0;background:rgba(122,138,154,.08)}
+.course .body .sch{margin:14px 0;text-align:center}.course .body .sch figcaption{font-size:13px;opacity:.8;margin-top:4px}
+.course .body pre{overflow-x:auto;background:rgba(0,0,0,.06);border-radius:8px;padding:10px;font-size:13px}

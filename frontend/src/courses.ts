@@ -6,6 +6,7 @@
  * - Cours III · Sélection ENAC (data/academy-3.json) : le concours élève pilote de ligne EPL/S et des épreuves d'entraînement (02/12/2026) ;
  * - Cours IV · Le vol de A à Z (data/academy-4.json, généré par tools/cours_vol.py) : les étapes numérotées de 0 à 28, un chapitre par document
  *   et un chapitre par équipement, tous les sigles expliqués (07/12/2026).
+ * - Cours V · Préparation scientifique officier (data/academy-5.json, généré par tools/cours_officier.py, 21/12/2026).
  * Un fichier absent (pas encore rédigé) donne simplement un cycle vide.
  */
 import { useEffect, useState } from 'react';
@@ -24,6 +25,8 @@ export const CYCLES: Omit<Cycle, 'parts'>[] = [
     d: 'À quoi ressemble une très forte sélection : le concours public d\'élève pilote de ligne de l\'ENAC (EPL/S, environ 14 places par an, étapes toutes éliminatoires) et des épreuves d\'entraînement au niveau réel.' },
   { id: 'IV', file: 'academy-4', title: 'Cours IV · Le vol de A à Z : étapes, documents, équipements',
     d: 'Le vol complet en 29 étapes numérotées de 0 (salle de préparation) à 28 (débarquement et débriefing) ; un chapitre par document du vol et un chapitre par équipement du poste, avec tous les sigles expliqués et des questions corrigées.' },
+  { id: 'V', file: 'academy-5', title: 'Cours V · Préparation scientifique officier (niveau classes préparatoires)',
+    d: 'Le niveau scientifique attendu d\'un futur officier pilote (voie des concours après classe préparatoire) : mathématiques, physique, chimie, sciences de l\'ingénieur, informatique et sciences du vivant appliquées au vol, puis des épreuves de synthèse. Cours détaillés avec schémas, cas concrets, exercices de difficulté croissante corrigés et QCM.' },
 ];
 
 export function useCourses(): { cycles: Cycle[] | null; error: string | null } {

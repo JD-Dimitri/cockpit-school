@@ -60,7 +60,7 @@ export function makeGlossary(win: any, data: Record<string, [string, string, str
   function mark(root: Element, o?: { once?: Set<string>; skip?: Set<string> }) {
     const w = doc.createTreeWalker(root, 4, { acceptNode: (n: Node) => {
       const p = (n as Text).parentElement;
-      if (!p || p.closest('.nogl,.gl,.glb,script,style,code,pre,input,textarea,button,a,h1,.notr')) return 2;
+      if (!p || p.closest('.nogl,.gl,.glb,script,style,code,pre,input,textarea,button,a,h1,.notr,svg')) return 2;
       return /[A-Za-z0-9]/.test(n.nodeValue || '') ? 1 : 2;
     } } as any);
     const list: Text[] = [];
