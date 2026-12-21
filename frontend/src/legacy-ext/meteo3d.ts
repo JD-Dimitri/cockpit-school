@@ -27,6 +27,21 @@ export const METEO3D_EXT = String.raw`(function(){
   function aEssuie(){ return SYS.wiper !== undefined || SYS.wiperL !== undefined; }   /* pas de commande d'essuie-glace sur cet appareil → pas de bras dessiné */
   function wiperRate(){ if (!aEssuie()) return 0; var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
   var SNOW = 0;
+  /* 21/12/2026 (auteur : « les essuie-glaces doivent être fonctionnels, mobiles, sur tous les avions ») : bras extérieurs des modèles 3D qui en ont
+     dans la réalité (A320, A350, 777, Learjet 60) animés par leur commande (WIPER OFF/SLOW/FAST, ou WIPER L/R OFF/LO/HI) : un aller-retour en 1,6 s
+     (lent) ou 0,9 s (rapide) [ESTIMÉ], arrêt en position de repos en bas de la vitre. En mode automatique, le simulateur les met en marche sous la
+     pluie et les arrête au sec. Le Cessna 172, le R44 et le Rafale n'ont pas d'essuie-glace (pas de bras dessiné). */
+  var EP = { L: 0, R: 0, on: { L: 0, R: 0 } };
+  function cmd(side){ var k = side === 'L' ? (SYS.wiperL !== undefined ? 'wiperL' : 'wiper') : (SYS.wiperR !== undefined ? 'wiperR' : 'wiper'), v = SYS[k] || 'OFF';
+    return { k: k, rate: /FAST|HI/.test(v) ? 1 / 0.9 : /SLOW|LO/.test(v) ? 1 / 1.6 : 0 }; }
+  function essuie(dt, rain){ var L = window.__PS_ESSUIE__; if (!L || !L.length) return;
+    try { if (typeof AUTO !== 'undefined' && AUTO.on && aEssuie()) { var want = rain > 0.15 ? (rain > 0.6 ? 'FAST' : 'SLOW') : 'OFF'; ['wiper', 'wiperL', 'wiperR'].forEach(function(k){ if (SYS[k] === undefined) return; var v = k === 'wiper' ? want : want === 'FAST' ? 'HI' : want === 'SLOW' ? 'LO' : 'OFF'; if (SYS[k] !== v) SYS[k] = v; }); } } catch (e) {}
+    var pw = true; try { if (typeof hasPower === 'function') pw = !!hasPower(); } catch (e) {}
+    ['L', 'R'].forEach(function(sd){ var c = cmd(sd), r = pw ? c.rate : 0;
+      if (r > 0) EP[sd] += dt * r; else if (EP[sd] % 1 > 0.001) EP[sd] = Math.min(Math.ceil(EP[sd]), EP[sd] + dt / 1.6); else EP[sd] = Math.round(EP[sd]); });   /* à l'arrêt : finit son balayage et se range */
+    L = window.__PS_ESSUIE__ = L.filter(function(o){ for (var p = o; p; p = p.parent) if (p === scene) return true; return false; });   /* bras des modèles remplacés : retirés de la liste */
+    L.forEach(function(o){ var u = o.userData.essuie; if (!u) return; var ph = EP[u.side] % 1, sw = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI); o.rotation.z = u.sd * (1.3 - 1.45 * sw); });
+    W.essuie = { L: +(EP.L % 1).toFixed(2), R: +(EP.R % 1).toFixed(2), bras: L.length }; }
   function draw(dt, rain, V){
     g.clearRect(0, 0, CW, CH);
     /* 16/12 19:35 : gouttes SOUS LA PLUIE seulement (aucune sans pluie), et en mouvement physique en vol [SIMULÉ] :
@@ -110,6 +125,7 @@ export const METEO3D_EXT = String.raw`(function(){
       W.drops = D.length;   /* compteur toujours à jour (il restait figé quand la vitre était sèche) */
       var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0;
       cbTick(night); cabinWindows(rain);
+      essuie(dt, rain);
     } catch (e) { if (!W.err) W.err = String(e && e.message || e); }
   };
 })();`;

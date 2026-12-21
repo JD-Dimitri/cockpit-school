@@ -19,6 +19,10 @@ const EXT = String.raw`(function(){
   function writer(src){ var m = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: T.DoubleSide });
     m.stencilWrite = true; m.stencilRef = REF; m.stencilFunc = T.AlwaysStencilFunc; m.stencilZPass = T.ReplaceStencilOp; m.stencilFail = T.KeepStencilOp; m.stencilZFail = T.KeepStencilOp; return m; }
   function tested(m, on){ if (m.__hubOn === on) return; m.__hubOn = on; m.stencilWrite = on; m.stencilRef = REF; m.stencilFunc = on ? T.NotEqualStencilFunc : T.AlwaysStencilFunc; m.stencilZPass = T.KeepStencilOp; m.stencilWriteMask = 0x00; m.needsUpdate = true; }
+  /* 21/12/2026 : vu de dehors, le poste (CK3D, poste 3D détaillé) et l'équipage ne se dessinent qu'à travers les vitres découpées (pochoir égal) :
+     le poste intérieur, un peu plus large que le nez extérieur, dépassait de la peau (plaques grises au-dessus du pare-brise). */
+  function parVitres(m, on){ if (!m || m.__vitOn === on) return; m.__vitOn = on; m.stencilWrite = on; m.stencilRef = REF; m.stencilFunc = on ? T.EqualStencilFunc : T.AlwaysStencilFunc; m.stencilZPass = T.KeepStencilOp; m.stencilWriteMask = 0x00; m.needsUpdate = true; }
+  function interieurParVitres(on){ [window.CK3D && CK3D.G, window.P3D && P3D.P, CREW && CREW.g].forEach(function(G){ if (G) G.traverse(function(o){ var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(function(m){ parVitres(m, on); }); }); }); }
   /* vitre : cadre clair, verre bleuté presque transparent, reflet en biais */
   function glassTex(round, out){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
     g.clearRect(0, 0, 64, 96);
@@ -365,7 +369,7 @@ const EXT = String.raw`(function(){
           if (!fcur) fcur = camera.position.clone(); fcur.lerp(want, 0.12); camera.position.copy(fcur); fx.lerp(tgt, 0.2); camera.lookAt(fx); d = 0; } }
       else fx.set(0, A.yOff || 0, 0);
       /* intérieur visible de dehors quand on est près (≤ 90 m) */
-      var near = ext && d < 90;
+      var near = ext && d < Math.max(90, ((A.ext && A.ext.len) || 30) * 3.2);   /* 21/12 : vitres du poste transparentes dans la vue extérieure par défaut (≈ 2,6 longueurs d'avion), gros porteurs compris */
       CAB.wins.forEach(function(o){ o.visible = v === 'cab'; });
       CAB.overs.forEach(function(o){ o.visible = v === 'cab'; });
       if (ACK === 'rafale' && window.CK3D) { CK3D.G.visible = false; fitPoste(); } // jamais de poste civil superposé au chasseur
@@ -376,6 +380,7 @@ const EXT = String.raw`(function(){
       EX.planes.forEach(function(o){ o.visible = near; }); EX.wins.forEach(function(o){ o.visible = near; }); EX.glass.forEach(function(o){ o.visible = ext; });
       EX.dark.forEach(function(o){ o.visible = !near; }); EX.cards.forEach(function(o){ o.visible = near; });
       EX.fus.forEach(function(o){ tested(o.material, near); });
+      try { var pv = near && v !== 'ck' && v !== 'cab' && v !== 'walk'; if (pv !== EX.parVit || (pv && (++EX.pvT || (EX.pvT = 1)) % 30 === 0)) { EX.parVit = pv; interieurParVitres(pv); } } catch (er) {}
       if (EX.nearCol !== near) { EX.nearCol = near; (EX.cols || []).forEach(function(c){ c.g.setAttribute('color', near ? c.near : c.far); }); }
       /* équipage du poste */
       if (CREW.g) { CREW.g.visible = (near || (v === 'ck' && ACK !== 'rafale')) && !!inFlight;

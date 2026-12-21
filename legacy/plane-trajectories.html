@@ -376,13 +376,15 @@ const earthMat=new THREE.ShaderMaterial({uniforms:earthU,
       vec3 tex=texture2D(dayT,vUv).rgb; float rl=clamp(vH/20.,0.,1.);
       vec3 land=mix(vec3(0.36,0.50,0.26),vec3(0.52,0.46,0.32),smoothstep(600.,1800.,vH)); land=mix(land,vec3(0.60,0.58,0.55),smoothstep(1800.,2700.,vH)); land=mix(land,vec3(0.93,0.95,0.97),smoothstep(3300.,3900.,vH));
       float sh=max(d,0.)*(0.55+0.75*vS);
-      vec3 day=mix(tex*(0.28+0.85*max(d,0.)),land*(0.42+0.8*sh),rl);
+      vec3 day0=tex*(0.28+0.85*max(d,0.)); vec3 day=mix(day0,land*(0.42+0.8*sh),rl);
       if(dOn>0.5){ float lo=vUv.x*360.-180., la=vUv.y*180.-90.; float nr=1.-smoothstep(5000.,30000.,vD);
         float wt=step(tex.r+tex.g,tex.b*1.7);                                   // eau d'après la texture (bleu dominant)
         vec2 mm=vec2((lo-pb.y)*111.32*cos(radians(la)),(la-pb.x)*110.57);       // km depuis l'origine de la pièce (reste dans la précision des GPU mobiles)
         float h=fract(hs2(floor(mm/vec2(0.42,0.29)))), g=0.9+0.2*fract(hs2(floor(mm/0.025)));     // parcellaire procédural + grain fin
         vec3 ft=h<0.33?vec3(0.78,0.93,0.62):h<0.66?vec3(1.22,1.12,0.80):vec3(1.0,1.02,0.9); day*=mix(vec3(1.),ft*g,nr*0.75*(1.-wt));
-        vec4 dm=texture2D(detT,vec2((lo-pb.y)/pb.w+0.5,(la-pb.x)/pb.z+0.5)); day=mix(day,dm.rgb*(0.35+0.75*max(d,0.)),dm.a); } vec3 nig=texture2D(nightT,vUv).rgb*1.25*lk+vec3(0.004,0.008,0.016);
+        vec4 dm=texture2D(detT,vec2((lo-pb.y)/pb.w+0.5,(la-pb.x)/pb.z+0.5)); day=mix(day,dm.rgb*(0.35+0.75*max(d,0.)),dm.a);
+        /* 21/12/2026 : bord de la pièce de terrain fondu dans le globe (avant : ligne droite et changement brutal de rendu, « zone floue », à environ 100 km) */
+        float ex=1.-abs(la-pb.x)/(pb.z*0.5), ey=1.-abs(lo-pb.y)/(pb.w*0.5); day=mix(day0,day,smoothstep(0.,0.35,min(ex,ey))); } vec3 nig=texture2D(nightT,vUv).rgb*1.25*lk+vec3(0.004,0.008,0.016);
       vec3 c=mix(nig,day,k); float f=1.-exp(-pow(vD/fogD,1.4)); gl_FragColor=vec4(mix(c,fogC,clamp(f,0.,0.93)),1.); }`});
 function sphereGrid(lat0,lat1,lon0,lon1,nLat,nLon,hFn,O){ const pos=[],uv=[],idx=[],hs=[]; O=O||[0,0,0];
   for(let i=0;i<=nLat;i++){ const la=lat0+(lat1-lat0)*i/nLat; for(let j=0;j<=nLon;j++){ const lo=lon0+(lon1-lon0)*j/nLon; const hh=hFn?hFn(la,lo):0; hs.push(hFn&&hh>-100&&typeof reliefAt==='function'?reliefAt(la,lo):0); const p=ecef(la,lo,hh); pos.push(p[0]-O[0],p[1]-O[1],p[2]-O[2]); uv.push((lo+180)/360,(la+90)/180); } }
@@ -416,7 +418,8 @@ function patchUpdate(lat,lon){ if(gcKm(lat,lon,PATCH.lat,PATCH.lon)<30) return; 
   const dl=0.9, dlo=0.9/Math.max(0.2,Math.cos(lat*D2R));
   const O=ecef(lat,lon,0); if(!PATCH.mat){ PATCH.mat=earthMat.clone(); PATCH.mat.uniforms=Object.assign({},earthU,{org:{value:new THREE.Vector3()}}); } PATCH.mat.uniforms.org.value.set(...O);   // mise à jour de la valeur (remplacer l'objet laissait l'ancienne origine dans le shader : terrain noir loin du départ)
   try{ const U=PATCH.mat.uniforms; if(!U.detT||U.detT===earthU.detT){ U.detT={value:null}; U.pb={value:new THREE.Vector4()}; U.dOn={value:1}; } if(U.detT.value) U.detT.value.dispose(); U.detT.value=detailMap(lat,lon,dl,dlo); U.pb.value.set(lat,lon,2*dl,2*dlo); U.dOn.value=1; }catch(e){}
-  PATCH.mesh=new THREE.Mesh(sphereGrid(lat-dl,lat+dl,lon-dlo,lon+dlo,120,120,elevAt,O),PATCH.mat); PATCH.mesh.position.set(...O); world.add(PATCH.mesh); }
+  const bordH=(la,lo)=>{ const e=Math.min(1-Math.abs(la-lat)/dl,1-Math.abs(lo-lon)/dlo), k=Math.max(0,Math.min(1,e/0.2)); return elevAt(la,lo)*k*k*(3-2*k); };   // relief ramené au niveau du globe sur les bords (pas de marche visible)
+  PATCH.mesh=new THREE.Mesh(sphereGrid(lat-dl,lat+dl,lon-dlo,lon+dlo,120,120,bordH,O),PATCH.mat); PATCH.mesh.position.set(...O); world.add(PATCH.mesh); }
 /* ---- pistes : marquages dessinés en canvas, balisage lumineux ---- */
 function rwTex(ra,rb,Lft,Wft){ const W=64,H=Math.min(4096,Math.round(W*Lft/Wft)),c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), u=H/Lft;
   g.fillStyle='#373532'; g.fillRect(0,0,W,H); g.fillStyle='#f0f0ea'; g.fillRect(2,0,2,H); g.fillRect(W-4,0,2,H);
@@ -4911,7 +4914,10 @@ function aoa(g,x,y,z,s){ const k=s||1, v=new T.Mesh(new T.BoxGeometry(0.01,0.06*
 function blade(g,x,y,z,h,ch,down){ const m=new T.Mesh(wing([{x:0,y:0,z:0,c:ch,t:.1},{x:0,y:(down?-1:1)*h,z:ch*0.55,c:ch*0.55,t:.1}]),mat(0xe6e9ec)); m.position.set(x,y,z); g.add(m); }
 function rect(g,pts){ const geo=new T.BufferGeometry().setFromPoints(pts.concat([pts[0]]).map(p=>new T.Vector3(...p))); g.add(new T.Line(geo,LINE)); }
 function sideDoor(g,x,y0,y1,z0,z1){ [-1,1].forEach(s=>{ if(s<0&&x<0) return; }); rect(g,[[x,y0,z0],[x,y0,z1],[x,y1,z1],[x,y1,z0]]); }
-function wiper(g,x,y,z,len){ const w=new T.Mesh(new T.BoxGeometry(0.03,len,0.02),DARK); w.position.set(x,y,z); w.rotation.z=x<0?0.35:-0.35; w.rotation.x=0.6; g.add(w); }
+function wiper(g,x,y,z,len){ /* 21/12/2026 : essuie-glace articulé (pivot au pied du bras, balayage dans le plan de la vitre), animé par meteo3d.ts selon la commande WIPER */
+  const sd=x<0?1:-1, pv=new T.Group(), geo=new T.BoxGeometry(0.03,len,0.02); geo.translate(0,len/2,0); const w=new T.Mesh(geo,DARK); pv.add(w);
+  const bl=new T.Mesh(new T.BoxGeometry(0.018,len*0.92,0.03),DARK); bl.position.set(-sd*0.02,len*0.5,0.012); pv.add(bl);
+  const c=new T.Vector3(0,len/2,0).applyEuler(new T.Euler(0.6,0,sd*0.35)); pv.position.set(x-c.x,y-c.y,z-c.z); pv.rotation.set(0.6,0,sd*1.3); pv.userData.essuie={sd,len,side:x<0?'L':'R'}; g.add(pv); (window.__PS_ESSUIE__=window.__PS_ESSUIE__||[]).push(pv); }
 function gearDoor(g,x,y,z,h,l,m){ const d=new T.Mesh(new T.BoxGeometry(0.03,h,l),m||mat(0xe3e7ea)); d.position.set(x,y,z); g.add(d); return d; }
 function taxiLight(g,x,y,z){ const l=new T.Mesh(new T.BoxGeometry(0.16,0.08,0.05),new T.MeshBasicMaterial({color:0xfff4d0})); l.position.set(x,y,z); g.add(l); }
 function heliHub(bl,nb,R,y,m){ const h=cyl(R*0.06,R*0.05,0.22,m||METAL,12); bl.add(h); for(let i=0;i<nb;i++){ const a=i*2*Math.PI/nb, r=R*0.08; bl.add(strut([Math.sin(a)*r,-0.32,Math.cos(a)*r],[Math.sin(a)*r,0,Math.cos(a)*r],0.012,METAL)); } }
