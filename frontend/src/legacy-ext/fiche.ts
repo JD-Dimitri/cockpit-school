@@ -18,7 +18,8 @@ st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,
  + '#ps-fiche h2{margin:10px 0 2px;font-size:22px}#ps-fiche .sub{opacity:.75;margin:0 0 8px}#ps-fiche h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#3fd0ff}'
  + '#ps-fiche table{width:100%;border-collapse:collapse}#ps-fiche th,#ps-fiche td{padding:5px 4px;border-bottom:1px solid #32302d;text-align:left;font-size:13px}#ps-fiche th{font-weight:500;opacity:.75}'
  + '#ps-fiche .go{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid #3fd0ff;background:#24221f;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}'
- + '#ps-fiche .go.full{border-color:#f0463a;background:#1c1a17}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}';
+ + '#ps-fiche .go.full{border-color:#f0463a;background:#1c1a17}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}'
+ + '#ps-fiche .pc{border:1px solid #2c3f52;border-radius:12px;padding:10px 12px 6px;margin:10px 0;background:#1d1b18}#ps-fiche .pc.full{border-color:#7a2a24}#ps-fiche .pc h4{margin:0 0 2px;font-size:15px;line-height:1.3}#ps-fiche .pc h4 .pn{color:#3fd0ff;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}#ps-fiche .pc.full h4 .pn{color:#ff7a6e}#ps-fiche .pc .pd{margin:2px 0 6px;font-size:12.5px;opacity:.78}#ps-fiche .pc .go{margin:5px 0 5px 10px;width:calc(100% - 10px);padding:9px 12px}#ps-fiche .pc .go b{color:#3fd0ff;margin-right:6px}';
 document.head.appendChild(st);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function n(v, u, d){ return v == null || isNaN(v) ? null : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d || 0 }) + (u ? ' ' + u : ''); }
@@ -54,6 +55,20 @@ function go(k, mi, mode){
   var b = fullOf(k) === mi ? document.querySelector('#c-ac [data-ac="' + k + '"]') : document.querySelector('.m2-mis [data-mi="' + mi + '"][data-k="' + k + '"]');
   close(); if (!b) return; BYP = 1; try { b.click(); } finally { BYP = 0; }
 }
+/* 21/12/2026 (auteur : « PARCOURS 1 / BOEING : → PÉDAGOGIQUE → automatique… ; on garde les descriptions mais on ne répète pas le nom
+   du même aéronef ») : un bloc par parcours, numéroté, avec ses modes en sous-choix ; le nom de l'appareil de la fiche est retiré des
+   intitulés et des descriptions (il est déjà en titre de la fiche). */
+var ALIAS = { a320: ['Airbus A320-200', 'A320-200', 'A320'], b777: ['Boeing 777-300ER', '777-300ER', 'Boeing 777', '777'], a350: ['Airbus A350-900', 'A350-900', 'A350'], lj60: ['Learjet 60'],
+  c172: ['Cessna 172P Skyhawk', 'Cessna 172P', 'Cessna 172', 'C172'], rafale: ['Dassault Rafale M (tandem simulé)', 'Dassault Rafale M', 'Rafale M', 'Rafale'], h125: ['Airbus H125 (AS350 B3)', 'Airbus H125', 'H125'],
+  r44: ['Robinson R44 Raven II', 'Robinson R44', 'R44'], s76: ['Sikorsky S-76B', 'S-76B', 'S-76'] };
+function rx(t){ return t.replace(new RegExp('[-.*+?^$' + '{}()|[\\]\\\\]', 'g'), '\\$&'); }
+function sans(txt, k){ var t = String(txt || ''), L = (ALIAS[k] || []).concat(AC[k] && AC[k].name ? [AC[k].name] : []).sort(function(a, b){ return b.length - a.length; });
+  t = t.replace(/^Parcours pilote complet\s*/i, '').replace(/^Parcours\s+/i, '');
+  L.forEach(function(a){ t = t.replace(new RegExp('(^|[\\s(·/,])' + rx(a) + '(?=[\\s.,·)/:]|$)', 'g'), '$1'); });
+  t = t.replace(/\(\s*\)/g, '').replace(/\s*·\s*(·\s*)+/g, ' · ').replace(/^[\s·\/,.:–-]+/, '').replace(/[\s·\/,:–-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/^\(([^)]*)\)\s*,?\s*/, '$1, ');
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+window.__PS_FICHE_SANS__ = sans;
 function open(k){
   var a = AC[k]; if (!a) return; close();
   var L = list(k), d = document.createElement('div'); d.id = 'ps-fiche'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Fiche ' + a.name);
@@ -61,12 +76,12 @@ function open(k){
     + (IMG[k] ? '<figure style="margin:0"><img src="' + IMG[k] + '" alt="' + esc(CRED[k] ? CRED[k].alt : '') + '"><figcaption>' + (CRED[k] ? '<a href="' + esc(CRED[k].url) + '" target="_blank" rel="noopener">' + esc(CRED[k].text) + '</a>' : 'Illustration générée, pas une photo') + '</figcaption></figure>' : '')
     + '<h2>' + esc(a.name) + '</h2><p class="sub">' + esc(a.sub) + '</p>'
     + '<table><tbody>' + rows(a).map(function(r){ return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>'
-    + '<h3>Choisissez votre vol</h3>'
-    + L.map(function(x){ return x.full
-        ? '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + ' · guidé<small>Pédagogique : étapes numérotées, actions guidées, calculs papier</small></button>'
-        + '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Observation : le simulateur fait tout le vol, vous regardez et écoutez</small></button>'
-        : '<button type="button" class="go" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + (x.d ? '<small>' + esc(String(x.d).slice(0, 140)) + '</small>' : '') + '</button>'
-        + (a.ownMis ? '<button type="button" class="go" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Le simulateur fait tout le vol, vous regardez</small></button>' : ''); }).join('')
+    + '<h3>Choisissez votre parcours</h3>'
+    + L.map(function(x){ x.full = x.full || /^full/.test(x.key); return x; }).sort(function(p, q){ return (q.full ? 1 : 0) - (p.full ? 1 : 0); }).map(function(x, i){ var m = MISSIONS[x.key] || {}, propre = x.full || m.ac === k, t = propre ? (sans(x.n, k) || x.n) : x.n, d = x.d ? (propre ? sans(x.d, k) : String(x.d)) : '', auto = x.full || a.ownMis;   /* parcours complets en tête ; nom de l'appareil retiré seulement des parcours propres à l'appareil (un scénario commun garde le nom de l'avion de l'événement réel) */
+        return '<section class="pc' + (x.full ? ' full' : '') + '"><h4><span class="pn">Parcours ' + (i + 1) + '</span>' + esc(t) + '</h4>' + (d ? '<p class="pd">' + esc(d.slice(0, 220)) + (d.length > 220 ? '…' : '') + '</p>' : '')
+          + '<button type="button" class="go' + (x.full ? ' full' : '') + '" data-mi="' + x.key + '" data-mode="guide"><b>→</b>Pédagogique<small>Étapes numérotées, actions guidées' + (x.full ? ', calculs papier' : '') + '</small></button>'
+          + (auto ? '<button type="button" class="go' + (x.full ? ' full' : '') + '" data-mi="' + x.key + '" data-mode="auto"><b>→</b>Automatique<small>Le simulateur fait tout le vol, vous regardez et écoutez</small></button>' : '')
+          + '</section>'; }).join('')
     + '<p class="note">Caractéristiques : réglages du simulateur [SIMULÉ], pas des données constructeur certifiées.</p></div>';
   document.body.appendChild(d); d.scrollTop = 0;
   d.querySelector('[data-x]').onclick = close;
