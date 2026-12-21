@@ -193,7 +193,7 @@ const EXT = String.raw`(function(){
     if (CREW.g) { scene.remove(CREW.g); if (CREW.art && window.__PS_HUMAN__) ['cap','fo'].forEach(function(k){ if(CREW.art[k]) __PS_HUMAN__.drop(CREW.art[k]); }); }
     var e = A.eye, g = new T.Group(); g.visible = false; scene.add(g);
     var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86, z = e[2] + 0.12;
-    var rear = ACK === 'rafale' ? [0, seatY + 0.06, z + 1.5] : [-e[0], seatY, z];
+    var rear = ACK === 'rafale' ? [0, seatY - 0.02, z + 1.5] : [-e[0], seatY, z];
     var mk = function(x, cl, k, hc, yy, zz){ return window.__PS_PERSON__([{ x: x, y: yy == null ? seatY : yy, z: zz == null ? z : zz, k: k, pose: 'assis', dir: -1, crew: true, pilot: true, cl: cl, hairc: hc }], g); };   // pilote : chemise blanche, cravate, épaulettes
     CREW.cap = mk(e[0], 0x1b2a49, sCap, sCap === 'f' ? 0x6b4a2b : 0x3a2a1e);                                       // commandant (siège de l'œil)
     CREW.fo = A.kind === 'rw' && /r44|h125/.test(ACK) ? null : mk(rear[0], 0x1b2a49, sFo, sFo === 'f' ? 0x6b4a2b : 0x2a2018, rear[1], rear[2]);   // variante Rafale biplace simulée : tandem, jamais côte à côte

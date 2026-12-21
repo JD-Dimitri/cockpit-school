@@ -226,8 +226,14 @@ const EXT = String.raw`(function(){
       /* 21/12 : au-dessus des sommets des nuages (au-delà de 9 km, plus de voile à 12 km), le ciel est dégagé, même si le temps est couvert au sol */
       try { bad *= Math.max(0, Math.min(1, (12000 - S.alt) / 3000)); } catch (e) {}
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
-      if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
-        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
+      /* 21/12/2026 : sous un plafond (BKN, OVC ou ciel invisible au-dessus de l'avion), la brume lointaine est grise et plus dense : le sol
+         lointain et la base des nuages se fondent dans le même gris à l'horizon (avant : brume bleutée, sol net, limite droite) */
+      var plaf = false; try { var AL = window.__PS_ATM__ ? __PS_ATM__.layers(S.lat, S.lon) : [], aFt = S.alt / FT; plaf = AL.some(function(l){ return /BKN|OVC|VV/.test(l.cov) && l.base > aFt; }); } catch (e) {}
+      if (scene.fog && (bad > 0 || plaf)) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : plaf ? 0x9aa1a8 : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, Math.max(plaf ? 0.85 : 0, bad * 1.1)));
+        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000, plaf ? 15000 : 1e9); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
+      /* 21/12/2026 : le sol (globe) prend la même brume que les nuages et les objets : sinon, par temps couvert, le sol restait net jusqu'à
+         l'horizon sous des nuages fondus dans le gris, et l'on voyait une limite droite entre les deux. */
+      if (scene.fog && (bad > 0 || plaf) && typeof earthU !== 'undefined') { earthU.fogC.value.copy(scene.fog.color); earthU.fogD.value = Math.min(earthU.fogD.value, plaf ? 6000 : scene.fog.far / 1.6); }   /* sous plafond : visibilité ≈ 15 km [ESTIMÉ] ; loi de Koschmieder, contraste ≈ 2 % à la visibilité */
       var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
       sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
       scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });

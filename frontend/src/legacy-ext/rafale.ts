@@ -168,8 +168,8 @@ function rafaleModel(){ var g = new THREE.Group(), L = {}, U = {};
   /* dos et épine dorsale */
   var spine = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 7.6), skin); spine.position.set(0, 0.55, 1.4); g.add(spine);
   /* Verrière tandem [SIMULÉ] : le Rafale M de série reste monoplace. */
-  var can = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass); can.scale.set(0.62, 0.77, 2.35); can.position.set(0, 0.45, -2.8); g.add(can); U.canopy = can;
-  var arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 24, Math.PI), blk); arc.position.set(0, 0.45, -2.8); arc.scale.set(1.16, 1.4, 1); g.add(arc);
+  var can = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass); can.scale.set(0.66, 0.93, 2.35);   /* 21/12 : verrière rehaussée, les têtes des deux pilotes (casque compris) restent sous la vitre */ can.position.set(0, 0.45, -2.8); g.add(can); U.canopy = can;
+  var arc = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 24, Math.PI), blk); arc.position.set(0, 0.45, -2.8); arc.scale.set(1.24, 1.72, 1); g.add(arc);
   /* Deux sièges fixés au repère local du fuselage, jamais dans la scène au niveau du sol. */
   U.seats = new THREE.Group(); U.seats.name = "rafale-tandem-seats";
   [-3.55, -2.05].forEach(function(z, i){ var y = i * 0.06, seat = new THREE.Group(); seat.name = i ? "rear-seat" : "front-seat"; seat.position.set(0, y, z);
