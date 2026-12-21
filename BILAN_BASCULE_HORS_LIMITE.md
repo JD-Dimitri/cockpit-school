@@ -9,7 +9,7 @@
 ## Bilan du 21/12/2026 à 19:00 (Europe/Paris)
 
 - Projet : COCKPIT SCHOOL SIMULATOR PRO · dépôt JD-Dimitri/cockpit-school · branche `pro/fondations-pedagogie` · dernier commit : voir `git log -1`.
-- Réalisé : OBS-04 démonstration de sécurité (`frontend/src/legacy-ext/securite.ts`) ; gilets de sauvetage portés dans les situations au-dessus de l'eau ; étude N722BD (Learjet 60) intégrée (`frontend/etudes/`, copiée par `build.mjs`, intégrée à la version autonome par `tools/standalone.py`). Moteur : `CABIN.cam()` expose `aisles`, `exits`, `floor`, `z0`, `zEnd` (ancre du correctif de `Simulator.tsx` mise à jour).
+- Réalisé : OBS-04 démonstration de sécurité (`frontend/src/legacy-ext/securite.ts`) ; gilets de sauvetage portés dans les situations au-dessus de l'eau ; étude N722BD (Learjet 60) intégrée (`frontend/etudes/`, copiée par `build.mjs`, intégrée à la version autonome par `tools/standalone.py`, ouverte hors ligne par `legacy-ext/etudes.ts` avec three.js r128 local et sans les polices distantes). Version autonome remise : COCKPIT_SCHOOL_PRO_21122026_v10.html. Moteur : `CABIN.cam()` expose `aisles`, `exits`, `floor`, `z0`, `zEnd` (ancre du correctif de `Simulator.tsx` mise à jour).
 - Tests exécutés : parity_flight 20/20, e2e_cabine3d 10/10, e2e_occupants 54/54, e2e_assis 23/23, cabine_geometry OK ; démonstration et gilets vérifiés sur A320 avec captures (`docs/pro/captures-20122026/secu_*`, `gilets_a320.png`).
 - CI GitHub : non vérifiée.
 - Restes : audio du vol N722BD (fichier attendu de l'auteur) ; démonstration à capturer sur A350 et 777 ; regard des passagers vers le navigant ; traductions des nouveaux textes ; OBS-03 test automatique des masques.

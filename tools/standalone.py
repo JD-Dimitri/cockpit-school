@@ -10,17 +10,11 @@ Intègre dans frontend/dist/index.html :
 Usage : python3 tools/standalone.py SORTIE.html [--three CHEMIN_three.min.js]
 À lancer après « node frontend/build.mjs ».
 """
-import base64, json, pathlib, sys
+import re, base64, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
 CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
-
-ETUDES_JS = r"""<script>(function(){ var E = window.parent && window.parent.__PT_ETUDES__; if (!E) return; var U = {};
-function url(h){ var m = /etudes\/[^?#]+/.exec(String(h || '')); h = m && m[0]; if (!h || !E[h]) return null;
-  if (!U[h]) { var b = atob(E[h]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); U[h] = URL.createObjectURL(new Blob([a], { type: 'text/html' })); } return U[h]; }
-var o = window.open; window.open = function(h){ var u = url(h); return u ? o.call(window, u, '_blank') : o.apply(window, arguments); };
-document.addEventListener('click', function(e){ var l = e.target.closest && e.target.closest('a[href*="etudes/"]'); if (!l) return; var u = url(l.getAttribute('href')); if (u) { e.preventDefault(); o.call(window, u, '_blank'); } }, true); })();</script>"""
 
 def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
@@ -42,10 +36,17 @@ def main():
         sys.exit('Balise three.js du CDN introuvable dans legacy/ : version autonome non construite.')
     legacy = legacy.replace(CDN_TAG, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
 
-    # études publiées à part (frontend/etudes) : intégrées au fichier ; un lien « etudes/… » s'ouvre depuis un Blob (pas de serveur)
-    etudes = {'etudes/' + f.name: base64.b64encode(f.read_bytes()).decode() for f in sorted((ROOT / 'frontend/etudes').glob('*.html'))}
-    i = legacy.rfind('</body>')
-    legacy = legacy[:i] + ETUDES_JS + legacy[i:]
+    # études publiées à part (frontend/etudes) : intégrées au fichier ; ouvertes par frontend/src/legacy-ext/etudes.ts (pas de serveur)
+    # three.js r128 et OrbitControls 0.128.0 des CDN remplacés par les mêmes versions locales : l'étude s'ouvre aussi hors ligne
+    orbit = three.parent.parent / 'examples/js/controls/OrbitControls.js'
+    def etude(f):
+        t = f.read_text(encoding='utf-8').replace(CDN_TAG, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
+        if orbit.exists():
+            t = t.replace('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>', '<script>' + orbit.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
+        # polices Google retirées (hors ligne, la feuille distante bloquait l'écriture de la page) : polices de repli du document
+        t = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?', '', t)
+        return base64.b64encode(t.encode('utf-8')).decode()
+    etudes = {'etudes/' + f.name: etude(f) for f in sorted((ROOT / 'frontend/etudes').glob('*.html'))}
     profil = arg('--profil').rsplit(':', 1) if arg('--profil') else None
     vols = [v for v in json.loads((ROOT / 'data/pdf/index.json').read_text(encoding='utf-8')) if v['id'] in ('preparatoire', 'meteo', 'liaison', 'annexes')]
     pdf = {'index': vols, 'files': {v['id']: base64.b64encode((ROOT / f"data/pdf/{v['id']}.pdf").read_bytes()).decode() for v in vols},
