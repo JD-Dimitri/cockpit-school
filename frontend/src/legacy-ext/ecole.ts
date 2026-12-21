@@ -153,7 +153,7 @@ function wakeStep(){ var W = E.wake, s = st(); if (!W || !s) return; var t = tsi
   if (t < 240) { var d = t < 45 ? 1900 * Math.pow(t / 45, 2) : 1900 + (t - 45) * 80, hgt = t < 45 ? 0 : (t - 45) * 80 * 0.07; if (t >= 45) W.pts.push({ d: d, h: hgt, t: t }); }
   var me = CAT[ack()] || 'M', box = $('ps-wake'), left = W.min * 60 - t;
   if (!box) { box = document.createElement('div'); box.id = 'ps-wake'; document.body.appendChild(box); }
-  box.hidden = t > W.min * 60 + 150 || !s.onGround && t > W.min * 60;
+  box.hidden = t > W.min * 60 + 150 || !s.onGround;   /* 21/12 : en vol, « attendre avant de décoller » n'a plus de sens */
   box.innerHTML = '🌀 Sillage ' + W.ld.t + ' (cat. ' + W.ld.c + ' → ' + me + ')<br>' + (left > 0 ? 'Attendre encore ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' avant de décoller' : 'Espacement respecté : décollage autorisé');
   /* décollage trop tôt : mise en garde et pénalité */
   if (left > 0 && s.onGround && s.V > 10 && s.thr > 0.5 && !W.warned) { W.warned = true; if (E.flight) E.flight.wakeBad = true; fl('Espacement de sillage non respecté (' + W.min + ' min requis)', 'red'); journal('Décollage commencé ' + Math.round(t) + ' s après le gros porteur : espacement de ' + W.min + ' min non respecté'); }

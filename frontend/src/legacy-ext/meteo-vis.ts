@@ -223,6 +223,8 @@ const EXT = String.raw`(function(){
       /* 13/12 : ciel cohérent avec les précipitations à l'avion (neige → ciel couvert gris, pas de ciel bleu ; pluie → gris) */
       var sn = wx.snow || 0; if (sn > 0.05) bad = Math.max(bad, 0.62 + Math.min(0.15, sn * 0.15)); if ((wx.rain || 0) > 0.15) bad = Math.max(bad, 0.45 + Math.min(0.2, wx.rain * 0.15)); if (wx.ts) bad = Math.max(bad, 0.6);
       bad = Math.min(0.85, bad);
+      /* 21/12 : au-dessus des sommets des nuages (au-delà de 9 km, plus de voile à 12 km), le ciel est dégagé, même si le temps est couvert au sol */
+      try { bad *= Math.max(0, Math.min(1, (12000 - S.alt) / 3000)); } catch (e) {}
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
       if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
         scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */

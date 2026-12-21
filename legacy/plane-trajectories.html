@@ -450,16 +450,20 @@ function buildAirport(code){ const a=APTS[code];
 }
 Object.keys(APTS).forEach(buildAirport);
 /* ---- ciel : dôme dégradé (soleil, altitude), étoiles ---- */
-SKY.u={sun:{value:new THREE.Vector3(0,1,0)},alt:{value:0},night:{value:0}};
+function isaPr(h){ h=Math.max(-500,h||0); return h<11000?Math.pow(1-2.25577e-5*h,5.25588):h<20000?0.22336*Math.exp(-(h-11000)/6341.6):0.054033*Math.pow(1+(h-20000)/216650,-34.1632); }   /* pression / pression au niveau de la mer, atmosphère type OACI (jusqu'à 32 km) [CALCULÉ] */
+SKY.u={sun:{value:new THREE.Vector3(0,1,0)},alt:{value:0},night:{value:0},pr:{value:1},dip:{value:0}};
 SKY.mesh=new THREE.Mesh(new THREE.SphereGeometry(1e5,48,24),new THREE.ShaderMaterial({uniforms:SKY.u,side:THREE.BackSide,depthWrite:false,depthTest:false,
   vertexShader:'varying vec3 vD; void main(){ vD=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader:`uniform vec3 sun; uniform float alt; varying vec3 vD;
+  fragmentShader:`uniform vec3 sun; uniform float alt, pr, dip; varying vec3 vD;
     void main(){ float se=sun.y; float day=smoothstep(-0.12,0.10,se); float tw=exp(-pow(se/0.12,2.))*(1.-smoothstep(0.2,1.,dot(normalize(vec3(vD.x,0.,vD.z)),normalize(vec3(sun.x,0.,sun.z)))*-1.+1.)*0.5);
-      float h=clamp(alt/15000.,0.,1.); float el=max(vD.y,-0.2);
-      vec3 zen=mix(vec3(0.24,0.50,0.85),vec3(0.07,0.20,0.48),h), hor=mix(vec3(0.72,0.83,0.92),vec3(0.55,0.70,0.88),h);
-      vec3 dc=mix(hor,zen,pow(clamp(el,0.,1.),0.55)); vec3 nc=mix(vec3(0.03,0.05,0.10),vec3(0.005,0.01,0.03),clamp(el,0.,1.));
+      float el=max(vD.y,-0.2), sd=sin(dip), e2=clamp((el+sd)/(1.+sd),0.,1.);
+      /* 21/12/2026 : ciel selon la masse d'air au-dessus de l'avion (pr = pression / pression au niveau de la mer, atmosphère type) [CALCULÉ].
+         Diffusion de Rayleigh : le zénith s'assombrit (le rouge d'abord, le bleu en dernier) ; la bande claire de l'horizon s'amincit et
+         s'abaisse avec l'horizon (dip). Vers 15 km : zénith bleu très foncé, pas noir ; le ciel ne devient noir qu'au-delà d'environ 30 à 40 km. */
+      vec3 zen=vec3(0.24,0.50,0.85)*vec3(pow(pr,1.1),pow(pr,0.9),pow(pr,0.55)), hor=mix(vec3(0.50,0.66,0.88),vec3(0.72,0.83,0.92),pr)*mix(0.85,1.,pr);
+      vec3 dc=mix(hor,zen,pow(e2,mix(0.16,0.55,pow(pr,0.6)))); vec3 nc=mix(vec3(0.03,0.05,0.10),vec3(0.005,0.01,0.03),clamp(el,0.,1.));
       vec3 c=mix(nc,dc,day)+vec3(1.0,0.45,0.15)*tw*0.55*(1.-clamp(el*4.,0.,1.));
-      float s=max(dot(vD,normalize(sun)),0.); c+=vec3(1.,0.95,0.8)*(pow(s,900.)*4.+pow(s,12.)*0.18*day);
+      float s=max(dot(vD,normalize(sun)),0.); c+=vec3(1.,0.95,0.8)*(pow(s,900.)*4.+pow(s,12.)*0.18*day*mix(0.3,1.,pr));
       gl_FragColor=vec4(c,1.); }`}));
 const skyScene=new THREE.Scene(); SKY.mesh.renderOrder=-10; skyScene.add(SKY.mesh);
 SKY.stars=(()=>{ const n=3000,a=new Float32Array(n*3); for(let i=0;i<n;i++){ const u=Math.random()*2-1,t=Math.random()*Math.PI*2,r=Math.sqrt(1-u*u); a.set([r*Math.cos(t)*9e4,u*9e4,r*Math.sin(t)*9e4],i*3); }
@@ -2885,7 +2889,7 @@ function placeWorld(){ const p=ecef(S.lat,S.lon,S.alt), b=enuBasis(S.lat,S.lon),
   const sl=sunLL(simMs), sE=ecef(sl.lat,sl.lon,0), n=Math.hypot(...sE), s=[sE[0]/n,sE[1]/n,sE[2]/n];
   earthU.sunDir.value.set(...s); if(PATCH.mat) PATCH.mat.uniforms.sunDir=earthU.sunDir;
   const sx=r0[0]*s[0]+r0[1]*s[1]+r0[2]*s[2], sy=r1[0]*s[0]+r1[1]*s[1]+r1[2]*s[2], sz=r2[0]*s[0]+r2[1]*s[1]+r2[2]*s[2];
-  SKY.u.sun.value.set(sx,sy,sz); SKY.u.alt.value=S.alt; const dip=Math.acos(RE/(RE+Math.max(0,S.alt))), night=clamp((-Math.sin(Math.asin(clamp(sy,-1,1))+dip)+0.02)/0.12,0,1);   /* V10.36 : vraie position du soleil + abaissement de l'horizon en altitude (le soleil reste visible plus longtemps en vol) */ SKY.u.night.value=night; SKY.stars.material.opacity=night*0.9;
+  SKY.u.sun.value.set(sx,sy,sz); SKY.u.alt.value=S.alt; SKY.u.pr.value=isaPr(S.alt); const dip=Math.acos(RE/(RE+Math.max(0,S.alt))); SKY.u.dip.value=dip; const night=clamp((-Math.sin(Math.asin(clamp(sy,-1,1))+dip)+0.02)/0.12,0,1);   /* V10.36 : vraie position du soleil + abaissement de l'horizon en altitude (le soleil reste visible plus longtemps en vol) */ SKY.u.night.value=night; SKY.stars.material.opacity=night*0.9;
   sunL.position.set(sx,sy,sz); sunL.intensity=0.15+0.85*(1-night); scene.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=0.25+0.7*(1-night); });
   const day=1-night, h=clamp(S.alt/15000,0,1); earthU.fogC.value.setRGB(0.04+0.66*day*(1-h*0.2),0.06+0.74*day*(1-h*0.15),0.11+0.79*day); earthU.fogD.value=60000+S.alt*9; earthU.lk.value=clamp(S.alt/25000,0.05,1); if(PATCH.mat){ PATCH.mat.uniforms.lk=earthU.lk; PATCH.mat.uniforms.fogC=earthU.fogC; PATCH.mat.uniforms.fogD=earthU.fogD; }
   RWL.forEach(p=>p.visible=night>0.4);

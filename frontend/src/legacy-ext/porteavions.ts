@@ -146,7 +146,7 @@ P3.complete = function(g, PA, X){ var dY = PA.deck, DECK = window.__PS_RAFALE__ 
   /* intérieurs (visibles seulement depuis l'intérieur) */ var hg = hangar(dY); g.add(hg); P3.hangar = hg; var av = avia(dY); g.add(av); P3.avia = av;
   try { var RF2 = window.__PS_RAFALE__; if (RF2 && RF2.rafaleModel) [[-5, -48, 30], [9, -32, -30], [-5, -14, 30], [9, 24, -30], [-5, 40, 30], [9, 54, -30]].forEach(function(p){ var r = RF2.rafaleModel(); r.position.set(hg.userData.xc + p[0], hg.userData.y0 + 1.95, p[1]); r.rotation.y = p[2] * D2; hg.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
   [['marron', -9, -38], ['bleu', -8, -20], ['marron', 13, -28], ['bleu', 6, 36], ['marron', -9, 60], ['jaune', 12, 10], ['bleu', 13, 44], ['marron', -2, 72]].forEach(function(p, i){ var m = marin(p[0], i + 3); at(m, hg.userData.xc + p[1], hg.userData.y0, p[2]); m.rotation.y = i; hg.add(m); P3.equipe.push(m); });
-  [[-3.2, -9], [-3.2, -4.8], [-3.2, -0.6], [1.5, 6]].forEach(function(p, i){ var m = marin(i === 3 ? 'jaune' : 'blanc', i + 7); at(m, av.userData.x0 + p[0], av.userData.y0 + 0.1, av.userData.z0 + p[1] + (i < 3 ? 1.08 : 0)); m.rotation.y = 0; if (i < 3) { m.scale.y = 0.78; m.userData.assis = true; } av.add(m); P3.equipe.push(m); });
+  [[-3.2, -9], [-3.2, -4.8], [-3.2, -0.6], [2.95, 6]].forEach(function(p, i){ var m = marin(i === 3 ? 'jaune' : 'blanc', i + 7); at(m, av.userData.x0 + p[0], av.userData.y0 + 0.1, av.userData.z0 + p[1] + (i < 3 ? 1.08 : 0)); m.rotation.y = i < 3 ? 0 : Math.PI / 2; if (i === 3) m.userData.geste = 'table';   /* handler debout au bord de la table du pont (et non au milieu), mains sur la maquette */ if (i < 3) { m.scale.y = 0.78; m.userData.assis = true; } av.add(m); P3.equipe.push(m); });
   P3.stats = compter(); P3.g = g; vivants(); };
 function mkNum(t, h){ var c = document.createElement('canvas'); c.width = 256; c.height = 256; var x = c.getContext('2d'); x.fillStyle = '#e9ecef'; x.font = '900 190px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 128, 136);
   return new THREE.Mesh(new THREE.PlaneGeometry(h, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); }
@@ -171,12 +171,13 @@ function casque(h, t){ var R = h.obj.userData.teteRepos, hd = null; h.obj.traver
 function vivant(m, k){ var HU = window.__PS_HUMAN__, u = m.userData, t = u.t, f = k % 6 === 4, assis = !!u.assis;
   var h = HU.make({ sex: f ? 'f' : 'm', seed: (0.071 + k * 0.1373) % 1, top: TENUES[t][0], pants: t === 'marron' ? 0x3a2e22 : 0x1f2733, shoes: 0x18140f, hairStyle: f ? 'buns' : 'buzzed' }); if (!h) return null;
   var o = h.obj; o.position.copy(m.position); if (!assis) o.position.y = m.position.y; o.rotation.y = m.rotation.y + Math.PI;   /* silhouette : face vers −z ; personnage : face vers +z */
-  o.userData.tenueFixe = 1; o.userData.dehors = !assis;   /* « dehors » : gestes résolus jusqu'à 40 m de la caméra (corps.ts) */ o.userData.t = t; o.userData.geste = u.geste; o.userData.nom = 'Équipe de pont · ' + TENUES[t][1];
+  o.userData.tenueFixe = 1; o.userData.dehors = !assis;      /* « dehors » : gestes résolus jusqu'à 40 m de la caméra (corps.ts) */ o.userData.t = t; o.userData.geste = u.geste; o.userData.nom = 'Équipe de pont · ' + TENUES[t][1];
   if (h.mat && h.mat.userData.uCoat) { h.mat.userData.uCoat.value = 0.35; h.mat.userData.uBand.value = 1; }
   if (assis) { o.userData.seatFloor = m.position.y; h.play('Sitting_Idle_Loop', 0); } else h.play(u.geste ? 'Idle_Loop' : POSES[k % POSES.length], 0);
   try { casque(h, t); } catch (e) { P3.err = 'casque : ' + (e && e.message || e); }
   var L = function(x, y, z){ return o.localToWorld(new THREE.Vector3(x, y, z)); }, ph = k * 1.7;
   if (u.geste === 'signal') h.targets = { arm_l: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(0.42, 1.62 + 0.3 * a, 0.18); }, arm_r: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(-0.42, 1.62 - 0.3 * a, 0.18); } };
+  else if (u.geste === 'table') h.targets = { arm_l: function(){ return L(0.24, 0.84, 0.5 + 0.05 * Math.sin(performance.now() / 1700)); }, arm_r: function(){ return L(-0.22, 0.84, 0.55); } };
   else if (u.geste === 'lso') h.targets = { arm_r: function(){ return L(-0.2, 1.38, 0.5); } };
   m.parent.add(o); m.visible = false; m.userData.h = h; return h; }
 function vivants(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { if (!P3.attente) { P3.attente = 1; HU.onReady(function(){ P3.attente = 0; vivants(); }); } return; }

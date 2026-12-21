@@ -148,7 +148,8 @@ M('rafale-lfrj-lfrj', { n: 'Rafale M · Landivisiau : décollage et tour de pist
 M('rafale-lfrj-pa', { n: 'Rafale M · Landivisiau → appontage sur le Charles-de-Gaulle', d: 'Décollage piste 25 de Landivisiau, rejoindre le porte-avions en mer d\'Iroise (≈ 80 km au sud-ouest), crosse basse, appontage.', pa: true, start: lfrj25, dest: 'PA91', destRw: null });
 M('rafale-pa-app', { n: 'Rafale M · appontage : finale à 1,5 NM (en vol)', d: 'En finale sur l\'axe de la piste oblique, 128 kt, train et crosse sortis, pente 3,5°. Suivre l\'optique d\'appontage, ne pas réduire au toucher (plein gaz au contact en cas de bolter).', pa: true, start: function(){ var a = approach(1.5); return { lat: a.lat, lon: a.lon, hdg: a.hdg, elev: 0 }; }, air: function(){ return approach(1.5); }, dest: 'PA91', destRw: null });
 M('rafale-lfrj-app', { n: 'Rafale M · Landivisiau : finale piste 25 (en vol)', d: 'Finale à 4 NM de la piste 25 de Landivisiau, 1 300 ft, 140 kt.', start: lfrj25, air: function(){ var r = rwStart('LFRJ', '25'), h = r.hdg * D2, d = 4 * 1852, p = offsetLL(r.lat, r.lon, -d * Math.cos(h), -d * Math.sin(h)); return { lat: p[0], lon: p[1], alt: r.elev + d * Math.tan(3 * D2), hdg: r.hdg, v: 140, gear: true, thr: 0.24, th: 10 * D2, gam: -3 * D2 }; }, dest: 'LFRJ', destRw: '25' });
-RF.missions = ['rafale-pa-pa', 'rafale-pa-lfrj', 'rafale-lfrj-lfrj', 'rafale-lfrj-pa', 'rafale-pa-app', 'rafale-lfrj-app'];
+M('rafale-montee', { n: 'Rafale M · montée rapide à haute altitude, descente et atterrissage (Landivisiau)', d: 'Parcours pédagogique : décollage piste 25 de Landivisiau en post-combustion, montée rapide dans l\'enveloppe du simulateur jusqu\'au plafond opérationnel de 50 000 ft [RÉFÉRENCÉ ministère des Armées], palier avec accélération en post-combustion, puis descente et atterrissage. On observe la pression, la température, la densité, l\'écart entre vitesse indiquée et vitesse vraie, et la couleur du ciel. Profil simplifié de simulation, pas une procédure militaire ni un profil opérationnel.', start: lfrj25, dest: 'LFRJ', destRw: '25', montee: true });
+RF.missions = ['rafale-montee', 'rafale-pa-pa', 'rafale-pa-lfrj', 'rafale-lfrj-lfrj', 'rafale-lfrj-pa', 'rafale-pa-app', 'rafale-lfrj-app'];
 try { var _fo = window.FULLOF; window.FULLOF = function(k){ return k === K ? 'rafale-lfrj-lfrj' : (_fo ? _fo(k) : 'full-fw'); }; } catch (e) {}
 
 /* ---------- modèle 3D extérieur ---------- */
@@ -386,6 +387,7 @@ function air(){ return !S.onGround; }
 function ps(){ try { pedSync(); } catch (e) {} }
 function destKm(m){ try { if (m.dest === 'PA91') return gcKm(S.lat, S.lon, PA.lat, PA.lon); var a = APTS[m.dest]; return gcKm(S.lat, S.lon, a.lat, a.lon); } catch (e) { return 999; } }
 function rafSteps(id){ var m = MISSIONS[id] || {}, onPA = m.dest === 'PA91', inAir = !!m.air, P = [];
+  if (m.montee) return monteeSteps(m);
   if (!inAir) {
     P.push({ ph: 'Poste', t: 'Vérifications avant ' + (m.cat ? 'catapultage' : 'décollage'), txt: 'Siège éjectable Martin-Baker Mk16F armé (goupilles de sécurité retirées), oxygène OBOGS en service, verrière fermée et verrouillée, commandes de vol électriques libres et dans le bon sens (gouvernes vues sur l\'écran latéral droit), crosse d\'appontage HAUTE, frein de parc serré jusqu\'à l\'alignement.',
       items: [['Siège ARMÉ', function(){ return SYS.seat === 'ARMÉ'; }, function(){ SYS.seat = 'ARMÉ'; }], ['OBOGS en service', function(){ return SYS.obogs !== false; }, function(){ SYS.obogs = true; }], ['Crosse HAUTE', function(){ return !RF.hook; }, function(){ RF.setHook(false); }]] });
@@ -415,6 +417,56 @@ function rafSteps(id){ var m = MISSIONS[id] || {}, onPA = m.dest === 'PA91', inA
   }
   P.push({ ph: 'Fin', t: 'Mission terminée', txt: 'Bravo : mission Rafale effectuée. Le journal de bord simulé reprend les événements (catapultage, brins, bolters).', items: [] });
   return P; }
+/* ---------- parcours n° 2 : montée rapide à haute altitude (directive GO_PRO_METEO_SUP_19122026 § 10, 12 étapes) ----------
+   Enveloppe du simulateur : plafond 50 000 ft et Mach 1,8 [RÉFÉRENCÉ fiche Rafale du ministère des Armées] ; poussée PC des deux M88 75 kN
+   chacun au sol, diminuée avec la densité de l'air [SIMULÉ] ; pas de traînée d'onde transsonique (limite du modèle, signalée).
+   La vitesse ascensionnelle affichée est celle CALCULÉE par le simulateur : le chiffre de 18 000 m/min qui circule ne vient que de
+   sources secondaires et n'est pas repris. Valeurs d'atmosphère : atmosphère type OACI [CALCULÉ]. */
+var FL_CIBLE = 50000;
+function isa(h){ var T = h < 11000 ? 288.15 - 0.0065 * h : 216.65, p = 101325 * (typeof isaPr === 'function' ? isaPr(h) : Math.exp(-h / 7400)); return { T: T - 273.15, p: p / 100, rho: p / (287.05 * T), a: Math.sqrt(1.4 * 287.05 * T) }; }
+RF.isa = isa;
+function monteeSteps(m){ var P = [], A0 = function(){ return S.alt / FT; };
+  P.push({ ph: 'Briefing', t: 'Briefing et préparation', txt: 'Profil : décollage en post-combustion (PC), montée rapide à Mach 0,95 environ, palier à 50 000 ft (≈ 15 200 m, plafond opérationnel [RÉFÉRENCÉ]) avec accélération en PC, descente, retour à Landivisiau. Au sol : 1 013 hPa, +15 °C, densité 1,225 kg/m³ (atmosphère type). À 50 000 ft : 116 hPa, −56,5 °C, 0,19 kg/m³, soit 15 % de la densité au sol [CALCULÉ]. Siège armé, oxygène OBOGS en service.',
+    items: [['Siège ARMÉ', function(){ return SYS.seat === 'ARMÉ'; }, function(){ SYS.seat = 'ARMÉ'; }], ['OBOGS en service', function(){ return SYS.obogs !== false; }, function(){ SYS.obogs = true; }]] });
+  P.push({ ph: 'Décollage', t: 'Décollage piste 25 en post-combustion', txt: 'Frein de parc desserré, manette sur PC MAX : les deux M88 donnent ≈ 150 kN au sol, presque le poids de l\'avion (15,5 t dans le simulateur). Rotation vers ' + (A.Vr || 125) + ' kt [ESTIMÉ], train rentré dès le vario positif.',
+    items: [['Gaz : PC', latch('pc', function(){ return S.thr > 0.7 || !S.onGround; }), function(){ S.thr = 1; SYS.gaz = 'PC MAX'; ps(); }], ['En vol', latch('air', function(){ return !S.onGround; }), null], ['Train rentré', latch('gup', function(){ return !S.gear && !S.onGround; }), null]] });
+  P.push({ ph: 'Montée', t: 'Montée rapide contrôlée', txt: 'Le simulateur règle la pente pour garder la vitesse : plus l\'avion a de vitesse en trop, plus il se cabre. Regardez le vario : la vitesse ascensionnelle est calculée par le modèle [CALCULÉ], ce n\'est pas une performance certifiée.',
+    items: [['Passage du FL100', latch('fl100', function(){ return A0() > 10000; }), null]] });
+  P.push({ ph: 'Instruments', t: 'Observation des instruments', txt: 'Comparez la vitesse indiquée (ce que « sent » l\'avion, liée à la pression dynamique) et la vitesse vraie (par rapport à l\'air) : l\'écart grandit avec l\'altitude car l\'air est moins dense. Vitesse vraie ≈ vitesse indiquée ÷ √(densité relative) : ×1,4 au FL250, ×2,6 au FL500 [CALCULÉ].',
+    items: [['Passage du FL250', latch('fl250', function(){ return A0() > 25000; }), null]] });
+  P.push({ ph: 'Couches', t: 'Traversée des couches de l\'atmosphère', txt: 'Vers 36 000 ft (11 km) : la tropopause. En dessous, la température baisse de 2 °C par 1 000 ft ; au-dessus (stratosphère), elle reste à −56,5 °C dans l\'atmosphère type. Les nuages restent presque tous en dessous : le temps se fait dans la troposphère.',
+    items: [['Passage de la tropopause (FL360)', latch('fl360', function(){ return A0() > 36089; }), null]] });
+  P.push({ ph: 'Stabilisation', t: 'Stabilisation à 50 000 ft', txt: 'Mise en palier au plafond opérationnel. Le ciel au zénith est bleu très foncé : il reste ≈ 11 % de la masse d\'air au-dessus de vous, qui diffuse encore un peu de lumière bleue. Le ciel ne devient noir qu\'au-delà de 30 à 40 km environ. L\'horizon est abaissé d\'environ 4° et se trouve à ≈ 440 km [CALCULÉ].',
+    items: [['Au-dessus de 49 000 ft', latch('fl490', function(){ return A0() > 49000; }), null]] });
+  P.push({ ph: 'Observation', t: 'Observation des conditions', txt: 'Regardez dehors (vue extérieure ou caméra) : bande claire et mince sur l\'horizon, zénith foncé, nuages loin en dessous. Pression ≈ 116 hPa, −56,5 °C. Sans pressurisation ni oxygène, la conscience utile ne durerait que quelques secondes à cette altitude.',
+    items: [['Palier tenu une minute', latch('palier', function(){ return RF.ap && RF.ap.palierT > 60; }), null]] });
+  P.push({ ph: 'Descente', t: 'Descente contrôlée', txt: 'Réduction, pente de descente modérée, retour vers Landivisiau. Le ciel s\'éclaircit au fur et à mesure.',
+    items: [['Sous le FL300', latch('d300', function(){ return RF.lt.palier && A0() < 30000; }), null]] });
+  P.push({ ph: 'Retour', t: 'Retour vers l\'aérodrome', txt: 'Cap vers Landivisiau, descente vers 3 000 ft, vitesse réduite.',
+    items: [['Sous 5 000 ft', latch('d50', function(){ return RF.lt.palier && agl() < 5000; }), null]] });
+  P.push({ ph: 'Approche', t: 'Approche finale piste 25', txt: 'Train sorti, ≈ 140 kt [ESTIMÉ], pente 3°.', items: [['Train sorti', function(){ return S.gear && RF.lt.palier; }, function(){ S.gear = true; ps(); }]] });
+  P.push({ ph: 'Atterrissage', t: 'Atterrissage et arrêt', txt: 'Arrondi léger, réduction, freinage. Arrêt sur la piste.',
+    items: [['Posé', latch('td', function(){ return S.onGround && RF.lt.palier; }), null], ['Vitesse < 5 kt', latch('stop', function(){ return S.onGround && S.V < 5 * KT && RF.lt.palier; }), null]] });
+  var deb = { ph: 'Débriefing', t: 'Débriefing pédagogique', items: [] };
+  Object.defineProperty(deb, 'txt', { enumerable: true, get: function(){ var r = RF.ap && RF.ap.rec || {}; return 'Plus haut atteint : ' + Math.round((r.hmax || 0) / FT).toLocaleString('fr-FR') + ' ft ; Mach maximal : ' + (r.mmax || 0).toFixed(2) + ' ; temps jusqu\'à 50 000 ft : ' + (r.t50 ? Math.floor(r.t50 / 60) + ' min ' + Math.round(r.t50 % 60) + ' s' : '—') + ' ; vario maximal : ' + Math.round((r.vsmax || 0) / FT * 60).toLocaleString('fr-FR') + ' ft/min [CALCULÉ par le simulateur, pas une performance certifiée]. À retenir : la densité de l\'air commande la portance, la poussée et l\'écart entre vitesse indiquée et vitesse vraie.'; } });
+  P.push(deb);
+  return P; }
+function monteeTick(R, dt){ var h = S.alt, V = S.V, s = isa(h), M = V / s.a, r = R.rec || (R.rec = { hmax: 0, mmax: 0, vsmax: 0 }), vs = V * Math.sin(S.gam || 0); r.hmax = Math.max(r.hmax, h); r.mmax = Math.max(r.mmax, M); r.vsmax = Math.max(r.vsmax, vs);
+  var tgt = FL_CIBLE * FT, hd = 250;
+  if (R.ph === 'montee') { if (S.gear) { S.gear = false; ps(); } S.thr = 1; SYS.gaz = 'PC MAX'; steer(hd, dt, 30);
+    /* consigne de Mach selon l'altitude [SIMULÉ] : 0,55 au départ, 0,95 vers 9,5 km, et au-dessus : dans ce modèle, monter en
+       subsonique est le plus rapide (essais du 21/12 : 4 min 23 s jusqu'à 50 000 ft à Mach 0,95, 6 min 40 s à Mach 1,05, 9 min 25 s à Mach 1,3).
+       L'accélération supersonique se fait en palier. */
+    var Mt = h < 9500 ? 0.55 + 0.40 * h / 9500 : Math.min(RF.mHaut || 0.95, 0.95 + 0.20 * (h - 9500) / 1500), Vc = Mt * s.a;
+    var g0 = AP.gamHold || 0.1, gmax = h < 3000 ? 0.7 : 0.9; g0 += Math.max(-0.12, Math.min(0.12, (V - Vc) / Vc * 1.6)) * dt; g0 = Math.max(0, Math.min(gmax, g0));
+    var room = (tgt - h) * 0.0009; if (g0 > room) g0 = Math.max(0, room);   /* arrondi de mise en palier */
+    AP.gamHold = g0; if (!r.t50 && h >= tgt - 60 * FT) r.t50 = R.t; if (h > tgt - 300 * FT && Math.abs(S.gam) < 0.03) { R.ph = 'palier'; R.palierT = 0; flash('Palier 50 000 ft (plafond opérationnel)', 'am'); } return true; }
+  if (R.ph === 'palier') { R.palierT = (R.palierT || 0) + dt; steer(hd, dt, 20); AP.gamHold = Math.max(-0.04, Math.min(0.04, (tgt - h) * 0.0015)); S.thr = Math.max(0.3, Math.min(1, S.thr + (1.4 * s.a - V) / (1.4 * s.a) * 2 * dt)); SYS.gaz = S.thr > 0.7 ? 'PC' : 'PLEIN SEC';
+    if (R.palierT > 90) { R.ph = 'desc'; flash('Descente vers Landivisiau', 'am'); } return true; }
+  if (R.ph === 'desc') { var p = P25(-16000, 0), el = (APTS.LFRJ && APTS.LFRJ.elev) || 0; steer(brg(S.lat, S.lon, p[0], p[1]), dt, 35); AP.gamHold = Math.max(-0.1, Math.min(0.02, (el + 3000 * FT - h) * 0.0012));
+    var vk = h > 9000 ? 0.9 * s.a : 380 * KT; S.thr = Math.max(0.02, Math.min(0.66, 0.2 + (vk - V) / vk * 2)); SYS.gaz = 'PLEIN SEC';
+    if (h < el + 4000 * FT) { R.ph = 'nav'; R.W = wpsFor('rafale-montee'); R.i = 0; } return true; }
+  return false; }
 RF.steps = rafSteps;
 /* même liste pour la checklist de référence (vols sans parcours guidé) : sinon stepsFor() tombait dans la branche hélicoptère */
 if (typeof stepsFor === 'function') { var _sfR = stepsFor; stepsFor = function(){ if (!C()) return _sfR.apply(this, arguments);
@@ -445,8 +497,9 @@ function apTick(dt){ var R = RF.ap; if (!R || !R.on || (typeof crashed !== 'unde
     if (R.ph === 'land') { S.thr = 0; S.brake = true; if (S.V < 1) { R.ph = 'done'; S.pbrake = true; flash('Vol automatique terminé', 'am'); } return; }
     if (R.ph !== 'roll') return;
     if (m.cat) { if (R.t > 4 && !RF.cat && !R.sent) { S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; if (RF.catapult()) R.sent = true; } return; }
-    if (R.t > 3) { S.pbrake = false; S.brake = false; S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; if (S.V > (A.Vr || 125) * KT * 0.95) S.th = Math.min(12 * D2, S.th + 4 * D2 * dt); } return; }
-  if (R.ph === 'roll') { R.ph = 'nav'; R.i = 0; }
+    if (R.t > 3) { S.pbrake = false; S.brake = false; S.thr = m.montee ? 1 : 0.667; SYS.gaz = m.montee ? 'PC MAX' : 'PLEIN SEC'; if (S.V > (A.Vr || 125) * KT * 0.95) S.th = Math.min(12 * D2, S.th + 4 * D2 * dt); } return; }
+  if (R.ph === 'roll') { R.ph = m.montee ? 'montee' : 'nav'; R.i = 0; if (m.montee) AP.gamHold = 0.12; }
+  if (m.montee && monteeTick(R, dt)) return;
   if (h > 60 && S.gear && R.ph === 'nav') { S.gear = false; ps(); }
   if (RF.bolter && performance.now() - RF.bolter < 1500 && R.ph === 'final') { R.ph = 'nav'; R.i = Math.max(0, R.W.length - 2); S.thr = 0.667; AP.gamHold = 0.12; flash('Remise des gaz automatique', 'am'); return; }
   if (R.ph === 'nav') { var w = R.W[R.i], p = w.f ? w.f() : w.p, at = w.alt.call ? w.alt() : w.alt, d = gcKm(S.lat, S.lon, p[0], p[1]) * 1000;
