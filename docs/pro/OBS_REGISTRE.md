@@ -13,7 +13,7 @@ Import de nouveaux modèles 3D d'aéronefs et de personnages **autorisé** s'ils
 | OBS-01 | Rafale rudimentaire, postures après crash, fuselage transparent, cockpit en blocs | Critique | F, G, N | postures : équipage enfant de la scène, non rattaché à l'épave (hublots.ts) ; transparence : pochoir du pare-brise DoubleSide (hublots.ts) | PARTIEL : postures et transparence corrigées ; modèle Rafale et cockpits non refaits |
 | OBS-02 | Cabine : écrans épais, sièges, appuie-têtes, éclairage | Majeure | G | à établir | À FAIRE |
 | OBS-03 | Dépressurisation : chute et port des masques à oxygène | Majeure | J | à établir | À FAIRE |
-| OBS-04 | Démonstration de sécurité avant le décollage | Majeure | I | à établir | À FAIRE |
+| OBS-04 | Démonstration de sécurité avant le décollage | Majeure | I | `securite.ts` | IMPLÉMENTÉ, TESTÉ (A320) — 21/12 : navigants articulés dans chaque allée face aux passagers, ceinture, masque, gilet enfilé puis gonflé, issues, bagages et téléphone ; annonces FR puis EN ; au roulage, une fois par vol, interrompue au décollage ; bouton « Démo sécurité ». A350 et 777 non capturés. Regard des passagers non fait. |
 | OBS-05 | Clic/tap sur un personnage : nom ; nom au manifeste : portrait | Majeure | K | à établir | À FAIRE |
 | OBS-06 | Réactions humoristiques sur 4 niveaux (mode désactivable) | Mineure | L | à établir | À FAIRE |
 | OBS-07 | Paysage réel en mouvement par les hublots | Majeure | M | à établir | À FAIRE |
@@ -58,3 +58,7 @@ Pour chaque observation, renseigner : capture, cause trouvée, fichiers, tests, 
 - RAFALE-VERRIERE-01 — Têtes au-dessus de la verrière. CORRIGÉ (3492dbf).
 - RAFALE-MONTEE-01 — Parcours n° 2 montée rapide à haute altitude. IMPLÉMENTÉ (1e66578).
 - KOUROU-01 — Base de Kourou et lancements de fusées : proposé en projet séparé (comme COCKPIT OCEAN SCHOOL), en partageant le globe, l'atmosphère et le ciel. NON COMMENCÉ, décision de l'auteur attendue.
+
+## Ajouts du 21/12/2026 (soir)
+- GILET-01 — « Gilet de sauvetage dans les situations correspondantes, sur tous les parcours » (auteur, 21/12 17:18) : IMPLÉMENTÉ, TESTÉ (A320). Tous les occupants articulés de l'avion l'enfilent quand DITCHING est sur ON, quand tous les moteurs sont arrêtés au-dessus de l'eau (> 50 ft), et après un amerrissage (gonflé). Dégonflé à bord, conformément à la consigne. Pilote du Rafale M : gilet porté en permanence au départ du porte-avions [ESTIMÉ]. Passagers en silhouette (éloignés) : sans gilet.
+- N722BD-01 — Étude N722BD (Learjet 60), fichier fourni par l'auteur le 21/12 : intégrée telle quelle dans `frontend/etudes/N722BD.html`, ouverte depuis la carte « N722BD · Learjet 60 » des reconstitutions et le lien « Étude N722BD ↗ » du bas de l'écran ; intégrée aussi à la version autonome (ouverte depuis un Blob). Audio du vol : en attente du fichier de l'auteur.

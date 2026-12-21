@@ -242,7 +242,7 @@ kbd{display:inline-block;min-width:20px;padding:1px 5px;margin:0 2px 2px 0;borde
  <select id="b-rate" aria-label="Accélération du temps"><option value="real">Durées réelles (×1)</option><optgroup label="Temps accéléré (durées réelles)"><option value="2">×2</option><option value="5">×5</option><option value="10">×10</option><option value="20">×20</option><option value="30">×30</option><option value="50">×50</option></optgroup><option value="fast" selected>Étapes courtes (sans durée réelle)</option></select>
  <button type="button" id="b-dn">☀ Jour</button>
  <button type="button" id="b-help">? Aide</button>
- <a id="b-n7" hidden rel="noopener" style="margin-left:auto;color:var(--cy);font:600 12px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;text-decoration:none">Étude N722BD ↗</a>
+ <a id="b-n7" href="etudes/N722BD.html" target="_blank" rel="noopener" style="margin-left:auto;color:var(--cy);font:600 12px 'Barlow Condensed';letter-spacing:.08em;text-transform:uppercase;text-decoration:none">Étude N722BD ↗</a>
 </footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>/* Textures du globe : Natural Earth 1:50 M (domaine public) ; lumières nocturnes illustratives */
@@ -325,7 +325,7 @@ const MISSIONS={
  'cdg-jfk':{n:'Vol libre Paris-CDG → JFK',d:'Décollage piste 27L de CDG, destination KJFK.',fw:true,start:()=>rwStart('LFPG','27L'),dest:'KJFK'},
  'heli-ny':{n:'Vol libre New York',d:'Départ de l\'héliport de Downtown Manhattan, vol local libre (JFK à 21 km).',rw:true,start:()=>({lat:40.7012,lon:-74.0090,hdg:200,elev:2}),dest:'KJFK'},
  'heli-cdg':{n:'Vol libre Paris-CDG',d:'Départ sur l\'aérodrome de CDG, vol local libre.',rw:true,start:()=>({lat:49.0130,lon:2.5400,hdg:265,elev:110}),dest:'LFPG'},
- 'sc-n722':{n:'N722BD · Learjet 60',d:'Étude N722BD : document séparé, publié à part (adresse à renseigner).',soon:true},
+ 'sc-n722':{n:'N722BD · Learjet 60',d:'Étude N722BD (Learjet 60, 1er nov. 2026, Austin → North Eleuthera) : reconstruction 3D de la trajectoire d\'après la carte du vol, l\'ADS-B public et les communications radio. Étude indépendante, non officielle, gardée telle quelle.',link:'etudes/N722BD.html'},
  'sc-1549':{n:'US Airways 1549 · A320',d:'Amerrissage sur l\'Hudson (2009). Prochaine étape.',soon:true},
  'sc-9525':{n:'Germanwings 9525 · A320',d:'Alpes (2015), rapport BEA. Prochaine étape.',soon:true},
  'sc-fict':{n:'Scénario fictif · A320',d:'Panne hypothétique sur NY–Paris. Prochaine étape.',soon:true},
@@ -11044,14 +11044,14 @@ function rep(t,u,v){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(u,v); re
 function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; const d=D[k]; if(!d) return; const L=(window.CABLAY?CABLAY(k):null), e=A.eye;
   const floor=e[1]-(d.small?0.95:1.15), z0=e[2]+(d.small?0.15:d.lead), g=new THREE.Group(); G.add(g);
   // sièges (instances) : assise, dossier, appui-tête
-  const seats=[]; let z=z0, last=null, aisleX=0, firstZ=null; const rowsZ=[]; const exits=[];
+  const seats=[]; let z=z0, last=null, aisleX=0, firstZ=null, aisAll=[]; const rowsZ=[]; const exits=[];
   const rows=(L&&L.rows)||[]; const crew=d.crew?[{r:0,c:'P',g:d.crew==='L'?[['PIL'],['']]:[[''],['PIL']],crew:true}]:[];
   [...crew,...rows].forEach((r,ri)=>{ const cls=r.c||'Y', p=d.pitch[cls]||d.pitch[Object.keys(d.pitch)[0]], sw=d.sw[cls]||0.46;
     if(last&&last!==cls&&!d.small){ z+=1.1; box(g,d.w*0.98,1.6,0.06,M(0x9aa3ab),0,floor+0.8,z-0.6); }   // séparation de classe (cloison / rideau)
     last=cls; const groups=r.g.map(x=>x.filter(Boolean)); const lay=rowX(r.g.map(x=>x.length?x:[]),sw,d.w);
     if(r.crew){ const xs=d.crew==='L'?[-d.w/4]:[d.w/4]; xs.forEach(x=>seats.push({x,z,sw,cls:'CREW'})); }
     else lay.xs.forEach(s=>{ if(s.l) seats.push({x:s.x,z,sw,cls}); });
-    if(lay.aisles.length) aisleX=lay.aisles[0]; if(firstZ==null) firstZ=z; rowsZ.push({r:r.r,z,cls}); if(r.ex) exits.push(z); z+=p; });
+    if(lay.aisles.length){ aisleX=lay.aisles[0]; aisAll=lay.aisles.slice(); } if(firstZ==null) firstZ=z; rowsZ.push({r:r.r,z,cls}); if(r.ex) exits.push(z); z+=p; });
   const zEnd=z+(d.small?0.2:1.6), len=zEnd-z0+(d.small?0.3:0.6);
   const N=Math.max(1,seats.length), fab='#'+new THREE.Color(d.col).getHexString(), ft=fabric(fab);
   const cush=new THREE.InstancedMesh(new THREE.BoxGeometry(1,0.12,1),SH(0xffffff,ft),N),
@@ -11092,7 +11092,7 @@ function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; co
     if(exits.includes(zz)) [-1,1].forEach(s=>box(g,0.04,1.2,0.6,M(0x9ec2e0),s*(W/2-0.05),floor+0.9,zz)); }); }   // signalisation : avions de ligne, Learjet, S-76
   // petits appareils : passager assis au rang arrière, regard vers l'avant ; avions de ligne : debout dans l'allée, entre l'office et le rang 1, regard vers l'arrière
   CAM={x:d.small?0:aisleX, y:floor+(d.small?1.05:Math.min(1.62,d.h*0.8)),   /* cabine basse (S-76, Learjet) : œil sous le plafond */ z:d.small?(rowsZ.length?rowsZ[rowsZ.length-1].z+0.05:z0):z0-0.3,
-       zmin:d.small?z0:z0-0.3, zmax:d.small?(rowsZ.length?rowsZ[rowsZ.length-1].z+0.05:z0):zEnd-0.3, back:!d.small, rows:rowsZ, n:seats.length, w:W, len};
+       zmin:d.small?z0:z0-0.3, zmax:d.small?(rowsZ.length?rowsZ[rowsZ.length-1].z+0.05:z0):zEnd-0.3, back:!d.small, rows:rowsZ, n:seats.length, w:W, len, aisles:aisAll, exits:exits.slice(), floor, z0, zEnd};   /* aisles, exits, floor : pour la démonstration de sécurité (securite.ts) */
   built=k; }
 
 // vue « Cabine »
