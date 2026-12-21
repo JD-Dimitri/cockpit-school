@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 21/12/2026 à 13:40 (Europe/Paris)
+
+- Projet : COCKPIT SCHOOL SIMULATOR PRO · dépôt JD-Dimitri/cockpit-school · branche `pro/fondations-pedagogie` · dernier commit 092c6f1 (poussé).
+- Réalisé et poussé aujourd'hui : porte-avions (personnages articulés), parcours Rafale de montée rapide et ciel d'altitude, menu (parcours par appareil, rubrique Scénarios en tête), nuages (horizon couvert, cumulus), verrière du Rafale, Cours V (18 modules, 101 exercices, 185 QCM), cockpits de nuit, planche du Cessna 172 réparée, bord du terrain fondu, vitres du poste transparentes vues de dehors, essuie-glaces animés.
+- Tests exécutés : parity_flight 20/20, e2e_occupants 54/54, e2e_incidents 33/33, e2e_systemes 18/18, e2e_meteo_coherence 7/7, e2e_habillage 9/9, e2e_assis 23/23.
+- CI GitHub : non vérifiée (pas d'accès à l'API depuis cet environnement).
+- Restes : traductions (6 langues) des nouveaux textes ; OBS-03 (test automatique des masques), OBS-04 (démonstration de sécurité) ; vues de la cabine qui n'avancent pas avec les flèches en capture ; panneau du pilote automatique ouvert par défaut en vue poste du Rafale ; essuie-glaces des hélicoptères (H125, S-76) ; chargeur de modèles GLB.
+- Prochaine action : OBS-04 démonstration de sécurité, puis traductions.
+
 ## Réalisé (cause trouvée dans le code avant chaque correction)
 - **OBS-12** physique : traînée de décrochage (plaque plane 2·sin²α, [ESTIMÉ]) et désengagement AP/ATHR en décrochage, dans le moteur d'origine et le moteur Pro. FL350 → sol en décrochage tenu : 3 à 4,5 min (avant : 19 à 23 min).
 - **OBS-14** : la carte météo affichait l'altitude ÉTUDIÉE (réglage figé, arrondi à 500 ft) ; nommée comme telle, altitude vraie de l'avion affichée à côté.
