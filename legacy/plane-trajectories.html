@@ -3702,7 +3702,7 @@ function launchMode(id){ const fw=(AC[selAC]||A).kind==='fw', full=window.FULLOF
   let m='guide';
   if(['guide','auto','free','exam'].includes(id)){ if(!MISSIONS[selMI]||!MISSIONS[selMI].full) selMI=full; m=id==='exam'?'guide':id; window.EXAM_PENDING=id==='exam'; }
   else if(id==='libre'){ selMI=libre; m='free'; }
-  else if(id==='scn'||id==='radio'){ if(!MISSIONS[selMI]) selMI=libre; m=curMode(); }
+  else if(id==='scn'||id==='radio'||id==='mis'){ if(!MISSIONS[selMI]) selMI=libre; m=curMode(); }
   else if(id==='acad'){ const b=$('brief'); if(b) b.hidden=true; if(window.ACAD) ACAD.open(); return; }
   else if(id==='qcm'){ const b=$('brief'); if(b) b.hidden=true; try{ qcmOpen(); }catch(e){} return; }
   try{ renderMenu(); }catch(e){} setMode(m); launch();
@@ -6039,7 +6039,10 @@ const _es=engStep; engStep=function(dt){ if(!C()) return _es.apply(this,argument
   // essais moteur au point d'arrêt
   if(run&&S.onGround&&S.rpm>1550){ if(SYS.mags==='L') GD.magL=(GD.magL||0)+dt; if(SYS.mags==='R') GD.magR=(GD.magR||0)+dt; if(hot) GD.carbT=(GD.carbT||0)+dt; }
   if(run&&S.onGround&&S.thr<0.05&&(GD.magL||0)>1&&(GD.magR||0)>1) GD.idleOK=true;
-  S.gear=true; };
+  S.gear=true;
+  /* 21/12/2026 : le Cessna 172 sautait aussi la chaîne commune (programmation, pannes, réseau électrique) : la tension EGA restait à 0,
+     le poste était « sans courant » et la planche 3D restait noire, de jour comme de nuit. */
+  try{ schedRun(dt); failStep(dt); sysxStep(dt); }catch(e){} };
 
 /* ---- tour de piste : branche courante calculée par la géométrie (main gauche, 1 000 ft au-dessus du terrain) ---- */
 function rwFrame(){ const r=rwStart('LFPN','25R'); const d=gcKm(r.lat,r.lon,S.lat,S.lon)*1000, b=brg(r.lat,r.lon,S.lat,S.lon), a=(b-r.hdg)*D2R; return {x:d*Math.cos(a),y:d*Math.sin(a),h:r.hdg,r}; }
@@ -6214,7 +6217,7 @@ function stepsOf(k){ if(CACHE[k]) return CACHE[k]; const sv={ACK,A,MI}; let out=
   return CACHE[k]=out; }
 function mode(){ const p=$('m-peda'), a=$('m-auto'); if(a&&a.checked) return 'auto'; if(p&&!p.checked) return 'free'; return 'guide'; }
 let CHOSEN=false;
-function goMi(key,k){ CHOSEN=true; selAC=k; selMI=key; try{ ls.set('sim-ac',k); ls.set('sim-mi',key); }catch(e){} try{ renderMenu(); }catch(e){} selAC=k; selMI=key; if(/^sc-/.test(key)){ $('go').click(); return; } BR.launchMode(MISSIONS[key]&&MISSIONS[key].full?(($('m-auto')||{}).checked?'auto':'guide'):'scn'); }   /* 21/12 : un parcours complet lancé en mode automatique reste automatique */
+function goMi(key,k){ CHOSEN=true; selAC=k; selMI=key; try{ ls.set('sim-ac',k); ls.set('sim-mi',key); }catch(e){} try{ renderMenu(); }catch(e){} selAC=k; selMI=key; if(/^sc-/.test(key)){ $('go').click(); return; } BR.launchMode(MISSIONS[key]&&MISSIONS[key].full?(($('m-auto')||{}).checked?'auto':'guide'):'mis'); }   /* 21/12 : une mission ordinaire n'ouvre plus le panneau des scénarios par-dessus le vol (les scénarios ont leur rubrique en tête du menu) */   /* 21/12 : un parcours complet lancé en mode automatique reste automatique */
 function go(k,step){ CHOSEN=true; selAC=k; ls.set('sim-ac',k); selMI=FULL(k); try{ renderMenu(); }catch(e){} const m=mode();
   if(step>0){ window.FF={to:step,then:m==='auto'?'auto':'guide',from:0}; const want=window.FF; BR.launchMode('auto'); window.FF=want; }
   else BR.launchMode(m==='free'?'free':m); }

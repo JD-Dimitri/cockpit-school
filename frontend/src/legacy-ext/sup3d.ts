@@ -34,15 +34,42 @@ export const SUP3D_EXT = String.raw`(function(){
   }
 
   /* ---------- S1.2 : cockpit éclairé par ses écrans ---------- */
-  var cool = new THREE.Color(0.016, 0.03, 0.055), amber = new THREE.Color(1.0, 0.72, 0.38);
+  /* COCKPIT-NUIT-01 (auteur, 21/12/2026 : « dans tous les cockpits, le vrai thème, les lumières du plafonnier, les voyants en mode nuit ») :
+     un seul calcul d'éclairage de nuit pour les deux postes (CK3D et poste 3D détaillé), appliqué après le moteur. Sources :
+     - éclairage intégré des panneaux (rétroéclairage des inscriptions), allumé dès que le poste est sous tension, de la teinte propre à
+       l'appareil : blanc chaud sur Airbus, Boeing et Learjet ; rouge-orangé sur Cessna 172 et R44 ; vert compatible jumelles de vision
+       nocturne sur Rafale, H125 et S-76 [ESTIMÉ d'après les photographies publiques de postes de nuit] ; réglable par OVHD INTEG LT (A320) et PANEL LT (Cessna 172, LJ60, hélicoptères) ;
+     - plafonnier (DOME : OFF, DIM, BRT) : lumière chaude sur tout le poste ; de nuit, les équipages le laissent éteint ou tamisé ;
+     - projecteurs de planche (FLOOD) ;
+     - voyants : ANN LT sur DIM les atténue (environ 60 %) ; TEST les allume tous (logique du moteur).
+     Sans courant, il ne reste que la lumière des écrans et de l'extérieur. */
+  var cool = new THREE.Color(0.016, 0.03, 0.055), amber = new THREE.Color(1.0, 0.72, 0.38), warm = new THREE.Color(1.0, 0.84, 0.62), tmpC = new THREE.Color();
+  var TEINTE = { a320: [1, 0.93, 0.8], a350: [1, 0.93, 0.82], b777: [1, 0.92, 0.78], lj60: [1, 0.9, 0.75], c172: [1, 0.38, 0.26], r44: [1, 0.45, 0.3], rafale: [0.55, 1, 0.62], h125: [0.55, 1, 0.62], s76: [0.55, 1, 0.62] };
+  function eclairage(){ var k = typeof ACK !== 'undefined' ? ACK : '', sy = typeof SYS !== 'undefined' ? SYS : {}, pw = true; try { if (typeof hasPower === 'function') pw = !!hasPower(); } catch (e) {}
+    var d = sy.dome, dome = d === 'BRT' ? 1 : d === 'DIM' ? 0.45 : 0, fl = sy.flood, flood = typeof fl === 'number' ? Math.max(0, Math.min(1, fl / 10)) : (fl === true || fl === 'ON') ? 0.7 : 0,
+      integ = typeof sy.ovhInteg === 'number' ? Math.max(0, Math.min(1, sy.ovhInteg / 10)) : sy.panelLt ? ({ OFF: 0, DIM: 0.45, BRT: 1 }[sy.panelLt] ?? 0.6) : 0.6, t = TEINTE[k] || TEINTE.a320, ann = sy.annLt === 'DIM' ? 0.6 : 1;
+    if (!pw) { dome = 0; flood = 0; integ = 0; }
+    return { dome: dome, flood: flood, integ: integ, t: t, ann: ann, pw: pw }; }
+  S3.eclairage = eclairage;
+  function teinter(m, n, L){
+    if (m.userData.emis) { m.color.copy(m.userData.base).multiplyScalar(0.92 * (n > 0.5 ? L.ann : 1)).lerp(amber, 0.12 * n); return; }
+    var b = m.userData.base, kI = 0.22 * L.integ, kD = 0.5 * L.dome, kF = 0.3 * L.flood, base = 1 - 0.86 * n;
+    m.color.setRGB(b.r * (base + n * (kI * L.t[0] + kD * warm.r + kF)), b.g * (base + n * (kI * L.t[1] + kD * warm.g + kF * 0.95)), b.b * (base + n * (kI * L.t[2] + kD * warm.b + kF * 0.85)));
+    m.color.r += cool.r * n; m.color.g += cool.g * n; m.color.b += cool.b * n; }
   function ckUpdate(){
-    if (typeof CK3D === 'undefined' || !CK3D.G || !CK3D.G.visible) { S3.ckTint = 0; return; }
-    var n = nightK(); S3.ckTint = n;
+    var n = nightK(), L = eclairage(), P = window.P3D && P3D.P; S3.ckTint = n; S3.lum = L;
+    var ann = document.getElementById('ovh'); if (ann) { ann.classList.toggle('ps-ann-dim', n > 0.5 && L.ann < 1); ann.classList.toggle('ps-dome', n > 0.5 && L.dome > 0); ann.classList.toggle('ps-sans-courant', !L.pw); ann.style.setProperty('--ps-integ', String(L.integ)); }
     if (n <= 0.02) return;
-    CK3D.G.traverse(function(o){ var m = o.material; if (!m || !m.userData || !m.userData.base || !m.color) return;
-      if (m.userData.emis) { m.color.copy(m.userData.base).multiplyScalar(0.92).lerp(amber, 0.12 * n); }
-      else { m.color.copy(m.userData.base).multiplyScalar(1 - 0.86 * n); m.color.r += cool.r * n; m.color.g += cool.g * n; m.color.b += cool.b * n; } });
+    if (typeof CK3D !== 'undefined' && CK3D.G && CK3D.G.visible) CK3D.G.traverse(function(o){ var m = o.material; if (!m || !m.userData || !m.userData.base || !m.color) return; teinter(m, n, L); });
+    if (P && P.visible) P.traverse(function(o){ var m = o.material; if (!m || !m.userData || !m.userData.base || !m.color) return; teinter(m, n, L); });
   }
+  /* voyants du panneau plafond 2D en mode nuit : légendes allumées qui brillent, inscriptions éclairées selon INTEG LT, atténuation ANN LT DIM */
+  var cssN = document.createElement('style');
+  cssN.textContent = '#ovh.night .sw button.pbs.g .d{text-shadow:0 0 9px #3ddc84,0 0 2px #3ddc84}#ovh.night .sw button.pbs.o .d,#ovh.night .sw button.pbs .u{text-shadow:0 0 8px currentColor}'
+    + '#ovh.night .sw > div,#ovh.night label,#ovh.night h4{color:rgba(255,236,205,calc(.35 + .65 * var(--ps-integ,.6)))}'
+    + '#ovh.night.ps-ann-dim .sw button.pbs .d,#ovh.night.ps-ann-dim .sw button.pbs .u{filter:brightness(.6)}'
+    + '#ovh.night.ps-dome{background:linear-gradient(#4a4238,#3a342c)}#ovh.ps-sans-courant .sw button.pbs .d,#ovh.ps-sans-courant .sw button.pbs .u{opacity:.25;text-shadow:none}';
+  document.head.appendChild(cssN);
 
   /* ---------- S5.0 : le poste 3D n'est plus masqué par l'ancien cockpit simplifié ----------
      Constat (07/12/2026) : en mode « POSTE 3D », la planche simplifiée de CK3D (boîtes sous la casquette) se trouvait devant
