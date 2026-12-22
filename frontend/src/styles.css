@@ -491,3 +491,4 @@ h1, h2, .titlebar h1, .titlebar h2 { letter-spacing: .06em; }
 @media (max-width:700px){.hi-card{grid-template-columns:1fr}.hi-filtres input{flex-basis:100%}}
 @media print{.hi-global .btn,.top,.foot{display:none}.hi-th{break-inside:avoid}.hi-badge{color:#000;border:1px solid #000}}
 .hi-lth summary{cursor:pointer;color:var(--cy);margin:6px 0}.hi-lth li{margin:4px 0;font-size:14px}@media print{.hi-lth{display:block}.hi-lth>summary{display:none}}
+.hi-en .btn{font-size:13px}.hi-en-note{padding:10px 14px;border:1px solid var(--cy);border-radius:8px;color:var(--text)}

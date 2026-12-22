@@ -10,11 +10,11 @@
 
 - HISTORY intégré à COURS (`#/cours/histoire`) : les 86 pages de la bibliothèque FAA « Transport Airplane Lessons Learned » (98 lignes de l'amorce, toutes marquées VÉRIFIÉ), frise année par année 1953-2013, une fiche par accident (synthèse, leçons retenues, mesures adoptées, recommandations séparées, lien FAA), illustration schématique SVG par accident (silhouette selon le type d'avion + pictogramme du thème ; pas une photographie, photos sur la page FAA), filtres par thème et recherche, fiche de synthèse globale imprimable classant par thème les leçons de chaque accident (`#/cours/histoire/fiche`). Textes FAA non recopiés : liens.
 - Bloc MÉDICAL intégré à COURS (`#/cours/medical`) : cours général de médecine aéronautique (hypoxie et TUC FAA AC 61-107B [RÉFÉRENCÉ], pression, désorientation, vision, fatigue, aptitude), relié aux accidents HISTORY. Aucune donnée médicale personnelle ; aucun diagnostic produit.
-- Interface : libellés traduits dans les 6 langues ; contenu des fiches en français seulement (limite).
+- Interface : libellés traduits dans les 6 langues. Version anglaise des fiches : la page FAA d'origine elle-même (décision de l'auteur, 22/12 21:24) ; en anglais, chaque fiche porte un lien « English version » vers sa page FAA, et un bandeau l'explique (testé : 86 liens en anglais, 0 en français). Autres langues : synthèses en français (limite).
 - Tests : pages HISTORY/MÉDICAL sans erreur JS (86 fiches, 45 années, filtre « Météo » = 15, 412 px) ; e2e_cours_pro 75/76 et e2e_cours_dev 12/13, échecs identiques sur le commit précédent (préexistants : nombre de cycles ; numéros de lignes des blocs du cours développeur).
 - Version autonome remise : COCKPIT_SCHOOL_PRO_22122026_v13.html (41,9 Mo, construite sur 3f99d0e). Captures (2 par écran) : HISTORY, MÉDICAL, SIMULATOR, CABINE, AVANT COCKPIT, COCKPIT 2D.
 - Observé sur les captures (A320, vol en pause, 3D logicielle) : en planche 2D, les écrans PFD/ND/ECAM apparaissent noirs. À vérifier sur un vrai navigateur avant de conclure (INS-02).
-- Prochaine action : vérifier les écrans de la planche 2D, puis BIO-04, INS-02 (audit), LJ-3D-01 ; traduction du contenu HISTORY.
+- Prochaine action : vérifier les écrans de la planche 2D, puis BIO-04, INS-02 (audit), LJ-3D-01 ; traduction du contenu HISTORY hors anglais (de, it, es, ja, ar).
 
 ## Bilan du 22/12/2026 à 20:30 (Europe/Paris)
 

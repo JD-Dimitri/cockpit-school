@@ -2,6 +2,7 @@
 // synthèse, les leçons retenues, les mesures adoptées et une illustration par accident ; puis la fiche globale.
 import { useMemo, useState } from 'react';
 import { CoursOnglets } from '../components/CoursOnglets';
+import { useLang } from '../i18n';
 import { EVTS, FICHE, THEMES, dateFr, forme, nomVol, parAnnee, synthese, type Evt, type Forme, type Theme } from '../cours/history';
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -62,12 +63,14 @@ export function Illustration({ e }: { e: Evt }) {
 }
 
 function Fiche({ e }: { e: Evt }) {
+  const [lang] = useLang();
   return (
     <article className="hi-card" id={'ev-' + e.id} style={{ borderLeftColor: THEMES[e.theme].c }}>
       <Illustration e={e} />
       <div className="hi-txt">
         <p className="hi-meta"><span className="hi-badge" style={{ background: THEMES[e.theme].c }}>{THEMES[e.theme].n}</span> <span className="hi-cat">[FACTUEL]</span> {dateFr(e.date)}</p>
         <h3>{nomVol(e)} · {e.aeronef}</h3>
+        {lang === 'en' && <p className="hi-en"><a className="btn" href={e.source.url} target="_blank" rel="noreferrer" lang="en">🇺🇸 English version: FAA Lessons Learned, {e.id} (original page)</a></p>}
         <p className="hi-lieu">{e.lieu} — {e.bilan}</p>
         <h4>Synthèse</h4><p>{synthese(e)}</p>
         {e.lecons?.length ? <><h4>Leçons retenues</h4><ul>{e.lecons.map((x) => <li key={x}>{cap(x)}</li>)}</ul></> : null}
@@ -124,6 +127,11 @@ function FicheGlobale() {
   );
 }
 
+/** Version anglaise des fiches : la page FAA d'origine elle-même (décision de l'auteur, 22/12/2026). */
+function EnNote() {
+  const [lang] = useLang();
+  return lang === 'en' ? <p className="hi-en-note" lang="en">English: each accident links to its original FAA « Lessons Learned » page, which is the English version of the sheet. The summaries below are written in French.</p> : null;
+}
 export function CoursHistory({ sub }: { sub?: string }) {
   const [th, setTh] = useState<Theme | ''>('');
   const [q, setQ] = useState('');
@@ -153,6 +161,7 @@ export function CoursHistory({ sub }: { sub?: string }) {
         <div className="hi-axe">{Array.from({ length: Math.floor(a1 / 10) - Math.floor(a0 / 10) + 1 }, (_, k) => (Math.floor(a0 / 10) + k) * 10).map((d) => <span key={d} style={{ left: Math.max(2, ((d - a0) / (a1 - a0 + 1)) * 100) + '%' }}>{d}</span>)}</div>
         {tous.map(([a, l]) => <a key={a} href={'#an-' + a} onClick={(ev) => { ev.preventDefault(); document.getElementById('an-' + a)?.scrollIntoView({ behavior: 'smooth' }); }} title={`${a} : ${l.length} accident(s)`} className="hi-pt" style={{ left: ((+a - a0) / (a1 - a0 + 1)) * 100 + '%', height: 10 + l.length * 8 + 'px', background: THEMES[l[0].theme].c }} />)}
       </div>
+      <EnNote />
       <div className="hi-filtres">
         <button type="button" className={'chip' + (th ? '' : ' on')} onClick={() => setTh('')}>Tous les thèmes</button>
         {(Object.keys(THEMES) as Theme[]).map((t) => <button key={t} type="button" className={'chip' + (th === t ? ' on' : '')} style={{ borderColor: THEMES[t].c }} onClick={() => setTh(t)}>{THEMES[t].n}</button>)}
