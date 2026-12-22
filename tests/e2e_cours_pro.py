@@ -14,7 +14,7 @@ with sync_playwright() as p:
     pg.goto(URL + '#/cours'); pg.wait_for_timeout(900)
     ok('preparatoire/p-aeronef' in pg.url, 'première visite : COURS ouvre le cours préparatoire', pg.url)
     va(pg, '#/cours', 1200); ok(pg.locator('.pc-home .pc-k').count() >= 9, 'ensuite : accueil du bloc COURS'); ok('P01' in pg.inner_text('.pc-home .pc-b'), 'reprise de la lecture proposée')
-    ok(pg.locator('.pc-num').all_inner_texts()[:4] == ['00', '01', '02', '03'] and pg.locator('#autres').count() == 1, 'ordre 00, 01, 02, 03, 04'); ok(pg.locator('.cycle').count() == 5, 'les cinq cycles existants restent accessibles')
+    ok(pg.locator('.pc-num').all_inner_texts()[:4] == ['00', '01', '02', '03'] and pg.locator('#autres').count() == 1, 'ordre 00, 01, 02, 03, 04'); ok(pg.locator('.cycle').count() >= 5 and 'COURS V' in pg.inner_text('#autres ~ div, .pc-autres').upper(), 'les cinq cycles existants restent accessibles (et le Cours V, ajouté depuis : 6 cycles)', pg.locator('.cycle').count())
     pg.screenshot(path=str(OUT / 'cours_accueil.png'))
     va(pg, '#/cours/meteo/m03', 900); g = pg.locator('.gl', has_text='point de rosée').first; ok(g.count() == 1, 'notion soulignée dans le texte')
     g.scroll_into_view_if_needed(); y = pg.evaluate('scrollY'); g.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)

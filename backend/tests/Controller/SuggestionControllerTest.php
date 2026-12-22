@@ -34,22 +34,30 @@ final class SuggestionControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(422);
     }
 
-    public function testLectureReserveeAdministrateur(): void
+    public function testLectureRefuseeVisiteurEtEleve(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/admin/suggestions');
+        self::assertResponseStatusCodeSame(401);
+        self::loggedIn($client);
+        $client->request('GET', '/api/admin/suggestions');
+        self::assertResponseStatusCodeSame(403);
+    }
+
+    /** Même enchaînement que AdminControllerTest::testAdministrateurAutorise (client neuf, rôle posé avant la requête). */
+    public function testLectureAdministrateur(): void
     {
         $client = static::createClient();
         self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Améliorer', 'message' => 'Planche 2D plus réaliste.']);
         self::assertResponseStatusCodeSame(201);
-        $client->request('GET', '/api/admin/suggestions');
-        self::assertResponseStatusCodeSame(401);
         $u = self::loggedIn($client);
-        $client->request('GET', '/api/admin/suggestions');
-        self::assertResponseStatusCodeSame(403);
         $u->setRoles(['ROLE_ADMIN']);
         static::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($u);
         $client->request('GET', '/api/admin/suggestions');
         self::assertResponseIsSuccessful();
         $l = json_decode((string) $client->getResponse()->getContent(), true)['suggestions'];
+        self::assertNotEmpty($l);
         self::assertSame(['prenom', 'email', 'nature', 'message', 'date'], array_keys($l[0]));
     }
 }
