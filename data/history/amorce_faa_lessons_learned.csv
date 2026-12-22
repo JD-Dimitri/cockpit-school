@@ -1,0 +1,99 @@
+# Amorce HISTORY / ACCIDENTOLOGIE — liste transmise par l'auteur le 22/12/2026 (captures d'une liste de la bibliothèque FAA « Lessons Learned » consacrée aux avions de transport, traduite automatiquement).
+# Statut de chaque ligne : À VÉRIFIER sur la source officielle (FAA Lessons Learned, organisme d'enquête). Corrections de traduction évidentes : Make (« Faire ») → constructeur ; « Météo du Mont » → Mount Weather ; « Jamaïque, New York » → Jamaica (Queens) ; « Compagnies aériennes bachkires » → Bashkirian Airlines ; « Avions de Transport Régional » → ATR.
+date_jjmmaaaa;exploitant;vol;ville;etat_region;pays;constructeur;modele;statut
+02/05/1953;British Overseas Airways Corporation;783;Calcutta;;Inde;de Havilland;DH-106 Comet;À VÉRIFIER
+10/01/1954;British Overseas Airways Corporation;781;Elbe (île d');;Italie;de Havilland;DH-106 Comet;À VÉRIFIER
+08/04/1954;South African Airways;201;Naples;;Italie;de Havilland;DH-106 Comet;À VÉRIFIER
+30/06/1956;Trans World Airlines;2;Grand Canyon;Arizona;États-Unis;Lockheed;L-1049 Super Constellation;À VÉRIFIER
+30/06/1956;United Airlines;718;Grand Canyon;Arizona;États-Unis;Douglas;DC-7;À VÉRIFIER
+29/09/1959;Braniff Airways;542;Buffalo;Texas;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
+17/03/1960;Northwest Airlines;710;Cannelton;Indiana;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
+18/01/1960;Capital Airlines;20;Charles City;Virginie;États-Unis;Vickers-Armstrongs;Viscount 700;À VÉRIFIER
+04/10/1960;Eastern Airlines;375;Boston;Massachusetts;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
+16/12/1960;United Airlines;826;Staten Island;New York;États-Unis;Douglas;DC-8;À VÉRIFIER
+16/12/1960;Trans World Airlines;266;Staten Island;New York;États-Unis;Lockheed;L-1049 Super Constellation;À VÉRIFIER
+23/11/1962;United Airlines;297;Ellicott City;Maryland;États-Unis;Vickers-Armstrongs;Viscount 745;À VÉRIFIER
+12/02/1963;Northwest Airlines;705;Miami;Floride;États-Unis;Boeing;720B;À VÉRIFIER (date affichée 2/12/1963)
+08/12/1963;Pan American World Airways;214;Elkton;Maryland;États-Unis;Boeing;707;À VÉRIFIER (date affichée 12/08/1963)
+11/11/1965;United Airlines;227;Salt Lake City;Utah;États-Unis;Boeing;727;À VÉRIFIER
+05/03/1967;Lake Central Airlines;527;Marseilles;Ohio;États-Unis;Convair;340;À VÉRIFIER
+23/06/1967;Mohawk Airlines;40;Blossburg;Pennsylvanie;États-Unis;British Aircraft Corporation;BAC 1-11;À VÉRIFIER
+18/01/1969;United Airlines;266;Los Angeles;Californie;États-Unis;Boeing;727;À VÉRIFIER
+29/12/1972;Eastern Airlines;401;Miami;Floride;États-Unis;Lockheed;L-1011;À VÉRIFIER
+03/11/1973;National Airlines;27;Albuquerque;Nouveau-Mexique;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER (date affichée 11/03/1973)
+03/03/1974;Türk Hava Yolları;TK981;Paris (Ermenonville);;France;McDonnell Douglas;DC-10;À VÉRIFIER
+01/12/1974;Trans World Airlines;514;Mount Weather;Virginie;États-Unis;Boeing;727;À VÉRIFIER (date affichée 12/01/1974)
+24/06/1975;Eastern Airlines;66;Jamaica (Queens);New York;États-Unis;Boeing;727;À VÉRIFIER
+12/11/1975;Overseas National Airways;32;Jamaica (Queens);New York;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER (date affichée 11/12/1975)
+27/04/1976;American Airlines;625;Saint-Thomas;;Îles Vierges des États-Unis;Boeing;727;À VÉRIFIER
+27/03/1977;KLM;4805;Tenerife;Îles Canaries;Espagne;Boeing;747;À VÉRIFIER
+27/03/1977;Pan American World Airways;1736;Tenerife;Îles Canaries;Espagne;Boeing;747;À VÉRIFIER
+04/04/1977;Southern Airways;242;New Hope;Géorgie;États-Unis;Douglas;DC-9;À VÉRIFIER
+14/05/1977;Dan-Air Services;;Lusaka;;Zambie;Boeing;707;À VÉRIFIER
+11/02/1978;Pacific Western Airlines;314;Cranbrook;Colombie-Britannique;Canada;Boeing;737;À VÉRIFIER (date affichée 2/11/1978)
+01/03/1978;Continental Airlines;603;Los Angeles;Californie;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER
+25/09/1978;Pacific Southwest Airlines;182;San Diego;Californie;États-Unis;Boeing;727;À VÉRIFIER
+25/09/1978;Gibbs Flite Center;;San Diego;Californie;États-Unis;Cessna;172;À VÉRIFIER
+31/08/1986;Aeronaves de México;498;Cerritos;Californie;États-Unis;McDonnell Douglas;DC-9;À VÉRIFIER
+31/08/1986;Pilote privé;;Cerritos;Californie;États-Unis;Piper;PA-28-181;À VÉRIFIER
+28/12/1978;United Airlines;173;Portland;Oregon;États-Unis;McDonnell Douglas;DC-8;À VÉRIFIER
+25/05/1979;American Airlines;191;Chicago;Illinois;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER
+19/08/1980;Saudi Arabian Airlines;163;Riyad;;Arabie saoudite;Lockheed;L-1011;À VÉRIFIER
+13/01/1982;Air Florida;90;Washington;DC;États-Unis;Boeing;737;À VÉRIFIER
+02/06/1983;Air Canada;797;Covington;Kentucky;États-Unis;McDonnell Douglas;DC-9;À VÉRIFIER (date affichée 06/02/1983)
+02/08/1985;Delta Air Lines;191;Dallas/Fort Worth;Texas;États-Unis;Lockheed;L-1011;À VÉRIFIER
+12/08/1985;Japan Airlines;123;Préfecture de Gunma;;Japon;Boeing;747;À VÉRIFIER (date affichée 8/12/1985)
+22/08/1985;British Airtours;KT28M;Manchester;;Angleterre;Boeing;737;À VÉRIFIER
+16/08/1987;Northwest Airlines;255;Détroit;Michigan;États-Unis;McDonnell Douglas;DC-9;À VÉRIFIER
+28/11/1987;South African Airways;295;;;Maurice (océan Indien);Boeing;747;À VÉRIFIER
+28/04/1988;Aloha Airlines;243;Maui;Hawaï;États-Unis;Boeing;737;À VÉRIFIER
+24/05/1988;TACA International Airlines;110;La Nouvelle-Orléans;Louisiane;États-Unis;Boeing;737;À VÉRIFIER
+08/01/1989;British Midland;92;Kegworth;Leicestershire;Angleterre;Boeing;737;À VÉRIFIER (date affichée 1/8/1989)
+24/02/1989;United Airlines;811;Honolulu;Hawaï;États-Unis;Boeing;747;À VÉRIFIER
+10/03/1989;Air Ontario;1363;Dryden;Ontario;Canada;Fokker;F28;À VÉRIFIER (date affichée 3/10/1989)
+19/07/1989;United Airlines;232;Sioux City;Iowa;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER
+25/01/1990;Avianca;52;Long Island;New York;États-Unis;Boeing;707;À VÉRIFIER
+14/02/1990;Indian Airlines;605;Bangalore;;Inde;Airbus;A320;À VÉRIFIER
+01/02/1991;USAir;1493;Los Angeles;Californie;États-Unis;Boeing;737;À VÉRIFIER (date affichée 2/1/1991)
+01/02/1991;Skywest;5569;Los Angeles;Californie;États-Unis;Fairchild Swearingen;Metroliner SA-227-AC;À VÉRIFIER
+05/04/1991;Atlantic Southeast Airlines;2311;Brunswick;Géorgie;États-Unis;Embraer;EMB-120;À VÉRIFIER (date affichée 4/5/1991)
+26/05/1991;Lauda Air;NG004;Bangkok (région);;Thaïlande;Boeing;767;À VÉRIFIER
+11/09/1991;Continental Express;2574;Eagle Lake;Texas;États-Unis;Embraer;EMB-120RT;À VÉRIFIER
+27/12/1991;Scandinavian Airlines System;751;Gottröra;;Suède;McDonnell Douglas;MD-81;À VÉRIFIER
+20/01/1992;Air Inter;IT148;Strasbourg (mont Sainte-Odile);;France;Airbus;A320;À VÉRIFIER (vol affiché IFT148DA)
+04/10/1992;El Al;1862;Amsterdam;;Pays-Bas;Boeing;747;À VÉRIFIER (date affichée 10/04/1992)
+13/09/1993;Air France;72;Papeete;;Polynésie française;Boeing;747;À VÉRIFIER
+26/04/1994;China Airlines;140;Nagoya;;Japon;Airbus;A300B4-622R;À VÉRIFIER
+08/09/1994;USAir;427;Aliquippa;Pennsylvanie;États-Unis;Boeing;737;À VÉRIFIER (date affichée 09/08/1994)
+31/10/1994;Simmons Airlines (American Eagle);4184;Roselawn;Indiana;États-Unis;ATR;72-212;À VÉRIFIER
+21/08/1995;Atlantic Southeast Airlines;529;Carrollton;Géorgie;États-Unis;Embraer;EMB-120RT;À VÉRIFIER
+20/12/1995;American Airlines;965;Cali;;Colombie;Boeing;757;À VÉRIFIER
+06/02/1996;Birgenair;ALW301;Puerto Plata;;République dominicaine;Boeing;757;À VÉRIFIER (date affichée 2/6/1996)
+11/05/1996;ValuJet Airlines;592;Everglades;Floride;États-Unis;McDonnell Douglas;DC-9;À VÉRIFIER (date affichée 5/11/1996)
+06/07/1996;Delta Air Lines;1288;Pensacola;Floride;États-Unis;McDonnell Douglas;MD-88;À VÉRIFIER (date affichée 7/6/1996)
+17/07/1996;Trans World Airlines;800;Long Island;New York;États-Unis;Boeing;747;À VÉRIFIER
+31/10/1996;TAM;402;São Paulo;;Brésil;Fokker;100;À VÉRIFIER
+09/01/1997;Comair;3272;Monroe;Michigan;États-Unis;Embraer;EMB-120RT;À VÉRIFIER (date affichée 1/9/1997)
+06/08/1997;Korean Air;801;Nimitz Hill;;Guam;Boeing;747;À VÉRIFIER (date affichée 08/06/1997)
+07/08/1997;Fine Air;101;Miami;Floride;États-Unis;McDonnell Douglas;DC-8;À VÉRIFIER (date affichée 8/7/1997)
+02/09/1998;Swissair;111;Peggy's Cove;Nouvelle-Écosse;Canada;McDonnell Douglas;MD-11;À VÉRIFIER
+01/06/1999;American Airlines;1420;Little Rock;Arkansas;États-Unis;McDonnell Douglas;MD-82;À VÉRIFIER
+31/01/2000;Alaska Airlines;261;Île d'Anacapa;Californie;États-Unis;McDonnell Douglas;MD-83;À VÉRIFIER
+25/07/2000;Air France;4590;Paris (Gonesse);;France;Aérospatiale-BAC;Concorde;À VÉRIFIER
+24/08/2001;Air Transat;TSC236;Lajes;Açores;Portugal;Airbus;A330;À VÉRIFIER
+12/11/2001;American Airlines;587;Belle Harbor;New York;États-Unis;Airbus;A300;À VÉRIFIER (date affichée 11/12/2001)
+25/05/2002;China Airlines;CI611;Makung;;Îles Penghu (Taïwan);Boeing;747;À VÉRIFIER
+01/07/2002;Bashkirian Airlines;2937;Überlingen;;Allemagne;Tupolev;Tu-154M;À VÉRIFIER
+01/07/2002;DHL;611;Überlingen;;Allemagne;Boeing;757;À VÉRIFIER
+06/11/2002;Luxair;LG9642;Luxembourg;;Luxembourg;Fokker;F27 Mk 050;À VÉRIFIER (date affichée 11/06/2002)
+14/08/2005;Helios Airways;522;Grammatiko;;Grèce;Boeing;737;À VÉRIFIER (vol affiché 52)
+08/12/2005;Southwest Airlines;1248;Chicago;Illinois;États-Unis;Boeing;737;À VÉRIFIER (date affichée 12/08/2005)
+19/12/2005;Chalk's Ocean Airways;;Miami;Floride;États-Unis;Grumman;G-73T Turbo Mallard;À VÉRIFIER
+27/08/2006;Comair;5191;Lexington;Kentucky;États-Unis;Bombardier;CL-600-2B19;À VÉRIFIER
+20/08/2007;China Airlines;120;Okinawa;;Japon;Boeing;737;À VÉRIFIER
+17/01/2008;British Airways;38;Londres (Heathrow);;Angleterre;Boeing;777;À VÉRIFIER
+15/01/2009;US Airways;1549;New York (Hudson);New York;États-Unis;Airbus;A320-214;À VÉRIFIER
+12/02/2009;Colgan Air;3407;Clarence Center;New York;États-Unis;Bombardier;DHC-8-400;À VÉRIFIER (date affichée 2/12/2009)
+03/09/2010;UPS;6;Dubaï;;Émirats arabes unis;Boeing;747;À VÉRIFIER
+04/11/2010;Qantas;32;Île de Batam;;Indonésie;Airbus;A380;À VÉRIFIER (date affichée 11/04/2010)
+29/04/2013;National Airlines;102;Bagram;;Afghanistan;Boeing;747;À VÉRIFIER

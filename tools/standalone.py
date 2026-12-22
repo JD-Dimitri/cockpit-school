@@ -46,7 +46,8 @@ def main():
         # polices Google retirées (hors ligne, la feuille distante bloquait l'écriture de la page) : polices de repli du document
         t = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?', '', t)
         return base64.b64encode(t.encode('utf-8')).decode()
-    etudes = {'etudes/' + f.name: etude(f) for f in sorted((ROOT / 'frontend/etudes').glob('*.html'))}
+    # études : originaux (frontend/etudes) et versions construites (dist/etudes, ex. LEARJET_ETUDE_PRO.html)
+    etudes = {'etudes/' + f.name: etude(f) for f in sorted(list((ROOT / 'frontend/etudes').glob('*.html')) + list((ROOT / 'frontend/dist/etudes').glob('LEARJET_*.html')))}
     profil = arg('--profil').rsplit(':', 1) if arg('--profil') else None
     vols = [v for v in json.loads((ROOT / 'data/pdf/index.json').read_text(encoding='utf-8')) if v['id'] in ('preparatoire', 'meteo', 'liaison', 'annexes')]
     pdf = {'index': vols, 'files': {v['id']: base64.b64encode((ROOT / f"data/pdf/{v['id']}.pdf").read_bytes()).decode() for v in vols},

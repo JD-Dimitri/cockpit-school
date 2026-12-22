@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 // Construction de l'interface : esbuild (TypeScript + JSX) → dist/
 // - dist/app.js, dist/app.css, dist/index.html
 // - dist/data/   : copie de ../data (JSON extraits du moteur d'origine)
@@ -28,6 +29,8 @@ if (!prod) {
 }
 // études publiées à part (N722BD, Learjet 60) : pages autonomes, servies telles quelles dans les deux modes
 cpSync(resolve(here, 'etudes'), resolve(out, 'etudes'), { recursive: true });
+// LEARJET ÉTUDE PRO : étude N722BD + couche COCKPIT SCHOOL (thème et transition communs), construite à chaque build
+try { execFileSync(process.execPath, [resolve(here, '../tools/learjet_etude.mjs'), resolve(out, 'etudes/LEARJET_ETUDE_PRO.html')], { stdio: 'inherit' }); } catch (e) { console.error('LEARJET_ETUDE_PRO non construit :', e.message); process.exitCode = 1; }
 // lecteur PDF (pdf.js, Apache-2.0) : fichiers à part, chargés seulement à l'ouverture du lecteur
 const pj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'pdfjs-dist/build');
 mkdirSync(resolve(out, 'vendor/pdfjs'), { recursive: true });

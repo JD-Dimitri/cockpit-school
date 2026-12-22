@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 22/12/2026 à 20:30 (Europe/Paris)
+
+- GO_LEARJET_SYNC_PRO : LEARJET ÉTUDE PRO v1.0 construite par `tools/learjet_etude.mjs` (étude d'origine inchangée + thème et transition communs + couche `frontend/etudes/pro/`) ; 19 rubriques, retour, vues dans le référentiel avion, 7 langues d'interface ; fiche d'accidentologie ERA27MA026 vérifiée sur le NTSB. Documents : `docs/learjet/` (matrice, rapport, registre, limites, passation, changelog, captures avant/après).
+- GO_REALISME_BIOMECANIQUE_INSTRUMENTATION_TOTAL : enregistré, 16 cases dans `docs/pro/REGISTRE_REALISME_BIOMECANIQUE.md`, aucune cochée (rien n'est complet et testé partout).
+- HISTORY : amorce de 98 événements transmise par l'auteur (`data/history/amorce_faa_lessons_learned.csv`), toutes À VÉRIFIER.
+- MEDICAL : aucune donnée reçue ; règle de confidentialité posée (`.gitignore` : `prive/`, `medical-personnel/`) ; jamais dans le dépôt, la version autonome ni les démonstrations.
+- Tests : 26/26 commandes de l'étude sans erreur (original et PRO), navigation et vues testées, captures desktop et mobile.
+- Prochaine action : BIO-04 puis INS-02 (audit), LJ-3D-01.
+
 ## Bilan du 21/12/2026 à 21:15 (Europe/Paris)
 
 - Réalisé : parcours Learjet 60 (4, `learjet.ts`), aéroports du bloc Aéroports, bâtiment d'affaires et escalier ; gilets et masques réalistes ; navigants de la démonstration tournés vers les passagers (vérifié par calcul) ; mouvements des membres adoucis (`corps.ts`) ; tête en position de sécurité limitée par le pas des sièges (`cabine.ts`, `corps.ts`).

@@ -7,3 +7,8 @@ backend/.env.local
 backend/.env.*.local
 __pycache__/
 .DS_Store
+
+# Données médicales personnelles : JAMAIS dans le dépôt, la version autonome ni les données de démonstration
+prive/
+medical-personnel/
+*.medical-personnel.*

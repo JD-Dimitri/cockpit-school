@@ -1,0 +1,199 @@
+{
+  "schema": "cockpit-school/accidentologie/fiche@1",
+  "id": "ERA27MA026",
+  "titre": "Learjet 60 N722BD — Greenacres (Floride), 1er novembre 2026",
+  "statut_fiche": "enquête en cours (rapport préliminaire publié) ; aucune conclusion officielle",
+  "mise_a_jour": "2026-12-22",
+  "categories": {
+    "FACTUEL": "information documentée par une source identifiée (ici : publications du NTSB)",
+    "CALCULÉ": "résultat obtenu à partir de données identifiées (étude : ADS-B public, modèle point-masse)",
+    "SIMULÉ": "résultat produit par le simulateur ou la reconstruction 3D",
+    "HYPOTHÈSE": "proposition non confirmée",
+    "INCONNU": "information indisponible à ce jour"
+  },
+  "evenement": {
+    "date_locale": {
+      "v": "2026-11-01, vers 12:50 heure normale de l'Est",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page",
+        "ntsb-prelim"
+      ]
+    },
+    "lieu": {
+      "v": "près de Greenacres, Floride, États-Unis",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page"
+      ]
+    },
+    "aeronef": {
+      "v": "Learjet, Inc. 60",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page"
+      ]
+    },
+    "immatriculation": {
+      "v": "N722BD",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page",
+        "ntsb-prelim"
+      ]
+    },
+    "exploitant": {
+      "v": "Aurora Aviation, Inc., exploitant sous le nom Upper Jets",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page"
+      ]
+    },
+    "regime_vol": {
+      "v": "Part 135 : transport à la demande (non régulier)",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-prelim"
+      ]
+    },
+    "trajet": {
+      "v": "départ d'Austin (AUS) ; destination déclarée par l'étude : North Eleuthera (Bahamas)",
+      "cat": "FACTUEL",
+      "note": "Départ d'AUS : NTSB (figure de la trajectoire ADS-B). Destination : reprise de l'étude, à confirmer dans le rapport.",
+      "src": [
+        "ntsb-page",
+        "etude"
+      ]
+    },
+    "bilan_humain": {
+      "v": "9 personnes à bord décédées (commandant de bord, copilote, 7 passagers) ; 2 personnes au sol légèrement blessées",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-prelim"
+      ],
+      "dignite": "Aucun nom de victime n'est repris dans cette fiche."
+    },
+    "aeronef_etat": {
+      "v": "détruit",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page"
+      ]
+    }
+  },
+  "enquete": {
+    "organisme": "NTSB (National Transportation Safety Board, États-Unis)",
+    "numero": "ERA27MA026",
+    "etat": {
+      "v": "rapport préliminaire publié le 16 décembre 2026 ; informations préliminaires, susceptibles de changer",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page",
+        "ntsb-prelim"
+      ]
+    },
+    "enregistreurs": {
+      "v": "enregistreur phonique (CVR) retrouvé dans le cratère d'impact et envoyé au laboratoire du NTSB ; récupération des données en cours d'évaluation à la date du rapport préliminaire",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-page",
+        "ntsb-prelim"
+      ]
+    },
+    "rapport_final": {
+      "v": "non publié",
+      "cat": "INCONNU"
+    },
+    "cause": {
+      "v": "non déterminée",
+      "cat": "INCONNU",
+      "note": "Aucune cause officielle publiée. Les pistes envisagées dans l'étude (rafale convective, givrage, décrochage haute altitude) restent des HYPOTHÈSES."
+    }
+  },
+  "facteurs": {
+    "humains": {
+      "v": "non établis",
+      "cat": "INCONNU",
+      "note": "Ne seront documentés qu'à partir du rapport du NTSB."
+    },
+    "techniques": {
+      "v": "non établis",
+      "cat": "INCONNU"
+    },
+    "environnementaux": {
+      "v": "givre et turbulence signalés par l'équipage vers 35 000 ft, après des avertissements météo, d'après le rapport préliminaire tel que résumé par la presse spécialisée ; rôle dans l'accident non établi",
+      "cat": "FACTUEL",
+      "src": [
+        "ntsb-prelim",
+        "presse-aerocorner"
+      ],
+      "note": "Le fait rapporté est FACTUEL (à relire dans le rapport lui-même) ; son rôle causal est INCONNU."
+    },
+    "organisationnels": {
+      "v": "non établis",
+      "cat": "INCONNU"
+    }
+  },
+  "recommandations": [],
+  "recommandations_note": "Aucune recommandation de sécurité publiée à ce jour pour cet événement (à vérifier à chaque mise à jour). Une recommandation publiée n'est pas une mesure appliquée : les deux sont suivies séparément (champ mesures_adoptees).",
+  "mesures_adoptees": [],
+  "liens_history": {
+    "evenement": "ERA27MA026",
+    "enquete": "NTSB ERA27MA026",
+    "recommandations": [],
+    "ameliorations_adoptees": []
+  },
+  "exercices": [
+    {
+      "titre": "Givrage et turbulence en croisière haute : lire le radar météo et décider d'un évitement",
+      "type": "générique",
+      "lien": "simulateur : parcours Learjet 60 « Austin → North Eleuthera » (vol normal)"
+    },
+    {
+      "titre": "Marge entre tremblement (buffet) et Mmo à haute altitude",
+      "type": "générique",
+      "lien": "étude : graphique f(x) et profil"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ntsb-page",
+      "org": "NTSB",
+      "titre": "Crash of Learjet 60 — ERA27MA026 (page d'enquête)",
+      "url": "https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx",
+      "date": "mise à jour du 16 décembre 2026",
+      "cat": "FACTUEL"
+    },
+    {
+      "id": "ntsb-prelim",
+      "org": "NTSB",
+      "titre": "Aviation Investigation Preliminary Report ERA27MA026",
+      "url": "https://www.ntsb.gov/investigations/Pages/ERA27MA026.aspx",
+      "date": "16 décembre 2026",
+      "cat": "FACTUEL",
+      "note": "Document préliminaire, susceptible de changer."
+    },
+    {
+      "id": "etude",
+      "org": "Étude indépendante N722BD (Cockpit School)",
+      "titre": "Trajectoire N722BD 3D — reconstruction à partir de la carte du vol, de l'ADS-B public et des communications radio",
+      "url": "",
+      "date": "novembre 2026",
+      "cat": "CALCULÉ / SIMULÉ / HYPOTHÈSE",
+      "note": "Non officielle. Ne reproduit pas avec certitude les événements réels."
+    },
+    {
+      "id": "presse-aerocorner",
+      "org": "AeroCorner News",
+      "titre": "NTSB Preliminary Report: N722BD Learjet 60 Was Falling at More Than 50,000 Feet per Minute After Its Crew Reported Ice and Turbulence",
+      "url": "https://aerocorner.com/news/n722bd-learjet-60-greenacres-ntsb-preliminary-report/",
+      "date": "16 décembre 2026",
+      "cat": "presse (résumé d'une source officielle)"
+    }
+  ],
+  "limites": [
+    "Fiche fondée sur des informations préliminaires : elle doit être revue à chaque publication du NTSB.",
+    "La reconstruction 3D de l'étude est une estimation (ADS-B public, modèle point-masse) : ce n'est ni un enregistrement de vol, ni une reproduction certaine.",
+    "Outil pédagogique, non certifié : ni outil d'enquête, ni outil de formation professionnelle."
+  ]
+}
