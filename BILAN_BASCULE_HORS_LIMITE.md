@@ -12,7 +12,9 @@
 - Bloc MÉDICAL intégré à COURS (`#/cours/medical`) : cours général de médecine aéronautique (hypoxie et TUC FAA AC 61-107B [RÉFÉRENCÉ], pression, désorientation, vision, fatigue, aptitude), relié aux accidents HISTORY. Aucune donnée médicale personnelle ; aucun diagnostic produit.
 - Interface : libellés traduits dans les 6 langues ; contenu des fiches en français seulement (limite).
 - Tests : pages HISTORY/MÉDICAL sans erreur JS (86 fiches, 45 années, filtre « Météo » = 15, 412 px) ; e2e_cours_pro 75/76 et e2e_cours_dev 12/13, échecs identiques sur le commit précédent (préexistants : nombre de cycles ; numéros de lignes des blocs du cours développeur).
-- Prochaine action : BIO-04 puis INS-02 (audit), LJ-3D-01 ; traduction du contenu HISTORY.
+- Version autonome remise : COCKPIT_SCHOOL_PRO_22122026_v13.html (41,9 Mo, construite sur 3f99d0e). Captures (2 par écran) : HISTORY, MÉDICAL, SIMULATOR, CABINE, AVANT COCKPIT, COCKPIT 2D.
+- Observé sur les captures (A320, vol en pause, 3D logicielle) : en planche 2D, les écrans PFD/ND/ECAM apparaissent noirs. À vérifier sur un vrai navigateur avant de conclure (INS-02).
+- Prochaine action : vérifier les écrans de la planche 2D, puis BIO-04, INS-02 (audit), LJ-3D-01 ; traduction du contenu HISTORY.
 
 ## Bilan du 22/12/2026 à 20:30 (Europe/Paris)
 
