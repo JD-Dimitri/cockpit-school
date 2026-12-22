@@ -13,7 +13,7 @@
  *  Choix par le bouton « 🎨 Thème » de la barre, mémorisé sur l'appareil (localStorage « ps-theme2 »). État : window.__PS_THEMES__. */
 export const THEMES_EXT = String.raw`(function(){
 if (window.__PS_THEMES__) return;
-var TH = window.__PS_THEMES__ = { cur: 'luxe', list: ['luxe', 'grade', 'militaire'], names: { luxe: 'Cockpit de luxe', grade: 'Pilote gradé', militaire: 'Militaire (Rafale)' } };
+var TH = window.__PS_THEMES__ = { cur: 'luxe', list: ['luxe', 'grade', 'militaire', 'clair'], names: { luxe: 'Cockpit de luxe', grade: 'Pilote gradé', militaire: 'Militaire (Rafale)', clair: 'Clair' } };
 var CAMO = 'radial-gradient(ellipse 38px 22px at 18% 30%,#4b5320 60%,transparent 62%),radial-gradient(ellipse 30px 18px at 72% 22%,#2f2a1d 60%,transparent 62%),radial-gradient(ellipse 44px 20px at 55% 78%,#6b5a3a 60%,transparent 62%),radial-gradient(ellipse 26px 16px at 88% 70%,#1d2316 60%,transparent 62%),radial-gradient(ellipse 34px 14px at 30% 85%,#2f2a1d 60%,transparent 62%),#56603a';
 var css = document.createElement('style'); css.id = 'ps-themes';
 css.textContent = [
@@ -50,6 +50,27 @@ css.textContent = [
 'body.th-grade #hud::after{content:"";position:absolute;right:64px;top:-9px;width:30px;height:15px;background:repeating-linear-gradient(180deg,#c9a24a 0 2px,#111 2px 4px);border-radius:2px;opacity:.95;pointer-events:none}',
 'body.th-grade .jstrip button.cur{background:#a8241c!important;border-color:#5a0f0a!important;color:#fff!important}',
 'body.th-grade ::selection{background:rgba(184,146,58,.45);color:#000}',
+/* ---------- clair (interrupteur sombre / clair du site, 22/12/2026) : fonds clairs partout, textes foncés ---------- */
+'body.th-clair{--bg:#eef1f4;--pan:#ffffffee;--line:#c3ccd5;--tx:#13202b;--mut:#4d5d6b;--acc:#c8261f;--acc2:#c8261f;--gold:#8a6a26}',
+'body.th-clair .panel,body.th-clair #guide,body.th-clair #hud,body.th-clair #bar,body.th-clair #ps-bar,body.th-clair .bar,body.th-clair #eta{background:linear-gradient(180deg,#ffffff,#eef2f5)!important;color:#13202b;border:1px solid #c3ccd5;border-radius:10px;box-shadow:0 4px 14px rgba(20,40,60,.18)}',
+'body.th-clair button,body.th-clair select{background:linear-gradient(180deg,#ffffff,#e4e9ee);color:#13202b;border:1px solid #b3bec9;border-radius:6px;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,40,60,.18);text-shadow:none}',
+'body.th-clair button:hover{border-color:#c8261f;color:#000}',
+'body.th-clair button.on{background:linear-gradient(180deg,#e0453b,#c8261f);border-color:#8e1a14;color:#fff}',
+'body.th-clair .lbl{color:#6b5a2e}',
+'body.th-clair .num,body.th-clair #hud .v{color:#a3170f;text-shadow:none;font-weight:700}',
+'body.th-clair #menu{background:radial-gradient(ellipse at 50% -10%,#ffffff,#eef1f4 55%,#dde3e9)}',
+'body.th-clair #menu{color:#13202b}body.th-clair #menu h1{color:#13202b;text-shadow:none}body.th-clair #menu h1 b{color:#c8261f;text-shadow:none}body.th-clair #menu h2{color:#7a5f22;border-bottom-color:rgba(138,106,38,.35)}',
+'body.th-clair .card{background:linear-gradient(180deg,#fff,#f2f5f8);border:1px solid #cdd5dd;box-shadow:0 3px 10px rgba(20,40,60,.12)}',
+'body.th-clair .card b{color:#13202b}body.th-clair .card .k{color:#7a5f22}',
+'body.th-clair .card.on{background:linear-gradient(180deg,#fff4f3,#ffe8e6);border-color:#c8261f;box-shadow:inset 0 0 0 1px #c8261f}',
+'body.th-clair #go{background:linear-gradient(180deg,#e0453b,#c8261f);color:#fff!important;border-color:#8e1a14}',
+'body.th-clair input,body.th-clair textarea{background:#fff;color:#13202b;border:1px solid #b3bec9;box-shadow:inset 0 1px 2px rgba(20,40,60,.12)}',
+'body.th-clair ::-webkit-scrollbar-track{background:#e4e9ee}body.th-clair ::-webkit-scrollbar-thumb{background:#b3bec9;border:1px solid #fff}',
+'body.th-clair #msg span.am{background:#fff4e0}',
+'body.th-clair ::selection{background:rgba(200,38,31,.25);color:#000}',
+'body.th-clair [data-thbg]{background:linear-gradient(180deg,#ffffff,#f0f3f6)!important;border-color:#cdd5dd!important;box-shadow:0 2px 8px rgba(20,40,60,.1)!important}',
+'body.th-clair #ps-start{background:radial-gradient(ellipse at 50% 30%,#ffffff,#e3e9ef 70%)!important}body.th-clair #ps-start .w,body.th-clair #ps-start .w *{color:#13202b!important}body.th-clair #ps-start .w h1 b{color:#c8261f!important}body.th-clair #ps-start button{background:linear-gradient(180deg,#e0453b,#c8261f)!important;color:#fff!important;border-color:#8e1a14!important}',
+'body.th-clair #intro{background:#eef1f4!important;color:#13202b!important}body.th-clair #intro h2{color:#0a6c9a!important}body.th-clair #intro button:not(.p){background:#fff!important;color:#13202b!important;border-color:#b3bec9!important}',
 /* sélecteur */
 '#ps-thm{position:fixed;z-index:2147480000;min-width:220px;padding:8px;border-radius:12px;background:#121417f4;border:1px solid #3a352c;box-shadow:0 10px 30px rgba(0,0,0,.6);font:14px Inter,sans-serif;color:#f1ece2}',
 '#ps-thm button{display:block;width:100%;margin:4px 0;text-align:left;padding:9px 10px}',
@@ -57,8 +78,8 @@ css.textContent = [
 ].join('');
 document.head.appendChild(css);
 function allowed(t){ return t !== 'militaire' || (typeof ACK !== 'undefined' && ACK === 'rafale'); }
-function apply(t, save){ if (!allowed(t)) t = 'luxe'; TH.cur = t; document.body.classList.toggle('th-mil', t === 'militaire'); document.body.classList.toggle('th-grade', t === 'grade');
-  if (save) { try { localStorage.setItem('ps-theme2', t); } catch (e) {} } var b = document.getElementById('b-theme'); if (b) b.textContent = '🎨 ' + (t === 'luxe' ? 'Thème' : TH.names[t]); }
+function apply(t, save){ if (!allowed(t)) t = 'luxe'; TH.cur = t; document.body.classList.toggle('th-mil', t === 'militaire'); document.body.classList.toggle('th-grade', t === 'grade'); document.body.classList.toggle('th-clair', t === 'clair');
+  if (save) { try { localStorage.setItem('ps-theme2', t); } catch (e) {} } var b = document.getElementById('b-theme'); if (b) b.textContent = '🎨 ' + (t === 'luxe' ? 'Thème' : TH.names[t]); try { guard(); } catch (e) {} }
 TH.apply = function(t){ apply(t, true); };
 /* garde de contraste (thème « pilote gradé ») : texte clair sur fond sombre, foncé sur fond clair */
 function rgb(c){ var m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; var a = m[1].split(',').map(parseFloat); return { r: a[0], g: a[1], b: a[2], a: a.length > 3 ? a[3] : 1 }; }
@@ -66,8 +87,12 @@ function lum(c){ function f(v){ v /= 255; return v <= 0.03928 ? v / 12.92 : Math
 function bgOf(e){ while (e && e !== document.documentElement) { var cs = getComputedStyle(e), c = rgb(cs.backgroundColor); if (c && c.a > 0.5) return c; if (cs.backgroundImage && cs.backgroundImage !== 'none') { var g = rgb(cs.backgroundImage); if (g && g.a > 0.5) return g; } e = e.parentElement; } return null; }
 TH.fixed = 0;
 /* couleur de texte retenue : claire dès qu'elle atteint 4,5 de contraste (préférence de l'auteur : clair sur fond sombre), sinon la plus contrastée */
-function best(L2){ var cl = (L2 > 0.8495 ? L2 + 0.05 : 0.8995) / (Math.min(L2, 0.8495) + 0.05), cd = (L2 + 0.05) / (0.0056 + 0.05); return cl >= 4.5 || cl >= cd ? '#f3f1ea' : '#111111'; }
-function guard(){ var on = document.body.classList.contains('th-grade'); document.querySelectorAll('[data-thfix]').forEach(function(e){ if (!on) { e.style.removeProperty('color'); e.removeAttribute('data-thfix'); } });
+function best(L2){ if (document.body.classList.contains('th-clair')) { var d0 = (L2 + 0.05) / (0.0056 + 0.05); if (d0 >= 4.5) return '#111111'; } var cl = (L2 > 0.8495 ? L2 + 0.05 : 0.8995) / (Math.min(L2, 0.8495) + 0.05), cd = (L2 + 0.05) / (0.0056 + 0.05); return cl >= 4.5 || cl >= cd ? '#f3f1ea' : '#111111'; }
+function darkBg(){ var on = document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thbg]').forEach(function(e){ if (!on) e.removeAttribute('data-thbg'); }); if (!on) return;
+  document.querySelectorAll('#menu *, .panel *').forEach(function(e){ if (e.hasAttribute('data-thbg') || e.tagName === 'CANVAS' || e.tagName === 'BUTTON' || e.tagName === 'SELECT' || e.tagName === 'IMG' || e.tagName === 'svg' || e.closest('svg') || e.querySelector('canvas') || !e.getClientRects().length) return;
+    var c = rgb(getComputedStyle(e).backgroundColor), g = rgb(getComputedStyle(e).backgroundImage); var x = (c && c.a > 0.5) ? c : (g && g.a > 0.5 ? g : null); if (x && lum(x) < 0.12) e.setAttribute('data-thbg', '1'); }); }
+TH.darkBg = darkBg;
+function guard(){ try { darkBg(); } catch (e) {} var on = document.body.classList.contains('th-grade') || document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thfix]').forEach(function(e){ if (!on) { e.style.removeProperty('color'); e.removeAttribute('data-thfix'); } });
   if (!on) return; var n = 0;
   document.querySelectorAll('body *').forEach(function(e){ if (e.tagName === 'CANVAS' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') return;
     if (e.hasAttribute('data-thfix')) { var b0 = bgOf(e); if (b0) e.style.setProperty('color', best(lum(b0)), 'important'); return; }
@@ -88,7 +113,7 @@ var want = 'luxe'; try { want = localStorage.getItem('ps-theme2') || 'luxe'; } c
 var lastAc = null;
 setInterval(function(){ try {
   var bar = document.getElementById('bar'); if (bar && !document.getElementById('b-theme')) { var b = document.createElement('button'); b.type = 'button'; b.id = 'b-theme'; b.title = 'Thème de l\'interface : cockpit de luxe, pilote gradé, militaire (Rafale)'; b.onclick = function(e){ e.stopPropagation(); menu(); }; bar.appendChild(b); apply(TH.cur, false); }
-  var ac = typeof ACK !== 'undefined' ? ACK : null; if (ac !== lastAc) { lastAc = ac; apply(allowed(want) ? want : (want === 'militaire' ? 'luxe' : want), false); }
+  try { want = localStorage.getItem('ps-theme2') || 'luxe'; } catch (e) {} var ac = typeof ACK !== 'undefined' ? ACK : null; var tgt = allowed(want) ? want : (want === 'militaire' ? 'luxe' : want); if (ac !== lastAc || tgt !== TH.cur) { lastAc = ac; apply(tgt, false); }
   try { want = localStorage.getItem('ps-theme2') || 'luxe'; } catch (e) {}
 } catch (e) {} }, 700);
 apply(allowed(want) ? want : 'luxe', false);

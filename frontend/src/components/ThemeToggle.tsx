@@ -1,0 +1,39 @@
+// Interrupteur de thème sombre / clair (demande de l'auteur, 22/12/2026 21:30 : « bouton toggle ( O ) dark theme / clear theme
+// pour gérer le visuel »). Placé à gauche du drapeau de langue, sur toutes les pages, simulateur compris.
+// Site : attribut data-ui="clair" sur <html> (variables CSS, styles.css). Simulateur : thème « clair » du moteur
+// (legacy-ext/themes.ts), appliqué dans chaque cadre ouvert. Mémorisé sur l'appareil (localStorage « cs-ui »).
+// En revenant au sombre, le simulateur reprend le thème sombre choisi avant (luxe, pilote gradé ou militaire).
+import { useEffect, useState } from 'react';
+
+export type Ui = 'sombre' | 'clair';
+const KEY = 'cs-ui', PREV = 'cs-ui-sim-prev';
+
+export function getUi(): Ui { try { return localStorage.getItem(KEY) === 'clair' ? 'clair' : 'sombre'; } catch { return 'sombre'; } }
+
+/** Applique le thème au site et aux cadres du simulateur. */
+export function applyUi(u: Ui) {
+  document.documentElement.dataset.ui = u;
+  document.documentElement.style.colorScheme = u === 'clair' ? 'light' : 'dark';
+  let simTheme = 'luxe';
+  try {
+    const cur = localStorage.getItem('ps-theme2') || 'luxe';
+    if (u === 'clair') { if (cur !== 'clair') localStorage.setItem(PREV, cur); simTheme = 'clair'; }
+    else simTheme = cur === 'clair' ? (localStorage.getItem(PREV) || 'luxe') : cur;
+    localStorage.setItem('ps-theme2', simTheme);
+  } catch { /* stockage indisponible : thème de la session seulement */ }
+  document.querySelectorAll('iframe').forEach((f) => { try { (f.contentWindow as any)?.__PS_THEMES__?.apply(simTheme); } catch { /* cadre d'une autre origine */ } });
+}
+
+export function ThemeToggle() {
+  const [ui, setUi] = useState<Ui>(getUi);
+  useEffect(() => { applyUi(ui); try { localStorage.setItem(KEY, ui); } catch { /* mémoire seulement */ } }, [ui]);
+  const clair = ui === 'clair';
+  return (
+    <button type="button" className={'ui-toggle' + (clair ? ' on' : '')} role="switch" aria-checked={clair}
+      aria-label={clair ? 'Thème clair (passer au thème sombre)' : 'Thème sombre (passer au thème clair)'}
+      title={clair ? 'Thème clair : toucher pour le thème sombre' : 'Thème sombre : toucher pour le thème clair'}
+      onClick={() => setUi(clair ? 'sombre' : 'clair')}>
+      <span className="ui-ic" aria-hidden="true">☾</span><span className="ui-track" aria-hidden="true"><span className="ui-knob" /></span><span className="ui-ic" aria-hidden="true">☀</span>
+    </button>
+  );
+}

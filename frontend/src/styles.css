@@ -492,3 +492,49 @@ h1, h2, .titlebar h1, .titlebar h2 { letter-spacing: .06em; }
 @media print{.hi-global .btn,.top,.foot{display:none}.hi-th{break-inside:avoid}.hi-badge{color:#000;border:1px solid #000}}
 .hi-lth summary{cursor:pointer;color:var(--cy);margin:6px 0}.hi-lth li{margin:4px 0;font-size:14px}@media print{.hi-lth{display:block}.hi-lth>summary{display:none}}
 .hi-en .btn{font-size:13px}.hi-en-note{padding:10px 14px;border:1px solid var(--cy);border-radius:8px;color:var(--text)}
+
+/* ===== Interrupteur sombre / clair (22/12/2026) : thème clair du site (html[data-ui="clair"]) ===== */
+.ui-toggle { position: fixed; top: 6px; right: 38px; z-index: 1100; display: flex; align-items: center; gap: 4px; padding: 2px 5px; height: 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); background: var(--panel); color: var(--text); cursor: pointer; box-shadow: none; font: 12px/1 var(--font); }
+.ui-toggle .ui-ic { opacity: .5; }
+.ui-toggle .ui-track { position: relative; width: 30px; height: 16px; border-radius: 999px; background: #3a3f46; border: 1px solid rgba(255,255,255,.2); }
+.ui-toggle .ui-knob { position: absolute; top: 1px; left: 1px; width: 12px; height: 12px; border-radius: 50%; background: #e8eef3; transition: left .18s; }
+.ui-toggle.on .ui-knob { left: 15px; background: #fff; }
+.ui-toggle.on .ui-track { background: #e8322a; border-color: #8e1a14; }
+.ui-toggle:not(.on) .ui-ic:first-child, .ui-toggle.on .ui-ic:last-child { opacity: 1; }
+.ui-toggle:focus-visible { outline: 2px solid var(--acc); }
+html.sim-vol .ui-toggle { top: 3px; right: 30px; opacity: .55; transform: scale(.85); transform-origin: top right; }
+html.sim-vol .ui-toggle:hover { opacity: 1; }
+@media print { .ui-toggle { display: none; } }
+
+html[data-ui="clair"] { --bg: #eef1f4; --panel: #ffffff; --line: #c9d1d9; --text: #13202b; --mute: #4d5d6b; --cy: #0a6c9a; --am: #b25e00; --acc: #c8261f; --gold: #8a6a26; --grn: #1b7a3e; --red: #c0281f;
+  --brush: none; --screw: radial-gradient(circle at 35% 35%, #b7bec6 0 1.2px, #8d969f 1.6px 2.6px, transparent 3px); color-scheme: light; }
+html[data-ui="clair"], html[data-ui="clair"] body { background: radial-gradient(ellipse at 50% -10%, #ffffff, transparent 55%), #eef1f4; color: var(--text); }
+html[data-ui="clair"] .top { background: linear-gradient(180deg, #ffffff, #e9edf1); border-bottom: 1px solid #c9d1d9; box-shadow: 0 2px 10px rgba(20,40,60,.1); }
+html[data-ui="clair"] .brand { color: #13202b; }
+html[data-ui="clair"] .top nav a { background: linear-gradient(180deg, #ffffff, #e6ebf0); border: 1px solid #b9c3cd; color: #13202b; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(20,40,60,.12); }
+html[data-ui="clair"] .top nav a[aria-current='page'], html[data-ui="clair"] .top nav a:hover { background: #fff1f0; border-color: var(--acc); color: #8e1a14; box-shadow: none; }
+html[data-ui="clair"] .card, html[data-ui="clair"] .ac, html[data-ui="clair"] .quiz fieldset, html[data-ui="clair"] .tbl, html[data-ui="clair"] .kv, html[data-ui="clair"] .quiz, html[data-ui="clair"] .hi-card, html[data-ui="clair"] .pc-k a {
+  background: linear-gradient(180deg, #ffffff, #f4f6f8); border: 1px solid #ccd4dc; box-shadow: 0 2px 10px rgba(20,40,60,.08); color: var(--text); }
+html[data-ui="clair"] .hi-card { border-left-width: 5px; }
+html[data-ui="clair"] .tabs a[aria-selected='true'] { color: #8e1a14; background: #fff1f0; }
+html[data-ui="clair"] .field input, html[data-ui="clair"] .hi-filtres input, html[data-ui="clair"] input, html[data-ui="clair"] select, html[data-ui="clair"] textarea { background: #fff; color: #13202b; border-color: #b9c3cd; }
+html[data-ui="clair"] .foot { background: linear-gradient(180deg, #e9edf1, #dfe5ea); border-top: 1px solid #c9d1d9; box-shadow: none; color: var(--mute); }
+html[data-ui="clair"] .demo { background: #fff1f0; color: #8e1a14; }
+html[data-ui="clair"] .dev-doc pre, html[data-ui="clair"] .body .lf, html[data-ui="clair"] .calc-bar button { background: #f3f6f9; color: #13202b; }
+html[data-ui="clair"] .body .box, html[data-ui="clair"] .body svg, html[data-ui="clair"] .viewer { background: #f6f8fa; }
+html[data-ui="clair"] .body .lx { background: #eefaf1; }
+html[data-ui="clair"] .body button { background: #fff; color: #13202b; }
+html[data-ui="clair"] .fx { background: #e8f5fc; color: #0a4d6e; }
+html[data-ui="clair"] .calcd { background: #fff8e6; }
+html[data-ui="clair"] .lang-list { background: #ffffffee; }
+html[data-ui="clair"] .lang-toggle button, html[data-ui="clair"] .ui-toggle { border-color: #b9c3cd; }
+html[data-ui="clair"] .ui-toggle:not(.on) .ui-track { background: #c9d1d9; }
+html[data-ui="clair"] .wp-bar, html[data-ui="clair"] .pc-bar { background: linear-gradient(180deg, #ffffff, #e9edf1); border-bottom: 1px solid #c9d1d9; }
+html[data-ui="clair"] .wp-bar a { color: #8e1a14; }
+html[data-ui="clair"] .hi-an > h2 { background: var(--bg); }
+html[data-ui="clair"] .hi-fig figcaption { color: var(--mute); }
+html[data-ui="clair"] .hi-filtres .chip { color: var(--text); }
+html[data-ui="clair"] .hi-filtres .chip.on { background: #13202b; color: #fff; }
+html[data-ui="clair"] .sim iframe { background: #eef1f4; }
+
+.top { padding-right: 112px; }   /* place de l'interrupteur de thème et du drapeau (22/12/2026) */

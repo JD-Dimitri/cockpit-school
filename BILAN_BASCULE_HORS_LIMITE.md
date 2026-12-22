@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 22/12/2026 à 21:55 (Europe/Paris)
+
+- THEME-01 : interrupteur ( O ) sombre / clair sur toutes les pages et dans le simulateur (`components/ThemeToggle.tsx`, `styles.css`, thème « Clair » dans `legacy-ext/themes.ts`). Défaut corrigé pendant le test : le moteur relisait le choix mémorisé un cycle trop tard et revenait au clair.
+- ETUDE-02 : étude N722BD ouverte dans un calque plein écran quand un nouvel onglet est bloqué (version autonome dans un aperçu d'application).
+- FAA-PANNEAU-01 : panneau « Incidents FAA » dans le menu du simulateur (`legacy-ext/incidents.ts`).
+- Tests : parity_flight 20/20 ; e2e_fiche_lancement 4/4 ; e2e_cours_pro 75/76 (échec préexistant) ; thème (bascule clair puis sombre, site et simulateur) ; panneau (86 cartes, filtre, lien) ; étude en calque (fenêtres bloquées).
+- Version autonome : COCKPIT_SCHOOL_PRO_22122026_v14.html.
+- Demandes enregistrées, non commencées : COCKPIT2D-01, SCN-FEU-01, SCN-COH-01, SCN-SURETE-01 (`docs/pro/OBS_REGISTRE.md`).
+- Prochaine action : COCKPIT2D-01 (écrans noirs de la planche 2D, puis réalisme par appareil), puis SCN-FEU-01 et SCN-SURETE-01.
+
 ## Bilan du 22/12/2026 à 20:50 (Europe/Paris)
 
 - HISTORY intégré à COURS (`#/cours/histoire`) : les 86 pages de la bibliothèque FAA « Transport Airplane Lessons Learned » (98 lignes de l'amorce, toutes marquées VÉRIFIÉ), frise année par année 1953-2013, une fiche par accident (synthèse, leçons retenues, mesures adoptées, recommandations séparées, lien FAA), illustration schématique SVG par accident (silhouette selon le type d'avion + pictogramme du thème ; pas une photographie, photos sur la page FAA), filtres par thème et recherche, fiche de synthèse globale imprimable classant par thème les leçons de chaque accident (`#/cours/histoire/fiche`). Textes FAA non recopiés : liens.
