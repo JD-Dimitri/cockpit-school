@@ -21,17 +21,17 @@ date_jjmmaaaa;exploitant;vol;ville;etat_region;pays;constructeur;modele;statut
 18/01/1969;United Airlines;266;Los Angeles;Californie;États-Unis;Boeing;727;À VÉRIFIER
 29/12/1972;Eastern Airlines;401;Miami;Floride;États-Unis;Lockheed;L-1011;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
 03/11/1973;National Airlines;27;Albuquerque;Nouveau-Mexique;États-Unis;McDonnell Douglas;DC-10;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 11/03/1973
-03/03/1974;Türk Hava Yolları;TK981;Paris (Ermenonville);;France;McDonnell Douglas;DC-10;À VÉRIFIER
-01/12/1974;Trans World Airlines;514;Mount Weather;Virginie;États-Unis;Boeing;727;À VÉRIFIER (date affichée 12/01/1974)
-24/06/1975;Eastern Airlines;66;Jamaica (Queens);New York;États-Unis;Boeing;727;À VÉRIFIER
-12/11/1975;Overseas National Airways;32;Jamaica (Queens);New York;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER (date affichée 11/12/1975)
-27/04/1976;American Airlines;625;Saint-Thomas;;Îles Vierges des États-Unis;Boeing;727;À VÉRIFIER
-27/03/1977;KLM;4805;Tenerife;Îles Canaries;Espagne;Boeing;747;À VÉRIFIER
-27/03/1977;Pan American World Airways;1736;Tenerife;Îles Canaries;Espagne;Boeing;747;À VÉRIFIER
-04/04/1977;Southern Airways;242;New Hope;Géorgie;États-Unis;Douglas;DC-9;À VÉRIFIER
-14/05/1977;Dan-Air Services;;Lusaka;;Zambie;Boeing;707;À VÉRIFIER
-11/02/1978;Pacific Western Airlines;314;Cranbrook;Colombie-Britannique;Canada;Boeing;737;À VÉRIFIER (date affichée 2/11/1978)
-01/03/1978;Continental Airlines;603;Los Angeles;Californie;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER
+03/03/1974;Türk Hava Yolları;TK981;Paris (Ermenonville);;France;McDonnell Douglas;DC-10;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+01/12/1974;Trans World Airlines;514;Mount Weather;Virginie;États-Unis;Boeing;727;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 12/01/1974
+24/06/1975;Eastern Airlines;66;Jamaica (Queens);New York;États-Unis;Boeing;727;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+12/11/1975;Overseas National Airways;32;Jamaica (Queens);New York;États-Unis;McDonnell Douglas;DC-10;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 11/12/1975
+27/04/1976;American Airlines;625;Saint-Thomas;;Îles Vierges des États-Unis;Boeing;727;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+27/03/1977;KLM;4805;Tenerife;Îles Canaries;Espagne;Boeing;747;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+27/03/1977;Pan American World Airways;1736;Tenerife;Îles Canaries;Espagne;Boeing;747;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+04/04/1977;Southern Airways;242;New Hope;Géorgie;États-Unis;Douglas;DC-9;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+14/05/1977;Dan-Air Services;;Lusaka;;Zambie;Boeing;707;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+11/02/1978;Pacific Western Airlines;314;Cranbrook;Colombie-Britannique;Canada;Boeing;737;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 2/11/1978
+01/03/1978;Continental Airlines;603;Los Angeles;Californie;États-Unis;McDonnell Douglas;DC-10;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
 25/09/1978;Pacific Southwest Airlines;182;San Diego;Californie;États-Unis;Boeing;727;À VÉRIFIER
 25/09/1978;Gibbs Flite Center;;San Diego;Californie;États-Unis;Cessna;172;À VÉRIFIER
 31/08/1986;Aeronaves de México;498;Cerritos;Californie;États-Unis;McDonnell Douglas;DC-9;À VÉRIFIER

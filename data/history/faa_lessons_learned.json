@@ -1,6 +1,6 @@
 {
  "schema": "cockpit-school/history/evenements@1",
- "source_liste": "Liens transmis par l'auteur le 22/12/2026 (FAA Lessons Learned, avions de transport)",
+ "source_liste": "Liens transmis par l'auteur le 22/12/2026 (FAA Lessons Learned, avions de transport) : deux envois",
  "regle": "Mesures : celles que la page FAA nomme comme adoptées après l'accident (règlements, AD, circulaires). Une recommandation non adoptée n'y figure pas.",
  "evenements": [
   {
@@ -325,6 +325,285 @@
     "org": "FAA",
     "titre": "Lessons Learned from Civil Aviation Accidents — N60NA",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N60NA",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "TC-JAV",
+   "date": "1974-03-03",
+   "exploitant": "Türk Hava Yolları",
+   "vol": "TK981",
+   "lieu": "forêt d'Ermenonville, près de Paris, France",
+   "aeronef": "McDonnell Douglas DC-10-10",
+   "immatriculation": "TC-JAV",
+   "bilan": "Total non indiqué sur la page FAA",
+   "facteurs": [
+    "Porte cargo arrière ouverte en vol (verrous mal engagés)",
+    "Fausse indication de verrouillage",
+    "Effondrement du plancher : câbles de commande sectionnés",
+    "Bulletin de service au lieu d'une AD"
+   ],
+   "mesures_adoptees": [
+    "AD 74-08-04 (système de verrouillage « en boucle fermée »)",
+    "AD 75-15-05 « planchers et portes » (tous les gros-porteurs)",
+    "14 CFR 25.365(e) et 25.783 (amendement 54)",
+    "AC 25.783-1 (1986)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — TC-JAV",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/TC-JAV",
+    "consulte": "2026-12-22"
+   },
+   "note": "Bilan à reprendre du rapport du BEA."
+  },
+  {
+   "id": "N54328",
+   "date": "1974-12-01",
+   "exploitant": "Trans World Airlines",
+   "vol": "514",
+   "lieu": "Mount Weather, Virginie, États-Unis",
+   "aeronef": "Boeing 727-231",
+   "immatriculation": "N54328",
+   "bilan": "92 morts (85 passagers, 7 membres d'équipage)",
+   "facteurs": [
+    "Descente sous l'altitude minimale de sécurité",
+    "Clairance d'approche sans restriction d'altitude",
+    "Cartes d'approche ambiguës",
+    "Pas de GPWS"
+   ],
+   "mesures_adoptees": [
+    "GPWS obligatoire (décembre 1975)",
+    "Création de l'ASRS (signalement volontaire)",
+    "Restrictions d'altitude données par le contrôle",
+    "Alerte d'altitude ARTS III",
+    "TAWS sur toute la flotte (2002)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N54328",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N54328",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N8845E",
+   "date": "1975-06-24",
+   "exploitant": "Eastern Air Lines",
+   "vol": "66",
+   "lieu": "approche de JFK, Jamaica (Queens), New York",
+   "aeronef": "Boeing 727-225",
+   "immatriculation": "N8845E",
+   "bilan": "113 morts sur 124 à bord",
+   "facteurs": [
+    "Approche poursuivie dans un cisaillement de vent (microrafales)",
+    "Un seul anémomètre d'aéroport",
+    "Formation et équipement insuffisants contre le cisaillement"
+   ],
+   "mesures_adoptees": [
+    "Système LLWAS (110 aéroports, 1977–1987)",
+    "Radar Doppler terminal (TDWR) et alerte prédictive de cisaillement à bord",
+    "Phraséologie normalisée des alertes de cisaillement"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N8845E",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N8845E",
+    "consulte": "2026-12-22"
+   },
+   "note": "La page FAA précise qu'aucune réglementation ni AD n'a suivi directement."
+  },
+  {
+   "id": "N1032F",
+   "date": "1975-11-12",
+   "exploitant": "Overseas National Airways",
+   "vol": "032",
+   "lieu": "JFK, Jamaica (Queens), New York",
+   "aeronef": "McDonnell Douglas DC-10-30",
+   "immatriculation": "N1032F",
+   "bilan": "Aucun mort",
+   "facteurs": [
+    "Ingestion de goélands, rupture moteur non contenue",
+    "Incendie après fuite de carburant",
+    "Piste ouverte sans balayage des oiseaux"
+   ],
+   "mesures_adoptees": [
+    "AD 76-17-01 et 76-21-04 (moteurs CF6)",
+    "14 CFR 33.76 (ingestion d'oiseaux, 2000)",
+    "Normes pneus, roues, freins (1979)",
+    "Part 139 : gestion de la faune sur les aéroports"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N1032F",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1032F",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N1963",
+   "date": "1976-04-27",
+   "exploitant": "American Airlines",
+   "vol": "625",
+   "lieu": "Saint-Thomas, Îles Vierges des États-Unis",
+   "aeronef": "Boeing 727-95",
+   "immatriculation": "N1963",
+   "bilan": "37 morts sur 88 à bord ; 1 blessé grave au sol",
+   "facteurs": [
+    "Écarts aux procédures ; toucher des roues loin du seuil",
+    "Remise des gaz tentée avec une piste restante insuffisante",
+    "CRM"
+   ],
+   "mesures_adoptees": [
+    "Bulletin d'exploitation d'American Airlines"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N1963",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1963",
+    "consulte": "2026-12-22"
+   },
+   "note": "La page FAA indique qu'aucune mesure réglementaire spécifique n'a été prise (programmes ALAR et CRM ultérieurs cités comme suites de l'industrie)."
+  },
+  {
+   "id": "PH-BUF",
+   "date": "1977-03-27",
+   "exploitant": "KLM / Pan American",
+   "vol": "4805 / 1736",
+   "lieu": "Los Rodeos (Tenerife Nord), Îles Canaries, Espagne",
+   "aeronef": "Boeing 747-206B / Boeing 747-121",
+   "immatriculation": "PH-BUF, N736PA",
+   "bilan": "583 morts (248 à bord du KLM ; 335 à bord du Pan Am, 61 survivants)",
+   "facteurs": [
+    "Décollage sans clairance",
+    "Phraséologie ambiguë, transmissions simultanées",
+    "Piste encombrée, visibilité changeante",
+    "Pression des temps de service, déférence envers le commandant"
+   ],
+   "mesures_adoptees": [
+    "Aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — PH-BUF",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/PH-BUF",
+    "consulte": "2026-12-22"
+   },
+   "recommandations": [
+    "Commission espagnole : respect strict des clairances, phraséologie normalisée, éviter « take-off » hors autorisation de décollage"
+   ],
+   "note": "Les recommandations sont publiées ; leur mise en application reste à documenter."
+  },
+  {
+   "id": "N1335U",
+   "date": "1977-04-04",
+   "exploitant": "Southern Airways",
+   "vol": "242",
+   "lieu": "New Hope, Géorgie, États-Unis",
+   "aeronef": "Douglas DC-9-31",
+   "immatriculation": "N1335U",
+   "bilan": "62 morts à bord, 8 au sol, 1 décès ultérieur",
+   "facteurs": [
+    "Pénétration d'un orage violent",
+    "Ingestion d'eau et de grêle : perte de poussée des deux moteurs",
+    "Limites du radar météo de bord"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 33.78 (pluie et grêle) issu de 33.77",
+    "Annexe B de la partie 33 (1998)",
+    "Aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N1335U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1335U",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "G-BEBP",
+   "date": "1977-05-14",
+   "exploitant": "Dan-Air Services",
+   "vol": "",
+   "lieu": "approche de Lusaka, Zambie",
+   "aeronef": "Boeing 707-300",
+   "immatriculation": "G-BEBP",
+   "bilan": "6 morts (tous à bord)",
+   "facteurs": [
+    "Fissuration en fatigue de la semelle supérieure du longeron arrière",
+    "Conception à sécurité intégrée insuffisante"
+   ],
+   "mesures_adoptees": [
+    "AD 77-16-11, 78-01-04, 79-10-16, 88-25-03",
+    "FAR 25.571 amendement 45 (1978) : évaluation de tolérance aux dommages"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — G-BEBP",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-BEBP",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "C-FPWC",
+   "date": "1978-02-11",
+   "exploitant": "Pacific Western Airlines",
+   "vol": "314",
+   "lieu": "Cranbrook, Colombie-Britannique, Canada",
+   "aeronef": "Boeing 737-275",
+   "immatriculation": "C-FPWC",
+   "bilan": "42 morts sur 49 à bord",
+   "facteurs": [
+    "Inverseur de poussée resté partiellement déployé pendant la remise des gaz",
+    "Chasse-neige sur la piste",
+    "Pas de compte rendu de position en finale"
+   ],
+   "mesures_adoptees": [
+    "Transport Canada AC 525-005 (2004) : démonstration de la « manœuvre de Cranbrook »",
+    "RAC 602.104 (comptes rendus de position)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — C-FPWC",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/C-FPWC",
+    "consulte": "2026-12-22"
+   },
+   "note": "La page FAA ne dit pas que les amendements américains sur les inverseurs découlent de cet accident ; le rapport canadien ne contenait pas de recommandation."
+  },
+  {
+   "id": "N68045",
+   "date": "1978-03-01",
+   "exploitant": "Continental Airlines",
+   "vol": "603",
+   "lieu": "Los Angeles (LAX), Californie, États-Unis",
+   "aeronef": "McDonnell Douglas DC-10-10",
+   "immatriculation": "N68045",
+   "bilan": "2 morts ; 31 blessés graves",
+   "facteurs": [
+    "Éclatements successifs de pneus et décollage interrompu près de V1",
+    "Piste mouillée",
+    "Toboggans d'évacuation détruits par la chaleur"
+   ],
+   "mesures_adoptees": [
+    "TSO-C62c (pneus)",
+    "Amendement 25-92 (performances piste mouillée et freins usés)",
+    "TSO-C69 (toboggans)",
+    "AD limitant l'usure des freins"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned — N68045",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N68045",
     "consulte": "2026-12-22"
    }
   },
