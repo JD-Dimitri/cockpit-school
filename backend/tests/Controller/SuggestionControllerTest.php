@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Entity\Suggestion;
 use App\Tests\LoggedInTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -44,15 +45,20 @@ final class SuggestionControllerTest extends WebTestCase
         self::assertResponseStatusCodeSame(403);
     }
 
-    /** Même enchaînement que AdminControllerTest::testAdministrateurAutorise (client neuf, rôle posé avant la requête). */
+    /** Même enchaînement que AdminControllerTest::testAdministrateurAutorise (client neuf, rôle posé avant la requête). loggedIn() recrée la base. */
     public function testLectureAdministrateur(): void
     {
         $client = static::createClient();
-        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Améliorer', 'message' => 'Planche 2D plus réaliste.']);
-        self::assertResponseStatusCodeSame(201);
-        $u = self::loggedIn($client);
+        $u = self::loggedIn($client);   // base remise à zéro ici : la suggestion est donc enregistrée après
         $u->setRoles(['ROLE_ADMIN']);
-        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $s = new Suggestion();
+        $s->prenom = 'Léa';
+        $s->email = 'lea@example.org';
+        $s->nature = 'Améliorer';
+        $s->message = 'Planche 2D plus réaliste.';
+        $em->persist($s);
+        $em->flush();
         $client->loginUser($u);
         $client->request('GET', '/api/admin/suggestions');
         self::assertResponseIsSuccessful();
