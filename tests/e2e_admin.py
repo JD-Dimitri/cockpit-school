@@ -40,7 +40,8 @@ with sync_playwright() as p:
         if not AUTONOME: serveur(c, admin=True)
         pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         tag = ('autonome' if AUTONOME else 'administrateur') + f' ({w} px)'
-        pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a')
+        # 22/12/2026 22:07 (auteur) : sur téléphone, le menu est dans un panneau fermé par défaut (« ☰ Menu ») : liens présents, pas visibles
+        pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a', state='attached')
         link = pg.locator('.foot a[href="#/admin"]'); check(f'{tag} : lien « Admin » en pied de page (décision du 22/12/2026)', link.count() == 1 and pg.locator('.top nav a[href="#/admin"]').count() == 0)
         link.click(); pg.wait_for_selector('.admin h1'); pg.wait_for_timeout(400); txt = pg.locator('main').inner_text()
         check(f'{tag} : la documentation n\'est plus dans Admin', 'entrepreneurial' not in txt and 'Three.js' not in txt)
