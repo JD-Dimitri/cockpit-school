@@ -1,26 +1,26 @@
 # Amorce HISTORY / ACCIDENTOLOGIE — liste transmise par l'auteur le 22/12/2026 (captures d'une liste de la bibliothèque FAA « Lessons Learned » consacrée aux avions de transport, traduite automatiquement).
 # Statut de chaque ligne : À VÉRIFIER sur la source officielle (FAA Lessons Learned, organisme d'enquête). Corrections de traduction évidentes : Make (« Faire ») → constructeur ; « Météo du Mont » → Mount Weather ; « Jamaïque, New York » → Jamaica (Queens) ; « Compagnies aériennes bachkires » → Bashkirian Airlines ; « Avions de Transport Régional » → ATR.
 date_jjmmaaaa;exploitant;vol;ville;etat_region;pays;constructeur;modele;statut
-02/05/1953;British Overseas Airways Corporation;783;Calcutta;;Inde;de Havilland;DH-106 Comet;À VÉRIFIER
-10/01/1954;British Overseas Airways Corporation;781;Elbe (île d');;Italie;de Havilland;DH-106 Comet;À VÉRIFIER
-08/04/1954;South African Airways;201;Naples;;Italie;de Havilland;DH-106 Comet;À VÉRIFIER
-30/06/1956;Trans World Airlines;2;Grand Canyon;Arizona;États-Unis;Lockheed;L-1049 Super Constellation;À VÉRIFIER
-30/06/1956;United Airlines;718;Grand Canyon;Arizona;États-Unis;Douglas;DC-7;À VÉRIFIER
-29/09/1959;Braniff Airways;542;Buffalo;Texas;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
-17/03/1960;Northwest Airlines;710;Cannelton;Indiana;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
-18/01/1960;Capital Airlines;20;Charles City;Virginie;États-Unis;Vickers-Armstrongs;Viscount 700;À VÉRIFIER
+02/05/1953;British Overseas Airways Corporation;783;Calcutta;;Inde;de Havilland;DH-106 Comet;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+10/01/1954;British Overseas Airways Corporation;781;Elbe (île d');;Italie;de Havilland;DH-106 Comet;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+08/04/1954;South African Airways;201;Naples;;Italie;de Havilland;DH-106 Comet;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+30/06/1956;Trans World Airlines;2;Grand Canyon;Arizona;États-Unis;Lockheed;L-1049 Super Constellation;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+30/06/1956;United Airlines;718;Grand Canyon;Arizona;États-Unis;Douglas;DC-7;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+29/09/1959;Braniff Airways;542;Buffalo;Texas;États-Unis;Lockheed;L-188 Electra;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+17/03/1960;Northwest Airlines;710;Cannelton;Indiana;États-Unis;Lockheed;L-188 Electra;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+18/01/1960;Capital Airlines;20;Charles City;Virginie;États-Unis;Vickers-Armstrongs;Viscount 700;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
 04/10/1960;Eastern Airlines;375;Boston;Massachusetts;États-Unis;Lockheed;L-188 Electra;À VÉRIFIER
-16/12/1960;United Airlines;826;Staten Island;New York;États-Unis;Douglas;DC-8;À VÉRIFIER
-16/12/1960;Trans World Airlines;266;Staten Island;New York;États-Unis;Lockheed;L-1049 Super Constellation;À VÉRIFIER
-23/11/1962;United Airlines;297;Ellicott City;Maryland;États-Unis;Vickers-Armstrongs;Viscount 745;À VÉRIFIER
-12/02/1963;Northwest Airlines;705;Miami;Floride;États-Unis;Boeing;720B;À VÉRIFIER (date affichée 2/12/1963)
-08/12/1963;Pan American World Airways;214;Elkton;Maryland;États-Unis;Boeing;707;À VÉRIFIER (date affichée 12/08/1963)
-11/11/1965;United Airlines;227;Salt Lake City;Utah;États-Unis;Boeing;727;À VÉRIFIER
-05/03/1967;Lake Central Airlines;527;Marseilles;Ohio;États-Unis;Convair;340;À VÉRIFIER
+16/12/1960;United Airlines;826;Staten Island;New York;États-Unis;Douglas;DC-8;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+16/12/1960;Trans World Airlines;266;Staten Island;New York;États-Unis;Lockheed;L-1049 Super Constellation;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+23/11/1962;United Airlines;297;Ellicott City;Maryland;États-Unis;Vickers-Armstrongs;Viscount 745;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+12/02/1963;Northwest Airlines;705;Miami;Floride;États-Unis;Boeing;720B;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 2/12/1963
+08/12/1963;Pan American World Airways;214;Elkton;Maryland;États-Unis;Boeing;707;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 12/08/1963
+11/11/1965;United Airlines;227;Salt Lake City;Utah;États-Unis;Boeing;727;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+05/03/1967;Lake Central Airlines;527;Marseilles;Ohio;États-Unis;Convair;340;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
 23/06/1967;Mohawk Airlines;40;Blossburg;Pennsylvanie;États-Unis;British Aircraft Corporation;BAC 1-11;À VÉRIFIER
 18/01/1969;United Airlines;266;Los Angeles;Californie;États-Unis;Boeing;727;À VÉRIFIER
-29/12/1972;Eastern Airlines;401;Miami;Floride;États-Unis;Lockheed;L-1011;À VÉRIFIER
-03/11/1973;National Airlines;27;Albuquerque;Nouveau-Mexique;États-Unis;McDonnell Douglas;DC-10;À VÉRIFIER (date affichée 11/03/1973)
+29/12/1972;Eastern Airlines;401;Miami;Floride;États-Unis;Lockheed;L-1011;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+03/11/1973;National Airlines;27;Albuquerque;Nouveau-Mexique;États-Unis;McDonnell Douglas;DC-10;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 11/03/1973
 03/03/1974;Türk Hava Yolları;TK981;Paris (Ermenonville);;France;McDonnell Douglas;DC-10;À VÉRIFIER
 01/12/1974;Trans World Airlines;514;Mount Weather;Virginie;États-Unis;Boeing;727;À VÉRIFIER (date affichée 12/01/1974)
 24/06/1975;Eastern Airlines;66;Jamaica (Queens);New York;États-Unis;Boeing;727;À VÉRIFIER
@@ -93,7 +93,7 @@ date_jjmmaaaa;exploitant;vol;ville;etat_region;pays;constructeur;modele;statut
 20/08/2007;China Airlines;120;Okinawa;;Japon;Boeing;737;À VÉRIFIER
 17/01/2008;British Airways;38;Londres (Heathrow);;Angleterre;Boeing;777;À VÉRIFIER
 15/01/2009;US Airways;1549;New York (Hudson);New York;États-Unis;Airbus;A320-214;À VÉRIFIER
-12/02/2009;Colgan Air;3407;Clarence Center;New York;États-Unis;Bombardier;DHC-8-400;À VÉRIFIER (date affichée 2/12/2009)
-03/09/2010;UPS;6;Dubaï;;Émirats arabes unis;Boeing;747;À VÉRIFIER
-04/11/2010;Qantas;32;Île de Batam;;Indonésie;Airbus;A380;À VÉRIFIER (date affichée 11/04/2010)
-29/04/2013;National Airlines;102;Bagram;;Afghanistan;Boeing;747;À VÉRIFIER
+12/02/2009;Colgan Air;3407;Clarence Center;New York;États-Unis;Bombardier;DHC-8-400;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 2/12/2009
+03/09/2010;UPS;6;Dubaï;;Émirats arabes unis;Boeing;747;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)
+04/11/2010;Qantas;32;Île de Batam;;Indonésie;Airbus;A380;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026) ; date affichée 11/04/2010
+29/04/2013;National Airlines;102;Bagram;;Afghanistan;Boeing;747;VÉRIFIÉ (FAA Lessons Learned, 22/12/2026)

@@ -1,0 +1,440 @@
+{
+ "schema": "cockpit-school/history/evenements@1",
+ "source_liste": "Liens transmis par l'auteur le 22/12/2026 (FAA Lessons Learned, avions de transport)",
+ "regle": "Mesures : celles que la page FAA nomme comme adoptées après l'accident (règlements, AD, circulaires). Une recommandation non adoptée n'y figure pas.",
+ "evenements": [
+  {
+   "id": "G-ALYV",
+   "date": "1953-05-02",
+   "exploitant": "BOAC",
+   "vol": "783",
+   "lieu": "Calcutta, Inde",
+   "aeronef": "de Havilland DH-106 Comet 1",
+   "immatriculation": "G-ALYV",
+   "bilan": "43 morts (tous à bord)",
+   "facteurs": [
+    "Rupture en fatigue du fuselage (coins de hublots presque carrés : concentration de contraintes)",
+    "Essais non représentatifs des avions de série",
+    "Hypothèse erronée : la mise en pression préalable ne fausserait pas l'essai de fatigue"
+   ],
+   "mesures_adoptees": [
+    "Hublots ovales (Comet 1XB)",
+    "BCAR D3-7 révisé (juillet 1956) : essais de chargement répété sur une cabine neuve",
+    "Flotte immobilisée après Elbe et Naples ; retour en service sous la forme du Comet 4"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — G-ALYV",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-ALYV",
+    "consulte": "2026-12-22"
+   },
+   "note": "La page FAA couvre aussi BOAC 781 (G-ALYP, Elbe, 10/01/1954, 35 morts) et South African Airways 201 (G-ALYY, Naples, 08/04/1954, 21 morts)."
+  },
+  {
+   "id": "N6902C",
+   "date": "1956-06-30",
+   "exploitant": "TWA / United Air Lines",
+   "vol": "2 / 718",
+   "lieu": "Grand Canyon, Arizona, États-Unis",
+   "aeronef": "Lockheed L-1049 Super Constellation / Douglas DC-7",
+   "immatriculation": "N6902C, N6324C",
+   "bilan": "128 morts (aucun survivant)",
+   "facteurs": [
+    "Anticollision fondée sur « voir et éviter »",
+    "Pas de contrôle positif ; radar seulement près des grands aéroports",
+    "Trafic VFR et IFR non séparés"
+   ],
+   "mesures_adoptees": [
+    "Airways Modernization Act (août 1957)",
+    "Federal Aviation Act de 1958 : création de la Federal Aviation Agency (future FAA)",
+    "VORTAC (août 1956)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N6902C",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N6902C",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N9705C",
+   "date": "1959-09-29",
+   "exploitant": "Braniff Airways",
+   "vol": "542",
+   "lieu": "près de Buffalo, Texas, États-Unis",
+   "aeronef": "Lockheed L-188A Electra",
+   "immatriculation": "N9705C",
+   "bilan": "34 personnes à bord ; nombre de morts non indiqué sur la page",
+   "facteurs": [
+    "Instabilité de « mouvement tourbillonnaire » de l'hélice liée à la raideur des bâtis moteur",
+    "Flottement de l'aile après rupture du bâti ou de la nacelle",
+    "Origine du concept de tolérance aux dommages"
+   ],
+   "mesures_adoptees": [
+    "Programme Lockheed Electra Action (bâtis, nacelles, capots, aile)",
+    "AD 60-09-03 (limitation de vitesse)",
+    "14 CFR 25.629 (1964, flottement)",
+    "14 CFR 25.571 amendé (1978, tolérance aux dommages)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N9705C",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N9705C",
+    "consulte": "2026-12-22"
+   },
+   "note": "La page FAA couvre aussi Northwest 710 (N121US, Cannelton, Indiana, 17/03/1960)."
+  },
+  {
+   "id": "N7462",
+   "date": "1960-01-18",
+   "exploitant": "Capital Airlines",
+   "vol": "20",
+   "lieu": "Charles City, Virginie, États-Unis",
+   "aeronef": "Vickers-Armstrongs Viscount 700",
+   "immatriculation": "N7462",
+   "bilan": "50 morts (46 passagers, 4 membres d'équipage)",
+   "facteurs": [
+    "Antigivrage moteur activé trop tard : ingestion de glace",
+    "Pas d'isolement entre moteurs : mise en drapeau automatique sur les quatre hélices"
+   ],
+   "mesures_adoptees": [
+    "Règles ultérieures de protection contre le givrage des turbines (14 CFR 25.1093, 33.68, AC 20-147)",
+    "Flotte Capital équipée de thermostats (avril 1961)",
+    "Aucune AD ; aucune règle spécifique sur la mise en drapeau multiple"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N7462",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7462",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N8013U",
+   "date": "1960-12-16",
+   "exploitant": "United Airlines / TWA",
+   "vol": "826 / 266",
+   "lieu": "Staten Island et Brooklyn, New York, États-Unis",
+   "aeronef": "Douglas DC-8 / Lockheed L-1049",
+   "immatriculation": "N8013U, N6709C",
+   "bilan": "134 morts (128 à bord, 6 au sol)",
+   "facteurs": [
+    "Erreur de navigation (dépassement de la limite de clairance)",
+    "Confiance excessive dans la navigation autonome en zone terminale"
+   ],
+   "mesures_adoptees": [
+    "SR-445 : signalement des pannes de navigation et de radio en IFR",
+    "DME obligatoire pour les avions à turbine",
+    "Limite de 250 kt sous 10 000 ft près des aéroports",
+    "Transpondeur avec report d'altitude (Project Beacon)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N8013U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N8013U",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N7430",
+   "date": "1962-11-23",
+   "exploitant": "United Airlines",
+   "vol": "297",
+   "lieu": "Ellicott City, Maryland, États-Unis",
+   "aeronef": "Vickers-Armstrongs Viscount 745D",
+   "immatriculation": "N7430",
+   "bilan": "17 morts (tous à bord)",
+   "facteurs": [
+    "Impact d'oiseau (cygnes) sur le stabilisateur horizontal gauche",
+    "Certification centrée sur les pare-brise"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.631 « Bird strike damage » (amendement 25-23, 1970)",
+    "Aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N7430",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7430",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N724US",
+   "date": "1963-02-12",
+   "exploitant": "Northwest Airlines",
+   "vol": "705",
+   "lieu": "Everglades, près de Miami, Floride, États-Unis",
+   "aeronef": "Boeing 720B",
+   "immatriculation": "N724US",
+   "bilan": "43 morts (tous à bord)",
+   "facteurs": [
+    "Turbulence orageuse sévère",
+    "Réaction en piqué avec trim de stabilisateur à piquer",
+    "« Jet upset » des avions à flèche"
+   ],
+   "mesures_adoptees": [
+    "AD 64-10-02 et 65-13-01 (limitation du trim à piquer)",
+    "Horizons artificiels revus",
+    "Vitesses de pénétration en turbulence",
+    "Entraînement à la récupération des positions inusuelles"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N724US",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N724US",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N709PA",
+   "date": "1963-12-08",
+   "exploitant": "Pan American World Airways",
+   "vol": "214",
+   "lieu": "près d'Elkton, Maryland, États-Unis",
+   "aeronef": "Boeing 707-121",
+   "immatriculation": "N709PA",
+   "bilan": "81 morts (tous à bord)",
+   "facteurs": [
+    "Foudre et inflammation des vapeurs de carburant",
+    "Protection insuffisante des trappes et mises à l'air libre"
+   ],
+   "mesures_adoptees": [
+    "AD 64-05-01, 64-03-01, 67-23-02",
+    "AC 20-53 puis 20-155",
+    "Arrête-flammes de mise à l'air libre",
+    "Comité FAA de protection contre la foudre (1964)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N709PA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N709PA",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N7030U",
+   "date": "1965-11-11",
+   "exploitant": "United Airlines",
+   "vol": "227",
+   "lieu": "Salt Lake City, Utah, États-Unis",
+   "aeronef": "Boeing 727-22",
+   "immatriculation": "N7030U",
+   "bilan": "43 morts sur 85 passagers ; équipage survivant",
+   "facteurs": [
+    "Approche non stabilisée, taux de descente excessif",
+    "Rupture des canalisations carburant et incendie après impact",
+    "Sièges des PNC éloignés des issues"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.993(f) (canalisations souples)",
+    "AD 66-30-02",
+    "Amendements de la partie 25 sur l'évacuation",
+    "14 CFR 121.360 (GPWS, 1975)",
+    "PNC assis près des issues au décollage et à l'atterrissage"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N7030U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7030U",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N73130",
+   "date": "1967-03-05",
+   "exploitant": "Lake Central Airlines",
+   "vol": "527",
+   "lieu": "près de Marseilles, Ohio, États-Unis",
+   "aeronef": "Convair 340 converti turbopropulseurs",
+   "immatriculation": "N73130",
+   "bilan": "38 morts (tous à bord)",
+   "facteurs": [
+    "Défaillance du pas d'hélice (piston non nitruré) et séparation des pales",
+    "Lacunes de contrôle qualité en fabrication"
+   ],
+   "mesures_adoptees": [
+    "AD 67-12-01, 67-17-01, 67-20-01",
+    "Fixations du moyeu passées de 8 à 16",
+    "Contrôles de dureté en fabrication"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N73130",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N73130",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N310EA",
+   "date": "1972-12-29",
+   "exploitant": "Eastern Air Lines",
+   "vol": "401",
+   "lieu": "Everglades, près de Miami, Floride, États-Unis",
+   "aeronef": "Lockheed L-1011",
+   "immatriculation": "N310EA",
+   "bilan": "Chiffres incohérents sur la page FAA (101 ou 112 morts) sur 176 à bord",
+   "facteurs": [
+    "Équipage absorbé par un voyant de train ; trajectoire non surveillée",
+    "Désengagement du maintien d'altitude sans alerte claire"
+   ],
+   "mesures_adoptees": [
+    "Formation CRM rendue obligatoire (14 CFR 121.404, 121.406, 121.907… )",
+    "AC 120-51E (CRM)",
+    "Modification de l'alerte d'altitude des L-1011 d'Eastern"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N310EA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N310EA",
+    "consulte": "2026-12-22"
+   },
+   "note": "Bilan à vérifier dans le rapport du NTSB : la page FAA donne deux chiffres."
+  },
+  {
+   "id": "N60NA",
+   "date": "1973-11-03",
+   "exploitant": "National Airlines",
+   "vol": "27",
+   "lieu": "Albuquerque, Nouveau-Mexique, États-Unis",
+   "aeronef": "McDonnell Douglas DC-10-10",
+   "immatriculation": "N60NA",
+   "bilan": "Un passager éjecté par un hublot ; nombre de morts non indiqué sur la page",
+   "facteurs": [
+    "Vibration destructrice soufflante / carter, éclatement non contenu",
+    "Masques à oxygène passagers mal déployés"
+   ],
+   "mesures_adoptees": [
+    "AD 73-26-04",
+    "AD 75-04-03 (déploiement des masques)",
+    "Ordre FAA 8110.11, puis AC 20-128A"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N60NA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N60NA",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N200WQ",
+   "date": "2009-02-12",
+   "exploitant": "Colgan Air (Continental Connection)",
+   "vol": "3407",
+   "lieu": "Clarence Center, New York, États-Unis",
+   "aeronef": "Bombardier DHC-8-400",
+   "immatriculation": "N200WQ",
+   "bilan": "51 morts (50 à bord, 1 au sol)",
+   "facteurs": [
+    "Décrochage et perte de contrôle ; pilote s'opposant au pousseur de manche",
+    "Fatigue ; cockpit non « stérile »",
+    "Formation au décrochage insuffisante"
+   ],
+   "mesures_adoptees": [
+    "Public Law 111-216 (2010)",
+    "Base de données des dossiers de pilotes (PRD)",
+    "Règle de qualification des équipages (2013)",
+    "Règle sur les simulateurs pour l'entraînement au décrochage (2016)",
+    "AC 120-109A"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N200WQ",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N200WQ",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N571UP",
+   "date": "2010-09-03",
+   "exploitant": "UPS",
+   "vol": "6",
+   "lieu": "Dubaï, Émirats arabes unis",
+   "aeronef": "Boeing 747-44AF",
+   "immatriculation": "N571UP",
+   "bilan": "2 morts (les deux pilotes)",
+   "facteurs": [
+    "Incendie de cargaison de batteries au lithium",
+    "Fumée dans le poste"
+   ],
+   "mesures_adoptees": [
+    "SAFO 16001 et 16004",
+    "Liste de contrôle revue du 747 cargo",
+    "AC 120-80A",
+    "Interdiction OACI des batteries lithium-ion en vrac sur avions passagers (1er avril 2016)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N571UP",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N571UP",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "VH-OQA",
+   "date": "2010-11-04",
+   "exploitant": "Qantas",
+   "vol": "32",
+   "lieu": "au-dessus de l'île de Batam, Indonésie (retour à Singapour)",
+   "aeronef": "Airbus A380-842 (Rolls-Royce Trent 900)",
+   "immatriculation": "VH-OQA",
+   "bilan": "Aucun blessé (469 personnes à bord)",
+   "facteurs": [
+    "Défaut de fabrication d'un tuyau d'alimentation d'huile",
+    "Éclatement non contenu du disque de turbine IP"
+   ],
+   "mesures_adoptees": [
+    "AD 2010-0236-E, 2010-0242-E, 2010-0262 (protection contre la survitesse IP)",
+    "Épaisseur minimale du tuyau portée de 0,5 à 0,7 mm"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — VH-OQA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/VH-OQA",
+    "consulte": "2026-12-22"
+   }
+  },
+  {
+   "id": "N949CA",
+   "date": "2013-04-29",
+   "exploitant": "National Airlines",
+   "vol": "102",
+   "lieu": "Bagram, Afghanistan",
+   "aeronef": "Boeing 747-400 BCF",
+   "immatriculation": "N949CA",
+   "bilan": "7 morts (tout l'équipage)",
+   "facteurs": [
+    "Arrimage inadéquat d'une cargaison spéciale",
+    "Surveillance insuffisante"
+   ],
+   "mesures_adoptees": [
+    "SAFO 13005 et 13008",
+    "AC 120-85A",
+    "InFO 13012",
+    "Aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N949CA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N949CA",
+    "consulte": "2026-12-22"
+   }
+  }
+ ]
+}
