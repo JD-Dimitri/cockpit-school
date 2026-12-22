@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 22/12/2026 à 20:50 (Europe/Paris)
+
+- HISTORY intégré à COURS (`#/cours/histoire`) : les 86 pages de la bibliothèque FAA « Transport Airplane Lessons Learned » (98 lignes de l'amorce, toutes marquées VÉRIFIÉ), frise année par année 1953-2013, une fiche par accident (synthèse, leçons retenues, mesures adoptées, recommandations séparées, lien FAA), illustration schématique SVG par accident (silhouette selon le type d'avion + pictogramme du thème ; pas une photographie, photos sur la page FAA), filtres par thème et recherche, fiche de synthèse globale imprimable classant par thème les leçons de chaque accident (`#/cours/histoire/fiche`). Textes FAA non recopiés : liens.
+- Bloc MÉDICAL intégré à COURS (`#/cours/medical`) : cours général de médecine aéronautique (hypoxie et TUC FAA AC 61-107B [RÉFÉRENCÉ], pression, désorientation, vision, fatigue, aptitude), relié aux accidents HISTORY. Aucune donnée médicale personnelle ; aucun diagnostic produit.
+- Interface : libellés traduits dans les 6 langues ; contenu des fiches en français seulement (limite).
+- Tests : pages HISTORY/MÉDICAL sans erreur JS (86 fiches, 45 années, filtre « Météo » = 15, 412 px) ; e2e_cours_pro 75/76 et e2e_cours_dev 12/13, échecs identiques sur le commit précédent (préexistants : nombre de cycles ; numéros de lignes des blocs du cours développeur).
+- Prochaine action : BIO-04 puis INS-02 (audit), LJ-3D-01 ; traduction du contenu HISTORY.
+
 ## Bilan du 22/12/2026 à 20:30 (Europe/Paris)
 
 - GO_LEARJET_SYNC_PRO : LEARJET ÉTUDE PRO v1.0 construite par `tools/learjet_etude.mjs` (étude d'origine inchangée + thème et transition communs + couche `frontend/etudes/pro/`) ; 19 rubriques, retour, vues dans le référentiel avion, 7 langues d'interface ; fiche d'accidentologie ERA27MA026 vérifiée sur le NTSB. Documents : `docs/learjet/` (matrice, rapport, registre, limites, passation, changelog, captures avant/après).

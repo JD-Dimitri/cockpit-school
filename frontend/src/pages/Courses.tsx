@@ -14,6 +14,8 @@ import { LecteurPdf } from './LecteurPdf';
 import { etat } from '../cours/pro/etat';
 import { CoursOnglets } from '../components/CoursOnglets';
 import { CoursDev } from './CoursDev';
+import { CoursHistory } from './CoursHistory';
+import { MEDICAL } from '../cours/medical';
 
 (window as any).__GLOSS_EXTRA__ = notionExtra;
 
@@ -27,6 +29,8 @@ function CoursCalc() {
       <a className="btn cours-calc wp-open" href="#/cours/documents">📄 Les documents du pilote</a>
       <a className="btn cours-calc wp-open" href="#/cours/physique">⚛ Physique du vol</a>
       <a className="btn cours-calc wp-open" href="#/cours/maths">📐 Mathématiques du pilote</a>
+      <a className="btn cours-calc wp-open" href="#/cours/histoire">🕰 HISTORY : leçons des accidents</a>
+      <a className="btn cours-calc wp-open" href="#/cours/medical">🩺 Médecine aéronautique</a>
       {open && <CalcPanel variant="cours" onClose={() => setOpen(false)} />}
     </>
   );
@@ -111,7 +115,8 @@ function useGlossary(dep: string) {
 
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
-const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS };
+// HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
+const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL };
 export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
   // première ouverture de COURS : le cours préparatoire (consigne GO_PRO_METEO § 5) ; ensuite l'accueil et la reprise
   const premiere = !part && !etat.seen();
@@ -121,6 +126,7 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;
+  if (part === 'histoire') return <CoursHistory sub={mod} />;
   if (part && WP[part]) return <WPCourse c={WP[part]} />;
   return <CoursesMain part={part} mod={mod} />;
 }

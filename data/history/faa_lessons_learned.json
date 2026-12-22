@@ -1,6 +1,6 @@
 {
  "schema": "cockpit-school/history/evenements@1",
- "source_liste": "Liens transmis par l'auteur le 22/12/2026 (FAA Lessons Learned, avions de transport) : deux envois",
+ "source_liste": "Bibliothèque FAA « Transport Airplane Lessons Learned » (index consulté le 22/12/2026) et liens transmis par l'auteur",
  "regle": "Mesures : celles que la page FAA nomme comme adoptées après l'accident (règlements, AD, circulaires). Une recommandation non adoptée n'y figure pas.",
  "evenements": [
   {
@@ -29,7 +29,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-ALYV",
     "consulte": "2026-12-22"
    },
-   "note": "La page FAA couvre aussi BOAC 781 (G-ALYP, Elbe, 10/01/1954, 35 morts) et South African Airways 201 (G-ALYY, Naples, 08/04/1954, 21 morts)."
+   "note": "La page FAA couvre aussi BOAC 781 (G-ALYP, Elbe, 10/01/1954, 35 morts) et South African Airways 201 (G-ALYY, Naples, 08/04/1954, 21 morts).",
+   "lecons": [
+    "Comprendre la fatigue des structures complexes",
+    "Éprouvettes représentatives des avions de série",
+    "Une grande marge statique ne protège pas de la fatigue"
+   ],
+   "theme": "structure"
   },
   {
    "id": "N6902C",
@@ -56,7 +62,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N6902C",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N6902C",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "« Voir et éviter » ne suffit pas en croisière (vitesses de rapprochement élevées)",
+    "Espace chargé : radar, radio, séparation positive et surveillance continue",
+    "TCAS et contrôle positif ont réduit le risque d'abordage"
+   ],
+   "theme": "collision"
   },
   {
    "id": "N9705C",
@@ -85,7 +97,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N9705C",
     "consulte": "2026-12-22"
    },
-   "note": "La page FAA couvre aussi Northwest 710 (N121US, Cannelton, Indiana, 17/03/1960)."
+   "note": "La page FAA couvre aussi Northwest 710 (N121US, Cannelton, Indiana, 17/03/1960).",
+   "lecons": [
+    "Les pièces tournantes lourdes peuvent entrer en tourbillonnement (rigidité des bâtis)",
+    "Tolérance aux dommages : la structure doit supporter l'usure et les dommages en service",
+    "Nouvelles caractéristiques, nouveaux problèmes d'exploitation à surveiller"
+   ],
+   "theme": "structure"
   },
   {
    "id": "N7462",
@@ -111,7 +129,45 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N7462",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7462",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Isoler les moteurs : une cause commune (glace) ne doit pas en arrêter plusieurs",
+    "Tolérer un court retard d'activation de l'antigivrage",
+    "Un système de protection ne doit affecter qu'un seul moteur"
+   ],
+   "theme": "meteo"
+  },
+  {
+   "id": "N5533",
+   "date": "1960-10-04",
+   "exploitant": "Eastern Air Lines 375",
+   "vol": "",
+   "lieu": "Boston Logan, Massachusetts, États-Unis",
+   "aeronef": "Lockheed L-188 Electra",
+   "immatriculation": "N5533",
+   "bilan": "10 survivants sur 72 à bord",
+   "facteurs": [
+    "Ingestion d'oiseaux (étourneaux) : pertes et reprises de puissance, perte de vitesse et de contrôle"
+   ],
+   "lecons": [
+    "Les turbines doivent continuer à tourner après ingestion d'une nuée",
+    "nouvelles conceptions, nouvelles vulnérabilités",
+    "meilleures ceintures"
+   ],
+   "mesures_adoptees": [
+    "Programme FAA de recherche sur l'ingestion d'oiseaux",
+    "AC 33-1A (1968)",
+    "14 CFR 33.77 (1974) et 33.76 (2000)",
+    "aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N5533",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N5533",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
   },
   {
    "id": "N8013U",
@@ -138,7 +194,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N8013U",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N8013U",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "La séparation exige plusieurs couches de redondance",
+    "Enregistreurs de vol et de conversations : sources d'amélioration",
+    "Espace dense : radar, radio, séparation positive, surveillance"
+   ],
+   "theme": "collision"
   },
   {
    "id": "N7430",
@@ -163,7 +225,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N7430",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7430",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Un gros oiseau peut causer des dommages structuraux graves",
+    "Nouvelle conception, nouvelles vulnérabilités (empennage non protégé)",
+    "Normes adaptées à la menace réelle"
+   ],
+   "theme": "moteur"
   },
   {
    "id": "N724US",
@@ -191,7 +259,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N724US",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N724US",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Éviter les orages ; si on y entre, assiette modérée, pas de commandes brusques",
+    "Ne pas utiliser le trim comme commande principale",
+    "Limiter l'autorité du trim pour garder une marge de récupération"
+   ],
+   "theme": "meteo"
   },
   {
    "id": "N709PA",
@@ -218,7 +292,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N709PA",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N709PA",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Protéger les circuits carburant contre la foudre",
+    "La métallisation seule ne suffit pas",
+    "Revêtement assez épais au-dessus des réservoirs"
+   ],
+   "theme": "feu"
   },
   {
    "id": "N7030U",
@@ -247,7 +327,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N7030U",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7030U",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Les canalisations carburant doivent résister à l'impact",
+    "Personnel de cabine aux issues au décollage et à l'atterrissage",
+    "Former aux particularités des nouveaux avions ; approche non stabilisée = risque"
+   ],
+   "theme": "survie"
   },
   {
    "id": "N73130",
@@ -273,7 +359,73 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N73130",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N73130",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Une hélice passant sous la butée de petit pas peut se rompre en survitesse",
+    "Le travail hors séquence exige des processus spéciaux",
+    "Contrôle qualité : vérifier toutes les étapes (traitement thermique)"
+   ],
+   "theme": "moteur"
+  },
+  {
+   "id": "N1116J",
+   "date": "1967-06-23",
+   "exploitant": "Mohawk Airlines 40",
+   "vol": "",
+   "lieu": "Blossburg, Pennsylvanie, États-Unis",
+   "aeronef": "BAC 1-11",
+   "immatriculation": "N1116J",
+   "bilan": "34 morts (30 passagers, 4 équipage)",
+   "facteurs": [
+    "Air de prélèvement refoulé par l'APU (clapet anti-retour défaillant) : feu du revêtement acoustique, propagé dans la queue, perte de la commande de profondeur"
+   ],
+   "lecons": [
+    "Ignifuger les conduits d'entrée de l'APU",
+    "procédures claires",
+    "signalements répétés de maintenance = enquête plus poussée"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.863, 25.865, 25.901(d), 25.1103",
+    "AD 68-01-01 R1"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N1116J",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1116J",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N7434U",
+   "date": "1969-01-18",
+   "exploitant": "United Airlines 266",
+   "vol": "",
+   "lieu": "baie de Santa Monica, Los Angeles, Californie, États-Unis",
+   "aeronef": "Boeing 727-22C",
+   "immatriculation": "N7434U",
+   "bilan": "38 morts (tous à bord)",
+   "facteurs": [
+    "Désorientation de l'équipage après perte totale d'électricité : instruments d'assiette hors service"
+   ],
+   "lecons": [
+    "Protéger et séparer les interrupteurs critiques",
+    "secours électrique automatique",
+    "instruments indépendants des génératrices"
+   ],
+   "mesures_adoptees": [
+    "AD 69-04-01, 69-16-01, 69-25-01",
+    "14 CFR 25.1333 et 121.305 (troisième horizon)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N7434U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N7434U",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
   },
   {
    "id": "N310EA",
@@ -300,7 +452,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N310EA",
     "consulte": "2026-12-22"
    },
-   "note": "Bilan à vérifier dans le rapport du NTSB : la page FAA donne deux chiffres."
+   "note": "Bilan à vérifier dans le rapport du NTSB : la page FAA donne deux chiffres.",
+   "lecons": [
+    "Les changements de mode du pilote automatique doivent être évidents",
+    "Alertes d'écart d'altitude sans ambiguïté ; un pilote pilote toujours",
+    "Analyser la sécurité avant d'inhiber une alerte de base"
+   ],
+   "theme": "humain"
   },
   {
    "id": "N60NA",
@@ -326,7 +484,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N60NA",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N60NA",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Éviter que les modes vibratoires des aubes et du carter coïncident",
+    "Détecter vite la dépressurisation ; masques déployés partout",
+    "Traiter à temps les incidents en service précurseurs"
+   ],
+   "theme": "moteur"
   },
   {
    "id": "TC-JAV",
@@ -356,7 +520,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/TC-JAV",
     "consulte": "2026-12-22"
    },
-   "note": "Bilan à reprendre du rapport du BEA."
+   "note": "Bilan à reprendre du rapport du BEA.",
+   "lecons": [
+    "Prévoir des évents de plancher contre les grands écarts de pression",
+    "Isoler les sécurités de la défaillance qu'elles protègent",
+    "Tolérer une mauvaise manipulation prévisible"
+   ],
+   "theme": "structure"
   },
   {
    "id": "N54328",
@@ -386,7 +556,13 @@
     "titre": "Lessons Learned — N54328",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N54328",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Procédures d'approche et communications claires, avec altitudes minimales",
+    "Contre le CFIT : GPWS, cartes claires, procédures standard",
+    "Les situations inhabituelles (déroutement) accroissent le risque d'erreur"
+   ],
+   "theme": "cfit"
   },
   {
    "id": "N8845E",
@@ -414,7 +590,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N8845E",
     "consulte": "2026-12-22"
    },
-   "note": "La page FAA précise qu'aucune réglementation ni AD n'a suivi directement."
+   "note": "La page FAA précise qu'aucune réglementation ni AD n'a suivi directement.",
+   "lecons": [
+    "Microrafales : détection précoce et évitement",
+    "Reconnaître le cisaillement et en sortir avec toute la performance",
+    "Ne pas décider sur la réussite des avions précédents"
+   ],
+   "theme": "meteo"
   },
   {
    "id": "N1032F",
@@ -442,7 +624,13 @@
     "titre": "Lessons Learned — N1032F",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1032F",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Effaroucher les oiseaux avant de rouvrir une piste",
+    "Un balourd prévisible ne doit pas causer de rupture non contenue",
+    "Rupture moteur au sol avec réservoir percé : risque d'incendie extrême"
+   ],
+   "theme": "moteur"
   },
   {
    "id": "N1963",
@@ -468,7 +656,13 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1963",
     "consulte": "2026-12-22"
    },
-   "note": "La page FAA indique qu'aucune mesure réglementaire spécifique n'a été prise (programmes ALAR et CRM ultérieurs cités comme suites de l'industrie)."
+   "note": "La page FAA indique qu'aucune mesure réglementaire spécifique n'a été prise (programmes ALAR et CRM ultérieurs cités comme suites de l'industrie).",
+   "lecons": [
+    "Connaître les performances d'arrêt et de remise des gaz",
+    "Sur piste courte, remettre les gaz si on dépasse la zone de toucher",
+    "CRM : l'équipage non pilotant doit parler"
+   ],
+   "theme": "humain"
   },
   {
    "id": "PH-BUF",
@@ -498,7 +692,13 @@
    "recommandations": [
     "Commission espagnole : respect strict des clairances, phraséologie normalisée, éviter « take-off » hors autorisation de décollage"
    ],
-   "note": "Les recommandations sont publiées ; leur mise en application reste à documenter."
+   "note": "Les recommandations sont publiées ; leur mise en application reste à documenter.",
+   "lecons": [
+    "Clairances de piste claires et suivies exactement",
+    "Communication ouverte ; questionner une clairance douteuse",
+    "Tout écart aux procédures exige une vigilance accrue"
+   ],
+   "theme": "collision"
   },
   {
    "id": "N1335U",
@@ -525,7 +725,13 @@
     "titre": "Lessons Learned — N1335U",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1335U",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Les turbines doivent fonctionner sous grêle et pluie intenses",
+    "Certains orages dépassent les capacités de tout pilote : les éviter",
+    "Normes adaptées à la menace réelle"
+   ],
+   "theme": "meteo"
   },
   {
    "id": "G-BEBP",
@@ -550,7 +756,12 @@
     "titre": "Lessons Learned — G-BEBP",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-BEBP",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Renforcer peut réduire la durée de vie en fatigue",
+    "Vérifier les hypothèses héritées des anciennes conceptions"
+   ],
+   "theme": "structure"
   },
   {
    "id": "C-FPWC",
@@ -577,7 +788,12 @@
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/C-FPWC",
     "consulte": "2026-12-22"
    },
-   "note": "La page FAA ne dit pas que les amendements américains sur les inverseurs découlent de cet accident ; le rapport canadien ne contenait pas de recommandation."
+   "note": "La page FAA ne dit pas que les amendements américains sur les inverseurs découlent de cet accident ; le rapport canadien ne contenait pas de recommandation.",
+   "lecons": [
+    "Sans contrôle, confirmer activement que la piste est libre",
+    "Des processus tolérants à l'erreur d'une seule personne"
+   ],
+   "theme": "collision"
   },
   {
    "id": "N68045",
@@ -605,7 +821,1762 @@
     "titre": "Lessons Learned — N68045",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N68045",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Marges réglementaires couvrant piste mouillée et éclatement de pneu",
+    "Toboggans résistants à la chaleur rayonnante",
+    "Une redondance (pneus jumelés) ne doit pas faillir en cascade"
+   ],
+   "theme": "survie"
+  },
+  {
+   "id": "N533PS",
+   "date": "1978-09-25",
+   "exploitant": "Pacific Southwest Airlines 182 / Gibbs Flite Center (Cessna 172)",
+   "vol": "",
+   "lieu": "San Diego, Californie, États-Unis",
+   "aeronef": "Boeing 727-214 / Cessna 172",
+   "immatriculation": "N533PS",
+   "bilan": "137 morts à bord des deux avions, 7 au sol, 9 blessés au sol",
+   "facteurs": [
+    "Abordage : séparation à vue non maintenue, perte de vue du Cessna non signalée ; séparation à vue admise malgré le radar"
+   ],
+   "lecons": [
+    "« Voir et éviter » peu fiable en zone terminale chargée"
+   ],
+   "mesures_adoptees": [
+    "Zones radar terminales (TRSA) en cours",
+    "la FAA a refusé de limiter la séparation à vue (recommandations NTSB non retenues)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N533PS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N533PS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "collision"
+  },
+  {
+   "id": "N8082U",
+   "date": "1978-12-28",
+   "exploitant": "United Airlines 173",
+   "vol": "",
+   "lieu": "Portland, Oregon, États-Unis",
+   "aeronef": "McDonnell Douglas DC-8-61",
+   "immatriculation": "N8082U",
+   "bilan": "10 morts ; 23 blessés graves",
+   "facteurs": [
+    "Le commandant n'a pas surveillé le carburant pendant la gestion d'une panne de train"
+   ],
+   "lecons": [
+    "Se focaliser sur une panne peut être plus dangereux que la panne",
+    "le CRM aide à éviter ces erreurs"
+   ],
+   "mesures_adoptees": [
+    "Noms des passagers sur le manifeste (121.693(e), 1980)",
+    "CRM devenu obligatoire ensuite"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N8082U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N8082U",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N110AA",
+   "date": "1979-05-25",
+   "exploitant": "American Airlines 191",
+   "vol": "",
+   "lieu": "Chicago O'Hare, Illinois, États-Unis",
+   "aeronef": "McDonnell Douglas DC-10-10",
+   "immatriculation": "N110AA",
+   "bilan": "273 morts (271 à bord, 2 au sol)",
+   "facteurs": [
+    "Dommage de maintenance au mât réacteur : séparation du moteur gauche au décollage, rentrée des becs, décrochage dissymétrique"
+   ],
+   "lecons": [
+    "Dégâts collatéraux d'une séparation de moteur",
+    "une panne hydraulique ne doit pas créer de dissymétrie",
+    "alertes redondantes",
+    "méthodes de maintenance non validées"
+   ],
+   "mesures_adoptees": [
+    "AD 79-15-05 (alarme de décrochage des deux côtés), AD 80-11-05 R1, AD 80-03-10 (second vibreur de manche), 14 CFR 25.1529, suspension du certificat de type 37 jours"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N110AA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N110AA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "HZ-AHK",
+   "date": "1980-08-19",
+   "exploitant": "Saudi Arabian Airlines 163",
+   "vol": "",
+   "lieu": "Riyad, Arabie saoudite",
+   "aeronef": "Lockheed L-1011",
+   "immatriculation": "HZ-AHK",
+   "bilan": "301 morts (tous à bord)",
+   "facteurs": [
+    "Feu d'origine indéterminée en soute arrière de classe D ; doublure brûlée ; évacuation retardée (roulage, moteurs en marche)"
+   ],
+   "lecons": [
+    "Hypothèse fausse de l'étouffement des soutes de classe D",
+    "atterrissage d'urgence précoce en cas de feu",
+    "secours familiarisés avec les portes"
+   ],
+   "mesures_adoptees": [
+    "Amendement 25-60 (essai de pénétration de flamme des doublures)",
+    "14 CFR 121.314(a)",
+    "suppression des soutes de classe D après ValuJet (1996)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — HZ-AHK",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/HZ-AHK",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N62AF",
+   "date": "1982-01-13",
+   "exploitant": "Air Florida 90",
+   "vol": "",
+   "lieu": "Washington National (pont de la 14e rue, Potomac), États-Unis",
+   "aeronef": "Boeing 737-200",
+   "immatriculation": "N62AF",
+   "bilan": "78 morts (70 passagers, 4 équipage, 4 sur le pont)",
+   "facteurs": [
+    "Antigivrage moteur non utilisé, neige et glace sur les ailes, décollage non interrompu ; long délai après dégivrage"
+   ],
+   "lecons": [
+    "Un peu de givre peut être catastrophique",
+    "ne pas se fier à des indications anormales",
+    "consignes antigivrage claires"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 121.629 révisé",
+    "AC 20-117, 120-60, 150/5200-30A, 150/5300-14",
+    "aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N62AF",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N62AF",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "C-FTLU",
+   "date": "1983-06-02",
+   "exploitant": "Air Canada 797",
+   "vol": "",
+   "lieu": "Cincinnati (Covington), Kentucky, États-Unis",
+   "aeronef": "McDonnell Douglas DC-9-32",
+   "immatriculation": "C-FTLU",
+   "bilan": "23 morts sur 41 passagers",
+   "facteurs": [
+    "Feu d'origine indéterminée (toilettes), gravité sous-estimée, descente retardée"
+   ],
+   "lecons": [
+    "Communication entre équipages",
+    "détection de fumée dans les toilettes",
+    "balisage de secours visible dans la fumée",
+    "descendre dès qu'un feu est confirmé"
+   ],
+   "mesures_adoptees": [
+    "AD 85-07-10 et 85-16-07",
+    "détecteurs de fumée et extincteurs automatiques des poubelles",
+    "sièges moins inflammables",
+    "balisage lumineux au plancher"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — C-FTLU",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/C-FTLU",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N726DA",
+   "date": "1985-08-02",
+   "exploitant": "Delta Air Lines 191",
+   "vol": "",
+   "lieu": "Dallas/Fort Worth, Texas, États-Unis",
+   "aeronef": "Lockheed L-1011",
+   "immatriculation": "N726DA",
+   "bilan": "137 morts (134 à bord sur place, 1 au sol, 2 décès ultérieurs)",
+   "facteurs": [
+    "Approche poursuivie sous un orage : microrafale"
+   ],
+   "lecons": [
+    "Éviter les orages près de l'axe d'approche",
+    "sortir du cisaillement sans attendre",
+    "l'atterrissage d'un autre avion ne prouve rien"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 121.358 (détection du cisaillement)",
+    "121.424 (entraînement)",
+    "Windshear Training Aid, AC 00-54"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N726DA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N726DA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "JA8119",
+   "date": "1985-08-12",
+   "exploitant": "Japan Airlines 123",
+   "vol": "",
+   "lieu": "préfecture de Gunma, Japon",
+   "aeronef": "Boeing 747SR-100",
+   "immatriculation": "JA8119",
+   "bilan": "520 morts (505 passagers, 15 équipage), 4 survivants",
+   "facteurs": [
+    "Réparation incorrecte (1978) de la cloison étanche arrière : fissuration en fatigue puis rupture"
+   ],
+   "lecons": [
+    "Programmes d'entretien adaptés à l'exploitation réelle",
+    "une réparation doit garder les sécurités d'origine",
+    "analyse des risques par zone des circuits hydrauliques"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.365 amendement 71",
+    "règles d'évaluation des réparations (91.410, 121.370…)",
+    "AD 86-08-02, 87-12-04",
+    "AC 120-73"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — JA8119",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/JA8119",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "G-BGJL",
+   "date": "1985-08-22",
+   "exploitant": "British Airtours KT28M",
+   "vol": "",
+   "lieu": "Manchester, Angleterre",
+   "aeronef": "Boeing 737-200",
+   "immatriculation": "G-BGJL",
+   "bilan": "55 morts",
+   "facteurs": [
+    "Rupture du moteur gauche (réparation de chambre de combustion) ; débris dans une trappe de réservoir ; feu de carburant au sol"
+   ],
+   "lecons": [
+    "Une fuite au sol est un grand danger",
+    "trappes de réservoir résistantes aux impacts",
+    "essais d'ouverture rapide des issues"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.963(e) (trappes résistantes au feu)",
+    "AD 87-02-07",
+    "AD 85-25-04 (portes et toboggans)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — G-BGJL",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-BGJL",
+    "consulte": "2026-12-22"
+   },
+   "theme": "survie"
+  },
+  {
+   "id": "XA-JED",
+   "date": "1986-08-31",
+   "exploitant": "Aeroméxico 498 / pilote privé (Piper PA-28-181)",
+   "vol": "",
+   "lieu": "Cerritos, Californie, États-Unis",
+   "aeronef": "McDonnell Douglas DC-9-32 / Piper PA-28-181",
+   "immatriculation": "XA-JED",
+   "bilan": "64 morts dans le DC-9, 3 dans le Piper, 15 au sol",
+   "facteurs": [
+    "Limites du contrôle pour protéger des collisions ; Piper entré sans clairance dans l'espace terminal ; échec du « voir et éviter »"
+   ],
+   "lecons": [
+    "Radar au sol + vision : niveau de sécurité insuffisant"
+   ],
+   "mesures_adoptees": [
+    "Règle TCAS de 1989 (avions de plus de 30 sièges, fin 1991, P.L. 100-223)",
+    "transpondeur avec altitude près des grands aéroports",
+    "aucune AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — XA-JED",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/XA-JED",
+    "consulte": "2026-12-22"
+   },
+   "theme": "collision"
+  },
+  {
+   "id": "N312RC",
+   "date": "1987-08-16",
+   "exploitant": "Northwest Airlines 255",
+   "vol": "",
+   "lieu": "Détroit, Michigan, États-Unis",
+   "aeronef": "McDonnell Douglas DC-9-82",
+   "immatriculation": "N312RC",
+   "bilan": "156 morts (154 à bord, 2 au sol)",
+   "facteurs": [
+    "Volets et becs non sortis (liste de roulage non faite) ; alarme de configuration non alimentée"
+   ],
+   "lecons": [
+    "Discipline au poste",
+    "listes de contrôle avant décollage",
+    "vérifier la configuration de décollage"
+   ],
+   "mesures_adoptees": [
+    "AC 25.703-1 (alarmes de configuration)",
+    "AD 90-04-05",
+    "SFAR 58 (AQP)",
+    "AC 120-51A (CRM)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N312RC",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N312RC",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "ZS-SAS",
+   "date": "1987-11-28",
+   "exploitant": "South African Airways 295",
+   "vol": "",
+   "lieu": "océan Indien, au large de Maurice",
+   "aeronef": "Boeing 747-244B Combi",
+   "immatriculation": "ZS-SAS",
+   "bilan": "159 morts (tous à bord)",
+   "facteurs": [
+    "Incendie incontrôlé dans la soute principale de classe B ; source d'inflammation indéterminée"
+   ],
+   "lecons": [
+    "La lutte manuelle contre le feu ne suffit pas dans une grande soute",
+    "le contrôle du feu doit tenir pendant un long déroutement"
+   ],
+   "mesures_adoptees": [
+    "AD 89-18-12",
+    "AD 93-07-15",
+    "règle de 2016 (classe B renforcée, classe F créée)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — ZS-SAS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/ZS-SAS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N73711",
+   "date": "1988-04-28",
+   "exploitant": "Aloha Airlines 243",
+   "vol": "",
+   "lieu": "Maui, Hawaï, États-Unis",
+   "aeronef": "Boeing 737-200",
+   "immatriculation": "N73711",
+   "bilan": "1 mort (une hôtesse) ; 8 blessés graves",
+   "facteurs": [
+    "Programme d'entretien incapable de détecter fatigue et décollement d'un joint de recouvrement du fuselage"
+   ],
+   "lecons": [
+    "Structures collées : inspection robuste",
+    "inspections adaptées au comportement en fatigue",
+    "préférer une action définitive aux inspections répétées"
+   ],
+   "mesures_adoptees": [
+    "Programmes de lutte contre la corrosion",
+    "AD 2002-07-08 et 2002-07-11",
+    "14 CFR 25.571 amendement 96 (fatigue généralisée)",
+    "règle d'évaluation des réparations"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N73711",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N73711",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "N75356",
+   "date": "1988-05-24",
+   "exploitant": "TACA International 110",
+   "vol": "",
+   "lieu": "digue près de La Nouvelle-Orléans, Louisiane, États-Unis",
+   "aeronef": "Boeing 737-300",
+   "immatriculation": "N75356",
+   "bilan": "Aucun mort ni blessé",
+   "facteurs": [
+    "Extinction des deux moteurs par ingestion de grêle et de pluie dans un orage"
+   ],
+   "lecons": [
+    "Moteurs capables de supporter grêle et pluie fortes",
+    "limites du radar météo"
+   ],
+   "mesures_adoptees": [
+    "Cône d'entrée CFM56 redessiné, plus de vannes de décharge",
+    "14 CFR 33.78 (pluie et grêle)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N75356",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N75356",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "G-OBME",
+   "date": "1989-01-08",
+   "exploitant": "British Midland 92",
+   "vol": "",
+   "lieu": "Kegworth, Leicestershire, Angleterre",
+   "aeronef": "Boeing 737-400",
+   "immatriculation": "G-OBME",
+   "bilan": "47 morts",
+   "facteurs": [
+    "Arrêt du moteur sain (n° 2) après une rupture d'aube sur le n° 1, qui a ensuite perdu sa poussée en approche"
+   ],
+   "lecons": [
+    "Discipline des listes de contrôle et CRM",
+    "lire tous les paramètres moteur (vibrations)",
+    "les PNC doivent signaler au poste"
+   ],
+   "mesures_adoptees": [
+    "Aucune règle spécifique selon la page",
+    "AD liées : 90-20-13 (amortisseurs d'aubes), 92-19-16 (coffres à bagages)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — G-OBME",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-OBME",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N4713U",
+   "date": "1989-02-24",
+   "exploitant": "United Airlines 811",
+   "vol": "",
+   "lieu": "au large d'Honolulu, Hawaï, États-Unis",
+   "aeronef": "Boeing 747-122",
+   "immatriculation": "N4713U",
+   "bilan": "9 passagers éjectés et disparus",
+   "facteurs": [
+    "Porte cargo avant ouverte en vol (commande électrique parasite, secteurs de verrouillage déformés) ; réaction lente après un incident Pan Am de 1987"
+   ],
+   "lecons": [
+    "Les sécurités de secours doivent couvrir toutes les menaces",
+    "traiter vite les incidents graves",
+    "ne pas accuser le personnel au sol sans preuve"
+   ],
+   "mesures_adoptees": [
+    "AD 89-05-54 puis AD 90-09-06 (renforts acier)",
+    "aucune règle spécifique selon la page"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N4713U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N4713U",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "C-FONF",
+   "date": "1989-03-10",
+   "exploitant": "Air Ontario 1363",
+   "vol": "",
+   "lieu": "Dryden, Ontario, Canada",
+   "aeronef": "Fokker F28",
+   "immatriculation": "C-FONF",
+   "bilan": "24 morts ; 45 blessés",
+   "facteurs": [
+    "Décollage avec ailes contaminées par neige et glace, sans dégivrage (moteur laissé en marche)"
+   ],
+   "lecons": [
+    "Un peu de givre dégrade fortement les performances",
+    "communication ouverte",
+    "ne pas placer les équipages devant des choix contradictoires"
+   ],
+   "mesures_adoptees": [
+    "Nouvelles règles canadiennes de dégivrage",
+    "circulaires",
+    "fluide de type II",
+    "AD FAA 94-25-03 et 2002-14-27 (aucune règle FAA selon la page)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — C-FONF",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/C-FONF",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "N1819U",
+   "date": "1989-07-19",
+   "exploitant": "United Airlines 232",
+   "vol": "",
+   "lieu": "Sioux City, Iowa, États-Unis",
+   "aeronef": "McDonnell Douglas DC-10-10",
+   "immatriculation": "N1819U",
+   "bilan": "111 morts ; 47 blessés graves, 125 légers",
+   "facteurs": [
+    "Fissure de fatigue (défaut de fabrication) du disque de soufflante du moteur n° 2 non détectée en révision : perte des trois circuits hydrauliques"
+   ],
+   "lecons": [
+    "Les ruptures de moyeu de soufflante peuvent être catastrophiques",
+    "la redondance doit tenir compte des risques par zone"
+   ],
+   "mesures_adoptees": [
+    "AC 20-128A",
+    "AC 33.15-1",
+    "AD 90-13-07 et 95-14-06 (hydraulique, commandes de vol)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N1819U",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N1819U",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "AVA052",
+   "date": "1990-01-25",
+   "exploitant": "Avianca 052",
+   "vol": "",
+   "lieu": "Cove Neck, Long Island, New York, États-Unis",
+   "aeronef": "Boeing 707-321B",
+   "immatriculation": "AVA052",
+   "bilan": "73 morts (65 passagers, 8 équipage)",
+   "facteurs": [
+    "Carburant mal géré ; urgence carburant non déclarée avant l'épuisement ; mauvaise communication"
+   ],
+   "lecons": [
+    "CRM et communication claire avec le contrôle",
+    "sièges adaptés aux accidents survivables"
+   ],
+   "mesures_adoptees": [
+    "Sièges dynamiques 16 g (règle de 1986)",
+    "CRM obligatoire chez Avianca",
+    "niveau d'anglais",
+    "consignes aux contrôleurs pour lever les ambiguïtés"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — AVA052",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/AVA052",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "VT-EPN",
+   "date": "1990-02-14",
+   "exploitant": "Indian Airlines 605",
+   "vol": "",
+   "lieu": "Bangalore, Inde",
+   "aeronef": "Airbus A320-231",
+   "immatriculation": "VT-EPN",
+   "bilan": "92 morts (88 passagers, 4 équipage)",
+   "facteurs": [
+    "Vitesse non surveillée en finale, mode « idle/open descent » non corrigé après une sélection d'altitude involontaire"
+   ],
+   "lecons": [
+    "Surveiller la vitesse en approche",
+    "directeurs de vol cohérents",
+    "reprendre la poussée en manuel si l'automanette surprend"
+   ],
+   "mesures_adoptees": [
+    "Modification Airbus (mode vitesse à VLS)",
+    "bulletin FCOM",
+    "circulaire indienne"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — VT-EPN",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/VT-EPN",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N388US",
+   "date": "1991-02-01",
+   "exploitant": "USAir 1493 / Skywest 5569",
+   "vol": "",
+   "lieu": "Los Angeles (LAX), Californie, États-Unis",
+   "aeronef": "Boeing 737-300 / Fairchild Metroliner",
+   "immatriculation": "N388US",
+   "bilan": "34 morts (12 Skywest, 22 USAir)",
+   "facteurs": [
+    "Collision sur piste : procédures de suivi des positions sans redondance à la tour de LAX ; surveillance FAA faible"
+   ],
+   "lecons": [
+    "Surveillance visuelle contre les incursions",
+    "briefing des rangées d'issues",
+    "redondance face aux erreurs humaines"
+   ],
+   "mesures_adoptees": [
+    "Interdiction de s'aligner la nuit ou sans vue de l'intersection",
+    "strips revus",
+    "accès aux issues de type III"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N388US",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N388US",
+    "consulte": "2026-12-22"
+   },
+   "theme": "collision"
+  },
+  {
+   "id": "N270AS",
+   "date": "1991-04-05",
+   "exploitant": "Atlantic Southeast Airlines 2311",
+   "vol": "",
+   "lieu": "Brunswick, Géorgie, États-Unis",
+   "aeronef": "Embraer EMB-120",
+   "immatriculation": "N270AS",
+   "bilan": "23 morts",
+   "facteurs": [
+    "Usure anormale de la cannelure : tube de transfert désaccouplé, petit pas d'hélice non commandé à gauche, traînée et perte de contrôle"
+   ],
+   "lecons": [
+    "Valider les changements de fabrication des pièces critiques",
+    "faible charge ne veut pas dire faible usure",
+    "essayer toute la gamme d'états de surface"
+   ],
+   "mesures_adoptees": [
+    "Bulletin de service (finitions)",
+    "spécification de cannelure revue",
+    "AD 95-22-12, 96-25-20"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N270AS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N270AS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "OE-LAV",
+   "date": "1991-05-26",
+   "exploitant": "Lauda Air NG004",
+   "vol": "",
+   "lieu": "près de Bangkok, Thaïlande",
+   "aeronef": "Boeing 767-300ER",
+   "immatriculation": "OE-LAV",
+   "bilan": "223 morts (tous à bord)",
+   "facteurs": [
+    "Déploiement non commandé de l'inverseur gauche à forte puissance et grande vitesse : perte de portance et rupture en vol"
+   ],
+   "lecons": [
+    "Rendre le déploiement non commandé extrêmement improbable",
+    "le câblage peut annuler l'indépendance des systèmes",
+    "revoir les anciennes hypothèses"
+   ],
+   "mesures_adoptees": [
+    "Troisième verrou",
+    "rentrée indépendante avec vanne d'isolement",
+    "désactivation des inverseurs ordonnée"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — OE-LAV",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/OE-LAV",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N33701",
+   "date": "1991-09-11",
+   "exploitant": "Continental Express 2574",
+   "vol": "",
+   "lieu": "Eagle Lake, Texas, États-Unis",
+   "aeronef": "Embraer EMB-120RT",
+   "immatriculation": "N33701",
+   "bilan": "14 morts",
+   "facteurs": [
+    "Procédures non suivies sur les dégivreurs du stabilisateur : bord d'attaque gauche mal fixé, arraché en vol"
+   ],
+   "lecons": [
+    "Un entretien incomplet peut causer une perte de contrôle immédiate",
+    "relève d'équipe robuste",
+    "culture de sécurité de la direction"
+   ],
+   "mesures_adoptees": [
+    "Aucune selon la page"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N33701",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N33701",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "OY-KHO",
+   "date": "1991-12-27",
+   "exploitant": "SAS SK751",
+   "vol": "",
+   "lieu": "Gottröra, Suède",
+   "aeronef": "McDonnell Douglas MD-81",
+   "immatriculation": "OY-KHO",
+   "bilan": "Aucun mort (129 survivants, 8 blessés graves)",
+   "facteurs": [
+    "Glace claire des ailes ingérée par les deux moteurs au décollage ; poussée automatique accrue ; procédures de dégivrage insuffisantes"
+   ],
+   "lecons": [
+    "La glace peut toucher plusieurs systèmes à la fois",
+    "glace claire dangereuse pour les moteurs arrière",
+    "détection et enlèvement robustes"
+   ],
+   "mesures_adoptees": [
+    "AD 92-10-13 R1",
+    "AD 2002-21-06"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — OY-KHO",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/OY-KHO",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "F-GGED",
+   "date": "1992-01-20",
+   "exploitant": "Air Inter ITF148",
+   "vol": "",
+   "lieu": "mont Sainte-Odile, près de Strasbourg, France",
+   "aeronef": "Airbus A320-111",
+   "immatriculation": "F-GGED",
+   "bilan": "87 morts (82 passagers, 5 équipage)",
+   "facteurs": [
+    "Taux de descente anormal non corrigé, très probablement −3 300 ft/min sélectionné au lieu de −3,3°"
+   ],
+   "lecons": [
+    "Facteurs humains et CFIT",
+    "un GPWS l'aurait probablement évité",
+    "communication et CRM"
+   ],
+   "mesures_adoptees": [
+    "Affichage des zéros en mode VS",
+    "GPWS imposé (JAR-OPS 1.665)",
+    "14 CFR 25.1329 et AC 25.1329-1B (2006)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — F-GGED",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/F-GGED",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "4X-AXG",
+   "date": "1992-10-04",
+   "exploitant": "El Al 1862",
+   "vol": "",
+   "lieu": "Bijlmermeer, Amsterdam, Pays-Bas",
+   "aeronef": "Boeing 747-200F",
+   "immatriculation": "4X-AXG",
+   "bilan": "47 morts (4 à bord, 43 au sol)",
+   "facteurs": [
+    "Conception et certification du mât réacteur jugées insuffisantes ; fatigue probable d'une goupille fusible"
+   ],
+   "lecons": [
+    "Entretien des structures fondé sur la fatigue",
+    "une séparation de moteur peut être catastrophique",
+    "vérifier les hypothèses de conception"
+   ],
+   "mesures_adoptees": [
+    "Aucune spécifique selon la page",
+    "ensuite : AD de remplacement des goupilles (1992), goupille de 3e génération (1993), modification des mâts imposée (1995)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — 4X-AXG",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/4X-AXG",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "F-GITA",
+   "date": "1993-09-13",
+   "exploitant": "Air France 072",
+   "vol": "",
+   "lieu": "Papeete (Faa'a), Polynésie française",
+   "aeronef": "Boeing 747-428B",
+   "immatriculation": "F-GITA",
+   "bilan": "Aucun mort ; 4 blessés légers",
+   "facteurs": [
+    "Approche non stabilisée poursuivie ; poussée de remise des gaz restée sur le moteur n° 1 après une remise des gaz automatique"
+   ],
+   "lecons": [
+    "Déconnecter l'automatisme dès qu'il faut reprendre la main",
+    "décrire complètement les systèmes automatiques et y former",
+    "une remise des gaz commencée doit être menée au bout"
+   ],
+   "mesures_adoptees": [
+    "Logique d'approche de non-précision modifiée par Boeing",
+    "aucune règle ni AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — F-GITA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/F-GITA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "B1816",
+   "date": "1994-04-26",
+   "exploitant": "China Airlines 140",
+   "vol": "",
+   "lieu": "Nagoya, Japon",
+   "aeronef": "Airbus A300B4-622R",
+   "immatriculation": "B1816",
+   "bilan": "264 morts (15 équipage, 249 passagers) ; 7 blessés graves",
+   "facteurs": [
+    "L'équipage a combattu le trim du pilote automatique en mode remise des gaz : stabilisateur très déréglé, décrochage"
+   ],
+   "lecons": [
+    "Désengager l'automatisme quand on s'y oppose",
+    "comprendre l'effet des actions manuelles",
+    "en décrochage, réduire d'abord l'incidence"
+   ],
+   "mesures_adoptees": [
+    "AD FAA 94-21-07",
+    "AD DGAC CN94-185-165(B)",
+    "formation au décrochage",
+    "politique FAA ANM-99-01"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — B1816",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/B1816",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N513AU",
+   "date": "1994-09-08",
+   "exploitant": "USAir 427",
+   "vol": "",
+   "lieu": "Aliquippa, Pennsylvanie, États-Unis",
+   "aeronef": "Boeing 737-3B7",
+   "immatriculation": "N513AU",
+   "bilan": "132 morts (tous à bord)",
+   "facteurs": [
+    "Braquage complet de la gouverne de direction à l'opposé des commandes (inversion) : perte de contrôle"
+   ],
+   "lecons": [
+    "Réagir immédiatement aux alertes",
+    "vitesses au-dessus de la vitesse de croisement",
+    "entraînement aux positions inusuelles"
+   ],
+   "mesures_adoptees": [
+    "Gouverne de direction reconçue",
+    "AD 2002-20-07 R1",
+    "aide à la formation aux positions inusuelles",
+    "servocommande redondante"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N513AU",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N513AU",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "N401AM",
+   "date": "1994-10-31",
+   "exploitant": "Simmons Airlines (American Eagle) 4184",
+   "vol": "",
+   "lieu": "Roselawn, Indiana, États-Unis",
+   "aeronef": "ATR 72-212",
+   "immatriculation": "N401AM",
+   "bilan": "68 morts (4 équipage, 64 passagers)",
+   "facteurs": [
+    "Bourrelet de glace derrière les dégivreurs en grosses gouttes surfondues (hors enveloppe de certification) : inversion du moment de charnière des ailerons"
+   ],
+   "lecons": [
+    "Les grosses gouttes surfondues peuvent dépasser la protection",
+    "certifié givrage ne veut pas dire sûr dans tout givrage",
+    "sortir immédiatement du givrage sévère"
+   ],
+   "mesures_adoptees": [
+    "Dégivreurs plus étendus",
+    "AD limitant volets et pilote automatique en givrage",
+    "AC 91-74A",
+    "14 CFR 25.1420 (grosses gouttes, 2015)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N401AM",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N401AM",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "N256AS",
+   "date": "1995-08-21",
+   "exploitant": "Atlantic Southeast Airlines 529",
+   "vol": "",
+   "lieu": "Carrollton, Géorgie, États-Unis",
+   "aeronef": "Embraer EMB-120RT",
+   "immatriculation": "N256AS",
+   "bilan": "8 morts (7 passagers et le commandant)",
+   "facteurs": [
+    "Fissure de fatigue d'une pale d'hélice gauche, amorcée par corrosion (chlore), manquée par l'inspection"
+   ],
+   "lecons": [
+    "Limites de l'endoscopie",
+    "une rupture d'hélice peut être catastrophique",
+    "maîtriser conception et configuration d'entretien"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 35.37 et 25.907 révisés",
+    "AD 96-01-01 (ultrasons, 500 cycles)",
+    "AD 95-25-11",
+    "inspection récurrente ajoutée"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N256AS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N256AS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N651AA",
+   "date": "1995-12-20",
+   "exploitant": "American Airlines 965",
+   "vol": "",
+   "lieu": "près de Cali, Colombie",
+   "aeronef": "Boeing 757",
+   "immatriculation": "N651AA",
+   "bilan": "163 à bord, 4 survivants",
+   "facteurs": [
+    "Erreur humaine de l'équipage (navigation, CRM) : impact sans perte de contrôle (CFIT)"
+   ],
+   "lecons": [
+    "Alerte relief claire et précoce",
+    "savoir retrouver la conscience de la situation",
+    "refuser une approche de nuit accélérée sans temps pour les tâches critiques"
+   ],
+   "mesures_adoptees": [
+    "Règle rétroactive imposant le TAWS aux avions commerciaux américains",
+    "recommandations (FAA, OACI, American Airlines)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N651AA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N651AA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "cfit"
+  },
+  {
+   "id": "TC-GEN",
+   "date": "1996-02-06",
+   "exploitant": "Birgenair ALW301",
+   "vol": "",
+   "lieu": "Puerto Plata, République dominicaine",
+   "aeronef": "Boeing 757-200",
+   "immatriculation": "TC-GEN",
+   "bilan": "189 morts (tous à bord)",
+   "facteurs": [
+    "Tube de Pitot obstrué : vitesse fausse ; vibreur de manche non reconnu, décrochage non récupéré"
+   ],
+   "lecons": [
+    "Interrompre le décollage si un instrument est douteux",
+    "recouper la vitesse",
+    "housses de Pitot après un long stationnement"
+   ],
+   "mesures_adoptees": [
+    "Consignes Boeing « vitesse non fiable », liste de contrôle, alertes IAS et ALT DISAGREE"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — TC-GEN",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/TC-GEN",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N904VJ",
+   "date": "1996-05-11",
+   "exploitant": "ValuJet 592",
+   "vol": "",
+   "lieu": "Everglades, Floride, États-Unis",
+   "aeronef": "McDonnell Douglas DC-9-32",
+   "immatriculation": "N904VJ",
+   "bilan": "110 morts (tous à bord)",
+   "facteurs": [
+    "Feu de soute avant causé par des générateurs d'oxygène périmés mal transportés ; lacunes de l'emballeur, de la compagnie et de la FAA"
+   ],
+   "lecons": [
+    "Détection et extinction dans les soutes inaccessibles",
+    "emballage et étiquetage des matières dangereuses",
+    "surveillance égale des sous-traitants"
+   ],
+   "mesures_adoptees": [
+    "Suppression des soutes de classe D (14 CFR 25.855)",
+    "conversion en classe C",
+    "détection en une minute (25.858)",
+    "règles d'emballage (2007)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N904VJ",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N904VJ",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N927DA",
+   "date": "1996-07-06",
+   "exploitant": "Delta Air Lines 1288",
+   "vol": "",
+   "lieu": "Pensacola, Floride, États-Unis",
+   "aeronef": "McDonnell Douglas MD-88",
+   "immatriculation": "N927DA",
+   "bilan": "2 morts ; 2 blessés graves",
+   "facteurs": [
+    "Rupture en fatigue du moyeu de soufflante (zone abîmée au perçage), fissure manquée au ressuage"
+   ],
+   "lecons": [
+    "Valider les changements de procédés critiques",
+    "redondance des contrôles non destructifs",
+    "surveillance des fournisseurs"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 33.70",
+    "partie 193",
+    "projet ROMAN",
+    "AD d'inspection renforcée des moteurs"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N927DA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N927DA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N93119",
+   "date": "1996-07-17",
+   "exploitant": "Trans World Airlines 800",
+   "vol": "",
+   "lieu": "au large de Long Island, New York, États-Unis",
+   "aeronef": "Boeing 747-131",
+   "immatriculation": "N93119",
+   "bilan": "230 morts (tous à bord)",
+   "facteurs": [
+    "Explosion du réservoir central (vapeurs inflammables), source d'inflammation la plus probable : court-circuit vers le câblage de jaugeage"
+   ],
+   "lecons": [
+    "Réduire l'inflammabilité, pas seulement les sources d'inflammation",
+    "prévoir le vieillissement",
+    "réservoirs vides près des groupes de climatisation vulnérables"
+   ],
+   "mesures_adoptees": [
+    "SFAR 88 (2001)",
+    "règle de réduction de l'inflammabilité (2008)",
+    "règle câblage et vieillissement (2007)",
+    "plus de 150 AD"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N93119",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N93119",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "PT-MRK",
+   "date": "1996-10-31",
+   "exploitant": "TAM 402",
+   "vol": "",
+   "lieu": "São Paulo (Congonhas), Brésil",
+   "aeronef": "Fokker 100",
+   "immatriculation": "PT-MRK",
+   "bilan": "99 morts (95 à bord, 4 au sol)",
+   "facteurs": [
+    "Inverseur droit déverrouillé et déployé en vol ; levier forcé, liaison de sécurité cassée, moteur bloqué à pleine poussée ; décrochage"
+   ],
+   "lecons": [
+    "Connaître les automatismes de sécurité (réduction automatique)",
+    "une réduction brutale au décollage déroute",
+    "hypothèses de conception des inverseurs erronées"
+   ],
+   "mesures_adoptees": [
+    "AD 96-23-16, 96-26-03, 99-20-02",
+    "bulletin Fokker",
+    "aucune règle selon la page"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — PT-MRK",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/PT-MRK",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N265CA",
+   "date": "1997-01-09",
+   "exploitant": "Comair 3272",
+   "vol": "",
+   "lieu": "Monroe, Michigan, États-Unis",
+   "aeronef": "Embraer EMB-120RT",
+   "immatriculation": "N265CA",
+   "bilan": "29 morts (tous à bord)",
+   "facteurs": [
+    "Perte de contrôle due à une fine couche de glace ; normes de certification givrage et vitesses minimales insuffisantes"
+   ],
+   "lecons": [
+    "Activer la protection dès l'entrée en givrage",
+    "ne pas compter sur l'estimation de l'épaisseur de glace par l'équipage"
+   ],
+   "mesures_adoptees": [
+    "Activation précoce du dégivrage (AFM)",
+    "détecteur de givre",
+    "AD 96-09-24 et 2001-06-18"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N265CA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N265CA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "HL7468",
+   "date": "1997-08-06",
+   "exploitant": "Korean Air 801",
+   "vol": "",
+   "lieu": "Nimitz Hill, Guam",
+   "aeronef": "Boeing 747-300",
+   "immatriculation": "HL7468",
+   "bilan": "228 morts sur 254 à bord",
+   "facteurs": [
+    "Briefing d'approche incomplet, surveillance insuffisante, fatigue du commandant ; alerte d'altitude minimale (MSAW) du contrôle inhibée"
+   ],
+   "lecons": [
+    "Briefer et surveiller les approches complexes",
+    "remettre les gaz sans attendre",
+    "le TAWS améliore la conscience du relief"
+   ],
+   "mesures_adoptees": [
+    "Qualifications renforcées des commandants",
+    "plus de simulateur et de LOFT",
+    "essais et recertification du MSAW"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — HL7468",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/HL7468",
+    "consulte": "2026-12-22"
+   },
+   "theme": "cfit"
+  },
+  {
+   "id": "N27UA",
+   "date": "1997-08-07",
+   "exploitant": "Fine Air 101 (cargo)",
+   "vol": "",
+   "lieu": "Miami, Floride, États-Unis",
+   "aeronef": "McDonnell Douglas DC-8-61",
+   "immatriculation": "N27UA",
+   "bilan": "5 morts (4 à bord, 1 au sol)",
+   "facteurs": [
+    "Chargement erroné (centrage arrière) et trim faux : cabré extrême à la rotation"
+   ],
+   "lecons": [
+    "Vérifier masse, centrage et trim avant le départ",
+    "superviser le chargement",
+    "signaler tout écart"
+   ],
+   "mesures_adoptees": [
+    "Formation des chargeurs",
+    "certificat de supervision du chargement",
+    "bulletins FAA sur le fret"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N27UA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N27UA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "HB-IWF",
+   "date": "1998-09-02",
+   "exploitant": "Swissair 111",
+   "vol": "",
+   "lieu": "près de Peggy's Cove, Nouvelle-Écosse, Canada",
+   "aeronef": "McDonnell Douglas MD-11",
+   "immatriculation": "HB-IWF",
+   "bilan": "229 morts (215 passagers, 14 équipage)",
+   "facteurs": [
+    "Arc électrique probable dans le câblage du divertissement en vol, inflammation de l'isolant MPET"
+   ],
+   "lecons": [
+    "Essais d'inflammabilité en conditions réelles",
+    "garder les sécurités d'origine lors des modifications",
+    "un système « non essentiel » n'est pas sans danger"
+   ],
+   "mesures_adoptees": [
+    "14 CFR 25.856",
+    "AD 2000-11-02 (retrait du MPET)",
+    "AD 99-20-08",
+    "politique provisoire sur les divertissements en vol"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — HB-IWF",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/HB-IWF",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "N215AA",
+   "date": "1999-06-01",
+   "exploitant": "American Airlines 1420",
+   "vol": "",
+   "lieu": "Little Rock, Arkansas, États-Unis",
+   "aeronef": "McDonnell Douglas MD-82",
+   "immatriculation": "N215AA",
+   "bilan": "11 morts (le commandant et 10 passagers)",
+   "facteurs": [
+    "Approche poursuivie dans des orages violents ; déporteurs non sortis à l'atterrissage ; fatigue, vent de travers hors limite"
+   ],
+   "lecons": [
+    "Remettre les gaz quand la météo se dégrade",
+    "vérifier l'armement des déporteurs",
+    "inversion de poussée dans les limites sur piste mouillée"
+   ],
+   "mesures_adoptees": [
+    "Annonces d'armement des déporteurs (AC 120-71)",
+    "bulletins ALAR",
+    "lit d'arrêt EMAS en piste 4R (2000)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N215AA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N215AA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "N963AS",
+   "date": "2000-01-31",
+   "exploitant": "Alaska Airlines 261",
+   "vol": "",
+   "lieu": "au large de l'île d'Anacapa, Californie, États-Unis",
+   "aeronef": "McDonnell Douglas MD-83",
+   "immatriculation": "N963AS",
+   "bilan": "88 morts (tous à bord)",
+   "facteurs": [
+    "Perte de contrôle en tangage : filets de l'écrou du vérin du stabilisateur usés par manque de graissage"
+   ],
+   "lecons": [
+    "Éviter les défaillances uniques dès la conception",
+    "insister sur les tâches d'entretien critiques",
+    "les chemins d'effort redondants ne sont pas forcément isolés"
+   ],
+   "mesures_adoptees": [
+    "AD 2000-15-15 (inspections du vérin)",
+    "étude FAA du processus de certification (2002)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N963AS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N963AS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "F-BTSC",
+   "date": "2000-07-25",
+   "exploitant": "Air France 4590",
+   "vol": "",
+   "lieu": "Gonesse, près de Paris, France",
+   "aeronef": "Concorde",
+   "immatriculation": "F-BTSC",
+   "bilan": "113 morts (109 à bord, 4 au sol)",
+   "facteurs": [
+    "Pneu éclaté par une pièce métallique perdue par un DC-10 ; débris perçant le réservoir n° 5 ; incendie et perte de poussée"
+   ],
+   "lecons": [
+    "Réservoirs proches des zones d'impact de débris de pneus à protéger",
+    "réparations selon le constructeur"
+   ],
+   "mesures_adoptees": [
+    "Revêtements Kevlar des réservoirs",
+    "pneus « Near Zero Growth »",
+    "protection des faisceaux",
+    "exigences EASA et FAA ultérieures"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — F-BTSC",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/F-BTSC",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "C-GITS",
+   "date": "2001-08-24",
+   "exploitant": "Air Transat TSC236",
+   "vol": "",
+   "lieu": "Lajes, Terceira, Açores, Portugal",
+   "aeronef": "Airbus A330-243",
+   "immatriculation": "C-GITS",
+   "bilan": "Aucun mort ; 18 blessés à l'évacuation",
+   "facteurs": [
+    "Canalisation carburant fissurée par frottement après un changement de moteur incomplet ; procédure de déséquilibre carburant faite de mémoire, alimentant la fuite"
+   ],
+   "lecons": [
+    "Suivre la liste de contrôle en cas de problème carburant",
+    "alerte à la mesure de la perte",
+    "les transferts automatiques peuvent masquer une fuite"
+   ],
+   "mesures_adoptees": [
+    "Alerte de bas niveau carburant",
+    "normes ETOPS codifiées"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — C-GITS",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/C-GITS",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "N14053",
+   "date": "2001-11-12",
+   "exploitant": "American Airlines 587",
+   "vol": "",
+   "lieu": "Belle Harbor, New York, États-Unis",
+   "aeronef": "Airbus A300-600",
+   "immatriculation": "N14053",
+   "bilan": "265 morts (260 à bord, 5 au sol)",
+   "facteurs": [
+    "Perte de la dérive : charges au-delà des limites dues à des actions excessives et inutiles sur le palonnier ; conception et formation en cause"
+   ],
+   "lecons": [
+    "De grandes commandes alternées peuvent rompre la structure même sous VA",
+    "simulateurs réalistes",
+    "VA mal compris"
+   ],
+   "mesures_adoptees": [
+    "Avertissement AFM",
+    "AD 2001-23-51, 2002-06-09, 2012-21-15",
+    "règle de 2022 sur les charges d'inversion de gouverne (25.353)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N14053",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N14053",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "B-18255",
+   "date": "2002-05-25",
+   "exploitant": "China Airlines CI611",
+   "vol": "",
+   "lieu": "détroit de Taïwan, près de Makung, Penghu",
+   "aeronef": "Boeing 747-200",
+   "immatriculation": "B-18255",
+   "bilan": "225 à bord, aucun survivant",
+   "facteurs": [
+    "Rupture structurale d'une réparation de 1980 après un contact de queue : rayures non éliminées, doubleur trop petit, fissures de fatigue"
+   ],
+   "lecons": [
+    "Suivre les instructions de réparation",
+    "une rayure peut amorcer une fissure",
+    "les doubleurs cachent les dommages"
+   ],
+   "mesures_adoptees": [
+    "AD 2003-03-19 (inspection des réparations de contact de queue sur tous les 747)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — B-18255",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/B-18255",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "RA-85816",
+   "date": "2002-07-01",
+   "exploitant": "Bashkirian Airlines 2937 / DHL 611",
+   "vol": "",
+   "lieu": "Überlingen, Allemagne",
+   "aeronef": "Tupolev Tu-154M / Boeing 757-23APF",
+   "immatriculation": "RA-85816",
+   "bilan": "71 morts (tous à bord des deux avions)",
+   "facteurs": [
+    "Abordage : le Tu-154 a suivi l'ordre de descente du contrôle contre l'avis TCAS de monter ; effectifs et maintenance du contrôle en cause"
+   ],
+   "lecons": [
+    "Le TCAS est la dernière barrière : toujours suivre l'avis de résolution",
+    "formation cohérente",
+    "consignes ambiguës à corriger"
+   ],
+   "mesures_adoptees": [
+    "Amendements OACI (Doc 8168, 2003)",
+    "TCAS II version 7.1 (2008)",
+    "InFO FAA 08039 « Fly the RA »"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — RA-85816",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/RA-85816",
+    "consulte": "2026-12-22"
+   },
+   "theme": "collision"
+  },
+  {
+   "id": "LX-LGB",
+   "date": "2002-11-06",
+   "exploitant": "Luxair LG9642",
+   "vol": "",
+   "lieu": "près de Luxembourg",
+   "aeronef": "Fokker 50",
+   "immatriculation": "LX-LGB",
+   "bilan": "20 morts (2 survivants sur 22)",
+   "facteurs": [
+    "Manettes ramenées sous le ralenti vol ; à la sortie du train, butée secondaire libérée : hélices en reverse"
+   ],
+   "lecons": [
+    "Sécurités redondantes fiables",
+    "corriger vite les défauts connus",
+    "respecter les limites du manuel de vol"
+   ],
+   "mesures_adoptees": [
+    "AD luxembourgeoises 2002-001 et 2003-001",
+    "AD EASA 2009-0049",
+    "révision proposée de 14 CFR 25.1155"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — LX-LGB",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/LX-LGB",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
+  },
+  {
+   "id": "5B-DBY",
+   "date": "2005-08-14",
+   "exploitant": "Helios Airways 522",
+   "vol": "",
+   "lieu": "Grammatiko, Grèce",
+   "aeronef": "Boeing 737-300",
+   "immatriculation": "5B-DBY",
+   "bilan": "121 morts (115 passagers, 6 équipage)",
+   "facteurs": [
+    "Hypoxie : pressurisation laissée en manuel, alarme d'altitude cabine prise pour une alarme de configuration"
+   ],
+   "lecons": [
+    "Alarmes sans ambiguïté",
+    "savoir reconnaître l'hypoxie",
+    "discipline des listes de contrôle"
+   ],
+   "mesures_adoptees": [
+    "AD 2006-13-13, 2008-23-07, 2011-03-14, 2013-02-05 (voyants séparés)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — 5B-DBY",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/HCY522",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N471WN",
+   "date": "2005-12-08",
+   "exploitant": "Southwest Airlines 1248",
+   "vol": "",
+   "lieu": "Chicago Midway, Illinois, États-Unis",
+   "aeronef": "Boeing 737-700",
+   "immatriculation": "N471WN",
+   "bilan": "1 mort (occupant d'une voiture) ; aucun à bord",
+   "facteurs": [
+    "Inversion de poussée trop tardive à l'atterrissage : sortie de piste ; système de freinage automatique mal connu"
+   ],
+   "lecons": [
+    "Marges de sécurité dans les calculs de distance d'arrêt",
+    "période de familiarisation pour toute nouvelle procédure"
+   ],
+   "mesures_adoptees": [
+    "Marge de 15 % sur la distance d'atterrissage",
+    "familiarisation au freinage automatique",
+    "inversion immédiate renforcée"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N471WN",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N471WN",
+    "consulte": "2026-12-22"
+   },
+   "theme": "humain"
+  },
+  {
+   "id": "N2969",
+   "date": "2005-12-19",
+   "exploitant": "Chalk's Ocean Airways 101",
+   "vol": "",
+   "lieu": "chenal du port de Miami, Floride, États-Unis",
+   "aeronef": "Grumman Turbo Mallard G-73T",
+   "immatriculation": "N2969",
+   "bilan": "20 morts (tous à bord)",
+   "facteurs": [
+    "Séparation de l'aile droite en vol (fissures de fatigue préexistantes mal réparées) ; défaillances de l'entretien et de la surveillance"
+   ],
+   "lecons": [
+    "Une fuite de carburant récurrente peut révéler un dommage structural",
+    "réparations tenant compte de la fatigue",
+    "agir sur les alertes répétées"
+   ],
+   "mesures_adoptees": [
+    "AD d'urgence 2006-01-51",
+    "SAIB NM-06-18",
+    "retrait du certificat de transporteur (2007)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N2969",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/grumman-turbo-mallard-g-73t",
+    "consulte": "2026-12-22"
+   },
+   "theme": "structure"
+  },
+  {
+   "id": "N431CA",
+   "date": "2006-08-27",
+   "exploitant": "Comair 5191",
+   "vol": "",
+   "lieu": "Lexington (Blue Grass), Kentucky, États-Unis",
+   "aeronef": "Bombardier CL-600-2B19",
+   "immatriculation": "N431CA",
+   "bilan": "49 morts ; copilote grièvement blessé",
+   "facteurs": [
+    "Décollage depuis la mauvaise piste (courte, non éclairée) ; repères non utilisés, conversation hors sujet au roulage"
+   ],
+   "lecons": [
+    "Vérifier le cap de la piste avant le décollage",
+    "jamais de décollage de nuit sur piste non éclairée",
+    "cockpit « stérile »"
+   ],
+   "mesures_adoptees": [
+    "Marquages de point d'attente prolongés",
+    "clairance spécifique pour chaque traversée de piste",
+    "deux contrôleurs dans certaines tours"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N431CA",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N431CA",
+    "consulte": "2026-12-22"
+   },
+   "theme": "collision"
+  },
+  {
+   "id": "B18616",
+   "date": "2007-08-20",
+   "exploitant": "China Airlines 120",
+   "vol": "",
+   "lieu": "Naha, Okinawa, Japon",
+   "aeronef": "Boeing 737-800",
+   "immatriculation": "B18616",
+   "bilan": "Aucun mort (165 évacués)",
+   "facteurs": [
+    "Rondelle oubliée sur une butée de bec : pièce tombée dans le carter de rail, réservoir percé, incendie au parking"
+   ],
+   "lecons": [
+    "Une fuite au sol est un danger extrême",
+    "évacuation rapide",
+    "conception et entretien tolérants à l'erreur humaine"
+   ],
+   "mesures_adoptees": [
+    "Butée redessinée",
+    "AD d'urgence 2007-18-51 puis 2007-18-52",
+    "AD 2011-06-05"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — B18616",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/B18616",
+    "consulte": "2026-12-22"
+   },
+   "theme": "feu"
+  },
+  {
+   "id": "G-YMMM",
+   "date": "2008-01-17",
+   "exploitant": "British Airways 38",
+   "vol": "",
+   "lieu": "Londres Heathrow, Angleterre",
+   "aeronef": "Boeing 777-236ER",
+   "immatriculation": "G-YMMM",
+   "bilan": "Aucun mort ; 1 blessé grave",
+   "facteurs": [
+    "Glace accumulée dans le circuit carburant, libérée à l'augmentation de poussée, bloquant l'échangeur carburant-huile"
+   ],
+   "lecons": [
+    "Le carburant entre −5 et −20 °C peut former de la glace",
+    "circuits tolérants aux lâchers de glace"
+   ],
+   "mesures_adoptees": [
+    "AD 2008-19-04, 2009-05-11, 2010-07-01 (échangeur redessiné)"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — G-YMMM",
+    "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/G-YMMM",
+    "consulte": "2026-12-22"
+   },
+   "theme": "meteo"
+  },
+  {
+   "id": "N106US",
+   "date": "2009-01-15",
+   "exploitant": "US Airways 1549",
+   "vol": "",
+   "lieu": "Hudson, New York, États-Unis",
+   "aeronef": "Airbus A320-214",
+   "immatriculation": "N106US",
+   "bilan": "Aucun mort ; 5 blessés graves",
+   "facteurs": [
+    "Ingestion de bernaches dans les deux moteurs : perte quasi totale de poussée, amerrissage"
+   ],
+   "lecons": [
+    "Formation à la double panne moteur à basse altitude",
+    "listes de contrôle trop longues",
+    "connaître les performances sans poussée"
+   ],
+   "mesures_adoptees": [
+    "Essai d'ingestion d'oiseaux révisé (33.76)",
+    "exigences EASA d'amerrissage",
+    "AD sur le cadre 65",
+    "guide de rallumage à basse altitude"
+   ],
+   "cat": "FACTUEL",
+   "source": {
+    "org": "FAA",
+    "titre": "Lessons Learned from Civil Aviation Accidents — N106US",
+    "url": "https://www.faa.gov/lessonslearned/transportairplane/accidents/N160US",
+    "consulte": "2026-12-22"
+   },
+   "theme": "moteur"
   },
   {
    "id": "N200WQ",
@@ -634,7 +2605,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N200WQ",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N200WQ",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Décrochage : réduire d'abord l'incidence",
+    "Cockpit stérile : les distractions ont masqué vitesse et givrage",
+    "Formation au décrochage et vérification des antécédents des pilotes"
+   ],
+   "theme": "meteo"
   },
   {
    "id": "N571UP",
@@ -661,7 +2638,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N571UP",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N571UP",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Les batteries au lithium en vrac peuvent dépasser les protections incendie",
+    "Tester, étiqueter et déclarer les batteries comme matières dangereuses",
+    "Contrôle qualité de la fabrication des batteries"
+   ],
+   "theme": "feu"
   },
   {
    "id": "VH-OQA",
@@ -686,7 +2669,13 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — VH-OQA",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/VH-OQA",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Mesures moteur et avion complémentaires contre les ruptures non contenues",
+    "Un défaut de lubrification peut mener à la rupture du moteur",
+    "Une brèche de réservoir provoque vite un feu externe"
+   ],
+   "theme": "moteur"
   },
   {
    "id": "N949CA",
@@ -713,7 +2702,25 @@
     "titre": "Lessons Learned from Civil Aviation Accidents — N949CA",
     "url": "https://www.faa.gov/lessons_learned/transport_airplane/accidents/N949CA",
     "consulte": "2026-12-22"
-   }
+   },
+   "lecons": [
+    "Limites d'arrimage du fret calculées et appliquées correctement",
+    "Manuels avec procédures pour les chargements spéciaux",
+    "Autorité claire quand plusieurs administrations surveillent"
+   ],
+   "theme": "structure"
   }
- ]
+ ],
+ "regle_lecons": "Leçons : reformulées en français d'après la page FAA de chaque accident (pas de copie du texte).",
+ "regle_theme": "Thème : classement pédagogique COCKPIT SCHOOL d'après la cause principale [CALCULÉ], pas une catégorie FAA.",
+ "themes": {
+  "structure": "Structure et fatigue",
+  "feu": "Feu, fumée et matières dangereuses",
+  "meteo": "Météo et givrage",
+  "cfit": "Impact sans perte de contrôle (CFIT)",
+  "collision": "Collisions et pistes",
+  "humain": "Facteurs humains, CRM et automatismes",
+  "moteur": "Moteurs, hélices et oiseaux",
+  "survie": "Survie et évacuation"
+ }
 }
