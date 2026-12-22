@@ -104,10 +104,12 @@ export function App() {
           <span className="mark" aria-hidden="true">✈</span>
           <span className="brand-name">COCKPIT <em>SCHOOL</em></span>
         </a>
-        {/* interrupteur de thème dans l'en-tête (auteur, 22/12/2026 22:07) : sur PC à gauche du menu ; sur mobile à gauche, le nom au centre, le drapeau à droite */}
+        {/* interrupteur de thème (auteur, 22/12/2026) : sur PC à gauche du menu ; sur téléphone dans le panneau du menu, « ☰ » à gauche, le nom au centre sur deux lignes, le drapeau à droite */}
         <ThemeToggle />
         <button type="button" className="nav-burger" aria-expanded={navOpen} aria-controls="nav-main" onClick={() => setNavOpen(!navOpen)}>{navOpen ? '✕' : '☰'} Menu</button>
         <nav id="nav-main" className={navOpen ? 'open' : ''} aria-label={t('nav.aria')} onClick={() => setNavOpen(false)}>
+          {/* téléphone (auteur, 22/12/2026 22:13) : l'interrupteur de thème est dans le panneau du menu */}
+          <ThemeToggle className="ui-in-nav" />
           {user
             ? ROUTES.map((x) => (
                 <a key={x.path} href={'#/' + x.path} aria-current={x.path === route.path && !hidden ? 'page' : undefined}>

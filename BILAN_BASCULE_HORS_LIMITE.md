@@ -12,7 +12,7 @@
 - Tests : e2e_acces 24/24 et e2e_admin 36/36 (attentes mises à jour pour le nouveau menu, décision citée) ; e2e_fiche_lancement 4/4 ; e2e_cours_pro 75/76 (échec préexistant) ; parcours COURS → test de niveau ouvert dans le simulateur ; Contact hors ligne. Serveur : SuggestionControllerTest écrit, à exécuter par la CI (Packagist bloqué ici ; `php -l` sans erreur).
 - Migration nouvelle (développement, pas de production) : Version20261222210000 (table `suggestion`).
 - Version autonome : COCKPIT_SCHOOL_PRO_22122026_v15.html.
-- En-tête (22:07) : interrupteur près du menu sur PC ; sur téléphone, interrupteur à gauche, nom au centre, drapeau à droite, panneau de menu vertical (ENTETE-01).
+- En-tête (22:07) : interrupteur près du menu sur PC ; sur téléphone, interrupteur à gauche, nom au centre, drapeau à droite, panneau de menu vertical (ENTETE-01) ; 22:13 : « ☰ » à gauche, nom au centre sur deux lignes, drapeau à droite, interrupteur dans le panneau (ENTETE-02). Version autonome v16.
 - CI GitHub : verte sur 51169693243 (serveur, interface, migration) après trois corrections (cours développeur régénéré, test des suggestions, attente « 6 cycles » depuis le Cours V).
 - Prochaine action : COCKPIT2D-01, SCN-FEU-01, SCN-SURETE-01, SCN-COH-01, GEOLOGIE-01.
 

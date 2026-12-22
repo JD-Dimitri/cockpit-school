@@ -24,15 +24,17 @@ export function applyUi(u: Ui) {
   document.querySelectorAll('iframe').forEach((f) => { try { (f.contentWindow as any)?.__PS_THEMES__?.apply(simTheme); } catch { /* cadre d'une autre origine */ } });
 }
 
-export function ThemeToggle() {
+export function ThemeToggle({ className = '' }: { className?: string }) {
   const [ui, setUi] = useState<Ui>(getUi);
-  useEffect(() => { applyUi(ui); try { localStorage.setItem(KEY, ui); } catch { /* mémoire seulement */ } }, [ui]);
+  // deux interrupteurs possibles (en-tête sur PC, panneau du menu sur téléphone) : ils restent d'accord
+  useEffect(() => { const on = (e: Event) => setUi((e as CustomEvent<Ui>).detail); addEventListener('cs-ui', on); return () => removeEventListener('cs-ui', on); }, []);
+  useEffect(() => { applyUi(ui); try { localStorage.setItem(KEY, ui); } catch { /* mémoire seulement */ } dispatchEvent(new CustomEvent('cs-ui', { detail: ui })); }, [ui]);
   const clair = ui === 'clair';
   return (
-    <button type="button" className={'ui-toggle' + (clair ? ' on' : '')} role="switch" aria-checked={clair}
+    <button type="button" className={'ui-toggle' + (clair ? ' on' : '') + (className ? ' ' + className : '')} role="switch" aria-checked={clair}
       aria-label={clair ? 'Thème clair (passer au thème sombre)' : 'Thème sombre (passer au thème clair)'}
       title={clair ? 'Thème clair : toucher pour le thème sombre' : 'Thème sombre : toucher pour le thème clair'}
-      onClick={() => setUi(clair ? 'sombre' : 'clair')}>
+      onClick={(e) => { e.stopPropagation(); setUi(clair ? 'sombre' : 'clair'); }}>
       <span className="ui-ic" aria-hidden="true">☾</span><span className="ui-track" aria-hidden="true"><span className="ui-knob" /></span><span className="ui-ic" aria-hidden="true">☀</span>
     </button>
   );

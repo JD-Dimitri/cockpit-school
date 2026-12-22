@@ -550,15 +550,20 @@ html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 .top .nav-burger + nav { margin-left: 6px; }
 .nav-burger { display: none; }
 @media (max-width: 760px) {
-  .top { grid-template-columns: 64px 1fr 44px; grid-template-areas: "tog title flag" "back . burger"; position: relative; }
-  .top .ui-toggle { grid-area: tog; justify-self: start; margin: 0 0 0 4px; }
-  .top .brand { display: flex; grid-area: title; justify-self: center; gap: 6px; }
+  /* téléphone (auteur, 22/12/2026 22:13) : « ☰ » à gauche, COCKPIT SCHOOL au centre sur deux lignes, drapeau rond à droite ; interrupteur dans le panneau */
+  .top { grid-template-columns: 64px 1fr 44px; grid-template-areas: "burger title flag" "back back back"; position: relative; align-items: center; }
+  .top > .ui-toggle { display: none; }
+  .top .brand { display: flex; grid-area: title; justify-self: center; align-items: center; gap: 6px; }
   .top .brand .mark, .top .brand .brand-name { grid-area: auto; }
-  .top .mark { font-size: 18px; }
-  .top .back { grid-area: back; justify-self: start; min-height: 32px; padding: 4px 9px; font-size: 13px; }
-  .nav-burger { display: inline-flex; grid-area: burger; justify-self: end; align-items: center; gap: 4px; margin-right: 4px; padding: 5px 9px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 700 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; box-shadow: none; white-space: nowrap; }
-  .top nav { position: absolute; top: 100%; right: 4px; z-index: 1000; display: none; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; min-width: 170px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
+  .top .mark { font-size: 16px; }
+  .top .brand-name { display: flex !important; flex-direction: column; align-items: center; font-size: 14px; line-height: 1.05; }
+  .top .back { grid-area: back; justify-self: start; min-height: 30px; padding: 3px 9px; font-size: 13px; }
+  .nav-burger { display: inline-flex; grid-area: burger; justify-self: start; align-items: center; gap: 4px; margin-left: 4px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: 700 12px var(--cond); letter-spacing: .08em; text-transform: uppercase; box-shadow: none; white-space: nowrap; }
+  .top nav { position: absolute; top: 100%; left: 4px; z-index: 1000; display: none; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px; min-width: 190px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 10px 28px rgba(0,0,0,.5); }
   .top nav.open { display: flex; }
   .top nav a { text-align: center; padding: 9px 12px; font-size: 14px; }
-  @media (max-width: 520px) { .top .back + .brand .brand-name { display: block; } }
+  .top nav .ui-in-nav { display: flex; align-self: center; margin: 2px 0 6px; }
 }
+
+.top nav .ui-in-nav { display: none; }
+@media (max-width: 760px) { .top nav .ui-in-nav { display: flex; } }
