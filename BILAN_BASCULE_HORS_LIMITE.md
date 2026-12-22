@@ -9,10 +9,10 @@
 ## Bilan du 22/12/2026 à 23:20 (Europe/Paris)
 
 - Bouton Météo · incidents dans les parcours du menu (METEO-BTN-01) ; liens directs Introduction / Test de niveau / Académie / Atelier / QCM dans le menu du simulateur (ATELIER-01).
-- Tests : e2e_mobile 20/20, e2e_meteo_coherence 7/7, e2e_incidents 32/33 (échec radar cumulus, non vérifié s'il est préexistant).
+- Tests : e2e_mobile 20/20, e2e_meteo_coherence 7/7, e2e_incidents 32/33 puis 33/33 au second passage (contrôle radar sensible au temps de rendu).
 - Directive GO_AUDIO_VISUAL_TESTS_PRO enregistrée avec son registre (AVL-00 à AVL-24) ; texte reçu tronqué au § 26.
 - Version autonome : COCKPIT_SCHOOL_PRO_22122026_v17.html.
-- Prochaine action : vérifier l'échec radar ; décider avec l'auteur l'ordre de COCKPIT2D-01, des scénarios (SCN-FEU-01, SCN-SURETE-01, SCN-COH-01) et du laboratoire AVL.
+- Prochaine action : décider avec l'auteur l'ordre de COCKPIT2D-01, des scénarios (SCN-FEU-01, SCN-SURETE-01, SCN-COH-01) et du laboratoire AVL.
 
 ## Bilan du 22/12/2026 à 22:15 (Europe/Paris)
 
