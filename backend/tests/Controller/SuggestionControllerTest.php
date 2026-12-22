@@ -37,6 +37,8 @@ final class SuggestionControllerTest extends WebTestCase
     public function testLectureReserveeAdministrateur(): void
     {
         $client = static::createClient();
+        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Améliorer', 'message' => 'Planche 2D plus réaliste.']);
+        self::assertResponseStatusCodeSame(201);
         $client->request('GET', '/api/admin/suggestions');
         self::assertResponseStatusCodeSame(401);
         $u = self::loggedIn($client);
@@ -45,7 +47,6 @@ final class SuggestionControllerTest extends WebTestCase
         $u->setRoles(['ROLE_ADMIN']);
         static::getContainer()->get(EntityManagerInterface::class)->flush();
         $client->loginUser($u);
-        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Améliorer', 'message' => 'Planche 2D plus réaliste.']);
         $client->request('GET', '/api/admin/suggestions');
         self::assertResponseIsSuccessful();
         $l = json_decode((string) $client->getResponse()->getContent(), true)['suggestions'];
