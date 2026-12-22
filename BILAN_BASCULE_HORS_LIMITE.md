@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 22/12/2026 à 23:20 (Europe/Paris)
+
+- Bouton Météo · incidents dans les parcours du menu (METEO-BTN-01) ; liens directs Introduction / Test de niveau / Académie / Atelier / QCM dans le menu du simulateur (ATELIER-01).
+- Tests : e2e_mobile 20/20, e2e_meteo_coherence 7/7, e2e_incidents 32/33 (échec radar cumulus, non vérifié s'il est préexistant).
+- Directive GO_AUDIO_VISUAL_TESTS_PRO enregistrée avec son registre (AVL-00 à AVL-24) ; texte reçu tronqué au § 26.
+- Version autonome : COCKPIT_SCHOOL_PRO_22122026_v17.html.
+- Prochaine action : vérifier l'échec radar ; décider avec l'auteur l'ordre de COCKPIT2D-01, des scénarios (SCN-FEU-01, SCN-SURETE-01, SCN-COH-01) et du laboratoire AVL.
+
 ## Bilan du 22/12/2026 à 22:15 (Europe/Paris)
 
 - Réorganisation demandée par l'auteur (21:45-21:54) : menu ENTRÉE · COURS · SIMULATEUR · CONTACT · CONNEXION, Admin en pied de page ; page ENTRÉE (introduction au projet) ; CONTACT (espace suggestions, prénom + e-mail, serveur + Admin) ; aucune note aux élèves ; COURS classé en 9 rubriques ; menu du simulateur allégé (lien vers COURS), titres, ligne directrice par appareil, bloc Missions et vols libres. Détail : `docs/pro/OBS_REGISTRE.md` (NAV-01 à GEOLOGIE-01).
