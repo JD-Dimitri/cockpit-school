@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 22/12/2026 à 22:15 (Europe/Paris)
+
+- Réorganisation demandée par l'auteur (21:45-21:54) : menu ENTRÉE · COURS · SIMULATEUR · CONTACT · CONNEXION, Admin en pied de page ; page ENTRÉE (introduction au projet) ; CONTACT (espace suggestions, prénom + e-mail, serveur + Admin) ; aucune note aux élèves ; COURS classé en 9 rubriques ; menu du simulateur allégé (lien vers COURS), titres, ligne directrice par appareil, bloc Missions et vols libres. Détail : `docs/pro/OBS_REGISTRE.md` (NAV-01 à GEOLOGIE-01).
+- Tests : e2e_acces 24/24 et e2e_admin 36/36 (attentes mises à jour pour le nouveau menu, décision citée) ; e2e_fiche_lancement 4/4 ; e2e_cours_pro 75/76 (échec préexistant) ; parcours COURS → test de niveau ouvert dans le simulateur ; Contact hors ligne. Serveur : SuggestionControllerTest écrit, à exécuter par la CI (Packagist bloqué ici ; `php -l` sans erreur).
+- Migration nouvelle (développement, pas de production) : Version20261222210000 (table `suggestion`).
+- Version autonome : COCKPIT_SCHOOL_PRO_22122026_v15.html.
+- Prochaine action : COCKPIT2D-01, SCN-FEU-01, SCN-SURETE-01, SCN-COH-01, GEOLOGIE-01.
+
 ## Bilan du 22/12/2026 à 21:55 (Europe/Paris)
 
 - THEME-01 : interrupteur ( O ) sombre / clair sur toutes les pages et dans le simulateur (`components/ThemeToggle.tsx`, `styles.css`, thème « Clair » dans `legacy-ext/themes.ts`). Défaut corrigé pendant le test : le moteur relisait le choix mémorisé un cycle trop tard et revenait au clair.

@@ -546,3 +546,4 @@ html[data-ui="clair"] .sim iframe { background: #eef1f4; }
 .foot a.ft-admin{margin-left:6px}
 html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 .sg-list{list-style:none;padding:0}.sg-list li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.sg-h{margin:0;font-size:14px;color:var(--mute)}.sg-m{margin:6px 0 0;white-space:pre-wrap}
+.pc-rub>h2{margin:22px 0 2px;font:700 15px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.pc-k.off>span{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px dashed var(--line);border-radius:10px;opacity:.7}

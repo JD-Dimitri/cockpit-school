@@ -176,7 +176,8 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
   const autres = (
     <div className="pc-autres">
       <p className="lead">Six cycles, du plus simple au plus exigeant, jusqu'aux concours les plus sélectifs. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
-      <p><CoursCalc /></p>
+      {/* outils et cours rangés dans les rubriques de l'accueil COURS (22/12/2026) ; ici seulement dans une partie */}
+      {P && <p><CoursCalc /></p>}
       {P ? partBlock(P) : cycles.map((c) => (
         <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>
           <h2 id={'cycle-' + c.id}>{c.title}</h2>

@@ -2,6 +2,7 @@
  * Bloc COURS (GO_PRO_METEO, 19/12/2026) : 00 préparatoire, 01 météo, 02 mathématiques et calculs, 03 lien maths et météo,
  * 04 autres cours, annexes, glossaire, notes, lecteur PDF. Les cours existants gardent leurs adresses et leur contenu.
  */
+import { CalcPanel } from '../components/CalcPanel';
 import { CoursOnglets } from '../components/CoursOnglets';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import DOMPurify from 'dompurify';
@@ -210,8 +211,16 @@ function Maths() {
 }
 
 /* ---------- accueil du bloc COURS ---------- */
+function Rubrique({ id, t: titre, children }: { id: string; t: string; children: ReactNode }) {
+  return <section className="pc-rub" aria-labelledby={id}><h2 id={id}>{titre}</h2><ul className="pc-ks">{children}</ul></section>;
+}
+function Lien({ h, b, d }: { h: string; b: string; d: string }) {
+  return <li className="pc-k"><a href={h}><b>{b}</b><span>{d}</span></a></li>;
+}
+
 export function Accueil({ autres }: { autres: ReactNode }) {
   const s = useEtat(), last = s.last(), user = useUser();
+  const [calc, setCalc] = useState(false);
   useEffect(() => { void ouvrir(); }, [user?.email]);
   const fait = (c: ProCourse) => c.chapters.filter((x) => s.prog(x.id)?.read).length;
   const carte = (n: string, href: string, c?: ProCourse) => <li className={'pc-k k' + n}><a href={href}><span className="pc-num">{n}</span><b>{t('u.c' + n)}</b><span>{t(`u.c${n}d`)}</span>{c && <span className="pc-pr"><progress max={c.chapters.length} value={fait(c)} aria-label={t('u.c' + n)} /><small className="notr">{fait(c)} / {c.chapters.length}</small></span>}</a></li>;
@@ -220,19 +229,43 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <CoursOnglets actif="aviation" />
       <h1>{t('u.cours')}</h1><p className="lead">{t('u.lead')}</p>
       <p>{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
-      <ul className="pc-ks">{carte('00', '#/cours/preparatoire', PREPARATOIRE)}{carte('01', '#/cours/meteo', METEO)}{carte('02', '#/cours/mathematiques')}{carte('03', '#/cours/liaison', LIAISON)}</ul>
-      <ul className="pc-ks"><li className="pc-k prep"><a href="#/cours/preparation"><b>{t('u.preparation')}</b><span>{t('u.preparationd')}</span></a></li><li className="pc-k prep"><a href="#/cours/p5-intro"><b>{t('u.officier')}</b><span>{t('u.officierd')}</span></a></li></ul>
-      {/* Déplacés du menu du simulateur vers COURS (demande de l'auteur, 22/12/2026 21:45). Ils s'ouvrent dans le simulateur. */}
-      <h2 className="pc-com">Commencer</h2>
-      <ul className="pc-ks cs-k">
-        <li className="pc-k"><a href="#/simulateur/niveau"><b>🎯 Test de niveau</b><span>60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note.</span></a></li>
-        <li className="pc-k"><a href="#/simulateur/acad"><b>🎓 Académie : commencer par le cours</b><span>Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle.</span></a></li>
-        <li className="pc-k"><a href="#/simulateur/sys"><b>⚙ Atelier des systèmes</b><span>Aviation : un bouton → la pièce qu'il actionne. Électricité, carburant, hydraulique, air, gouvernes, appareil par appareil.</span></a></li>
-        <li className="pc-k"><a href="#/simulateur/qcm"><b>✔ QCM : séries de questions</b><span>Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée.</span></a></li>
-        <li className="pc-k"><a href="#/simulateur/intro"><b>📘 Introduction au projet</b><span>La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE).</span></a></li>
-      </ul>
-      <ul className="pc-ks hi-k"><li className="pc-k"><a href="#/cours/histoire"><b>🕰 HISTORY</b><span>Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse</span></a></li><li className="pc-k"><a href="#/cours/medical"><b>🩺 Bloc médical</b><span>Médecine aéronautique : hypoxie, pression, désorientation, fatigue, vision, aptitude</span></a></li></ul>
-      <ul className="pc-ks mini">{[['entrainement', 'u.entrainement'], ['annexes', 'u.annexes'], ['glossaire', 'u.glossaire'], ['notes', 'u.notes'], ['pdf', 'u.pdf']].map(([h, k]) => <li key={h} className="pc-k"><a href={'#/cours/' + h}><b>{t(k)}</b></a></li>)}</ul>
+      {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
+          histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}
+      <Rubrique id="r-prep" t="Préparatoire">
+        {carte('00', '#/cours/preparatoire', PREPARATOIRE)}
+        <Lien h="#/cours/preparation" b={t('u.preparation')} d={t('u.preparationd')} />
+        <Lien h="#/cours/p5-intro" b={t('u.officier')} d={t('u.officierd')} />
+        <Lien h="#/simulateur/niveau" b="🎯 Test de niveau" d="60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note." />
+        <Lien h="#/simulateur/acad" b="🎓 Académie : commencer par le cours" d="Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle." />
+        <Lien h="#/simulateur/intro" b="📘 Introduction au projet" d="La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE)." />
+      </Rubrique>
+      <Rubrique id="r-meteo" t="Météorologie">{carte('01', '#/cours/meteo', METEO)}</Rubrique>
+      <Rubrique id="r-geo" t="Géologie"><li className="pc-k off"><span><b>Cours de géologie</b><span>En préparation : aucun contenu n'est encore rédigé.</span></span></li></Rubrique>
+      <Rubrique id="r-maths" t="Mathématiques">
+        {carte('02', '#/cours/mathematiques')}
+        <Lien h="#/cours/calculs" b="📘 Cours complet des calculs" d="Toutes les formules du pilote, exemples et exercices corrigés, avec la calculatrice." />
+        {carte('03', '#/cours/liaison', LIAISON)}
+        <Lien h="#/cours/maths" b="📐 Mathématiques du pilote" d="Proportions, pourcentages, angles, trigonométrie, vecteurs : le cours complet." />
+        <Lien h="#/cours/entrainement" b={t('u.entrainement')} d="S'entraîner aux calculs sans calculatrice." />
+      </Rubrique>
+      <Rubrique id="r-hist" t="Histoire de l'aviation"><Lien h="#/cours/histoire" b="🕰 HISTORY" d="Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse." /></Rubrique>
+      <Rubrique id="r-med" t="Médecine aéronautique"><Lien h="#/cours/medical" b="🩺 Médecine aéronautique" d="Hypoxie, pression, désorientation, fatigue, vision, aptitude." /></Rubrique>
+      <Rubrique id="r-aero" t="Aéronautique">
+        <Lien h="#/cours/documents" b="📄 Les documents du pilote" d="Dossier de vol, devis de masse, carburant, log de navigation, manifeste." />
+        <Lien h="#/cours/physique" b="⚛ Physique du vol" d="L'air, les forces, les vitesses, les moteurs, l'électricité et les ondes." />
+        <Lien h="#/simulateur/sys" b="⚙ Atelier des systèmes" d="Un bouton → la pièce qu'il actionne : électricité, carburant, hydraulique, air, gouvernes, appareil par appareil." />
+        <Lien h="#/simulateur/qcm" b="✔ QCM : séries de questions" d="Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée." />
+      </Rubrique>
+      <Rubrique id="r-outils" t="Outils">
+        <li className="pc-k"><a href="#/cours" onClick={(e) => { e.preventDefault(); setCalc(true); }}><b>🧮 Calculatrice et formules</b><span>La calculatrice du pilote, avec ses formules et mini-cours.</span></a></li>
+        <Lien h="#/cours/notes" b={'🗒 ' + t('u.notes')} d="Bloc-notes persistant : vos notes et favoris sont gardés sur cet appareil (et sur votre compte en ligne)." />
+        <Lien h="#/cours/pdf" b={t('u.pdf')} d="Lire les volumes en PDF." />
+      </Rubrique>
+      <Rubrique id="r-annexes" t="Documents annexes">
+        <Lien h="#/cours/annexes" b={t('u.annexes')} d="Tables, unités et compléments communs à tous les cours." />
+        <Lien h="#/cours/glossaire" b={t('u.glossaire')} d="Les définitions de tous les termes." />
+      </Rubrique>
+      {calc && <CalcPanel variant="cours" onClose={() => setCalc(false)} />}
       <h2 id="autres"><span className="pc-num">04</span> <span>{t('u.c04')}</span></h2><p className="sub">{t('u.c04d')}</p>
       {autres}
     </section>
