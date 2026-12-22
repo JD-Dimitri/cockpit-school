@@ -27,7 +27,8 @@ with sync_playwright() as p:
         pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.pcard')
         check('autonome : bandeau « démonstration hors ligne »', 'démonstration hors ligne' in pg.inner_text('.demo'))
-        check('autonome : menu complet', pg.locator('header nav a').count() == 4)
+        # menu du 22/12/2026 (décision de l'auteur, 21:45) : Entrée, Cours, Simulateur, Contact, compte
+        check('autonome : menu complet', pg.locator('header nav a').count() == 5)
         b.close()
     else:
         for W, H, tag in ((1280, 800, 'pc'), (390, 844, 'tel')):
@@ -42,7 +43,8 @@ with sync_playwright() as p:
             pg.goto(URL + '#/'); pg.wait_for_selector('.welcome')
             check(f'[{tag}] hors connexion : accueil public (présentation, sans simulateur)', 'Créer un compte' in pg.locator('.welcome .cta').text_content() and pg.locator('iframe').count() == 0)
             nav = [a.strip() for a in pg.locator('header nav a').all_text_contents()]
-            check(f'[{tag}] hors connexion : menu réduit à « Créer un compte » et « Connexion »', nav == ['Créer un compte', 'Connexion'], str(nav))
+            # 22/12/2026 (auteur, 21:45) : l'Entrée (introduction) et Contact (suggestions) sont ouverts sans compte
+            check(f'[{tag}] hors connexion : menu réduit à Entrée, Contact, « Créer un compte » et « Connexion »', nav == ['Entrée', 'Contact', 'Créer un compte', 'Connexion'], str(nav))
             pg.screenshot(path=str(OUT / f'pro_accueil_public_{tag}.png'), full_page=True)
             for r in RESERVE:
                 pg.goto(URL + '#/' + r); pg.wait_for_url('**#/connexion', timeout=5000)
@@ -58,7 +60,8 @@ with sync_playwright() as p:
             pg.wait_for_url('**#/cours/p1/avion'); pg.wait_for_selector('.titlebar')
             check(f'[{tag}] connexion → retour à la page demandée (cours p1)', "L'avion et ses parties" in pg.inner_text('main'))
             nav = [a.strip() for a in pg.locator('header nav a').all_text_contents()]
-            check(f'[{tag}] connecté : menu complet et nom de l\'élève', len(nav) == 4 and nav[-1].endswith('Élève test'), str(nav))
+            # 22/12/2026 (auteur, 21:45) : ENTRÉE · COURS · SIMULATEUR · CONTACT · compte
+            check(f'[{tag}] connecté : menu complet et nom de l\'élève', nav[:4] == ['Entrée', 'Cours', 'Simulateur', 'Contact'] and len(nav) == 5 and nav[-1].endswith('Élève test'), str(nav))
             n_moteur = len([u for u in reqs if u.endswith('/api/moteur')])
             pg.goto(URL + '#/simulateur'); pg.wait_for_selector('.sim iframe')
             pg.wait_for_timeout(500)

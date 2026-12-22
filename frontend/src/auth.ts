@@ -37,6 +37,8 @@ async function call<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
   return { ok: true, data: data as T };
 }
 
+export type Suggestion = { prenom: string; email: string; nature: string; message: string; date: string };
+
 /** L'API répond-elle ? (version autonome ou fichiers statiques seuls : non). */
 let health: Promise<boolean> | null = null;
 export function apiAvailable(): Promise<boolean> {
@@ -57,6 +59,9 @@ export const auth = {
   devDoc: () => call<{ title: string; html: string }>('developpeur/doc'),
   devCours: () => call<CoursD>('developpeur/cours'),
   eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),
+  // Espace suggestions (22/12/2026) : prénom, e-mail, nature, message ; rien d'autre
+  suggestion: (s: { prenom: string; email: string; nature: string; message: string }) => call<{ message: string }>('suggestions', s),
+  suggestions: () => call<{ suggestions: Suggestion[] }>('admin/suggestions'),
 };
 
 /** Règle de mot de passe, identique côté serveur (Assert\Length(min: 10) + PasswordStrength). */

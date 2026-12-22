@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Tests\LoggedInTrait;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+
+/** Espace suggestions (22/12/2026) : envoi sans compte (prénom + e-mail + message) ; lecture réservée à l'administrateur. */
+final class SuggestionControllerTest extends WebTestCase
+{
+    use LoggedInTrait;
+
+    private static function envoyer($client, array $b): void
+    {
+        $client->request('POST', '/api/suggestions', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($b));
+    }
+
+    public function testEnvoiSansCompte(): void
+    {
+        $client = static::createClient();
+        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Ajouter', 'message' => 'Ajouter un scénario de feu de batterie.']);
+        self::assertResponseStatusCodeSame(201);
+    }
+
+    public function testChampsObligatoires(): void
+    {
+        $client = static::createClient();
+        self::envoyer($client, ['prenom' => '', 'email' => 'lea@example.org', 'nature' => 'Ajouter', 'message' => 'x']);
+        self::assertResponseStatusCodeSame(422);
+        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'pas-un-email', 'nature' => 'Ajouter', 'message' => 'x']);
+        self::assertResponseStatusCodeSame(422);
+        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Inconnue', 'message' => 'x']);
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function testLectureReserveeAdministrateur(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/admin/suggestions');
+        self::assertResponseStatusCodeSame(401);
+        $u = self::loggedIn($client);
+        $client->request('GET', '/api/admin/suggestions');
+        self::assertResponseStatusCodeSame(403);
+        $u->setRoles(['ROLE_ADMIN']);
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
+        $client->loginUser($u);
+        self::envoyer($client, ['prenom' => 'Léa', 'email' => 'lea@example.org', 'nature' => 'Améliorer', 'message' => 'Planche 2D plus réaliste.']);
+        $client->request('GET', '/api/admin/suggestions');
+        self::assertResponseIsSuccessful();
+        $l = json_decode((string) $client->getResponse()->getContent(), true)['suggestions'];
+        self::assertSame(['prenom', 'email', 'nature', 'message', 'date'], array_keys($l[0]));
+    }
+}

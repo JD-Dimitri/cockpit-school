@@ -13,6 +13,8 @@ import { Traffic } from './pages/Traffic';
 import { Parcours } from './pages/Parcours';
 import { useUser, rememberNext } from './auth';
 import { Welcome } from './pages/Welcome';
+import { Entree } from './pages/Entree';
+import { Contact } from './pages/Contact';
 import { Admin } from './pages/Admin';
 import { Developpeur } from './pages/Developpeur';
 import { CalcDock } from './components/CalcDock';
@@ -22,13 +24,15 @@ import { dirOf, useLang } from './i18n';
 import { LangToggle } from './components/LangToggle';
 
 const ROUTES = [
-  { path: '', label: 'Accueil', el: () => <Home /> },
-  { path: 'simulateur', label: 'Simulateur', el: (p: string[]) => <Simulator action={p[0]} /> },
+  // Menu (demande de l'auteur, 22/12/2026 21:45) : ENTRÉE · COURS · SIMULATEUR · CONTACT · CONNEXION ; ADMIN en pied de page.
+  { path: '', label: 'Entrée', el: () => <Entree /> },
   { path: 'cours', label: 'Cours', el: (p: string[]) => <Courses part={p[0]} mod={p[1]} sec={p[2]} /> },
+  { path: 'simulateur', label: 'Simulateur', el: (p: string[]) => <Simulator action={p[0]} /> },
+  { path: 'contact', label: 'Contact', el: () => <Contact /> },
 ] as const;
 
 /** Pages ouvertes sans compte (F41) : accueil public et pages du compte. Tout le reste demande une connexion. */
-const PUBLIC = new Set(['', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
+const PUBLIC = new Set(['', 'contact', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
 
 /** Pages hors menu principal. */
 const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
@@ -45,6 +49,8 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   aeroports: (p) => <Airports code={p[0]} />,
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
   admin: () => <Admin />,
+  // ancien accueil (cartes Simulateur, Cours, Aéroports) : gardé à son adresse
+  accueil: () => <Home />,
   developpeur: (p) => <Developpeur vue={p[0]} />,
   profil: () => <div className="wrap"><Profil /></div>,
   // Parcours : retiré du menu (demande de l'auteur, 20/11 20:01) ; son contenu est dans le choix des aéronefs du simulateur.
@@ -86,7 +92,7 @@ export function App() {
   const full = !!user && !hidden && route.path === 'simulateur';
   let body: JSX.Element;
   if (user === undefined) body = <p className="page">{t('loading')}</p>;
-  else if (guest) body = head === '' ? <Welcome /> : open && hidden ? hidden(rest) : <p className="page">{t('login.required')}</p>;
+  else if (guest) body = head === '' ? <Entree /> : head === 'contact' ? <Contact /> : open && hidden ? hidden(rest) : <p className="page">{t('login.required')}</p>;
   else body = hidden ? hidden(rest) : route.el(rest);
   return (
     <div className={full ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
@@ -98,17 +104,18 @@ export function App() {
         </a>
         <nav aria-label={t('nav.aria')}>
           {user
-            ? ROUTES.slice(1).map((x) => (
+            ? ROUTES.map((x) => (
                 <a key={x.path} href={'#/' + x.path} aria-current={x.path === route.path && !hidden ? 'page' : undefined}>
                   {x.path === 'simulateur' ? t('nav.simulateur') : x.path === 'cours' ? t('nav.cours') : x.label}
                 </a>
               ))
             : user === null && (
-                <a href="#/inscription" aria-current={head === 'inscription' ? 'page' : undefined}>{t('nav.signup')}</a>
+                <>
+                  <a href="#/" aria-current={head === '' ? 'page' : undefined}>Entrée</a>
+                  <a href="#/contact" aria-current={head === 'contact' ? 'page' : undefined}>Contact</a>
+                  <a href="#/inscription" aria-current={head === 'inscription' ? 'page' : undefined}>{t('nav.signup')}</a>
+                </>
               )}
-          {user?.admin && (
-            <a href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>
-          )}
           <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
             {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
           </a>
@@ -124,7 +131,7 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a></>}
+          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
         </footer>
       )}
     </div>

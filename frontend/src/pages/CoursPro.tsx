@@ -222,6 +222,15 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <p>{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       <ul className="pc-ks">{carte('00', '#/cours/preparatoire', PREPARATOIRE)}{carte('01', '#/cours/meteo', METEO)}{carte('02', '#/cours/mathematiques')}{carte('03', '#/cours/liaison', LIAISON)}</ul>
       <ul className="pc-ks"><li className="pc-k prep"><a href="#/cours/preparation"><b>{t('u.preparation')}</b><span>{t('u.preparationd')}</span></a></li><li className="pc-k prep"><a href="#/cours/p5-intro"><b>{t('u.officier')}</b><span>{t('u.officierd')}</span></a></li></ul>
+      {/* Déplacés du menu du simulateur vers COURS (demande de l'auteur, 22/12/2026 21:45). Ils s'ouvrent dans le simulateur. */}
+      <h2 className="pc-com">Commencer</h2>
+      <ul className="pc-ks cs-k">
+        <li className="pc-k"><a href="#/simulateur/niveau"><b>🎯 Test de niveau</b><span>60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note.</span></a></li>
+        <li className="pc-k"><a href="#/simulateur/acad"><b>🎓 Académie : commencer par le cours</b><span>Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle.</span></a></li>
+        <li className="pc-k"><a href="#/simulateur/sys"><b>⚙ Atelier des systèmes</b><span>Aviation : un bouton → la pièce qu'il actionne. Électricité, carburant, hydraulique, air, gouvernes, appareil par appareil.</span></a></li>
+        <li className="pc-k"><a href="#/simulateur/qcm"><b>✔ QCM : séries de questions</b><span>Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée.</span></a></li>
+        <li className="pc-k"><a href="#/simulateur/intro"><b>📘 Introduction au projet</b><span>La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE).</span></a></li>
+      </ul>
       <ul className="pc-ks hi-k"><li className="pc-k"><a href="#/cours/histoire"><b>🕰 HISTORY</b><span>Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse</span></a></li><li className="pc-k"><a href="#/cours/medical"><b>🩺 Bloc médical</b><span>Médecine aéronautique : hypoxie, pression, désorientation, fatigue, vision, aptitude</span></a></li></ul>
       <ul className="pc-ks mini">{[['entrainement', 'u.entrainement'], ['annexes', 'u.annexes'], ['glossaire', 'u.glossaire'], ['notes', 'u.notes'], ['pdf', 'u.pdf']].map(([h, k]) => <li key={h} className="pc-k"><a href={'#/cours/' + h}><b>{t(k)}</b></a></li>)}</ul>
       <h2 id="autres"><span className="pc-num">04</span> <span>{t('u.c04')}</span></h2><p className="sub">{t('u.c04d')}</p>

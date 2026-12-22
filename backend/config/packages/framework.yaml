@@ -18,6 +18,11 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # espace suggestions (22/12/2026) : contre les envois en masse
+        suggestion:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
         # comptes rendus envoyés à sa propre adresse
         report_mail:
             policy: sliding_window

@@ -91,7 +91,7 @@ function QuizBlock({ quiz }: { quiz: Quiz[] }) {
           {ans[i] != null && q.why && <p className="why" dangerouslySetInnerHTML={safe(withFormules(q.q, q.why))} />}
         </fieldset>
       ))}
-      {done === quiz.length && <p className="score">Score : {ok} / {quiz.length}</p>}
+      {done === quiz.length && <p className="score">{ok} bonne(s) réponse(s) sur {quiz.length} — pour vous seul : le projet ne note pas les élèves, rien n'est enregistré.</p>}
     </div>
   );
 }

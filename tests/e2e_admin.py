@@ -24,7 +24,8 @@ with sync_playwright() as p:
         check('le texte de la documentation n\'est pas dans le code de l\'interface (servi par l\'API seulement)', 'Le volet entrepreneurial' not in app)
         c = b.new_context(viewport={'width': 1280, 'height': 800}); serveur(c, admin=False); pg = c.new_page()
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a')
-        check('élève : pas de lien « Admin » dans le menu', pg.locator('.top nav a[href="#/admin"]').count() == 0)
+        # 22/12/2026 (auteur, 21:45) : le lien Admin est en pied de page
+        check('élève : pas de lien « Admin » (menu ni pied de page)', pg.locator('.top nav a[href="#/admin"], .foot a[href="#/admin"]').count() == 0)
         pg.goto(URL + '#/admin'); pg.wait_for_timeout(800)
         check('élève : #/admin → « Espace réservé aux administrateurs »', 'réservé aux administrateurs' in pg.locator('main').inner_text())
         pg.locator('.foot a[href="#/developpeur"]').click(); pg.wait_for_selector('.dev-doc h1')
@@ -40,7 +41,7 @@ with sync_playwright() as p:
         pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         tag = ('autonome' if AUTONOME else 'administrateur') + f' ({w} px)'
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a')
-        link = pg.locator('.top nav a[href="#/admin"]'); check(f'{tag} : lien « Admin » dans le menu', link.count() == 1)
+        link = pg.locator('.foot a[href="#/admin"]'); check(f'{tag} : lien « Admin » en pied de page (décision du 22/12/2026)', link.count() == 1 and pg.locator('.top nav a[href="#/admin"]').count() == 0)
         link.click(); pg.wait_for_selector('.admin h1'); pg.wait_for_timeout(400); txt = pg.locator('main').inner_text()
         check(f'{tag} : la documentation n\'est plus dans Admin', 'entrepreneurial' not in txt and 'Three.js' not in txt)
         check(f'{tag} : maintenance annoncée « à venir », sans faux bouton', 'À venir' in txt and pg.locator('.admin button').count() == 0)

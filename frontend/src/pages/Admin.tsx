@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { auth, useUser, type Inscrit } from '../auth';
+import { auth, useUser, type Inscrit, type Suggestion } from '../auth';
 import { useLang } from '../i18n';
 
 /**
@@ -14,9 +14,11 @@ export function Admin() {
   const [list, setList] = useState<Inscrit[] | null>(null);
   const [err, setErr] = useState('');
   const [q, setQ] = useState('');
+  const [sug, setSug] = useState<Suggestion[] | null>(null);
   useEffect(() => {
     if (!user || user.demo || !user.admin) return;
     auth.eleves().then((r) => (r.ok ? setList(r.data.eleves) : setErr(r.status === 403 ? 'Espace réservé aux administrateurs.' : r.message)));
+    auth.suggestions().then((r) => setSug(r.ok ? r.data.suggestions : []));
   }, [user]);
   if (user && !user.admin) return <section className="page"><h1>Admin</h1><p>Espace réservé aux administrateurs.</p></section>;
   const k = q.trim().toLowerCase();
@@ -42,6 +44,16 @@ export function Admin() {
           </div>
           {!seen.length && <p>Aucun élève trouvé.</p>}
         </>
+      )}
+      {/* Espace suggestions des élèves (22/12/2026) : prénom, e-mail, nature, message. Aucune note. */}
+      <h2>Suggestions des élèves</h2>
+      {user?.demo && <p>Les suggestions arrivent sur le site en ligne (page Contact).</p>}
+      {!user?.demo && !sug && <p>Chargement…</p>}
+      {sug && !sug.length && <p>Aucune suggestion pour l'instant.</p>}
+      {sug && sug.length > 0 && (
+        <ul className="sg-list" translate="no">
+          {sug.map((x, i) => <li key={i}><p className="sg-h"><b>{x.nature}</b> · {x.prenom} · <a href={'mailto:' + x.email}>{x.email}</a> · {new Date(x.date).toLocaleDateString(lang)}</p><p className="sg-m">{x.message}</p></li>)}
+        </ul>
       )}
       <h2>Maintenance du site</h2>
       <p>À venir : mettre le site en maintenance, puis le rouvrir.</p>
