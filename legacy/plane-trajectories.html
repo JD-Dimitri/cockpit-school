@@ -11524,7 +11524,11 @@ function copy(now){ const iv=innerWidth<760?100:66; if(now-last<iv) return; last
     S.parts.forEach(([src,d])=>{ const dst=[d[0]*W,d[1]*H,d[2]*W,d[3]*H];
       if(R[src]){ const r=fit(R[src],dst); try{ q.drawImage(cv,R[src][0],R[src][1],R[src][2],R[src][3],r[0],r[1],r[2],r[3]); }catch(e){} S.lay.push({src,r:R[src],d:r}); }
       else extra(q,src,...dst); });
-    if(typeof hasPower==='function'&&!hasPower()){ q.fillStyle='#000'; q.fillRect(0,0,W,H); }
+    // écrans éteints sans alimentation : seulement les postes à écrans (Airbus, Boeing, Collins). Les cadrans analogiques
+    // (anémomètre, altimètre, variomètre, compas : pneumatiques ou mécaniques) restent lisibles moteur et batterie coupés.
+    // GO_COCKPIT_3D_REALISM_TOTAL § 04 : cause de la planche « vide » du C172 et des hélicoptères au parking.
+    const glass=DATA[ACK]&&['airbus','boeing','collins'].includes(DATA[ACK].fam);
+    if(glass&&typeof hasPower==='function'&&!hasPower()){ q.fillStyle='#000'; q.fillRect(0,0,W,H); }
     S.T.t.needsUpdate=true; }); }
 
 /* ---------- activation ---------- */

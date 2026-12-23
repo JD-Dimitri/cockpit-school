@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "dompurify": "3.4.14",
+    "dompurify": "3.5.2",
     "leaflet": "^1.9.4",
     "pdfjs-dist": "4.10.38",
     "react": "19.2.8",

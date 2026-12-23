@@ -1,4 +1,4 @@
-# Configuration J3DS (JUPS 1.0.0) — convention propre à J3DS, lue par tools/jups/verify.py
+# Configuration J3DS (UPS 1.0.0) — convention propre à J3DS, lue par tools/ups/verify.py
 project: cockpit-school
 standards_version: "1.0.0"
 profiles: [web-app, simulator-3d, education, scientific-platform]

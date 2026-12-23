@@ -1,5 +1,7 @@
 # J3DS Universal Project Standards (JUPS) — proposition
 
+Note du 23/12/2026 : GO_PRA_TOTAL (§ 04) fixe le nom officiel **DIRECTIVE J3DS — UPS** et écarte les anciens préfixes JUPS, JUPF et JUGF. Le texte ci-dessous est conservé tel que reçu ; les identifiants applicables sont **UPS-001 à UPS-093** (`standards/ups/UPS.md`).
+
 Texte reçu avec la directive GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL (23/12/2026). C'est une **proposition** : le texte lui-même dit que rien n'est encore installé et que le chantier s'appellera `GO_JUPS`. Aucun dépôt central n'a été créé. Les blocs d'interface (box, card, checklist interactive) du texte d'origine sont rendus ici en texte brut.
 
 ---

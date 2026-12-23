@@ -1,0 +1,339 @@
+{
+ "site": {
+  "routes_menu": [
+   "",
+   "cours",
+   "simulateur",
+   "contact"
+  ],
+  "routes_hors_menu": [
+   "accueil",
+   "admin",
+   "aeroports",
+   "appareils",
+   "connexion",
+   "developpeur",
+   "imprimer",
+   "inscription",
+   "missions",
+   "mot-de-passe-oublie",
+   "parcours",
+   "profil",
+   "reinitialiser",
+   "trafic"
+  ],
+  "n_routes": 18,
+  "sous_routes_cours_detectees": 6,
+  "pages_tsx": 25,
+  "composants_tsx": 8,
+  "modules_ts": 142
+ },
+ "moteur": {
+  "fichier_principal_lignes": 11623,
+  "extensions": 99,
+  "extensions_lignes": 13844,
+  "appareils": [
+   "a320",
+   "lj60",
+   "s76",
+   "h125",
+   "r44",
+   "b777",
+   "a350",
+   "a330",
+   "c172",
+   "rafale"
+  ],
+  "n_appareils": 10,
+  "missions": 55,
+  "missions_actives": 50,
+  "parcours_complets": 17,
+  "scenarios_cartes": 10,
+  "scenarios_moteur": 54
+ },
+ "cours": {
+  "fichiers": 18,
+  "lignes": 1673,
+  "academie_json": 6,
+  "qcm_themes": 22,
+  "glossaire": 158,
+  "incidents_faa": 86
+ },
+ "api": {
+  "controleurs": 11,
+  "endpoints": 40,
+  "liste": [
+   {
+    "ctrl": "AdminController",
+    "route": "/api/admin/eleves",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "AuthController",
+    "route": "/api/register",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "AuthController",
+    "route": "/api/login",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "AuthController",
+    "route": "/api/me",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "AuthController",
+    "route": "/api/logout",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "DataController",
+    "route": "/api/health",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "DataController",
+    "route": "/api/data",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "DataController",
+    "route": "/api/data/{name}",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "DeveloppeurController",
+    "route": "/api/developpeur/doc",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "DeveloppeurController",
+    "route": "/api/developpeur/cours",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "EngineController",
+    "route": "/api/moteur",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/flights",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/flights/{id}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/flights/{id}/telemetry/{n}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/flights/{id}/telemetry",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/events",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/events/{id}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/lessons",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/lessons/{id}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/mails",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/reports",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/reports/{id}",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/reports/{id}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/reports/{id}/pdf",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "FlightController",
+    "route": "/api/v1/reports/{id}/mail",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/notes",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/notes/{id}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/notes/{id}",
+    "methods": "DELETE"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/progress",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/progress/{ref}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/preferences/{ref}",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "LearningController",
+    "route": "/api/v1/preferences/{ref}",
+    "methods": "PUT"
+   },
+   {
+    "ctrl": "PasswordController",
+    "route": "/api/password/forgot",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "PasswordController",
+    "route": "/api/password/reset",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "PdfController",
+    "route": "/api/pdf/volume/{file}",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "PdfController",
+    "route": "/api/pdf/cours/{part}/{mod}",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "SuggestionController",
+    "route": "/api/suggestions",
+    "methods": "POST"
+   },
+   {
+    "ctrl": "SuggestionController",
+    "route": "/api/admin/suggestions",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "TrafficController",
+    "route": "/api/trafic",
+    "methods": "GET"
+   },
+   {
+    "ctrl": "TrafficController",
+    "route": "/api/trafic/recepteur",
+    "methods": "POST"
+   }
+  ],
+  "entites": 12,
+  "migrations": 6
+ },
+ "i18n": {
+  "langues": [
+   "fr",
+   "ar",
+   "de",
+   "en",
+   "es",
+   "it",
+   "ja"
+  ],
+  "n_langues": 7,
+  "cles_par_langue": {
+   "ar": 2019,
+   "de": 2019,
+   "en": 2019,
+   "es": 2019,
+   "it": 2019,
+   "ja": 2019
+  },
+  "textes_recoltes": 10509,
+  "textes_traduits_en": 1006
+ },
+ "tests": {
+  "e2e_python": 114,
+  "scripts_mjs": 1,
+  "phpunit_fichiers": 11,
+  "phpunit_methodes": 53
+ },
+ "ressources": {
+  "images": {
+   "n": 116,
+   "mo": 36.3
+  },
+  "sons": {
+   "n": 0,
+   "mo": 0.0
+  },
+  "modeles_3d": {
+   "n": 10,
+   "mo": 4.8
+  },
+  "pdf": {
+   "n": 8,
+   "mo": 12.2
+  },
+  "licences_3d_doc": false
+ },
+ "directives": [
+  "docs/pro/GO_AUDIO_VISUAL_TESTS_PRO.md",
+  "docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.md",
+  "docs/pro/GO_PRA_TOTAL.md",
+  "docs/pro/GO_PRO_ACOUSTIQUE_19122026.md",
+  "docs/pro/GO_PRO_METEO_3D_COURS_PEDAGOGIE_19122026.md",
+  "docs/pro/GO_PRO_METEO_RADAR_19122026.md",
+  "docs/pro/GO_PRO_METEO_SUP_19122026.md",
+  "docs/pro/GO_PRO_MONDE_GEOGRAPHIQUE_AVATAR_19122026.md",
+  "docs/pro/GO_PRO_STABILISATION_19122026.md",
+  "docs/pro/GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL.md",
+  "docs/pro/GO_VISUAL_SHARPNESS_TOTAL.md",
+  "docs/pro/directives-20122026/01_COHERENCE_PERSONNAGES.md",
+  "docs/pro/directives-20122026/02_METEO_SYNC_01.md",
+  "docs/pro/directives-20122026/03_UI_FENETRES_METEO.md",
+  "docs/pro/directives-20122026/04_GLOBAL_REALISM_AUDIT.md",
+  "docs/pro/directives-20122026/05_TAS_RESPONSIVE.md",
+  "docs/pro/directives-20122026/06_GLOBAL_AVIONICS.md",
+  "docs/pro/directives-20122026/07-FIS-enquetes-retour-experience.txt",
+  "docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md",
+  "docs/pro/directives-20122026/08b_COMPLEMENT_3D_STRUCTURE.md"
+ ]
+}

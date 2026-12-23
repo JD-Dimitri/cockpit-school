@@ -177,6 +177,10 @@ window.__PS_LOWER__ = function(g, k, cx, box, M){
   var air = k === 'a320' || k === 'b777' || k === 'a350' || k === 'a330', heli = k === 'h125' || k === 'r44';
   var W = k === 'b777' ? 1.45 : k === 'a350' || k === 'a330' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : k === 'lj60' ? 0.85 : k === 'c172' ? 0.56 : k === 'r44' ? 0.62 : 0.72;
   var gz = k === 'lj60' ? -0.78 : air || k === 's76' ? -0.95 : -0.72, y0 = k === 'c172' ? -0.29 : -0.35;
+  /* 23/12/2026 (GO_COCKPIT_3D_REALISM_TOTAL § 04, occultation involontaire) : la face basse était posée 0,2 m DEVANT la planche
+     d'instruments du poste 3D sur le C172 et les hélicoptères (face à z −0,78, instruments à z −0,95) et masquait les cadrans.
+     La face se place désormais juste derrière la planche d'instruments quand le poste 3D en définit une. */
+  try { var PD = window.P3D && P3D.DATA && P3D.DATA[k]; if (PD && typeof PD.z === 'number' && PD.z - 0.01 < gz - 0.06) gz = PD.z - 0.09; /* marge de 0,15 m : planche 3D inclinée et décalée par rapport au repère de l'œil */ } catch (e) {}
   var face = M(k === 'b777' ? 0x2f2b28 : 0x2a2e33), ped = M(k === 'b777' ? 0x3b3631 : 0x3a4048), floor = M(0x1c1e21), wall = M(k === 'c172' ? 0x8c8577 : 0x30353b);
   var yF = air ? -1.25 : -1.1;                                                        // plancher sous les pieds
   box(g, 2 * W, y0 - yF, 0.06, face, cx, (y0 + yF) / 2, gz - 0.06);                  // face de la planche de bord, jusqu'au plancher

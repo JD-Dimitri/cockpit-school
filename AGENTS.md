@@ -46,6 +46,14 @@ Directives : `docs/pro/GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL.md`, `docs/pro/G
 - Une comparaison de pixels ne valide pas le réalisme : la validation humaine reste nécessaire pour la 3D.
 - Netteté : aucun filtre de netteté artificiel ; les flous ne sont admis que pour la météo, l'optique ou une transition demandée. Réglages graphiques centralisés (`window.__PS_GFX__`).
 
+## Préparation à la production et cockpits 3D (permanent, 23/12/2026)
+Directives : `docs/pro/GO_PRA_TOTAL.md`, `docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.md`. Suivi : `docs/pra/PRA_MASTER.md`, registre `docs/pra/PRA_ISSUES_REGISTER.md` (P0 à P4).
+- Nommage officiel : DIRECTIVE J3DS — UPS, SEC, VQA, I18N, SEO, PERF, A11Y, DATA, SCI, ASSET, OBS, DRP, DOD. Plus de préfixe JUPS (identifiants UPS-001 à UPS-093, `standards/ups/`).
+- Langues exigées : 10 (fr, en, de, it, es, zh, ja, ko, hi, ar). Une traduction automatique non relue n'est pas une validation.
+- Sécurité : `tools/ups/verify.py`, `npm audit`, `composer audit`, CodeQL et Gitleaks tournent en CI ; ne jamais afficher la valeur d'un secret.
+- Toute scène 3D réaliste (cockpit, cabine, personnages, aéroport) est jugée sur le contenu des captures, pas sur leur existence : écrans absents, planche vide ou formes simplifiées = non conforme. Revue humaine requise pour valider.
+- Inventaires et pourcentages : calculés par outil (`tools/pra/inventory.py`), jamais estimés à la main.
+
 ## Commandes
 ```
 cd frontend && npm install && node build.mjs          # compile dans frontend/dist
