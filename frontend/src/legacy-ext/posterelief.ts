@@ -12,6 +12,13 @@
  * Teinte de planche par famille, relevée sur les photos de référence : Airbus gris-bleu clair, Boeing gris-brun, Collins gris anthracite.
  * Ce n'est PAS la reconstruction complète demandée : géométrie de base de la planche, casquette, FCU, montants et consoles restent à refaire.
  */
+import GLTF from '../vendor/GLTFLoader.r128.txt';
+import PA from '../../assets/modeles/poste_airbus.glb';
+import PB from '../../assets/modeles/poste_boeing.glb';
+import PC from '../../assets/modeles/poste_collins.glb';
+/** Modèles GLB des postes, construits par tools/blender/poste_casquette.py (originaux, chanfreinés) ; lus par le moteur via window.parent. */
+export const POSTE_DATA_OBJ = { gltf: GLTF, glb: { airbus: PA, boeing: PB, collins: PC } };
+
 export const POSTERELIEF_EXT = String.raw`(function(){ if (window.__PS_RELIEF__ || typeof THREE === 'undefined') return;
 var T = THREE, R = window.__PS_RELIEF__ = { n: 0, err: '' };
 /* teintes relevées sur les photothèques (moyenne de zones de panneau non éclairées) [OBSERVÉ] */
@@ -51,5 +58,29 @@ function ajouter(){ var D = P3D.DATA[ACK]; if (!D || !D.scr || !P3D.P.children.l
   /* vis des panneaux de la planche */
   var pv = new T.Group(); pv.position.set(cx, (yt + yb) / 2, z + 0.004); pv.rotation.x = -0.1; g.add(pv); [-0.5, -0.25, 0, 0.25, 0.5].forEach(function(f){ vis(pv, f * fw * 0.96, (yt - yb) / 2 - 0.012, 0); vis(pv, f * fw * 0.96, -(yt - yb) / 2 + 0.012, 0); });
 }
+/* ---------- casquette et panneau de pilote automatique en GLB (tools/blender/poste_casquette.py) ----------
+   Remplace la casquette en boîte et le bandeau FCU / MCP peint aux valeurs FIGÉES (250 · 270 · 35000 · −1000, décoratif) par un modèle
+   en volume dont les fenêtres affichent les valeurs RÉELLES du pilote automatique (AP.spd, AP.hdg, AP.alt, AP.vs), 4 fois par seconde. */
+var GL = { st: 0, tpl: {} }, FEN = [];
+function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+function charger(fam, cb){ if (GL.tpl[fam]) return cb(GL.tpl[fam]); var DD = null; try { DD = window.__PS_POSTE_DATA__ || (window.parent && window.parent.__PS_POSTE_DATA__); } catch (e) {} if (!DD || !DD.glb[fam]) return;
+  if (!T.GLTFLoader) (0, eval)(DD.gltf); new T.GLTFLoader().parse(b64(DD.glb[fam]), '', function(g){ GL.tpl[fam] = g.scene; cb(g.scene); }, function(e){ R.err = 'GLB ' + fam + ' ' + e; }); }
+var LARG = { airbus: 2.4, boeing: 2.6, collins: 1.6 };
+function afficheur(mesh, cle){ var c = document.createElement('canvas'); c.width = 256; c.height = 80; var t = new T.CanvasTexture(c); t.anisotropy = 8; mesh.material = new T.MeshBasicMaterial({ map: t }); FEN.push({ c: c, t: t, k: cle, v: null }); }
+function valeur(k){ try { if (k === 'spd') return SYS && SYS.spdMach ? (S.mach || 0).toFixed(2).replace(/^0/, '') : String(Math.round(AP.spd || 0)); if (k === 'hdg') return String(Math.round(((AP.hdg || 0) % 360 + 360) % 360)).padStart(3, '0'); if (k === 'alt') return String(Math.round(AP.alt || 0)).padStart(5, '0'); if (k === 'vs') { var v = Math.round((AP.vs || 0) / 100) * 100; return (v > 0 ? '+' : v < 0 ? '−' : ' ') + String(Math.abs(v)).padStart(4, '0'); } } catch (e) {} return '----'; }
+function majFen(){ var on = typeof hasPower !== 'function' || hasPower(); FEN.forEach(function(f){ var v = on ? valeur(f.k) : ''; if (v === f.v) return; f.v = v; var g = f.c.getContext('2d'); g.fillStyle = '#060606'; g.fillRect(0, 0, 256, 80); if (v) { g.fillStyle = '#ffb02e'; g.font = 'bold 56px "DejaVu Sans Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v, 128, 42); } f.t.needsUpdate = true; }); }
+setInterval(function(){ try { if (FEN.length) majFen(); } catch (e) {} }, 250);
+function casquetteGLB(){ var D = P3D.DATA[ACK]; if (!D || !D.scr || !window.CK3D || !CK3D.G || !CK3D.G.children.length) return; var g0 = CK3D.G.children[0]; if (g0.userData.glb === ACK) return; var fam = D.fam; if (!LARG[fam]) return;
+  g0.userData.glb = ACK; charger(fam, function(tpl){ try { if (g0.userData.glbFait === ACK) return; g0.userData.glbFait = ACK;
+    var air = /^(a320|a330|a350|b777)$/.test(ACK), W = ACK === 'b777' ? 1.45 : ACK === 'a350' || ACK === 'a330' ? 1.4 : ACK === 'a320' ? 1.3 : 0.85, gz = ACK === 'lj60' ? -0.78 : -0.95, cx = -A.eye[0];
+    /* l'ancienne casquette (boîte 2W × 0,10) et le bandeau FCU peint (0,09 × 0,02) sont masqués, pas supprimés */
+    g0.traverse(function(o){ var p = o.geometry && o.geometry.parameters; if (!o.isMesh || !p) return; if ((Math.abs(p.width - 2 * W) < 1e-3 && Math.abs(p.height - 0.10) < 1e-3) || (Math.abs(p.height - 0.09) < 1e-3 && Math.abs(p.depth - 0.02) < 1e-3)) { o.visible = false; o.userData.remplaceGLB = 1; } });
+    var m = tpl.clone(true); m.position.set(cx, -0.30, gz + 0.031); m.name = 'poste_glb_' + fam;
+    m.traverse(function(o){ if (o.name === 'casquette') o.scale.x = 2 * W / LARG[fam]; if (/^fen_(spd|hdg|alt|vs)$/.test(o.name)) afficheur(o, o.name.slice(4)); if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.envMapIntensity = 0.6; } });
+    FEN = FEN.filter(function(f){ return f.t; }); g0.add(m); R.glb = (R.glb || 0) + 1; majFen(); } catch (e) { R.err = String(e && e.stack || e); } }); }
+/* 23/12/2026 11:40 : DÉSACTIVÉ en attendant correction (R.glbOn) — dans le moteur, les boutons, molettes et fenêtres du modèle ne s'affichent pas
+   (seuls les boîtiers apparaissent), alors que le fichier GLB et le rendu Blender sont corrects. Cause à trouver ; l'ancienne casquette reste affichée. */
+R.glbOn = false;
+setInterval(function(){ try { if (R.glbOn && typeof ACK !== 'undefined' && window.P3D && P3D.on && typeof view !== 'undefined' && view === 'ck') casquetteGLB(); } catch (e) { R.err = String(e && e.stack || e); } }, 500);
 setInterval(function(){ try { if (!teintes()) return; if (typeof ACK === 'undefined' || !window.P3D || !P3D.P || !P3D.P.visible) return; ajouter(); } catch (er) { R.err = String(er && er.stack || er); } }, 400);
 })();`;

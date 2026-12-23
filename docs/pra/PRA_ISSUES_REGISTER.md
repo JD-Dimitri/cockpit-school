@@ -22,6 +22,7 @@ Mise à jour : 23/12/2026. Les anomalies des registres antérieurs (`docs/pro/OB
 | PRA-023 | HUMAN_BIOMECHANICS | équipage assis sur strapontin | Asymétrie du clip `Sitting_Idle_Loop` (droite 40°, gauche 27°) non corrigée hors cinématique inverse | clip d'origine | P2 | appliquer la pose neutre aux mains de l'équipage assis | ouvert | — | — |
 | PRA-024 | HUMAN_BIOMECHANICS | mains posées | Poignet parfaitement droit (0°) : symétrique mais un peu raide | choix de la correction | P3 | légère flexion naturelle commune aux deux mains, après revue humaine | ouvert | — | — |
 | PRA-025 | QA | e2e_vitrages | « les autres restent levés » : 16/17, échec présent avant le lot du 23/12 11:00 (vérifié sur la version précédente) | à analyser | P3 | — | ouvert | `tests/e2e_vitrages.py` | — |
+| PRA-026 | VQA / 3D | chaîne Blender → GLB (casquette + FCU / MCP / panneau Collins) | Dans le moteur, seuls les boîtiers du modèle s'affichent ; boutons, molettes et fenêtres restent invisibles (même en matériau rouge non éclairé), alors que le GLB (positions vérifiées) et le rendu Blender sont corrects | à trouver | P2 | chargement désactivé (`R.glbOn = false`), ancienne casquette conservée | ouvert | `tools/blender/poste_casquette.py`, aperçu Cycles | — |
 | PRA-012 | VQA | démonstration de sécurité | Capture sans équipage visible | cadrage de la capture (caméra au rang 1 vers l'avant) | P3 | revoir le cadrage dans `themes.json` | ouvert | — | — |
 | PRA-013 | QA | e2e_gps | « réponse du contrôle » instable (12/15 à 14/15) ; message de position émis sur la fréquence Sol en croisière | à analyser | P2 | — | ouvert | `tests/e2e_gps.py` | — |
 | PRA-014 | QA | e2e_tour | Check-list A320 « avant mise en route » en question / réponse : 109/110 | à analyser | P3 | — | ouvert | `tests/e2e_tour.py` | — |
@@ -32,4 +33,6 @@ Mise à jour : 23/12/2026. Les anomalies des registres antérieurs (`docs/pro/OB
 | PRA-019 | VQA | netteté | Écrans du poste 3D en 440-512 px, panneaux 128×64 px | dimensions fixes | P2 | suivre le profil graphique | ouvert | `docs/pro/MATRICE_QUALITE_VISUELLE.md` | — |
 | PRA-020 | DRP | exploitation | Aucune procédure écrite de sauvegarde, restauration et retour arrière | non rédigée | P1 (avant mise en ligne) | rédiger et tester sur environnement non productif | ouvert | — | — |
 
-Bilan par criticité (ouvertes ou non validées) : P0 : 0 · P1 : 11 · P2 : 7 · P3 : 6 · P4 : 0. Validée : 1 (PRA-005).
+Décompte vérifié le 23/12/2026 (script sur les lignes du tableau) : 26 lignes = **25 anomalies** + 1 contrôle sans défaut (PRA-005, recherche de secrets, validé).
+Par criticité : P0 : 0 · P1 : 11 · P2 : 8 · P3 : 6 · P4 : 0 (11 + 8 + 6 = 25 anomalies ; 26 lignes avec PRA-005).
+Correction de deux rapports antérieurs : à 11:00, « 24 anomalies » détaillées 11 + 7 + 5 = 23 — le registre comptait alors 24 lignes dont PRA-005, qui n'est pas une anomalie (contrôle validé) : il y avait 23 anomalies. À 11:40, « 25 anomalies » : 25 lignes, dont PRA-005, soit 24 anomalies. Les lignes du registre étaient justes ; l'erreur venait du décompte annoncé.

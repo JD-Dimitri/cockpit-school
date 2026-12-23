@@ -82,7 +82,7 @@ import { THEME_EXT } from '../legacy-ext/theme';
 import { INCIDENTS_EXT } from '../legacy-ext/incidents';
 import { MENUCOURS_EXT } from '../legacy-ext/menucours';
 import { COMPRIS_EXT } from '../legacy-ext/compris';
-import { POSTERELIEF_EXT } from '../legacy-ext/posterelief';
+import { POSTERELIEF_EXT, POSTE_DATA_OBJ } from '../legacy-ext/posterelief';
 import { MICRO_EXT } from '../legacy-ext/micro';
 import { DOCSMIS_EXT } from '../legacy-ext/docsmis';
 import { ECOLE_EXT } from '../legacy-ext/ecole';
@@ -109,6 +109,7 @@ import { OSMR_EXT, osmCore, osmPatch, type OsmData } from '../legacy-ext/aeropor
 import OSM_DATA from '../../assets/osm/aeroports.json';
 // R3DI : modèles des personnages gardés dans la page (le moteur les lit par window.parent, pas de copie dans le srcdoc)
 (window as unknown as { __PS_HUMAN_DATA__: unknown }).__PS_HUMAN_DATA__ = HUMAN_DATA_OBJ;
+(window as unknown as { __PS_POSTE_DATA__: unknown }).__PS_POSTE_DATA__ = POSTE_DATA_OBJ;   // modèles GLB des postes (Blender, tools/blender)
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
 import { installCabineExt } from '../legacy-ext/cabine';
@@ -433,7 +434,7 @@ export function Simulator({ action }: { action?: string }) {
       // lecture directe quand elle est permise ; sinon (aperçu de fichier sur téléphone) le message « ps-vol » du moteur décide
       try {
         const d = frame.current?.contentDocument, m = d?.getElementById('menu');
-        if (m) root.classList.toggle('sim-vol', m.hidden);
+        if (m) root.classList.toggle('sim-vol', m.hidden === true);
       } catch { /* cadre non lisible : rien à faire ici */ }
     }, 400);
     return () => { clearInterval(t); root.classList.remove('sim-vol'); };

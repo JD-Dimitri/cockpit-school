@@ -16,3 +16,5 @@ declare module '*.glb' {
   const b64: string;
   export default b64;
 }
+// feuilles de style importées pour leurs effets (esbuild les regroupe dans app.css)
+declare module '*.css';
