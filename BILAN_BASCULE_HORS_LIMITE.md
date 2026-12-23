@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 23/12/2026 à 11:40 (Europe/Paris) — GEN, poignets, relief des postes
+
+- Directives : GO_REALISTIC_SHAPES (10:35), GO_AIRCRAFT_SCIENTIFIC_MODELING (10:44), GEN (11:03) enregistrées ; GEN inscrite dans AGENTS.md (`docs/pro/GO_GEN.md`). GO_REFERENCE_FIRST citée mais jamais reçue.
+- Main droite relevée : cause racine (orientation de la main restaurée dans le monde par la cinématique inverse) corrigée pour toutes les mains posées ; `tests/e2e_poignets.py` 5/5 ; e2e_assis 23/23 ; e2e_occupants 44/44.
+- Photothèque V1 inventoriée (`docs/references/PHOTOTHEQUE.md`, 30 photos sur 58 références ; R44, Learjet 60, H125 : aucune photo). Registre `docs/pro/REGISTRE_CONFORMITE_AERONEFS.md` (R44 Raven II documenté d'après le constructeur et le manuel de vol).
+- Relief des postes à écrans (GEN : 5 appareils) : `posterelief.ts`. Non conforme encore (voir `docs/pra/PRA_COCKPIT_3D.md`).
+- Décision attendue de l'auteur : méthode de reconstruction des cockpits (Blender original / achat de modèles / modèles fournis).
+
 ## Bilan du 23/12/2026 à 11:00 (Europe/Paris) — GO_PRA_TOTAL, cockpits 3D
 
 - Directives reçues : GO_PRA_TOTAL (10:14), GO_COCKPIT_3D_REALISM_TOTAL (10:15, reçue deux fois), GO_COCKPIT_3D_GEOMETRY_CORRECTION (10:30). Enregistrées dans `docs/pro/`, règles permanentes dans AGENTS.md, CLAUDE.md, Definition of Done.

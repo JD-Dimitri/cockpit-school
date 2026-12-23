@@ -21,6 +21,7 @@ Mise à jour : 23/12/2026. Les anomalies des registres antérieurs (`docs/pro/OB
 | PRA-022 | HUMAN_BIOMECHANICS | personnages assis (cabines A320, A330, A350, 777 et toutes les poses de repos par cinématique inverse) | Main droite relevée (poignet cassé vers le haut), signalé depuis plusieurs versions | `reach()` (corps.ts) redonnait à la main son orientation dans le monde après le déplacement du bras ; clip `Sitting_Idle_Loop` asymétrique de 13° à droite | P1 | modes d'orientation de la main : prise d'objet (monde), repoussée de collision (local), main posée (neutre, poignet aligné, symétrique) | corrigé (non validé visuellement) | `tests/e2e_poignets.py` 5/5 ; mesure A320 : droite 79° moy. / 142° max → 0° ; gauche 41° / 68° → 0° | ce lot |
 | PRA-023 | HUMAN_BIOMECHANICS | équipage assis sur strapontin | Asymétrie du clip `Sitting_Idle_Loop` (droite 40°, gauche 27°) non corrigée hors cinématique inverse | clip d'origine | P2 | appliquer la pose neutre aux mains de l'équipage assis | ouvert | — | — |
 | PRA-024 | HUMAN_BIOMECHANICS | mains posées | Poignet parfaitement droit (0°) : symétrique mais un peu raide | choix de la correction | P3 | légère flexion naturelle commune aux deux mains, après revue humaine | ouvert | — | — |
+| PRA-025 | QA | e2e_vitrages | « les autres restent levés » : 16/17, échec présent avant le lot du 23/12 11:00 (vérifié sur la version précédente) | à analyser | P3 | — | ouvert | `tests/e2e_vitrages.py` | — |
 | PRA-012 | VQA | démonstration de sécurité | Capture sans équipage visible | cadrage de la capture (caméra au rang 1 vers l'avant) | P3 | revoir le cadrage dans `themes.json` | ouvert | — | — |
 | PRA-013 | QA | e2e_gps | « réponse du contrôle » instable (12/15 à 14/15) ; message de position émis sur la fréquence Sol en croisière | à analyser | P2 | — | ouvert | `tests/e2e_gps.py` | — |
 | PRA-014 | QA | e2e_tour | Check-list A320 « avant mise en route » en question / réponse : 109/110 | à analyser | P3 | — | ouvert | `tests/e2e_tour.py` | — |
@@ -31,4 +32,4 @@ Mise à jour : 23/12/2026. Les anomalies des registres antérieurs (`docs/pro/OB
 | PRA-019 | VQA | netteté | Écrans du poste 3D en 440-512 px, panneaux 128×64 px | dimensions fixes | P2 | suivre le profil graphique | ouvert | `docs/pro/MATRICE_QUALITE_VISUELLE.md` | — |
 | PRA-020 | DRP | exploitation | Aucune procédure écrite de sauvegarde, restauration et retour arrière | non rédigée | P1 (avant mise en ligne) | rédiger et tester sur environnement non productif | ouvert | — | — |
 
-Bilan par criticité (ouvertes ou non validées) : P0 : 0 · P1 : 11 · P2 : 7 · P3 : 5 · P4 : 0. Validée : 1 (PRA-005).
+Bilan par criticité (ouvertes ou non validées) : P0 : 0 · P1 : 11 · P2 : 7 · P3 : 6 · P4 : 0. Validée : 1 (PRA-005).

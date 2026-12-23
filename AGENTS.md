@@ -56,6 +56,9 @@ Directives : `docs/pro/GO_PRA_TOTAL.md`, `docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.m
 - GO_AIRCRAFT_SCIENTIFIC_MODELING (`docs/pro/GO_AIRCRAFT_SCIENTIFIC_MODELING.md`), pour tout aéronef existant ou nouveau : partir de l'appareil réel (variante, documents constructeur, photos sous licence), nomenclature Aéronef → Systèmes → Équipements → Composants, reconstruction 3D d'après références, comportement physique documenté, registre `docs/pro/REGISTRE_CONFORMITE_AERONEFS.md`, comparaison AVANT / PHOTO RÉELLE / APRÈS. Photothèque : `docs/references/PHOTOTHEQUE.md` (crédits et licences obligatoires). Une image générée n'est jamais une preuve de géométrie.
 - Inventaires et pourcentages : calculés par outil (`tools/pra/inventory.py`), jamais estimés à la main.
 
+## DIRECTIVE J3DS — GEN (généralisation, permanente, 23/12/2026)
+Texte : `docs/pro/GO_GEN.md`. Un exemple illustre une exigence, il n'en limite pas le périmètre. Pour toute consigne : objectif général → catégories concernées → recensement de tous les éléments → application à 100 % des éléments concernés, adaptée à chacun → contrôle d'exhaustivité (tests, rendus, registres). Les exceptions et cas non applicables sont documentés ; une restriction explicite de l'auteur reste prioritaire. Une réussite sur un seul exemple ne valide pas l'exigence générale. S'applique aux demandes passées encore ouvertes, actuelles et futures, et aux autres projets J3DS (UPS).
+
 ## Commandes
 ```
 cd frontend && npm install && node build.mjs          # compile dans frontend/dist

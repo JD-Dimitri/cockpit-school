@@ -17,6 +17,10 @@ Audit du 23/12/2026 sur l'application exécutée (Chromium, rendu WebGL logiciel
 
 Références photographiques (§ 02, § 12) : annoncées par l'auteur mais **non reçues** dans cette session. Aucun dossier de références n'est encore constitué.
 
+## Lot du 23/12/2026 11:30 — relief des postes à écrans (GEN : A320, A330, A350, 777, Learjet 60)
+
+Module `frontend/src/legacy-ext/posterelief.ts`. Ajouts en volume et en matériaux éclairés : encadrements biseautés extrudés autour de chaque écran, molettes de luminosité, vis, boîtiers cylindriques des instruments de secours avec vitre, boîtiers MCDU / CDU avec clavier en touches réelles (dont les 6 touches de sélection de ligne de chaque côté). Teinte de planche par famille d'après les photos de la photothèque (Airbus gris-bleu, Boeing gris-brun, Collins anthracite). **Ne rend pas les postes conformes** : planche, casquette et FCU, montants, consoles et panneau plafond restent des volumes simples ; la planche reste un plan peint non éclairé. Validation humaine nécessaire.
+
 ## § 15 — matrice de validation (état au 23/12/2026)
 
 Légende : `—` non évalué · `I` insuffisant (preuve : capture cap23) · `C` corrigé, à revalider · `V` validé (revue humaine).
