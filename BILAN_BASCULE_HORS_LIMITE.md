@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 23/12/2026 à 05:30 (Europe/Paris)
+
+- Directive GO_AUDIO_VISUAL_TESTS_PRO complétée (sections 26 à 33 reçues à 04:52, ajoutées sans toucher 01 à 25).
+- AUDIO VISUAL TESTS LAB, lot 1 (COURS › Laboratoire, `#/cours/labo`) : page et 14 espaces ; CALIBRATION ; AUDIO (AUD-01, 02, 03, 04, 05, 20) avec sécurité auditive ; REACTION (REA-01) ; VISUAL (VIS-05 E directionnel) ; RESULTS (sur l'appareil, pour l'élève seul, validé par l'auteur à 04:59).
+- Défaut trouvé par les tests et corrigé : le compresseur Web Audio ajoutait un gain de compensation automatique (crête 0,52 pour un plafond de 0,25) ; remplacé par un limiteur dur (crête 0,238).
+- Tests : tests/e2e_labo.py 33/33 ; cours_pro.mjs 1198/1198 ; cours développeur régénéré.
+- Documents : docs/labo/ (AUDIO_SAFETY, AUDIO_VISUAL_TESTS_ARCHITECTURE, CALIBRATION_PROTOCOL, TEST_RESULTS_SCHEMA) ; registre docs/pro/REGISTRE_AUDIO_VISUAL_LAB.md (4 lignes cochées).
+- Nouvelles demandes de 04:59 : cours de géologie aéronautique exhaustif ; barre unique pour les petits boutons flottants (détachable ou en bloc) ; parcours Paris ↔ La Réunion invisibles ; 100 % des parcours avec aéroports et aéronefs réels.
+
 ## Bilan du 22/12/2026 à 23:20 (Europe/Paris)
 
 - Bouton Météo · incidents dans les parcours du menu (METEO-BTN-01) ; liens directs Introduction / Test de niveau / Académie / Atelier / QCM dans le menu du simulateur (ATELIER-01).

@@ -256,6 +256,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <Lien h="#/simulateur/sys" b="⚙ Atelier des systèmes" d="Un bouton → la pièce qu'il actionne : électricité, carburant, hydraulique, air, gouvernes, appareil par appareil." />
         <Lien h="#/simulateur/qcm" b="✔ QCM : séries de questions" d="Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée." />
       </Rubrique>
+      <Rubrique id="r-labo" t="Laboratoire"><Lien h="#/cours/labo" b="🎧 AUDIO VISUAL TESTS LAB" d="Exercices visuels, auditifs (casque) et de réaction ; calibration ; résultats pour vous seul. Pas un examen médical." /></Rubrique>
       <Rubrique id="r-outils" t="Outils">
         <li className="pc-k"><a href="#/cours" onClick={(e) => { e.preventDefault(); setCalc(true); }}><b>🧮 Calculatrice et formules</b><span>La calculatrice du pilote, avec ses formules et mini-cours.</span></a></li>
         <Lien h="#/cours/notes" b={'🗒 ' + t('u.notes')} d="Bloc-notes persistant : vos notes et favoris sont gardés sur cet appareil (et sur votre compte en ligne)." />

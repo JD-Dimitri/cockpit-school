@@ -1,5 +1,7 @@
 GO_AUDIO_VISUAL_TESTS_PRO
 
+(Sections 01 à 25 reçues le 22/12/2026 à 23:07 ; sections 26 à 33, « suite et fin », reçues le 23/12/2026 à 04:52 et ajoutées à la suite sans modifier 01 à 25.)
+
 COCKPIT SCHOOL PRO — LABORATOIRE SENSORIEL, COGNITIF ET PSYCHOMOTEUR
 
 Ce chantier complète toutes les directives précédentes concernant COCKPIT SCHOOL PRO, MEDICAL, HISTORY, ACCIDENTOLOGIE et LEARJET ÉTUDE.
@@ -840,3 +842,213 @@ Associer chaque exercice à une fiche explicative.
 
 Expliquer :
 
+- Anatomie de l'œil.
+- Anatomie de l'oreille.
+- Physiologie visuelle.
+- Physiologie auditive.
+- Transmission nerveuse.
+- Perception cérébrale.
+- Système vestibulaire.
+- Psychophysique.
+- Temps de réaction.
+- Attention.
+- Mémoire.
+- Coordination motrice.
+- Acoustique.
+- Fréquence.
+- Longueur d'onde.
+- Intensité sonore.
+- Rapport signal/bruit.
+- Effets de la fatigue.
+- Charge cognitive.
+- Facteurs humains aéronautiques.
+
+Intégrer les relations avec PHYSICS, MEDICAL, HISTORY et SCHOOL.
+
+Privilégier les références scientifiques et institutionnelles vérifiables.
+
+27 — ARCHITECTURE TECHNIQUE
+
+Adapter l'architecture existante.
+
+Prévoir les composants ou services suivants :
+
+- AudioEngine.
+- AudioSafetyController.
+- StereoChannelController.
+- SpatialAudioEngine.
+- RadioCommunicationEngine.
+- SpeechRecognitionAdapter.
+- SpeechSynthesisAdapter.
+- VisualStimulusEngine.
+- TargetSelectionEngine3D.
+- SpatialPerceptionEngine.
+- ReactionTimeEngine.
+- CognitiveExerciseEngine.
+- PsychomotorEngine.
+- CalibrationEngine.
+- TestSessionManager.
+- ResultsEngine.
+- ProgressTrackingEngine.
+- MedicalDataConnector.
+
+Réutiliser le moteur 3D existant.
+
+Utiliser Web Audio API lorsque pertinent.
+
+Prévoir un fonctionnement local pour les fonctionnalités compatibles.
+
+Ne pas rendre l'intégralité du module dépendante d'une API IA payante.
+
+Prévoir des banques de stimuli et de communications préenregistrées.
+
+Vérifier la disponibilité réelle des fonctionnalités vocales selon les navigateurs.
+
+28 — MODÈLE DE DONNÉES
+
+Créer ou adapter les entités :
+
+- UserProfile.
+- DeviceProfile.
+- CalibrationSession.
+- ExerciseDefinition.
+- ExerciseStimulus.
+- TestProtocol.
+- TestSession.
+- TestTrial.
+- UserResponse.
+- PerformanceMetric.
+- AudioStimulus.
+- VisualStimulus.
+- RadioMessage.
+- RadioReadback.
+- CognitiveExercise.
+- PsychomotorExercise.
+- LongitudinalReport.
+- ClinicalReference.
+- ScientificSource.
+
+Séparer les données personnelles des données pédagogiques publiques.
+
+29 — SÉCURITÉ ET CONFIDENTIALITÉ
+
+Appliquer les directives du module MEDICAL.
+
+Ne jamais intégrer de véritables résultats médicaux personnels dans :
+
+- GitHub.
+- Le HTML public.
+- Les fichiers JavaScript publics.
+- Les données de démonstration.
+- Les journaux techniques.
+- Les captures d'écran publiques.
+
+Prévoir un stockage privé sécurisé.
+
+Demander les autorisations nécessaires pour le microphone et les périphériques.
+
+Ne pas conserver les enregistrements vocaux par défaut.
+
+30 — TESTS TECHNIQUES OBLIGATOIRES
+
+Tester :
+
+- Canal audio gauche.
+- Canal audio droit.
+- Lecture des fréquences.
+- Arrêt immédiat des sons.
+- Limitation du gain.
+- Absence de pics sonores numériques.
+- Spatialisation.
+- Communications radio.
+- Reconnaissance vocale.
+- Transcription.
+- Correction des réponses.
+- Exercices visuels.
+- Exercices 3D.
+- Détection des interactions.
+- Mesure des temps.
+- Enregistrement des résultats.
+- Graphiques.
+- Historique.
+- Compatibilité des périphériques.
+- Confidentialité.
+- Accessibilité.
+- Responsive design.
+- Performances.
+- Non-régression.
+
+Tester également le comportement lorsque le microphone est refusé, le casque est déconnecté ou le navigateur ne prend pas en charge une fonctionnalité.
+
+31 — LIVRABLES
+
+Créer ou actualiser :
+
+- AUDIO_VISUAL_TESTS_ARCHITECTURE.md
+- VISUAL_TESTS_REGISTER.md
+- AUDIO_TESTS_REGISTER.md
+- AUDIO_SAFETY.md
+- RADIO_COMMUNICATION_REGISTER.md
+- RADIO_PHRASEOLOGY_SOURCES.md
+- COGNITIVE_TESTS_REGISTER.md
+- PSYCHOMOTOR_TESTS_REGISTER.md
+- CALIBRATION_PROTOCOL.md
+- MEDICAL_INTEGRATION.md
+- SCIENTIFIC_REFERENCES.md
+- TEST_RESULTS_SCHEMA.md
+- TEST_REPORT.md
+- CHANGELOG.md
+
+Fournir des captures d'écran réelles et, lorsque possible, des démonstrations vidéo des exercices interactifs.
+
+32 — OPTIMISATION DES TOKENS
+
+Procéder par lots fonctionnels.
+
+Ne pas réanalyser intégralement le projet à chaque intervention.
+
+Réutiliser les composants existants.
+
+Utiliser des banques de stimuli générées par des scripts lorsque pertinent.
+
+Éviter de solliciter une IA pour chaque exercice pouvant être produit par un algorithme déterministe.
+
+Maintenir un registre des fonctionnalités et un journal de progression.
+
+33 — DIRECTIVES GIT
+
+Lire AGENTS.md et les documents de passation.
+
+Vérifier la branche et l'état Git.
+
+Respecter J3DS AI SYNC.
+
+Effectuer les modifications incrémentales et les tests associés.
+
+Ne committer et pousser que sur une branche explicitement autorisée.
+
+Aucune fusion dans main.
+
+Aucun déploiement en production.
+
+Aucune publication de secrets ou de données médicales personnelles.
+
+Aucune attribution à Claude, hors obligations légales.
+
+GO_AUDIO_VISUAL_TESTS_PRO
+
+F → TF → RF → BIL → JP → JPGLOB
+
+---
+
+FIN DE LA DIRECTIVE GO_AUDIO_VISUAL_TESTS_PRO
+
+Les 33 sections constituent désormais la directive complète.
+
+Intégrer les sections 26 à 33 à la directive existante, sans supprimer ni modifier les sections 01 à 25.
+
+Actualiser la liste de contrôle, le registre des fonctionnalités et le document de passation.
+
+Ne pas recommencer les travaux déjà réalisés.
+
+Poursuivre l'implémentation incrémentale à partir de l'état actuel du projet.

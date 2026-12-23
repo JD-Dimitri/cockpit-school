@@ -567,3 +567,21 @@ html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 
 .top nav .ui-in-nav { display: none; }
 @media (max-width: 760px) { .top nav .ui-in-nav { display: flex; } }
+/* AUDIO VISUAL TESTS LAB (23/12/2026) */
+.labo .lb-avert{padding:10px 14px;border:1px solid var(--am);border-radius:10px}
+.labo .lb-stop{position:sticky;top:6px;z-index:5;margin:8px 0 14px;padding:10px 16px;border-radius:10px;border:1px solid #6e1410;background:linear-gradient(180deg,#f0463a,#c42a22);color:#fff;font:700 14px var(--font);cursor:pointer}
+.labo .lb-espaces{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.labo .lb-espaces a,.labo .lb-espaces li>span{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;height:100%}
+.labo .lb-espaces li.off>span{opacity:.6;border-style:dashed}.labo .lb-espaces em{font-size:12px;color:var(--mute)}.labo .lb-espaces span span{font-size:13px;color:var(--mute)}
+.labo .lb-sec{margin:16px 0}.labo .lb-note{font-size:13px;color:var(--mute)}
+.labo .lb-secu{padding:12px 14px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}.labo .lb-secu label{display:block;margin:6px 0}.labo .lb-vol input{vertical-align:middle;width:200px}
+.labo .lb-exos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.labo .lb-essai{padding:14px;border:1px solid var(--cy);border-radius:10px;margin:10px 0}.labo .lb-t{font-weight:700;margin:0 0 6px}
+.labo .lb-choix{display:flex;flex-wrap:wrap;gap:8px}
+.labo .lb-carte{border:2px dashed var(--acc);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--mute);margin:10px 0}
+.labo .lb-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.labo .lb-grille label{display:flex;flex-direction:column;gap:4px}
+.labo .lb-grille input,.labo .lb-grille select{min-height:34px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#0c1722;color:var(--text)}
+.labo .lb-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:520px;height:220px;border-radius:14px;border:1px solid var(--line);font:700 22px var(--cond);cursor:pointer;user-select:none}
+.labo .lb-zone.attente{background:#3a1512;color:#fff}.labo .lb-zone.go{background:#1b7a3e;color:#fff}.labo .lb-zone small{font:12px var(--font);opacity:.8}
+.labo .lb-e{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 10px;background:#fff;color:#000;border-radius:12px}.labo .lb-e .lb-note{color:#444}.labo .lb-e .btn{color:#000;background:#f1f1f1;border-color:#999}
+.labo .lb-radio{margin-right:14px}.labo .lb-hist{list-style:none;padding:0}.labo .lb-hist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.labo .lb-hist small{color:var(--mute)}
+html[data-ui="clair"] .labo .lb-grille input,html[data-ui="clair"] .labo .lb-grille select{background:#fff;color:#13202b}

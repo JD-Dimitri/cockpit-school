@@ -15,6 +15,7 @@ import { etat } from '../cours/pro/etat';
 import { CoursOnglets } from '../components/CoursOnglets';
 import { CoursDev } from './CoursDev';
 import { CoursHistory } from './CoursHistory';
+import { Labo } from './Labo';
 import { MEDICAL } from '../cours/medical';
 
 (window as any).__GLOSS_EXTRA__ = notionExtra;
@@ -127,6 +128,7 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
+  if (part === 'labo') return <Labo sub={mod} />;
   if (part && WP[part]) return <WPCourse c={WP[part]} />;
   return <CoursesMain part={part} mod={mod} />;
 }
