@@ -57,7 +57,7 @@ function meteo(){ var b = document.getElementById('ps-wxb'), m = document.getEle
   else if (b.parentNode !== document.body) { b.classList.remove('ps-wx-in'); document.body.appendChild(b); } }
 function parcoursAppareils(){ var ac = document.getElementById('c-ac'); if (!ac || typeof MISSIONS === 'undefined') return;
   ac.querySelectorAll('.ac-box').forEach(function(box){ var k = box.dataset.k; if (!k || box.querySelector('.ac-mis')) return;
-    var L = Object.keys(MISSIONS).filter(function(m){ var x = MISSIONS[m]; return x && x.ac === k && !x.soon && !x.link; }); if (!L.length) return;
+    var L = Object.keys(MISSIONS).filter(function(m){ var x = MISSIONS[m]; return x && x.ac === k && !x.soon && !x.link && !x.retire; }); if (!L.length) return;
     L.sort(function(a, b){ return (MISSIONS[b].full ? 1 : 0) - (MISSIONS[a].full ? 1 : 0); });
     var d = document.createElement('div'); d.className = 'ac-mis';
     d.innerHTML = '<small>Parcours et vols de cet appareil</small>' + L.map(function(m){ return '<button type="button" class="' + (MISSIONS[m].full ? 'full' : '') + '" data-ami="' + m + '" title="' + String(MISSIONS[m].d || '').replace(/"/g, '&quot;') + '">▶ ' + String(MISSIONS[m].n).replace(/^Parcours pilote complet /, 'Parcours complet ') + '</button>'; }).join('');

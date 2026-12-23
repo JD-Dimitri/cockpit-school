@@ -39,7 +39,7 @@ export function parcoursList(missions: Record<string, Mission>, aircraft: Record
   fulls.forEach((acs, key) => out.push({ key, mission: missions[key], full: true, tag: 'Parcours pilote complet', aircraft: acs }));
   const fwK = keys.filter((k) => aircraft[k].kind === 'fw' && !aircraft[k].sep), rwK = keys.filter((k) => aircraft[k].kind !== 'fw');
   for (const [key, m] of Object.entries(missions)) {
-    if ((/^full|^parcours/.test(key) && !/^full-(777|lj60)/.test(key)) || fulls.has(key) || m.soon || m.link) continue;
+    if ((/^full|^parcours/.test(key) && !/^full-(777|lj60)/.test(key)) || fulls.has(key) || m.soon || m.link || (m as { retire?: boolean }).retire) continue;
     const ks = m.acs ? m.acs.filter((k) => aircraft[k]) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
     if (!ks.length) continue;
     out.push({ key, mission: m, full: false, tag: /^sc-/.test(key) ? 'Scénario' : /^full-(777|lj60)/.test(key) ? 'Parcours pilote complet' : 'Vol libre', aircraft: ks });

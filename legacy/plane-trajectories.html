@@ -3700,7 +3700,7 @@ function prep(){ if(!BR.fromSim){ ACK=selAC; A=AC[ACK]; MI=MISSIONS[selMI]; } bu
 function show(fromSim,page){ BR.fromSim=!!fromSim; if(fromSim){ BR.wasPaused=paused; paused=true; } prep(); BR.i=page||0; BR.all=false; dom().hidden=false; $('br-all').classList.remove('on'); render(); try{ SND.unlock&&SND.unlock(); }catch(e){} }
 function close(){ const b=$('brief'); if(b) b.hidden=true; if(BR.fromSim){ paused=BR.wasPaused; } }
 // bouton « Lancer » de chaque carte : démarre directement le parcours correspondant
-function launchMode(id){ const fw=(AC[selAC]||A).kind==='fw', full=window.FULLOF?FULLOF(selAC):(fw?'full-fw':'full-rw'), libre=selAC==='b777'?'af-cdg-run':selAC==='a350'?'a350-cdg-run':fw?'jfk-cdg':'heli-ny';
+function launchMode(id){ const fw=(AC[selAC]||A).kind==='fw', full=window.FULLOF?FULLOF(selAC):(fw?'full-fw':'full-rw'), libre=selAC==='b777'?'af-cdg-run':selAC==='a350'?'a350-ory-run':fw?'jfk-cdg':'heli-ny';
   if(BR.fromSim){ BR.fromSim=false; paused=false; }
   let m='guide';
   if(['guide','auto','free','exam'].includes(id)){ if(!MISSIONS[selMI]||!MISSIONS[selMI].full) selMI=full; m=id==='exam'?'guide':id; window.EXAM_PENDING=id==='exam'; }
@@ -5177,7 +5177,7 @@ function a350(){ const g=new T.Group(), L={}, W=mat(0xf4f6f8), Wg=mat(0xd3d8dd),
   pair(wing([{x:0.5,y:1.5,z:25.2,c:6.8,t:.11},{x:9.3,y:2.4,z:30.6,c:2.2,t:.09}]),Wg,g);
   // dérive (livrée fictive : bande bleu nuit et filet turquoise)
   const fin=[], N=14; for(let i=0;i<N;i++){ const f=i/(N-1); fin.push({x:0,y:2.5+f*9.6,z:21.2+f*9.0,c:10.2-f*6.7,t:.11-f*.02}); }
-  const fg=wing(fin), R=8, fc=[], cc=new T.Color(); const finCol=f=>f>0.22&&f<0.62?0x14284a:f>0.64&&f<0.7?0x22b3b8:0xf4f6f8;
+  const fg=wing(fin), R=8, fc=[], cc=new T.Color(); const finCol=window.LIVERY==='bf'?(f=>f<0.12?0xf4f6f8:f<0.58?0x0b4ea2:0x3aa0e6):(f=>f>0.22&&f<0.62?0x14284a:f>0.64&&f<0.7?0x22b3b8:0xf4f6f8);   // 'bf' : couleurs de dérive évoquant French bee (bleus, sans logo) [SIMPLIFICATION]
   for(let i=0;i<N;i++){ cc.set(finCol(i/(N-1))); for(let j=0;j<R;j++) fc.push(cc.r,cc.g,cc.b); }
   fg.setAttribute('color',new T.Float32BufferAttribute(fc,3)); g.add(new T.Mesh(fg,VC()));
   // Trent XWB-84 sous l'aile : soufflante ≈ 3,0 m, nacelle ≈ 6,3 m [ESTIMÉ], garde au sol ≈ 0,7 m
@@ -5905,13 +5905,17 @@ if(typeof PED!=='undefined'&&PED.a320&&!PED.a350) PED.a350=PED.a320;
 const RT=[[45.9,6.1,'ALPES'],[41.8,12.25,'ROMA'],[32.1,20.27,'BENGHAZI'],[15.59,32.55,'KHARTOUM'],[8.98,38.8,'ADDIS'],[-1.32,36.93,'NAIROBI'],[-12.8,45.28,'MAYOTTE']];   // points pédagogiques
 const RTb=RT.slice().reverse(), APRON_RUN=()=>({lat:-20.8917,lon:55.5195,hdg:282,elev:20});
 const M=(key,o)=>{ MISSIONS[key]=Object.assign({fw:true,ac:'a350',livery:'pt'},o); MI_AC[key]='a350'; };
-M('a350-cdg-run',{n:'A350-900 · Paris-CDG → La Réunion',d:'Airbus A350-900 (Trent XWB-84), compagnie fictive. Décollage piste 26R de CDG, croisière ≈ FL350 à Mach 0,85, arrivée ILS piste 14 à Roland-Garros (≈ 9 400 km, ≈ 11 h).',start:()=>rwStart('LFPG','26R'),dest:'FMEE',destRw:'14',route:RT});
-M('a350-run-cdg',{n:'A350-900 · La Réunion → Paris-CDG',d:'Airbus A350-900. Décollage piste 12 de Roland-Garros, retour de nuit vers CDG, arrivée piste 26L.',start:()=>rwStart('FMEE','12'),dest:'LFPG',destRw:'26L',route:RTb});
-M('a350-ory-run',{n:'A350-900 · Paris-Orly → La Réunion',d:'Airbus A350-900. Décollage piste 24 d\'Orly, arrivée ILS piste 14 à Roland-Garros.',start:()=>rwStart('LFPO','24'),dest:'FMEE',destRw:'14',route:RT});
-M('a350-run-ory',{n:'A350-900 · La Réunion → Paris-Orly',d:'Airbus A350-900. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.',start:()=>rwStart('FMEE','12'),dest:'LFPO',destRw:'25',route:RTb});
-const FULL='Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage réel à CDG, décollage 26R, croisière ≈ 11 h au-dessus de l\'Europe et de l\'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.';
-M('full-350',{n:'Parcours pilote complet Paris-CDG → La Réunion · A350-900',d:FULL,full:true,dep:'LFPG',depRw:'26R',start:()=>standOf('LFPG'),dest:'FMEE',destRw:'14',route:RT});
-M('full-350-ret',{n:'Parcours pilote complet La Réunion → Paris-CDG · A350-900',d:'Départ de l\'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 26L à CDG, roulage réel vers le poste, parking.',full:true,dep:'FMEE',depRw:'12',start:APRON_RUN,dest:'LFPG',destRw:'26L',route:RTb});
+/* 23/12/2026 (décision de l'auteur) : les vols A350 sont rattachés à French bee, seule compagnie qui exploite l'A350 sur Paris – La Réunion,
+   et uniquement au départ d'Orly (sources : communiqués French bee 2025-2026, Air Journal). Air France n'utilise pas l'A350 sur cette ligne :
+   les vols A350 au départ de CDG n'ont pas d'exploitant réel ; ils sont gardés (adresses inchangées) mais retirés des listes (retire:true). */
+M('a350-cdg-run',{retire:true,n:'A350-900 · Paris-CDG → La Réunion (aucune ligne réelle)',d:'Airbus A350-900 (Trent XWB-84), compagnie fictive. Décollage piste 26R de CDG, croisière ≈ FL350 à Mach 0,85, arrivée ILS piste 14 à Roland-Garros (≈ 9 400 km, ≈ 11 h).',start:()=>rwStart('LFPG','26R'),dest:'FMEE',destRw:'14',route:RT});
+M('a350-run-cdg',{retire:true,n:'A350-900 · La Réunion → Paris-CDG (aucune ligne réelle)',d:'Airbus A350-900. Décollage piste 12 de Roland-Garros, retour de nuit vers CDG, arrivée piste 26L.',start:()=>rwStart('FMEE','12'),dest:'LFPG',destRw:'26L',route:RTb});
+M('a350-ory-run',{livery:'bf',n:'French bee · Paris-Orly → La Réunion',d:'Airbus A350-900 de French bee, compagnie qui relie Orly à La Réunion en A350 (jusqu\'à 14 vols par semaine en 2026) [RÉFÉRENCÉ]. Décollage piste 24 d\'Orly, arrivée ILS piste 14 à Roland-Garros (≈ 11 h).',start:()=>rwStart('LFPO','24'),dest:'FMEE',destRw:'14',route:RT});
+M('a350-run-ory',{livery:'bf',n:'French bee · La Réunion → Paris-Orly',d:'Airbus A350-900 de French bee. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.',start:()=>rwStart('FMEE','12'),dest:'LFPO',destRw:'25',route:RTb});
+const FULL='French bee, Airbus A350-900. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l\'Europe et de l\'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.';
+const APRON_ORY=()=>({lat:48.7290,lon:2.3640,hdg:240,elev:89});   // aire de trafic d'Orly (même point que l'aire réelle du projet)
+M('full-350',{livery:'bf',n:'Parcours pilote complet French bee · Paris-Orly → La Réunion · A350-900',d:FULL,full:true,dep:'LFPO',depRw:'24',start:APRON_ORY,dest:'FMEE',destRw:'14',route:RT});
+M('full-350-ret',{livery:'bf',n:'Parcours pilote complet French bee · La Réunion → Paris-Orly · A350-900',d:'French bee, Airbus A350-900. Départ de l\'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.',full:true,dep:'FMEE',depRw:'12',start:APRON_RUN,dest:'LFPO',destRw:'25',route:RTb});
 const _fo=window.FULLOF; window.FULLOF=k=>k==='a350'?'full-350':(_fo?_fo(k):((AC[k]||A).kind==='fw'?'full-fw':'full-rw'));
 
 // plan de vol par la route pédagogique (comme pour le 777)
@@ -6242,7 +6246,7 @@ function decorate(){ const box=document.querySelector('#menu .box'); if(!box) re
   // missions et scénarios réels (rubrique restaurée) : un clic lance, l'appareil requis est chargé automatiquement
   let ms=box.querySelector('.m2-mis'); if(!ms){ ms=document.createElement('div'); ms.className='m2-mis'; ac.after(ms); }
   const fwK=Object.keys(AC).filter(k=>AC[k].kind==='fw'&&!AC[k].sep), rwK=Object.keys(AC).filter(k=>AC[k].kind!=='fw');
-  ms.innerHTML='<h2>Missions et scénarios réels — un clic lance</h2><div class="m2-mg">'+Object.keys(MISSIONS).filter(key=>!(/^full|^parcours/.test(key)&&!/^full-(777|lj60)/.test(key))&&!Object.keys(AC).some(k=>FULL(k)===key)).map(key=>{ const m=MISSIONS[key];
+  ms.innerHTML='<h2>Missions et scénarios réels — un clic lance</h2><div class="m2-mg">'+Object.keys(MISSIONS).filter(key=>!(MISSIONS[key]&&MISSIONS[key].retire)&&!(/^full|^parcours/.test(key)&&!/^full-(777|lj60)/.test(key))&&!Object.keys(AC).some(k=>FULL(k)===key)).map(key=>{ const m=MISSIONS[key];
     const ks=m.acs?m.acs.filter(k=>AC[k]):MI_AC[key]?[MI_AC[key]]:m.fw?fwK:m.rw?rwK:[]; const tag=m.link?'Étude (lien)':m.soon?'À venir':/^sc-/.test(key)?'Scénario':'Vol libre';
     return `<div class="m2-card ${m.soon?'off':''}"><small>${tag}</small><b>${m.n}</b><span>${m.d}</span><div class="m2-ab">${m.link?`<a href="${m.link}" target="_blank" rel="noopener">Ouvrir l'étude ↗</a>`:m.soon?'':ks.map(k=>`<button type="button" data-mi="${key}" data-k="${k}">▶ ${AC[k].name}</button>`).join('')}</div></div>`; }).join('')+'</div>';
   ms.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>goMi(b.dataset.mi,b.dataset.k));
@@ -10603,7 +10607,7 @@ const KEY='pt-rt-save-v1', MAXAGE=72*3600e3;
 /* Durées de référence des vols réels (temps bloc, porte à porte) [RÉFÉRENCÉ] — vérifiées le 18/11/2026 */
 const REF={
   'full-777-af':{min:660,txt:'Air France AF652 Paris-CDG → La Réunion, Boeing 777-300ER : départ 18 h 00, arrivée 08 h 00 (heure locale) = 11 h 00',src:'FlightStats, vol AF652, horaires de novembre 2026'},
-  'full-350':{min:660,txt:'Même route Paris-CDG → La Réunion : Air France AF652 (Boeing 777-300ER) 18 h 00 → 08 h 00 locale = 11 h 00 ; sur A350-900, durée du même ordre [ESTIMÉ]',src:'FlightStats, vol AF652, horaires de novembre 2026'},
+  'full-350':{min:660,txt:'French bee, Paris-Orly → La Réunion en A350 : vol direct d\'environ 11 h [RÉFÉRENCÉ]',src:'Air Journal, programme French bee hiver 2025-2026 (durée d\'un vol direct Paris – La Réunion ≈ 11 h)'},
   'full-fw':{min:435,txt:'Vols réguliers New York JFK → Paris-CDG : 7 h 15 à 7 h 25 (Air France AF1)',src:'FlightMapper, vol Air France AF 1 JFK → CDG'},
   'full-rw':{min:7.5,range:[5,10],kind:'flight',txt:'Hélicoptère Manhattan → JFK : environ 5 à 10 min de vol selon l\'itinéraire',src:'Blade, « How do you get from Manhattan to JFK by helicopter? »'},
   'full-c172':{min:7,range:[6,8],kind:'flight',txt:'Tour de piste à Toussus en Cessna 172 : environ 6 à 8 min [ESTIMÉ], ordre de grandeur courant en école',src:'[ESTIMÉ] — pas de source officielle'}};

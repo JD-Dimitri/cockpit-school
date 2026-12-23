@@ -446,7 +446,7 @@
   "fw": true,
   "ac": "a350",
   "livery": "pt",
-  "n": "A350-900 · Paris-CDG → La Réunion",
+  "n": "A350-900 · Paris-CDG → La Réunion (aucune ligne réelle)",
   "d": "Airbus A350-900 (Trent XWB-84), compagnie fictive. Décollage piste 26R de CDG, croisière ≈ FL350 à Mach 0,85, arrivée ILS piste 14 à Roland-Garros (≈ 9 400 km, ≈ 11 h).",
   "dest": "FMEE",
   "destRw": "14",
@@ -493,13 +493,14 @@
    "hdg": 265.361758971193,
    "elev": 110
   },
-  "aircraft": "a350"
+  "aircraft": "a350",
+  "retire": true
  },
  "a350-run-cdg": {
   "fw": true,
   "ac": "a350",
   "livery": "pt",
-  "n": "A350-900 · La Réunion → Paris-CDG",
+  "n": "A350-900 · La Réunion → Paris-CDG (aucune ligne réelle)",
   "d": "Airbus A350-900. Décollage piste 12 de Roland-Garros, retour de nuit vers CDG, arrivée piste 26L.",
   "dest": "LFPG",
   "destRw": "26L",
@@ -518,14 +519,15 @@
    "hdg": 102.27505752587967,
    "elev": 20
   },
-  "aircraft": "a350"
+  "aircraft": "a350",
+  "retire": true
  },
  "a350-ory-run": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "A350-900 · Paris-Orly → La Réunion",
-  "d": "Airbus A350-900. Décollage piste 24 d'Orly, arrivée ILS piste 14 à Roland-Garros.",
+  "livery": "bf",
+  "n": "French bee · Paris-Orly → La Réunion",
+  "d": "Airbus A350-900 de French bee, compagnie qui relie Orly à La Réunion en A350 (jusqu'à 14 vols par semaine en 2026) [RÉFÉRENCÉ]. Décollage piste 24 d'Orly, arrivée ILS piste 14 à Roland-Garros (≈ 11 h).",
   "dest": "FMEE",
   "destRw": "14",
   "start": {
@@ -539,9 +541,9 @@
  "a350-run-ory": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "A350-900 · La Réunion → Paris-Orly",
-  "d": "Airbus A350-900. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.",
+  "livery": "bf",
+  "n": "French bee · La Réunion → Paris-Orly",
+  "d": "Airbus A350-900 de French bee. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.",
   "dest": "LFPO",
   "destRw": "25",
   "start": {
@@ -555,42 +557,33 @@
  "full-350": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "Parcours pilote complet Paris-CDG → La Réunion · A350-900",
-  "d": "Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage réel à CDG, décollage 26R, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
+  "livery": "bf",
+  "n": "Parcours pilote complet French bee · Paris-Orly → La Réunion · A350-900",
+  "d": "French bee, Airbus A350-900. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
   "full": true,
-  "dep": "LFPG",
-  "depRw": "26R",
+  "dep": "LFPO",
+  "depRw": "24",
   "dest": "FMEE",
   "destRw": "14",
   "start": {
-   "rw": {
-    "lat": 48.995686,
-    "lon": 2.552744,
-    "hdg": 85.32457838432344,
-    "elev": 110
-   },
-   "lat": 49.00015,
-   "lon": 2.54595,
-   "hdg": 355.7,
-   "elev": 110,
-   "gate": "M",
-   "node": 136,
-   "gi": 136
+   "lat": 48.729,
+   "lon": 2.364,
+   "hdg": 240,
+   "elev": 89
   },
   "aircraft": "a350"
  },
  "full-350-ret": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "Parcours pilote complet La Réunion → Paris-CDG · A350-900",
-  "d": "Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 26L à CDG, roulage réel vers le poste, parking.",
+  "livery": "bf",
+  "n": "Parcours pilote complet French bee · La Réunion → Paris-Orly · A350-900",
+  "d": "French bee, Airbus A350-900. Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.",
   "full": true,
   "dep": "FMEE",
   "depRw": "12",
-  "dest": "LFPG",
-  "destRw": "26L",
+  "dest": "LFPO",
+  "destRw": "25",
   "start": {
    "lat": -20.8917,
    "lon": 55.5195,

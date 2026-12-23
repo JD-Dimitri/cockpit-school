@@ -17,7 +17,9 @@ def check(name, cond, detail=''):
     checks.append(bool(cond)); print(('✔ ' if cond else '✘ ') + name + (f' — {detail}' if detail and not cond else ''))
 
 # (parcours, appareil, mode) : parcours complets (3 modes), avion école, hélicoptère, vols propres à un appareil, scénario
-LAUNCH = [('full-fw', 'a320', 'guide'), ('full-fw', 'lj60', 'auto'), ('full-350', 'a350', 'free'), ('full-c172', 'c172', 'guide'),
+# 23/12/2026 : le Learjet 60 a son propre parcours complet depuis le 21/12 (full-fw = A320 seul, vérifié plus haut) ;
+# la combinaison full-fw × lj60 n'existe plus, le mode « auto » est donc testé sur full-lj60-ele.
+LAUNCH = [('full-fw', 'a320', 'guide'), ('full-lj60-ele', 'lj60', 'auto'), ('full-350', 'a350', 'free'), ('full-c172', 'c172', 'guide'),
           ('full-rw', 'r44', 'guide'), ('full-777-af', 'b777', 'guide'), ('af-cdg-run', 'b777', None), ('c172-nav', 'c172', None),
           ('sc-1549', 'a350', None), ('heli-ny', 's76', None)]
 
