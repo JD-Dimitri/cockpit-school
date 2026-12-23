@@ -348,8 +348,24 @@ function rndN(){ let u=0,v=0; while(!u) u=rnd(); while(!v) v=rnd(); return Math.
 function hashStr(s){ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 
 /* ====================== rendu 3D : origine flottante centrée sur l'appareil ====================== */
+/* ===== GO_VISUAL_SHARPNESS_TOTAL (23/12/2026) : réglages graphiques centralisés, communs à tous les modules =====
+   Profils : « eco » (appareils modestes), « standard » (réglage d'origine : résolution native jusqu'à ×2), « haute » (jusqu'à ×3, écrans très denses).
+   La résolution interne suit l'écran (devicePixelRatio) dans la limite du profil ; le filtrage anisotrope a un plancher par profil
+   (textures vues en biais : pistes, façades, marquages). Aucun filtre de netteté artificiel. Choix mémorisé : localStorage « cs-gfx ». */
+window.__PS_GFX__=(function(){ const P={eco:{n:'Économie',dpr:1.5,aniso:4},standard:{n:'Standard',dpr:2,aniso:8},haute:{n:'Haute définition',dpr:3,aniso:16}};
+  let k=null; try{ k=localStorage.getItem('cs-gfx'); }catch(e){}
+  const auto=()=>'standard';   // par défaut : le réglage d'origine (aucune dégradation imposée) ; « eco » et « haute » se choisissent
+  if(!P[k]) k=auto();
+  const G={profils:P, profil:k, auto, cur:()=>P[G.profil], dpr:()=>Math.min(P[G.profil].dpr,devicePixelRatio||1), maxAniso:16,
+    set(n){ if(!P[n]) return false; G.profil=n; try{ localStorage.setItem('cs-gfx',n); }catch(e){} try{ renderer.setPixelRatio(G.dpr()); }catch(e){} try{ window.dispatchEvent(new Event('resize')); }catch(e){} return true; },
+    aniso(v){ return Math.max(v||1, Math.min(P[G.profil].aniso, G.maxAniso)); } };
+  // plancher anisotrope pour TOUTES les textures (y compris celles des extensions), sans toucher à leur code
+  try{ const TP=THREE.Texture.prototype; if(!Object.getOwnPropertyDescriptor(TP,'anisotropy')) Object.defineProperty(TP,'anisotropy',{configurable:true,
+    get(){ return G.aniso(this.__an); }, set(v){ this.__an=v; } }); }catch(e){}
+  return G; })();
 const renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
-renderer.setPixelRatio(Math.min(2,devicePixelRatio||1)); $('stage').appendChild(renderer.domElement);
+try{ __PS_GFX__.maxAniso=renderer.capabilities.getMaxAnisotropy()||1; }catch(e){}
+renderer.setPixelRatio(__PS_GFX__.dpr()); $('stage').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(60,1,0.3,3e7);
 const world=new THREE.Group(); world.matrixAutoUpdate=false; scene.add(world);   // tout le monde ECEF, replacé autour de l'appareil
@@ -421,7 +437,9 @@ function patchUpdate(lat,lon){ if(gcKm(lat,lon,PATCH.lat,PATCH.lon)<30) return; 
   const bordH=(la,lo)=>{ const e=Math.min(1-Math.abs(la-lat)/dl,1-Math.abs(lo-lon)/dlo), k=Math.max(0,Math.min(1,e/0.2)); return elevAt(la,lo)*k*k*(3-2*k); };   // relief ramené au niveau du globe sur les bords (pas de marche visible)
   PATCH.mesh=new THREE.Mesh(sphereGrid(lat-dl,lat+dl,lon-dlo,lon+dlo,120,120,bordH,O),PATCH.mat); PATCH.mesh.position.set(...O); world.add(PATCH.mesh); }
 /* ---- pistes : marquages dessinés en canvas, balisage lumineux ---- */
-function rwTex(ra,rb,Lft,Wft){ const W=64,H=Math.min(4096,Math.round(W*Lft/Wft)),c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'), u=H/Lft;
+function rwTex(ra,rb,Lft,Wft){   /* GO_VISUAL_SHARPNESS_TOTAL : définition ×k selon le profil graphique (ancienne texture : 64 px de large, ≈ 0,7 m par pixel) ; dessin inchangé en unités logiques */
+  const k={eco:1,standard:2,haute:4}[(window.__PS_GFX__||{}).profil]||2, MX=(renderer.capabilities&&renderer.capabilities.maxTextureSize)||4096;
+  const W=64,Hp=Math.min(MX,Math.round(W*k*Lft/Wft)),H=Hp/k,c=document.createElement('canvas'); c.width=W*k; c.height=Hp; const g=c.getContext('2d'); g.scale(k,k); const u=H/Lft;
   g.fillStyle='#373532'; g.fillRect(0,0,W,H); g.fillStyle='#f0f0ea'; g.fillRect(2,0,2,H); g.fillRect(W-4,0,2,H);
   for(let y=u*700;y<H-u*700;y+=u*200) g.fillRect(W/2-0.8,y,1.6,u*120);
   [[0,1],[H,-1]].forEach(([y0,d])=>{ for(let i=0;i<8;i++){ const x=6+i*7+(i>3?4:0); g.fillRect(x,d>0?y0+u*20:y0-u*170,4,u*150); }
@@ -620,7 +638,7 @@ function crash(vs,onRw){ crashed={vs, onRw, why:CRASH_WHY}; paused=true; flash('
 /* ====================== planche de bord (Canvas 2D) ====================== */
 const CK={cv:$('ckc'),g:null,w:0,h:0};
 const COL={mag:'#e8322a',grn:'#3ddc84',cy:'#3fd0ff',am:'#ffa21a',wh:'#f2f4f6',red:'#ff3b30',yel:'#ffe14a'};
-function ckSize(){ const r=CK.cv.getBoundingClientRect(), d=Math.min(2,devicePixelRatio||1); if(!r.width) return false;
+function ckSize(){ const r=CK.cv.getBoundingClientRect(), d=__PS_GFX__.dpr(); if(!r.width) return false;
   const W=Math.round(r.width*d), H=Math.round(r.height*d); if(CK.cv.width!==W||CK.cv.height!==H){ CK.cv.width=W; CK.cv.height=H; }
   CK.g=CK.cv.getContext('2d'); CK.g.setTransform(d,0,0,d,0,0); CK.w=r.width; CK.h=r.height; return true; }
 function txt(g,s,x,y,c,sz,al,f){ g.fillStyle=c; g.font=(f||'600 ')+sz+'px "JetBrains Mono",monospace'; g.textAlign=al||'left'; g.textBaseline='middle'; g.fillText(s,x,y); }
@@ -5243,7 +5261,7 @@ const T=THREE;
 cbModel=function(c){ const g=new T.Group(); g.visible=false; g.userData.mat=new T.MeshLambertMaterial(); scene.add(g); return g; };   // plus de « blocs arrondis »
 const M=c=>new T.MeshLambertMaterial({color:c});
 const GLASS=new T.MeshLambertMaterial({color:0x5f8fae,emissive:0x0a1620}), CONC=M(0xc9c6bf), WHITE=M(0xeef0f2), GREY=M(0x8c949c), DARK=M(0x2b3138), ROOF=M(0x6f767d);
-function facade(base,win,lit){ const cv=document.createElement('canvas'); cv.width=64; cv.height=128; const g=cv.getContext('2d'); g.fillStyle=base; g.fillRect(0,0,64,128);
+function facade(base,win,lit){ const k={eco:1,standard:2,haute:4}[(window.__PS_GFX__||{}).profil]||2, cv=document.createElement('canvas'); cv.width=64*k; cv.height=128*k; const g=cv.getContext('2d'); g.scale(k,k); g.fillStyle=base;   /* netteté : définition ×k selon le profil graphique */ g.fillRect(0,0,64,128);
   for(let y=4;y<128;y+=8) for(let x=3;x<64;x+=8){ g.fillStyle=Math.random()<lit?'#ffe9a8':win; g.fillRect(x,y,5,5); } const t=new T.CanvasTexture(cv); t.wrapS=t.wrapT=T.RepeatWrapping; return t; }
 const FAC=[facade('#9aa4ad','#33475a',0.08),facade('#c2b9a8','#3b4652',0.06),facade('#5e7383','#302e2b',0.1),facade('#d7d9dc','#4a5d70',0.05)];
 const famMat=FAC.map(t=>new T.MeshLambertMaterial({map:t}));
@@ -5405,7 +5423,7 @@ function open(k){ Z.k=k; const i=INFO[k]||INFO[k.replace(/2$/,'')]||INFO.all; ov
 function close(){ ov.hidden=true; Z.k=null; clearInterval(Z.t); }
 ov.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.dataset.k){ open(b.dataset.k); return; } if(b&&b.dataset.x!=null){ close(); return; } if(e.target===ov) close(); });
 // haute définition pendant l'agrandissement
-ckSize=function(){ const r=CK.cv.getBoundingClientRect(), d=Z.k?Math.min(4,(devicePixelRatio||1)*2.2):Math.min(2,devicePixelRatio||1); if(!r.width) return false;
+ckSize=function(){ const r=CK.cv.getBoundingClientRect(), d=Z.k?Math.min(4,(devicePixelRatio||1)*2.2):__PS_GFX__.dpr(); if(!r.width) return false;
   const W=Math.round(r.width*d), H=Math.round(r.height*d); if(CK.cv.width!==W||CK.cv.height!==H){ CK.cv.width=W; CK.cv.height=H; }
   CK.g=CK.cv.getContext('2d'); CK.g.setTransform(d,0,0,d,0,0); CK.w=r.width; CK.h=r.height; return true; };
 // toucher court sur un écran = agrandir (un glissé ou un appui long ne déclenche rien)
@@ -5917,7 +5935,7 @@ M('a350-run-cdg',{retire:true,n:'A350-900 · La Réunion → Paris-CDG (aucune l
 M('a350-ory-run',{livery:'bf',n:'French bee · Paris-Orly → La Réunion',d:'Airbus A350-900 de French bee, compagnie qui relie Orly à La Réunion en A350 (jusqu\'à 14 vols par semaine en 2026) [RÉFÉRENCÉ]. Décollage piste 24 d\'Orly, arrivée ILS piste 14 à Roland-Garros (≈ 11 h).',start:()=>rwStart('LFPO','24'),dest:'FMEE',destRw:'14',route:RT});
 M('a350-run-ory',{livery:'bf',n:'French bee · La Réunion → Paris-Orly',d:'Airbus A350-900 de French bee. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.',start:()=>rwStart('FMEE','12'),dest:'LFPO',destRw:'25',route:RTb});
 const FULL='French bee, Airbus A350-900. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l\'Europe et de l\'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.';
-const APRON_ORY=()=>({lat:48.7290,lon:2.3640,hdg:240,elev:89});   // aire de trafic d'Orly (même point que l'aire réelle du projet)
+const APRON_ORY=()=>{ const a=APRON.LFPO; return {lat:a[0],lon:a[1],hdg:a[2],elev:89}; };   // aire de trafic d'Orly : point recalé sur l'aire de stationnement OSM (aeroportreel.ts), comme l'arrivée
 M('full-350',{livery:'bf',n:'Parcours pilote complet French bee · Paris-Orly → La Réunion · A350-900',d:FULL,full:true,dep:'LFPO',depRw:'24',start:APRON_ORY,dest:'FMEE',destRw:'14',route:RT});
 M('full-350-ret',{livery:'bf',n:'Parcours pilote complet French bee · La Réunion → Paris-Orly · A350-900',d:'French bee, Airbus A350-900. Départ de l\'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.',full:true,dep:'FMEE',depRw:'12',start:APRON_RUN,dest:'LFPO',destRw:'25',route:RTb});
 const _fo=window.FULLOF; window.FULLOF=k=>k==='a350'?'full-350':(_fo?_fo(k):((AC[k]||A).kind==='fw'?'full-fw':'full-rw'));
@@ -5984,7 +6002,7 @@ if(typeof PED!=='undefined'&&PED.a320&&!PED.a330) PED.a330=PED.a320;
 
 /* ---- missions Corsair : Paris-Orly ⇄ La Réunion (même route pédagogique que l'A350) ---- */
 const RT=[[45.9,6.1,'ALPES'],[41.8,12.25,'ROMA'],[32.1,20.27,'BENGHAZI'],[15.59,32.55,'KHARTOUM'],[8.98,38.8,'ADDIS'],[-1.32,36.93,'NAIROBI'],[-12.8,45.28,'MAYOTTE']];
-const RTb=RT.slice().reverse(), APRON_RUN=()=>({lat:-20.8917,lon:55.5195,hdg:282,elev:20}), APRON_ORY=()=>({lat:48.7290,lon:2.3640,hdg:240,elev:89});
+const RTb=RT.slice().reverse(), APRON_RUN=()=>({lat:-20.8917,lon:55.5195,hdg:282,elev:20}), APRON_ORY=()=>{ const a=APRON.LFPO; return {lat:a[0],lon:a[1],hdg:a[2],elev:89}; };   // recalé sur l'aire OSM (aeroportreel.ts)
 const M=(key,o)=>{ MISSIONS[key]=Object.assign({fw:true,ac:'a330',livery:'ss'},o); MI_AC[key]='a330'; };
 const CS='Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu\'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. ';
 M('ss-ory-run',{n:'Corsair · Paris-Orly → La Réunion',d:CS+'Airbus A330-900 (Trent 7000). Décollage piste 24 d\'Orly, croisière ≈ FL350 à Mach 0,82, arrivée ILS piste 14 à Roland-Garros (≈ 9 300 km, ≈ 11 h).',start:()=>rwStart('LFPO','24'),dest:'FMEE',destRw:'14',route:RT});
@@ -9402,7 +9420,7 @@ setInterval(()=>{ try{ if(!MI||(typeof paused!=='undefined'&&paused)) return; co
 function dest(){ try{ return MI&&MI.dest&&APTS[MI.dest]?MI.dest:null; }catch(e){ return null; } }
 function routePts(){ try{ if(window.TRAJET){ const t=TRAJET(); if(t&&t.pts.length>1) return t.pts.map(p=>[p[1],p[2],p[0]]); } }catch(e){}   // V10.41 (F28)
   try{ if(MI&&MI.wps&&MI.wps.length>1) return MI.wps.map(w=>[w[1],w[2],w[0]]); }catch(e){} try{ if(window.FPLN&&FPLN.pts&&FPLN.pts.length>1) return FPLN.pts; }catch(e){} const d=dest(); if(!d) return null; const s=MI.start?MI.start():null; return s?[[s.lat,s.lon,''],[APTS[d].lat,APTS[d].lon,d]]:null; }
-function draw(){ if(!ST.on||!W||W.hidden) return; const r=cv.getBoundingClientRect(), dpr=Math.min(2,devicePixelRatio||1), Wd=Math.round(r.width*dpr), Hd=Math.round(r.height*dpr); if(!Wd) return;
+function draw(){ if(!ST.on||!W||W.hidden) return; const r=cv.getBoundingClientRect(), dpr=__PS_GFX__.dpr(), Wd=Math.round(r.width*dpr), Hd=Math.round(r.height*dpr); if(!Wd) return;
   if(cv.width!==Wd||cv.height!==Hd){ cv.width=Wd; cv.height=Hd; } g.setTransform(dpr,0,0,dpr,0,0); const w=r.width, h=r.height;
   W.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===ST.mode));
   // centre et échelle
