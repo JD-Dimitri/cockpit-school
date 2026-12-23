@@ -47,7 +47,7 @@ export function AircraftPage({ id }: { id?: string }) {
         {/* Illustration de l'appareil (demande de l'auteur, 19/11 : une image, pas de 3D sur cette page) */}
         <figure className="acimg">
           {AIRCRAFT_IMAGES[k] ? <img src={AIRCRAFT_IMAGES[k]} alt={AIRCRAFT_CREDITS[k]?.alt ?? `${ac.name} (${IMAGE_CREDIT.toLowerCase()})`} /> : <span aria-hidden="true">{ac.kind === 'fw' ? '✈' : '🚁'}</span>}
-          <figcaption>{AIRCRAFT_CREDITS[k] ? <a href={AIRCRAFT_CREDITS[k].url} target="_blank" rel="noopener">{imageCredit(k)}</a> : imageCredit(k)}</figcaption>
+          <figcaption>{AIRCRAFT_CREDITS[k]?.url ? <a href={AIRCRAFT_CREDITS[k].url} target="_blank" rel="noopener">{imageCredit(k)}</a> : imageCredit(k)}</figcaption>
         </figure>
         <div>
           <h2>{ac.name}</h2>

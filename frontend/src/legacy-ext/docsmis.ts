@@ -29,7 +29,7 @@ function prof(c){ var k = c.k, id = (c.mi && c.mi.id) || '', local = c.dep === c
   if (k === 'c172') return { cls: 'ga', ft: 2500, lvl: 'ALTITUDE 2 500 ft QNH (VFR, sous la TMA de Paris)', fl: 'A025', tas: 105, rules: 'V / G (VFR, aviation générale)', spd: 'N0105' };
   if (k === 'rafale') { var tr = !local; return { cls: 'mil', ft: tr ? 15000 : 1500, lvl: tr ? 'NIVEAU FL150  420 kt (transit) [SIMULÉ]' : 'ALTITUDE 1 500 ft (circuit) [SIMULÉ]', fl: tr ? 'F150' : 'A015', tas: tr ? 420 : 300, rules: 'I / M (IFR, vol militaire — circulation aérienne militaire) [SIMULÉ]', spd: tr ? 'N0420' : 'N0300' }; }
   if (k === 'lj60') return { cls: 'jet', ft: 41000, lvl: 'NIVEAU FL410  MACH 0.78', fl: 'F410', tas: 450, rules: 'I / N (IFR, aviation d\'affaires)', spd: 'N0450' };
-  var m = k === 'b777' ? 0.84 : k === 'a350' ? 0.85 : 0.78, t = Math.round(m * 573);
+  var m = k === 'b777' ? 0.84 : k === 'a350' ? 0.85 : k === 'a330' ? 0.82 : 0.78, t = Math.round(m * 573);
   return { cls: 'jet', ft: 35000, lvl: 'NIVEAU FL350  MACH ' + m.toFixed(2), fl: 'F350', tas: t, rules: 'I / S (IFR, régulier)', spd: 'N0' + t }; }
 function pts(c){ var r = []; try { r = (DOCS.route() || {}).pts || []; } catch (e) {} if (!r.length) return []; return r.map(function(q){ return [String(q[0]), +q[1], +q[2], q[3] || '']; }).filter(function(q){ return isFinite(q[1]) && isFinite(q[2]); }); }
 
@@ -148,7 +148,7 @@ function ckTxt(c){ var pf = prof(c);
     + 'LANDING\n  Gear .................... DOWN, 3 GREEN   Flaps ................... 40°\n'
     + 'AFTER LANDING\n  Flaps ................... UP              Transponder ............. STBY\n'
     + 'PARKING\n  Engines ................. CUTOFF          Battery ................. OFF';
-  if (c.k === 'a350') return null;
+  if (c.k === 'a350' || c.k === 'a330') return null;
   if (c.k === 'b777') return 'BOEING 777-300ER — CHECK-LISTS NORMALES (lecture « challenge / response », logique Boeing, résumé)\n\n'
     + 'BEFORE START\n  Flight deck door ........ CLOSED AND LOCKED     Passenger signs ......... ON\n  MCP ..................... V2 ___, HDG ___, ALT ___     Takeoff speeds .......... V1, VR, V2 ___\n  CDU preflight ........... COMPLETED       Trim .................... ___ UNITS, 0, 0\n  Beacon .................. ON              Parking brake ........... SET\n'
     + 'AFTER START\n  Anti-ice ................ AS REQUIRED     Recall .................. CHECKED\n  Autobrake ............... RTO             Flight controls ......... CHECKED\n'
@@ -219,7 +219,7 @@ function init(){ var D = DOCS.D;
     if (pf.cls === 'mil') t = t.replace(/OPR\/AIR TRAJECTOIRES/, 'OPR/MARINE NATIONALE RMK/EXERCICE SIMULATEUR').replace(/(19 {2}AUTONOMIE \/ POB \.+ E\/\d+ P\/)\d+/, '$11');
     return { txt: t }; });
   wrap('perf', function(c){ var t = perfTxt(c); return t ? { txt: t + '\n\nEXEMPLE PÉDAGOGIQUE — ne pas utiliser pour la navigation réelle.' } : null; });
-  wrap('checklist', function(c, o){ var t = ckTxt(c); if (t) return { txt: t }; if (c.k === 'a350') { var r = o.call(this, c); if (r && r.txt) return { txt: r.txt.replace(/^A320 — /, 'AIRBUS A350-900 — ') }; } return null; });
+  wrap('checklist', function(c, o){ var t = ckTxt(c); if (t) return { txt: t }; if (c.k === 'a350' || c.k === 'a330') { var r = o.call(this, c); if (r && r.txt) return { txt: r.txt.replace(/^A320 — /, c.k === 'a330' ? 'AIRBUS A330-900 — ' : 'AIRBUS A350-900 — ') }; } return null; });
   wrap('notam', function(c){ return c.fw ? { txt: notamTxt(c) } : null; });
   wrap('notoc', function(c){ var pf = prof(c); if (pf.cls === 'ga') return { txt: 'NOTOC — sans objet : avion léger, pas de soute de fret ni de marchandises dangereuses.\nBagages : ' + Math.round(((c.L && c.L.bagM) || 10)) + ' kg en soute à bagages arrière (max 54 kg, zone 1).\nObjets interdits à bord : jerricans, bouteilles de gaz, batteries lithium non protégées.' };
     if (pf.cls === 'mil') return { txt: 'NOTOC — sans objet : avion de combat monoplace.\nEmports de l\'exercice : configuration d\'entraînement (sans armement réel) [SIMULÉ].' }; return null; });

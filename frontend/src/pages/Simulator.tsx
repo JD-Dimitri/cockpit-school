@@ -131,7 +131,7 @@ const UI_STYLE = '<style id="ps-ui">' + UI_CSS + '</style>';
 /** Indicatif radio propre à chaque appareil (F37) : le moteur d'origine donnait « SIMU 01 » au 777, à l'A350 et au C172.
  *  Indicatifs fictifs [SIMULÉ], posés au chargement du moteur sans modifier le fichier d'origine. */
 const CSN_OLD = "{a320:'320',lj60:'60',s76:'76',h125:'125',r44:'44'}[ACK]||'01'";
-const CSN_NEW = "{a320:'320',b777:'777',a350:'350',c172:'172',lj60:'60',s76:'76',h125:'125',r44:'44'}[ACK]||'01'";
+const CSN_NEW = "{a320:'320',b777:'777',a350:'350',a330:'330',c172:'172',lj60:'60',s76:'76',h125:'125',r44:'44'}[ACK]||'01'";
 /** F21 : trois fonctions du moteur audio (privées à son script) rendues accessibles à l'extension météo : état météo sonore
  *  à la position de l'avion, éclair, tonnerre. Ajout au chargement, fichier d'origine inchangé. */
 const SND_OLD = 'SND.panel=sndPanel;';
@@ -230,7 +230,7 @@ const prepare = (html: string, start = false) =>
     .replace("D.metar={t:'Météo : METAR et TAF (départ, destination, dégagement)',cat:'Météo',gen(c){", "D.metar={t:'Météo : METAR et TAF (départ, destination, dégagement, trajet)',cat:'Météo',gen(c){ try{ const o=window.__PS_CARTES__&&__PS_CARTES__.metar(c,__H()); if(o) return o; }catch(e){}")
     .replace("D.sid={t:'Carte de départ (SID) KJFK piste 31L',cat:'Information aéronautique',svg:1,fw:1,gen(c){", "D.sid={t:'Carte de départ (SID)',cat:'Information aéronautique',svg:1,fw:1,gen(c){ try{ const o=window.__PS_CARTES__&&__PS_CARTES__.sid(c,__H()); if(o) return o; }catch(e){}")
     .replace("D.app={t:'Carte d\\'approche ILS (arrivée)',cat:'Information aéronautique',svg:1,fw:1,gen(c){", "D.app={t:'Carte d\\'approche ILS (arrivée)',cat:'Information aéronautique',svg:1,fw:1,gen(c){ try{ const o=window.__PS_CARTES__&&__PS_CARTES__.app(c,__H()); if(o) return o; }catch(e){}")
-    .replace("type:{a350:'A359',a320:'A320',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k]", "type:{a350:'A359',a320:'A320',b777:'B77W',c172:'C172',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k]")
+    .replace("type:{a350:'A359',a320:'A320',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k]", "type:{a350:'A359',a330:'A339',a320:'A320',b777:'B77W',c172:'C172',lj60:'LJ60',s76:'S76',h125:'AS50',r44:'R44'}[k]")
     // Voix de synthèse externe éventuelle (TTSX) : même débit posé que les autres voix (24/11/2026)
     .replace("rate:rateV||1.05,voice:'glassy'", "rate:rateV||0.92,voice:'glassy'")
     // Check-list (demandes de l'auteur du 24/11/2026 20:53 et 20:56) : « Faire » et « Y aller → » ne ferment plus le panneau ;

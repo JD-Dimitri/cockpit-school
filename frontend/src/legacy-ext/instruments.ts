@@ -69,7 +69,7 @@ export const INSTRUMENTS_EXT = String.raw`(function(){
   if (typeof drawND320 === 'function') { var nd0 = drawND320; drawND320 = function(g, x, y, w, h, ad, side){ var r = nd0.apply(this, arguments); try { if (!pw() || !irOK()) return r;
       var mode = SYS['ndMode' + side] || 'ARC', rng = SYS['ndRng' + side] || 40, rose = mode.indexOf('ROSE') === 0, plan = mode === 'PLAN', cx = x + w / 2, cy = rose || plan ? y + h * 0.52 : y + h * 0.82, rad = rose || plan ? h * 0.38 : h * 0.68, up = plan ? 0 : ad.hdg;
       var P = function(lat, lon){ var d = gcKm(S.lat, S.lon, lat, lon) / 1.852, b = (brg(S.lat, S.lon, lat, lon) - up) * D2R, k = rad / (rose || plan ? rng / 2 : rng) * d; return [cx + Math.sin(b) * k, cy - Math.cos(b) * k, d]; };
-      ligneTas(g, x, y, w, h, ad, { cx: cx, cy: cy, r: rad, nm: rose || plan ? rng / 2 : rng, plan: plan, airbus: ACK === 'a320' || ACK === 'a350' });
+      ligneTas(g, x, y, w, h, ad, { cx: cx, cy: cy, r: rad, nm: rose || plan ? rng / 2 : rng, plan: plan, airbus: ACK === 'a320' || ACK === 'a350' || ACK === 'a330' });
       g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
       /* WPT : points du plan non actifs (magenta) */
       if (SYS['wpt' + side] && window.FPLN) FPLN.pts.forEach(function(q, k){ if (k >= FPLN.i || !q[2]) return; var p = P(q[0], q[1]); if (p[2] > rng * 1.3) return; g.strokeStyle = COL.mag; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p[0], p[1] - 4); g.lineTo(p[0] + 4, p[1]); g.lineTo(p[0], p[1] + 4); g.lineTo(p[0] - 4, p[1]); g.closePath(); g.stroke(); txt(g, q[2], p[0] + 7, p[1], COL.mag, h * 0.035); });

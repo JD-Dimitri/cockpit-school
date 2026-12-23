@@ -93,7 +93,7 @@ var ETAPES = [
 function duree(e){ return Math.max(7, e.fr.length / 15 + e.en.length / 16); }   /* secondes : temps de lecture des deux annonces [ESTIMÉ] */
 function dire(role, txt){ try { if (window.SND && SND.say) SND.say(role, txt, { sub: 'Annonce cabine' }); } catch (e) {} }
 
-function eligible(){ try { return /^(a320|a350|b777)$/.test(ACK) && !!(CABIN.cam && CABIN.cam()) && !!(window.__PS_CAB2__ && __PS_CAB2__.seats && __PS_CAB2__.seats.g); } catch (e) { return false; } }
+function eligible(){ try { return /^(a320|a350|a330|b777)$/.test(ACK) && !!(CABIN.cam && CABIN.cam()) && !!(window.__PS_CAB2__ && __PS_CAB2__.seats && __PS_CAB2__.seats.g); } catch (e) { return false; } }
 function postes(){ var C = CABIN.cam(), A2 = (C.aisles && C.aisles.length ? C.aisles : [C.x]), rows = C.rows.filter(function(r){ return r.cls !== 'CREW'; }), z1 = rows.length ? rows[0].z - 0.9 : C.z0 + 1;
   var zMid = C.exits && C.exits.length ? C.exits[0] - 0.35 : rows.length ? rows[Math.floor(rows.length / 2)].z : z1 + 8, P = [];
   if (A2.length < 2) { P.push([A2[0], z1], [A2[0], zMid]); } else A2.forEach(function(x){ P.push([x, z1], [x, zMid]); });
@@ -138,7 +138,7 @@ function gilets(){ try { var s = situation(), H = window.__PS_HUMAN__ && __PS_HU
   SE.gilets = n; } catch (e) { err(e); } }
 
 /* ---------- bouton dans la vue Cabine ---------- */
-setInterval(function(){ try { var nav = document.getElementById('cabnav'), ex = nav && nav.querySelector('[data-secu]'); if (ex) { ex.hidden = !/^(a320|a350|b777)$/.test(ACK); return; } if (!nav) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.secu = '1';
+setInterval(function(){ try { var nav = document.getElementById('cabnav'), ex = nav && nav.querySelector('[data-secu]'); if (ex) { ex.hidden = !/^(a320|a350|a330|b777)$/.test(ACK); return; } if (!nav) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.secu = '1';
   b.textContent = '🦺 Démo sécurité'; b.title = 'Démonstration de sécurité par l\'équipage de cabine'; b.style.cssText = 'width:auto;min-width:46px;padding:0 10px;font:700 13px "Barlow Condensed",sans-serif';
   b.onclick = function(e){ e.stopPropagation(); if (!SE.lancer()) { try { flash(eligible() ? 'Démonstration déjà en cours ou personnages en chargement' : 'Démonstration de sécurité : A320, A350 et 777', 'am'); } catch (er) {} } };
   nav.appendChild(b); } catch (e) {} }, 1500);

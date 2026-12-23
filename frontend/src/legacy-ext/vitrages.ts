@@ -115,8 +115,8 @@ function quad(par, P, front){ var geo = new T.BufferGeometry(), v = [], uv = [0,
   var k = front ? 1 : 1.6, d = new T.Mesh(geo, paneMat(GD, Math.min(1, 0.9 * k))), n = new T.Mesh(geo, paneMat(GN, 0)); d.renderOrder = n.renderOrder = 30; d.userData.vit = n.userData.vit = front ? 'avant' : 'cote'; par.add(d); par.add(n); V.panes++; return [d, n]; }
 var PANES = [];
 function buildPanes(g, k){ PANES = []; V.panes = 0; var e = A.eye, cx = -e[0], P = [];
-  var air = k === 'a320' || k === 'b777' || k === 'a350';
-  if (air || k === 'lj60' || k === 's76') { var W = k === 'b777' ? 1.45 : k === 'a350' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : 0.85, top = k === 'lj60' ? 0.28 : 0.34, gz = k === 'lj60' ? -0.78 : -0.95;
+  var air = k === 'a320' || k === 'b777' || k === 'a350' || k === 'a330';
+  if (air || k === 'lj60' || k === 's76') { var W = k === 'b777' ? 1.45 : k === 'a350' || k === 'a330' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : 0.85, top = k === 'lj60' ? 0.28 : 0.34, gz = k === 'lj60' ? -0.78 : -0.95;
     [-1, 1].forEach(function(s){
       P.push([[[cx + s * (W - 0.12), -0.25, gz + 0.05], [cx, -0.25, gz - 0.12], [cx, top, gz + 0.18], [cx + s * (W - 0.02), top - 0.02, gz + 0.32]], true]);   /* pare-brise */
       P.push([[[cx + s * (W - 0.12), -0.25, gz + 0.05], [cx + s * W, -0.24, gz + 0.55], [cx + s * W, top - 0.04, gz + 0.75], [cx + s * (W - 0.02), top - 0.02, gz + 0.32]], false]);   /* fenêtre latérale coulissante */

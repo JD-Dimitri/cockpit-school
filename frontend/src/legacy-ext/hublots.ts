@@ -125,6 +125,7 @@ const EXT = String.raw`(function(){
      Les instruments, les vitrages, la cabine voyageurs et les systèmes demeurent les modules de référence. */
   var FIT = {
     a320:{w:1.30,front:-1.12,back:1.25,roof:.38,floor:-1.18,seat:.48,trim:0x56636e,cloth:0x32465b,control:'sidestick'},
+    a330:{w:1.40,front:-1.12,back:1.25,roof:.38,floor:-1.18,seat:.49,trim:0x5a6670,cloth:0x2e3d63,control:'sidestick'},
     a350:{w:1.40,front:-1.12,back:1.25,roof:.38,floor:-1.18,seat:.49,trim:0x5e6975,cloth:0x364353,control:'sidestick'},
     b777:{w:1.45,front:-1.12,back:1.25,roof:.38,floor:-1.18,seat:.49,trim:0x665d52,cloth:0x504840,control:'yoke'},
     lj60:{w:.85,front:-.95,back:.95,roof:.32,floor:-1.12,seat:.44,trim:0x958a77,cloth:0x514b43,control:'yoke'},

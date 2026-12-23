@@ -16,7 +16,7 @@ function decorate(M){
   var q0 = M.quaternion.clone(), p0 = M.position.clone(); M.quaternion.identity(); M.position.set(0, 0, 0); M.updateMatrixWorld(true);   // travail dans le repère du modèle
   try {
     var L = meshes(M), bb = new T.Box3().setFromObject(M), len = bb.max.z - bb.min.z, z0 = bb.min.z, D = new T.Group(); D.name = 'details-ext'; D.userData.det = 1;
-    var fw = A.kind === 'fw', big = /a320|a350|b777/.test(ACK), jet = big || ACK === 'lj60';
+    var fw = A.kind === 'fw', big = /a320|a350|a330|b777/.test(ACK), jet = big || ACK === 'lj60';
     var dark = new T.MeshLambertMaterial({ color: 0x2a2f35 }), metal = new T.MeshLambertMaterial({ color: 0xb9c0c7 }), white = new T.MeshLambertMaterial({ color: 0xe9edf1 });
     var line = new T.LineBasicMaterial({ color: 0x5d6670 });
     // dessus / dessous du fuselage à une abscisse donnée

@@ -44,6 +44,7 @@ window.createLoftGeometry = function(THREE_, sections, segments){ return G.loft(
    ys : naissance de la voûte du plafond, yt : sommet. win : hublot (centre, demi-largeur, demi-hauteur, exposant, pas). */
 var P = {
  a320: { R: 1.85,  yc: 0.85, su: 1.85,  sl: 1.85,  nu: 2, nl: 2.6, ys: 2.02, yt: 2.24, win: [1.05, 0.116, 0.162, 2.3, 0.53], bins: 1 },
+ a330: { R: 2.64,  yc: 0.88, su: 2.64,  sl: 2.64,  nu: 2, nl: 2.6, ys: 2.12, yt: 2.44, win: [1.05, 0.118, 0.168, 2.4, 0.53], bins: 1, mid: 1 },   /* A330 : cabine 5,28 m [RÉFÉRENCÉ Airbus], reste [ESTIMÉ] */
  a350: { R: 2.805, yc: 0.90, su: 2.805, sl: 2.805, nu: 2, nl: 2.6, ys: 2.16, yt: 2.50, win: [1.05, 0.120, 0.170, 2.5, 0.53], bins: 1, mid: 1 },
  b777: { R: 2.935, yc: 0.90, su: 2.935, sl: 2.935, nu: 2, nl: 2.6, ys: 2.18, yt: 2.54, win: [1.05, 0.118, 0.170, 2.6, 0.53], bins: 1, mid: 1 },
  lj60: { R: 0.90,  yc: 0.85, su: 0.90,  sl: 1.25,  nu: 2.1, nl: 2.4, win: [1.05, 0.125, 0.170, 3.6, 0.53], rect: 1 },

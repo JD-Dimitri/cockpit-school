@@ -17,7 +17,7 @@ export const DUREE_EXT = String.raw`(function(){
              light: { 'Préparation': 20, 'Au sol, à pied': 15, 'Cockpit': 8, 'Cabine': 3, 'Cockpit (suite)': 3, 'Mise en route': 3, 'Roulage': 6, 'Décollage': 1, 'Atterrissage': 1, 'Roulage (arrivée)': 4, 'Parking': 5, 'Fin': 1 },
              rw: { 'Préparation': 20, 'Au sol, à pied': 12, 'Cockpit': 8, 'Cabine': 3, 'Cockpit (suite)': 3, 'Mise en route': 4, 'Roulage': 2, 'Décollage': 1, 'Atterrissage': 1, 'Roulage (arrivée)': 2, 'Parking': 5, 'Fin': 1 } };
   /* vitesse sol de croisière en nœuds et temps montée + descente en minutes [ESTIMÉ] */
-  var GS = { a320: [450, 45], a350: [490, 50], b777: [490, 50], b737: [450, 45], c172: [110, 12], s76: [145, 8], h125: [120, 6], r44: [100, 6], rafale: [480, 12] };
+  var GS = { a320: [450, 45], a350: [490, 50], a330: [470, 50], b777: [490, 50], b737: [450, 45], c172: [110, 12], s76: [145, 8], h125: [120, 6], r44: [100, 6], rafale: [480, 12] };
   function ac(){ var x = document.querySelector('#sysat [data-acsel]'); return x && x.value || 'a320'; }
   function kind(k){ return /^(s76|h125|r44)$/.test(k) ? 'rw' : /^(c172)$/.test(k) ? 'light' : 'fw'; }
   var FB = { FMEE: { lat: -20.8871, lon: 55.5103 }, LFPN: { lat: 48.7519, lon: 2.1062 }, LFMN: { lat: 43.6584, lon: 7.2159 }, LFLL: { lat: 45.7256, lon: 5.0811 }, LFBO: { lat: 43.6291, lon: 1.3638 } };   /* repli si l'aéroport n'est pas dans la base [RÉFÉRENCÉ] */

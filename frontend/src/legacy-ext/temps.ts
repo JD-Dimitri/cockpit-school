@@ -27,7 +27,7 @@ if (!MISSIONS['full-fw-ret']) MISSIONS['full-fw-ret'] = { dep:'LFPG', depRw:'26R
 if (!MISSIONS['full-rw-ret']) MISSIONS['full-rw-ret'] = { n:'Parcours pilote complet JFK → Manhattan',
   d:'Arrivée à pied sur l\'aire hélicoptères de JFK, visite pré-vol, cold & dark, devis de masse, mise en route, vol vers Manhattan, approche et posé sur l\'héliport de Downtown Manhattan, arrêt et sécurisation.',
   rw:true, full:true, start:function(){ return standOf('JFKH'); }, dest:'KJRB' };
-var PAIR = { 'full-777-af':'full-777-af-ret', 'full-777-uu':'full-777-uu-ret', 'full-350':'full-350-ret', 'full-fw':'full-fw-ret', 'full-rw':'full-rw-ret' };
+var PAIR = { 'full-777-af':'full-777-af-ret', 'full-777-uu':'full-777-uu-ret', 'full-350':'full-350-ret', 'full-330':'full-330-ret', 'full-fw':'full-fw-ret', 'full-rw':'full-rw-ret' };
 Object.keys(PAIR).forEach(function(k){ PAIR[PAIR[k]] = k; });
 TP.pair = PAIR;
 
@@ -91,7 +91,7 @@ document.head.appendChild(css);
 var bar = document.createElement('div'); bar.id = 'ps-eta'; bar.hidden = true; document.body.appendChild(bar);
 function hm(s){ s = Math.max(0, Math.round(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; }
 function cruiseMs(){ try { var alt = (AL() ? 35000 : ACK === 'lj60' ? 41000 : 6500) * FT; if (A.kind === 'rw') return (ACK === 'r44' ? 105 : ACK === 's76' ? 145 : 125) * KT;
-  if (ACK === 'c172') return 105 * KT; return (ACK === 'b777' ? 0.84 : ACK === 'a350' ? 0.85 : 0.78) * sos(alt); } catch (e) { return 230; } }
+  if (ACK === 'c172') return 105 * KT; return (ACK === 'b777' ? 0.84 : ACK === 'a350' ? 0.85 : ACK === 'a330' ? 0.82 : 0.78) * sos(alt); } catch (e) { return 230; } }
 setInterval(function(){
   try {
     var on = GD && GD.on && MI && MI.full && MI.dest && APTS[MI.dest] && $('menu').hidden;

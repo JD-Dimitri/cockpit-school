@@ -15,7 +15,7 @@
 export const BRIDGE_EXT = String.raw`(function(){
 if (window.__PS_BRIDGE__) return;
 var B = { g: null, ac: null, dock: 0, want: 0, walkers: [], pool: [], tun: null, cab: null, geo: null, hum: null };
-var R0 = { a320: 1.98, a350: 2.99, b777: 3.1 }, DZ = { a320: 2.6, a350: 4.6, b777: 4.8 };
+var R0 = { a320: 1.98, a350: 2.99, a330: 2.85, b777: 3.1 }, DZ = { a320: 2.6, a350: 4.6, a330: 4.4, b777: 4.8 };
 function ok(){ try { return typeof THREE !== 'undefined' && typeof MODEL !== 'undefined' && MODEL && typeof A !== 'undefined' && R0[ACK]; } catch (e) { return false; } }
 function geom(){ var R = R0[ACK], yf = -0.3 * R, zd = A.eye[2] + DZ[ACK], g = -A.yOff; var xr = -R - 15, zr = zd - 11, yr = yf - 0.35;
   return { R: R, yf: yf, zd: zd, g: g, xr: xr, zr: zr, yr: yr, zt: zr - 12 }; }

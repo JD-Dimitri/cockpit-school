@@ -44,7 +44,7 @@ export const SUP3D_EXT = String.raw`(function(){
      - voyants : ANN LT sur DIM les atténue (environ 60 %) ; TEST les allume tous (logique du moteur).
      Sans courant, il ne reste que la lumière des écrans et de l'extérieur. */
   var cool = new THREE.Color(0.016, 0.03, 0.055), amber = new THREE.Color(1.0, 0.72, 0.38), warm = new THREE.Color(1.0, 0.84, 0.62), tmpC = new THREE.Color();
-  var TEINTE = { a320: [1, 0.93, 0.8], a350: [1, 0.93, 0.82], b777: [1, 0.92, 0.78], lj60: [1, 0.9, 0.75], c172: [1, 0.38, 0.26], r44: [1, 0.45, 0.3], rafale: [0.55, 1, 0.62], h125: [0.55, 1, 0.62], s76: [0.55, 1, 0.62] };
+  var TEINTE = { a320: [1, 0.93, 0.8], a350: [1, 0.93, 0.82], a330: [1, 0.93, 0.82], b777: [1, 0.92, 0.78], lj60: [1, 0.9, 0.75], c172: [1, 0.38, 0.26], r44: [1, 0.45, 0.3], rafale: [0.55, 1, 0.62], h125: [0.55, 1, 0.62], s76: [0.55, 1, 0.62] };
   function eclairage(){ var k = typeof ACK !== 'undefined' ? ACK : '', sy = typeof SYS !== 'undefined' ? SYS : {}, pw = true; try { if (typeof hasPower === 'function') pw = !!hasPower(); } catch (e) {}
     var d = sy.dome, dome = d === 'BRT' ? 1 : d === 'DIM' ? 0.45 : 0, fl = sy.flood, flood = typeof fl === 'number' ? Math.max(0, Math.min(1, fl / 10)) : (fl === true || fl === 'ON') ? 0.7 : 0,
       integ = typeof sy.ovhInteg === 'number' ? Math.max(0, Math.min(1, sy.ovhInteg / 10)) : sy.panelLt ? ({ OFF: 0, DIM: 0.45, BRT: 1 }[sy.panelLt] ?? 0.6) : 0.6, t = TEINTE[k] || TEINTE.a320, ann = sy.annLt === 'DIM' ? 0.6 : 1;

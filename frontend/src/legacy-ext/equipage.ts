@@ -20,7 +20,7 @@
 export const EQUIPAGE_EXT = String.raw`(function(){
 if (window.__PS_EQ__ || typeof GD === 'undefined' || !window.DOCS) return;
 var EQ = window.__PS_EQ__ = { last: '', played: {}, log: [], st: {}, flight: '' };
-function twoCrew(){ return ['a320', 'a350', 'b777', 'lj60', 's76'].indexOf(ACK) >= 0; }
+function twoCrew(){ return ['a320', 'a350', 'a330', 'b777', 'lj60', 's76'].indexOf(ACK) >= 0; }
 function fw(){ return A.kind === 'fw'; }
 function rwDep(){ try { return MI.depRw || ''; } catch (e) { return ''; } }
 function rwArr(){ try { return MI.destRw || ''; } catch (e) { return ''; } }

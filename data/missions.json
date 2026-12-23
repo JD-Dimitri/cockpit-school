@@ -60,6 +60,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
@@ -71,7 +72,8 @@
   "acs": [
    "a320",
    "b777",
-   "a350"
+   "a350",
+   "a330"
   ]
  },
  "sc-fict": {
@@ -82,6 +84,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
@@ -670,6 +673,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60"
   ]
  },
@@ -685,6 +689,7 @@
    "s76",
    "b777",
    "a350",
+   "a330",
    "a320"
   ]
  },
@@ -696,6 +701,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172",
    "h125",
@@ -711,8 +717,228 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
+ },
+ "ss-ory-run": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Corsair · Paris-Orly → La Réunion",
+  "d": "Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. Airbus A330-900 (Trent 7000). Décollage piste 24 d'Orly, croisière ≈ FL350 à Mach 0,82, arrivée ILS piste 14 à Roland-Garros (≈ 9 300 km, ≈ 11 h).",
+  "dest": "FMEE",
+  "destRw": "14",
+  "route": [
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ]
+  ],
+  "start": {
+   "lat": 48.7355,
+   "lon": 2.3607,
+   "hdg": 241.80387170418513,
+   "elev": 89
+  },
+  "aircraft": "a330"
+ },
+ "ss-run-ory": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Corsair · La Réunion → Paris-Orly",
+  "d": "Airbus A330-900 de Corsair. Décollage piste 12 de Roland-Garros, retour de nuit, arrivée piste 25 à Orly.",
+  "dest": "LFPO",
+  "destRw": "25",
+  "route": [
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ]
+  ],
+  "start": {
+   "lat": -20.885992,
+   "lon": 55.504639,
+   "hdg": 102.27505752587967,
+   "elev": 20
+  },
+  "aircraft": "a330"
+ },
+ "full-330": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Parcours pilote complet Corsair · Paris-Orly → La Réunion · A330-900",
+  "d": "Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent 7000, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
+  "full": true,
+  "dep": "LFPO",
+  "depRw": "24",
+  "dest": "FMEE",
+  "destRw": "14",
+  "route": [
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ]
+  ],
+  "start": {
+   "lat": 48.729,
+   "lon": 2.364,
+   "hdg": 240,
+   "elev": 89
+  },
+  "aircraft": "a330"
+ },
+ "full-330-ret": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Parcours pilote complet Corsair · La Réunion → Paris-Orly · A330-900",
+  "d": "Corsair, Airbus A330-900. Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.",
+  "full": true,
+  "dep": "FMEE",
+  "depRw": "12",
+  "dest": "LFPO",
+  "destRw": "25",
+  "route": [
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ]
+  ],
+  "start": {
+   "lat": -20.891043315569878,
+   "lon": 55.51331867283876,
+   "hdg": 206,
+   "elev": 20,
+   "gate": ""
+  },
+  "aircraft": "a330"
  }
 }

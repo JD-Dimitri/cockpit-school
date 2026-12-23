@@ -7,7 +7,7 @@
  */
 import type { Aircraft, Mission } from './data';
 
-const OWN_FULL: Record<string, string> = { a350: 'full-350', b777: 'full-777-af', c172: 'full-c172', lj60: 'full-lj60-ele' };
+const OWN_FULL: Record<string, string> = { a350: 'full-350', a330: 'full-330', b777: 'full-777-af', c172: 'full-c172', lj60: 'full-lj60-ele' };
 
 /** Parcours pilote complet d'un appareil (FULLOF de l'original). */
 export const fullOf = (k: string, ac: Aircraft): string => OWN_FULL[k] ?? (ac.kind === 'fw' ? 'full-fw' : 'full-rw');

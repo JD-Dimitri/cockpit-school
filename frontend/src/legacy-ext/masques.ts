@@ -21,7 +21,7 @@ if (window.__PS_MASK__ || typeof THREE === 'undefined') return;
 var MK = window.__PS_MASK__ = { on: false, cause: '', cab: null, t: 0, log: [], err: '', applicable: null, pax: {}, crew: false, SEUIL: 14000, SEUIL_POSTE: 9550 };
 var V = function(){ return new THREE.Vector3(); }, JAUNE = 0xf2c230, TUBE = 0xe9eef2;
 function ac(){ return typeof ACK !== 'undefined' ? ACK : ''; }
-function applicable(){ return /^(a320|a350|b777|lj60)$/.test(ac()); }
+function applicable(){ return /^(a320|a350|a330|b777|lj60)$/.test(ac()); }
 function cabAlt(){ try { if (ac() === 'lj60' && typeof LJ !== 'undefined' && LJ.cab != null) return LJ.cab; if (typeof E320 !== 'undefined' && E320.cab != null) return E320.cab; } catch (e) {} return null; }
 function manuel(){ try { return ac() === 'a320' && SYS.oxyMask === true; } catch (e) { return false; } }
 function sol(){ try { return !!S.onGround; } catch (e) { return true; } }

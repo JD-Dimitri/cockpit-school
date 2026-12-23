@@ -96,7 +96,7 @@ function seatDetails(k, seats, floor, g){
   if (CB.det && CB.det.parent) CB.det.parent.remove(CB.det);
   var G = new THREE.Group(); G.name = 'details-cabine'; CB.det = G; g.add(G);
   var S2 = seats.filter(function(x){ return x.cls !== 'CREW'; }), N = S2.length; if (!N) return;
-  var big = /^(a320|a350|b777)$/.test(k), mx = new THREE.Matrix4(), floor0 = floor; floor -= window.__PS_GEO__ ? __PS_GEO__.drop(k) : 0;   /* assise abaissée des petites cabines */
+  var big = /^(a320|a350|a330|b777)$/.test(k), mx = new THREE.Matrix4(), floor0 = floor; floor -= window.__PS_GEO__ ? __PS_GEO__.drop(k) : 0;   /* assise abaissée des petites cabines */
   function inst(geo, mat, n){ var m = new THREE.InstancedMesh(geo, mat, n); m.frustumCulled = false; G.add(m); return m; }
   var cover = inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial({ color: 0xf4f4f0 }), N);
   var scr = big ? inst(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }), N) : null;
@@ -177,9 +177,9 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
   near.forEach(function(p){ if (CB.art[p.id]) { setActivity(CB.art[p.id], p, S2, clock); return; } var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: seedOf(p.n + '|' + p.id) });
     if (!h) return; h.play('Sitting_Idle_Loop', 0);
     if (!seatAnchor(h, p, S2)) { HU.drop(h); return; }
-    h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; h.obj.userData.seatFloor = S2.floor; h.lap = !/^(a320|a350|b777)$/.test(S2.k); g.add(h.obj);   /* cabine étroite : mains posées sur les cuisses (corps.ts) */
+    h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; h.obj.userData.seatFloor = S2.floor; h.lap = !/^(a320|a350|a330|b777)$/.test(S2.k); g.add(h.obj);   /* cabine étroite : mains posées sur les cuisses (corps.ts) */
     // Couverture simple, posée sur les genoux (accessoire indépendant du corps articulé).
-    if (/^(a320|a350|b777)$/.test(S2.k)) { var b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(p.s.sw * 0.78, 0.36), 0.065, 0.32), new THREE.MeshLambertMaterial({ color: 0x8298b2, side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.68, p.s.z - 0.13); b.rotation.x = -0.07; g.add(b); h.blanket = b; }
+    if (/^(a320|a350|a330|b777)$/.test(S2.k)) { var b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(p.s.sw * 0.78, 0.36), 0.065, 0.32), new THREE.MeshLambertMaterial({ color: 0x8298b2, side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.68, p.s.z - 0.13); b.rotation.x = -0.07; g.add(b); h.blanket = b; }
     setActivity(h, p, S2, clock); CB.art[p.id] = h; changed = true; });
   updateScreens(clock);
   if (CB.zc != null && Math.abs(cp.z - CB.zc) > 4 && CB.list.length > 40) changed = true;   /* l'œil a avancé dans l'allée : autres personnes proches */
@@ -198,7 +198,7 @@ function serviceTick(){ try {
   if (patrol.airStart == null) patrol.airStart = clock;
   var elapsed = Math.max(0, clock - patrol.airStart), cycle = Math.floor(elapsed / 10800000), windowOpen = cycle > 0 && elapsed % 10800000 < 600000;
   if (cycle !== patrol.period) { dropPatrol(); patrol.period = cycle; patrol.done = false; }
-  if (view !== 'cab' || !S2 || !/^(a320|a350|b777)$/.test(S2.k) || !serviceAllowed() || !windowOpen || patrol.done) { dropPatrol(); return; }
+  if (view !== 'cab' || !S2 || !/^(a320|a350|a330|b777)$/.test(S2.k) || !serviceAllowed() || !windowOpen || patrol.done) { dropPatrol(); return; }
   var C = CABIN.cam(), HU = window.__PS_HUMAN__; if (!C || C.rows.length < 2 || !HU || !HU.ready()) return;
   var first = C.rows[0].z, last = C.rows[C.rows.length - 1].z, ax = C.x || 0;
   if (patrol.g !== S2.g) { dropPatrol(); var h = HU.make({sex:'f', crew:true, seed:0.39}); if (!h) return; h.play('Walk_Formal_Loop', 0); h.obj.rotation.y = 0; h.obj.userData.action = 'ronde PNC'; S2.g.add(h.obj); patrol.h = h; patrol.g = S2.g; patrol.z = first; patrol.dir = 1; }

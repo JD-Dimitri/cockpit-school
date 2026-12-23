@@ -183,7 +183,7 @@ const EXT = String.raw`(function(){
   /* ---------- volumes fermés (19/12, PHY) : aucune particule ne naît ni ne passe dans un volume clos ----------
      Avion : capsule dans le repère de l'appareil (rayon et longueur ci-dessous, [ESTIMÉ] à partir de la largeur du fuselage) ; la particule qui touche la
      coque s'arrête là, comme une vraie goutte. Bâtiment : si un toit est au-dessus de l'observateur, tout le volume sous ce toit est sec. */
-  var RC = { a320: 2.05, a350: 3.05, b777: 3.15, lj60: 1.0, c172: 0.85, rafale: 0.95, h125: 1.05, s76: 1.1, r44: 0.75 }, HC = null, qInv = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), roof = null, roofT = 0, ray = new T.Raycaster();
+  var RC = { a320: 2.05, a350: 3.05, a330: 2.90, b777: 3.15, lj60: 1.0, c172: 0.85, rafale: 0.95, h125: 1.05, s76: 1.1, r44: 0.75 }, HC = null, qInv = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), roof = null, roofT = 0, ray = new T.Raycaster();
   function coque(){ var e = A.eye, k = ACK, r = RC[k] || Math.max(0.8, Math.min(3, ((A.ext && A.ext.len) || 12) * 0.055)), L = (A.ext && A.ext.len) || 12; qInv.copy(qAtt).invert();
     HC = { r2: r * r, y: e[1] - r * 0.35 + (r < 1.2 ? 0 : 0.1), z0: e[2] - (r > 2 ? 2.1 : 1.5), z1: e[2] + L * 0.8, gy: 0 }; }
   function dansCoque(x, y, z, X, Y, Z){ v0.set(x, y, z).applyQuaternion(qInv); v1.set(X, Y, Z).applyQuaternion(qInv); if (Math.max(v0.z, v1.z) < HC.z0 || Math.min(v0.z, v1.z) > HC.z1) return false;

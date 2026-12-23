@@ -84,7 +84,7 @@ var BREVETS = [
   { id: 'heli', n: 'Licence de pilote d\'hélicoptère', d: 'Un vol d\'hélicoptère noté 12/20 ou plus', ok: function(L){ return L.some(function(f){ return f.kind === 'rw' && f.note >= 12; }); } },
   { id: 'ir', n: 'Qualification de vol aux instruments', d: 'Un vol noté 12/20 ou plus avec pluie, brouillard, orage ou neige', ok: function(L){ return L.some(function(f){ return f.imc && f.note >= 12; }); } },
   { id: 'atpl', n: 'Pilote de ligne (qualification de type A320)', d: 'Un vol en A320 noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return f.ac === 'a320' && f.note >= 13; }); } },
-  { id: 'lc', n: 'Long-courrier (777 ou A350)', d: 'Un vol en Boeing 777 ou Airbus A350 noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return (f.ac === 'b777' || f.ac === 'a350') && f.note >= 13; }); } },
+  { id: 'lc', n: 'Long-courrier (777, A350 ou A330neo)', d: 'Un vol en Boeing 777, Airbus A350 ou A330neo noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return (f.ac === 'b777' || f.ac === 'a350' || f.ac === 'a330') && f.note >= 13; }); } },
   { id: 'chasse', n: 'Pilote de chasse embarquée', d: 'Un appontage en Rafale noté 14/20 ou plus', ok: function(L){ return L.some(function(f){ return f.ac === 'rafale' && f.dest === 'PA91' && f.note >= 14; }); } },
   { id: 'spec', n: 'Missions spéciales', d: 'Évacuation sanitaire, bombardier d\'eau et photographie aérienne réussies', ok: function(L){ return ['sp-evasan', 'sp-feu', 'sp-photo'].every(function(m){ return L.some(function(f){ return f.mi === m && f.note >= 12; }); }); } },
   { id: 'urg', n: 'Gestion des pannes', d: 'Trois vols terminés à 12/20 ou plus malgré une panne de l\'instructeur', ok: function(L){ return L.filter(function(f){ return f.fails > 0 && f.note >= 12; }).length >= 3; } }];
@@ -135,7 +135,7 @@ E.grade = grade; E.endFlight = endFlight; E.carnet = carnet; E.BREVETS = BREVETS
 
 /* ======================= 3. TURBULENCE DE SILLAGE ======================= */
 /* catégories OACI : L léger, M moyen, H lourd, J super (A380) ; espacement au départ (même piste) en minutes [RÉFÉRENCÉ : OACI Doc 4444 § 5.8.3] */
-var CAT = { c172: 'L', lj60: 'M', a320: 'M', rafale: 'M', b777: 'H', a350: 'H', h125: 'L', r44: 'L', s76: 'M' };
+var CAT = { c172: 'L', lj60: 'M', a320: 'M', rafale: 'M', b777: 'H', a350: 'H', a330: 'H', h125: 'L', r44: 'L', s76: 'M' };
 var SEP = { J: { H: 2, M: 3, L: 3 }, H: { H: 0, M: 2, L: 2 }, M: { L: 2 } };
 function lead(){ var me = CAT[ack()] || 'M'; return me === 'H' ? { t: 'Airbus A380', c: 'J', span: 80, m: 560000 } : { t: 'Boeing 777-300ER', c: 'H', span: 65, m: 340000 }; }
 function rwyOn(s){ var ic = nearestApt(s); if (!ic || !APTS[ic] || !APTS[ic].rw) return null; for (var i = 0; i < APTS[ic].rw.length; i++) { var r = APTS[ic].rw[i], a = [r[2], r[3]], b = [r[4], r[5]], cl = Math.cos(a[0] * R) * 111320,

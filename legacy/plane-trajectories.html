@@ -517,7 +517,7 @@ function buildModel(key){ const a=AC[key], g=new THREE.Group(), W=new THREE.Mesh
 
 /* ====================== état, commandes, pilote automatique ====================== */
 const IN={pitch:0,roll:0,yaw:0,thrD:0,collD:0, kb:{}, pad:{pitch:0,roll:0,yaw:0,thr:null}, tL:{x:0,y:0}, tR:{x:0,y:0}};
-function AL(k){ if(k===undefined) k=ACK; return k==='a320'||k==='b777'||k==='a350'; }   // avions de ligne (A320, 777, A350)
+function AL(k){ if(k===undefined) k=ACK; return k==='a320'||k==='b777'||k==='a350'||k==='a330'; }   // avions de ligne (A320, 777, A350, A330neo)
 let ACK='a320', A=AC.a320, MI=MISSIONS['jfk-cdg'];
 const S={};          // état de l'appareil
 const AP={on:false,ath:false,lat:'HDG',hdg:0,alt:5000,spd:250,vs:1800,gamHold:0,althold:false,hold:null};
@@ -1818,7 +1818,7 @@ const QB={
 };
 const QTH=[['tout','Toutes les questions'],['proc','Procédures'],['wb','Masse et centrage'],['fuel','Carburant'],['nav','Navigation, approche'],['ground','Roulage, aéroport'],['ac','Appareil sélectionné']];
 const QZ={list:[],i:0,score:0,answered:false};
-function qPool(th){ const ac={a320:['a320'],b777:['a320'],a350:['a320'],lj60:['lj60'],s76:['heli','s76'],h125:['heli','h125'],r44:['heli','r44']}[ACK]||[];
+function qPool(th){ const ac={a320:['a320'],b777:['a320'],a350:['a320'],a330:['a320'],lj60:['lj60'],s76:['heli','s76'],h125:['heli','h125'],r44:['heli','r44']}[ACK]||[];
   if(th==='ac') return ac.flatMap(k=>QB[k]); if(th==='tout') return [...QB.proc,...QB.wb,...QB.fuel,...QB.nav,...QB.ground,...ac.flatMap(k=>QB[k])]; return QB[th]||[]; }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function qcmOpen(th,n){ let el=$('qcm'); if(!el){ el=document.createElement('aside'); el.id='qcm'; el.className='panel'; document.body.appendChild(el); }
@@ -3700,7 +3700,7 @@ function prep(){ if(!BR.fromSim){ ACK=selAC; A=AC[ACK]; MI=MISSIONS[selMI]; } bu
 function show(fromSim,page){ BR.fromSim=!!fromSim; if(fromSim){ BR.wasPaused=paused; paused=true; } prep(); BR.i=page||0; BR.all=false; dom().hidden=false; $('br-all').classList.remove('on'); render(); try{ SND.unlock&&SND.unlock(); }catch(e){} }
 function close(){ const b=$('brief'); if(b) b.hidden=true; if(BR.fromSim){ paused=BR.wasPaused; } }
 // bouton « Lancer » de chaque carte : démarre directement le parcours correspondant
-function launchMode(id){ const fw=(AC[selAC]||A).kind==='fw', full=window.FULLOF?FULLOF(selAC):(fw?'full-fw':'full-rw'), libre=selAC==='b777'?'af-cdg-run':selAC==='a350'?'a350-ory-run':fw?'jfk-cdg':'heli-ny';
+function launchMode(id){ const fw=(AC[selAC]||A).kind==='fw', full=window.FULLOF?FULLOF(selAC):(fw?'full-fw':'full-rw'), libre=selAC==='b777'?'af-cdg-run':selAC==='a350'?'a350-ory-run':selAC==='a330'?'ss-ory-run':fw?'jfk-cdg':'heli-ny';
   if(BR.fromSim){ BR.fromSim=false; paused=false; }
   let m='guide';
   if(['guide','auto','free','exam'].includes(id)){ if(!MISSIONS[selMI]||!MISSIONS[selMI].full) selMI=full; m=id==='exam'?'guide':id; window.EXAM_PENDING=id==='exam'; }
@@ -5177,7 +5177,7 @@ function a350(){ const g=new T.Group(), L={}, W=mat(0xf4f6f8), Wg=mat(0xd3d8dd),
   pair(wing([{x:0.5,y:1.5,z:25.2,c:6.8,t:.11},{x:9.3,y:2.4,z:30.6,c:2.2,t:.09}]),Wg,g);
   // dérive (livrée fictive : bande bleu nuit et filet turquoise)
   const fin=[], N=14; for(let i=0;i<N;i++){ const f=i/(N-1); fin.push({x:0,y:2.5+f*9.6,z:21.2+f*9.0,c:10.2-f*6.7,t:.11-f*.02}); }
-  const fg=wing(fin), R=8, fc=[], cc=new T.Color(); const finCol=window.LIVERY==='bf'?(f=>f<0.12?0xf4f6f8:f<0.58?0x0b4ea2:0x3aa0e6):(f=>f>0.22&&f<0.62?0x14284a:f>0.64&&f<0.7?0x22b3b8:0xf4f6f8);   // 'bf' : couleurs de dérive évoquant French bee (bleus, sans logo) [SIMPLIFICATION]
+  const fg=wing(fin), R=8, fc=[], cc=new T.Color(); const finCol=window.LIVERY==='ss'?(f=>f<0.10?0xf4f6f8:f<0.80?0x14206b:0x2a7fd4):window.LIVERY==='bf'?(f=>f<0.12?0xf4f6f8:f<0.58?0x0b4ea2:0x3aa0e6):(f=>f>0.22&&f<0.62?0x14284a:f>0.64&&f<0.7?0x22b3b8:0xf4f6f8);   // 'bf' : couleurs de dérive évoquant French bee (bleus, sans logo) [SIMPLIFICATION]
   for(let i=0;i<N;i++){ cc.set(finCol(i/(N-1))); for(let j=0;j<R;j++) fc.push(cc.r,cc.g,cc.b); }
   fg.setAttribute('color',new T.Float32BufferAttribute(fc,3)); g.add(new T.Mesh(fg,VC()));
   // Trent XWB-84 sous l'aile : soufflante ≈ 3,0 m, nacelle ≈ 6,3 m [ESTIMÉ], garde au sol ≈ 0,7 m
@@ -5216,7 +5216,11 @@ function a350(){ const g=new T.Group(), L={}, W=mat(0xf4f6f8), Wg=mat(0xd3d8dd),
   lights(g,L,{s:4,port:[-tip.x,tip.y,tip.z+0.3],tail:[0,2.35,33.43],bcn:[0,3.15,-4],bcn2:[0,-3.15,-1.5],land:[0,-3.0,-26.6]});
   return {g,L}; }
 
-const BUILD={a320,lj60,h125,r44,s76,b777,c172,a350};
+/* A330-900 (A330neo) : silhouette dérivée de celle de l'A350 du simulateur, mise aux cotes publiées par Airbus
+   (longueur 63,66 m, envergure 64,00 m, hauteur 16,79 m) [RÉFÉRENCÉ Airbus A330 Facts & Figures] ; fuselage un peu plus large
+   que le réel (5,64 m) et nez, vitres du poste et saumons repris de l'A350 [SIMPLIFICATION] — à remplacer par un modèle propre. */
+function a330(){ const r=a350(); r.g.scale.set(64.0/64.75,16.79/17.05,63.66/66.8); return r; }
+const BUILD={a320,lj60,h125,r44,s76,b777,c172,a350,a330};
 // soufflantes : rotation visuelle proportionnelle au régime (N2), moulinet en vol moteur arrêté [visuel ralenti pour éviter l'effet stroboscopique]
 let _ft=performance.now(); const _lu=lightsUpdate; lightsUpdate=function(){ _lu.apply(this,arguments); try{ const F=MODEL&&MODEL.userData.fans; if(!F) return; const now=performance.now(), dt=Math.min(0.1,(now-_ft)/1000); _ft=now;
   F.forEach(x=>{ const n=(S.n2&&S.n2[x.i])||0, wm=S.onGround?0:Math.min(1,(S.V||0)/120)*1.5; x.o.rotation.z-=(n>0.02?4+n*26:wm)*dt; }); }catch(e){} };
@@ -5425,7 +5429,7 @@ window.ZOOMSCR={open,close,rects};
 const ad=()=>{ try{ return airdata(); }catch(e){ return {alt:S.alt/FT,cas:0,gs:0}; } };
 const air=()=>!S.onGround, A_=()=>ad().alt, V=()=>ad().cas, fw=()=>A.kind==='fw';
 const fail=k=>!!(window.FAIL&&FAIL[k]);
-const VFE={a320:{'1':230,'2':200,'3':185,'FULL':177},a350:{'1':255,'2':220,'3':195,'FULL':186}/* A350 [ESTIMÉ] : à sourcer */,b777:{'1':255,'5':235,'15':215,'20':195,'25':185,'30':170},lj60:{'8':250,'20':200,'40':150},c172:{'10':110,'20':85,'30':85}};
+const VFE={a320:{'1':230,'2':200,'3':185,'FULL':177},a350:{'1':255,'2':220,'3':195,'FULL':186}/* A350 [ESTIMÉ] : à sourcer */,a330:{'1':240,'2':196,'3':186,'FULL':180}/* A330 [ESTIMÉ] : ordres de grandeur famille A330, à sourcer */,b777:{'1':255,'5':235,'15':215,'20':195,'25':185,'30':170},lj60:{'8':250,'20':200,'40':150},c172:{'10':110,'20':85,'30':85}};
 const R=[];   // {ids, bad(next,el), y (titre, texte jaune), r (conséquences), no (impossible : pas de forçage), fx (effet supplémentaire)}
 const rule=(ids,bad,y,r,o)=>R.push(Object.assign({ids:[].concat(ids),bad,y,r},o||{}));
 /* ---- train ---- */
@@ -5759,7 +5763,7 @@ if(typeof PED!=='undefined'&&PED.a320&&!PED.b777) PED.b777=PED.a320;
 // leviers de volets : crans de l'appareil choisi (A320 : 0-1-2-3-FULL ; 777 : 0-1-5-15-20-25-30)
 const FLAPOPT=[]; const grab=(n,d)=>{ if(!n||d>9) return; if(Array.isArray(n)){ if(n[0]==='flapL'&&Array.isArray(n[3])){ FLAPOPT.push(n[3]); return; } n.forEach(x=>grab(x,d+1)); } else if(typeof n==='object') for(const k in n) grab(n[k],d+1); };
 try{ grab(PED.a320,0); }catch(e){} try{ grab(P320,0); }catch(e){}
-function flapOpts(k){ if(!AC[k]||!(k==='a320'||k==='b777'||k==='a350')) return;   /* V10.39 : A350 (crans Airbus 0-1-2-3-FULL) */ const names=AC[k].flaps.map(f=>f.n); FLAPOPT.forEach(a=>a.splice(0,a.length,...names)); }
+function flapOpts(k){ if(!AC[k]||!(k==='a320'||k==='b777'||k==='a350'||k==='a330')) return;   /* V10.39 : A350 (crans Airbus 0-1-2-3-FULL) */ const names=AC[k].flaps.map(f=>f.n); FLAPOPT.forEach(a=>a.splice(0,a.length,...names)); }
 
 /* ---- aéroports ---- */
 APTS.LFPO={n:'Paris-Orly',lat:48.7233,lon:2.3794,elev:89,rw:[
@@ -5945,6 +5949,72 @@ const _ed=engData; engData=function(){ const d=_ed.apply(this,arguments); if(ACK
 /* ---- titre du poste complet ---- */
 if(typeof buildA320==='function'){ const _b=buildA320; buildA320=function(){ const r=_b.apply(this,arguments);
   try{ if(ACK==='a350'){ document.getElementById('ovh-t').textContent='A350-900 · POSTE COMPLET'; const s=document.getElementById('ovh-s'); if(s&&!s.querySelector('.a35n')) s.insertAdjacentHTML('afterbegin','<b class="a35n">[SIMULÉ] Disposition commune Airbus du simulateur : l\'A350 réel a six grands écrans, un clavier et une boule de commande (KCCU) et des écrans d\'information (OIS). </b>'); } }catch(e){}
+  return r; }; }
+})();
+
+/* ===== AIRBUS A330-900 (A330neo) · ROLLS-ROYCE TRENT 7000-72 · CORSAIR · PARIS-ORLY ⇄ LA RÉUNION (23/12/2026) =====
+   [RÉFÉRENCÉ] Airbus « A330 Facts & Figures » (2023-2024) : envergure 64,00 m, longueur 63,66 m, hauteur 16,79 m, Trent 7000,
+               rayon d'action 7 350 nm (13 334 km) ; SKYbrary A339 : MTOW 251 t, 2 × Trent 7000-72 (324 kN), V2 ≈ 145 kt indicatif.
+   [RÉFÉRENCÉ] Corsair : flotte 100 % A330neo (9 avions), Paris-Orly ⇄ La Réunion jusqu'à 12 vols par semaine (Air Journal, 2026),
+               cabine 352 sièges : 20 Business (1-2-1), 21 Premium (2-3-2), 311 Économie (3-3-3) (Corsair, Air Journal 2021).
+   [ESTIMÉ]    masses à vide, sans carburant et à l'atterrissage, surface alaire, coefficients aérodynamiques, consommation, VMO/MMO,
+               vitesses de décollage (formule pédagogique, pas les tables Airbus). Immatriculation et indicatif fictifs (école).
+   Poste : disposition commune Airbus A320/A330 du simulateur (6 écrans, FCU, ECAM, MCDU, mini-manches) [SIMPLIFICATION].
+   Silhouette : dérivée de l'A350 du simulateur, mise aux cotes de l'A330-900 [SIMPLIFICATION]. Dérive aux couleurs bleues
+   évoquant Corsair, sans logo ni marque. */
+(function(){
+if(typeof AC==='undefined'||!AC.a350) return;
+AC.a330={kind:'fw',name:'Airbus A330-900 (A330neo)',sub:'Biréacteur long-courrier · Rolls-Royce Trent 7000-72 · Corsair, Paris-Orly ↔ La Réunion',law:'fbw',cockpit:'a320',
+  m:210000,S:465,Tmax:2*324000,CD0:0.019,k:0.043,CL0:0.25,CLa:5.6,CLmax:1.55,gearCD:0.015,Vr:145,V2:152,Vmo:330,Mmo:0.86,ceil:41450,range:13334,ffK:2.2,
+  flaps:AC.a320.flaps.map(f=>Object.assign({},f)),
+  eye:[-0.53,6.35,-28.7],yOff:4.83,ap:'fcu',ext:{len:63.66,span:64.0}};
+WB.a330={unit:'kg',dow:137000,seats:352,pax:320,stdPax:84,child:35,bag:15,cargo:10000,mzfw:181000,mtow:251000,mlw:191000,fuelMax:109000,burn:5600,taxi:600,alt:3800,res30:3000,gs:470,
+  lemac:28.0,mac:7.3,dowArm:30.0,zones:[['Cabine avant (J + W + Eco+, rangs 1-13)',15.0,0.25],['Cabine arrière (Y, rangs 14-44)',35.0,0.75],['Soute avant',20.0,0.55],['Soute arrière',40.0,0.45]],fuelArm:29.5,cgLim:[14,40],crewMass:0};
+REFS.a330=[['Airbus — A330 Family Facts & Figures (avril 2024) : dimensions, motorisation, rayon d\'action','https://www.airbus.com/sites/g/files/jlcbta136/files/2024-04/Airbus-A330-Facts-and-Figures-%20April-2024.pdf'],
+  ['SKYbrary — Airbus A330-900 (A339) : masse maximale au décollage, moteurs, performances indicatives','https://skybrary.aero/aircraft/a339'],
+  ['Corsair — composition de la flotte et des cabines (352 sièges : 20 J, 21 W, 311 Y)','https://www.flycorsair.com/en/company/fleat'],
+  ['FAA — Airplane Flying Handbook FAA-H-8083-3C (tour avion, check-lists, phases de vol)','https://www.faa.gov/regulations_policies/handbooks_manuals/aviation/airplane_handbook'],
+  ['Airbus FCOM / QRH A330 : documents opérateur non publics — séquence reformulée, valeurs [ESTIMÉ]',null]];
+// tour avion : points de l'A350 ramenés aux cotes de l'A330-900 (nez vers −z, mètres)
+const SX=64.0/64.75, SZ=63.66/66.8;
+WALKPTS.a330=WALKPTS.a350.map(p=>[+(p[0]*SX).toFixed(2),+(p[1]*SZ).toFixed(2),p[2].replace('Trent XWB-84','Trent 7000-72').replace('saumon courbé','sharklet'),
+  p[3].replace('soufflante de 22 aubes','soufflante').replace('Saumon courbé (aile en composite)','Sharklet (ailette) en composite').replace('saumon courbé','sharklet')]);
+if(typeof OVH!=='undefined'&&OVH.a320&&!OVH.a330) OVH.a330=Object.assign({},OVH.a320,{t:'A330-900 · PANNEAU PLAFOND (disposition simplifiée, commune Airbus)'});
+if(typeof PED!=='undefined'&&PED.a320&&!PED.a330) PED.a330=PED.a320;
+
+/* ---- missions Corsair : Paris-Orly ⇄ La Réunion (même route pédagogique que l'A350) ---- */
+const RT=[[45.9,6.1,'ALPES'],[41.8,12.25,'ROMA'],[32.1,20.27,'BENGHAZI'],[15.59,32.55,'KHARTOUM'],[8.98,38.8,'ADDIS'],[-1.32,36.93,'NAIROBI'],[-12.8,45.28,'MAYOTTE']];
+const RTb=RT.slice().reverse(), APRON_RUN=()=>({lat:-20.8917,lon:55.5195,hdg:282,elev:20}), APRON_ORY=()=>({lat:48.7290,lon:2.3640,hdg:240,elev:89});
+const M=(key,o)=>{ MISSIONS[key]=Object.assign({fw:true,ac:'a330',livery:'ss'},o); MI_AC[key]='a330'; };
+const CS='Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu\'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. ';
+M('ss-ory-run',{n:'Corsair · Paris-Orly → La Réunion',d:CS+'Airbus A330-900 (Trent 7000). Décollage piste 24 d\'Orly, croisière ≈ FL350 à Mach 0,82, arrivée ILS piste 14 à Roland-Garros (≈ 9 300 km, ≈ 11 h).',start:()=>rwStart('LFPO','24'),dest:'FMEE',destRw:'14',route:RT});
+M('ss-run-ory',{n:'Corsair · La Réunion → Paris-Orly',d:'Airbus A330-900 de Corsair. Décollage piste 12 de Roland-Garros, retour de nuit, arrivée piste 25 à Orly.',start:()=>rwStart('FMEE','12'),dest:'LFPO',destRw:'25',route:RTb});
+M('full-330',{n:'Parcours pilote complet Corsair · Paris-Orly → La Réunion · A330-900',d:CS+'Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent 7000, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l\'Europe et de l\'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.',full:true,dep:'LFPO',depRw:'24',start:APRON_ORY,dest:'FMEE',destRw:'14',route:RT});
+M('full-330-ret',{n:'Parcours pilote complet Corsair · La Réunion → Paris-Orly · A330-900',d:'Corsair, Airbus A330-900. Départ de l\'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.',full:true,dep:'FMEE',depRw:'12',start:APRON_RUN,dest:'LFPO',destRw:'25',route:RTb});
+const _fo=window.FULLOF; window.FULLOF=k=>k==='a330'?'full-330':(_fo?_fo(k):((AC[k]||A).kind==='fw'?'full-fw':'full-rw'));
+
+const _sm=startMission; startMission=function(){ const m=MISSIONS[selMI]; if(selAC==='a330') window.LIVERY=(m&&m.livery)||'ss'; const r=_sm.apply(this,arguments);
+  try{ if(ACK==='a330'&&!MI.full) lsInit(); }catch(e){}
+  try{ if(ACK==='a330'&&MI&&MI.route&&APTS[MI.dest]){ const D=APTS[MI.dest], st=MI.start(); window.FPLN={pts:[[st.lat,st.lon,'']].concat(MI.route.map(p=>p.slice())).concat([[D.lat,D.lon,MI.dest]]),i:1}; } }catch(e){}
+  return r; };
+
+/* ---- étapes : nom, motorisation, Mach ; roulage simplifié là où le plan de roulage n'est pas modélisé ---- */
+function a33(t){ if(typeof t!=='string') return t; return t.replace(/Airbus A320-200|Airbus A320|A320-200|A320/g,'Airbus A330-900').replace(/Mach 0,78/g,'Mach 0,82').replace(/CFM56(-5B)?/g,'Trent 7000')
+  .replace(/ILS 12/g,MI&&MI.dest==='FMEE'?'RNP 12':'ILS 12'); }
+const APRON={FMEE:[-20.8925,55.5195,282],LFPO:[48.7290,2.3640,240]};
+const _sf=stepsFor; stepsFor=function(){ const st=_sf.apply(this,arguments); if(ACK!=='a330') return st;
+  st.forEach(s=>{ s.t=a33(s.t); s.txt=a33(s.txt); (s.items||[]).forEach(it=>{ it[0]=a33(it[0]); });
+    if(s.fly==='taxiOut'&&MI&&MI.dep&&!GN[MI.dep]){ const r=rwStart(MI.dep,MI.depRw), h=r.hdg*D2R, hp=offsetLL(r.lat,r.lon,-80*Math.cos(h)+170*Math.cos(h+Math.PI/2),-80*Math.sin(h)+170*Math.sin(h+Math.PI/2));
+      s.txt='Repoussage terminé, roulage vers le point d\'arrêt de la piste '+MI.depRw+' (plan de roulage détaillé de cet aéroport non modélisé : roulage simplifié [SIMPLIFICATION]). Volets de décollage, auto-frein RTO, puis alignement après l\'autorisation.';
+      const al=s.items.find(it=>/^Alignement/.test(it[0])); s.items=[s.items[0],s.items[1],['Roulage jusqu\'au point d\'arrêt '+MI.depRw,()=>S.onGround&&S.V<1&&gcKm(S.lat,S.lon,hp[0],hp[1])<0.2,()=>{ S.lat=hp[0]; S.lon=hp[1]; S.psi=h; S.V=0; flash('Au point d\'arrêt '+MI.depRw,'am'); }]].concat(al?[al]:[]); }
+    if(s.fly==='taxiIn'&&MI&&!GN[MI.dest]&&APRON[MI.dest]){ const ap=APRON[MI.dest];
+      s.txt='Dégagez la piste, spoilers rentrés, volets 0, STROBE AUTO, LAND OFF, APU START. Roulez vers l\'aire de trafic indiquée par le contrôle (plan de roulage détaillé de cet aéroport non modélisé : roulage simplifié [SIMPLIFICATION]).';
+      s.items=[s.items[0],['Roulage jusqu\'à l\'aire de trafic',()=>S.onGround&&S.V<1&&gcKm(S.lat,S.lon,ap[0],ap[1])<0.25,()=>{ S.lat=ap[0]; S.lon=ap[1]; S.psi=ap[2]*D2R; S.V=0; flash('Arrivé sur l\'aire de trafic','am'); }]]; } });
+  return st; };
+const _lc=lsCalc; lsCalc=function(){ const L=_lc.apply(this,arguments); if(ACK==='a330'&&LS.tow){ const t=LS.tow/1000; LS.vr=Math.round(118+(t-140)*0.27); LS.v1=LS.vr-5; LS.v2=LS.vr+7; LS.vapp=LS.vls+5; LS.trim=(4.5-(LS.cg-25)*0.15).toFixed(1); } return L||LS; };   // formule pédagogique [ESTIMÉ]
+const _ed=engData; engData=function(){ const d=_ed.apply(this,arguments); if(ACK==='a330'&&d) d.ff=Math.round(d.ff*2.2); return d; };   // Trent 7000 ≈ 2,2 × CFM56 [ESTIMÉ]
+if(typeof buildA320==='function'){ const _b=buildA320; buildA320=function(){ const r=_b.apply(this,arguments);
+  try{ if(ACK==='a330'){ document.getElementById('ovh-t').textContent='A330-900 · POSTE COMPLET'; const s=document.getElementById('ovh-s'); if(s&&!s.querySelector('.a33n')) s.insertAdjacentHTML('afterbegin','<b class="a33n">[SIMULÉ] Disposition commune Airbus A320/A330 du simulateur : l\'A330neo réel garde le poste de la famille A330 (6 écrans, ECAM, FCU, MCDU). </b>'); } }catch(e){}
   return r; }; }
 })();
 
@@ -6967,7 +7037,7 @@ function act(id,v){ if(!M) return; let c=findC(id); AU.click();
  LAST=id; LASTV=c.t==='pb'?S[id]:v; if(c.pg){ PAGE=c.pg; pgPrev=''; }
  touch(c.pt||[]); D=M.ev(S); explain(true); paint(true); tourCheck(id,v); }
 function defaultOn(id,prev,v){ const s=S; /* A320 */
- if(AC!=='a320'&&AC!=='a350') return;   // V10.42 : l'A350 reprend le schéma Airbus de l'A320 (APU, démarrage…)
+ if(AC!=='a320'&&AC!=='a350'&&AC!=='a330') return;   // V10.42 : l'A350 reprend le schéma Airbus de l'A320 (APU, démarrage…)
  if(id==='apuStart'){ if(s.apuMaster&&s.apuSt===0&&(s.bat1||s.bat2||s.ext)) s.apuSt=1; }
  if((id==='m1'||id==='m2')){ const i=+id[1]-1; if(s[id]&&!prev&&s.eMode==='IGN'&&s.es[i]===0&&s.n2[i]<10){ s.es[i]=1; s.sf[i]=0; } }
  if(id==='gear'&&s.ground&&v==='UP'){ s.gear='DOWN'; }
@@ -7808,8 +7878,8 @@ const MOD=SYSAT.MOD, mv=(...a)=>SYSAT.moveActor(...a);
 /* ---------- feuille d'équipage et manifeste ---------- */
 const DEF={vol:'AT 123',imm:'F-HTRJ',dep:'KJFK',arr:'LFPG',cdb:'Claire Martin',opl:'Thomas Leroy',cc:'Sarah Benali',pnc2:'Hugo Petit',g2:'Steward',pnc3:'Léa Moreau',g3:'Hôtesse',pnc4:'Inès Faure',g4:'Hôtesse',meca:'Marc Dubois',pax:132,paxl:'DURAND Paul · 3A\nNGUYEN Linh · 3B\nMARTINS Ana · 12C\nKOWALSKI Jan · 18F'};
 // une feuille d'équipage et une liste de passagers PAR APPAREIL (sièges conformes à sa cabine)
-const KEYOF=x=>typeof x==='string'?x:x===442?'b777':x===326?'a350':x===6?'lj60':x===5?'h125':x===12?'s76':x===3?(typeof ACK!=='undefined'&&ACK==='c172'?'c172':'r44'):'a320';
-const PERAC={ a320:{vol:'AT 123',imm:'F-HTRJ',dep:'KJFK',arr:'LFPG',pax:132}, b777:{vol:'AT 975',imm:'F-HTUB',dep:'LFPG',arr:'FMEE',pax:380}, a350:{vol:'AT 350',imm:'F-HTXW',dep:'LFPG',arr:'FMEE',pax:290}, lj60:{vol:'AT 60',imm:'F-HTLJ',dep:'KJFK',arr:'LFPG',pax:4,cc:'',pnc2:'',pnc3:'',pnc4:''},
+const KEYOF=x=>typeof x==='string'?x:x===442?'b777':x===326?'a350':x===352?'a330':x===6?'lj60':x===5?'h125':x===12?'s76':x===3?(typeof ACK!=='undefined'&&ACK==='c172'?'c172':'r44'):'a320';
+const PERAC={ a320:{vol:'AT 123',imm:'F-HTRJ',dep:'KJFK',arr:'LFPG',pax:132}, b777:{vol:'AT 975',imm:'F-HTUB',dep:'LFPG',arr:'FMEE',pax:380}, a350:{vol:'AT 350',imm:'F-HTXW',dep:'LFPO',arr:'FMEE',pax:290}, a330:{vol:'AT 330',imm:'F-HTNO',dep:'LFPO',arr:'FMEE',pax:320}, lj60:{vol:'AT 60',imm:'F-HTLJ',dep:'KJFK',arr:'LFPG',pax:4,cc:'',pnc2:'',pnc3:'',pnc4:''},
   h125:{vol:'AT 125',imm:'F-HTEC',dep:'KJRB',arr:'JFKH',pax:4,opl:'',cc:'',pnc2:'',pnc3:'',pnc4:''}, s76:{vol:'AT 76',imm:'F-HTSK',dep:'KJRB',arr:'JFKH',pax:10,cc:'',pnc2:'',pnc3:'',pnc4:''},
   r44:{vol:'AT 44',imm:'F-HTRB',dep:'KJRB',arr:'JFKH',pax:2,opl:'',cc:'',pnc2:'',pnc3:'',pnc4:''},
   c172:{vol:'F-HTCA',imm:'F-HTCA',dep:'LFPN',arr:'LFPN',pax:1,cc:'',pnc2:'',pnc3:'',pnc4:''} };
@@ -7841,7 +7911,7 @@ const css=document.createElement('style'); css.textContent=`#sacrew{position:fix
 #seatmap svg{max-width:min(560px,100%);height:auto}#seatmap .seat{cursor:pointer}`; document.head.appendChild(css);
 function form(cb,small){ useCrew(small); let m=document.getElementById('sacrew'); if(m) m.remove(); m=document.createElement('div'); m.id='sacrew'; const v=CREW;
  const f=(k,l,t='text',ex='')=>`<label>${l}<input name="${k}" type="${t}" value="${String(v[k]??'').replace(/"/g,'&quot;')}" ${ex}></label>`, g=(k)=>`<select name="${k}">${['Hôtesse','Steward'].map(o=>`<option ${v[k]===o?'selected':''}>${o}</option>`).join('')}</select>`;
- m.innerHTML=`<div class="w"><div class="hd"><b>FEUILLE D'ÉQUIPAGE · MANIFESTE · ${({b777:'777-300ER',a350:'A350-900',a320:'A320',lj60:'LEARJET 60',h125:'H125',s76:'S-76',r44:'R44',c172:'CESSNA 172'})[CKEY]}</b><small>GENERAL DECLARATION / CREW LIST</small><span style="float:right"><button type="button" data-ex="pdf">⬇ PDF</button> <button type="button" data-ex="docx">⬇ Word</button></span></div><div class="bd">
+ m.innerHTML=`<div class="w"><div class="hd"><b>FEUILLE D'ÉQUIPAGE · MANIFESTE · ${({b777:'777-300ER',a350:'A350-900',a330:'A330-900',a320:'A320',lj60:'LEARJET 60',h125:'H125',s76:'S-76',r44:'R44',c172:'CESSNA 172'})[CKEY]}</b><small>GENERAL DECLARATION / CREW LIST</small><span style="float:right"><button type="button" data-ex="pdf">⬇ PDF</button> <button type="button" data-ex="docx">⬇ Word</button></span></div><div class="bd">
   <h4>Vol</h4><div class="g">${f('vol','N° de vol')}${f('imm','Immatriculation')}${f('dep','Départ (OACI)')}${f('arr','Arrivée (OACI)')}</div>
   <h4>Équipage technique</h4><div class="g">${f('cdb','Commandant de bord (CDB)')}${['h125','r44'].includes(CKEY)?'':f('opl',CKEY==='a320'?'Officier pilote de ligne (OPL)':CKEY==='c172'?'Instructeur (FI) ou passager avant':'Copilote')}${f('meca','Mécanicien sol')}</div>
   ${small&&small<100?'':`<h4>Équipage de cabine (PNC)</h4><div class="g">${f('cc','Chef de cabine')}<label>PNC 2 ${g('g2')}<input name="pnc2" value="${v.pnc2}"></label><label>PNC 3 ${g('g3')}<input name="pnc3" value="${v.pnc3}"></label><label>PNC 4 ${g('g4')}<input name="pnc4" value="${v.pnc4}"></label></div>`}
@@ -7865,6 +7935,7 @@ function LAY(small){ const k=small==null?CKEY:KEYOF(small);
   const L={ a320:{n:'A320 · 180 sièges (30 rangs, 3-3) · issues au-dessus de l\'aile rangs 11-12',rows:R('Y',1,30,[['A','B','C'],['D','E','F']],[11,12])},
     b777:{n:'777-300ER · 442 sièges type Air Austral (18 J · 40 W · 384 Y)',rows:[...R('J',1,3,[['A','C'],['D','G'],['H','K']]),...R('W',6,10,[['A','C'],['D','E','F','G'],['H','K']]),...R('Y',20,57,[['A','B','C'],['D','E','F','G'],['H','J','K']],[20,33,47]),{r:58,c:'Y',g:[[],['D','E','F','G'],[]]}]},
     a350:{n:'A350-900 · 326 sièges, configuration type 3 classes [ESTIMÉ] (32 J · 24 W · 270 Y)',rows:[...R('J',1,8,[['A'],['D','G'],['K']]),...R('W',10,12,[['A','C'],['D','E','F','G'],['H','K']]),...R('Y',20,49,[['A','B','C'],['D','E','F'],['H','J','K']],[20,33])]},
+    a330:{n:'A330-900 · 352 sièges, configuration Corsair (20 J · 21 W · 311 Y) [RÉFÉRENCÉ Corsair] ; rangées et issues [ESTIMÉ]',rows:[...R('J',1,5,[['A'],['D','F'],['K']]),...R('W',6,8,[['A','C'],['D','E','F'],['H','K']]),...R('Y',10,43,[['A','B','C'],['D','E','F'],['H','J','K']],[10,30]),{r:44,c:'Y',g:[['A','B','C'],[],['J','K']]}]},
     lj60:{n:'Learjet 60 · 6 sièges club',rows:R('C',1,3,[['A'],['C']])}, h125:{n:'H125 · 5 passagers (1 avant gauche, banquette arrière 4)',rows:[{r:1,c:'P',g:[['A'],[]]},{r:2,c:'P',g:[['A','B'],['C','D']]}]},
     s76:{n:'S-76 · 12 passagers (3 rangs, 2-2)',rows:R('P',1,3,[['A','B'],['C','D']])}, r44:{n:'R44 · 3 passagers (avant gauche, arrière 2)',rows:[{r:1,c:'P',g:[['A'],[]]},{r:2,c:'P',g:[['A'],['B']]}]},
     c172:{n:'Cessna 172 · 3 passagers (avant droit, banquette arrière 2)',rows:[{r:1,c:'P',g:[[],['B']]},{r:2,c:'P',g:[['A'],['B']]}]} };
@@ -8064,6 +8135,17 @@ if(MOD.a320&&!MOD.a350){ MOD.a350=Object.assign({},MOD.a320,{name:'Airbus A350-9
    flight:()=>[Q('Roulage','',{ph:'Roulage',fl:{env:'taxi',tIas:15},d:4}),K('flaps',1,'Volets 1 pour le décollage.'),Q('Alignement','',{ph:'Décollage',fl:{env:'rwy',ias:0,tIas:0},say:[TWRL('Air Trajectoires three five zero, runway two six right, cleared for take-off.','Autorisé au décollage piste 26 droite.')]}),
     K('thr','TOGA','Poussée de décollage (TOGA ; FLEX en exploitation réelle).',[['CDB','Poussée de décollage.']]),Q('Course au décollage','',{fl:{tIas:160,acc:4},w:s=>s.fl.ias>=155,say:[['OPL','V1… Rotate.']]}),K('ground',false,''),Q('Montée','',{ph:'Vol',fl:{env:'air',tAlt:1500,rate:500,tIas:175},w:s=>s.fl.alt>500}),
     K('gear','UP','',[['OPL','Positive climb, gear up.']],s=>s.gp<0.01,'Attendre'),K('thr','CL','Poussée de montée (cran CL).'),K('flaps',0,'Volets rentrés.'),Q('Croisière','Niveau 350, Mach 0,85, ≈ 11 h vers La Réunion.',{fl:{tAlt:35000,rate:2500,tIas:285},w:s=>s.fl.alt>=34900}),
+    Q('Descente et approche ILS 14','',{ph:'Atterrissage',fl:{tAlt:2000,rate:2500,tIas:165},w:s=>s.fl.alt<=2100}),K('gear','DOWN','',[],s=>s.gp>0.99,'Attendre'),K('flaps',4,'Volets FULL.'),K('thr','IDLE',''),
+    Q('Finale et toucher','',{fl:{tAlt:0,rate:700,tIas:145},w:s=>s.fl.alt<=40}),Q('Piste','',{fl:{env:'rwy',alt:0,ias:140,tIas:15,acc:4}}),K('ground',true,''),K('flaps',0,''),Q('Roulage vers le parking','',{fl:{env:'taxi',tIas:12},d:4}),Q('Parking','',{fl:{env:'park',apt:CREW.arr,tIas:0,ias:0},d:2})]}); }
+/* A330-900 (A330neo) Corsair : même déroulé que l'A350, départ d'Orly piste 24 */
+if(MOD.a320&&!MOD.a330){ MOD.a330=Object.assign({},MOD.a320,{name:'Airbus A330-900 (A330neo)',sub:'2 turboréacteurs Rolls-Royce Trent 7000-72 · commandes électriques · schéma de principe commun Airbus : 3 circuits hydrauliques (vert, bleu, jaune), comme l\'A320 [SIMPLIFIÉ]'});
+  const lay=LAY('a330'), X0=200, sx=2.4, ord=(()=>{ const a=lay.all.slice(); let sd=330; const r=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }; for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; })();
+  const xy=id=>{ const r=parseInt(id,10), l=id.replace(/^\d+/,''), row=lay.rows.find(q=>q.r===r); let cols=[]; row.g.forEach((g,gi)=>{ g.forEach(x=>cols.push([x,gi])); }); const n=cols.length, i=cols.findIndex(c=>c[0]===l), gi=cols[i][1];
+    const x=X0+(i-(n-1)/2)*sx+(gi-(row.g.length-1)/2)*1.8; const y=r<=5?92+(r-1)*8:r<=8?136+(r-6)*7:162+(r-10)*7.4; return [x,y]; };
+  generic('a330',{two:true,rx:150,ry:270,cy:300,seat1:[196,60],seat2:[204,60],maxPax:352,paxSeats:ord.map(xy),walkSay:'Soufflantes des Trent 7000, trains à bogie de quatre roues, sharklets (ailettes), empennage, APU : rien à signaler.',
+   flight:()=>[Q('Roulage','',{ph:'Roulage',fl:{env:'taxi',tIas:15},d:4}),K('flaps',1,'Volets 1 pour le décollage.'),Q('Alignement','',{ph:'Décollage',fl:{env:'rwy',ias:0,tIas:0},say:[TWRL('Air Trajectoires three three zero, runway two four, cleared for take-off.','Autorisé au décollage piste 24.')]}),
+    K('thr','TOGA','Poussée de décollage (TOGA ; FLEX en exploitation réelle).',[['CDB','Poussée de décollage.']]),Q('Course au décollage','',{fl:{tIas:160,acc:4},w:s=>s.fl.ias>=155,say:[['OPL','V1… Rotate.']]}),K('ground',false,''),Q('Montée','',{ph:'Vol',fl:{env:'air',tAlt:1500,rate:500,tIas:175},w:s=>s.fl.alt>500}),
+    K('gear','UP','',[['OPL','Positive climb, gear up.']],s=>s.gp<0.01,'Attendre'),K('thr','CL','Poussée de montée (cran CL).'),K('flaps',0,'Volets rentrés.'),Q('Croisière','Niveau 350, Mach 0,82, ≈ 11 h vers La Réunion.',{fl:{tAlt:35000,rate:2500,tIas:285},w:s=>s.fl.alt>=34900}),
     Q('Descente et approche ILS 14','',{ph:'Atterrissage',fl:{tAlt:2000,rate:2500,tIas:165},w:s=>s.fl.alt<=2100}),K('gear','DOWN','',[],s=>s.gp>0.99,'Attendre'),K('flaps',4,'Volets FULL.'),K('thr','IDLE',''),
     Q('Finale et toucher','',{fl:{tAlt:0,rate:700,tIas:145},w:s=>s.fl.alt<=40}),Q('Piste','',{fl:{env:'rwy',alt:0,ias:140,tIas:15,acc:4}}),K('ground',true,''),K('flaps',0,''),Q('Roulage vers le parking','',{fl:{env:'taxi',tIas:12},d:4}),Q('Parking','',{fl:{env:'park',apt:CREW.arr,tIas:0,ias:0},d:2})]}); }
 const heliFlight=(gear,two)=>()=>[K('coll',1,'Décollage en stationnaire.',[['CDB','Paramètres moteur au vert, décollage.']],s=>!s.ground,'Attendre le décollage'),
@@ -9062,6 +9144,7 @@ const M2=(l)=>l.concat(l.filter(c=>c[0]||c[2]).map(c=>[-c[0],c[1],-c[2],c[3],c[4
 const HULL={
  a320:M2([[0,-10,0,12,2.05],[5.75,-6.9,5.75,-1.7,1.3],[3.8,0.4,3.8,1.7,0.55],[0,-15.9,0,-15.2,0.35]]),   // fuselage central (ventre bas) ; on passe sous le nez et sous le cône de queue
  a350:M2([[0,-22,0,19,3.1],[9.4,-12,9.4,-3.8,1.85],[5.3,0.9,5.3,2.5,0.9],[0,-27.3,0,-26.5,0.5]]),   // V10.39 [ESTIMÉ]
+ a330:M2([[0,-21,0,18.1,2.9],[9.3,-11.4,9.3,-3.6,1.8],[5.2,0.9,5.2,2.4,0.85],[0,-26,0,-25.2,0.5]]),   // A330-900 : A350 aux cotes A330 [ESTIMÉ]
  b777:M2([[0,-24,0,22,3.25],[9.75,-12.7,9.75,-3.6,2.05],[5.49,1.0,5.49,4.0,1.0],[0,-29.1,0,-28.3,0.5]]),
  lj60:M2([[0,-8.4,0,8.6,1.0],[0,-9.3,0,-8.4,0.6],[1.0,0.6,3.8,1.2,1.0],[3.8,1.2,6.6,1.7,0.6],[1.65,3.5,1.65,7.6,0.65]]),
  h125:M2([[0,-4.2,0,1.6,1.05],[0,1.6,0,6.6,0.35],[0,6.6,0,7.3,0.45],[1.15,-2.6,1.15,1.6,0.1]]),
@@ -9069,7 +9152,7 @@ const HULL={
  c172:M2([[0,-3.3,0,0.8,0.62],[0,0.8,0,4.6,0.3],[1.25,-0.2,1.25,0.25,0.05],[0,-3.6,0,-3.3,0.25]]),   // fuselage, cône arrière ; jambes de train ; aile haute : on passe dessous
  s76:M2([[0,-6.0,0,3.0,1.15],[0,-6.7,0,-6.0,0.7],[0,3.0,0,8.3,0.45],[0,8.3,0,8.9,0.5],[1.3,0.6,1.3,1.4,0.3],[0,-4.8,0,-4.3,0.3]])
 };
-const RAD={c172:5.5,a320:17.9,b777:32.4,a350:32.4,lj60:6.7,h125:5.4,r44:5.0,s76:6.7};   // demi-envergure / rayon rotor : pour les bâtiments
+const RAD={c172:5.5,a320:17.9,b777:32.4,a350:32.4,a330:32.0,lj60:6.7,h125:5.4,r44:5.0,s76:6.7};   // demi-envergure / rayon rotor : pour les bâtiments
 const MARGIN=0.35;                                          // demi-largeur d'épaules d'un piéton
 function segDist(px,pz,c){ const [x1,z1,x2,z2]=c, dx=x2-x1, dz=z2-z1, L=dx*dx+dz*dz, t=L?Math.max(0,Math.min(1,((px-x1)*dx+(pz-z1)*dz)/L)):0, cx=x1+dx*t, cz=z1+dz*t, d=Math.hypot(px-cx,pz-cz); return [d,px-cx,pz-cz]; }
 function hullHit(mx,mz,k){ let best=null; (HULL[k||ACK]||[]).forEach(c=>{ const [d,nx,nz]=segDist(mx,mz,c), pen=c[4]+MARGIN-d; if(pen>0&&(!best||pen>best.pen)){ const n=d>1e-6?[nx/d,nz/d]:[mx>=0?1:-1,0]; best={pen,n}; } }); return best; }
@@ -9448,7 +9531,7 @@ window.BRAND={set,get on(){ return ON; },tx};
    le parcours Germanwings au FL380 n'a pas de sens pour un avion non pressurisé ou un hélicoptère. */
 (function(){
 if(typeof SCNS==='undefined') return;
-const NM={a320:'A320',b777:'Boeing 777',a350:'A350-900',lj60:'Learjet 60',c172:'Cessna 172',h125:'H125',r44:'R44',s76:'S-76'};
+const NM={a320:'A320',b777:'Boeing 777',a350:'A350-900',a330:'A330-900',lj60:'Learjet 60',c172:'Cessna 172',h125:'H125',r44:'R44',s76:'S-76'};
 const clone=(id,ac,o)=>{ const b=SCNS.find(s=>s.id===id); if(!b||SCNS.find(s=>s.id===id+'@'+ac)) return; SCNS.push(Object.assign({},b,{id:id+'@'+ac,ac,name:b.name.replace(/A320-?200|A320/g,NM[ac])+(/A320/.test(b.name)?'':' · '+NM[ac])},o||{})); };
 
 /* --- pannes propres au Cessna 172 (aussi dans le panneau « Pannes ») --- */
@@ -9482,13 +9565,15 @@ const ljBase=SCNS.find(s=>s.id==='F-LJENG')||{};
 ['F-FIRE','F-DEPRESS','F-ELEC','F-ICE','F-TCAS','F-FUEL','GW-SEC','GW-ROUTE'].forEach(id=>clone(id,'b777'));
 /* --- V10.39 : A350-900, mêmes systèmes modélisés que l'A320 : tous les scénarios fictifs de l'A320 --- */
 ['F-FIRE','F-DEPRESS','F-ELEC','F-ICE','F-TCAS','F-FUEL','GW-SEC','GW-ROUTE'].forEach(id=>clone(id,'a350'));
+/* --- A330-900 (A330neo) : mêmes systèmes modélisés que l'A320 : tous les scénarios fictifs de l'A320 --- */
+['F-FIRE','F-DEPRESS','F-ELEC','F-ICE','F-TCAS','F-FUEL','GW-SEC','GW-ROUTE'].forEach(id=>clone(id,'a330'));
 /* --- fuite carburant : Learjet 60 --- */
 clone('F-FUEL','lj60',{expected:'Reconnaître l\'écart carburant, prévenir le contrôle, se dérouter vers le terrain le plus proche.'});
 
 /* --- impact d'oiseaux / double perte de poussée (fictif, d'après US 1549) : 777, Learjet 60, Cessna 172 --- */
 const birdStart=()=>{ const p=offsetLL(APTS.KLGA.lat,APTS.KLGA.lon,4.5*1609*Math.cos(337*D2R),4.5*1609*Math.sin(337*D2R)); return {lat:p[0],lon:p[1],hdg:315,elev:6}; };
 const birdEval=L=>{ const d=L.ditch; return [['MAYDAY transmis',!!L.mayday,L.mayday?'oui':'non'],['Issue',!!(d&&!/rupture/.test(L.out||''))||L.out==='atterrissage',L.out||'—'],['Train rentré à l\'amerrissage',d?!d.gear:null,d?(d.gear?'SORTI':'rentré'):'—']]; };
-[['b777',250000,215,2818],['a350',230000,210,2818],['lj60',9000,200,2818],['c172',1000,85,2000]].forEach(([ac,m,kt,ft])=>{ if(SCNS.find(s=>s.id==='BIRDS@'+ac)) return;
+[['b777',250000,215,2818],['a350',230000,210,2818],['a330',210000,205,2818],['lj60',9000,200,2818],['c172',1000,85,2000]].forEach(([ac,m,kt,ft])=>{ if(SCNS.find(s=>s.id==='BIRDS@'+ac)) return;
   SCNS.push({id:'BIRDS@'+ac,cat:'A',ac,name:'Impact d\'oiseaux au départ de LaGuardia — '+(ac==='c172'?'panne moteur':'double perte de poussée')+' (fictif, d\'après US 1549) · '+NM[ac],
     context:'Variante fictive du vol US 1549 transposée sur '+NM[ac]+' : mêmes lieu et altitude, l\'avion et ses performances changent. La reconstitution historique fidèle reste sur A320.',
     wx:'Jour, vent 290°/8 kt [ESTIMÉ].',phase:'Montée initiale au nord-ouest de LaGuardia, '+ft+' ft.',triggers:'t = 0 : ingestion d\'oiseaux.',fails:ac==='c172'?'Panne moteur.':'Perte de poussée des deux moteurs.',
@@ -9532,13 +9617,13 @@ clone('F-R44','h125',{name:'H125 — panne de génératrice de nuit',fails:'Voya
 clone('F-R44','s76',{name:'S-76 — perte d\'une génératrice de nuit',init(){ SCN.trig=[{t:60,f:()=>failSet('genGA0',true)}]; },fails:'Une génératrice sur deux : charge à surveiller.',expected:'Constater, délester si besoin, poursuivre sur la génératrice restante.'});
 
 /* --- menu : cartes de scénarios avec un bouton par appareil compatible --- */
-const CARD={'sc-1549':{acs:['a320','b777','a350','lj60','c172'],id:{a320:'US1549',b777:'BIRDS@b777',a350:'BIRDS@a350',lj60:'BIRDS@lj60',c172:'BIRDS@c172'},d:'Amerrissage sur l\'Hudson (2009) : reconstitution guidée sur A320 ; variante fictive (mêmes lieu et altitude) sur les autres avions.'},
-  'sc-9525':{acs:['a320','b777','a350'],id:{a320:'GW-ROUTE',b777:'GW-ROUTE@b777',a350:'GW-ROUTE@a350'}},
-  'sc-dep':{acs:['a320','b777','a350','lj60'],id:{a320:'F-DEPRESS',b777:'F-DEPRESS@b777',a350:'F-DEPRESS@a350',lj60:'LJ-DEP'},n:'Scénario fictif · dépressurisation en croisière',d:'Perte de pressurisation en altitude : masques, descente d\'urgence, MAYDAY.'},
-  'sc-fict':{acs:['a320','b777','a350','lj60','c172'],id:{a320:'F-FUEL',b777:'F-FUEL@b777',a350:'F-FUEL@a350',lj60:'F-FUEL@lj60',c172:'C-FUEL'},n:'Scénario fictif · fuite carburant'},
-  'sc-eng':{acs:['lj60','c172','h125','r44','s76','b777','a350','a320'],id:{a320:'F-FIRE',b777:'F-FIRE@b777',a350:'F-FIRE@a350',lj60:'LJ-FIRE',c172:'C-EFATO',h125:'F-H125',r44:'F-H125@r44',s76:'F-S76'},n:'Scénario fictif · panne moteur au décollage',d:'Feu ou panne moteur juste après le décollage, sur chaque appareil : procédure propre au type (feu moteur sur avion de ligne, panne au décollage sur monomoteur, autorotation sur hélicoptère).'},
-  'sc-elec':{acs:['a320','b777','a350','lj60','c172','h125','r44','s76'],id:{a320:'F-ELEC',b777:'F-ELEC@b777',a350:'F-ELEC@a350',lj60:'F-LJGEN',c172:'C-ALT',h125:'F-R44@h125',r44:'F-R44',s76:'F-R44@s76'},n:'Scénario fictif · panne électrique',d:'Perte de génératrice(s) ou d\'alternateur : reconnaître, délester, rejoindre un terrain.'},
-  'sc-ice':{acs:['a320','b777','a350','lj60','c172'],id:{a320:'F-ICE',b777:'F-ICE@b777',a350:'F-ICE@a350',lj60:'LJ-ICE',c172:'C-ICE'},n:'Scénario fictif · givrage',d:'Sonde Pitot non réchauffée sur avion de ligne ; givrage du carburateur sur le Cessna 172.'}};
+const CARD={'sc-1549':{acs:['a320','b777','a350','a330','lj60','c172'],id:{a320:'US1549',b777:'BIRDS@b777',a350:'BIRDS@a350',a330:'BIRDS@a330',lj60:'BIRDS@lj60',c172:'BIRDS@c172'},d:'Amerrissage sur l\'Hudson (2009) : reconstitution guidée sur A320 ; variante fictive (mêmes lieu et altitude) sur les autres avions.'},
+  'sc-9525':{acs:['a320','b777','a350','a330'],id:{a320:'GW-ROUTE',b777:'GW-ROUTE@b777',a350:'GW-ROUTE@a350',a330:'GW-ROUTE@a330'}},
+  'sc-dep':{acs:['a320','b777','a350','a330','lj60'],id:{a320:'F-DEPRESS',b777:'F-DEPRESS@b777',a350:'F-DEPRESS@a350',a330:'F-DEPRESS@a330',lj60:'LJ-DEP'},n:'Scénario fictif · dépressurisation en croisière',d:'Perte de pressurisation en altitude : masques, descente d\'urgence, MAYDAY.'},
+  'sc-fict':{acs:['a320','b777','a350','a330','lj60','c172'],id:{a320:'F-FUEL',b777:'F-FUEL@b777',a350:'F-FUEL@a350',a330:'F-FUEL@a330',lj60:'F-FUEL@lj60',c172:'C-FUEL'},n:'Scénario fictif · fuite carburant'},
+  'sc-eng':{acs:['lj60','c172','h125','r44','s76','b777','a350','a330','a320'],id:{a320:'F-FIRE',b777:'F-FIRE@b777',a350:'F-FIRE@a350',a330:'F-FIRE@a330',lj60:'LJ-FIRE',c172:'C-EFATO',h125:'F-H125',r44:'F-H125@r44',s76:'F-S76'},n:'Scénario fictif · panne moteur au décollage',d:'Feu ou panne moteur juste après le décollage, sur chaque appareil : procédure propre au type (feu moteur sur avion de ligne, panne au décollage sur monomoteur, autorotation sur hélicoptère).'},
+  'sc-elec':{acs:['a320','b777','a350','a330','lj60','c172','h125','r44','s76'],id:{a320:'F-ELEC',b777:'F-ELEC@b777',a350:'F-ELEC@a350',a330:'F-ELEC@a330',lj60:'F-LJGEN',c172:'C-ALT',h125:'F-R44@h125',r44:'F-R44',s76:'F-R44@s76'},n:'Scénario fictif · panne électrique',d:'Perte de génératrice(s) ou d\'alternateur : reconnaître, délester, rejoindre un terrain.'},
+  'sc-ice':{acs:['a320','b777','a350','a330','lj60','c172'],id:{a320:'F-ICE',b777:'F-ICE@b777',a350:'F-ICE@a350',a330:'F-ICE@a330',lj60:'LJ-ICE',c172:'C-ICE'},n:'Scénario fictif · givrage',d:'Sonde Pitot non réchauffée sur avion de ligne ; givrage du carburateur sur le Cessna 172.'}};
 if(!SCNS.find(s=>s.id==='F-LJGEN')) SCNS.push(Object.assign({},SCNS.find(s=>s.id==='F-R44'),{id:'F-LJGEN',ac:'lj60',name:'Learjet 60 — perte des deux génératrices de nuit',base:'jfk-cdg',context:'Croisière de nuit, les deux génératrices lâchent.',triggers:'t = 60 s : génératrices 1 et 2.',fails:'Batteries seules.',init(){ SCN.trig=[{t:60,f:()=>{ failSet('genGA0',true); failSet('genGA1',true); }}]; },expected:'Délester, descendre et se poser avant l\'épuisement des batteries.'}));
 Object.keys(CARD).forEach(k=>{ const c=CARD[k]; if(!MISSIONS[k]) MISSIONS[k]={n:c.n||k,d:c.d||''}; const m=MISSIONS[k]; m.soon=false; m.acs=c.acs; if(c.n) m.n=c.n; if(c.d) m.d=c.d; if(typeof MI_AC!=='undefined') delete MI_AC[k]; });
 const goB=document.getElementById('go'); if(goB){ const _go=goB.onclick; goB.onclick=function(){ const c=CARD[selMI]; if(c){ const id=c.id[selAC]||c.id[c.acs[0]]; if(SCNS.find(s=>s.id===id)){ document.getElementById('menu').hidden=true; paused=false; scnStart(id); try{ SCN.view='run'; scnOpen(true,'run'); }catch(e){} return; } } return _go&&_go.apply(this,arguments); }; }
@@ -9754,8 +9839,8 @@ function box(par,w,h,d,mat,x,y,z,rx,ry,rz){ const b=new THREE.Mesh(new THREE.Box
 // montant oblique entre deux points (repère du poste)
 function post(par,a,b,t,mat){ const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), d=B.clone().sub(A), m=new THREE.Mesh(new THREE.BoxGeometry(t,d.length(),t*0.8),mat); m.position.copy(A).add(B).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); par.add(m); return m; }
 function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; const e=A.eye, cx=-e[0], g=new THREE.Group(); g.position.set(e[0],e[1],e[2]); G.add(g);
-  const air=k==='a320'||k==='b777'||k==='a350', boe=k==='b777';
-  if(air||k==='lj60'||k==='s76'){ const W=k==='b777'?1.45:k==='a350'?1.4:k==='a320'?1.3:k==='s76'?0.95:0.85, top=k==='lj60'?0.28:0.34, gz=k==='lj60'?-0.78:-0.95;
+  const air=k==='a320'||k==='b777'||k==='a350'||k==='a330', boe=k==='b777';
+  if(air||k==='lj60'||k==='s76'){ const W=k==='b777'?1.45:k==='a350'||k==='a330'?1.4:k==='a320'?1.3:k==='s76'?0.95:0.85, top=k==='lj60'?0.28:0.34, gz=k==='lj60'?-0.78:-0.95;
     const col=boe?0x4a443e:k==='lj60'?0x3b3e43:k==='s76'?0x3d4146:0x56616c, frame=M(boe?0x2e2a27:0x24282c), glare=M(col), sill=M(boe?0x5a534c:0x66707a);
     const P3=!!(window.P3D&&P3D.on); /* V10.41 (F25) : poste 3D → casquette moins profonde, FCU sur sa face avant */
     box(g,2*W,0.10,P3?0.24:0.45,glare,cx,-0.30,P3?gz-0.10:gz);                                                           // casquette
@@ -9783,7 +9868,7 @@ function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; co
 /* V10.38 (F4) : poste plus détaillé, sur ce qui est réellement visible au-dessus de la planche 2D : siège et commandes du copilote,
    pare-soleil, rails de fenêtre, console latérale, cloison arrière avec porte du poste, panneaux de disjoncteurs, boîte à masque à oxygène.
    Formes simplifiées et originales, cotes [ESTIMÉ]. */
-function detail(g,k,cx){ const air=k==='a320'||k==='b777'||k==='a350', boe=k==='b777', heli=k==='h125'||k==='r44'||k==='s76', small=k==='c172'||k==='r44'||k==='h125';
+function detail(g,k,cx){ const air=k==='a320'||k==='b777'||k==='a350'||k==='a330', boe=k==='b777', heli=k==='h125'||k==='r44'||k==='s76', small=k==='c172'||k==='r44'||k==='h125';
   const seat=M(boe?0x3a3632:k==='c172'?0x6b5d4c:k==='r44'?0x5a4a3a:0x2f3640), seatL=M(boe?0x4a453f:0x3c4552), dk=M(0x1a1c1f), mid=M(boe?0x4a443e:0x56616c), pale=M(0xc9ced3);
   const half=air?(boe?0.62:0.55):k==='lj60'?0.42:k==='s76'?0.48:k==='c172'?0.3:0.36, xo=2*cx;                // x du copilote (symétrique du pilote)
   const back=heli||k==='c172'?0.35:0.55, hz=0.32;
@@ -9797,7 +9882,7 @@ function detail(g,k,cx){ const air=k==='a320'||k==='b777'||k==='a350', boe=k==='
   if(air||k==='lj60'){ [-1,1].forEach(s=>{ const xs=cx+s*(air?(boe?1.42:1.27):0.82); box(g,0.03,0.03,0.9,dk,xs,0.16,-0.25); box(g,0.04,0.12,0.04,pale,xs-s*0.03,0.05,-0.05); });
     // console latérale (tiroir à cartes, tiller du côté pilote, mini-manche sur A320)
     box(g,0.28,0.1,0.9,mid,cx-(air?(boe?1.15:1.0):0.6),-0.62,-0.25); box(g,0.28,0.1,0.9,mid,cx+(air?(boe?1.15:1.0):0.6),-0.62,-0.25);
-    if(k==='a320'||k==='a350'){ [-1,1].forEach(s=>{ const xs=cx+s*0.92;   /* V10.41 : l'A350 a des mini-manches, comme l'A320 */ box(g,0.05,0.16,0.05,dk,xs,-0.5,-0.35); box(g,0.06,0.05,0.07,dk,xs,-0.41,-0.36); }); }   // mini-manches
+    if(k==='a320'||k==='a350'||k==='a330'){ [-1,1].forEach(s=>{ const xs=cx+s*0.92;   /* V10.41 : l'A350 a des mini-manches, comme l'A320 */ box(g,0.05,0.16,0.05,dk,xs,-0.5,-0.35); box(g,0.06,0.05,0.07,dk,xs,-0.41,-0.36); }); }   // mini-manches
     else { [0,xo].forEach(x=>{ box(g,0.04,0.32,0.04,dk,x,-0.62,-0.62); box(g,0.34,0.05,0.05,dk,x,-0.44,-0.62); }); }      // manches (777, Learjet)
     // cloison arrière : porte du poste, panneau de disjoncteurs, siège observateur replié
     const rz=air?1.25:0.95; box(g,2*Math.abs(cx)+(air?2.4:1.6),1.9,0.05,M(boe?0x4a453f:0x59636d),cx,-0.2,rz);
@@ -9836,7 +9921,7 @@ function spr(t,col){ const cv=document.createElement('canvas'), g=cv.getContext(
 // éléments de l'appareil (repère modèle : x à droite, y vers le haut depuis l'axe du fuselage, z vers l'arrière)
 function parts(k){ const e=(AC[k]&&AC[k].ext)||{len:30,span:30}, L=e.len, W=e.span/2, y0=-(AC[k]?AC[k].yOff:2), rw=AC[k]&&AC[k].kind==='rw';
   if(rw){ const top=k==='r44'?1.4:k==='s76'?1.9:1.6; return {rotor:[0,top+0.4,0],tail:[0,0.6,L*0.47],trotor:[0.3,0.8,L*0.5],skid:[0,y0+0.2,0],eng:[0,top-0.2,0.9],cock:[0,0.3,-L*0.3],gear:[0,y0+0.3,-0.5]}; }
-  const nose=-L/2, tail=L/2, jetW=k==='b777'?W*0.31:k==='a350'?W*0.29:k==='a320'?W*0.34:0; return {
+  const nose=-L/2, tail=L/2, jetW=k==='b777'?W*0.31:k==='a350'||k==='a330'?W*0.29:k==='a320'?W*0.34:0; return {
     nose:[0,0.2,nose+0.4], cock:[0,0.8,nose+L*0.08], wingL:[-W*0.8,0.2,-L*0.02], wingR:[W*0.8,0.2,-L*0.02], flapL:[-W*0.5,0.0,L*0.04], flapR:[W*0.5,0.0,L*0.04],
     ailL:[-W*0.9,0.1,L*0.05], spoil:[-W*0.42,0.35,L*0.02], engL:k==='lj60'?[-1.1,0.4,L*0.28]:k==='c172'?[0,0,nose+0.3]:[-jetW,-1.4,-L*0.1], engR:k==='lj60'?[1.1,0.4,L*0.28]:null,
     gearN:[0,y0+0.6,nose+L*0.12], gearM:[k==='c172'?1.25:W*0.12,y0+0.7,L*0.02], elev:[W*0.18,L*0.04,tail-L*0.04], rud:[0,L*0.16,tail-L*0.03], land:[-W*0.25,-0.5,-L*0.06], bcn:[0,1.1,-L*0.05], apu:[0,0.6,tail]}; }
@@ -10608,6 +10693,7 @@ const KEY='pt-rt-save-v1', MAXAGE=72*3600e3;
 const REF={
   'full-777-af':{min:660,txt:'Air France AF652 Paris-CDG → La Réunion, Boeing 777-300ER : départ 18 h 00, arrivée 08 h 00 (heure locale) = 11 h 00',src:'FlightStats, vol AF652, horaires de novembre 2026'},
   'full-350':{min:660,txt:'French bee, Paris-Orly → La Réunion en A350 : vol direct d\'environ 11 h [RÉFÉRENCÉ]',src:'Air Journal, programme French bee hiver 2025-2026 (durée d\'un vol direct Paris – La Réunion ≈ 11 h)'},
+  'full-330':{min:660,txt:'Corsair, Paris-Orly → La Réunion en A330neo : vol direct d\'environ 11 h [RÉFÉRENCÉ]',src:'Air Journal, programme Corsair 2025-2026 (durée d\'un vol direct Paris – La Réunion ≈ 11 h)'},
   'full-fw':{min:435,txt:'Vols réguliers New York JFK → Paris-CDG : 7 h 15 à 7 h 25 (Air France AF1)',src:'FlightMapper, vol Air France AF 1 JFK → CDG'},
   'full-rw':{min:7.5,range:[5,10],kind:'flight',txt:'Hélicoptère Manhattan → JFK : environ 5 à 10 min de vol selon l\'itinéraire',src:'Blade, « How do you get from Manhattan to JFK by helicopter? »'},
   'full-c172':{min:7,range:[6,8],kind:'flight',txt:'Tour de piste à Toussus en Cessna 172 : environ 6 à 8 min [ESTIMÉ], ordre de grandeur courant en école',src:'[ESTIMÉ] — pas de source officielle'}};
@@ -11012,7 +11098,8 @@ if(typeof scene==='undefined'||typeof THREE==='undefined'||typeof placeCamera!==
 const G=new THREE.Group(); G.visible=false; scene.add(G); let built=null, mats=[], CAM=null;
 const D={ // largeur et hauteur intérieures (m), pas des rangs par classe (m), largeur de siège par classe (m), sièges des pilotes dans la cabine
  a320:{src:'largeur 3,70 m [RÉFÉRENCÉ Airbus, famille A320] ; hauteur et pas des sièges [ESTIMÉ]',w:3.70,h:2.22,lead:2.6,pitch:{Y:0.76},sw:{Y:0.46},bins:true,col:0x2f4b6e},
- a350:{src:'largeur 5,61 m [RÉFÉRENCÉ Airbus] ; hauteur, pas et plan de cabine [ESTIMÉ]',w:5.61,h:2.42,lead:2.8,pitch:{J:1.9,W:0.97,Y:0.79},sw:{J:0.62,W:0.48,Y:0.45},bins:true,col:0x2d3f57},   // largeur de cabine A350 5,61 m [RÉFÉRENCÉ Airbus], le reste [ESTIMÉ]
+ a350:{src:'largeur 5,61 m [RÉFÉRENCÉ Airbus] ; hauteur, pas et plan de cabine [ESTIMÉ]',w:5.61,h:2.42,lead:2.8,pitch:{J:1.9,W:0.97,Y:0.79},sw:{J:0.62,W:0.48,Y:0.45},bins:true,col:0x2d3f57},
+ a330:{src:'largeur de cabine 5,28 m [RÉFÉRENCÉ Airbus, famille A330] ; plan Corsair 20 J · 21 W · 311 Y [RÉFÉRENCÉ Corsair] ; hauteur et pas [ESTIMÉ] (Eco+ 34 pouces [RÉFÉRENCÉ Corsair])',w:5.28,h:2.4,lead:2.8,pitch:{J:1.95,W:0.97,Y:0.79},sw:{J:0.62,W:0.48,Y:0.44},bins:true,col:0x1d2a5c},   // largeur de cabine A350 5,61 m [RÉFÉRENCÉ Airbus], le reste [ESTIMÉ]
  b777:{src:'largeur 5,87 m (19 ft 3 in) [RÉFÉRENCÉ Economy Class & Beyond, 2014] ; hauteur et pas [ESTIMÉ]',w:5.87,h:2.45,lead:3.0,pitch:{J:1.55,W:0.97,Y:0.79},sw:{J:0.62,W:0.5,Y:0.45},bins:true,col:0x34465a},
  lj60:{src:'largeur 1,80 m (5 ft 11 in), hauteur 1,75 m (5 ft 9 in), longueur 5,38 m [RÉFÉRENCÉ Magellan Jets]',w:1.80,h:1.75,lead:1.6,pitch:{C:1.25},sw:{C:0.56},col:0xb9a88c},
  s76:{src:'dimensions [ESTIMÉ] (sources publiques contradictoires, non retenues)',w:1.90,h:1.35,lead:1.3,pitch:{P:0.95},sw:{P:0.48},col:0x4b5560},
@@ -11085,7 +11172,7 @@ function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; co
     [-1,1].forEach(s=>{ const bm=SH(0xf4f5f6); bm[s>0?1:0]=M(0xffffff,bt); box(g,0.62,0.42,len-0.8,bm,s*(W/2-0.31),floor+H-0.36,zc);   // coffres à bagages : trappes et loquets côté allée
       const pm=SH(0xe3e6e9); pm[3]=M(0xffffff,pt); box(g,0.5,0.04,len-0.8,pm,s*(W/2-0.3),floor+H-0.59,zc);                                   // rampe passagers (liseuses, appel, consignes)
       box(g,0.02,0.02,len-0.8,M(0xbfe3ff,null,true),s*(W/2-0.64),floor+H-0.58,zc); });   // coffres à bagages, rampe lumineuse
-    if(k==='b777'||k==='a350') box(g,1.6,0.38,len-6,M(0xf4f5f6),0,floor+H-0.3,zc+1);                            // coffres centraux (777)
+    if(k==='b777'||k==='a350'||k==='a330') box(g,1.6,0.38,len-6,M(0xf4f5f6),0,floor+H-0.3,zc+1);                            // coffres centraux (777)
     box(g,W*0.5,1.9,0.9,M(0xffffff,galleyTex()),-W*0.22,floor+0.95,z0-0.85);                                       // office avant (galley)
     box(g,0.9,1.9,0.9,M(0xa7b0b8),W*0.3,floor+0.95,z0-0.85); box(g,0.06,0.9,0.04,dark,W*0.3-0.3,floor+1.0,z0-0.39);   // toilettes avant
     box(g,W*0.6,1.9,0.8,M(0xffffff,galleyTex()),0,floor+0.95,zEnd+0.7); }
@@ -11165,7 +11252,7 @@ function defaults(){ const w=WB[ACK]||{}, AL_=typeof AL==='function'&&AL(), dep=
   let km=0; const TJ=(()=>{ try{ return window.TRAJET&&TRAJET(); }catch(e){ return null; } })(); if(TJ&&TJ.km>0.5) km=TJ.km; else try{ const F=window.FPLN; if(F&&F.pts&&F.pts.length>1){ for(let i=1;i<F.pts.length;i++) km+=gcKm(F.pts[i-1][0],F.pts[i-1][1],F.pts[i][0],F.pts[i][1]); } else km=LS.dist||0; }catch(e){ km=LS.dist||0; }
   let q=1013, t=15, wd=0, ws=0; try{ const m=WXS.met[dep]; if(m){ q=m.q||m.qnh||1013; t=m.t!=null?m.t:(m.temp!=null?m.temp:15); wd=m.dir||0; ws=m.spd||0; } }catch(e){}
   let rwh=0; try{ rwh=Math.round(rwStart(dep,MI.depRw).hdg); }catch(e){}
-  const elev=APTS[dep]?Math.round(APTS[dep].elev*3.281):0, mach={a320:0.78,b777:0.84,a350:0.85,lj60:0.78}[ACK]||0;
+  const elev=APTS[dep]?Math.round(APTS[dep].elev*3.281):0, mach={a320:0.78,b777:0.84,a350:0.85,a330:0.82,lj60:0.78}[ACK]||0;   // A330neo Mach 0,82 [ESTIMÉ]
   return {dep,dest,AL:AL_,d:Math.round(km/1.852),elev,q,t,fl:AL_?350:ACK==='lj60'?410:65,mach,tas:w.gs||100,isad:0,wc:0,ff:w.burn||30,taxi:w.taxi||0,alt:w.alt||0,res:w.res30||0,extra:LS.extra||0,cap:w.fuelMax||0,
     dow:w.dow||0,pax:LS.pax!=null?LS.pax:(w.pax||0),stdPax:w.stdPax||84,bag:LS.bag!=null?LS.bag:(w.bag||0),cargo:LS.cargo!=null?LS.cargo:(w.cargo||0),mzfw:w.mzfw||0,mtow:w.mtow||0,mlw:w.mlw||0,
     rwh,wd,ws,etd:'17:00',vga:140}; }
@@ -11265,6 +11352,9 @@ const DATA={
  a320:{fam:'airbus', st:'[ESTIMÉ] disposition générale Airbus A320 : 6 écrans identiques (PFD et ND de chaque pilote, E/WD au centre, SD en dessous), casquette avec FCU, mini-manches latéraux',
    s:0.185, y:-0.47, face:[2.1,-0.355,-0.82], z:-1.0, col:'#5a6670',
    scr:[['pfd',-0.47],['nd',-0.26],['ewd',0],['sd',0,-0.675],['nd2',0.26],['pfd2',0.47]], gear:0.2, stby:-0.14},
+ a330:{fam:'airbus', st:'[ESTIMÉ] poste de la famille A330 (A330neo) : même disposition générale que l\'A320 — 6 écrans identiques (PFD et ND de chaque pilote, E/WD au centre, SD en dessous), casquette avec FCU, mini-manches latéraux',
+   s:0.185, y:-0.47, face:[2.1,-0.355,-0.82], z:-1.0, col:'#5a6670',
+   scr:[['pfd',-0.47],['nd',-0.26],['ewd',0],['sd',0,-0.675],['nd2',0.26],['pfd2',0.47]], gear:0.2, stby:-0.14},
  a350:{fam:'airbus', st:'[RÉFÉRENCÉ Leeham News 2015] 6 grands écrans identiques, 2 écrans OIS (documentation) sur les côtés, 2 KCCU ; répartition PFD + OIS / ND + profil vertical / E/WD / SD [ESTIMÉ], à confirmer sur une source constructeur',
    w:0.22, h:0.29, y:-0.52, face:[2.3,-0.355,-0.97], z:-1.02, col:'#55606b',
    scr:[['out',-0.6],['in',-0.36],['ewd',0],['sd',0,-0.82],['in2',0.36],['out2',0.6]], gear:0.2, stby:null},
@@ -11291,7 +11381,7 @@ function regions(){ const cv=CK.cv, d=cv.width/(CK.w||1), Wc=CK.w, Hc=CK.h; if(!
   const o={pfd:R(X(0),y0,s,s),nd:R(X(1),y0,s,s),nd2:R(X(3),y0,s,s),pfd2:R(X(4),y0,s,s),panel:[0,0,cv.width,cv.height]};
   if(AIR()){ const sc=Math.min(s,(Hc-y0-10)/2), x0=X(2)+(s-sc)/2; o.ewd=R(x0,y0,sc,sc); o.sd=R(x0,y0+sc+4,sc,sc); } else o.ewd=R(X(2),y0,s,s);
   return o; }
-function AIR(){ return ['a320','b777','a350'].includes(ACK); }
+function AIR(){ return ['a320','b777','a350','a330'].includes(ACK); }
 
 /* ---------- construction ---------- */
 const P=new THREE.Group(); P.visible=false; scene.add(P);
@@ -11325,7 +11415,7 @@ function faceTex(D,k){ const [fw,yt,yb]=D.face, fh=yt-yb, px=720/fh; return tex(
   g.fillStyle='#ffffff30'; g.font='500 12px Inter,sans-serif'; g.textAlign='left'; g.fillText('Poste simplifié · '+(DATA[k].st.match(/^\[[^\]]+\]/)||[''])[0],12,h-12); }); }
 
 /* ---------- F30 : poste FERMÉ (plus de « vide » vers le sol) et vrai panneau plafond ---------- */
-const ENC={a320:{W:1.3,rz:1.25,fy:-1.12,top:0.34},a350:{W:1.4,rz:1.25,fy:-1.12,top:0.34},b777:{W:1.45,rz:1.25,fy:-1.12,top:0.34},lj60:{W:0.85,rz:0.95,fy:-0.98,top:0.28},
+const ENC={a320:{W:1.3,rz:1.25,fy:-1.12,top:0.34},a350:{W:1.4,rz:1.25,fy:-1.12,top:0.34},a330:{W:1.4,rz:1.25,fy:-1.12,top:0.34},b777:{W:1.45,rz:1.25,fy:-1.12,top:0.34},lj60:{W:0.85,rz:0.95,fy:-0.98,top:0.28},
   s76:{W:0.95,rz:0.95,fy:-1.0,top:0.34},c172:{W:0.58,rz:0.62,fy:-0.92,top:0.34},h125:{W:0.72,rz:0.6,fy:-1.0,top:0.42,heli:1},r44:{W:0.62,rz:0.55,fy:-0.95,top:0.42,heli:1}};
 function ovhTex(fam){ const boe=fam==='boeing'; return tex(1024,768,(q,w,h)=>{ const bg=boe?'#3e3934':fam==='ga'?'#2a2c2f':'#4c5660'; q.fillStyle=bg; q.fillRect(0,0,w,h);
   const MOD=fam==='airbus'?['ADIRS','FLT CTL','ELEC','HYD','FUEL','AIR COND','ANTI ICE','APU','CABIN PRESS','EXT LT','INT LT','ENG','FIRE','CALLS','SIGNS','WIPER']:boe?['IRS','ELEC','HYD','FUEL','BLEED AIR','PRESS','ANTI-ICE','APU','ENG START','LIGHTS','FIRE','WIPERS','EEC','CARGO','PASS SIGNS','CVR']
@@ -11388,7 +11478,7 @@ function build(k){ while(P.children.length) P.remove(P.children[0]); mats=[]; HI
     outline(hit(g,0.46,0.06,0.25,cx,-0.66,z+0.32,(D.fam==='boeing'?'CDU':'MCDU')+' (ordinateur de gestion du vol) — ouvre le pédestal','ped'));
     outline(hit(g,0.3,0.16,0.2,cx,-0.62,z+0.55,'Manettes de poussée — ouvre le pédestal (poussée, volets, aérofreins)','ped'));
     outline(hit(g,0.46,0.06,0.22,cx,-0.66,z+0.8,'Boîtier radio (RMP) — ouvre la radio et le contrôle aérien','atc'));
-    if(k==='a320'||k==='a350') [-1,1].forEach(s=>outline(hit(g,0.09,0.2,0.12,cx+s*0.92,-0.48,-0.35,'Mini-manche (tangage et roulis) — ouvre l\'aide des commandes','help')));
+    if(k==='a320'||k==='a350'||k==='a330') [-1,1].forEach(s=>outline(hit(g,0.09,0.2,0.12,cx+s*0.92,-0.48,-0.35,'Mini-manche (tangage et roulis) — ouvre l\'aide des commandes','help')));
     else [0,2*cx].forEach(x=>outline(hit(g,0.36,0.36,0.08,x,-0.5,-0.62,'Manche (tangage et roulis) — ouvre l\'aide des commandes','help')));
   } else { const [pw,yt]=D.panel, ph=pw/(1200/420), y=yt-ph/2, T=tex(1200,420);
     box(g,pw+0.08,ph+0.08,0.05,M(0x111214),cx,y,z-0.03,-0.08);

@@ -58,7 +58,7 @@ function go(k, mi, mode){
 /* 21/12/2026 (auteur : « PARCOURS 1 / BOEING : → PÉDAGOGIQUE → automatique… ; on garde les descriptions mais on ne répète pas le nom
    du même aéronef ») : un bloc par parcours, numéroté, avec ses modes en sous-choix ; le nom de l'appareil de la fiche est retiré des
    intitulés et des descriptions (il est déjà en titre de la fiche). */
-var ALIAS = { a320: ['Airbus A320-200', 'A320-200', 'A320'], b777: ['Boeing 777-300ER', '777-300ER', 'Boeing 777', '777'], a350: ['Airbus A350-900', 'A350-900', 'A350'], lj60: ['Learjet 60'],
+var ALIAS = { a320: ['Airbus A320-200', 'A320-200', 'A320'], b777: ['Boeing 777-300ER', '777-300ER', 'Boeing 777', '777'], a350: ['Airbus A350-900', 'A350-900', 'A350'], a330: ['Airbus A330-900 (A330neo)', 'Airbus A330-900', 'A330-900', 'A330neo', 'A330'], lj60: ['Learjet 60'],
   c172: ['Cessna 172P Skyhawk', 'Cessna 172P', 'Cessna 172', 'C172'], rafale: ['Dassault Rafale M (tandem simulé)', 'Dassault Rafale M', 'Rafale M', 'Rafale'], h125: ['Airbus H125 (AS350 B3)', 'Airbus H125', 'H125'],
   r44: ['Robinson R44 Raven II', 'Robinson R44', 'R44'], s76: ['Sikorsky S-76B', 'S-76B', 'S-76'] };
 function rx(t){ return t.replace(new RegExp('[-.*+?^$' + '{}()|[\\]\\\\]', 'g'), '\\$&'); }
@@ -174,8 +174,8 @@ window.__PS_ENDALL__ = function(){
 /* Bas du poste de pilotage pour les 8 appareils (20/11 20:53) : planche de bord (face), pylône central, plancher, parois basses.
    Repère : œil du pilote (0,0,0), x vers la droite, y vers le haut, z vers l'arrière ; cx = axe de l'appareil. Cotes [ESTIMÉ]. */
 window.__PS_LOWER__ = function(g, k, cx, box, M){
-  var air = k === 'a320' || k === 'b777' || k === 'a350', heli = k === 'h125' || k === 'r44';
-  var W = k === 'b777' ? 1.45 : k === 'a350' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : k === 'lj60' ? 0.85 : k === 'c172' ? 0.56 : k === 'r44' ? 0.62 : 0.72;
+  var air = k === 'a320' || k === 'b777' || k === 'a350' || k === 'a330', heli = k === 'h125' || k === 'r44';
+  var W = k === 'b777' ? 1.45 : k === 'a350' || k === 'a330' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : k === 'lj60' ? 0.85 : k === 'c172' ? 0.56 : k === 'r44' ? 0.62 : 0.72;
   var gz = k === 'lj60' ? -0.78 : air || k === 's76' ? -0.95 : -0.72, y0 = k === 'c172' ? -0.29 : -0.35;
   var face = M(k === 'b777' ? 0x2f2b28 : 0x2a2e33), ped = M(k === 'b777' ? 0x3b3631 : 0x3a4048), floor = M(0x1c1e21), wall = M(k === 'c172' ? 0x8c8577 : 0x30353b);
   var yF = air ? -1.25 : -1.1;                                                        // plancher sous les pieds

@@ -23,7 +23,7 @@ export const VIEABORD_EXT = String.raw`(function(){
 if (window.__PS_VIE__ || typeof THREE === 'undefined' || !window.CABIN) return;
 var T = THREE, VB = window.__PS_VIE__ = { on: true, away: {}, W: [], lav: [], trips: 0, served: {}, svc: null, svcLog: [], err: '', rateTrip: 0.8 / 3600 };
 function norm(s){ return String(s || '').toUpperCase().replace(/\s/g, ''); }
-function big(){ return /^(a320|a350|b777)$/.test(typeof ACK !== 'undefined' ? ACK : ''); }
+function big(){ return /^(a320|a350|a330|b777)$/.test(typeof ACK !== 'undefined' ? ACK : ''); }
 function belts(){ try { return SYS.belts === true || SYS.belts === 'ON' || SYS.belts === 'AUTO'; } catch (e) { return false; } }
 function cruise(){ try { return !S.onGround && (S.alt - elevAt(S.lat, S.lon)) / FT > 10000; } catch (e) { return false; } }
 function boarding(){ return !!(window.__PS_BOARDING__ && __PS_BOARDING__.active); }

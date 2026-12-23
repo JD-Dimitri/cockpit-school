@@ -251,7 +251,7 @@ function bilanValidate(seul){
    documents des constructeurs (Airbus « Aircraft Characteristics – Airport and Maintenance Planning », § 6-3 « Danger areas of the
    engines » ; Boeing « Airplane Characteristics for Airport Planning », § 6) et dans le manuel de l'exploitant. Diamètres de rotor
    [RÉFÉRENCÉ constructeurs] : S-76 13,41 m, H125 10,69 m, R44 10,06 m. */
-var DZ = { a320: { j: 1, rin: 4, lex: 45, hw: 4 }, a350: { j: 1, rin: 5.5, lex: 60, hw: 5 }, b777: { j: 1, rin: 6, lex: 60, hw: 5.5 }, lj60: { j: 1, rin: 2.5, lex: 25, hw: 2.5 },
+var DZ = { a320: { j: 1, rin: 4, lex: 45, hw: 4 }, a350: { j: 1, rin: 5.5, lex: 60, hw: 5 }, a330: { j: 1, rin: 5.3, lex: 58, hw: 5 }, b777: { j: 1, rin: 6, lex: 60, hw: 5.5 }, lj60: { j: 1, rin: 2.5, lex: 25, hw: 2.5 },
   c172: { prop: [0, -3.6], r: 2.6 }, s76: { rot: 6.7 }, h125: { rot: 5.35 }, r44: { rot: 5.03 } };
 function l2m(x, z){ var t = S.psi, c = Math.cos(t), s2 = Math.sin(t); return [x * c + z * s2, -x * s2 + z * c]; }
 function engOn(i){ return !!(S.eng && (S.eng[i] || (S.n2 && S.n2[i] > 0.05))); }

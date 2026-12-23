@@ -50,7 +50,8 @@ with sync_playwright() as p:
         check(f'[{tag}] parcours avion complet : fiche A320 (les autres ont leur propre parcours)', names == ['Airbus A320-200'], str(names))
         check(f'[{tag}] chaque fiche de choix a sa vignette', pg.locator('.accard .aclogo img').count() == len(names))
         pg.goto(URL + '#/parcours/sc-eng'); pg.wait_for_selector('.accard')
-        check(f'[{tag}] scénario « panne moteur » : 8 appareils au choix', pg.locator('.accard').count() == 8)
+        # 23/12/2026 : l'A330-900 (A330neo, Corsair) rejoint les scénarios fictifs des avions de ligne (décision de l'auteur, 23/12 06:01) : 9 appareils
+        check(f'[{tag}] scénario « panne moteur » : 9 appareils au choix', pg.locator('.accard').count() == 9)
         pg.goto(URL + '#/parcours/full-fw'); pg.wait_for_selector('.accard')
         pg.screenshot(path=str(OUT / f'pro_parcours_choix_{tag}.png'))
         pg.click('.accard[data-ac="a320"]'); pg.wait_for_selector('.sheet')

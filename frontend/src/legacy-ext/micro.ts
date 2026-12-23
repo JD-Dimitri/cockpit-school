@@ -239,7 +239,7 @@ LP.choose = choose; LP.exit = exit; LP.open = function(){ if (btn) btn.onclick()
 var FR = new T.Frustum(), PM = new T.Matrix4(), SP = new T.Sphere();
 var HZ = { scene: new T.Scene(), tex: null, w: 0, h: 0, list: [], key: '', u: { tex: { value: null }, res: { value: new T.Vector2(1, 1) }, t: { value: 0 } } };
 var NOZ = {   /* tuyères ou échappements, repère de l'appareil (x latéral, y depuis le sol, z vers l'arrière), longueur et rayon du panache [ESTIMÉ] */
-  a320: [[-5.75, 1.7, -1.5, 14, 0.8], [5.75, 1.7, -1.5, 14, 0.8]], b777: [[-9.6, 2.7, -11, 20, 1.4], [9.6, 2.7, -11, 20, 1.4]], a350: [[-9.3, 2.6, -10.5, 18, 1.3], [9.3, 2.6, -10.5, 18, 1.3]],
+  a320: [[-5.75, 1.7, -1.5, 14, 0.8], [5.75, 1.7, -1.5, 14, 0.8]], b777: [[-9.6, 2.7, -11, 20, 1.4], [9.6, 2.7, -11, 20, 1.4]], a350: [[-9.3, 2.6, -10.5, 18, 1.3], [9.3, 2.6, -10.5, 18, 1.3]], a330: [[-9.2, 2.55, -10, 17, 1.25], [9.2, 2.55, -10, 17, 1.25]],
   lj60: [[-1.3, 2.4, 7.6, 8, 0.35], [1.3, 2.4, 7.6, 8, 0.35]], rafale: [[-0.45, 1.9, 7.9, 9, 0.45], [0.45, 1.9, 7.9, 9, 0.45]], c172: [[0.25, 0.7, -2.4, 2, 0.08]],
   h125: [[0, 2.5, 2.6, 3, 0.25]], s76: [[-0.5, 3.1, 1.6, 3, 0.2], [0.5, 3.1, 1.6, 3, 0.2]], r44: [[-0.3, 0.9, 0.8, 1.5, 0.07]] };
 function hazeMat(){ return new T.ShaderMaterial({ uniforms: { tex: HZ.u.tex, res: HZ.u.res, t: HZ.u.t, k: { value: 0 } }, transparent: false, depthWrite: false, side: T.DoubleSide,

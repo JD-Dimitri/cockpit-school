@@ -29,7 +29,7 @@ function place(){ if (window.__PS_SOUS__) { setTimeout(__PS_SOUS__.placer, 0); r
   box.style.top = 'auto'; box.style.bottom = Math.round(innerHeight - y + 10) + 'px'; } catch (e) {} }
 function audible(){ try { return !!(window.SND && SND.on); } catch (e) { return false; } }
 function who(w){ return w === 'NAR' ? 'Instructeur' : w === 'OPL' ? 'Copilote' : (twoCrew() ? 'Commandant' : 'Pilote'); }
-function twoCrew(){ try { return ['a320','a350','b777','lj60','s76'].indexOf(ACK) >= 0; } catch (e) { return true; } }
+function twoCrew(){ try { return ['a320','a350','a330','b777','lj60','s76'].indexOf(ACK) >= 0; } catch (e) { return true; } }
 function show(L, title){ place(); box.style.display = 'block'; box.style.opacity = '1';
   box.innerHTML = '<div class="hd"><span>' + title + ' · ' + (audible() ? 'voix de synthèse' : 'son coupé : sous-titres') + '</span><button type="button" data-skip>Passer ⏭</button></div>'
    + '<p><span class="w">' + who(L[0]) + ' :</span>' + L[1] + '</p>' + (L[2] ? '<small>' + L[2] + '</small>' : ''); }
