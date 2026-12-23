@@ -18,8 +18,8 @@ export const FREQS = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000]; // Hz, stim
 type Chaine = { ctx: BaseAudioContext; master: GainNode; limiteur: WaveShaperNode };
 
 /** Courbe du limiteur : linéaire jusqu'à 80 % du plafond, puis arrondie, jamais au-delà de ±GAIN_MAX. */
-function courbe(): Float32Array {
-  const n = 4097, c = new Float32Array(n), k = 0.8 * GAIN_MAX;
+function courbe(): Float32Array<ArrayBuffer> {
+  const n = 4097, c = new Float32Array(new ArrayBuffer(n * 4)), k = 0.8 * GAIN_MAX;
   for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1, a = Math.abs(x); const y = a <= k ? a : k + (GAIN_MAX - k) * Math.tanh((a - k) / (GAIN_MAX - k)); c[i] = Math.sign(x) * Math.min(GAIN_MAX, y); }
   return c;
 }
