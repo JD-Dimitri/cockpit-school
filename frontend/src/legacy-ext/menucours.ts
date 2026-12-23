@@ -4,6 +4,8 @@
  *    ils sont retirés du menu du simulateur, qui garde un lien vers COURS. Les boutons de la barre de vol restent.
  *  - 21:47 : titres « Choix du moment du vol » et « Choix de l'aéronef » ; la ligne directrice de chaque appareil est
  *    placée dans sa boîte (le repère | mène toujours directement à l'étape).
+ *  - 23/12 04:59 : « les parcours Paris ↔ La Réunion sont invisibles » : chaque boîte d'appareil liste maintenant tous ses parcours et
+ *    vols (compagnie, sens, aéroports), qui lancent le vol comme le bloc Missions.
  *  - 22:50 : bouton « 🌦 Météo · incidents » placé dans les parcours du menu (avec le moment du vol, avant le choix de l'aéronef) au lieu de
  *    flotter par-dessus le menu ; en vol, il reprend sa place habituelle (« ⚡ Imprévus météorologiques »).
  *  - 21:48 : « Missions et vols libres — un clic lance » dans un bloc séparé, comme Scénarios (repliable), placé sous Scénarios.
@@ -19,6 +21,8 @@ st.textContent = '#menu #m-intro,#menu .acad-b,#menu #samenu,#menu .ps-qcm-menu{
  + '#menu .m2-mis.ps-bloc .m2-card small{font:700 10.5px Barlow Condensed,sans-serif;letter-spacing:.12em;color:#3fd0ff;text-transform:uppercase}#menu .m2-mis.ps-bloc .m2-card b{font-size:14px}#menu .m2-mis.ps-bloc .m2-card span{font-size:12px;opacity:.8}'
  + '#menu .m2-mis.ps-bloc .m2-ab{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}#menu .m2-mis.ps-bloc .m2-ab button{font:600 12.5px Inter,sans-serif;padding:6px 9px;border-radius:8px;border:1px solid #3fd0ff}'
  + '#menu #ps-wxb.ps-wx-in{position:static!important;display:inline-flex;align-items:center;margin:6px 0 12px;top:auto;right:auto}#menu .ps-wx-note{display:inline-block;margin-left:10px;font-size:12.5px;opacity:.75}'
+ + '#c-ac .ac-mis{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px}#c-ac .ac-mis small{font:700 10.5px Barlow Condensed,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-right:4px}'
+ + '#c-ac .ac-mis button{font:600 12px Inter,sans-serif;padding:5px 9px;border-radius:8px;border:1px solid #3fd0ff}#c-ac .ac-mis button.full{border-color:#e8322a}'
  + '@media (max-width:760px){#c-ac .ac-box{grid-template-columns:1fr}}';
 document.head.appendChild(st);
 function titres(){ var tm = document.getElementById('c-tm'), h = tm && tm.previousElementSibling; if (h && h.tagName === 'H2' && h.textContent !== 'Choix du moment du vol — heure de départ') h.textContent = 'Choix du moment du vol — heure de départ';
@@ -51,7 +55,15 @@ function meteo(){ var b = document.getElementById('ps-wxb'), m = document.getEle
     if (w.nextElementSibling !== h) box.insertBefore(w, h);
     if (b.parentNode !== w) { w.insertBefore(b, w.firstChild); b.classList.add('ps-wx-in'); } }
   else if (b.parentNode !== document.body) { b.classList.remove('ps-wx-in'); document.body.appendChild(b); } }
-function tout(){ try { meteo(); } catch (e) {}  try { missions(); } catch (e) {}  try { titres(); } catch (e) {} try { deplaces(); } catch (e) {} try { lignes(); } catch (e) { console.warn('ligne directrice', e); } }
+function parcoursAppareils(){ var ac = document.getElementById('c-ac'); if (!ac || typeof MISSIONS === 'undefined') return;
+  ac.querySelectorAll('.ac-box').forEach(function(box){ var k = box.dataset.k; if (!k || box.querySelector('.ac-mis')) return;
+    var L = Object.keys(MISSIONS).filter(function(m){ var x = MISSIONS[m]; return x && x.ac === k && !x.soon && !x.link; }); if (!L.length) return;
+    L.sort(function(a, b){ return (MISSIONS[b].full ? 1 : 0) - (MISSIONS[a].full ? 1 : 0); });
+    var d = document.createElement('div'); d.className = 'ac-mis';
+    d.innerHTML = '<small>Parcours et vols de cet appareil</small>' + L.map(function(m){ return '<button type="button" class="' + (MISSIONS[m].full ? 'full' : '') + '" data-ami="' + m + '" title="' + String(MISSIONS[m].d || '').replace(/"/g, '&quot;') + '">▶ ' + String(MISSIONS[m].n).replace(/^Parcours pilote complet /, 'Parcours complet ') + '</button>'; }).join('');
+    d.querySelectorAll('[data-ami]').forEach(function(b){ b.onclick = function(){ var t = document.querySelector('#menu .m2-mis [data-mi="' + b.dataset.ami + '"][data-k="' + k + '"]'); if (t && !t.offsetParent) t = null; if (t) t.click(); else { try { parent.location.hash = '#/simulateur/go:' + k + ':' + b.dataset.ami + ':guide'; } catch (er) {} } }; });
+    box.appendChild(d); }); }
+function tout(){ try { parcoursAppareils(); } catch (e) {}  try { meteo(); } catch (e) {}  try { missions(); } catch (e) {}  try { titres(); } catch (e) {} try { deplaces(); } catch (e) {} try { lignes(); } catch (e) { console.warn('ligne directrice', e); } }
 try { if (typeof renderMenu === 'function') { var _r = renderMenu; renderMenu = function(){ var r = _r.apply(this, arguments); tout(); return r; }; } } catch (e) {}
 setInterval(tout, 700); tout();
 })();`;
