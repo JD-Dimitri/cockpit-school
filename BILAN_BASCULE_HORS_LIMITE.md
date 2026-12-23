@@ -13,6 +13,7 @@
 - Défaut trouvé par les tests et corrigé : le compresseur Web Audio ajoutait un gain de compensation automatique (crête 0,52 pour un plafond de 0,25) ; remplacé par un limiteur dur (crête 0,238).
 - Tests : tests/e2e_labo.py 33/33 ; cours_pro.mjs 1198/1198 ; cours développeur régénéré.
 - Documents : docs/labo/ (AUDIO_SAFETY, AUDIO_VISUAL_TESTS_ARCHITECTURE, CALIBRATION_PROTOCOL, TEST_RESULTS_SCHEMA) ; registre docs/pro/REGISTRE_AUDIO_VISUAL_LAB.md (4 lignes cochées).
+- 05:45 : chaque boîte d'appareil liste et lance ses parcours (Paris ↔ La Réunion visibles) ; système ✓ compris / ✗ pas compris dans tous les parcours, rapport de fin, demande d'éclaircissement, page « Mes notions à revoir » (COMPRIS-01). Tests : parity_flight 20/20, e2e_mobile 20/20, e2e_fiche_lancement 4/4, e2e_labo 33/33.
 - Nouvelles demandes de 04:59 : cours de géologie aéronautique exhaustif ; barre unique pour les petits boutons flottants (détachable ou en bloc) ; parcours Paris ↔ La Réunion invisibles ; 100 % des parcours avec aéroports et aéronefs réels.
 
 ## Bilan du 22/12/2026 à 23:20 (Europe/Paris)

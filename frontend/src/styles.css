@@ -585,3 +585,4 @@ html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 .labo .lb-e{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px 10px;background:#fff;color:#000;border-radius:12px}.labo .lb-e .lb-note{color:#444}.labo .lb-e .btn{color:#000;background:#f1f1f1;border-color:#999}
 .labo .lb-radio{margin-right:14px}.labo .lb-hist{list-style:none;padding:0}.labo .lb-hist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.labo .lb-hist small{color:var(--mute)}
 html[data-ui="clair"] .labo .lb-grille input,html[data-ui="clair"] .labo .lb-grille select{background:#fff;color:#13202b}
+.notions .nt-list li{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.notions .lnk{background:none;border:0;padding:0;color:var(--cy);text-decoration:underline;cursor:pointer;font:inherit;box-shadow:none}

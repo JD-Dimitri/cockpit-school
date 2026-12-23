@@ -15,7 +15,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Index(name: 'idx_suggestion_date', columns: ['created_at'])]
 class Suggestion
 {
-    public const NATURES = ['Améliorer', 'Ajouter', 'Supprimer', 'Signaler un problème', 'Autre'];
+    public const NATURES = ['Améliorer', 'Ajouter', 'Supprimer', 'Signaler un problème', 'Demande d\'éclaircissement', 'Autre'];
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

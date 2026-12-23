@@ -261,6 +261,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <li className="pc-k"><a href="#/cours" onClick={(e) => { e.preventDefault(); setCalc(true); }}><b>🧮 Calculatrice et formules</b><span>La calculatrice du pilote, avec ses formules et mini-cours.</span></a></li>
         <Lien h="#/cours/notes" b={'🗒 ' + t('u.notes')} d="Bloc-notes persistant : vos notes et favoris sont gardés sur cet appareil (et sur votre compte en ligne)." />
         <Lien h="#/cours/pdf" b={t('u.pdf')} d="Lire les volumes en PDF." />
+        <Lien h="#/cours/notions" b="✗ Mes notions à revoir" d="Les étapes marquées « pas compris » dans les parcours, avec le cours conseillé et la demande d'éclaircissement." />
       </Rubrique>
       <Rubrique id="r-annexes" t="Documents annexes">
         <Lien h="#/cours/annexes" b={t('u.annexes')} d="Tables, unités et compléments communs à tous les cours." />

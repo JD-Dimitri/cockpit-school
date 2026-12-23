@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { apiAvailable, auth, useUser } from '../auth';
 
-const NATURES = ['Améliorer', 'Ajouter', 'Supprimer', 'Signaler un problème', 'Autre'];
+const NATURES = ['Améliorer', 'Ajouter', 'Supprimer', 'Signaler un problème', 'Demande d\'éclaircissement', 'Autre'];
 
 export function Contact() {
   const user = useUser();
@@ -12,6 +12,8 @@ export function Contact() {
   const [etat, setEtat] = useState<'' | 'envoi' | 'ok' | 'hors' | 'err'>(''), [err, setErr] = useState('');
   const [serveur, setServeur] = useState<boolean | null>(null);
   useEffect(() => { apiAvailable().then(setServeur); }, []);
+  // demande d'éclaircissement venue d'un rapport de compréhension (parcours, 23/12/2026)
+  useEffect(() => { try { const p = JSON.parse(sessionStorage.getItem('cs-contact-prefill') || 'null'); if (p) { if (NATURES.includes(p.nature)) setNature(p.nature); if (p.message) setMessage(String(p.message).slice(0, 2000)); sessionStorage.removeItem('cs-contact-prefill'); } } catch { /* rien */ } }, []);
   useEffect(() => { if (user && !user.demo) { if (!prenom && user.name) setPrenom(user.name); if (!email && user.email) setEmail(user.email); } }, [user]);
   const texte = `Suggestion COCKPIT SCHOOL\nPrénom : ${prenom}\nE-mail : ${email}\nNature : ${nature}\n\n${message}`;
   const envoyer = async (e: React.FormEvent) => {
