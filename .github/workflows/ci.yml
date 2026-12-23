@@ -24,7 +24,7 @@ jobs:
       - name: Audit des dépendances JavaScript (GO_PRA_TOTAL § 07 ; gravité haute ou critique = échec)
         working-directory: frontend
         run: npm audit --audit-level=high
-      - name: Types (aucune erreur admise depuis le 23/12/2026 : les 3 erreurs anciennes sont corrigées)
+      - name: "Types (aucune erreur admise depuis le 23/12/2026 ; les 3 erreurs anciennes sont corrigées)"
         working-directory: frontend
         run: npx tsc --noEmit
       - run: node build.mjs
