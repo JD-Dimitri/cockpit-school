@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 23/12/2026 à 11:00 (Europe/Paris) — GO_PRA_TOTAL, cockpits 3D
+
+- Directives reçues : GO_PRA_TOTAL (10:14), GO_COCKPIT_3D_REALISM_TOTAL (10:15, reçue deux fois), GO_COCKPIT_3D_GEOMETRY_CORRECTION (10:30). Enregistrées dans `docs/pro/`, règles permanentes dans AGENTS.md, CLAUDE.md, Definition of Done.
+- PRA : `docs/pra/` (PRA_MASTER, PRA_INITIAL_AUDIT + inventaire.json produit par `tools/pra/inventory.py`, PRA_ISSUES_REGISTER 21 anomalies, PRA_SECURITY, PRA_COCKPIT_3D, PRA_HANDOVER). Décision : NO GO.
+- Sécurité : dompurify 3.4.14 → 3.5.2 (0 vulnérabilité npm) ; aucun secret dans l'historique ; CSP en observation ; CodeQL, Gitleaks, Dependabot, `npm audit`, `composer audit` en CI (verte sur ba0bfb6, workflow Sécurité vert).
+- JUPS renommé UPS (UPS-001 à UPS-093, `standards/ups/`, `tools/ups/verify.py`).
+- Cockpits : deux causes corrigées (planche masquée par la face basse du poste générique ; cadrans éteints sans alimentation) → planche visible sur C172, H125, R44, S-76. La géométrie reste en boîtes : NON CONFORME à la directive (PRA-011, PRA-021).
+- Bloquants : capture annotée en rouge et photos de cockpits réels non reçues ; le zip de références ne contient que des captures d'anomalies. Choix à faire : modélisation originale Blender → GLB, ou achat de modèles (accord requis).
+- Tests : e2e_mobile 20/20 ; vérification UPS 14/14 ; build et types (3 erreurs anciennes).
+
 ## Bilan du 23/12/2026 à 10:30 (Europe/Paris)
 
 - **French bee** (02dd175) : vols A350 rattachés à French bee, Paris-Orly ⇄ La Réunion (parcours complets et vols libres, dérive bleue sans logo). Les vols A350 au départ de CDG n'ont pas d'exploitant réel (Air France n'utilise pas l'A350 sur cette ligne) : gardés (adresses inchangées, tests) mais retirés des listes (`retire:true`).
