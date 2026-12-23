@@ -16,6 +16,8 @@ Un point non vérifiable est écrit « non vérifié », jamais coché.
 - [ ] Documentation et historique actualisés (`BILAN_BASCULE_HORS_LIMITE.md`)
 - [ ] Traductions complètes dans les 10 langues pour les textes ajoutés (ou écart déclaré)
 - [ ] Scène 3D réaliste : contenu des captures contrôlé (aucun écran absent, aucune planche vide, aucune géométrie en simples boîtes) et comparée aux références photographiques ; revue humaine demandée. Des instruments visibles ne suffisent pas.
+- [ ] Défaut récurrent : cause racine identifiée, correction étendue à tous les cas, test de non-régression ajouté
+- [ ] Animation de personnage : vérifiée sur plusieurs cycles (série d'images ou vidéo), pas sur une capture isolée
 - [ ] Synchronisation Git effectuée si autorisée
 
 États à distinguer : implémenté · testé · validé · partiellement validé · non testé · bloqué · non applicable (avec justification). Aucun faux 100 %.

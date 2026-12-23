@@ -52,6 +52,8 @@ Directives : `docs/pro/GO_PRA_TOTAL.md`, `docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.m
 - Langues exigées : 10 (fr, en, de, it, es, zh, ja, ko, hi, ar). Une traduction automatique non relue n'est pas une validation.
 - Sécurité : `tools/ups/verify.py`, `npm audit`, `composer audit`, CodeQL et Gitleaks tournent en CI ; ne jamais afficher la valeur d'un secret.
 - Toute scène 3D réaliste (cockpit, cabine, personnages, aéroport) est jugée sur le contenu des captures, pas sur leur existence : écrans absents, planche vide ou formes simplifiées = non conforme. Revue humaine requise pour valider.
+- GO_REALISTIC_SHAPES (`docs/pro/GO_REALISTIC_SHAPES.md`) : en mode réaliste, plus de boîtes, cylindres ou sphères comme forme finale d'un objet qui n'a pas cette forme (sauf collisions invisibles). Correction par la cause racine, étendue à tous les personnages, appareils et parcours ; test de non-régression pour chaque défaut récurrent (ex. `tests/e2e_poignets.py`).
+- GO_AIRCRAFT_SCIENTIFIC_MODELING (`docs/pro/GO_AIRCRAFT_SCIENTIFIC_MODELING.md`), pour tout aéronef existant ou nouveau : partir de l'appareil réel (variante, documents constructeur, photos sous licence), nomenclature Aéronef → Systèmes → Équipements → Composants, reconstruction 3D d'après références, comportement physique documenté, registre `docs/pro/REGISTRE_CONFORMITE_AERONEFS.md`, comparaison AVANT / PHOTO RÉELLE / APRÈS. Photothèque : `docs/references/PHOTOTHEQUE.md` (crédits et licences obligatoires). Une image générée n'est jamais une preuve de géométrie.
 - Inventaires et pourcentages : calculés par outil (`tools/pra/inventory.py`), jamais estimés à la main.
 
 ## Commandes
