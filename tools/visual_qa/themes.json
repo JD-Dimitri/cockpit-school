@@ -1,0 +1,862 @@
+{
+ "version": 1,
+ "note": "Un thème = une page ou une vue. 3 captures minimum par thème. Ajouter ici toute nouvelle page ou vue.",
+ "themes": [
+  {
+   "id": "entree",
+   "type": "site",
+   "route": "#/",
+   "nom": "Entrée",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours",
+   "type": "site",
+   "route": "#/cours",
+   "nom": "Cours — accueil",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours-maths",
+   "type": "site",
+   "route": "#/cours/maths",
+   "nom": "Cours mathématiques",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours-geologie",
+   "type": "site",
+   "route": "#/cours/geologie",
+   "nom": "Cours géologie",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours-medecine",
+   "type": "site",
+   "route": "#/cours/medical",
+   "nom": "Cours médecine aéronautique",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours-histoire",
+   "type": "site",
+   "route": "#/cours/histoire",
+   "nom": "Histoire — incidents FAA",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "cours-physique",
+   "type": "site",
+   "route": "#/cours/physique",
+   "nom": "Cours physique du vol",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "labo",
+   "type": "site",
+   "route": "#/cours/labo",
+   "nom": "Laboratoire audio-visuel",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "notions",
+   "type": "site",
+   "route": "#/cours/notions",
+   "nom": "Mes notions à revoir",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "contact",
+   "type": "site",
+   "route": "#/contact",
+   "nom": "Contact / suggestions",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "parcours-liste",
+   "type": "site",
+   "route": "#/parcours",
+   "nom": "Liste des parcours",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "parcours-guide",
+   "type": "sim",
+   "route": "go:a320:full-fw:guide",
+   "nom": "Parcours pédagogique (guidé) A320",
+   "shots": [
+    {
+     "step": 1
+    },
+    {
+     "step": 8
+    },
+    {
+     "step": 14
+    }
+   ]
+  },
+  {
+   "id": "parcours-auto",
+   "type": "sim",
+   "route": "go:a320:full-fw:auto",
+   "nom": "Parcours automatique A320",
+   "shots": [
+    {
+     "step": 1,
+     "w": 9000
+    },
+    {
+     "step": 8,
+     "w": 9000
+    },
+    {
+     "step": 14,
+     "w": 9000
+    }
+   ]
+  },
+  {
+   "id": "cockpit-a320",
+   "type": "sim",
+   "route": "go:a320:full-fw:free",
+   "nom": "Cockpit a320",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-a320",
+   "type": "sim",
+   "route": "go:a320:full-fw:free",
+   "nom": "Extérieur a320",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-a330",
+   "type": "sim",
+   "route": "go:a330:full-330:free",
+   "nom": "Cockpit a330",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-a330",
+   "type": "sim",
+   "route": "go:a330:full-330:free",
+   "nom": "Extérieur a330",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-a350",
+   "type": "sim",
+   "route": "go:a350:full-350:free",
+   "nom": "Cockpit a350",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-a350",
+   "type": "sim",
+   "route": "go:a350:full-350:free",
+   "nom": "Extérieur a350",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-b777",
+   "type": "sim",
+   "route": "go:b777:full-777-af:free",
+   "nom": "Cockpit b777",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-b777",
+   "type": "sim",
+   "route": "go:b777:full-777-af:free",
+   "nom": "Extérieur b777",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-lj60",
+   "type": "sim",
+   "route": "go:lj60:full-lj60-ele:free",
+   "nom": "Cockpit lj60",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-lj60",
+   "type": "sim",
+   "route": "go:lj60:full-lj60-ele:free",
+   "nom": "Extérieur lj60",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-c172",
+   "type": "sim",
+   "route": "go:c172:full-c172:free",
+   "nom": "Cockpit c172",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-c172",
+   "type": "sim",
+   "route": "go:c172:full-c172:free",
+   "nom": "Extérieur c172",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-h125",
+   "type": "sim",
+   "route": "go:h125:full-rw:free",
+   "nom": "Cockpit h125",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-h125",
+   "type": "sim",
+   "route": "go:h125:full-rw:free",
+   "nom": "Extérieur h125",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-r44",
+   "type": "sim",
+   "route": "go:r44:full-rw:free",
+   "nom": "Cockpit r44",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-r44",
+   "type": "sim",
+   "route": "go:r44:full-rw:free",
+   "nom": "Extérieur r44",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-s76",
+   "type": "sim",
+   "route": "go:s76:full-rw:free",
+   "nom": "Cockpit s76",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-s76",
+   "type": "sim",
+   "route": "go:s76:full-rw:free",
+   "nom": "Extérieur s76",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cockpit-rafale",
+   "type": "sim",
+   "route": "go:rafale:rafale-lfrj-lfrj:free",
+   "nom": "Cockpit rafale",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
+   "id": "exterieur-rafale",
+   "type": "sim",
+   "route": "go:rafale:rafale-lfrj-lfrj:free",
+   "nom": "Extérieur rafale",
+   "shots": [
+    {
+     "view": "ext",
+     "pitch": 0.1,
+     "yaw": 2.3,
+     "zoom": 0.5
+    },
+    {
+     "view": "ext",
+     "pitch": 0.2,
+     "yaw": 0.6,
+     "zoom": 0.6
+    },
+    {
+     "view": "ext",
+     "pitch": 0.05,
+     "yaw": 3.14,
+     "zoom": 0.45
+    }
+   ]
+  },
+  {
+   "id": "cabine-a320",
+   "type": "sim",
+   "route": "go:a320:full-fw:free",
+   "nom": "Cabine a320",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0
+    },
+    {
+     "view": "cab",
+     "pitch": -0.12,
+     "yaw": 0.35,
+     "row": 0.33
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 3.14,
+     "row": 0.66
+    }
+   ]
+  },
+  {
+   "id": "securite-a320",
+   "type": "sim",
+   "route": "go:a320:full-fw:free",
+   "nom": "Démonstration de sécurité a320",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "js": "__PS_SECU__.lancer()",
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    }
+   ]
+  },
+  {
+   "id": "cabine-a330",
+   "type": "sim",
+   "route": "go:a330:full-330:free",
+   "nom": "Cabine a330",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0
+    },
+    {
+     "view": "cab",
+     "pitch": -0.12,
+     "yaw": 0.35,
+     "row": 0.33
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 3.14,
+     "row": 0.66
+    }
+   ]
+  },
+  {
+   "id": "securite-a330",
+   "type": "sim",
+   "route": "go:a330:full-330:free",
+   "nom": "Démonstration de sécurité a330",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "js": "__PS_SECU__.lancer()",
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    }
+   ]
+  },
+  {
+   "id": "cabine-a350",
+   "type": "sim",
+   "route": "go:a350:full-350:free",
+   "nom": "Cabine a350",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0
+    },
+    {
+     "view": "cab",
+     "pitch": -0.12,
+     "yaw": 0.35,
+     "row": 0.33
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 3.14,
+     "row": 0.66
+    }
+   ]
+  },
+  {
+   "id": "securite-a350",
+   "type": "sim",
+   "route": "go:a350:full-350:free",
+   "nom": "Démonstration de sécurité a350",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "js": "__PS_SECU__.lancer()",
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    }
+   ]
+  },
+  {
+   "id": "cabine-b777",
+   "type": "sim",
+   "route": "go:b777:full-777-af:free",
+   "nom": "Cabine b777",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0
+    },
+    {
+     "view": "cab",
+     "pitch": -0.12,
+     "yaw": 0.35,
+     "row": 0.33
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 3.14,
+     "row": 0.66
+    }
+   ]
+  },
+  {
+   "id": "securite-b777",
+   "type": "sim",
+   "route": "go:b777:full-777-af:free",
+   "nom": "Démonstration de sécurité b777",
+   "shots": [
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "js": "__PS_SECU__.lancer()",
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    },
+    {
+     "view": "cab",
+     "pitch": -0.05,
+     "yaw": 0,
+     "w": 14000
+    }
+   ]
+  }
+ ]
+}

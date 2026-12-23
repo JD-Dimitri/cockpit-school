@@ -1,0 +1,18 @@
+# Configuration J3DS (JUPS 1.0.0) — convention propre à J3DS, lue par tools/jups/verify.py
+project: cockpit-school
+standards_version: "1.0.0"
+profiles: [web-app, simulator-3d, education, scientific-platform]
+visual_qa:
+  enabled: true
+  screenshots_per_theme: 3
+  inventory: tools/visual_qa/themes.json
+  full_audit_before_release: true
+  generate_gallery: true
+  compare_before_after: true
+testing: {unit: true, integration: true, e2e: true, visual_regression: true, production_build: true}
+git:
+  authorized_branches: [pro/fondations-pedagogie]
+  incremental_commits: true
+  require_main_merge_approval: true
+production: {require_explicit_approval: true}
+reporting: {sequence: "F → TF → RF → BIL → JP → JPGLOB"}

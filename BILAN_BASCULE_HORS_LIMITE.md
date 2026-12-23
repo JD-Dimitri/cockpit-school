@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 23/12/2026 à 10:30 (Europe/Paris)
+
+- **French bee** (02dd175) : vols A350 rattachés à French bee, Paris-Orly ⇄ La Réunion (parcours complets et vols libres, dérive bleue sans logo). Les vols A350 au départ de CDG n'ont pas d'exploitant réel (Air France n'utilise pas l'A350 sur cette ligne) : gardés (adresses inchangées, tests) mais retirés des listes (`retire:true`).
+- **A330-900 (A330neo) Corsair** (1824887) : appareil, cabine 352 sièges (20 J · 21 W · 311 Y, Corsair), poste Airbus commun A320/A330, missions et parcours Orly ⇄ La Réunion, 8 scénarios fictifs, atelier des systèmes, tour avion, vignette = rendu du modèle 3D. Silhouette dérivée de l'A350 mise aux cotes A330-900 [SIMPLIFICATION].
+- Tests : e2e_parcours 36/36 (combinaison full-fw × lj60 périmée remplacée, raison écrite ; 9 appareils au scénario panne moteur) ; parity_flight 22/22 (cas A330 ajouté) ; e2e_axe_piste 16/16 (A330 ajouté) ; e2e_sens_marche 9/9 ; e2e_mobile 20/20 ; e2e_acces 24/24. Échecs non liés aux changements : e2e_gps 14/15 (« réponse du contrôle », instable : 12/15 sans les changements), e2e_tour 109/110 (check-list A320 en question/réponse), e2e_fiche_lancement 3/4 (Rafale). e2e_interface : **interrompu** (délai).
+- **Directives reçues** : GO_VISUAL_SHARPNESS_TOTAL (09:39), GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL (09:44, texte tronqué au § 02), GO_JUPS (09:45). Inscrites dans `AGENTS.md` et le nouveau `CLAUDE.md`.
+- **Contrôle visuel** : `tools/visual_qa/run.py` (captures, 3 par thème, galerie HTML, AVANT/APRÈS avec écart de pixels, PC + mobile) ; inventaire `tools/visual_qa/themes.json` (41 thèmes).
+- **JUPS** (pilote) : `standards/jups/` (93 exigences avec l'état réel : 43 appliquées, 41 partielles, 9 non appliquées), Definition of Done, extraction des directives, `j3ds.config.yml`, `tools/jups/verify.py` (14 contrôles, ajouté à la CI). Dépôt central et autres dépôts : **en attente d'accord**.
+- **Netteté** (commencé) : système central `window.__PS_GFX__` (profils économie / standard / haute, résolution interne, plancher de filtrage anisotrope pour toutes les textures). Causes relevées : textures de pistes de 64 px de large, façades 64×128, écrans de poste 440-512 px, anisotropie fixée à 4 dans plusieurs modules.
+
 ## Bilan du 23/12/2026 à 05:30 (Europe/Paris)
 
 - Directive GO_AUDIO_VISUAL_TESTS_PRO complétée (sections 26 à 33 reçues à 04:52, ajoutées sans toucher 01 à 25).

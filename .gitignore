@@ -12,3 +12,4 @@ __pycache__/
 prive/
 medical-personnel/
 *.medical-personnel.*
+visual_qa_out/

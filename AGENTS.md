@@ -38,6 +38,14 @@ Fusion dans `main` ; déploiement ou migration en production ; suppression de do
 - **Modèles 3D (20/12/2026)** : import de modèles d'aéronefs et de personnages autorisé s'ils sont sous licence libre (CC0, CC-BY ou compatible), sans achat ; provenance et licence notées dans `docs/pro/LICENCES_MODELES_3D.md`. Registre du lot correctif n°02 : `docs/pro/OBS_REGISTRE.md`.
 - Expressions faciales : développement arrêté. `tests/capture_interieurs.py` : en attente, ne pas lancer.
 
+## Contrôle visuel automatisé (permanent, 23/12/2026)
+Directives : `docs/pro/GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL.md`, `docs/pro/GO_VISUAL_SHARPNESS_TOTAL.md`.
+- Après toute modification visible : lancer `python3 tools/visual_qa/run.py --themes <thèmes touchés>` (contrôle incrémental) ; avant une livraison majeure : `--all` (contrôle intégral).
+- Trois captures minimum par thème (un thème = une page ou une vue : cours maths, cockpit A320, cabine 777…). L'inventaire est `tools/visual_qa/themes.json` : toute nouvelle page ou vue y est ajoutée.
+- Le script produit une galerie HTML et, si une référence existe, une comparaison AVANT/APRÈS avec écart de pixels. Remettre la galerie à l'auteur à la fin du cycle, sans attendre qu'il la demande.
+- Une comparaison de pixels ne valide pas le réalisme : la validation humaine reste nécessaire pour la 3D.
+- Netteté : aucun filtre de netteté artificiel ; les flous ne sont admis que pour la météo, l'optique ou une transition demandée. Réglages graphiques centralisés (`window.__PS_GFX__`).
+
 ## Commandes
 ```
 cd frontend && npm install && node build.mjs          # compile dans frontend/dist

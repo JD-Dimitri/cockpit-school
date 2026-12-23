@@ -140,7 +140,7 @@ function gilets(){ try { var s = situation(), H = window.__PS_HUMAN__ && __PS_HU
 /* ---------- bouton dans la vue Cabine ---------- */
 setInterval(function(){ try { var nav = document.getElementById('cabnav'), ex = nav && nav.querySelector('[data-secu]'); if (ex) { ex.hidden = !/^(a320|a350|a330|b777)$/.test(ACK); return; } if (!nav) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.secu = '1';
   b.textContent = '🦺 Démo sécurité'; b.title = 'Démonstration de sécurité par l\'équipage de cabine'; b.style.cssText = 'width:auto;min-width:46px;padding:0 10px;font:700 13px "Barlow Condensed",sans-serif';
-  b.onclick = function(e){ e.stopPropagation(); if (!SE.lancer()) { try { flash(eligible() ? 'Démonstration déjà en cours ou personnages en chargement' : 'Démonstration de sécurité : A320, A350 et 777', 'am'); } catch (er) {} } };
+  b.onclick = function(e){ e.stopPropagation(); if (!SE.lancer()) { try { flash(eligible() ? 'Démonstration déjà en cours ou personnages en chargement' : 'Démonstration de sécurité : A320, A350, A330neo et 777', 'am'); } catch (er) {} } };
   nav.appendChild(b); } catch (e) {} }, 1500);
 setInterval(tick, 100); setInterval(auto, 1000); setInterval(gilets, 700); SE.situationDe = situation; SE.majGilets = gilets;
 SE.etapes = ETAPES.map(function(e){ return e.k; }); SE.debuts = (function(){ var a = 0; return ETAPES.map(function(e){ var d = a; a += duree(e); return d; }); })();
