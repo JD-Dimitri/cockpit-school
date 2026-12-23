@@ -14,6 +14,9 @@
 - **Directives reçues** : GO_VISUAL_SHARPNESS_TOTAL (09:39), GO_VISUAL_QA_AUTOMATION_PRODUCTION_TOTAL (09:44, texte tronqué au § 02), GO_JUPS (09:45). Inscrites dans `AGENTS.md` et le nouveau `CLAUDE.md`.
 - **Contrôle visuel** : `tools/visual_qa/run.py` (captures, 3 par thème, galerie HTML, AVANT/APRÈS avec écart de pixels, PC + mobile) ; inventaire `tools/visual_qa/themes.json` (41 thèmes).
 - **JUPS** (pilote) : `standards/jups/` (93 exigences avec l'état réel : 43 appliquées, 41 partielles, 9 non appliquées), Definition of Done, extraction des directives, `j3ds.config.yml`, `tools/jups/verify.py` (14 contrôles, ajouté à la CI). Dépôt central et autres dépôts : **en attente d'accord**.
+- **Captures (09:39)** : 50 captures, 9 thèmes (cours maths, géologie, médecine ; parcours guidé et automatique ; cockpits des 10 appareils ; cabines A320/A330/A350/777 ; démonstration de sécurité A320/A330 ; personnages). Défauts relevés : VQ-01 à VQ-04 (`docs/pro/MATRICE_QUALITE_VISUELLE.md`), dont la planche de bord sans instruments lisibles en vue « poste » sur 9 appareils sur 10.
+- **CI** : verte sur aba9a06 (étape JUPS comprise). Les deux commits précédents étaient rouges : test serveur qui attendait 8 appareils (corrigé, raison écrite).
+- **Prochaine action** : VQ-01/COCKPIT2D-01 (instruments du poste), recapture A330/A350 au parking d'Orly, AVANT/APRÈS de la piste avec un cadrage utile, sélecteur de profil graphique dans l'interface, puis laboratoire, scénarios SCN-FEU-01 / SCN-SURETE-01 / SCN-COH-01.
 - **Netteté** (commencé) : système central `window.__PS_GFX__` (profils économie / standard / haute, résolution interne, plancher de filtrage anisotrope pour toutes les textures). Causes relevées : textures de pistes de 64 px de large, façades 64×128, écrans de poste 440-512 px, anisotropie fixée à 4 dans plusieurs modules.
 
 ## Bilan du 23/12/2026 à 05:30 (Europe/Paris)
