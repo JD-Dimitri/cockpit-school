@@ -240,7 +240,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <Lien h="#/simulateur/intro" b="📘 Introduction au projet" d="La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE)." />
       </Rubrique>
       <Rubrique id="r-meteo" t="Météorologie">{carte('01', '#/cours/meteo', METEO)}</Rubrique>
-      <Rubrique id="r-geo" t="Géologie"><li className="pc-k off"><span><b>Cours de géologie</b><span>En préparation : aucun contenu n'est encore rédigé.</span></span></li></Rubrique>
+      <Rubrique id="r-geo" t="Géologie"><Lien h="#/cours/geologie" b="🪨 Géologie pour l'aéronautique" d="Les terrains et leur physique : herbe, sable, argile, marécage, neige, lac salé, gravier ; pistes et portance ; volcans, relief, sols sous les aéroports." /></Rubrique>
       <Rubrique id="r-maths" t="Mathématiques">
         {carte('02', '#/cours/mathematiques')}
         <Lien h="#/cours/calculs" b="📘 Cours complet des calculs" d="Toutes les formules du pilote, exemples et exercices corrigés, avec la calculatrice." />

@@ -18,6 +18,7 @@ import { CoursHistory } from './CoursHistory';
 import { Labo } from './Labo';
 import { Notions } from './Notions';
 import { MEDICAL } from '../cours/medical';
+import { GEOLOGIE } from '../cours/geologie';
 
 (window as any).__GLOSS_EXTRA__ = notionExtra;
 
@@ -118,7 +119,7 @@ function useGlossary(dep: string) {
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
 // HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
-const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL };
+const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, geologie: GEOLOGIE };
 export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
   // première ouverture de COURS : le cours préparatoire (consigne GO_PRO_METEO § 5) ; ensuite l'accueil et la reprise
   const premiere = !part && !etat.seen();
