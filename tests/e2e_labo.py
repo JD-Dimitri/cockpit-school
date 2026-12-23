@@ -24,7 +24,7 @@ with sync_playwright() as p:
         pg.on('request', lambda r: api.append(r.method + ' ' + r.url) if '/api/' in r.url and not (r.method == 'GET' and r.url.split('/api/')[1].split('?')[0] in ('health', 'me')) else None)
         t = mode
         pg.goto(URL + '#/cours/labo'); pg.wait_for_timeout(1500)
-        check(pg.locator('.lb-espaces li').count() == 14, f'{t} : 14 espaces annoncés')
+        check(pg.locator('.lb-espaces li').count() == 14 and pg.locator('.lb-espaces li:not(.off)').count() == 6, f'{t} : 14 espaces annoncés, 6 ouverts')
         check('pas un dispositif médical' in pg.inner_text('.lb-avert'), f'{t} : avertissement « pas un dispositif médical »')
         check(pg.locator('.lb-stop').count() == 1, f'{t} : bouton d\'arrêt immédiat présent')
         if mode == 'ordinateur':
@@ -80,7 +80,34 @@ with sync_playwright() as p:
             w = pg.evaluate("document.querySelector('.lb-e svg').getBoundingClientRect().width")
             attendu = 2 * 600 * __import__('math').tan(50 / 60 * __import__('math').pi / 180 / 2) * 320 / 85.6
             check(abs(w - attendu) < 1.5, f'VIS-05 : E de 50\' d\'arc à 60 cm dessiné à la bonne taille ({w:.1f} px, attendu {attendu:.1f})')
-            for i in range(3): pg.locator('.lb-choix button').first.click(); pg.wait_for_timeout(80)
+            for i in range(3):   # bonne réponse lue sur la rotation du E (0° droite, 90° bas, 180° gauche, 270° haut)
+                d = pg.evaluate("parseInt(document.querySelector('.lb-e svg').style.transform.replace(/\\D/g,''))||0") // 90
+                pg.locator('.lb-choix button').nth(d).click(); pg.wait_for_timeout(80)
+            # COGNITIVE LAB (lot 2) : Stroop complet, barrage, empan ; résultat de fin pour chaque exercice
+            pg.goto(URL + '#/cours/labo/cognitif'); pg.wait_for_timeout(500)
+            pg.click('text=COG-01 · Stroop : attention sélective')
+            for i in range(24):
+                pg.wait_for_selector('.cg-c'); mot = pg.inner_text('.cg-mot'); coul = pg.evaluate("getComputedStyle(document.querySelector('.cg-mot')).color")
+                idx = {'rgb(232, 50, 42)': 0, 'rgb(31, 174, 91)': 1, 'rgb(47, 127, 224)': 2, 'rgb(230, 184, 0)': 3}[coul]
+                pg.locator('.cg-c').nth(idx).click(); pg.wait_for_timeout(40)
+            pg.wait_for_selector('.cg-bilan')
+            t1 = pg.inner_text('.cg-bilan')
+            check('COG-01' in t1 and 'erreurs : 0 / 24' in t1, 'COG-01 Stroop : 24 essais justes, résultat de fin affiché')
+            pg.click('text=COG-04 · Barrage : concentration'); pg.wait_for_timeout(300)
+            cibles = pg.evaluate("[...document.querySelectorAll('.cg-grille button')].map((b,i)=>b.textContent==='▲'?i:-1).filter(i=>i>=0)")
+            for k in cibles: pg.locator('.cg-grille button').nth(k).click()
+            pg.click("text=J'ai fini"); pg.wait_for_selector('.cg-bilan')
+            check(f'cibles barrées : {len(cibles)} / {len(cibles)}' in pg.inner_text('.cg-bilan'), f'COG-04 barrage : {len(cibles)} cibles barrées, 0 omission')
+            pg.click('text=COG-05 · Empan de chiffres : mémoire')
+            for essai in range(2):
+                pg.wait_for_selector('.cg-in', timeout=10000); pg.fill('.cg-in', '0'); pg.click('text=Valider'); pg.wait_for_timeout(200)
+            pg.wait_for_selector('.cg-bilan', timeout=10000)
+            check('COG-05' in pg.inner_text('.cg-bilan'), 'COG-05 empan : arrêt après deux erreurs, résultat de fin affiché')
+            pg.click('text=COG-03 · Go / no-go : attention soutenue')
+            pg.wait_for_selector('.cg-bilan', timeout=90000)
+            t3 = pg.inner_text('.cg-bilan')
+            check('omissions (lettre manquée) : 32' in t3 and 'erreurs (appui sur X) : 0' in t3, 'COG-03 go/no-go sans réponse : 32 omissions comptées, 0 erreur')
+            check(pg.evaluate("JSON.parse(localStorage.getItem('cs-labo')).filter(s=>/^COG-0[1345]$/.test(s.exercice)).length") == 4, 'COGNITIVE LAB : sessions enregistrées sur l\'appareil')
             pg.goto(URL + '#/cours/labo/resultats'); pg.wait_for_timeout(500)
             check(pg.locator('.lb-hist li').count() >= 2, 'RESULTS LAB : sessions listées')
         check(not api, f'{t} : aucune donnée envoyée au serveur (résultats sur l\'appareil) {api[:2]}')

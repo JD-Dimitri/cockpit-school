@@ -14,6 +14,8 @@
 - Tests : tests/e2e_labo.py 33/33 ; cours_pro.mjs 1198/1198 ; cours développeur régénéré.
 - Documents : docs/labo/ (AUDIO_SAFETY, AUDIO_VISUAL_TESTS_ARCHITECTURE, CALIBRATION_PROTOCOL, TEST_RESULTS_SCHEMA) ; registre docs/pro/REGISTRE_AUDIO_VISUAL_LAB.md (4 lignes cochées).
 - 05:45 : chaque boîte d'appareil liste et lance ses parcours (Paris ↔ La Réunion visibles) ; système ✓ compris / ✗ pas compris dans tous les parcours, rapport de fin, demande d'éclaircissement, page « Mes notions à revoir » (COMPRIS-01). Tests : parity_flight 20/20, e2e_mobile 20/20, e2e_fiche_lancement 4/4, e2e_labo 33/33.
+- 06:15 : cours « Géologie pour l'aéronautique » (20 chapitres, sources vérifiées) ; COGNITIVE LAB (Stroop, 2-back, go/no-go, barrage, empan, session complète, résultats de fin). Tests : e2e_labo 38/38, e2e_cours_pro 76/76, cours_pro.mjs 1198/1198. Version autonome v18.
+- Restent : BARRE-BOUTONS-01 (barre unique des petits boutons), REEL-100-01 (audit aéroports et aéronefs réels), rattachement des vols A350 à un exploitant réel (décision de l'auteur), COCKPIT2D-01, scénarios SCN-FEU-01, SCN-SURETE-01, SCN-COH-01.
 - Nouvelles demandes de 04:59 : cours de géologie aéronautique exhaustif ; barre unique pour les petits boutons flottants (détachable ou en bloc) ; parcours Paris ↔ La Réunion invisibles ; 100 % des parcours avec aéroports et aéronefs réels.
 
 ## Bilan du 22/12/2026 à 23:20 (Europe/Paris)

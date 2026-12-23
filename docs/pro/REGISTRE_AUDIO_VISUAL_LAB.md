@@ -22,7 +22,7 @@ Cocher [x] seulement ce qui est implémenté ET testé.
 | AVL-11 | Microphone, PTT virtuel, transcription corrigeable, consentement (§ 13) | [ ] |
 | AVL-12 | Synchronisation radio ↔ instruments (source unique AircraftState) (§ 14) | [ ] |
 | AVL-13 | REACTION LAB, latences documentées (§ 15) | [ ] REA-01 visuel et AUD-20 faits ; stimuli combinés, choix, couleur, alarme, radio restants |
-| AVL-14 | COGNITIVE LAB (Stroop, N-back… inspirés, non cliniques) (§ 16) | [ ] |
+| AVL-14 | COGNITIVE LAB (Stroop, N-back… inspirés, non cliniques) (§ 16) | [ ] lot 2 : COG-01 Stroop, COG-02 2-back, COG-03 go/no-go, COG-04 barrage, COG-05 empan de chiffres, session complète et résultats de fin ; flexibilité, raisonnement spatial, calcul mental, suivi de plusieurs objets, rotation mentale restants |
 | AVL-15 | PSYCHOMOTOR LAB : souris, manche, manette, axes (§ 17) | [ ] |
 | AVL-16 | COCKPIT PERCEPTION LAB dans les vrais cockpits du simulateur (§ 18) | [ ] |
 | AVL-17 | MULTITASK LAB (§ 19) | [ ] |
@@ -38,5 +38,5 @@ Cocher [x] seulement ce qui est implémenté ET testé.
 | AVL-26 | Architecture : composants du § 27 | [ ] lot 1 : 6 sur 18 (voir docs/labo/AUDIO_VISUAL_TESTS_ARCHITECTURE.md) |
 | AVL-27 | Modèle de données (§ 28) | [ ] première version (docs/labo/TEST_RESULTS_SCHEMA.md) |
 | AVL-28 | Sécurité et confidentialité, microphone, pas d'enregistrement vocal conservé (§ 29) | [ ] rien n'est envoyé ; microphone pas encore utilisé |
-| AVL-29 | Tests techniques obligatoires (§ 30) | [ ] tests/e2e_labo.py 33/33 : canaux, fréquences, arrêt, gain, pics, temps, enregistrement, téléphone, non-régression |
+| AVL-29 | Tests techniques obligatoires (§ 30) | [ ] tests/e2e_labo.py 38/38 (lots 1 et 2) |
 | AVL-30 | Livrables (§ 31) : 14 documents | [ ] 4 sur 14 (AUDIO_SAFETY, ARCHITECTURE, CALIBRATION_PROTOCOL, TEST_RESULTS_SCHEMA) |

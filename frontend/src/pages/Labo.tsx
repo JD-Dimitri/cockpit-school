@@ -1,5 +1,6 @@
 // AUDIO VISUAL TESTS LAB (GO_AUDIO_VISUAL_TESTS_PRO, lot 1 du 23/12/2026).
 // Espaces : CALIBRATION, AUDIO (AUD-01, 02, 03, 04, 05, 20), REACTION (stimulus visuel simple), VISUAL (VIS-05 E directionnel),
+// COGNITIVE (COG-01 à 05 : attention, concentration, mémoire ; lot 2 du 23/12/2026),
 // RESULTS (personnels, sur cet appareil). Les autres espaces sont annoncés « à venir ».
 // Ce module n'est pas un dispositif médical : aucune aptitude, aucun score global, aucune norme. Le projet ne note pas les élèves.
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +8,7 @@ import { DUREE_MAX, FREQS, GAIN_MAX, MOTEUR, verifierChaine } from '../labo/audi
 
 // accès des tests techniques (§ 30) : chaîne audio vérifiée hors ligne, sans son réel
 (window as any).__LABO__ = { MOTEUR, verifierChaine };
+import { CognitifLab } from '../labo/Cognitif';
 import { appareil, calibration, CARTE_ID1_MM, effacerTout, enregistrer, enregistrerCalibration, mmPourArcmin, nouvelId, sessions, stats, type Calibration, type Essai, type Oeil, type Session } from '../labo/session';
 
 const ESPACES: [string, string, string, boolean][] = [
@@ -18,7 +20,7 @@ const ESPACES: [string, string, string, boolean][] = [
   ['radio', 'RADIO COMMUNICATION LAB', 'Phraséologie, collationnement, ATIS.', false],
   ['cibles', 'TARGET LAB 3D', 'Cibles géométriques, coordination œil-main.', false],
   ['spatial', 'SPATIAL PERCEPTION LAB', 'Profondeur, distances, rotation mentale.', false],
-  ['cognitif', 'COGNITIVE LAB', 'Mémoire, attention, Stroop, N-back.', false],
+  ['cognitif', 'COGNITIVE LAB', 'Tests psychotechniques : attention, concentration, mémoire (Stroop, 2-back, go/no-go, barrage, empan).', true],
   ['psychomoteur', 'PSYCHOMOTOR LAB', 'Souris, manche, manette, axes.', false],
   ['cockpit', 'COCKPIT PERCEPTION LAB', 'Dans les cockpits du simulateur.', false],
   ['multitache', 'MULTITASK LAB', 'Plusieurs tâches à la fois.', false],
@@ -257,6 +259,7 @@ export function Labo({ sub }: { sub?: string }) {
       {sub === 'reaction' && <ReactionLab />}
       {sub === 'visuel' && <VisuelLab />}
       {sub === 'resultats' && <ResultatsLab />}
+      {sub === 'cognitif' && <CognitifLab />}
     </section>
   );
 }
