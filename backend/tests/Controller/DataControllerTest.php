@@ -25,7 +25,8 @@ final class DataControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         // fichier servi (BinaryFileResponse) : le contenu envoyé se lit dans la réponse interne du navigateur de test
         $data = json_decode($client->getInternalResponse()->getContent(), true);
-        self::assertCount(8, $data);
+        // 23/12/2026 : l'A330-900 (A330neo, Corsair) rejoint data/aircraft.json (décision de l'auteur du 23/12 06:01) : 9 appareils
+        self::assertCount(9, $data);
         self::assertSame('Airbus A350-900', $data['a350']['name']);
     }
 
