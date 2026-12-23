@@ -593,3 +593,18 @@ html[data-ui="clair"] .labo .lb-grille input,html[data-ui="clair"] .labo .lb-gri
 .labo .cg-in{font:700 24px var(--mono);letter-spacing:.2em;width:12ch;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#0c1722;color:var(--text)}
 @media (max-width:560px){.labo .cg-grille{grid-template-columns:repeat(8,1fr)}}
 html[data-ui="clair"] .labo .cg-in{background:#fff;color:#13202b}
+/* Démonstration publique (GO_PUBLIC_DEMO, 23/12/2026) */
+.demo-page .en-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}.demo-page .en-ol li{margin:6px 0}
+.demo-page .card{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);text-decoration:none}
+.demo-page .card:hover,.demo-page .card:focus-visible{border-color:var(--cy)}
+.demo-page .card span{color:var(--mute);font-size:14px;line-height:1.45}
+.demo-avert{border:1px solid #c9a227;border-radius:8px;padding:10px 14px;background:rgba(201,162,39,.08);line-height:1.45}
+.demo-cta{margin:18px 0}
+.demo-cours{border-left:3px solid var(--cy);padding:4px 16px;margin:12px 0;max-width:760px;line-height:1.6}
+.demo-note{color:var(--mute);font-size:14px}
+.demo-vol{display:flex;flex-direction:column;height:100%}
+.demo-vol .sim{flex:1;min-height:0}
+.demo-bandeau{margin:0;padding:6px 12px;font-size:13px;line-height:1.35;background:var(--panel);border-bottom:1px solid var(--line);color:var(--mute)}
+.demo-bandeau a{color:var(--cy);font-weight:700;margin-right:4px}
+html.sim-vol .demo-bandeau{padding:3px 10px;font-size:11px;opacity:.85}
+.demo-court{display:none}@media (max-width:700px){.demo-long{display:none}.demo-court{display:inline}.demo-bandeau{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}

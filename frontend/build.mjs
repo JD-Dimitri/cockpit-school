@@ -13,7 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const esbuild = await import(process.env.ESBUILD || 'esbuild');
-const out = resolve(here, 'dist');
+// --demo (GO_PUBLIC_DEMO, 23/12/2026) : build de démonstration publique dans dist-demo/ — fichiers statiques, sans API ni compte ;
+// toute adresse autre que #/demo y ramène à la démonstration (aucun espace réservé atteignable).
+const demo = process.argv.includes('--demo');
+const out = resolve(here, demo ? 'dist-demo' : 'dist');
 const watch = process.argv.includes('--watch');
 
 // --prod (mise en ligne, audit du 20/11) : ni data/ ni legacy/ dans le dossier public — en ligne, les données et le moteur
@@ -27,10 +30,16 @@ if (!prod) {
 } else {
   cpSync(resolve(here, 'public.htaccess'), resolve(out, '.htaccess'));
 }
+// la démonstration publique garde les en-têtes de sécurité (serveur Apache)
+if (demo) cpSync(resolve(here, 'public.htaccess'), resolve(out, '.htaccess'));
+// la démonstration ne publie pas les cours complets (réservés aux comptes, F41) : ni académie, ni PDF, ni études
+if (demo) {
+  for (const f of ['academy.json', 'academy-0.json', 'academy-2.json', 'academy-3.json', 'academy-4.json', 'academy-5.json', 'pdf']) rmSync(resolve(out, 'data', f), { recursive: true, force: true });
+}
 // études publiées à part (N722BD, Learjet 60) : pages autonomes, servies telles quelles dans les deux modes
-cpSync(resolve(here, 'etudes'), resolve(out, 'etudes'), { recursive: true });
+if (!demo) cpSync(resolve(here, 'etudes'), resolve(out, 'etudes'), { recursive: true });
 // LEARJET ÉTUDE PRO : étude N722BD + couche COCKPIT SCHOOL (thème et transition communs), construite à chaque build
-try { execFileSync(process.execPath, [resolve(here, '../tools/learjet_etude.mjs'), resolve(out, 'etudes/LEARJET_ETUDE_PRO.html')], { stdio: 'inherit' }); } catch (e) { console.error('LEARJET_ETUDE_PRO non construit :', e.message); process.exitCode = 1; }
+if (!demo) try { execFileSync(process.execPath, [resolve(here, '../tools/learjet_etude.mjs'), resolve(out, 'etudes/LEARJET_ETUDE_PRO.html')], { stdio: 'inherit' }); } catch (e) { console.error('LEARJET_ETUDE_PRO non construit :', e.message); process.exitCode = 1; }
 // lecteur PDF (pdf.js, Apache-2.0) : fichiers à part, chargés seulement à l'ouverture du lecteur
 const pj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'pdfjs-dist/build');
 mkdirSync(resolve(out, 'vendor/pdfjs'), { recursive: true });
@@ -44,10 +53,10 @@ const opts = {
   target: 'es2022',
   outfile: resolve(out, 'app.js'),
   minify: !watch,
-  sourcemap: true,
+  sourcemap: !demo,
   jsx: 'automatic',
   loader: { '.svg': 'text', '.webp': 'dataurl', '.txt': 'text', '.glb': 'base64' },
-  define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"' },
+  define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
   nodePaths: process.env.NODE_DIRS ? [process.env.NODE_DIRS] : [],
   alias: process.env.THREE_PATH ? { three: process.env.THREE_PATH } : {},
   logLevel: 'info',

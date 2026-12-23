@@ -44,7 +44,8 @@ with sync_playwright() as p:
             check(f'[{tag}] hors connexion : accueil public (présentation, sans simulateur)', 'Créer un compte' in pg.locator('.welcome .cta').text_content() and pg.locator('iframe').count() == 0)
             nav = [a.strip() for a in pg.locator('header nav a').all_text_contents()]
             # 22/12/2026 (auteur, 21:45) : l'Entrée (introduction) et Contact (suggestions) sont ouverts sans compte
-            check(f'[{tag}] hors connexion : menu réduit à Entrée, Contact, « Créer un compte » et « Connexion »', nav == ['Entrée', 'Contact', 'Créer un compte', 'Connexion'], str(nav))
+            # 23/12/2026 (GO_PUBLIC_DEMO) : lien « Démo » ajouté au menu public — démonstration ouverte sans compte
+            check(f'[{tag}] hors connexion : menu réduit à Entrée, Démo, Contact, « Créer un compte » et « Connexion »', nav == ['Entrée', 'Démo', 'Contact', 'Créer un compte', 'Connexion'], str(nav))
             pg.screenshot(path=str(OUT / f'pro_accueil_public_{tag}.png'), full_page=True)
             for r in RESERVE:
                 pg.goto(URL + '#/' + r); pg.wait_for_url('**#/connexion', timeout=5000)

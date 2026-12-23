@@ -18,3 +18,5 @@ declare module '*.glb' {
 }
 // feuilles de style importées pour leurs effets (esbuild les regroupe dans app.css)
 declare module '*.css';
+// valeurs posées au build par esbuild (define) — build.mjs
+declare const process: { env: { NODE_ENV: string; PS_DEMO_BUILD: string } };

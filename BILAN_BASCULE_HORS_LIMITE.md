@@ -1,10 +1,19 @@
-# BILAN_BASCULE_HORS_LIMITE — 20/12/2026, 23:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 23/12/2026, 12:30 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 23/12/2026 à 12:30 (Europe/Paris) — GO_PUBLIC_DEMO, chaîne Blender
+
+- **Démonstration publique** (`docs/pro/GO_PUBLIC_DEMO.md`) : route `#/demo` ouverte sans compte (page « COCKPIT SCHOOL — Découvrir l'aviation autrement », avertissement « sans certification aéronautique », bouton « Lancer la démonstration », extrait de cours, cartes Poste A320 / Visite guidée / Cessna 172) ; vols `#/demo/cockpit`, `#/demo/visite`, `#/demo/cessna` (vols civils stables), bandeau « ← Retour » + avertissement en vol. Le moteur n'envoie rien au serveur pendant la démonstration (`__PS_NO_API__`).
+- **Build de démonstration** : `node build.mjs --demo` → `frontend/dist-demo/` (21 Mo, 26 fichiers, statique, sans API ni compte, sans cours complets, PDF, études ni sourcemap ; `.htaccess` de sécurité). Toute autre adresse ramène à `#/demo`. Sur le site normal, `#/demo` est public mais les vols demandent un compte (moteur servi par l'API aux comptes connectés, F41).
+- Tests : `tests/e2e_demo.py` 56/56 (PC et téléphone, navigation privée sans cookie, 7 adresses réservées refusées, 4 fichiers non publiés, image 3D non vide, aucune requête d'écriture, site normal : admin / développeur / simulateur toujours réservés) ; e2e_acces 24/24 (menu public : « Démo » ajouté, raison écrite) ; e2e_mobile 20/20 (19/20 au premier passage, instable) ; e2e_poignets 5/5 ; UPS 14/14 ; types 0 erreur.
+- **Non publié** : aucune destination n'est autorisée. Décision attendue : destination de la prévisualisation HTTPS (gratuite et isolée).
+- Limite : `app.js` contient le code des modules de cours (non accessibles par la navigation de la démonstration, mais lisibles dans le fichier).
+- Chaîne Blender → GLB (610ea52) : boutons, molettes et fenêtres invisibles dans le moteur (PRA-026), chargement désactivé, ancienne casquette conservée.
 
 ## Bilan du 23/12/2026 à 11:40 (Europe/Paris) — GEN, poignets, relief des postes
 

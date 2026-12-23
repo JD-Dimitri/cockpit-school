@@ -20,6 +20,7 @@ import { Developpeur } from './pages/Developpeur';
 import { CalcDock } from './components/CalcDock';
 import { BackButton } from './components/BackButton';
 import { Profil } from './pages/Profil';
+import { Demo } from './pages/Demo';
 import { dirOf, useLang } from './i18n';
 import { LangToggle } from './components/LangToggle';
 
@@ -32,7 +33,8 @@ const ROUTES = [
 ] as const;
 
 /** Pages ouvertes sans compte (F41) : accueil public et pages du compte. Tout le reste demande une connexion. */
-const PUBLIC = new Set(['', 'contact', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
+// 'demo' : démonstration publique sans compte (GO_PUBLIC_DEMO, 23/12/2026) — seules ses propres vues y sont ouvertes
+const PUBLIC = new Set(['', 'demo', 'contact', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
 
 /** Pages hors menu principal. */
 const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
@@ -50,6 +52,7 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
   admin: () => <Admin />,
   // ancien accueil (cartes Simulateur, Cours, Aéroports) : gardé à son adresse
+  demo: (p) => <Demo vue={p[0]} />,
   accueil: () => <Home />,
   developpeur: (p) => <Developpeur vue={p[0]} />,
   profil: () => <div className="wrap"><Profil /></div>,
@@ -77,6 +80,9 @@ function useRoute(): string[] {
 export function App() {
   const [head = '', ...rest] = useRoute();
   const user = useUser();
+  // Build de démonstration publique : seule la démonstration est servie (pas d'API ni de compte dans ce build)
+  const demoBuild = process.env.PS_DEMO_BUILD === '1';
+  useEffect(() => { if (demoBuild && head !== 'demo') location.replace('#/demo'); }, [demoBuild, head]);
   const open = PUBLIC.has(head);
   const guest = user === null;
   // Page réservée demandée sans être connecté : on la retient, puis on passe par la connexion.
@@ -92,12 +98,14 @@ export function App() {
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => setNavOpen(false), [head]);
   const full = !!user && !hidden && route.path === 'simulateur';
+  // vol de la démonstration publique : plein écran comme le simulateur, sans compte
+  const demoVol = head === 'demo' && !!rest[0];
   let body: JSX.Element;
   if (user === undefined) body = <p className="page">{t('loading')}</p>;
   else if (guest) body = head === '' ? <Entree /> : head === 'contact' ? <Contact /> : open && hidden ? hidden(rest) : <p className="page">{t('login.required')}</p>;
   else body = hidden ? hidden(rest) : route.el(rest);
   return (
-    <div className={full ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
+    <div className={full || demoVol ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
       <header className="top">
         {head !== '' && <BackButton />}
         <a className="brand" href="#/">
@@ -116,16 +124,19 @@ export function App() {
                   {x.path === 'simulateur' ? t('nav.simulateur') : x.path === 'cours' ? t('nav.cours') : x.label}
                 </a>
               ))
-            : user === null && (
+            : user === null && demoBuild ? (
+                <a href="#/demo" aria-current="page">Démo</a>
+              ) : user === null && (
                 <>
                   <a href="#/" aria-current={head === '' ? 'page' : undefined}>Entrée</a>
+                  <a href="#/demo" aria-current={head === 'demo' ? 'page' : undefined}>Démo</a>
                   <a href="#/contact" aria-current={head === 'contact' ? 'page' : undefined}>Contact</a>
                   <a href="#/inscription" aria-current={head === 'inscription' ? 'page' : undefined}>{t('nav.signup')}</a>
                 </>
               )}
-          <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
+          {!demoBuild && <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
             {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
-          </a>
+          </a>}
         </nav>
       </header>
       {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
@@ -135,7 +146,7 @@ export function App() {
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}
       <main id="contenu">{body}</main>
-      {!full && (
+      {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
           {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
         </footer>
