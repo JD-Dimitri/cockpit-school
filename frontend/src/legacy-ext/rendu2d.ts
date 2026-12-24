@@ -24,13 +24,13 @@ export const RENDU2D_EXT = String.raw`(function(){
   var _scr = screen;
   screen = function(g, x, y, w, h){
     if (R2.on && g === CK.g && w > 30 && h > 30) { try {
-      var b = Math.max(5, Math.min(w, h) * 0.055), X = x - b, Y = y - b, W = w + 2 * b, H = h + 2 * b + (w > 110 ? b * 1.3 : 0);
+      var b = Math.max(5, Math.min(w, h) * 0.055), kr = w > 110 && y + h + b * 2.4 <= CK.h, X = x - b, Y = y - b, W = w + 2 * b, H = Math.min(h + 2 * b + (kr ? b * 1.3 : 0), CK.h - Y - 4); /* 23/12/2026 : pas de rangée de touches ni de cadre coupés en bas de la planche (écran inférieur de l'ECAM) */
       g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = b * 1.6; g.shadowOffsetY = b * 0.4;
       var gr = g.createLinearGradient(0, Y, 0, Y + H); gr.addColorStop(0, '#4a5057'); gr.addColorStop(0.08, '#3c3a37'); gr.addColorStop(0.92, '#2d2b28'); gr.addColorStop(1, '#141619');
       g.fillStyle = gr; rr(g, X, Y, W, H, b * 0.9); g.fill(); g.restore();
       g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; rr(g, X + 0.5, Y + 0.5, W - 1, H - 1, b * 0.9); g.stroke();
       var s = Math.max(1.6, b * 0.28); screw(g, X + b * 0.5, Y + b * 0.5, s); screw(g, X + W - b * 0.5, Y + b * 0.5, s); screw(g, X + b * 0.5, Y + H - b * 0.5, s); screw(g, X + W - b * 0.5, Y + H - b * 0.5, s);
-      if (w > 110) { var n = 5, bw = w * 0.11, bh = b * 0.75, by = y + h + b * 0.55; for (var i = 0; i < n; i++) { var bx = x + w * 0.12 + i * (w * 0.76 - bw) / (n - 1);
+      if (kr) { var n = 5, bw = w * 0.11, bh = b * 0.75, by = y + h + b * 0.55; for (var i = 0; i < n; i++) { var bx = x + w * 0.12 + i * (w * 0.76 - bw) / (n - 1);
         var gb = g.createLinearGradient(0, by, 0, by + bh); gb.addColorStop(0, '#5b6168'); gb.addColorStop(1, '#353330'); g.fillStyle = gb; rr(g, bx, by, bw, bh, bh * 0.25); g.fill();
         g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(bx + 2, by + 1, bw - 4, 1); } }
       R2.rects.push([x, y, w, h]);

@@ -45,7 +45,7 @@ button:hover{border-color:#4a627a} button.on{border-color:var(--acc);background:
 #ck{position:fixed;left:0;right:0;bottom:var(--barh,56px);z-index:4;pointer-events:none}
 #ck[hidden]{display:none}
 #ck canvas{display:block;width:100%;height:var(--ckh,36vh);pointer-events:auto}
-#fcu{position:absolute;left:50%;transform:translateX(-50%);top:-44px;display:flex;gap:4px;align-items:stretch;padding:4px 6px;border-radius:6px 6px 0 0;pointer-events:auto;zoom:var(--ui)}
+#fcu{position:absolute;left:50%;transform:translateX(-50%);top:auto;bottom:100%;display:flex;gap:4px;align-items:stretch;padding:4px 6px;border-radius:6px 6px 0 0;pointer-events:auto;zoom:var(--ui)}
 #fcu .w{display:flex;flex-direction:column;align-items:center;padding:0 4px}
 #fcu .w i{font:600 9px 'Barlow Condensed';letter-spacing:.1em;color:#c9d3dc;font-style:normal}
 #fcu .w .num{font-size:15px;color:#ffa21a;background:#0a0a0a;padding:0 6px;border-radius:3px;min-width:58px;text-align:center}
@@ -766,7 +766,7 @@ function radioBlock(g,x,y,w,h,title){ g.fillStyle='#16191c'; g.fillRect(x,y,w,h)
 function overspeed(){ const ad=airdata(); return A.kind==='fw'?(ad.cas>A.Vmo+4||ad.M>A.Mmo+0.01):(ad.cas>A.Vne); }
 /* ---- mise en page de chaque poste (disposition réelle simplifiée) ---- */
 function drawCockpit(){ if(!ckSize()) return; const g=CK.g, W=CK.w, H=CK.h, ad=airdata(), night=SKY.u.night.value>0.5, k=AL()?'a320':ACK;
-  const pan={a320:'#5b6670',lj60:'#464441',s76:'#2a2d30',h125:'#302e2b',r44:'#2b2b2b'}[k];
+  /* teinte de planche propre à chaque appareil (23/12/2026 : le 777 prenait la teinte Airbus) */ const pan={a320:'#5b6670',a330:'#5b6670',a350:'#525d68',b777:'#4d4843',lj60:'#464441',s76:'#2a2d30',h125:'#302e2b',r44:'#2b2b2b'}[ACK]||'#5b6670';
   const grd=g.createLinearGradient(0,0,0,H); grd.addColorStop(0,'#1a1d20'); grd.addColorStop(0.07,night?'#15181b':pan); grd.addColorStop(1,night?'#0c0e10':pan); g.fillStyle=grd; g.fillRect(0,0,W,H);
   if(night && SYS.dome!=='OFF'){ g.fillStyle='rgba(255,170,90,0.07)'; g.fillRect(0,0,W,H); }
   const flag=SYS.ir1==='OFF'||!irOK()||!hasPower();
@@ -777,7 +777,7 @@ function drawCockpit(){ if(!ckSize()) return; const g=CK.g, W=CK.w, H=CK.h, ad=a
     else { drawEngLJ(g,X(2),y0,s,s); const r=Math.min((H-y0-s-14)/2,s/7); if(r>14){ dial(g,X(2)+s*0.2,y0+s+r+6,r,{min:0,max:400,a0:-90,a1:250,val:ad.cas,label:'KT',step:50}); adiRound(g,X(2)+s*0.5,y0+s+r+6,r,ad,false); dial(g,X(2)+s*0.8,y0+s+r+6,r,{min:0,max:1000,a0:-90,a1:270,val:ad.alt%1000,label:'ALT',step:100,dig:fmt(ad.alt,0)}); } }
     drawND(g,X(3),y0,s,s,ad,AL(k)?'airbus':'collins'); drawPFD(g,X(4),y0,s,s,ad,AL(k)?'airbus':'collins',false);
     txt(g,AL(k)?'CAPT':'PILOTE',X(0)+s/2,y0+s+12,'#c9d1d8',11,'center','500 '); txt(g,AL(k)?'F/O':'COPILOTE',X(4)+s/2,y0+s+12,'#c9d1d8',11,'center','500 ');
-  } else { const r=Math.min(H*0.21,W/22), row1=H*0.08+r*1.15, row2=row1+r*2.35;
+  } else { /* 23/12/2026 : r borné pour que la 2e rangée et sa légende tiennent dans la planche (cadrans coupés en bas auparavant) */ const r=Math.min(H*0.21,W/22,(H*0.92-26)/4.55), row1=H*0.08+r*1.15, row2=row1+r*2.35;
     const six=(cx)=>{ dial(g,cx-r*2.3,row1,r,{min:0,max:A.Vne+30,a0:-90,a1:250,val:Math.max(0,ad.cas),label:'KT',step:20,lab:2,arcs:[[0,A.Vne*0.8,'#2fbf55'],[A.Vne*0.8,A.Vne,'#e6c229'],[A.Vne,A.Vne+30,COL.red]]});
       adiRound(g,cx,row1,r*1.1,ad,flag); dial(g,cx+r*2.3,row1,r,{min:0,max:1000,a0:-90,a1:270,val:wrap360(ad.alt/1000*360)/360*1000,v2:(ad.alt%10000)/10,label:'ALT FT',step:100,lab:2,lf:v=>v/100,dig:fmt(ad.alt,0)});
       dial(g,cx-r*2.3,row2,r,{min:-2000,max:2000,a0:-180,a1:0,val:ad.vs,label:'VS ×100',step:500,lab:2,lf:v=>v/100}); hsiRound(g,cx,row2,r*1.1,ad);
@@ -5392,7 +5392,7 @@ function rects(){ const cv=$('ckc'); if(!cv||view!=='ck') return []; const r=cv.
   if(AL()||ACK==='lj60'){ const s=Math.min(H*0.66,W/5.7), gap=(W-5*s)/6, y0=H*0.08, X=i=>gap+i*(s+gap);
     out.push(['pfd',X(0),y0,s,s],['nd',X(1),y0,s,s],['nd2',X(3),y0,s,s],['pfd2',X(4),y0,s,s]);
     if(AL()){ const sc=Math.min(s,(H-y0-10)/2); out.push(['ewd',X(2)+(s-sc)/2,y0,sc,sc],['sd',X(2)+(s-sc)/2,y0+sc+4,sc,sc]); } else out.push(['ewd',X(2),y0,s,s]); }
-  else { const r=Math.min(H*0.21,W/22), row1=H*0.08+r*1.15, row2=row1+r*2.35, G=(k,cx,cy,rr)=>out.push([k,cx-rr*1.25,cy-rr*1.25,rr*2.5,rr*2.5]);
+  else { const r=Math.min(H*0.21,W/22,(H*0.92-26)/4.55), row1=H*0.08+r*1.15, row2=row1+r*2.35, G=(k,cx,cy,rr)=>out.push([k,cx-rr*1.25,cy-rr*1.25,rr*2.5,rr*2.5]);
     const six=(cx,sf)=>{ G('asi'+sf,cx-r*2.3,row1,r); G('adi'+sf,cx,row1,r*1.1); G('alt'+sf,cx+r*2.3,row1,r); G('vsi'+sf,cx-r*2.3,row2,r); G('hsi'+sf,cx,row2,r*1.1); G((ACK==='s76'?'ra':'nr')+sf,cx+r*2.3,row2,r); };
     six(W*0.72,'');
     if(ACK==='s76'){ six(W*0.28,'2'); G('nrd',W/2,row1,r*0.9); G('tq1',W/2-r*1.1,row2,r*0.8); G('tq2',W/2+r*1.1,row2,r*0.8); }
@@ -6229,7 +6229,7 @@ function tc(g,cx,cy,r){ g.save(); g.translate(cx,cy); g.fillStyle='#0b0d0f'; g.b
 const _dc=drawCockpit; drawCockpit=function(){ if(!C()) return _dc.apply(this,arguments); if(!ckSize()) return; const g=CK.g, W=CK.w, H=CK.h, ad=airdata(), night=SKY.u.night.value>0.5;
   const grd=g.createLinearGradient(0,0,0,H); grd.addColorStop(0,'#1a1d20'); grd.addColorStop(0.07,night?'#15181b':'#3e3c39'); grd.addColorStop(1,night?'#0c0e10':'#2b2d30'); g.fillStyle=grd; g.fillRect(0,0,W,H);
   const flag=!S.eng[0]&&(SYS.irAl||0)<1, gy=(SYS.irAl||0)<1&&MI.full;
-  const r=Math.min(H*0.2,W/20), row1=H*0.08+r*1.15, row2=row1+r*2.4, cx=W*0.3;
+  /* 23/12/2026 : r borné (2e rangée coupée en bas auparavant) */ const r=Math.min(H*0.2,W/20,(H*0.9-26)/4.6), row1=H*0.08+r*1.15, row2=row1+r*2.4, cx=W*0.3;
   dial(g,cx-r*2.3,row1,r,{min:0,max:180,a0:-90,a1:270,val:Math.max(0,ad.cas),label:'KIAS',step:20,lab:2,arcs:[[40,85,'#e8eef2'],[48,127,'#2fbf55'],[127,158,'#e6c229'],[158,180,COL.red]]});
   adiRound(g,cx,row1,r*1.1,ad,gy); dial(g,cx+r*2.3,row1,r,{min:0,max:1000,a0:-90,a1:270,val:wrap360(ad.alt/1000*360)/360*1000,v2:(ad.alt%10000)/10,label:'ALT FT',step:100,lab:2,lf:v=>v/100,dig:fmt(ad.alt,0)});
   tc(g,cx-r*2.3,row2,r); hsiRound(g,cx,row2,r*1.1,ad); dial(g,cx+r*2.3,row2,r,{min:-2000,max:2000,a0:-180,a1:0,val:ad.vs,label:'VS ×100',step:500,lab:2,lf:v=>v/100});
