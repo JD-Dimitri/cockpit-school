@@ -2017,5 +2017,16 @@
 "✔ QCM : séries de questions": "✔ 選択式問題集",
 "🧮 Calculatrice et formules": "🧮 計算機と公式",
 "Préparation scientifique officier (niveau classes préparatoires)": "士官科学準備（準備学級レベル）",
-"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "飛行に応用する数学・物理・化学・工学・情報科学・生命科学：18モジュール、図解、実例、解答付き演習101問、選択式問題185問。"
+"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "飛行に応用する数学・物理・化学・工学・情報科学・生命科学：18モジュール、図解、実例、解答付き演習101問、選択式問題185問。",
+"Compteur de vitesse": "速度計",
+"🧭 Compteur": "🧭 速度計",
+"Compteur de vitesse : indiquée, sol, Mach": "速度計：指示速度、対地速度、マッハ",
+"Vitesse affichée au cadran": "文字盤に表示する速度",
+"Indiquée": "指示",
+"Sol": "対地",
+"Vitesse indiquée": "指示対気速度",
+"Vitesse sol": "対地速度",
+"Vitesse sol max": "最大対地速度",
+"# nœuds": "# ノット",
+"Valeurs simulées": "シミュレーション値"
 }

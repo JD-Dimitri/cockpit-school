@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 24/12/2026 (Europe/Paris) — compteur de vitesse SPEEDOMETER V3, branche `pro/speedometer-vol`
+
+- Branche à part, partie de `pro/fondations-pedagogie` (f8f1f59) ; rien n'est fusionné ni déployé.
+- « 🧭 Compteur » dans « ☰ Menu » : vitesse indiquée, sol ou Mach, limites, altitude, V/S, cap, distance. Affichage seul (`airdata()`), aucune physique ajoutée. Code : `frontend/src/legacy-ext/compteur.ts` ; module construit dans le dépôt speedometer (`docs/V3_VOL.md`) : `frontend/src/vendor/speedometer-vol.txt`.
+- Tests : `tests/e2e_compteur.py`, 54 vérifications réussies en local (10 appareils, PC, téléphone, anglais). `e2e_menubar.py` : 2 échecs présents aussi sans le compteur (le test attend une barre sans « 🧭 Étapes »).
+- CI : le contrôle UPS-061 refuse cette branche (seule `pro/fondations-pedagogie` figure dans `j3ds.config.yml`) ; règle laissée telle quelle, à trancher par l'auteur.
+- Reste : traductions (6 langues) non relues, revue visuelle de l'auteur, thème `visual_qa` à ajouter. Décision attendue : fusion dans `pro/fondations-pedagogie`.
+
 ## Bilan du 23/12/2026 à 12:30 (Europe/Paris) — GO_PUBLIC_DEMO, chaîne Blender
 
 - **Démonstration publique** (`docs/pro/GO_PUBLIC_DEMO.md`) : route `#/demo` ouverte sans compte (page « COCKPIT SCHOOL — Découvrir l'aviation autrement », avertissement « sans certification aéronautique », bouton « Lancer la démonstration », extrait de cours, cartes Poste A320 / Visite guidée / Cessna 172) ; vols `#/demo/cockpit`, `#/demo/visite`, `#/demo/cessna` (vols civils stables), bandeau « ← Retour » + avertissement en vol. Le moteur n'envoie rien au serveur pendant la démonstration (`__PS_NO_API__`).

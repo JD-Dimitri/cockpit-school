@@ -2017,5 +2017,16 @@
 "✔ QCM : séries de questions": "✔ سلاسل أسئلة متعددة الخيارات",
 "🧮 Calculatrice et formules": "🧮 الآلة الحاسبة والصيغ",
 "Préparation scientifique officier (niveau classes préparatoires)": "التحضير العلمي للضباط (مستوى الأقسام التحضيرية)",
-"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "الرياضيات والفيزياء والكيمياء وعلوم المهندس والمعلوماتية وعلوم الحياة المطبّقة على الطيران: 18 وحدة، مخططات، حالات واقعية، 101 تمرين مصحّح و185 سؤالاً متعدد الخيارات."
+"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "الرياضيات والفيزياء والكيمياء وعلوم المهندس والمعلوماتية وعلوم الحياة المطبّقة على الطيران: 18 وحدة، مخططات، حالات واقعية، 101 تمرين مصحّح و185 سؤالاً متعدد الخيارات.",
+"Compteur de vitesse": "عداد السرعة",
+"🧭 Compteur": "🧭 عداد السرعة",
+"Compteur de vitesse : indiquée, sol, Mach": "عداد السرعة: المبيّنة، الأرضية، ماخ",
+"Vitesse affichée au cadran": "السرعة المعروضة على القرص",
+"Indiquée": "المبيّنة",
+"Sol": "الأرضية",
+"Vitesse indiquée": "السرعة المبيّنة",
+"Vitesse sol": "السرعة الأرضية",
+"Vitesse sol max": "أقصى سرعة أرضية",
+"# nœuds": "# عقدة",
+"Valeurs simulées": "قيم محاكاة"
 }

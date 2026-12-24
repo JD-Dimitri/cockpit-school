@@ -2017,5 +2017,16 @@
 "✔ QCM : séries de questions": "✔ Multiple-choice question sets",
 "🧮 Calculatrice et formules": "🧮 Calculator and formulas",
 "Préparation scientifique officier (niveau classes préparatoires)": "Officer scientific preparation (preparatory-class level)",
-"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "Mathematics, physics, chemistry, engineering science, computing and life sciences applied to flight: 18 modules, diagrams, real cases, 101 corrected exercises and 185 multiple-choice questions."
+"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "Mathematics, physics, chemistry, engineering science, computing and life sciences applied to flight: 18 modules, diagrams, real cases, 101 corrected exercises and 185 multiple-choice questions.",
+"Compteur de vitesse": "Speedometer",
+"🧭 Compteur": "🧭 Speedometer",
+"Compteur de vitesse : indiquée, sol, Mach": "Speedometer: indicated, ground, Mach",
+"Vitesse affichée au cadran": "Speed shown on the dial",
+"Indiquée": "Indicated",
+"Sol": "Ground",
+"Vitesse indiquée": "Indicated airspeed",
+"Vitesse sol": "Ground speed",
+"Vitesse sol max": "Max ground speed",
+"# nœuds": "# knots",
+"Valeurs simulées": "Simulated values"
 }

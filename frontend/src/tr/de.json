@@ -2017,5 +2017,16 @@
 "✔ QCM : séries de questions": "✔ Multiple-Choice-Fragenreihen",
 "🧮 Calculatrice et formules": "🧮 Rechner und Formeln",
 "Préparation scientifique officier (niveau classes préparatoires)": "Wissenschaftliche Offiziersvorbereitung (Niveau Vorbereitungsklassen)",
-"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "Mathematik, Physik, Chemie, Ingenieurwissenschaften, Informatik und Biowissenschaften im Flugbetrieb: 18 Module, Schemata, Praxisfälle, 101 korrigierte Übungen und 185 Multiple-Choice-Fragen."
+"Mathématiques, physique, chimie, sciences de l'ingénieur, informatique et sciences du vivant appliquées au vol : 18 modules, schémas, cas concrets, 101 exercices corrigés et 185 questions de QCM.": "Mathematik, Physik, Chemie, Ingenieurwissenschaften, Informatik und Biowissenschaften im Flugbetrieb: 18 Module, Schemata, Praxisfälle, 101 korrigierte Übungen und 185 Multiple-Choice-Fragen.",
+"Compteur de vitesse": "Geschwindigkeitsmesser",
+"🧭 Compteur": "🧭 Tacho",
+"Compteur de vitesse : indiquée, sol, Mach": "Geschwindigkeitsmesser: angezeigt, über Grund, Mach",
+"Vitesse affichée au cadran": "Auf der Skala angezeigte Geschwindigkeit",
+"Indiquée": "Angezeigt",
+"Sol": "Grund",
+"Vitesse indiquée": "Angezeigte Geschwindigkeit",
+"Vitesse sol": "Geschwindigkeit über Grund",
+"Vitesse sol max": "Max. Geschwindigkeit über Grund",
+"# nœuds": "# Knoten",
+"Valeurs simulées": "Simulierte Werte"
 }
