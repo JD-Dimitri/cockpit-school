@@ -1,10 +1,22 @@
-# BILAN_BASCULE_HORS_LIMITE — 23/12/2026, 12:30 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 12:45 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 24/12/2026 à 12:45 (Europe/Paris) — planche 2D, onglets des matières
+
+- **Planche 2D réaliste (COCKPIT2D-01, 68f5798)** : `frontend/src/legacy-ext/planche2d.ts`.
+  - Teinte de planche propre à chaque appareil.
+  - Panneau central Airbus (ISIS, horloge, train, AUTO/BRK, indicateur de freins) et Boeing 777 (ISFD, train, autofreinage, horloges) ; voyants MASTER WARN / CAUT.
+  - 777 : écran primaire et écran inférieur au format Boeing (aussi dans le poste 3D).
+  - Cadrans des hélicoptères et du C172 entièrement dans la planche ; cadres d'écrans non coupés ; pilote automatique au-dessus de la planche.
+  - Tests : e2e_planche2d 42/42, e2e_mobile 20/20, e2e_acces 24/24, e2e_axe_piste 16/16.
+  - Reste : A350 (6 grands écrans), Rafale non contrôlé.
+- **COURS (demande du 24/12 11:53)** : boutons rouges supprimés des parties et des modules ; onglets des matières (mathématiques, physique, calculs, météorologie, géologie, médecine aéronautique, documents, History, calculatrice) en tête de l'accueil COURS (`MatieresOnglets`) ; page de partie « développée » : contenu et exercices de chaque module dans la page, premier module ouvert. Vérifié PC et téléphone (aucun bouton rouge, 7 modules, calculatrice, pas de défilement horizontal, 0 erreur).
+- Version autonome : COCKPIT_SCHOOL_PRO_24122026_v18.html.
 
 ## Bilan du 23/12/2026 à 12:30 (Europe/Paris) — GO_PUBLIC_DEMO, chaîne Blender
 

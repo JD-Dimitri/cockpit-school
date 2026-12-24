@@ -23,21 +23,6 @@ import { GEOLOGIE } from '../cours/geologie';
 (window as any).__GLOSS_EXTRA__ = notionExtra;
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
-function CoursCalc() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="btn cours-calc" onClick={() => setOpen(true)}>🧮 Calculatrice et formules</button>
-      <a className="btn cours-calc wp-open" href="#/cours/calculs">📘 Cours complet des calculs</a>
-      <a className="btn cours-calc wp-open" href="#/cours/documents">📄 Les documents du pilote</a>
-      <a className="btn cours-calc wp-open" href="#/cours/physique">⚛ Physique du vol</a>
-      <a className="btn cours-calc wp-open" href="#/cours/maths">📐 Mathématiques du pilote</a>
-      <a className="btn cours-calc wp-open" href="#/cours/histoire">🕰 HISTORY : leçons des accidents</a>
-      <a className="btn cours-calc wp-open" href="#/cours/medical">🩺 Médecine aéronautique</a>
-      {open && <CalcPanel variant="cours" onClose={() => setOpen(false)} />}
-    </>
-  );
-}
 import type React from 'react';
 import DOMPurify from 'dompurify';
 import { type Quiz } from '../data';
@@ -147,7 +132,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
     const i = P.mods.indexOf(M), prev = P.mods[i - 1], next = P.mods[i + 1];
     return (
       <article className="page course" ref={gref}>
-        <p className="crumb"><a href="#/cours">Cours</a> › <a href={'#/cours/' + P.id}>{P.n}</a> <CoursCalc /></p>
+        <p className="crumb"><a href="#/cours">Cours</a> › <a href={'#/cours/' + P.id}>{P.n}</a></p>
         <div className="titlebar">
           <h1>{M.t}</h1>
           <PdfButton part={P.id} mod={M.id} label="PDF du module" />
@@ -181,8 +166,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
   const autres = (
     <div className="pc-autres">
       <p className="lead">Six cycles, du plus simple au plus exigeant, jusqu'aux concours les plus sélectifs. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
-      {/* outils et cours rangés dans les rubriques de l'accueil COURS (22/12/2026) ; ici seulement dans une partie */}
-      {P && <p><CoursCalc /></p>}
+      {/* 24/12/2026 11:53 (auteur) : plus de boutons rouges dans les parties ; les matières sont en onglets en tête du COURS */}
       {P ? partBlock(P) : cycles.map((c) => (
         <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>
           <h2 id={'cycle-' + c.id}>{c.title}</h2>
@@ -192,5 +176,23 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
       ))}
     </div>
   );
-  return P ? <section className="page"><p className="crumb"><a href="#/cours">Cours</a></p>{autres}</section> : <Accueil autres={autres} />;
+  if (P) {
+    /* partie « développée » (auteur, 24/12/2026) : le contenu de chaque module est affiché dans la page, le premier ouvert */
+    return (
+      <section className="page course" ref={gref}>
+        <p className="crumb"><a href="#/cours">Cours</a></p>
+        <div className="titlebar"><h1>{P.n}</h1><PdfButton part={P.id} label="PDF de la partie" /></div>
+        <p className="sub" dangerouslySetInnerHTML={safe(P.d)} />
+        {P.mods.map((m, i) => (
+          <details key={m.id} className="mod-dev" open={i === 0}>
+            <summary><span className="pc-num">{String(i + 1).padStart(2, '0')}</span> {m.t}{m.quiz?.length ? <small> · {m.quiz.length} exercices</small> : null}</summary>
+            <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(m.id, m.h))} />
+            {m.quiz && m.quiz.length > 0 && <QuizBlock key={m.id} quiz={m.quiz} />}
+            <p className="mod-dev-l"><a href={`#/cours/${P.id}/${m.id}`}>Ouvrir ce module seul →</a></p>
+          </details>
+        ))}
+      </section>
+    );
+  }
+  return <Accueil autres={autres} />;
 }

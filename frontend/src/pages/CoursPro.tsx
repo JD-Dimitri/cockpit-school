@@ -3,7 +3,7 @@
  * 04 autres cours, annexes, glossaire, notes, lecteur PDF. Les cours existants gardent leurs adresses et leur contenu.
  */
 import { CalcPanel } from '../components/CalcPanel';
-import { CoursOnglets } from '../components/CoursOnglets';
+import { CoursOnglets, MatieresOnglets } from '../components/CoursOnglets';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import DOMPurify from 'dompurify';
 import { useUser } from '../auth';
@@ -227,6 +227,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
   return (
     <section className="page pc-home">
       <CoursOnglets actif="aviation" />
+      <MatieresOnglets />
       <h1>{t('u.cours')}</h1><p className="lead">{t('u.lead')}</p>
       <p>{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
