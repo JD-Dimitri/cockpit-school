@@ -44,6 +44,8 @@ if (!demo) try { execFileSync(process.execPath, [resolve(here, '../tools/learjet
 const pj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'pdfjs-dist/build');
 mkdirSync(resolve(out, 'vendor/pdfjs'), { recursive: true });
 for (const f of ['pdf', 'pdf.worker']) cpSync(resolve(pj, f + '.min.mjs'), resolve(out, 'vendor/pdfjs', f + '.min.js'));
+// vidéo d'entrée du hero (24/12/2026), servie aussi en ligne : page d'accueil publique
+cpSync(resolve(here, 'media'), resolve(out, 'media'), { recursive: true });
 writeFileSync(resolve(out, 'index.html'), readFileSync(resolve(here, 'index.html'), 'utf8'));
 
 const opts = {

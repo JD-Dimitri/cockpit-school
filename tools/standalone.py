@@ -30,6 +30,9 @@ def main():
     css = (DIST / 'app.css').read_text(encoding='utf-8')
     app = (DIST / 'app.js').read_text(encoding='utf-8')
     app = app.split('\n//# sourceMappingURL=')[0]
+    # vidéo d'entrée du hero : intégrée au fichier (pas de serveur pour la servir)
+    for f, mime in (('entree.mp4', 'video/mp4'), ('entree-fin.jpg', 'image/jpeg')):
+        app = app.replace('"media/' + f + '"', '"data:' + mime + ';base64,' + base64.b64encode((DIST / 'media' / f).read_bytes()).decode() + '"')
     data = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((ROOT / 'data').glob('*.json'))}
     legacy = (ROOT / 'legacy/plane-trajectories.html').read_text(encoding='utf-8')
     if CDN_TAG not in legacy:

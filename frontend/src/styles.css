@@ -702,3 +702,12 @@ html[data-design='hud']:not([data-ui='clair']) .card, html[data-design='hud']:no
 html[data-design='hud']:not([data-ui='clair']) .card b, html[data-design='hud']:not([data-ui='clair']) .pc-k b { color: #f2f6f8; }
 html[data-design='hud']:not([data-ui='clair']) .card span, html[data-design='hud']:not([data-ui='clair']) .pc-k span { color: var(--mute); }
 html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); text-shadow: 0 0 8px rgba(255,138,42,.6); }
+
+
+/* vidéo d'entrée du hero (24/12/2026) */
+.intro-video { margin: 0 0 22px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #05080c; position: relative; }
+.intro-video video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 70vh; object-fit: cover; background: #05080c; }
+.intro-video figcaption { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.intro-video button { min-height: 40px; padding: 6px 12px; border-radius: 8px; border: 1px solid #ffffff55; background: #0b1520cc; color: #fff; font: inherit; font-size: 14px; cursor: pointer; }
+.intro-video button:focus-visible { outline: 2px solid var(--cy, #4cc3ff); outline-offset: 2px; }
+@media (max-width: 560px) { .intro-video figcaption { position: static; padding: 8px; background: #0b1520; justify-content: center; } }

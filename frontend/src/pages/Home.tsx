@@ -1,4 +1,5 @@
 import { useData, type DataIndex } from '../data';
+import { IntroVideo } from '../components/IntroVideo';
 import { dirOf, LOCALE, useLang, type Key } from '../i18n';
 
 const CARDS = [
@@ -14,6 +15,7 @@ export function Home() {
   const [lang, t] = useLang();
   return (
     <section className="page" dir={dirOf(lang)}>
+      <IntroVideo />
       <h1>{t('home.h1')}</h1>
       <p className="lead">{t('home.lead')}</p>
       <div className="grid">
