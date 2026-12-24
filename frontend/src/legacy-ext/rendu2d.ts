@@ -55,6 +55,8 @@ export const RENDU2D_EXT = String.raw`(function(){
       g.save(); g.beginPath(); g.rect(0, 0, W, H);
       R2.rects.forEach(function(q){ var b = Math.max(5, Math.min(q[2], q[3]) * 0.055); g.rect(q[0] - b, q[1] - b, q[2] + 2 * b, q[3] + 2 * b + (q[2] > 110 ? b * 1.3 : 0)); });
       R2.circ.forEach(function(c){ g.moveTo(c[0] + c[2], c[1]); g.arc(c[0], c[1], c[2], 0, Math.PI * 2, true); });
+      /* 24/12/2026 : écrans des planches propres (Rafale) exclus aussi — les joints de tôle les traversaient */
+      try { var zr = typeof window.__PS_ZR__ === 'function' ? window.__PS_ZR__(W, H) : null; if (zr) zr.forEach(function(q){ g.rect(q[1] - 6, q[2] - 6, q[3] + 12, q[4] + 12); }); } catch (e) {}
       g.clip('evenodd');
       g.globalCompositeOperation = 'overlay'; g.globalAlpha = 0.5; g.fillStyle = pat; g.fillRect(0, 0, W, H);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

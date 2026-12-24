@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 17:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 18:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 24/12/2026 à 18:00 (Europe/Paris) — planche 2D A350 et Rafale, remise à zéro, captures de tous les aéronefs
+
+- **A350 (planche 2D)** : six grands écrans — cinq côte à côte (OIS + PFD, ND + VD, EWD, ND + VD, PFD + OIS), le sixième (SD) sous l'écran central [RÉFÉRENCÉ : Flight Global 2014, Leeham News 2015 ; partage des zones ESTIMÉ] ; train à droite du SD ; zones de guidage et de loupe recalées (`__PS_ZR__`, `PT.scrRect`) en vue 2D ; le poste 3D garde la planche commune.
+- **Rafale** : contrôlé (ELG · ETM · ELD conformes) ; les joints de tôle ne traversent plus ses écrans (`rendu2d.ts`).
+- Corrections : rayon négatif des cadrans quand la planche est très basse (hélicoptères, C172 — erreur « planche : arc » affichée) ; pilote automatique 777 (MCP) sur une rangée au lieu de 10 (il cachait le pare-brise) ; pilote automatique toujours au-dessus de la planche sur téléphone.
+- **COURS** : flèche circulaire ↻ de remise à zéro (confirmation ; lecture, chapitres lus, exercices et statuts effacés, notes et favoris gardés ; « Reprendre ma lecture » disparaît, aussi envoyé au compte en ligne).
+- **Captures** : 10 aéronefs × avant, arrière, extérieur, cockpit 3D, planche 2D, cabine (59 images ; Rafale monoplace sans cabine), planches-contacts par aéronef.
+- Version autonome : COCKPIT_SCHOOL_PRO_24122026_v20.html (après la v19 de la session « trajets animés », intégrée par rebase).
 ## Bilan du 24/12/2026 à 17:00 (Europe/Paris) — trajets animés du Cours développeur
 
 - Demande de l'auteur (24/12 16:38 et 16:40, schéma dessiné) : le cours de développement web suit le trajet projet → rendu visuel → bouton → backend → base de données → retour, avec des flèches animées ; même modèle pour toutes les pages, la 3D et les animations.

@@ -27,7 +27,7 @@ export const PLANCHE2D_EXT = String.raw`(function(){
   function vue2d(){ try { return !(window.P3D && P3D.on); } catch (e) { return true; } }
   function sous(){ try { return typeof hasPower !== 'function' || hasPower(); } catch (e) { return true; } }
   function nuit(){ try { return SKY.u.night.value > 0.5; } catch (e) { return false; } }
-  function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+  function rr(g, x, y, w, h, r){ w = Math.max(0, w); h = Math.max(0, h); r = Math.max(0, Math.min(r, w / 2, h / 2)); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
   function T(g, s, x, y, c, sz, al, f){ g.fillStyle = c; g.font = (f || '600 ') + sz + 'px "JetBrains Mono",monospace'; g.textAlign = al || 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); }
   function boitier(g, x, y, w, h){ g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 4; g.shadowOffsetY = 1.5;
     var gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, '#3b3f44'); gr.addColorStop(1, '#202326'); g.fillStyle = gr; rr(g, x, y, w, h, 3); g.fill(); g.restore();
@@ -84,8 +84,9 @@ export const PLANCHE2D_EXT = String.raw`(function(){
     T(g, 'AUTOBRAKE', cx, cy + r * 1.3, '#9aa3ab', Math.max(5.5, r * 0.25), 'center', '600 '); }
   function auvent(g, W, H, xs){ var hh = Math.max(8, H * 0.04), mw = false, mc = false; try { mw = !!(S320 && S320.mw); mc = !!(S320 && S320.mc); } catch (e) {}
     var cl = (Date.now() % 800) < 500; xs.forEach(function(x){ var w = Math.min(46, Math.max(30, W * 0.03)); voyant(g, x, H * 0.004, w, hh, 'MASTER\nWARN', mw && cl, '#ff3b30'); voyant(g, x + w + 4, H * 0.004, w, hh, 'MASTER\nCAUT', mc, '#ffa21a'); }); }
-  function equipements(){ var g = CK.g, W = CK.w, H = CK.h; if (!g || !W || !H) return;
+  function equipements(){ var g = CK.g, W = CK.w, H = CK.h; if (!g || !W || !H || H < 90 || W < 300) return; /* planche hors écran ou trop basse : rien (rayons négatifs sinon) */
     if (!deux()) return;
+    if (pa() === 'a350') { a350Planche(); return; }
     var s = Math.min(H * 0.66, W / 5.7), gap = (W - 5 * s) / 6, y0 = H * 0.08, X = function(i){ return gap + i * (s + gap); };
     var sc = Math.min(s, (H - y0 - 10) / 2), mg = (s - sc) / 2;
     var gx = X(1) + s + 4, gw = gap + (pa() === 'lj60' ? 0 : mg) - 8, dx = X(2) + s - (pa() === 'lj60' ? 0 : mg) + 4, dw = gw;
@@ -107,6 +108,51 @@ export const PLANCHE2D_EXT = String.raw`(function(){
       train(g, dx + 2, y0 + 2, Math.min(dw, 70), Math.min(H * 0.55, s * 0.9), true);
       auvent(g, W, H, [X(0) + s * 0.04, X(4) + s * 0.96 - 2 * Math.min(46, Math.max(30, W * 0.03)) - 4]);
     } }
+
+  /* ---------- A350 : six grands écrans (23/12 → 24/12/2026) ----------
+     [RÉFÉRENCÉ] cinq écrans côte à côte d'une paroi à l'autre, le sixième sous l'écran central au-dessus du pylône (Flight Global,
+     essai en vol A350, 2014) ; écrans extérieurs avec la zone OIS (Leeham News, 2015) ; zone basse de l'ND = affichage vertical VD.
+     [ESTIMÉ] partage exact des zones à l'intérieur des écrans. Dessiné en vue « Planche 2D » seulement : en 3D, les écrans du poste
+     restent alimentés par la planche commune. */
+  function lay350(W, H){ var y0 = H * 0.075, gap = W * 0.012, hr = H * 0.56, wd = Math.min((W - 6 * gap) / 5, hr * 1.45), tot = 5 * wd + 4 * gap, x0 = (W - tot) / 2;
+    var X = function(i){ return x0 + i * (wd + gap); }, hn = hr * 0.72, sy = y0 + hr + 6;
+    return { y0: y0, hr: hr, wd: wd, X: X, hn: hn, sd: [X(2), sy, wd, H - sy - 22],
+      pfd: [X(0) + wd - hr, y0, hr, hr], ois: [X(0), y0, wd - hr - 3, hr], nd: [X(1), y0, wd, hn], vd: [X(1), y0 + hn + 3, wd, hr - hn - 3],
+      ewd: [X(2), y0, wd, hr], nd2: [X(3), y0, wd, hn], vd2: [X(3), y0 + hn + 3, wd, hr - hn - 3], pfd2: [X(4), y0, hr, hr], ois2: [X(4) + hr + 3, y0, wd - hr - 3, hr] }; }
+  function ois(g, r, cote){ var x = r[0], y = r[1], w = r[2], h = r[3]; screen(g, x, y, w, h); if (!sous()) return;
+    T(g, 'OIS', x + w / 2, y + h * 0.07, '#3fd0ff', Math.max(7, w * 0.13), 'center', '700 ');
+    ['FLT OPS', 'T.O PERF', 'LDG PERF', 'W&B', 'eLOGBOOK', 'DOCS'].forEach(function(t, i){ var yy = y + h * (0.2 + i * 0.12);
+      g.strokeStyle = '#3d4650'; g.lineWidth = 1; g.strokeRect(x + w * 0.08, yy - h * 0.045, w * 0.84, h * 0.09); T(g, t, x + w / 2, yy, '#dfe6ea', Math.max(5.5, Math.min(w * 0.11, h * 0.045)), 'center', '600 '); });
+    T(g, cote, x + w / 2, y + h * 0.95, '#6b7680', Math.max(5, w * 0.09), 'center'); }
+  function vdisp(g, r, ad){ var x = r[0], y = r[1], w = r[2], h = r[3]; screen(g, x, y, w, h); if (!sous()) return;
+    var top = 45000, alt = Math.max(0, ad.alt || 0), tgt = (typeof AP !== 'undefined' && AP.alt) ? AP.alt : 0;
+    var Y = function(a){ return y + h * 0.88 - (a / top) * h * 0.75; };
+    g.strokeStyle = '#8a5a2b'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 4, y + h * 0.9); g.lineTo(x + w - 4, y + h * 0.9); g.stroke();
+    if (tgt > 0) { g.setLineDash([5, 4]); g.strokeStyle = '#ff5ad1'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x + w * 0.15, Y(tgt)); g.lineTo(x + w - 6, Y(tgt)); g.stroke(); g.setLineDash([]); }
+    g.fillStyle = '#ffe14a'; var ax = x + w * 0.15, ay = Y(alt); g.beginPath(); g.moveTo(ax + 9, ay); g.lineTo(ax - 4, ay - 4); g.lineTo(ax - 4, ay + 4); g.closePath(); g.fill();
+    T(g, 'VD', x + 10, y + h * 0.16, '#3fd0ff', Math.max(6, h * 0.18), 'left', '700 '); T(g, String(Math.round(alt / 100) * 100), x + w * 0.15, ay - h * 0.18, '#3ddc84', Math.max(6, h * 0.17), 'center');
+    T(g, '[SIMULÉ]', x + w - 6, y + h * 0.16, '#5b5f63', Math.max(5, h * 0.13), 'right'); }
+  /* le dessin dans le canevas à part ne doit pas laisser de zones d'écran fantômes dans la planche (rendu2d) */
+  function R2save(){ try { return window.__PS_R2D__ && __PS_R2D__.rects ? __PS_R2D__.rects.length : -1; } catch (e) { return -1; } }
+  function R2rest(n){ try { if (n >= 0) __PS_R2D__.rects.length = n; } catch (e) {} }
+  function a350Planche(){ var g = CK.g, W = CK.w, H = CK.h; if (H < 90 || W < 300) return; var ad = airdata(), L = lay350(W, H), n = nuit();
+    var pan = '#525d68', grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#1a1d20'); grd.addColorStop(0.07, n ? '#15181b' : pan); grd.addColorStop(1, n ? '#0c0e10' : pan); g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    var flag = false; try { flag = SYS.ir1 === 'OFF' || !irOK() || !hasPower(); } catch (e) {}
+    var P = L.pfd; drawPFD(g, P[0], P[1], P[2], P[3], ad, 'airbus', flag); ois(g, L.ois, 'CDB');
+    drawND(g, L.nd[0], L.nd[1], L.nd[2], L.nd[3], ad, 'airbus'); vdisp(g, L.vd, ad);
+    drawEWD(g, L.ewd[0], L.ewd[1], L.ewd[2], L.ewd[3]); if (L.sd[3] > 30) { /* écran inférieur : dessiné à sa taille dans un canevas à part puis réduit dans la place disponible (dessiné directement trop bas, ses cadrans avaient des rayons négatifs) */
+      var oc = R.oc || (R.oc = document.createElement('canvas')), ow = 240, oh = 170, dp = 2; if (oc.width !== ow * dp) { oc.width = ow * dp; oc.height = oh * dp; }
+      var og = oc.getContext('2d'); og.setTransform(dp, 0, 0, dp, 0, 0); og.clearRect(0, 0, ow, oh); var sav = R2save(); drawSD(og, 6, 6, ow - 12, oh - 12); R2rest(sav);
+      var k = Math.min(L.sd[2] / ow, L.sd[3] / oh), dw = ow * k, dh = oh * k; g.drawImage(oc, L.sd[0] + (L.sd[2] - dw) / 2, L.sd[1], dw, dh); }
+    drawND(g, L.nd2[0], L.nd2[1], L.nd2[2], L.nd2[3], ad, 'airbus'); vdisp(g, L.vd2, ad);
+    P = L.pfd2; drawPFD(g, P[0], P[1], P[2], P[3], ad, 'airbus', false); ois(g, L.ois2, 'OPL');
+    var lx = L.sd[0] + L.sd[2] + 10, lw = Math.min(70, L.X(3) + L.wd - lx - 4); if (lw > 30) train(g, lx, L.sd[1], lw, Math.min(L.sd[3], 110), false);
+    T(g, 'COMMANDANT DE BORD', L.X(0) + L.wd / 2, H - 8, '#c9d2da', 10, 'center', '600 '); T(g, 'COPILOTE', L.X(4) + L.wd / 2, H - 8, '#c9d2da', 10, 'center', '600 ');
+    g.fillStyle = '#0e1012'; g.fillRect(0, 0, W, H * 0.045); auvent(g, W, H, [L.X(0) + 4, L.X(4) + L.wd - 2 * Math.min(46, Math.max(30, W * 0.03)) - 8]); }
+  R.lay350 = lay350;
+  var zr0 = window.__PS_ZR__;
+  window.__PS_ZR__ = function(W, H){ if (pa() === 'a350' && vue2d()) { var L = lay350(W, H); return [['pfd'].concat(L.pfd), ['nd'].concat(L.nd), ['ewd'].concat(L.ewd), ['sd'].concat(L.sd), ['nd2'].concat(L.nd2), ['pfd2'].concat(L.pfd2)]; } return zr0 ? zr0(W, H) : null; };
+  if (typeof PT !== 'undefined' && PT.scrRect) { var sr0 = PT.scrRect; PT.scrRect = function(k){ if (pa() === 'a350' && vue2d() && view === 'ck') { var cv = document.getElementById('ckc'); if (cv) { var r = cv.getBoundingClientRect(); if (r.height >= 20) { var L = lay350(r.width, r.height), q = L[k === 'pfd' ? 'pfd' : k === 'nd' ? 'nd' : k === 'ewd' ? 'ewd' : k === 'sd' ? 'sd' : '']; if (q) return { left: r.left + q[0], top: r.top + q[1], width: q[2], height: q[3] }; } } } return sr0.apply(this, arguments); }; }
   var _dc = drawCockpit;
   drawCockpit = function(){ var r = _dc.apply(this, arguments); try { if (R.on && vue2d() && typeof view !== 'undefined' && view === 'ck') { equipements(); R.frames++; } } catch (e) { R.err = String(e); } return r; };
 

@@ -113,6 +113,13 @@ export const etat = {
   },
   statut(n: string, v: Statut, auto = false) { if (v === 'demontree' && !auto) return; etat.marquer('n:' + n, { status: v }); },
   statutDe: (n: string): Statut => E.prog['n:' + n]?.status ?? 'non',
+  /** Remise à zéro (auteur, 24/12/2026 16:13) : lecture, chapitres lus, exercices et statuts effacés sur cet appareil ;
+   *  « Reprendre ma lecture » disparaît. Les notes et favoris écrits par l'élève sont gardés (ce sont ses textes). */
+  remiseAZero() {
+    /* chaque entrée connue est remise à zéro et marquée à envoyer : le compte en ligne reçoit aussi la remise à zéro ; le favori reste */
+    const d = now(); for (const k of Object.keys(E.prog)) { const f = !!E.prog[k].fav; E.prog[k] = { chapter: k, fav: f, read: false, tries: 0, best: 0, total: 0, errors: [], at: d, dirty: true }; }
+    delete E.last; E.seen = true; garder();
+  },
 };
 /** Redessine le composant à chaque changement de note ou de progression. */
 export function useEtat() { const [, s] = useState(0); useEffect(() => { const f = () => s((x) => x + 1); subs.add(f); return () => void subs.delete(f); }, []); return etat; }

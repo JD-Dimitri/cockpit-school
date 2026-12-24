@@ -13,8 +13,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/')
 CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'
 THREE = os.environ.get('THREE_PATH', str(ROOT / 'frontend/node_modules/three/build/three.min.js'))
-ROUTES = {'a320': 'jfk-cdg', 'a330': 'ss-ory-run', 'a350': 'a350-ory-run', 'b777': 'af-ory-run', 'lj60': 'full-lj60-ele',
-          'c172': 'c172-local', 'h125': 'heli-ny', 'r44': 'heli-ny', 's76': 'heli-ny'}
+ROUTES_ALL = {'a320': 'jfk-cdg', 'a330': 'ss-ory-run', 'a350': 'a350-ory-run', 'b777': 'af-ory-run', 'lj60': 'full-lj60-ele',
+          'c172': 'c172-local', 'h125': 'heli-ny', 'r44': 'heli-ny', 's76': 'heli-ny', 'rafale': 'rafale-lfrj-lfrj'}
+ROUTES = {k: v for k, v in ROUTES_ALL.items() if not os.environ.get('SEUL') or k in os.environ['SEUL'].split(',')}
 VERRE = {'a320', 'a330', 'a350', 'b777', 'lj60'}
 checks = []
 def check(name, cond, detail=''):

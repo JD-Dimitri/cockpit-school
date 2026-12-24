@@ -11,7 +11,8 @@ export const MCP777_EXT = String.raw`(function(){
 if (window.__PS_MCP__ || typeof buildFCU !== 'function') return;
 var M = window.__PS_MCP__ = {};
 var st = document.createElement('style');
-st.textContent = '#fcu.mcp777{background:#3a342e}#fcu.mcp777 .mcp{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 6px;background:#3e3934;border-radius:6px}' +
+/* 24/12/2026 : sur une seule rangée, comme le vrai MCP sur l'auvent (il s'empilait sur 10 rangées et cachait le pare-brise) ; défilement horizontal si l'écran est étroit */
+st.textContent = '#fcu.mcp777{background:#3a342e;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}#fcu.mcp777 .mcp{display:flex;flex-wrap:nowrap;flex:none;align-items:center;gap:4px;padding:2px 6px;background:#3e3934;border-radius:6px}' +
   '#fcu.mcp777 .pb{position:relative;padding-bottom:6px}#fcu.mcp777 .pb::after{content:"";position:absolute;left:22%;right:22%;bottom:2px;height:3px;border-radius:2px;background:#222}' +
   '#fcu.mcp777 .pb.on::after{background:#7CFF6B;box-shadow:0 0 6px #7CFF6B}#fcu.mcp777 .w i{color:#ffb347}#fcu.mcp777 .num{color:#ffb347}' +
   '#fcu.mcp777 .sw2{display:flex;flex-direction:column;align-items:center;font:600 9px Inter,sans-serif;color:#eee}#fcu.mcp777 .sw2 button{min-width:34px}' +
