@@ -14,8 +14,8 @@ RANG = 'PEFBD'
 with sync_playwright() as p:
     b = p.chromium.launch()
     for w, h in ((1366, 900), (390, 844)):
-        c = b.new_context(viewport={'width': w, 'height': h}); serveur(c); pg = c.new_page(); E = []; pg.on('pageerror', lambda e: E.append(str(e)))
-        pg.goto(URL + '#/cours/developpeur'); pg.wait_for_selector('.tj'); mauvais = []; n = 0
+        c = b.new_context(viewport={'width': w, 'height': h}); serveur(c, admin=True); pg = c.new_page(); E = []; pg.on('pageerror', lambda e: E.append(str(e)))
+        pg.goto(URL + '#/admin/documentation/cours'); pg.wait_for_selector('.tj'); mauvais = []; n = 0
         ok(pg.locator('.tj-q option').count() == len(T), f'{w} px : {len(T)} trajets proposés')
         for t in T:
             pg.locator('.tj-q select').select_option(t['id'])
@@ -32,6 +32,6 @@ with sync_playwright() as p:
         for _ in range(12): pg.clock.run_for(9000); pg.wait_for_timeout(30)
         ok(pg.locator('.tj-m.ok').count() == 1 and 'revoir' in pg.locator('.tj-c .go').inner_text().lower(), f'{w} px : Lecture va seule jusqu\'à l\'écran final, puis propose Revoir')
         ok(not E, f'{w} px : aucune erreur', E[:2]); c.close()
-    c = b.new_context(reduced_motion='reduce'); serveur(c); pg = c.new_page(); pg.goto(URL + '#/cours/developpeur/boucle'); pg.wait_for_selector('.tj-a', state='attached')
+    c = b.new_context(reduced_motion='reduce'); serveur(c, admin=True); pg = c.new_page(); pg.goto(URL + '#/admin/documentation/cours/boucle'); pg.wait_for_selector('.tj-a', state='attached')
     ok(pg.evaluate("getComputedStyle(document.querySelector('.tj-a')).animationName") == 'none', 'mouvement réduit : flèche fixe'); b.close()
 print(f'{N[1]}/{sum(N)} vérifications réussies'); sys.exit(N[0] > 0)

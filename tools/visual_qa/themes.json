@@ -82,7 +82,7 @@
   {
    "id": "cours-dev-trajet-page",
    "type": "site",
-   "route": "#/cours/developpeur/contact",
+   "route": "#/admin/documentation/cours/contact",
    "nom": "Cours développeur — trajet du code, page",
    "shots": [
     0,
@@ -93,7 +93,7 @@
   {
    "id": "cours-dev-trajet-3d",
    "type": "site",
-   "route": "#/cours/developpeur/personnages",
+   "route": "#/admin/documentation/cours/personnages",
    "nom": "Cours développeur — trajet du code, 3D",
    "shots": [
     0,

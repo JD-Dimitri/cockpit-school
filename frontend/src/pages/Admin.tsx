@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { auth, useUser, type Inscrit, type Suggestion } from '../auth';
 import { useLang } from '../i18n';
+import { Documentation } from './Documentation';
 
 /**
  * Espace administrateur (demande de l'auteur, 19/12/2026) : gérer le site, pas les élèves.
@@ -8,7 +9,7 @@ import { useLang } from '../i18n';
  * Maintenance et modification du projet : prévues plus tard, annoncées comme telles, sans faux bouton.
  * L'accès est contrôlé par le serveur (/api/admin/… : ROLE_ADMIN).
  */
-export function Admin() {
+export function Admin({ vue, sous, cible }: { vue?: string; sous?: string; cible?: string }) {
   const user = useUser();
   const [lang] = useLang();
   const [list, setList] = useState<Inscrit[] | null>(null);
@@ -16,16 +17,22 @@ export function Admin() {
   const [q, setQ] = useState('');
   const [sug, setSug] = useState<Suggestion[] | null>(null);
   useEffect(() => {
-    if (!user || user.demo || !user.admin) return;
+    if (vue || !user || user.demo || !user.admin) return;
     auth.eleves().then((r) => (r.ok ? setList(r.data.eleves) : setErr(r.status === 403 ? 'Espace réservé aux administrateurs.' : r.message)));
     auth.suggestions().then((r) => setSug(r.ok ? r.data.suggestions : []));
-  }, [user]);
+  }, [user, vue]);
   if (user && !user.admin) return <section className="page"><h1>Admin</h1><p>Espace réservé aux administrateurs.</p></section>;
+  if (vue === 'documentation') return <Documentation vue={sous} cible={cible} />;
   const k = q.trim().toLowerCase();
   const seen = (list ?? []).filter((e) => !k || (e.email + ' ' + e.prenom).toLowerCase().includes(k));
   return (
     <section className="page admin">
       <h1>Admin</h1>
+      <h2>Documentation</h2>
+      <nav className="dev-o" aria-label="Documentation">
+        <a href="#/admin/documentation">Comment ce projet a été réalisé ?</a>
+        <a href="#/admin/documentation/cours">Cours développeur</a>
+      </nav>
       <h2>Élèves inscrits</h2>
       <p className="crumb">E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.</p>
       {err && <p role="alert">{err}</p>}

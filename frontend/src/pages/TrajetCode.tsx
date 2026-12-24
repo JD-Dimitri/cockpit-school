@@ -98,7 +98,7 @@ export function TrajetCode({ blocs, trajets, familles, cible }: { blocs: Record<
   const a = z[e.de], c = z[e.vers], fic = z.fic, zone = zoneDuCode(e, b.fichier, t), zc = z[zone];
   const d = a && c ? chemin(a, e.de === e.vers ? a : c, ret, e.de + e.vers) : '';
   const traces = [...new Set(t.etapes.filter((x) => x.de !== x.vers).map((x) => x.de + x.vers))];
-  const page = t.adresses.find((x) => !x.includes('*') && !['reinitialiser', 'imprimer', 'cours/pdf', 'cours/developpeur'].includes(x));
+  const page = t.adresses.find((x) => !x.includes('*') && !['reinitialiser', 'imprimer', 'cours/pdf', 'admin/documentation', 'developpeur', 'cours/developpeur'].includes(x));
   const cote = (k: Zone) => (k === e.de || k === e.vers ? ' on' : '');
   const parts = e.preuve ? b.code.split(new RegExp('(?<![\\w])' + e.preuve.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w])')) : [b.code];
   return (

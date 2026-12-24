@@ -82,9 +82,9 @@ function escalier(){ var g = new T.Group(); g.name = 'ps-lj60-escalier'; var e =
   var piv = new T.Group(); piv.position.set(sx, sy, zd); g.add(piv);
   var L = Math.hypot(run, sy - gy), ang = Math.atan2(sy - gy, run);
   var pl = new T.Group(); pl.rotation.z = ang; piv.add(pl);    /* porte-escalier : panneau incliné, marches en surface */
-  box(L, 0.06, 0.72, tole, -L / 2, 0, 0, pl);
-  for (var i = 0; i < n; i++) { var m = box(0.26, 0.05, 0.66, marche, -(i + 0.5) * L / n, 0.05, 0, pl); m.rotation.z = -ang; }
-  [-0.34, 0.34].forEach(function(dz){ box(L * 0.95, 0.03, 0.03, main, -L / 2, 0.75, dz, pl); });
+  box(L, 0.06, 0.86, tole, -L / 2, 0, 0, pl);
+  for (var i = 0; i < n; i++) { var m = box(0.26, 0.05, 0.78, marche, -(i + 0.5) * L / n, 0.05, 0, pl); m.rotation.z = -ang; }
+  [-0.41, 0.41].forEach(function(dz){ box(L * 0.95, 0.03, 0.03, main, -L / 2, 0.75, dz, pl); [0.1, 0.5, 0.9].forEach(function(t){ box(0.025, 0.75, 0.025, main, -L * t, 0.375, dz, pl); }); });   /* 24/12 : montants, la rampe flottait */
   ESC = { g: g, piv: piv, o: 0 }; return g; }
 function ancre(){ if (!ANC) { ANC = new T.Group(); ANC.name = 'ps-lj60-ancrage'; } if (ANC.parent !== scene) scene.add(ANC);
   ANC.userData = { lat: S.lat, lon: S.lon, alt: S.alt }; ANC.quaternion.copy(MODEL.quaternion); ANC.scale.copy(MODEL.scale); return ANC; }

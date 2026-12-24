@@ -1,10 +1,22 @@
-# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 18:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 22:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 24/12/2026 à 22:00 (Europe/Paris) — montée à bord réaliste, valise en main, pas synchronisés, documentation dans Admin
+
+- **Demandes de l'auteur** : 18:57 (le passager du Learjet traverse l'avion ; escaliers et jambes dans tous les modèles), 18:58 (captures de toutes les entrées), 19:01 (cours développeur dans Admin → Documentation), 19:17 (poignée de la valise dans la main), 19:18 (pas synchronisés avec le son).
+- **Montée et descente** (`legacy-ext/acces.ts`, `passerelle.ts`) : chaque accès est une suite d'appuis. Learjet 60 : escalier intégré ; S-76 : marches ; H125, R44, C172 : marchepied puis assise ; Rafale : échelle, verrière ouverte. Porte réellement percée dans la coque (pochoir + profondeur), entrée de cabine derrière ; la personne passe le seuil et s'éloigne dans le couloir. Passerelle : plancher plein, hublots retirés de l'embrasure. A330 : porte recalée sur la coque (elle était dessous, on traversait la paroi). Équipage en uniforme aussi sans passerelle. Cotes des marchepieds, portes et échelle : [ESTIMÉ].
+- **Valise** : une seule fonction (`acces.ts`, `sac`), après la pose du corps ; remplace les deux anciennes. **Pas** (`legacy-ext/pas.ts`) : le son part à la pose du pied ; allure du geste = vitesse du déplacement ; pas programmés d'avance coupés tant que des personnages visibles marchent.
+- **Autres défauts corrigés** : corrections d'articulation accumulées d'une image à l'autre (dos plié) ; erreur de `corps.ts` sur l'appui des mains ; bond d'une personne quand la place devant elle se libère ; marche du pilote qui hésitait entre marche et attente.
+- **Admin → Documentation** : `#/admin/documentation` et `#/admin/documentation/cours[/trajet]` ; anciennes adresses renvoyées ; `/api/developpeur/*` réservé à ROLE_ADMIN ; COURS = aviation seulement.
+- **Tests** : nouveau `tests/e2e_acces_bord.py` (10 aéronefs, équipage et passagers, montée et descente), tous les appareils sans échec, en deux passes ; e2e_admin 51/51 (32/32 sur la version autonome) ; e2e_cours_dev 13/13 ; e2e_trajets 21/21 ; e2e_acces 24/24 ; e2e_cours_pro 76/76 ; cours_pro 1198/1198 ; e2e_embarquement 54/54 ; e2e_occupants 54/54 ; e2e_blocs_calcul 27/27 ; UPS 14/14 ; types 0 erreur.
+- **Non concluant** : e2e_emb_voir n'aboutit pas dans cet environnement (clic trop lent sans carte graphique, identique avant ce lot) ; e2e_vie_abord et e2e_son interrompus par le temps ; e2e_marche et e2e_mobile (« son relancé au toucher ») varient d'un passage à l'autre ; e2e_demo non exécuté (build de démonstration). Tests PHP : exécutés par la CI seulement.
+- **Reste** : avis de l'auteur sur les captures et le rythme des pas sur téléphone ; H125, R44 et C172 : intérieur vu par la porte sombre et simplifié ; un seul siège visible par côté.
+- Version autonome : COCKPIT_SCHOOL_PRO_24122026_v21.html.
 
 ## Bilan du 24/12/2026 à 18:00 (Europe/Paris) — planche 2D A350 et Rafale, remise à zéro, captures de tous les aéronefs
 

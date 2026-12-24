@@ -12,8 +12,6 @@ import { CalcCourse } from './CalcCourse';
 import { Accueil, CoursPro, PRO_PARTS } from './CoursPro';
 import { LecteurPdf } from './LecteurPdf';
 import { etat } from '../cours/pro/etat';
-import { CoursOnglets } from '../components/CoursOnglets';
-import { CoursDev } from './CoursDev';
 import { CoursHistory } from './CoursHistory';
 import { Labo } from './Labo';
 import { Notions } from './Notions';
@@ -109,8 +107,11 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   // première ouverture de COURS : le cours préparatoire (consigne GO_PRO_METEO § 5) ; ensuite l'accueil et la reprise
   const premiere = !part && !etat.seen();
   useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/preparatoire/p-aeronef'); } }, [premiere]);
+  // 24/12/2026 : le cours développeur est dans Admin → Documentation ; l'ancienne adresse y renvoie
+  const dev = part === 'developpeur';
+  useEffect(() => { if (dev) location.replace('#/admin/documentation/cours' + (mod ? '/' + encodeURIComponent([mod, sec].filter(Boolean).join('/')) : '')); }, [dev, mod, sec]);
   if (premiere) return <p className="page">Chargement…</p>;
-  if (part === 'developpeur') return <section className="page course dev-doc"><CoursOnglets actif="developpeur" /><h1>Cours développeur</h1><p className="crumb"><a href="#/developpeur">Comment ce projet a été réalisé ?</a></p><div className="body"><CoursDev cible={mod && [mod, sec].filter(Boolean).join('/')} /></div></section>;
+  if (dev) return <p className="page">Chargement…</p>;
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;

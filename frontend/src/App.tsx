@@ -17,7 +17,6 @@ import { Welcome } from './pages/Welcome';
 import { Entree } from './pages/Entree';
 import { Contact } from './pages/Contact';
 import { Admin } from './pages/Admin';
-import { Developpeur } from './pages/Developpeur';
 import { CalcDock } from './components/CalcDock';
 import { BackButton } from './components/BackButton';
 import { Profil } from './pages/Profil';
@@ -51,17 +50,23 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   missions: () => <Missions />,
   aeroports: (p) => <Airports code={p[0]} />,
   // Espace administrateur (20/11) : lien visible seulement pour un administrateur ; l'accès est contrôlé par le serveur.
-  admin: () => <Admin />,
+  admin: (p) => <Admin vue={p[0]} sous={p[1]} cible={p.slice(2).join('/') || undefined} />,
   // ancien accueil (cartes Simulateur, Cours, Aéroports) : gardé à son adresse
   demo: (p) => <Demo vue={p[0]} />,
   accueil: () => <Home />,
-  developpeur: (p) => <Developpeur vue={p[0]} />,
+  // anciennes adresses de la documentation (avant le 24/12/2026) : renvoyées vers Admin → Documentation
+  developpeur: (p) => <Renvoi vers={'#/admin/documentation' + (p[0] === 'cours' ? '/cours' : '')} />,
   profil: () => <div className="wrap"><Profil /></div>,
   // Parcours : retiré du menu (demande de l'auteur, 20/11 20:01) ; son contenu est dans le choix des aéronefs du simulateur.
   // La page reste ouverte par son adresse (liens existants, fiches des appareils).
   parcours: (p) => <Parcours mi={p[0]} ac={p[1]} />,
   imprimer: (p) => <PrintCourse part={p[0]} mod={p[1] === 'auto' ? undefined : p[1]} auto={p.includes('auto')} />,
 };
+
+function Renvoi({ vers }: { vers: string }) {
+  useEffect(() => location.replace(vers), [vers]);
+  return <p className="page">Chargement…</p>;
+}
 
 /** Routage par ancre (#/cours/p1/avion) : fonctionne sans configuration serveur. */
 function useRoute(): string[] {
@@ -153,7 +158,7 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a> · <a className="ft-code" href={'#/cours/developpeur/' + encodeURIComponent('page:' + [head, ...rest].join('/'))}>Le code de cette page</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
+          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user?.admin && <> · <a className="ft-code" href={'#/admin/documentation/cours/' + encodeURIComponent('page:' + [head, ...rest].join('/'))}>Le code de cette page</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
         </footer>
       )}
     </div>

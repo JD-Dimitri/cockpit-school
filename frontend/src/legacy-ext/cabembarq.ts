@@ -109,9 +109,7 @@ window.__PS_CABIN_IN__ = function(w, from){ try { var K = cab(); if (!K || !w.g)
 /* ---------- animation ---------- */
 function play(W, n, f){ if (W.anim === n || !W.h) return; W.h.play(n, f == null ? 0.25 : f); W.anim = n; }
 function blocked(W, hx, hz){ for (var i = 0; i < BD.W.length; i++) { var o = BD.W[i]; if (o === W || o.ph === 'assis' || o.ph === 'assoit' || o.ph === 'glisse') continue; var dx = o.x - W.x, dz = o.z - W.z, a = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (a > 0.05 && a < 0.85 && l < 0.4) return o; } return null; }
-function bagHand(W){ var g = W.g, bag = W.bag; if (!bag || bag.parent !== g || !W.h) return; if (g.userData.hand === undefined) return; var hb = g.userData.hand; if (!hb) return; g.updateMatrixWorld(true);
-  var H = g.worldToLocal(hb.getWorldPosition(_v.set(0, 0, 0))), L = 1.155, hy = Math.min(L * 0.92, Math.max(0.2, H.y - 0.02)), r = Math.sqrt(L * L - hy * hy), Wp = new T.Vector3(H.x + 0.07, 0, H.z - r), d = new T.Vector3(H.x - Wp.x, hy, H.z - Wp.z).normalize();
-  bag.position.copy(Wp).add(new T.Vector3(0, 0, 0.08)); bag.quaternion.setFromUnitVectors(_up, d); }
+function bagHand(){}   /* 24/12/2026 : la valise suit la main après la pose du corps (acces.ts, sac) */
 /* ---------- prendre, soulever et ranger la valise (STAB-002, 19/12) ----------
    Avant, la valise suivait son propre trajet et les mains essayaient de la rejoindre : au-delà de 60 % du geste elle montait seule (0,5 à 1,4 m
    des mains, pour un bras de 0,47 m). Désormais la charge est toujours ramenée dans la portée des bras ; c'est le corps qui s'accroupit, avance
@@ -254,8 +252,8 @@ setInterval(function(){ try { tick(); } catch (e) { BD.err = String(e && e.stack
 /* fin de l'embarquement : tout le monde assis */
 setInterval(function(){ if (BD.active && !BD.W.length && Object.keys(BD.st).every(function(k){ return BD.st[k] === 'assis'; }) && Object.keys(BD.st).length) { BD.active = false; BD.dirty = true; closeAll(); } else if (BD.active && !BD.W.length && performance.now() - (BD.lastW || 0) > 25000 && BINS.some(function(b){ return b.target > 0; })) closeAll(); if (BD.W.length) BD.lastW = performance.now(); }, 2000);
 
-/* la cabine est montrée depuis l'extérieur pendant l'embarquement (porte, hublots, passerelle vitrée) */
-if (typeof placeCamera === 'function' && !placeCamera.__psc) { var _pc = placeCamera; placeCamera = function(){ var r = _pc.apply(this, arguments); try { var on = BD.W.length > 0 && view !== 'cab' && view !== 'ck';
-    if (on) { CABIN.G.visible = true; CABIN.G.quaternion.copy(qAtt); CABIN.G.position.set(0, 0, 0); } else if (view !== 'cab' && CABIN.G.visible) CABIN.G.visible = false; } catch (e) {} return r; }; placeCamera.__psc = 1; }
+/* 24/12/2026 : la cabine n'est plus dessinée dans les vues extérieures pendant l'embarquement ; son repère n'est pas celui de la coque et elle
+   apparaissait par-dessus le fuselage (tous les appareils). Les personnes entrées continuent leur chemin, visibles en vue cabine. */
+if (typeof placeCamera === 'function' && !placeCamera.__psc) { var _pc = placeCamera; placeCamera = function(){ var r = _pc.apply(this, arguments); try { if (view !== 'cab' && view !== 'ck' && CABIN.G.visible) CABIN.G.visible = false; } catch (e) {} return r; }; placeCamera.__psc = 1; }
 if (typeof startMission === 'function' && !startMission.__psc) { var _sm = startMission; startMission = function(){ BD.active = false; BD.st = {}; clearW(); return _sm.apply(this, arguments); }; startMission.__psc = 1; }
 })();`;

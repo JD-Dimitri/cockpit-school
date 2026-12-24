@@ -1,7 +1,6 @@
 // Cours HISTORY (22/12/2026) : frise des accidents FAA « Lessons Learned », année par année, avec une
 // synthèse, les leçons retenues, les mesures adoptées et une illustration par accident ; puis la fiche globale.
 import { useMemo, useState } from 'react';
-import { CoursOnglets } from '../components/CoursOnglets';
 import { useLang } from '../i18n';
 import { EVTS, FICHE, THEMES, dateFr, forme, nomVol, parAnnee, synthese, type Evt, type Forme, type Theme } from '../cours/history';
 
@@ -152,7 +151,6 @@ export function CoursHistory({ sub }: { sub?: string }) {
   const a0 = +tous[0][0], a1 = +tous[tous.length - 1][0];
   return (
     <section className="page hi">
-      <CoursOnglets actif="aviation" />
       <p className="crumb"><a href="#/cours">Cours</a> › HISTORY</p>
       <p className="wp-kicker">Cockpit School · HISTORY</p>
       <h1>Histoire de la sécurité aérienne</h1>

@@ -51,9 +51,9 @@ export const MARCHE_EXT = String.raw`(function(){
     var n = GD.seen ? GD.seen.size : 0;
     if (n > MW.seen) { interactUntil = now + 1800; }
     MW.seen = n;
-    MW.moving = sp > 0.25;
+    if (sp > 0.1) MW.tm = now; MW.moving = now - (MW.tm || -1e9) < 250;   /* une image sans déplacement ne coupe plus la marche (l'animation hésitait entre marche et attente) */
     if (now < interactUntil && !MW.moving) play('Interact');
-    else if (MW.moving) { play('Walk_Formal_Loop'); try { var a = MW.h.mixer._actions; for (var i = 0; i < a.length; i++) a[i].timeScale = sp > 2.5 ? 1.8 : 1; } catch (e) {} }
+    else if (MW.moving) { play('Walk_Formal_Loop'); }   /* vitesse du geste = vitesse du déplacement : pas.ts */
     else play(now < interactUntil + 4000 ? 'Idle_LookAround_Loop' : 'Idle_Loop');
     MW.g.visible = view !== 'walk' || MW.tp;    // en vue subjective, on ne voit pas son propre corps (comme avant)
   }

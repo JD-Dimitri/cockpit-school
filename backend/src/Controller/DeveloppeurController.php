@@ -7,8 +7,8 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Espace Développeur (19/12/2026) : documentation pédagogique « Comment ce projet a été réalisé ? », auparavant dans l'espace Admin.
- * Ouverte à tout compte connecté (access_control ^/api → ROLE_USER) ; un visiteur reçoit 401.
+ * Espace Développeur (19/12/2026) : documentation pédagogique « Comment ce projet a été réalisé ? ».
+ * Admin → Documentation (24/12/2026) : réservée aux administrateurs (access_control ^/api/developpeur → ROLE_ADMIN) ; visiteur 401, élève 403.
  */
 final class DeveloppeurController
 {

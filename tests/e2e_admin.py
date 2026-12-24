@@ -1,7 +1,7 @@
 """Espaces Développeur et Admin, bouton « ← Retour » (demandes de l'auteur, 19/12/2026).
 
-Développeur : « Comment ce projet a été réalisé ? » (17 parties), lien en pied de page, ouvert à tout compte connecté.
-Admin : seulement e-mail, prénom, date d'inscription ; un élève est refusé (403) ; la documentation n'y est plus.
+Admin → Documentation (24/12/2026 19:01) : « Comment ce projet a été réalisé ? » (17 parties) et Cours développeur ; COURS = aviation seulement.
+Admin : seulement e-mail, prénom, date d'inscription ; un élève est refusé (403), documentation comprise ; anciennes adresses renvoyées.
 Retour : sur toutes les pages sauf l'accueil ; page précédente du site, ou niveau au-dessus si la page est ouverte directement.
 """
 import os, pathlib, sys
@@ -28,11 +28,15 @@ with sync_playwright() as p:
         check('élève : pas de lien « Admin » (menu ni pied de page)', pg.locator('.top nav a[href="#/admin"], .foot a[href="#/admin"]').count() == 0)
         pg.goto(URL + '#/admin'); pg.wait_for_timeout(800)
         check('élève : #/admin → « Espace réservé aux administrateurs »', 'réservé aux administrateurs' in pg.locator('main').inner_text())
-        pg.locator('.foot a[href="#/developpeur"]').click(); pg.wait_for_selector('.dev-doc h1')
-        check('élève : la documentation Développeur est ouverte', pg.locator('.dev-doc h2').count() == 17)
+        check('élève : aucun lien vers le cours développeur ni la documentation', pg.locator('a[href*="developpeur"], a[href*="documentation"], .ft-code').count() == 0)
+        for r in ('developpeur', 'cours/developpeur', 'admin/documentation', 'admin/documentation/cours/contact'):
+            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); check(f'élève : #/{r} refusé', 'réservé aux administrateurs' in pg.locator('main').inner_text() and pg.locator('.dev-doc').count() == 0)
+        st = pg.evaluate("Promise.all(['doc','cours'].map(x=>fetch('/api/developpeur/'+x).then(r=>r.status)))"); check('élève : 403 sur /api/developpeur/doc et /cours', st == [403, 403], str(st))
+        for r in ('cours', 'cours/p1', 'cours/meteo', 'cours/histoire'):
+            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); check(f'COURS (#/{r}) : aviation seulement', 'Cours développeur' not in pg.locator('main').inner_text())
         c.close()
         c = b.new_context(); serveur(c, connecte=False); pg = c.new_page(); pg.goto(URL); pg.wait_for_selector('.foot')
-        check('visiteur : pas de lien « Développeur » (compte demandé)', pg.locator('.foot a[href="#/developpeur"]').count() == 0)
+        check('visiteur : pas de lien vers la documentation', pg.locator('.foot .ft-code, .foot .ft-admin').count() == 0)
         pg.goto(URL + '#/inscription'); pg.wait_for_selector('.back'); pg.locator('.back').click(); pg.wait_for_timeout(400)
         check('visiteur : Retour fonctionne aussi sur la page d\'inscription', pg.evaluate('location.hash') in ('', '#/'), pg.evaluate('location.hash')); c.close()
     for w, h in ((1280, 800), (390, 844)):
@@ -44,7 +48,7 @@ with sync_playwright() as p:
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a', state='attached')
         link = pg.locator('.foot a[href="#/admin"]'); check(f'{tag} : lien « Admin » en pied de page (décision du 22/12/2026)', link.count() == 1 and pg.locator('.top nav a[href="#/admin"]').count() == 0)
         link.click(); pg.wait_for_selector('.admin h1'); pg.wait_for_timeout(400); txt = pg.locator('main').inner_text()
-        check(f'{tag} : la documentation n\'est plus dans Admin', 'entrepreneurial' not in txt and 'Three.js' not in txt)
+        check(f'{tag} : Admin → Documentation : deux entrées', [x.strip() for x in pg.locator('.admin .dev-o a').all_inner_texts()] == ['Comment ce projet a été réalisé ?', 'Cours développeur'])
         check(f'{tag} : maintenance annoncée « à venir », sans faux bouton', 'À venir' in txt and pg.locator('.admin button').count() == 0)
         if AUTONOME: check(f'{tag} : liste des élèves annoncée comme indisponible hors ligne', 'pas dans la version hors ligne' in txt)
         else:
@@ -52,20 +56,22 @@ with sync_playwright() as p:
             check(f'{tag} : élève listé', 'eleve@example.org' in txt and '18/12/2026' in txt)
             pg.locator('.admin input').fill('admin@'); check(f'{tag} : recherche', pg.locator('.admin tbody tr').count() == 1)
         pg.screenshot(path=str(OUT / f'admin_{w}.png'))
-        pg.locator('.foot a[href="#/developpeur"]').click(); pg.wait_for_selector('.dev-doc h1')
+        pg.locator('.admin .dev-o a[href="#/admin/documentation"]').click(); pg.wait_for_selector('.dev-doc h1')
         t = pg.locator('.dev-doc h1').inner_text(); n = pg.locator('.dev-doc h2').count()
-        check(f'{tag} : Développeur « Comment ce projet a été réalisé ? », 17 parties', t == 'Comment ce projet a été réalisé ?' and n == 17, f'{t} / {n}')
+        check(f'{tag} : Documentation « Comment ce projet a été réalisé ? », 17 parties', t == 'Comment ce projet a été réalisé ?' and n == 17, f'{t} / {n}')
         txt = pg.locator('.dev-doc').inner_text()
         check(f'{tag} : tout le bloc est présent (3D, météo, tests, entrepreneurial, commandes, glossaire)', all(k in txt for k in ('Scène', 'Caméra', 'requestAnimationFrame', 'brkEff', 'OpenSky', 'PHPUnit', 'Le volet entrepreneurial', 'app:admin:create', 'RGPD')))
         y0 = pg.evaluate('scrollY'); pg.locator('.dev-doc .toc a', has_text='Glossaire').click(); pg.wait_for_timeout(900)
-        check(f'{tag} : le sommaire fait défiler jusqu\'à la partie, l\'adresse reste #/developpeur', pg.evaluate('scrollY') > y0 + 500 and pg.evaluate('location.hash') == '#/developpeur')
+        check(f'{tag} : le sommaire fait défiler jusqu\'à la partie, l\'adresse reste #/admin/documentation', pg.evaluate('scrollY') > y0 + 500 and pg.evaluate('location.hash') == '#/admin/documentation')
         pg.evaluate('scrollTo(0,0)'); pg.screenshot(path=str(OUT / f'developpeur_{w}.png'))
         # Retour : historique du site, dans l'ordre
         pg.locator('.back').click(); pg.wait_for_timeout(400); a1 = pg.evaluate('location.hash')
         pg.locator('.back').click(); pg.wait_for_timeout(400); a2 = pg.evaluate('location.hash')
-        check(f'{tag} : Retour remonte page par page (Développeur → Admin → Parcours)', (a1, a2) == ('#/admin', '#/parcours'), str((a1, a2)))
+        check(f'{tag} : Retour remonte page par page (Documentation → Admin → Parcours)', (a1, a2) == ('#/admin', '#/parcours'), str((a1, a2)))
+        for r, v in (('developpeur', '#/admin/documentation'), ('cours/developpeur', '#/admin/documentation/cours'), ('cours/developpeur/contact', '#/admin/documentation/cours/contact')):
+            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); check(f'{tag} : ancienne adresse #/{r} → {v}', pg.evaluate('location.hash') == v, pg.evaluate('location.hash'))
         manque, large = [], []
-        for r in ('simulateur', 'cours', 'cours/p1', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'admin', 'developpeur', 'profil'):
+        for r in ('simulateur', 'cours', 'cours/p1', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'admin', 'admin/documentation', 'profil'):
             pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); e = pg.locator('.top .back')
             if not (e.count() == 1 and e.is_visible()): manque.append(r)
             o = pg.evaluate('document.documentElement.scrollWidth - innerWidth')

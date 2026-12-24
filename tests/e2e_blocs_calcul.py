@@ -9,7 +9,7 @@ with sync_playwright() as p:
         c = b.new_context(viewport={'width': w, 'height': h}); c.route('**/three.min.js', lambda r: r.fulfill(path=THREE, content_type='text/javascript')); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}"); return c
     c = ctx(1440, 820); pg = c.new_page(); E = []; pg.on('pageerror', lambda e: E.append(str(e)[:200]))
     go = lambda h: (pg.goto(URL + h), pg.wait_for_timeout(900)); P = lambda t: pg.locator(f'.calc-pane[data-tool="{t}"]'); W = pg.locator('.sim-calc-window'); tabs = lambda: W.locator('.cc-tab').all_inner_texts()
-    go('#/cours'); go('#/'); go('#/cours'); pg.get_by_role('button', name='🧮 Calculatrice et formules').first.click(); pg.wait_for_timeout(400)
+    go('#/cours'); go('#/'); go('#/cours'); pg.get_by_role('link', name='🧮 Calculatrice et formules').first.click(); pg.wait_for_timeout(400)
     ok(tabs() == ['Calculatrice', 'Convertisseur', 'Aviation'], 'fenêtre commune : trois onglets', tabs())
     for nom in ('Calculatrice', 'Convertisseur', 'Aviation'): W.locator('.cc-tab', has_text=nom).click(); ok(W.get_by_role('button', name='Rendre visible').count() == 1 and W.get_by_role('button', name='Séparer').count() == 1, f'{nom} : boutons « Rendre visible » et « Séparer »')
     bx = W.bounding_box(); pg.mouse.move(bx['x'] + 40, bx['y'] + 16); pg.mouse.down(); pg.mouse.move(bx['x'] - 260, bx['y'] + 70, steps=6); pg.mouse.up(); b2 = W.bounding_box(); ok(abs(b2['x'] - bx['x'] + 300) < 3, 'fenêtre commune déplaçable', (bx, b2))
@@ -27,7 +27,7 @@ with sync_playwright() as p:
     place = {t: P(t).bounding_box() for t in ('calculator', 'converter')}
     # tous les espaces ; Aviation n'est pas rendue visible : elle se ferme au changement d'espace
     perdu = []
-    for e in ('', 'developpeur', 'admin', 'profil', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'cours/p1', 'simulateur'):
+    for e in ('', 'admin/documentation', 'admin', 'profil', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'cours/p1', 'simulateur'):
         pg.evaluate(f"location.hash='#/{e}'"); pg.wait_for_timeout(900)
         if not all(P(t).count() == 1 and P(t).is_visible() and P(t).bounding_box() == place[t] for t in place): perdu.append(e)
     ok(not perdu, 'Calculatrice et Convertisseur gardés à la même place dans les 12 espaces', perdu); ok(P('aviation').count() == 0, 'Aviation, non rendue visible, fermée au changement d\'espace'); ok('805' in P('calculator').locator('.cc-display').inner_text(), 'le calcul en cours n\'est pas perdu')
@@ -48,5 +48,5 @@ with sync_playwright() as p:
     ok(W.count() == 0 and not f.evaluate('paused'), 'bouton Calculatrice avec trois blocs déjà posés : pas de fenêtre vide, pas de pause bloquée', (W.count(), f.evaluate('paused')))
     P('aviation').get_by_role('button', name='Regrouper').click(); P('converter').locator('.x').click(); pg.wait_for_timeout(200); ok(pg.locator('.calc-pane').count() == 1, 'Regrouper et ✕ retirent le bloc')
     pg.set_viewport_size({'width': 900, 'height': 600}); pg.wait_for_timeout(300); s = P('calculator').bounding_box(); ok(s['x'] + s['width'] <= 900 and s['y'] + s['height'] <= 600, 'fenêtre du navigateur réduite : bloc ramené dans l\'écran', s); ok(not E, 'aucune erreur JavaScript', E[:2]); c.close()
-    c = ctx(390, 844); pg = c.new_page(); pg.goto(URL + '#/cours'); pg.wait_for_timeout(900); pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_timeout(900); pg.get_by_role('button', name='🧮 Calculatrice et formules').first.click(); pg.wait_for_timeout(300); s = pg.locator('.sim-calc-window').bounding_box(); ok(s['width'] == 390 and s['height'] == 844 and pg.locator('.calc-bar').count() == 0, 'téléphone : plein écran comme avant', s); b.close()
+    c = ctx(390, 844); pg = c.new_page(); pg.goto(URL + '#/cours'); pg.wait_for_timeout(900); pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_timeout(900); pg.get_by_role('link', name='🧮 Calculatrice et formules').first.click(); pg.wait_for_timeout(300); s = pg.locator('.sim-calc-window').bounding_box(); ok(s['width'] == 390 and s['height'] == 844 and pg.locator('.calc-bar').count() == 0, 'téléphone : plein écran comme avant', s); b.close()
 print(f'{N[1]}/{sum(N)} vérifications réussies'); sys.exit(N[0] > 0)

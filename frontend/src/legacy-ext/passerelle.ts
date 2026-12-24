@@ -15,7 +15,7 @@
 export const BRIDGE_EXT = String.raw`(function(){
 if (window.__PS_BRIDGE__) return;
 var B = { g: null, ac: null, dock: 0, want: 0, walkers: [], pool: [], tun: null, cab: null, geo: null, hum: null };
-var R0 = { a320: 1.98, a350: 2.99, a330: 2.85, b777: 3.1 }, DZ = { a320: 2.6, a350: 4.6, a330: 4.4, b777: 4.8 };
+var R0 = { a320: 1.98, a350: 2.99, a330: 2.975, b777: 3.1 }, DZ = { a320: 2.6, a350: 4.6, a330: 4.4, b777: 4.8 };
 function ok(){ try { return typeof THREE !== 'undefined' && typeof MODEL !== 'undefined' && MODEL && typeof A !== 'undefined' && R0[ACK]; } catch (e) { return false; } }
 function geom(){ var R = R0[ACK], yf = -0.3 * R, zd = A.eye[2] + DZ[ACK], g = -A.yOff; var xr = -R - 15, zr = zd - 11, yr = yf - 0.35;
   return { R: R, yf: yf, zd: zd, g: g, xr: xr, zr: zr, yr: yr, zt: zr - 12 }; }
@@ -52,9 +52,9 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
   /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
   /* chaque section : plancher, toit, bas de paroi opaques et grandes vitres latérales (on voit les personnes marcher) */
   var vit = new THREE.MeshLambertMaterial({ color: 0x9fc3dd, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-  B.tun = [0, 1].map(function(){ var t = new THREE.Group(); [[0, -0.46, 0, 1, 0.08, 1, grey], [0, 0.45, 0, 1.04, 0.1, 1.02, grey], [-0.5, -0.3, 0, 0.02, 0.32, 1, grey], [0.5, -0.3, 0, 0.02, 0.32, 1, grey], [-0.5, 0.15, 0, 0.012, 0.6, 1, vit], [0.5, 0.15, 0, 0.012, 0.6, 1, vit]].forEach(function(q){ var m = box(q[3], q[4], q[5], q[6]); m.position.set(q[0], q[1], q[2]); t.add(m); }); grp.add(t); return t; });
+  B.tun = [0, 1].map(function(){ var t = new THREE.Group(); [[0, -0.46, 0, 1, 0.08, 1, grey], [0, 0.45, 0, 1.04, 0.1, 1.02, grey], [-0.5, -0.3, 0, 0.02, 0.32, 1, grey], [0.5, -0.3, 0, 0.02, 0.32, 1, grey], [-0.5, 0.15, 0, 0.012, 0.6, 1, vit], [0.5, 0.15, 0, 0.012, 0.6, 1, vit]].forEach(function(q){ var m = box(q[3], q[4], q[5], q[6]); m.position.set(q[0], q[1], q[2]); if (q[1] === -0.46) m.userData.sol = 1; t.add(m); }); grp.add(t); return t; });
   /* cabine de passerelle + soufflet + portique */
-  var cab = B.cab = new THREE.Group(); var cb = box(2.2, 2.7, 2.6, grey); cb.position.set(-1.1, 1.3, 0); cab.add(cb);
+  var cab = B.cab = new THREE.Group(); var cb = box(2.2, 2.7, 2.6, grey); cb.position.set(-1.1, 1.3, 0); cab.add(cb); var cs = box(2.7, 0.06, 2.5, dark); cs.position.set(-0.85, 0.0, 0); cs.userData.sol = 1; cab.add(cs);   /* plancher : reste plein quand la passerelle est montrée en transparence (on ne marche pas dans le vide) */
   var cw = box(2.22, 0.9, 2.62, glass); cw.position.set(-1.1, 1.75, 0); cab.add(cw);
   var bel = box(0.5, 2.5, 2.4, rub); bel.position.set(0.15, 1.25, 0); cab.add(bel);
   var bum = box(0.12, 0.25, 2.2, yel); bum.position.set(0.42, 0.05, 0); cab.add(bum);
@@ -74,16 +74,19 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
 function patch(R, y0, y1, w, m){ var n = 14, pos = [], idx = [], a0 = Math.asin(Math.max(-0.99, Math.min(0.99, y0 / R))), a1 = Math.asin(Math.max(-0.99, Math.min(0.99, y1 / R)));
   for (var i = 0; i <= n; i++) { var a = a0 + (a1 - a0) * i / n, x = -R * Math.cos(a), y = R * Math.sin(a); pos.push(x, y, -w / 2, x, y, w / 2); if (i < n) { var k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
   var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); var me = new THREE.Mesh(g, m); me.material.side = THREE.DoubleSide; return me; }
-function door(grp, G){ try { var R = G.R, y0 = G.yf - 0.02, y1 = G.yf + 1.85, d = new THREE.Group(); d.name = 'ps-porte-L1';
+/* 24/12/2026 : pas de hublot en travers de la porte avant gauche (ils flottaient dans l'embrasure ouverte) */
+function hublotsPorte(G){ if (!MODEL || MODEL.userData.porteL1) return; MODEL.userData.porteL1 = 1; MODEL.updateMatrixWorld(true); var M = new THREE.Matrix4(), p = new THREE.Vector3(); MODEL.traverse(function(o){ if (!o.isInstancedMesh) return; var n = 0; for (var i = 0; i < o.count; i++) { o.getMatrixAt(i, M); p.setFromMatrixPosition(M); MODEL.worldToLocal(o.localToWorld(p));
+    if (p.x < -G.R * 0.7 && Math.abs(p.z - G.zd) < 0.66 && p.y > G.yf && p.y < G.yf + 2.1) { M.makeScale(0, 0, 0); o.setMatrixAt(i, M); n++; } } if (n) o.instanceMatrix.needsUpdate = true; }); }
+function door(grp, G){ try { hublotsPorte(G); var R = G.R, y0 = G.yf - 0.02, y1 = G.yf + 1.85, d = new THREE.Group(); d.name = 'ps-porte-L1';
     var frame = patch(R + 0.006, y0 - 0.07, y1 + 0.07, 0.98, new THREE.MeshLambertMaterial({ color: 0x8c949c })); d.add(frame);
-    var hole = patch(R + 0.012, y0, y1, 0.82, new THREE.MeshLambertMaterial({ color: 0x15120e, emissive: new THREE.Color(0x3a2a14) })); d.add(hole);   /* entrée de cabine éclairée */
+    var hole = patch(R + 0.012, y0, y1, 0.82, new THREE.MeshLambertMaterial({ color: 0x15120e, emissive: new THREE.Color(0x3a2a14) })); d.add(hole); var AO = window.__PS_ACCES__, ve = null; if (AO && AO.vestibule) { ve = AO.vestibule(-1, Math.sqrt(Math.max(0, R * R - y0 * y0)) - 0.05, R * 0.18, G.yf, Math.min(G.yf + 2.05, R * 0.93), -0.75, 3.4); ve.name = 'entree'; d.add(ve); ve.userData.m = AO.ouverture(hole, ve); }   /* 24/12/2026 : vraie ouverture, entrée de cabine éclairée derrière */
     var sill = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.05, 0.82), new THREE.MeshLambertMaterial({ color: 0x6d747b })); sill.position.set(-Math.sqrt(Math.max(0, R * R - y0 * y0)) + 0.2, y0, 0); d.add(sill);
     var leaf = new THREE.Group(), lp = patch(R + 0.02, y0 + 0.02, y1 - 0.02, 0.8, new THREE.MeshLambertMaterial({ color: 0xf1f3f5 })); leaf.add(lp);
     var win = new THREE.Mesh(new THREE.CircleGeometry(0.11, 16), new THREE.MeshLambertMaterial({ color: 0x1c2a36 })), wy = G.yf + 1.25, wx = -Math.sqrt(Math.max(0, R * R - wy * wy)) - 0.03; win.position.set(wx, wy, 0); win.rotation.y = -Math.PI / 2; leaf.add(win);
     var hdl = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.28), new THREE.MeshLambertMaterial({ color: 0x5a6168 })), hy = G.yf + 0.95; hdl.position.set(-Math.sqrt(Math.max(0, R * R - hy * hy)) - 0.04, hy, 0.12); leaf.add(hdl);
-    d.add(leaf); d.position.z = G.zd; grp.add(d); B.door = { g: d, leaf: leaf, hole: hole, o: 0 }; doorSet(0); } catch (e) {} }
+    d.add(leaf); d.position.z = G.zd; grp.add(d); B.door = { g: d, leaf: leaf, hole: hole, ve: ve, o: 0 }; doorSet(0); } catch (e) {} }
 function doorSet(o){ var D = B.door; if (!D) return; D.o = o; var a = Math.min(1, o * 2), b = Math.max(0, o * 2 - 1);   /* sortie vers l'extérieur puis glissement vers l'avant */
-  D.leaf.position.set(-0.42 * a, 0, -0.98 * b); D.hole.visible = o > 0.02; }
+  D.leaf.position.set(-0.42 * a, 0, -0.98 * b); D.hole.visible = o > 0.02; if (D.ve) D.ve.visible = D.ve.userData.m.visible = D.hole.visible; }
 /* position du tunnel et de la cabine selon l'avancée (0 = rentrée, 1 = à la porte) */
 function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) * 4.5;
   var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.05; B.cab.position.set(cx, cy, cz);
@@ -140,7 +143,7 @@ var MAXW = (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM) || (navigator.deviceMemo
 var QGAP = 0.8;
 function queueS(w, sT, last){ if (w.capS != null) sT = Math.min(sT, w.capS); if (last != null) sT = Math.min(sT, last - QGAP); if (w.sq != null && sT < w.sq) sT = w.sq; var held = w.sq != null && sT - w.sq < 0.002 && sT > 0; w.sq = sT;
   var h = w.g && w.g.userData.h; if (h) { var want = held ? 'Idle_Loop' : (w.crew ? 'Walk_Formal_Loop' : 'Walk_Loop'); if (w.qa !== want) { h.play(want, 0.25); w.qa = want; } } return sT; }
-function board(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 0; } clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
+function board(k, L, gap, walk){ if (!ok()) { groundBoard(k, L, gap, walk); return 0; } clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
   /* 08/12/2026 (cap_ec : « pilotes absents de la passerelle ») : les premiers marcheurs (commandant, copilote) partaient déjà au milieu ou
      au bout de la passerelle, donc invisibles. Chacun part maintenant du début de la passerelle, une fois celle-ci à la porte ; le délai
      est renvoyé à l'écran d'embarquement, qui décale d'autant l'apparition des noms et les bruits de pas. Passagers : la file d'attente
@@ -156,7 +159,7 @@ function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = 
     var lastQ = [null, null]; B.walkers = B.walkers.filter(function(w){ var tIn = w.out ? w.dep : w.arr - (Lp - 1.8) / V * 1000, s = (now - tIn) / 1000 * V, qd = w.out ? 1 : 0; s = queueS(w, s, lastQ[qd]); lastQ[qd] = s; if (s > Lp + 0.5) { if (w.g) { B.g.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
       if (s < 0 || shown >= MAXW) { if (w.g) { w.g.visible = false; } return true; }
       if (!w.g) { w.g = person(w.p, w.crew); if (!w.g) return true; B.g.add(w.g); }
-      shown++; var a = along(P, w.out ? Math.max(0, Lp - s) : s); if (!w.out && w.g.userData.h && a.p[0] > -B.geo.R + 0.6 && window.__PS_CABIN_IN__) { var ci = __PS_CABIN_IN__(w, B.g); if (ci === 'wait') w.capS = s; else if (ci) return false; }   /* 17/12 : entré dans l'avion → il continue dans la cabine (allée, valise, siège) */ if (w.out) a.yaw += Math.PI; var _o = 0, bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
+      shown++; var a = along(P, w.out ? Math.max(0, Lp - s) : s); if (window.__PS_ACCES__) { __PS_ACCES__.devant(w.g); __PS_ACCES__.dedans(w.g, view !== 'cab' && view !== 'ck' && a.p[0] > -B.geo.R + 0.88 && s < Lp - 0.15); } var dehors = view !== 'cab' && view !== 'ck'; if (!w.out && w.g.userData.h && a.p[0] > -B.geo.R + 0.6 && (!dehors || s > Lp - 0.15) && window.__PS_CABIN_IN__) { if (dehors) { var ap = [w.g.position.clone(), w.g.rotation.y]; w.g.position.set(-B.geo.R + 0.6, B.geo.yf, B.geo.zd); w.g.rotation.y = Math.PI / 2; }   /* vu de dehors : la relève se fait quand la personne est hors de vue, dans le couloir */ var ci = __PS_CABIN_IN__(w, B.g); if (dehors && ci !== true) { w.g.position.copy(ap[0]); w.g.rotation.y = ap[1]; } if (ci === 'wait') w.capS = s; else if (ci) return false; }   /* 17/12 : entré dans l'avion → il continue dans la cabine (allée, valise, siège) */ if (w.out) a.yaw += Math.PI; var _o = 0, bob = Math.abs(Math.sin(now / 1000 * 5.2 + w.ph)) * 0.04; w.g.visible = dehors ? s <= Lp - 0.1 || w.out : !(a.p[0] > -B.geo.R + 1.2);   /* une fois entré dans l'avion, on ne le voit plus de l'extérieur */
       if (w.g.userData.h) { w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw, 0); } else { w.g.position.set(a.p[0], a.p[1] + bob, a.p[2]); w.g.rotation.set(0, a.yaw + Math.PI, Math.sin(now / 1000 * 2.6 + w.ph) * 0.03); } return true; });
   } catch (e) {} }
 /* moteur hydraulique de la passerelle (son) pendant qu'elle se déplace */
@@ -170,20 +173,25 @@ var GW = [];
 function deplane(L, gap){ gap = gap || 1.6; var t0 = performance.now(); B.deb = (B.deb || 0) + 1;
   if (ok()) { clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; B.debUntil = t0 + 8000 + (L.length * gap + 40) * 1000;
     L.forEach(function(p, i){ B.walkers.push({ p: p, crew: false, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
-  groundClear(); anchorHere(); L.forEach(function(p, i){ GW.push({ p: p, dep: t0 + 1500 + i * gap * 1000, g: null, sd: i % 2 ? 1 : -1 }); }); return 'sol'; }
-/* montée à bord sans passerelle (avions légers, d'affaires, hélicoptères ; 13/12) : chacun arrive à la porte quand son nom apparaît */
-function groundBoard(L, gap, walk){ groundClear(); anchorHere(); var t0 = performance.now(), Lp = 23.7;
-  L.forEach(function(p, i){ var arr = t0 + (i * gap + walk * 0.8) * 1000; GW.push({ p: p, inb: true, dep: arr - Lp / 1.3 * 1000, g: null, sd: -1 }); }); }
+  groundClear(); anchorHere(); var spec0 = __PS_ACCES__.spec(-1); L.forEach(function(p, i){ GW.push({ p: spec0.bag ? p : Object.assign({}, p, { bag: false }), dep: t0 + 1500 + i * gap * 1000, g: null }); }); return 'sol'; }
+/* montée à bord sans passerelle (avions légers, d'affaires, hélicoptères, Rafale ; 13/12) : chacun est à bord quand son nom apparaît.
+   24/12/2026 18:57 (« le passager traverse l'avion sans monter les escaliers ») : chemin, marches et pose viennent de acces.ts. */
+function groundBoard(k, L, gap, walk){ groundClear(); anchorHere(); var t0 = performance.now(), AC2 = window.__PS_ACCES__;
+  L.forEach(function(p, i){ var w = { p: p, crew: k === 'crew', inb: true, g: null }, q = AC2.pour(w), arr = t0 + (i * gap + walk * 0.8) * 1000; w.dep = arr - q.Lp / 1.3 * 1000; if (!q.bag) w.p = Object.assign({}, p, { bag: false }); GW.push(w); }); }   /* petits appareils : bagages en soute, déjà chargés */
 function groundClear(){ GW.forEach(function(w){ if (w.g && w.g.parent) w.g.parent.remove(w.g); if (w.g && w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); }); GW = []; }
-function groundTick(){ if (!GW.length || typeof MODEL === 'undefined' || !MODEL || typeof A === 'undefined') return; var now = performance.now(), g = -A.yOff, e = A.eye, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2));
-  var lastG = [null, null]; GW = GW.filter(function(w){ var s = (now - w.dep) / 1000 * 1.3, qd = w.inb ? 0 : 1; s = queueS(w, s, lastG[qd]); lastG[qd] = s; if (s < 0) { if (w.g) w.g.visible = false; return true; }
-    var P = [[w.sd * half, g, e[2] + 0.6], [w.sd * (half + 6), g, e[2] + 2], [w.sd * (half + 22), g, e[2] + 9]], Lp = plen(P); if (w.inb) P = P.slice().reverse();   /* montée à bord sans passerelle : même chemin, vers la porte */ if (s > Lp && w.inb && w.g && w.g.userData.h && window.__PS_CABIN_IN__) { var ci = __PS_CABIN_IN__(w, anc()); if (ci === 'wait') { w.capS = s; s = Lp; } else if (ci) return false; } if (s > Lp) { if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; }
-    if (!w.g) { w.g = person(w.p, false); if (!w.g) return true; anc().add(w.g); } var a = along(P, s); w.g.visible = true; w.g.position.set(a.p[0], a.p[1], a.p[2]); w.g.rotation.set(0, a.yaw + (w.g.userData.h ? 0 : Math.PI), 0); return true; }); }
-setInterval(function(){ try { groundTick(); } catch (e) {} }, 50);
+function groundTick(){ var AC2 = window.__PS_ACCES__; if (typeof MODEL === 'undefined' || !MODEL || typeof A === 'undefined' || !AC2 || ok()) return; AC2.tick(GW.filter(function(w){ return !w.fini; })); if (!GW.length) return; var now = performance.now(), last = {};
+  GW = GW.filter(function(w){ var q = AC2.pour(w), fin = function(){ if (w.g) { w.g.parent && w.g.parent.remove(w.g); if (w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); } return false; };
+    var s = (now - w.dep) / 1000 * 1.3, qd = (w.inb ? 'e' : 's') + q.sd; if (w.capS != null) s = Math.min(s, w.capS); if (last[qd] != null) s = Math.min(s, last[qd] - (s > q.La - 2 || !w.inb ? q.gap : 1)); if (w.sq != null) s = Math.max(w.sq, Math.min(s, w.sq + 1.5 * Math.min(0.2, (now - w.sqT) / 1000))); w.sqT = now;   /* place libérée devant : on reprend la marche, sans bond */ var held = w.sq != null && s - w.sq < 0.002 && s > 0; w.sq = s; last[qd] = s;
+    if (s < 0) { if (w.g) w.g.visible = false; return true; }
+    if (!w.g) { w.g = person(w.p, w.crew); if (!w.g) return true; anc().add(w.g); }
+    if (s >= q.Lp) { if (w.inb && !q.siege && w.g.userData.h && window.__PS_CABIN_IN__) { AC2.place(w, q.Lp, true); w.g.userData.h.acc = null; AC2.frame(w.g.userData.h); var ci = __PS_CABIN_IN__(w, anc()); if (ci === 'wait') { w.capS = s; return true; } if (ci) return false; }
+      if (w.inb && q.siege && w.g) { w.fini = 1; var suivant = GW.some(function(o){ return o !== w && o.inb && !o.fini && (o.sq || 0) > q.La + q.N * q.pas - 0.3 && AC2.pour(o).sd === q.sd && AC2.pour(o).dz === q.dz; }); if (AC2.open > 0 && !suivant) { AC2.place(w, q.Lp, true); return true; } }   /* assis : reste visible jusqu'à la fermeture de la porte (ou de la verrière) */ return fin(); }
+    w.g.visible = true; AC2.place(w, s, held); return true; }); }
+(function gt(){ requestAnimationFrame(gt); try { groundTick(); } catch (e) { B.err = String(e && e.stack || e); } })();   /* à chaque image (avant : 20 fois par seconde, mouvement saccadé) */
 /* « 👁 Voir » (demande de l'auteur du 13/12/2026 11:00 : « un bouton Voir pour voir les personnages entrer dans l'avion ») :
    replay() rejoue la montée à bord en 3D sans toucher à ce qui est validé ; la vue « emb » place la caméra à l'extérieur, au-dessus
    de la passerelle (ou devant l'appareil sans passerelle), tournée vers la porte avant gauche. */
-function replay(k, L, gap, walk){ if (!ok()) { groundBoard(L, gap, walk); return 0; } B.replayUntil = performance.now() + 4e5; var D = board(k, L, gap, walk);
+function replay(k, L, gap, walk){ if (!ok()) { groundBoard(k, L, gap, walk); return 0; } B.replayUntil = performance.now() + 4e5; var D = board(k, L, gap, walk);
   B.replayUntil = performance.now() + D + (L.length * gap + walk + 12) * 1000; return D; }
 function camLocal(){ var por = (typeof camera !== 'undefined' && camera.aspect < 1) ? 0.9 : 1;   /* téléphone en portrait : plus de recul pour voir toute la passerelle */
   if (ok() && B.g && B.geo) { var G = B.geo, c0 = [-G.R - 8 - 13 * por, G.yf + 4 + 4 * por, G.zd + 4 + 13 * por], t0 = [-G.R - 8, G.yf - 1, G.zd - 5];
@@ -191,20 +199,15 @@ function camLocal(){ var por = (typeof camera !== 'undefined' && camera.aspect <
     var wv = B.walkers.filter(function(w){ return w.g && w.g.visible; }).sort(function(a, b){ return b.g.position.x - a.g.position.x; }), wk = wv.filter(function(w){ return w.g.position.x < -G.R - 1.2; })[0] || wv[0],   /* la personne la plus avancée encore dans la passerelle (pas déjà dans l'embrasure) */ tt = wk ? [wk.g.position.x, wk.g.position.y + 0.9, wk.g.position.z] : [-G.R - 1, G.yf + 0.9, G.zd];
     var nw = performance.now(), k = B.ct ? 1 - Math.exp(-Math.min(0.5, (nw - (B.ctT || nw)) / 1000) * 4) : 1; B.ctT = nw; B.ct = B.ct || tt.slice(); for (var i = 0; i < 3; i++) B.ct[i] += (tt[i] - B.ct[i]) * k;
     var off = [-3.6 - 0.6 * por, 0.85, 1.1 + 0.3 * por];   /* 16/12 16:36 : caméra dans la passerelle, derrière la personne, à hauteur d'homme — on la voit marcher et franchir la porte */ return { c: [B.ct[0] + off[0], B.ct[1] + off[1], B.ct[2] + off[2]], t: B.ct.slice(), g: B.g }; }
-  var e = A.eye, gy = -A.yOff, half = Math.max(0.8, (A.ext && A.ext.w ? A.ext.w / 2 : 1.2)); return { c: [-half - 16, gy + 4, e[2] + 22], t: [-half - 4, gy + 1, e[2] + 3], g: ANC && ANC.userData.lat != null ? ANC : MODEL }; }
+  var qc = __PS_ACCES__.cam(GW, por); return { c: qc.c, t: qc.t, g: ANC && ANC.userData.lat != null ? ANC : MODEL }; }
 if (typeof placeCamera === 'function') (function(){ var _pcE = placeCamera;
-function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : [], B.rot || []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material) return; var m = o.material;
+function xray(on){ try { if (!B.g || B.xr === on) return; B.xr = on; [].concat(B.tun || [], B.cab ? [B.cab] : [], B.rot || []).forEach(function(G){ G.traverse(function(o){ if (!o.isMesh || !o.material || o.userData.sol) return; var m = o.material;
     if (on) { if (!o.userData.xr) { o.userData.xr = { m: m }; o.material = m.clone(); } o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; }
     else if (o.userData.xr) { o.material.dispose(); o.material = o.userData.xr.m; o.userData.xr = null; } }); }); } catch (e) {} }   /* vue « Voir » : passerelle en transparence pour suivre les personnages */
 /* 16/12 19:16 (« la poignée de la valise doit se trouver dans la main du personnage ») : à chaque image, la valise est tirée par la main :
    la poignée est placée dans la main (os de la main du côté de la valise), les roues au sol derrière, inclinaison qui en découle. */
-var _up = new THREE.Vector3(0, 1, 0), _v = new THREE.Vector3(), _q = new THREE.Quaternion();
-function bagFollow(){ (B.walkers || []).forEach(function(w){ var g = w.g; if (!g || !g.visible || !g.userData.h) return; var bag = null; g.children.forEach(function(c){ if (c.userData.bag) bag = c; }); if (!bag) return;
-    if (g.userData.hand === undefined) { var best = null, bx = -1e9; g.updateMatrixWorld(true); g.userData.h.obj.traverse(function(o){ if (!o.isBone || !/hand|wrist/i.test(o.name) || /thumb|index|middle|ring|pinky|finger|end/i.test(o.name)) return; var p = g.worldToLocal(o.getWorldPosition(new THREE.Vector3())); if (p.x > bx) { bx = p.x; best = o; } }); g.userData.hand = best; }
-    var hb = g.userData.hand; if (!hb) return; g.updateMatrixWorld(true); var H = g.worldToLocal(hb.getWorldPosition(_v.set(0, 0, 0))), L = 1.155, hy = Math.min(L * 0.92, Math.max(0.2, H.y - 0.02)), r = Math.sqrt(L * L - hy * hy);
-    var W = new THREE.Vector3(H.x + 0.07, 0, H.z - r), d = new THREE.Vector3(H.x - W.x, hy, H.z - W.z).normalize();   /* roues au sol derrière la main, axe de la valise vers la main */
-    bag.position.copy(W).add(new THREE.Vector3(0, 0, 0.08)); bag.quaternion.setFromUnitVectors(_up, d); bag.userData.held = 1; }); }
-placeCamera = function(){ syncAnc(); try { bagFollow(); } catch (e) {} try { if (GD && GD.markers) GD.markers.visible = view !== 'emb'; } catch (e) {} xray(view === 'emb' || (B.walkers.length > 0 && (view === 'ext' || view === 'sol' || view === 'ck' || view === 'walk')));   /* 16/12 16:36 : aussi depuis le poste (vitre latérale) et à pied */   /* 16/12 : passerelle vitrée pendant l'embarquement, on voit les personnes entrer */ if (view !== 'emb') return _pcE.apply(this, arguments);
+/* 24/12/2026 : fait par acces.ts (sac), après la pose du corps, pour tous les personnages */
+placeCamera = function(){ syncAnc(); try { if (GD && GD.markers) GD.markers.visible = view !== 'emb'; } catch (e) {} xray(view === 'emb' || (B.walkers.length > 0 && (view === 'ext' || view === 'sol' || view === 'ck' || view === 'walk')));   /* 16/12 16:36 : aussi depuis le poste (vitre latérale) et à pied */   /* 16/12 : passerelle vitrée pendant l'embarquement, on voit les personnes entrer */ if (view !== 'emb') return _pcE.apply(this, arguments);
   view = 'ext'; var r; try { r = _pcE.apply(this, arguments); } finally { view = 'emb'; }
   try { var q = camLocal(); q.g.updateMatrixWorld(true); var c = q.g.localToWorld(new THREE.Vector3(q.c[0], q.c[1], q.c[2])), t = q.g.localToWorld(new THREE.Vector3(q.t[0], q.t[1], q.t[2]));
     /* 13/12 17:30 : glisser = tourner autour de la passerelle, pincer / molette / 🔍 = s'approcher jusqu'aux vitres (regard LK du moteur) */

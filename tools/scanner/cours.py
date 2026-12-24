@@ -17,7 +17,7 @@ X = 'frontend/src/legacy-ext/'
 LANG = {'.ts': 'TypeScript', '.tsx': 'TypeScript + JSX (React)', '.php': 'PHP (Symfony)', '.html': 'JavaScript', '.jsx': 'JavaScript + JSX (React)', '.js': 'JavaScript', '.yaml': 'YAML (réglages Symfony)'}
 # id : (titre, fichier, début de l'extrait, fin de l'extrait, fonction, rôle en une phrase)
 B = {
- 'page': ('La page Admin (React)', 'frontend/src/pages/Admin.tsx', '  useEffect(() => {\n    if (!user || user.demo', '}, [user]);', 'Admin', "Quand la page s'affiche, elle demande la liste des inscrits, puis la garde en mémoire avec setList : React redessine alors le tableau."),
+ 'page': ('La page Admin (React)', 'frontend/src/pages/Admin.tsx', '  useEffect(() => {\n    if (vue || !user || user.demo', '}, [user, vue]);', 'Admin', "Quand la page s'affiche, elle demande la liste des inscrits, puis la garde en mémoire avec setList : React redessine alors le tableau."),
  'api': ("Le guichet unique vers le serveur", 'frontend/src/auth.ts', "  eleves: () =>", "'admin/eleves'),", 'auth.eleves', "Une seule ligne décrit la demande : quelle adresse appeler et quelle forme aura la réponse."),
  'symfony': ('Le contrôleur (Symfony)', 'backend/src/Controller/AdminController.php', "    #[Route('/api/admin/eleves'", "\n    }", 'AdminController::eleves', "Symfony reçoit l'adresse, vérifie le rôle administrateur (security.yaml) et appelle cette fonction, qui répond en JSON."),
  'bdd': ('La question posée à la base', 'backend/src/Repository/UserRepository.php', '    public function inscrits()', '        ], $rows);', 'UserRepository::inscrits', "Doctrine traduit ces lignes en SQL : SELECT email, name, created_at. Trois colonnes, rien de plus."),

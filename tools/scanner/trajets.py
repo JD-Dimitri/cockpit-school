@@ -445,7 +445,7 @@ TRAJETS = [
   (F, F, 'dm_api', 'un drapeau', "Le moteur saura qu'il ne doit rien envoyer.", None),
   (F, B, 'dm_sim', "l'action du vol", "Le vol choisi est donné au simulateur.", None),
   (B, E, 'dm_sim', 'le vol', "La démonstration démarre.", None)]),
- ('developpeur', 'page', 'Cette page : le Cours développeur', FIC, 'texte', 'Chargement…', 'Le cours que tu lis', ['developpeur', 'cours/developpeur'], [],
+ ('developpeur', 'page', 'Cette page : le Cours développeur', FIC, 'texte', 'Chargement…', 'Le cours que tu lis', ['admin/documentation', 'admin/documentation/*', 'developpeur', 'cours/developpeur'], [],
   "Même cette page suit le modèle.", [
   ('P', E, 'de_html', 'la mise en page', "CoursDev.tsx décrit la page.", None),
   (E, F, 'de_use', 'ouverture de la page', "Le contenu est demandé à l'affichage.", None),
@@ -526,7 +526,7 @@ TRAJETS = [
   (B, B, 'w_eff', "l'angle du balai", "Les gouttes balayées sont supprimées.", None),
   (B, D, 'w_des', 'balais et gouttes', "La vitre est redessinée.", None),
   (D, E, 'm_rend', "les points de l'image", "La vue redevient claire.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'acces', 'pas', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),

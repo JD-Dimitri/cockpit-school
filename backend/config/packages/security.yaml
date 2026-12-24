@@ -34,6 +34,7 @@ security:
         - { path: ^/api/suggestions$, roles: PUBLIC_ACCESS }   # espace suggestions : prénom + e-mail, sans compte
         - { path: ^/api/trafic/recepteur$, roles: PUBLIC_ACCESS }   # récepteur ADS-B : jeton secret
         - { path: ^/api/admin, roles: ROLE_ADMIN }          # espace administrateur : liste des inscrits
+        - { path: ^/api/developpeur, roles: ROLE_ADMIN }    # Admin → Documentation (24/12/2026)
         - { path: ^/api, roles: ROLE_USER }
 
 when@test:

@@ -128,10 +128,13 @@ var AX = null, NOISE = null;
 function ac(){ try { if (window.SND && SND.ctx) AX = SND.ctx; if (!AX) AX = new (window.AudioContext || window.webkitAudioContext)(); if (AX.state === 'suspended') AX.resume(); return AX; } catch (e) { return null; } }
 function lvl(){ try { if (!SND.on) return 0; var v = SND.vol || {}; return (v.master == null ? 1 : v.master) * (v.env == null ? 0.8 : v.env); } catch (e) { return 0.6; } }
 function noise(a){ if (NOISE && NOISE.sampleRate === a.sampleRate) return NOISE; var n = a.sampleRate * 1.2, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return NOISE = b; }
+/* pas et roulettes d'ambiance : muets tant que des personnages visibles marchent (leurs pieds donnent le son, pas.ts) */
+var VAN = null; function dest(a){ if (!VAN || VAN.context !== a) { VAN = a.createGain(); VAN.connect(a.destination); } return VAN; }
+setInterval(function(){ if (VAN) try { VAN.gain.setTargetAtTime(window.__PS_PAS__ && __PS_PAS__.vu() ? 0 : 1, VAN.context.currentTime, 0.02); } catch (e) {} }, 60);
 function burst(t, dur, f, q, g, pan){ var a = AX, s = a.createBufferSource(), bp = a.createBiquadFilter(), gn = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null;
   s.buffer = noise(a); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
   gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(bp); bp.connect(gn); if (p) { p.pan.value = pan; gn.connect(p); p.connect(a.destination); } else gn.connect(a.destination);
+  s.connect(bp); bp.connect(gn); if (p) { p.pan.value = pan; gn.connect(p); p.connect(dest(a)); } else gn.connect(dest(a));
   s.start(t, Math.random() * 0.8, dur + 0.05); }
 /* un marcheur : talon + semelle, cadence 1,7 à 2,1 pas/s ; surface : moquette (cabine), béton/tarmac (dehors), métal (passerelle) */
 function walker(t0, n, surf, g, pan0, pan1, heels){ var a = ac(); if (!a) return; var cad = 0.47 + Math.random() * 0.12, f = surf === 'met' ? 2600 : surf === 'tar' ? 1500 : 700, q = surf === 'met' ? 3 : 1.2;
@@ -141,7 +144,7 @@ function walker(t0, n, surf, g, pan0, pan1, heels){ var a = ac(); if (!a) return
 function trolley(t0, dur, g, pan0, pan1){ var a = ac(); if (!a) return; var s = a.createBufferSource(), lp = a.createBiquadFilter(), gn = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null;
   s.buffer = noise(a); s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 2.5;
   gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(g, t0 + 0.4); gn.gain.setValueAtTime(g, t0 + dur - 0.5); gn.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-  s.connect(lp); lp.connect(gn); if (p) { p.pan.setValueAtTime(pan0, t0); p.pan.linearRampToValueAtTime(pan1, t0 + dur); gn.connect(p); p.connect(a.destination); } else gn.connect(a.destination);
+  s.connect(lp); lp.connect(gn); if (p) { p.pan.setValueAtTime(pan0, t0); p.pan.linearRampToValueAtTime(pan1, t0 + dur); gn.connect(p); p.connect(dest(a)); } else gn.connect(dest(a));
   s.start(t0); s.stop(t0 + dur + 0.1);
   for (var t = t0 + 0.6; t < t0 + dur - 0.4; t += 0.55 + Math.random() * 0.5) burst(t, 0.04, 900, 2, g * 1.4, pan0 + (pan1 - pan0) * (t - t0) / dur); }
 /* bagage posé ou rangé dans le coffre : choc sourd + claquement du coffre */
