@@ -153,7 +153,7 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
+          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user && <> · <a href="#/developpeur">{t('nav.dev')}</a> · <a className="ft-code" href={'#/cours/developpeur/' + encodeURIComponent('page:' + [head, ...rest].join('/'))}>Le code de cette page</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
         </footer>
       )}
     </div>

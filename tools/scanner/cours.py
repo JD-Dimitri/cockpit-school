@@ -9,10 +9,12 @@ Lecture seule : cet outil n'écrit que backend/content/developpeur/cours.json.
   python3 tools/scanner/cours.py            construit le fichier
   python3 tools/scanner/cours.py --verifier échoue si le fichier ne correspond plus au code (CI)
 """
-import json, pathlib, sys
+import json, pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from trajets import BLOCS, FAMILLES, TRAJETS
 R = pathlib.Path(__file__).resolve().parents[2]; SORTIE = R / 'backend/content/developpeur/cours.json'
 X = 'frontend/src/legacy-ext/'
-LANG = {'.ts': 'TypeScript', '.tsx': 'TypeScript + JSX (React)', '.php': 'PHP (Symfony)', '.html': 'JavaScript'}
+LANG = {'.ts': 'TypeScript', '.tsx': 'TypeScript + JSX (React)', '.php': 'PHP (Symfony)', '.html': 'JavaScript', '.jsx': 'JavaScript + JSX (React)', '.js': 'JavaScript', '.yaml': 'YAML (réglages Symfony)'}
 # id : (titre, fichier, début de l'extrait, fin de l'extrait, fonction, rôle en une phrase)
 B = {
  'page': ('La page Admin (React)', 'frontend/src/pages/Admin.tsx', '  useEffect(() => {\n    if (!user || user.demo', '}, [user]);', 'Admin', "Quand la page s'affiche, elle demande la liste des inscrits, puis la garde en mémoire avec setList : React redessine alors le tableau."),
@@ -68,12 +70,34 @@ C = [
   ('lirep', 'equip', S, None, 'P.d, le profil chargé', 'variable partagée du module', "La fonction pose(d) range le profil dans P.d ; celle-ci le relit à chaque fois qu'on demande l'équipage."),
  ]),
 ]
+B.update(BLOCS)
 def extrait(i):
     titre, f, de, a, fn, role = B[i]; s = (R / f).read_text(encoding='utf-8'); n = s.count(de)
     assert n == 1, f'{i} : début trouvé {n} fois dans {f} : {de!r}'
     x = s.index(de); y = s.index(a, x) + len(a); deb = x + len(de) - len(de.lstrip('\n')); code = s[deb:y]
     vide = min((len(l) - len(l.lstrip()) for l in code.split('\n') if l.strip()), default=0); ld = s.rfind('\n', 0, deb) + 1
     return {'titre': titre, 'fichier': f, 'langage': LANG[pathlib.Path(f).suffix], 'de': s.count('\n', 0, deb) + 1, 'a': s.count('\n', 0, y) + 1, 'fonction': fn, 'role': role, 'partiel': bool(s[ld:deb].strip()) or s[y:y + 1] not in ('\n', ''), 'code': '\n'.join(l[vide:] if l[:vide].strip() == '' else l for l in code.split('\n'))}
+def adresses():
+    """Toutes les adresses du site, lues dans le routeur : une page ajoutée sans trajet fait échouer la construction."""
+    a = (R / 'frontend/src/App.tsx').read_text(encoding='utf-8'); r = set(re.findall(r"\{ path: '([^']*)', label", a))
+    h = a[a.index('const HIDDEN'):a.index('\n};', a.index('const HIDDEN'))]; r |= set(re.findall(r"^  '?([a-z-]+)'?: \(", h, re.M))
+    c = (R / 'frontend/src/pages/Courses.tsx').read_text(encoding='utf-8'); r |= {'cours/' + x for x in re.findall(r"part === '([a-z]+)'", c)}
+    return r | {'cours/' + x for x in re.findall(r'(\w+):', c[c.index('const WP:'):].split('= {', 1)[1].split('}', 1)[0])}
+def trajets(blocs):
+    T = []; vues = [x for t in TRAJETS for x in t[7]]; mods = [x for t in TRAJETS for x in t[8]]; reels = {p.stem for p in (R / X).glob('*.ts')}
+    assert len(vues) == len(set(vues)) and len(mods) == len(set(mods)), 'adresse ou module dans deux trajets : ' + str([x for x in vues + mods if (vues + mods).count(x) > 1])
+    manque = adresses() - set(vues); assert not manque, f'adresses sans trajet : {sorted(manque)}'
+    assert set(mods) == reels, f'modules sans trajet : {sorted(reels - set(mods))} ; modules inconnus : {sorted(set(mods) - reels)}'
+    for tid, fam, titre, zones, ecran, avant, apres, routes, modules, intro, etapes in TRAJETS:
+        assert (etapes[0][0], etapes[0][1]) == ('P', 'E') and etapes[-1][1] == 'E', f'{tid} : commence par P → E et finit sur E'
+        L = []
+        for n, (de, vers, bloc, quoi, texte, preuve) in enumerate(etapes):
+            assert n == 0 or de == etapes[n - 1][1], f'{tid}, étape {n + 1} : part de {de}, la précédente finit sur {etapes[n - 1][1]}'
+            assert all(z in zones or z in 'PE' for z in (de, vers)), f'{tid}, étape {n + 1} : zone sans nom'
+            assert preuve is None or n and bloc != etapes[n - 1][2] and len(preuve) > 2 and all(re.search(r'(?<!\w)' + re.escape(preuve) + r'(?!\w)', blocs[b]['code']) for b in (bloc, etapes[n - 1][2])), f'{tid}, étape {n + 1} : « {preuve} » absent d\'un des deux extraits'
+            L.append({'de': de, 'vers': vers, 'bloc': bloc, 'quoi': quoi, 'texte': texte, 'preuve': preuve})
+        T.append({'id': tid, 'famille': fam, 'titre': titre, 'zones': zones, 'ecran': ecran, 'avant': avant, 'apres': apres, 'adresses': routes, 'modules': modules, 'intro': intro, 'etapes': L})
+    return T
 def construire():
     blocs = {i: extrait(i) for i in B}; chaines = []
     for cid, titre, intro, liens in C:
@@ -83,10 +107,10 @@ def construire():
             else: assert preuve is None
             L.append({'de': de, 'vers': vers, 'statut': statut, 'preuve': preuve, 'donnees': donnees, 'mecanisme': meca, 'explication': expl})
         chaines.append({'id': cid, 'titre': titre, 'intro': intro, 'liens': L})
-    return json.dumps({'blocs': blocs, 'chaines': chaines}, ensure_ascii=False, indent=1) + '\n'
+    return json.dumps({'blocs': blocs, 'chaines': chaines, 'familles': [{'id': a, 'titre': b} for a, b in FAMILLES], 'trajets': trajets(blocs)}, ensure_ascii=False, indent=1) + '\n'
 if __name__ == '__main__':
     t = construire()
     if '--verifier' in sys.argv:
         if not SORTIE.exists() or SORTIE.read_text(encoding='utf-8') != t: sys.exit('Cours développeur dépassé par le code : lancer python3 tools/scanner/cours.py')
         print('cours développeur à jour')
-    else: SORTIE.write_text(t, encoding='utf-8'); d = json.loads(t); L = [l for c in d['chaines'] for l in c['liens']]; print(len(d['blocs']), 'blocs,', len(d['chaines']), 'chaînes,', len(L), 'liens dont', sum(l['statut'] == O for l in L), 'observés')
+    else: SORTIE.write_text(t, encoding='utf-8'); d = json.loads(t); L = [l for c in d['chaines'] for l in c['liens']]; print(len(d['blocs']), 'blocs,', len(d['chaines']), 'chaînes,', len(L), 'liens dont', sum(l['statut'] == O for l in L), 'observés ;', len(d['trajets']), 'trajets,', sum(len(t['etapes']) for t in d['trajets']), 'étapes,', sum(len(t['adresses']) for t in d['trajets']), 'adresses et', sum(len(t['modules']) for t in d['trajets']), 'modules couverts')

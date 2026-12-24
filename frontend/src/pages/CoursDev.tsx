@@ -2,10 +2,11 @@
  * Contenu : backend/content/developpeur/cours.json, extrait du code par tools/scanner/cours.py (jamais recopié à la main). */
 import { useEffect, useState } from 'react';
 import { auth, useUser } from '../auth';
+import { TrajetCode, type Trajet } from './TrajetCode';
 
 export interface Bloc { titre: string; fichier: string; langage: string; de: number; a: number; fonction: string; role: string; partiel: boolean; code: string }
 export interface Lien { de: string; vers: string; statut: 'observé' | 'schéma'; preuve: string | null; donnees: string; mecanisme: string; explication: string }
-export interface CoursD { blocs: Record<string, Bloc>; chaines: { id: string; titre: string; intro: string; liens: Lien[] }[] }
+export interface CoursD { blocs: Record<string, Bloc>; chaines: { id: string; titre: string; intro: string; liens: Lien[] }[]; familles: { id: string; titre: string }[]; trajets: Trajet[] }
 
 function Code({ id, b, preuve, sens }: { id: string; b: Bloc; preuve: string | null; sens: string }) {
   const parts = preuve ? b.code.split(preuve) : [b.code];
@@ -20,7 +21,7 @@ function Code({ id, b, preuve, sens }: { id: string; b: Bloc; preuve: string | n
   );
 }
 
-export function CoursDev() {
+export function CoursDev({ cible }: { cible?: string }) {
   const user = useUser();
   const [d, setD] = useState<CoursD | null>(window.__PT_DEV_COURS__ ?? null);
   const [err, setErr] = useState('');
@@ -32,6 +33,9 @@ export function CoursDev() {
   if (err) return <p role="alert">{err}</p>;
   if (!d) return <p>Chargement…</p>;
   return (
+    <>
+    <TrajetCode blocs={d.blocs} trajets={d.trajets} familles={d.familles} cible={cible} />
+    <h2>Les blocs qui se parlent</h2>
     <div className="cd">
       <p className="lead">Un programme, ce sont des blocs qui se parlent. Ici, chaque bloc est copié du vrai code du simulateur. Touche un <b className="cd-xl">X</b> pour voir ce qui passe d'un bloc à l'autre.</p>
       <ul className="cd-lg">
@@ -64,5 +68,6 @@ export function CoursDev() {
         );
       })}
     </div>
+    </>
   );
 }

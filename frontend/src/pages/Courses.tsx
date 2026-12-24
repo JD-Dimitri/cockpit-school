@@ -110,7 +110,7 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   const premiere = !part && !etat.seen();
   useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/preparatoire/p-aeronef'); } }, [premiere]);
   if (premiere) return <p className="page">Chargement…</p>;
-  if (part === 'developpeur') return <section className="page course dev-doc"><CoursOnglets actif="developpeur" /><h1>Cours développeur</h1><p className="crumb"><a href="#/developpeur">Comment ce projet a été réalisé ?</a></p><div className="body"><CoursDev /></div></section>;
+  if (part === 'developpeur') return <section className="page course dev-doc"><CoursOnglets actif="developpeur" /><h1>Cours développeur</h1><p className="crumb"><a href="#/developpeur">Comment ce projet a été réalisé ?</a></p><div className="body"><CoursDev cible={mod && [mod, sec].filter(Boolean).join('/')} /></div></section>;
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;

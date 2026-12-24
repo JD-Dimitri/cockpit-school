@@ -1,10 +1,20 @@
-# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 16:30 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 17:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 24/12/2026 à 17:00 (Europe/Paris) — trajets animés du Cours développeur
+
+- Demande de l'auteur (24/12 16:38 et 16:40, schéma dessiné) : le cours de développement web suit le trajet projet → rendu visuel → bouton → backend → base de données → retour, avec des flèches animées ; même modèle pour toutes les pages, la 3D et les animations.
+- `tools/scanner/trajets.py` (contenu) + `cours.py` (extraction et contrôle) → `backend/content/developpeur/cours.json` ; affichage `frontend/src/pages/TrajetCode.tsx`, en tête de `#/cours/developpeur`. Les cinq chaînes de blocs existantes sont gardées dessous.
+- 47 trajets, 298 étapes. Les 31 adresses du site et les 101 modules `legacy-ext` sont rattachés à un trajet : la construction (et la CI) échoue si une page ou un module est ajouté sans trajet, ou si un extrait ne correspond plus au code.
+- Pied de page : lien « Le code de cette page » (compte connecté) → trajet de la page. Adresse directe : `#/cours/developpeur/<trajet>`.
+- Tests : e2e_trajets 21/21, e2e_cours_dev 13/13, e2e_acces 24/24, e2e_mobile 20/20, cours_pro 1198/1198, UPS 14/14, types 0 erreur, contrôle visuel 12/12 captures.
+- Reste : traduire les textes des trajets (seuls les libellés de l'interface le sont, en 6 langues) ; détailler les modules rattachés à un trajet commun (101 modules, un trajet par mécanisme et non par module) ; avis de l'auteur sur les textes.
+- Version autonome : COCKPIT_SCHOOL_PRO_24122026_v19.html.
 
 ## Bilan du 24/12/2026 à 16:30 (Europe/Paris) — bascule de thème 1 / 2
 

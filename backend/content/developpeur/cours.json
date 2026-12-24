@@ -241,6 +241,2074 @@
    "role": "La fonction d'origine donne l'équipage ; celle-ci y place ton nom, au rôle choisi. C'est le principe du décorateur.",
    "partiel": false,
    "code": "window.__PS_CREW__ = function(k){ var c = c0(k), n = nom(); if (n && c) { var r = P.d.role === 'opl' ? 'opl' : 'cdb'; if (c[r] !== n) c[r] = n; } return c; };"
+  },
+  "v_video": {
+   "titre": "La balise vidéo",
+   "fichier": "frontend/src/components/IntroVideo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 30,
+   "a": 30,
+   "fonction": "IntroVideo",
+   "role": "Le HTML dit quelle vidéo afficher et quelle image montrer avant.",
+   "partiel": false,
+   "code": "<video ref={v} key={src} src={src} poster={poster} muted playsInline preload=\"auto\" aria-label={t('intro.alt')} />"
+  },
+  "v_play": {
+   "titre": "Lancer la vidéo à l'arrivée",
+   "fichier": "frontend/src/components/IntroVideo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 21,
+   "a": 25,
+   "fonction": "IntroVideo",
+   "role": "useEffect s'exécute une fois la page affichée, puis à chaque changement de langue. Si l'appareil demande moins de mouvement, on ne lance rien.",
+   "partiel": true,
+   "code": "useEffect(() => {\n  const e = v.current;\n  if (!e || matchMedia('(prefers-reduced-motion: reduce)').matches) return;\n  e.play().catch(() => { /* lecture refusée : l'image finale reste affichée */ });\n}, [src]);"
+  },
+  "v_src": {
+   "titre": "Une vidéo par langue",
+   "fichier": "frontend/src/components/IntroVideo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 18,
+   "a": 18,
+   "fonction": "IntroVideo",
+   "role": "La langue choisit la vidéo. Langue sans vidéo : on prend la version française.",
+   "partiel": false,
+   "code": "const [src, poster] = VIDEOS[lang] ?? VIDEOS.fr;"
+  },
+  "h_cartes": {
+   "titre": "Les cartes de l'accueil",
+   "fichier": "frontend/src/pages/Home.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 20,
+   "a": 25,
+   "fonction": "Home",
+   "role": "Une liste de données, une seule carte décrite : map la répète autant de fois qu'il le faut.",
+   "partiel": false,
+   "code": "{CARDS.map((c) => (\n          <a key={c.href} className=\"card\" href={c.href}>\n            <b>{t((c.k + '.t') as Key)}</b>\n            <span>{t((c.k + '.d') as Key)}</span>\n          </a>\n        ))}"
+  },
+  "h_data": {
+   "titre": "L'accueil demande son index",
+   "fichier": "frontend/src/pages/Home.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 13,
+   "a": 13,
+   "fonction": "Home",
+   "role": "useData est un outil maison : on lui donne un nom, il rend les données quand elles arrivent.",
+   "partiel": false,
+   "code": "const { data: idx } = useData<DataIndex>('index');"
+  },
+  "h_meta": {
+   "titre": "Afficher la date des données",
+   "fichier": "frontend/src/pages/Home.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 27,
+   "a": 31,
+   "fonction": "Home",
+   "role": "« idx && » veut dire : n'affiche ce texte que si les données sont là.",
+   "partiel": false,
+   "code": "{idx && (\n        <p className=\"meta\">\n          {t('home.meta', { d: new Date(idx.extracted).toLocaleDateString(LOCALE[lang]), e: idx.engine })}\n        </p>\n      )}"
+  },
+  "d_load": {
+   "titre": "Le chargeur de données",
+   "fichier": "frontend/src/data.ts",
+   "langage": "TypeScript",
+   "de": 80,
+   "a": 84,
+   "fonction": "load",
+   "role": "En ligne, il appelle l'API. Sans serveur, il lit le fichier JSON posé à côté du site.",
+   "partiel": false,
+   "code": "? fetch('api/data/' + name, { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then((r) =>\n            r.status === 404 ? fetch(BASE + name + '.json').then(json) : json(r),\n          )\n        : fetch(BASE + name + '.json').then(json),\n    );"
+  },
+  "d_use": {
+   "titre": "Prévenir la page",
+   "fichier": "frontend/src/data.ts",
+   "langage": "TypeScript",
+   "de": 96,
+   "a": 99,
+   "fonction": "useData",
+   "role": "Quand la réponse arrive, setData change l'état : React redessine la page tout seul.",
+   "partiel": false,
+   "code": "load<T>(name).then(\n  (d) => live && setData(d),\n  (e: Error) => live && setError(e.message),\n);"
+  },
+  "d_route": {
+   "titre": "La route des données (Symfony)",
+   "fichier": "backend/src/Controller/DataController.php",
+   "langage": "PHP (Symfony)",
+   "de": 34,
+   "a": 38,
+   "fonction": "DataController::show",
+   "role": "Le nom demandé est filtré par la route : seulement des lettres, des chiffres et des tirets.",
+   "partiel": false,
+   "code": "#[Route('/api/data/{name}', name: 'api_data', methods: ['GET'], requirements: ['name' => '[a-z0-9-]+'])]\npublic function show(string $name): BinaryFileResponse\n{\n    return $this->file($name);\n}"
+  },
+  "d_file": {
+   "titre": "Lire le fichier JSON",
+   "fichier": "backend/src/Controller/DataController.php",
+   "langage": "PHP (Symfony)",
+   "de": 43,
+   "a": 46,
+   "fonction": "DataController::file",
+   "role": "Le serveur ouvre le fichier demandé. S'il n'existe pas : erreur 404.",
+   "partiel": false,
+   "code": "$path = $this->dataDir.'/'.$name.'.json';\nif (!is_file($path)) {\n    throw new NotFoundHttpException(sprintf('Données « %s » introuvables.', $name));\n}"
+  },
+  "ap_tab": {
+   "titre": "Le tableau de l'appareil",
+   "fichier": "frontend/src/pages/Aircraft.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 61,
+   "a": 66,
+   "fonction": "AircraftPage",
+   "role": "Une ligne de tableau par caractéristique.",
+   "partiel": false,
+   "code": "{rows.map(([a, b]) => (\n  <tr key={a}>\n    <th scope=\"row\">{a}</th>\n    <td>{b}</td>\n  </tr>\n))}"
+  },
+  "ap_data": {
+   "titre": "Demander les appareils",
+   "fichier": "frontend/src/pages/Aircraft.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 9,
+   "a": 9,
+   "fonction": "AircraftPage",
+   "role": "La page demande le fichier « aircraft ».",
+   "partiel": false,
+   "code": "const { data, error } = useData<Record<string, Aircraft>>('aircraft');"
+  },
+  "ap_calc": {
+   "titre": "Calculer le décollage",
+   "fichier": "frontend/src/pages/Aircraft.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 35,
+   "a": 35,
+   "fonction": "AircraftPage",
+   "role": "Le nombre affiché n'est pas stocké : il est calculé par la physique du vol, dans le navigateur.",
+   "partiel": false,
+   "code": "const tko = ac.kind === 'fw' ? takeoffBench({ ...(ac as unknown as FixedWing), fixedGear: k === 'c172' }) : null;"
+  },
+  "mi_carte": {
+   "titre": "Une carte par mission",
+   "fichier": "frontend/src/pages/Missions.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 31,
+   "a": 36,
+   "fonction": "Missions",
+   "role": "Titre, description et distance viennent des données.",
+   "partiel": false,
+   "code": "<div key={k} className={'card' + (m.soon ? ' off' : '')}>\n                    <small>{m.soon ? 'À venir' : k}</small>\n                    <b>{m.n}</b>\n                    <span>{m.d}</span>\n                    {km != null && km > 20 && <small>Orthodromie départ → {m.dest} : {km.toLocaleString('fr-FR')} km [CALCULÉ]</small>}\n                  </div>"
+  },
+  "mi_data": {
+   "titre": "Demander les missions",
+   "fichier": "frontend/src/pages/Missions.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 11,
+   "a": 11,
+   "fonction": "Missions",
+   "role": "La page demande le fichier « missions ».",
+   "partiel": false,
+   "code": "const { data, error } = useData<Record<string, Mission>>('missions');"
+  },
+  "mi_km": {
+   "titre": "Calculer la distance",
+   "fichier": "frontend/src/pages/Missions.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 29,
+   "a": 29,
+   "fonction": "Missions",
+   "role": "Distance la plus courte entre deux points de la Terre, arrondie au kilomètre.",
+   "partiel": false,
+   "code": "const km = D && m.start ? Math.round(gcKm(m.start.lat, m.start.lon, D.lat, D.lon)) : null;"
+  },
+  "geo_km": {
+   "titre": "La formule de la distance",
+   "fichier": "frontend/src/engine/geo.ts",
+   "langage": "TypeScript",
+   "de": 26,
+   "a": 29,
+   "fonction": "gcKm",
+   "role": "La Terre est une boule : on calcule un arc de cercle, pas une ligne droite.",
+   "partiel": false,
+   "code": "export function gcKm(a1: number, o1: number, a2: number, o2: number): number {\n  const d = Math.sin(((a2 - a1) * D2R) / 2) ** 2 + Math.cos(a1 * D2R) * Math.cos(a2 * D2R) * Math.sin(((o2 - o1) * D2R) / 2) ** 2;\n  return 2 * RE_KM * Math.asin(Math.sqrt(d));\n}"
+  },
+  "ae_img": {
+   "titre": "Le plan dessiné en SVG",
+   "fichier": "frontend/src/pages/Airports.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 135,
+   "a": 137,
+   "fonction": "AerialView",
+   "role": "Chaque bâtiment devient un polygone. Le SVG est un dessin fait de coordonnées.",
+   "partiel": false,
+   "code": "{bs.map(([k, f], i) => (\n          <polygon key={i} points={Array.from({ length: f.length / 2 }, (_, j) => sv(f[2 * j], f[2 * j + 1])).join(' ')} fill={KCOL[k] ?? KCOL[0]} fillOpacity={k === 0 ? 0.55 : 0.85} stroke=\"#0e1114\" strokeWidth={W / 1500} />\n        ))}"
+  },
+  "ae_proj": {
+   "titre": "Degrés → mètres",
+   "fichier": "frontend/src/pages/Airports.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 113,
+   "a": 114,
+   "fonction": "AerialView",
+   "role": "Une latitude et une longitude deviennent des mètres autour de l'aéroport.",
+   "partiel": false,
+   "code": "const kx = 111320 * Math.cos((ref[0] * Math.PI) / 180), ky = 110540;\n  const P = (lat: number, lon: number): [number, number] => [(lon - ref[1]) * kx, (lat - ref[0]) * ky];"
+  },
+  "pa_carte": {
+   "titre": "Choisir un parcours",
+   "fichier": "frontend/src/pages/Parcours.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 54,
+   "a": 54,
+   "fonction": "All",
+   "role": "Un simple lien : l'adresse contient le parcours choisi.",
+   "partiel": false,
+   "code": "<a key={x.key} className=\"card pcard\" href={'#/parcours/' + x.key}>"
+  },
+  "pa_data": {
+   "titre": "Demander les parcours",
+   "fichier": "frontend/src/pages/Parcours.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 25,
+   "a": 25,
+   "fonction": "Parcours",
+   "role": "La page demande les missions, puis les appareils.",
+   "partiel": false,
+   "code": "const { data: missions, error } = useData<Record<string, Mission>>('missions');"
+  },
+  "pa_regle": {
+   "titre": "Quels appareils pour ce parcours ?",
+   "fichier": "frontend/src/parcours.ts",
+   "langage": "TypeScript",
+   "de": 43,
+   "a": 43,
+   "fonction": "parcoursList",
+   "role": "La règle du choix : la liste de la mission, sinon l'appareil imposé, sinon tous ceux du bon type.",
+   "partiel": false,
+   "code": "const ks = m.acs ? m.acs.filter((k) => aircraft[k]) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];"
+  },
+  "pa_go": {
+   "titre": "Ouvrir le simulateur",
+   "fichier": "frontend/src/pages/Parcours.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 111,
+   "a": 111,
+   "fonction": "Sheet",
+   "role": "Changer l'adresse suffit : le routeur affiche alors la page du simulateur.",
+   "partiel": false,
+   "code": "const id = setTimeout(() => { location.hash = '#/simulateur/' + action; }, 1600);"
+  },
+  "co_html": {
+   "titre": "Afficher un module",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 140,
+   "a": 140,
+   "fonction": "CoursesMain",
+   "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
+   "partiel": false,
+   "code": "<div className=\"body\" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(M.id, M.h))} />"
+  },
+  "co_safe": {
+   "titre": "Nettoyer avant d'afficher",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 58,
+   "a": 58,
+   "fonction": "safe",
+   "role": "DOMPurify retire tout script caché dans le HTML. C'est une règle de sécurité.",
+   "partiel": false,
+   "code": "const safe = (h: string) => ({ __html: DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) });"
+  },
+  "co_load": {
+   "titre": "Demander tous les cycles",
+   "fichier": "frontend/src/courses.ts",
+   "langage": "TypeScript",
+   "de": 38,
+   "a": 40,
+   "fonction": "useCourses",
+   "role": "Promise.all lance tous les téléchargements en même temps et attend le dernier.",
+   "partiel": false,
+   "code": "CYCLES.map((c) =>\n  load<Part[]>(c.file).then(\n    (parts) => ({ ...c, parts }),"
+  },
+  "co_quiz": {
+   "titre": "La question à choix",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 75,
+   "a": 75,
+   "fonction": "QuizBlock",
+   "role": "Toucher une réponse appelle onChange.",
+   "partiel": true,
+   "code": "<input type=\"radio\" name={'q' + i} disabled={show} checked={picked} onChange={() => setAns({ ...ans, [i]: j })} />"
+  },
+  "co_score": {
+   "titre": "Corriger",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 63,
+   "a": 63,
+   "fonction": "QuizBlock",
+   "role": "On compte les réponses égales à la bonne. Rien n'est envoyé ni enregistré.",
+   "partiel": false,
+   "code": "const ok = quiz.filter((q, i) => ans[i] === q.c).length;"
+  },
+  "co_why": {
+   "titre": "Montrer l'explication",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 79,
+   "a": 79,
+   "fonction": "QuizBlock",
+   "role": "L'explication n'apparaît qu'après une réponse.",
+   "partiel": false,
+   "code": "{ans[i] != null && q.why && <p className=\"why\" dangerouslySetInnerHTML={safe(withFormules(q.q, q.why))} />}"
+  },
+  "co_wp": {
+   "titre": "Un bloc de cours",
+   "fichier": "frontend/src/pages/WPCourse.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 31,
+   "a": 31,
+   "fonction": "B",
+   "role": "Chaque type de bloc (texte, formule, exemple) a sa mise en page.",
+   "partiel": false,
+   "code": "if ('ex' in b) return <div className=\"wp-ex\"><b>Exemple.</b> <H s={b.ex} /><ol>{b.steps.map((s, i) => <li key={i}><H s={s} /></li>)}</ol></div>;"
+  },
+  "co_wpc": {
+   "titre": "Quel cours afficher ?",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 107,
+   "a": 107,
+   "fonction": "Courses",
+   "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
+   "partiel": false,
+   "code": "const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, geologie: GEOLOGIE };"
+  },
+  "co_wpr": {
+   "titre": "Choisir par l'adresse",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 120,
+   "a": 120,
+   "fonction": "Courses",
+   "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
+   "partiel": false,
+   "code": "if (part && WP[part]) return <WPCourse c={WP[part]} />;"
+  },
+  "pdf_btn": {
+   "titre": "Le bouton PDF",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 39,
+   "a": 41,
+   "fonction": "PdfButton",
+   "role": "Le bouton appelle la fonction go.",
+   "partiel": false,
+   "code": "<button type=\"button\" className=\"btn ghost\" onClick={go}>\n      ⬇ {label}\n    </button>"
+  },
+  "pdf_go": {
+   "titre": "Demander le PDF",
+   "fichier": "frontend/src/pages/Courses.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 34,
+   "a": 37,
+   "fonction": "PdfButton",
+   "role": "Avec serveur : il fabrique le PDF. Sans serveur : la page imprimable s'ouvre.",
+   "partiel": false,
+   "code": "const go = async () => {\n  if (await apiAvailable()) location.href = `api/pdf/cours/${part}` + (mod ? '/' + mod : '');\n  else location.hash = `#/imprimer/${part}` + (mod ? '/' + mod : '') + '/auto';\n};"
+  },
+  "pdf_route": {
+   "titre": "Trouver le cours demandé",
+   "fichier": "backend/src/Controller/PdfController.php",
+   "langage": "PHP (Symfony)",
+   "de": 42,
+   "a": 46,
+   "fonction": "PdfController::course",
+   "role": "L'adresse donne la partie et, si besoin, le module.",
+   "partiel": false,
+   "code": "#[Route('/api/pdf/cours/{part}/{mod}', name: 'api_pdf_course', methods: ['GET'], requirements: ['part' => '[a-z0-9-]+', 'mod' => '[a-z0-9-]+'], defaults: ['mod' => null])]\npublic function course(string $part, ?string $mod): Response\n{\n    // Cours 0 (préparation), Cours I (initiation), Cours II (confirmé) : un fichier par cycle\n    $academy = [];"
+  },
+  "pdf_json": {
+   "titre": "Lire les cours",
+   "fichier": "backend/src/Controller/PdfController.php",
+   "langage": "PHP (Symfony)",
+   "de": 48,
+   "a": 50,
+   "fonction": "PdfController::course",
+   "role": "Les mêmes fichiers JSON servent au site et au PDF : un seul contenu à corriger.",
+   "partiel": false,
+   "code": "if (is_file($this->dataDir.'/'.$f.'.json')) {\n    $academy = array_merge($academy, json_decode((string) file_get_contents($this->dataDir.'/'.$f.'.json'), true, 512, \\JSON_THROW_ON_ERROR));\n}"
+  },
+  "pdf_dom": {
+   "titre": "HTML → PDF",
+   "fichier": "backend/src/Controller/PdfController.php",
+   "langage": "PHP (Symfony)",
+   "de": 77,
+   "a": 80,
+   "fonction": "PdfController::course",
+   "role": "Dompdf met en page le HTML sur des feuilles A4.",
+   "partiel": false,
+   "code": "$dompdf = new Dompdf($options);\n        $dompdf->loadHtml($html, 'UTF-8');\n        $dompdf->setPaper('A4');\n        $dompdf->render();"
+  },
+  "pdf_rep": {
+   "titre": "Renvoyer le fichier",
+   "fichier": "backend/src/Controller/PdfController.php",
+   "langage": "PHP (Symfony)",
+   "de": 84,
+   "a": 87,
+   "fonction": "PdfController::course",
+   "role": "Les en-têtes disent au navigateur : c'est un PDF, à télécharger.",
+   "partiel": false,
+   "code": "return new Response($dompdf->output(), Response::HTTP_OK, [\n    'Content-Type' => 'application/pdf',\n    'Content-Disposition' => HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, $file),\n]);"
+  },
+  "im_mod": {
+   "titre": "La page imprimable",
+   "fichier": "frontend/src/pages/PrintCourse.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 89,
+   "a": 91,
+   "fonction": "PrintCourse",
+   "role": "Tous les modules à la suite, sans menu ni bouton.",
+   "partiel": false,
+   "code": "{mods.map((m) => (\n        <ModuleBlock key={m.id} m={m} />\n      ))}"
+  },
+  "im_auto": {
+   "titre": "Ouvrir l'impression",
+   "fichier": "frontend/src/pages/PrintCourse.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 66,
+   "a": 66,
+   "fonction": "PrintCourse",
+   "role": "On attend 0,4 seconde que la page soit dessinée, puis on ouvre la fenêtre d'impression.",
+   "partiel": false,
+   "code": "if (auto) t = window.setTimeout(() => window.print(), 400);"
+  },
+  "im_data": {
+   "titre": "Retrouver le cours",
+   "fichier": "frontend/src/pages/PrintCourse.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 55,
+   "a": 57,
+   "fonction": "PrintCourse",
+   "role": "Mêmes données que la page de cours.",
+   "partiel": false,
+   "code": "const { cycles, error } = useCourses();\n  const data = cycles ? allParts(cycles) : null;\n  const P = data?.find((p) => p.id === part);"
+  },
+  "le_cv": {
+   "titre": "Une page du PDF = un dessin",
+   "fichier": "frontend/src/pages/LecteurPdf.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 30,
+   "a": 30,
+   "fonction": "Page",
+   "role": "pdf.js dessine la page du PDF dans un canvas.",
+   "partiel": false,
+   "code": "tache = p.render({ canvasContext: c.getContext('2d'), viewport: v, transform: d === 1 ? undefined : [d, 0, 0, d, 0, 0] });"
+  },
+  "le_vu": {
+   "titre": "Dessiner seulement ce qui se voit",
+   "fichier": "frontend/src/pages/LecteurPdf.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 23,
+   "a": 23,
+   "fonction": "Page",
+   "role": "Un PDF peut avoir des centaines de pages : on ne dessine que celles qui approchent de l'écran.",
+   "partiel": true,
+   "code": "const o = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setVu(true); }, { rootMargin: '900px 0px' });"
+  },
+  "le_adr": {
+   "titre": "Où est le fichier ?",
+   "fichier": "frontend/src/pages/LecteurPdf.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 19,
+   "a": 19,
+   "fonction": "adresse",
+   "role": "Adresse de l'API en ligne, dossier local sinon.",
+   "partiel": false,
+   "code": "const adresse = async (f: string) => ((await apiAvailable()) ? 'api/pdf/volume/' : 'data/pdf/') + f;"
+  },
+  "le_srv": {
+   "titre": "Envoyer le volume",
+   "fichier": "backend/src/Controller/PdfController.php",
+   "langage": "PHP (Symfony)",
+   "de": 34,
+   "a": 39,
+   "fonction": "PdfController",
+   "role": "Le serveur envoie le fichier tel quel, avec son type.",
+   "partiel": false,
+   "code": "$r = new BinaryFileResponse($path);\n$r->headers->set('Content-Type', str_ends_with($file, '.pdf') ? 'application/pdf' : 'application/json; charset=utf-8');\n$r->setPrivate();\n$r->setMaxAge(3600);\n\nreturn $r;"
+  },
+  "pr_txt": {
+   "titre": "La zone de notes",
+   "fichier": "frontend/src/pages/CoursPro.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 76,
+   "a": 76,
+   "fonction": "notes",
+   "role": "À chaque lettre tapée, etat.ecrire est appelé.",
+   "partiel": true,
+   "code": "<textarea className=\"notr\" defaultValue={n.text} placeholder={t('u.ecrire')} aria-label={t('u.notes')} rows={4} maxLength={10000} onChange={(e) => etat.ecrire(n.id, e.target.value)}"
+  },
+  "pr_ecr": {
+   "titre": "Garder la note",
+   "fichier": "frontend/src/cours/pro/etat.ts",
+   "langage": "TypeScript",
+   "de": 103,
+   "a": 103,
+   "fonction": "etat.ecrire",
+   "role": "La note est marquée « dirty » : modifiée, pas encore envoyée.",
+   "partiel": true,
+   "code": "ecrire(id: string, text: string) { const n = E.notes[id]; if (!n || n.text === text) return; n.text = text.slice(0, 10000); n.updatedAt = now(); n.dirty = true; garder(); }"
+  },
+  "pr_loc": {
+   "titre": "D'abord sur l'appareil",
+   "fichier": "frontend/src/cours/pro/etat.ts",
+   "langage": "TypeScript",
+   "de": 33,
+   "a": 37,
+   "fonction": "garder",
+   "role": "On écrit sur l'appareil, puis on attend 0,7 s de silence avant d'envoyer au serveur.",
+   "partiel": false,
+   "code": "function garder() {\n  try { localStorage.setItem(cle(), JSON.stringify(E)); sync = online ? 'encours' : 'local'; } catch { sync = 'erreur'; dire(); return; }\n  dire();\n  if (online) { clearTimeout(timer); timer = window.setTimeout(() => void pousser(), 700); }\n}"
+  },
+  "pr_put": {
+   "titre": "La note arrive au serveur",
+   "fichier": "backend/src/Controller/LearningController.php",
+   "langage": "PHP (Symfony)",
+   "de": 42,
+   "a": 49,
+   "fonction": "LearningController::putNote",
+   "role": "PUT veut dire : enregistre cette note, qu'elle soit nouvelle ou non. Le serveur cherche parmi les notes de CET élève.",
+   "partiel": false,
+   "code": "#[Route('/notes/{id}', name: 'api_v1_note_put', methods: ['PUT'], requirements: ['id' => self::UUID])]\npublic function putNote(string $id, Request $request, #[CurrentUser] User $user): JsonResponse\n{\n    $b = self::body($request);\n    if ($b instanceof JsonResponse) {\n        return $b;\n    }\n    $note = $this->em->find(LearningNote::class, ['user' => $user->getId(), 'id' => $id]);"
+  },
+  "pr_ent": {
+   "titre": "La table des notes",
+   "fichier": "backend/src/Entity/LearningNote.php",
+   "langage": "PHP (Symfony)",
+   "de": 15,
+   "a": 15,
+   "fonction": "LearningNote",
+   "role": "Une classe PHP = une table de la base.",
+   "partiel": false,
+   "code": "#[ORM\\Table(name: 'learning_note')]"
+  },
+  "no_lire": {
+   "titre": "Lire les étapes marquées",
+   "fichier": "frontend/src/pages/Notions.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 17,
+   "a": 17,
+   "fonction": "Notions",
+   "role": "La page relit ce que le simulateur a noté sur l'appareil.",
+   "partiel": false,
+   "code": "const [d] = useState<Record<string, Parcours>>(() => { try { return JSON.parse(localStorage.getItem('cs-compris') || '{}'); } catch { return {}; } });"
+  },
+  "no_li": {
+   "titre": "Une ligne par notion",
+   "fichier": "frontend/src/pages/Notions.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 18,
+   "a": 18,
+   "fonction": "Notions",
+   "role": "On ne garde que les étapes « pas compris » (v vaut 0).",
+   "partiel": false,
+   "code": "const lignes = Object.entries(d).flatMap(([k, p]) => Object.entries(p.etapes).filter(([, e]) => e.v === 0).map(([i, e]) => ({ k, p, i, e })));"
+  },
+  "no_btn": {
+   "titre": "Les boutons Compris / Pas compris",
+   "fichier": "frontend/src/legacy-ext/compris.ts",
+   "langage": "TypeScript",
+   "de": 36,
+   "a": 36,
+   "fonction": "barre",
+   "role": "Chaque bouton porte sa valeur dans data-cp : 1 ou 0.",
+   "partiel": false,
+   "code": "b.querySelectorAll('[data-cp]').forEach(function(x){ x.onclick = function(ev){ ev.stopPropagation(); marquer(GD.i, +x.dataset.cp); }; });"
+  },
+  "no_mar": {
+   "titre": "Noter la réponse",
+   "fichier": "frontend/src/legacy-ext/compris.ts",
+   "langage": "TypeScript",
+   "de": 23,
+   "a": 24,
+   "fonction": "marquer",
+   "role": "On enregistre l'étape, sa phase et la date.",
+   "partiel": false,
+   "code": "function marquer(i, v){ var d = lire(), k = cle(); d[k] = d[k] || { n: nomParcours(), etapes: {} }; var st = GD.steps[i] || {};\n  d[k].etapes[i] = { v: v, t: st.t || ('Étape ' + i), ph: st.ph || '', date: new Date().toISOString() }; d[k].n = nomParcours(); ecrire(d); barre(); }"
+  },
+  "hi_li": {
+   "titre": "Une fiche par accident",
+   "fichier": "frontend/src/pages/CoursHistory.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 174,
+   "a": 174,
+   "fonction": "CoursHistory",
+   "role": "Le même composant Fiche, répété pour chaque accident.",
+   "partiel": false,
+   "code": "{l.map((e) => <Fiche key={e.id} e={e} />)}"
+  },
+  "hi_btn": {
+   "titre": "Le filtre par thème",
+   "fichier": "frontend/src/pages/CoursHistory.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 167,
+   "a": 167,
+   "fonction": "CoursHistory",
+   "role": "Toucher un thème appelle setTh.",
+   "partiel": false,
+   "code": "{(Object.keys(THEMES) as Theme[]).map((t) => <button key={t} type=\"button\" className={'chip' + (th === t ? ' on' : '')} style={{ borderColor: THEMES[t].c }} onClick={() => setTh(t)}>{THEMES[t].n}</button>)}"
+  },
+  "hi_f": {
+   "titre": "Filtrer la liste",
+   "fichier": "frontend/src/pages/CoursHistory.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 138,
+   "a": 138,
+   "fonction": "CoursHistory",
+   "role": "useMemo ne refait le calcul que si le thème ou la recherche change.",
+   "partiel": false,
+   "code": "const list = useMemo(() => EVTS.filter((e) => (!th || e.theme === th) && (!q || JSON.stringify(e).toLowerCase().includes(q.toLowerCase()))), [th, q]);"
+  },
+  "la_mot": {
+   "titre": "Le mot coloré",
+   "fichier": "frontend/src/labo/Cognitif.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 27,
+   "a": 27,
+   "fonction": "Stroop",
+   "role": "Le mot dit une couleur, l'encre en montre une autre.",
+   "partiel": false,
+   "code": "<p className=\"cg-mot\" style={{ color: COUL[p.e][1] }}>{COUL[p.m][0]}</p>"
+  },
+  "la_rep": {
+   "titre": "Mesurer la réponse",
+   "fichier": "frontend/src/labo/Cognitif.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 20,
+   "a": 20,
+   "fonction": "Stroop",
+   "role": "performance.now() donne l'heure en millisecondes : la différence est le temps de réaction.",
+   "partiel": false,
+   "code": "const rep = (k: number) => { const p = plan.current[i], ms = performance.now() - t0.current, juste = k === p.e, cong = p.m === p.e;"
+  },
+  "la_enr": {
+   "titre": "Garder les résultats",
+   "fichier": "frontend/src/labo/session.ts",
+   "langage": "TypeScript",
+   "de": 39,
+   "a": 39,
+   "fonction": "enregistrer",
+   "role": "Résultats rangés sur l'appareil de l'élève, 500 sessions au plus.",
+   "partiel": false,
+   "code": "export function enregistrer(s: Session) { const l = sessions(); l.unshift(s); try { localStorage.setItem(CLE, JSON.stringify(l.slice(0, 500))); } catch { /* plein */ } }"
+  },
+  "la_sau": {
+   "titre": "Envoyer au rangement",
+   "fichier": "frontend/src/labo/Cognitif.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 10,
+   "a": 12,
+   "fonction": "sauver",
+   "role": "On ajoute la date, l'appareil et le réglage de l'écran.",
+   "partiel": false,
+   "code": "function sauver(exercice: string, essais: Essai[], resume: Session['resume']) {\n  enregistrer({ id: nouvelId(), date: new Date().toISOString(), exercice, mode: 'entraînement', appareil: appareil(null), calibration: calibration(), essais, resume });\n}"
+  },
+  "ca_exp": {
+   "titre": "L'aperçu du résultat",
+   "fichier": "frontend/src/modules/calc-convert/components/Calculator.jsx",
+   "langage": "JavaScript + JSX (React)",
+   "de": 87,
+   "a": 94,
+   "fonction": "Calculator",
+   "role": "Le résultat est recalculé à chaque touche.",
+   "partiel": false,
+   "code": "const preview = useMemo(() => {\n    if (!hasOperation(expr)) return '';\n    try {\n      return formatNumber(evaluate(expr, angleMode));\n    } catch {\n      return '';\n    }\n  }, [expr, angleMode]);"
+  },
+  "ca_app": {
+   "titre": "Une touche est ajoutée",
+   "fichier": "frontend/src/modules/calc-convert/components/Calculator.jsx",
+   "langage": "JavaScript + JSX (React)",
+   "de": 99,
+   "a": 99,
+   "fonction": "append",
+   "role": "La touche s'ajoute au texte du calcul.",
+   "partiel": false,
+   "code": "setExpr((current) => (justEvaluated && fresh ? text : current + text));"
+  },
+  "ca_ev": {
+   "titre": "Évaluer le calcul",
+   "fichier": "frontend/src/modules/calc-convert/lib/expression.js",
+   "langage": "JavaScript",
+   "de": 232,
+   "a": 235,
+   "fonction": "evaluate",
+   "role": "Le texte est découpé en morceaux, remis dans l'ordre des priorités, puis calculé.",
+   "partiel": false,
+   "code": "export function evaluate(expression, angleMode = 'deg') {\n  if (!expression.trim()) throw new CalcError('Expression vide');\n  return evaluateRpn(toRpn(tokenize(expression)), angleMode);\n}"
+  },
+  "ca_his": {
+   "titre": "Garder l'historique",
+   "fichier": "frontend/src/modules/calc-convert/components/Calculator.jsx",
+   "langage": "JavaScript + JSX (React)",
+   "de": 66,
+   "a": 72,
+   "fonction": "saveHistory",
+   "role": "L'historique est rangé sur l'appareil.",
+   "partiel": false,
+   "code": "function saveHistory(history) {\n  try {\n    localStorage.setItem(HISTORY_KEY, JSON.stringify(history));\n  } catch {\n    /* stockage indisponible (navigation privée) : on ignore */\n  }\n}"
+  },
+  "cx_form": {
+   "titre": "Le formulaire de connexion",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 71,
+   "a": 71,
+   "fonction": "Login",
+   "role": "Le champ est relié à l'état : ce que tu tapes va dans « email ».",
+   "partiel": false,
+   "code": "<input id=\"login-email\" name=\"email\" type=\"email\" autoComplete=\"username\" inputMode=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} required />"
+  },
+  "cx_sub": {
+   "titre": "Envoyer la connexion",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 59,
+   "a": 64,
+   "fonction": "Login",
+   "role": "On attend la réponse (await). Si elle est bonne, on mémorise l'utilisateur.",
+   "partiel": false,
+   "code": "const r = await auth.login(email.trim(), pw);\nsetBusy(false);\nif (r.ok) {\n  setUser(r.data);\n  goAfterLogin();\n} else setErr(r.status === 401 ? 'E-mail ou mot de passe incorrect.' : r.message);"
+  },
+  "cx_api": {
+   "titre": "La demande de connexion",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 54,
+   "a": 54,
+   "fonction": "auth.login",
+   "role": "POST : l'e-mail et le mot de passe voyagent dans le corps de la requête, jamais dans l'adresse.",
+   "partiel": false,
+   "code": "login: (email: string, password: string) => call<User>('login', { email, password }),"
+  },
+  "cx_fw": {
+   "titre": "Le pare-feu vérifie",
+   "fichier": "backend/config/packages/security.yaml",
+   "langage": "YAML (réglages Symfony)",
+   "de": 19,
+   "a": 22,
+   "fonction": "json_login",
+   "role": "Symfony compare le mot de passe avec son empreinte. Notre code ne le voit pas passer.",
+   "partiel": false,
+   "code": "json_login:\n    check_path: api_login\n    username_path: email\n    password_path: password"
+  },
+  "cx_repo": {
+   "titre": "La table des comptes",
+   "fichier": "backend/src/Entity/User.php",
+   "langage": "PHP (Symfony)",
+   "de": 15,
+   "a": 16,
+   "fonction": "User",
+   "role": "Un e-mail ne peut exister qu'une fois : la base elle-même le garantit.",
+   "partiel": false,
+   "code": "#[ORM\\Table(name: 'app_user')]\n#[ORM\\UniqueConstraint(name: 'uniq_user_email', columns: ['email'])]"
+  },
+  "cx_rep": {
+   "titre": "Répondre à la page",
+   "fichier": "backend/src/Controller/AuthController.php",
+   "langage": "PHP (Symfony)",
+   "de": 82,
+   "a": 91,
+   "fonction": "AuthController::login",
+   "role": "Si tout va bien, on renvoie le prénom et l'e-mail. Le navigateur reçoit aussi un cookie de session.",
+   "partiel": false,
+   "code": "#[Route('/api/login', name: 'api_login', methods: ['POST'])]\npublic function login(#[CurrentUser] ?User $user): JsonResponse\n{\n    // Atteint seulement si json_login a réussi ; en cas d'échec, le pare-feu répond 401.\n    if (null === $user) {\n        return $this->json(['message' => 'E-mail ou mot de passe incorrect.'], Response::HTTP_UNAUTHORIZED);\n    }\n\n    return $this->json($user->toArray());\n}"
+  },
+  "cx_go": {
+   "titre": "Revenir à la page demandée",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 93,
+   "a": 97,
+   "fonction": "goAfterLogin",
+   "role": "On retrouve la page voulue avant la connexion.",
+   "partiel": false,
+   "code": "export function goAfterLogin() {\n  let h: string | null = null;\n  try { h = sessionStorage.getItem(NEXT_KEY); sessionStorage.removeItem(NEXT_KEY); } catch { /* stockage indisponible */ }\n  location.hash = h && /^#\\/[a-z]/.test(h) && !/^#\\/(connexion|inscription|mot-de-passe-oublie|reinitialiser)/.test(h) ? h : '#/parcours';\n}"
+  },
+  "in_form": {
+   "titre": "Le formulaire d'inscription",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 113,
+   "a": 113,
+   "fonction": "Register",
+   "role": "Prénom, e-mail, mot de passe : rien de plus n'est demandé.",
+   "partiel": false,
+   "code": "<input id=\"reg-name\" name=\"name\" autoComplete=\"nickname\" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} required />"
+  },
+  "in_sub": {
+   "titre": "Envoyer l'inscription",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 101,
+   "a": 106,
+   "fonction": "Register",
+   "role": "On attend la réponse, puis on mémorise l'utilisateur.",
+   "partiel": false,
+   "code": "const r = await auth.register(name.trim(), email.trim(), pw);\nsetBusy(false);\nif (r.ok) {\n  setUser(r.data);\n  goAfterLogin();\n} else setErr(r.message);"
+  },
+  "in_reg": {
+   "titre": "Contrôler le mot de passe ici…",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 68,
+   "a": 72,
+   "fonction": "passwordProblem",
+   "role": "Ce contrôle aide l'élève tout de suite. Il ne protège pas : le serveur refait la vérification.",
+   "partiel": false,
+   "code": "export function passwordProblem(p: string): string | null {\n  if (p.length < 10) return 'Au moins 10 caractères.';\n  if (!/[a-zA-Z]/.test(p) || !/[0-9]/.test(p)) return 'Mélangez lettres et chiffres.';\n  return null;\n}"
+  },
+  "in_srv": {
+   "titre": "…et encore au serveur",
+   "fichier": "backend/src/Controller/AuthController.php",
+   "langage": "PHP (Symfony)",
+   "de": 64,
+   "a": 70,
+   "fonction": "AuthController::register",
+   "role": "Un navigateur peut être trafiqué. La vraie vérification est ici.",
+   "partiel": false,
+   "code": "$errors = $validator->validate($user);\n$pwErrors = $validator->validate($plain, self::passwordConstraints());\nif (\\count($errors) > 0 || \\count($pwErrors) > 0) {\n    $first = \\count($errors) > 0 ? $errors[0]->getMessage() : 'Mot de passe : '.$pwErrors[0]->getMessage();\n\n    return $this->json(['message' => $first], Response::HTTP_UNPROCESSABLE_ENTITY);\n}"
+  },
+  "in_hash": {
+   "titre": "Chiffrer et enregistrer",
+   "fichier": "backend/src/Controller/AuthController.php",
+   "langage": "PHP (Symfony)",
+   "de": 72,
+   "a": 74,
+   "fonction": "AuthController::register",
+   "role": "Le mot de passe devient une empreinte irréversible. Même la base ne le connaît pas.",
+   "partiel": false,
+   "code": "$user->setPassword($hasher->hashPassword($user, $plain));\n$em->persist($user);\n$em->flush();"
+  },
+  "in_ok": {
+   "titre": "Compte créé",
+   "fichier": "backend/src/Controller/AuthController.php",
+   "langage": "PHP (Symfony)",
+   "de": 76,
+   "a": 79,
+   "fonction": "AuthController::register",
+   "role": "Code 201 : « créé ». L'élève est connecté sans retaper son mot de passe.",
+   "partiel": false,
+   "code": "// Connecté directement après l'inscription.\n$security->login($user, 'json_login', 'main');\n\nreturn $this->json($user->toArray(), Response::HTTP_CREATED);"
+  },
+  "ou_form": {
+   "titre": "Demander un lien",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 140,
+   "a": 144,
+   "fonction": "Forgot",
+   "role": "La page affiche le même message que le compte existe ou non.",
+   "partiel": false,
+   "code": "const r = await auth.forgot(email.trim());\nsetBusy(false);\n// Même réponse que l'adresse existe ou non : on ne révèle pas qui a un compte.\nif (r.ok || r.status === 404) setSent(true);\nelse setErr(r.message);"
+  },
+  "ou_srv": {
+   "titre": "Chercher le compte",
+   "fichier": "backend/src/Controller/PasswordController.php",
+   "langage": "PHP (Symfony)",
+   "de": 54,
+   "a": 57,
+   "fonction": "PasswordController::forgot",
+   "role": "Même réponse si l'adresse est inconnue : on ne révèle pas qui a un compte.",
+   "partiel": false,
+   "code": "$user = $email !== '' ? $users->findOneByEmail($email) : null;\nif (null === $user) {\n    return $this->json(['message' => self::SENT]);\n}"
+  },
+  "ou_find": {
+   "titre": "La recherche en base",
+   "fichier": "backend/src/Repository/UserRepository.php",
+   "langage": "PHP (Symfony)",
+   "de": 20,
+   "a": 23,
+   "fonction": "UserRepository::findOneByEmail",
+   "role": "Les majuscules et les espaces sont retirés avant de chercher.",
+   "partiel": false,
+   "code": "public function findOneByEmail(string $email): ?User\n{\n    return $this->findOneBy(['email' => mb_strtolower(trim($email))]);\n}"
+  },
+  "ou_mail": {
+   "titre": "Envoyer l'e-mail",
+   "fichier": "backend/src/Controller/PasswordController.php",
+   "langage": "PHP (Symfony)",
+   "de": 66,
+   "a": 68,
+   "fonction": "PasswordController::forgot",
+   "role": "Le lien contient un jeton secret, à usage unique.",
+   "partiel": false,
+   "code": "$mailer->send((new TemplatedEmail())\n    ->from($this->mailFrom)\n    ->to($user->getEmail())"
+  },
+  "ou_txt": {
+   "titre": "Le message affiché",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 148,
+   "a": 153,
+   "fonction": "Forgot",
+   "role": "Un « si… sinon » dans le HTML : message envoyé, ou formulaire.",
+   "partiel": false,
+   "code": "{sent ? (\n  <p className=\"fok\" role=\"status\">\n    Si un compte existe pour cette adresse, un e-mail vient d'être envoyé avec un lien de réinitialisation. Le lien\n    est valable 1 heure et ne sert qu'une fois.\n  </p>\n) : ("
+  },
+  "re_form": {
+   "titre": "Choisir un nouveau mot de passe",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 183,
+   "a": 186,
+   "fonction": "Reset",
+   "role": "Le jeton du lien et le nouveau mot de passe partent ensemble.",
+   "partiel": false,
+   "code": "const r = await auth.reset(token ?? '', pw);\nsetBusy(false);\nif (r.ok) setDone(true);\nelse setErr(r.status === 400 || r.status === 404 ? 'Ce lien est invalide ou expiré. Demandez-en un nouveau.' : r.message);"
+  },
+  "re_srv": {
+   "titre": "Vérifier le jeton",
+   "fichier": "backend/src/Controller/PasswordController.php",
+   "langage": "PHP (Symfony)",
+   "de": 100,
+   "a": 100,
+   "fonction": "PasswordController::reset",
+   "role": "Jeton inconnu ou trop vieux : refusé.",
+   "partiel": false,
+   "code": "$user = $this->resetHelper->validateTokenAndFetchUser($token);"
+  },
+  "re_db": {
+   "titre": "Changer le mot de passe",
+   "fichier": "backend/src/Controller/PasswordController.php",
+   "langage": "PHP (Symfony)",
+   "de": 104,
+   "a": 107,
+   "fonction": "PasswordController::reset",
+   "role": "Le jeton est détruit avant tout, puis la nouvelle empreinte est enregistrée.",
+   "partiel": false,
+   "code": "// Le jeton ne sert qu'une fois.\n$this->resetHelper->removeResetRequest($token);\n$user->setPassword($hasher->hashPassword($user, $plain));\n$em->flush();"
+  },
+  "re_ok": {
+   "titre": "Confirmer",
+   "fichier": "frontend/src/pages/Account.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 185,
+   "a": 185,
+   "fonction": "Reset",
+   "role": "done passe à vrai : React remplace le formulaire par le message.",
+   "partiel": false,
+   "code": "if (r.ok) setDone(true);"
+  },
+  "ct_form": {
+   "titre": "Le formulaire",
+   "fichier": "frontend/src/pages/Contact.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 38,
+   "a": 38,
+   "fonction": "Contact",
+   "role": "Le bouton est de type submit : il déclenche onSubmit du formulaire.",
+   "partiel": false,
+   "code": "<p><button type=\"submit\" className=\"btn\" disabled={etat === 'envoi'}>{etat === 'envoi' ? 'Envoi…' : 'Envoyer la suggestion'}</button></p>"
+  },
+  "ct_env": {
+   "titre": "L'action du bouton",
+   "fichier": "frontend/src/pages/Contact.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 23,
+   "a": 24,
+   "fonction": "envoyer",
+   "role": "On rassemble les champs, on envoie, on attend la réponse.",
+   "partiel": false,
+   "code": "const r = await auth.suggestion({ prenom: prenom.trim(), email: email.trim(), nature, message: message.trim() });\nif (r.ok) { setEtat('ok'); setMessage(''); } else { setEtat('err'); setErr(r.message); }"
+  },
+  "ct_api": {
+   "titre": "La requête HTTP",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 63,
+   "a": 63,
+   "fonction": "auth.suggestion",
+   "role": "Le texte est transformé en JSON et part vers /api/suggestions.",
+   "partiel": false,
+   "code": "suggestion: (s: { prenom: string; email: string; nature: string; message: string }) => call<{ message: string }>('suggestions', s),"
+  },
+  "ct_srv": {
+   "titre": "Le serveur vérifie",
+   "fichier": "backend/src/Controller/SuggestionController.php",
+   "langage": "PHP (Symfony)",
+   "de": 44,
+   "a": 47,
+   "fonction": "SuggestionController::nouvelle",
+   "role": "Champ vide ou e-mail faux : réponse 422, et rien n'est enregistré.",
+   "partiel": false,
+   "code": "$errors = $validator->validate($s);\nif (\\count($errors) > 0) {\n    return $this->json(['message' => $errors[0]->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);\n}"
+  },
+  "ct_db": {
+   "titre": "Écrire dans la base",
+   "fichier": "backend/src/Controller/SuggestionController.php",
+   "langage": "PHP (Symfony)",
+   "de": 48,
+   "a": 49,
+   "fonction": "SuggestionController::nouvelle",
+   "role": "persist prépare, flush écrit vraiment : une ligne de plus dans la table suggestion.",
+   "partiel": false,
+   "code": "$em->persist($s);\n$em->flush();"
+  },
+  "ct_201": {
+   "titre": "Répondre",
+   "fichier": "backend/src/Controller/SuggestionController.php",
+   "langage": "PHP (Symfony)",
+   "de": 51,
+   "a": 51,
+   "fonction": "SuggestionController::nouvelle",
+   "role": "Une réponse en JSON, avec le code 201 (créé).",
+   "partiel": false,
+   "code": "return $this->json(['message' => 'Merci, suggestion reçue.'], Response::HTTP_CREATED);"
+  },
+  "ct_ok": {
+   "titre": "Afficher le merci",
+   "fichier": "frontend/src/pages/Contact.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 41,
+   "a": 41,
+   "fonction": "Contact",
+   "role": "L'état vaut « ok » : le message apparaît.",
+   "partiel": false,
+   "code": "{etat === 'ok' && <p className=\"ct-ok\" role=\"status\">Merci ! Votre suggestion a bien été envoyée.</p>}"
+  },
+  "ad_tab": {
+   "titre": "Le tableau des inscrits",
+   "fichier": "frontend/src/pages/Admin.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 41,
+   "a": 41,
+   "fonction": "Admin",
+   "role": "Trois colonnes par élève : e-mail, prénom, date. Rien sur leur travail.",
+   "partiel": false,
+   "code": "{seen.map((e) => <tr key={e.email}><td>{e.email}</td><td>{e.prenom}</td><td>{new Date(e.inscrit).toLocaleDateString(lang)}</td></tr>)}"
+  },
+  "ad_role": {
+   "titre": "La porte est gardée",
+   "fichier": "backend/config/packages/security.yaml",
+   "langage": "YAML (réglages Symfony)",
+   "de": 36,
+   "a": 36,
+   "fonction": "access_control",
+   "role": "Sans le rôle administrateur, la réponse est 403. Cacher un bouton ne suffirait pas.",
+   "partiel": true,
+   "code": "- { path: ^/api/admin, roles: ROLE_ADMIN }"
+  },
+  "tr_tab": {
+   "titre": "Le tableau du trafic",
+   "fichier": "frontend/src/pages/Traffic.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 66,
+   "a": 68,
+   "fonction": "Traffic",
+   "role": "Une ligne par appareil observé.",
+   "partiel": false,
+   "code": "{list.map((t) => (\n  <tr key={t.id}>\n    <td>{t.indicatif || t.id}</td>"
+  },
+  "tr_5s": {
+   "titre": "Redemander toutes les 5 s",
+   "fichier": "frontend/src/pages/Traffic.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 23,
+   "a": 26,
+   "fonction": "Traffic",
+   "role": "setInterval répète la demande : la page reste à jour.",
+   "partiel": false,
+   "code": "const load = () => fetchTraffic(zoneAround(a.lat, a.lon)).then((r) => alive && setRes(r));\nsetRes(null);\nload();\nconst id = setInterval(load, 5000);"
+  },
+  "tr_q": {
+   "titre": "Préciser la zone",
+   "fichier": "frontend/src/traffic.ts",
+   "langage": "TypeScript",
+   "de": 39,
+   "a": 41,
+   "fonction": "fetchTraffic",
+   "role": "Les limites de la carte voyagent dans l'adresse.",
+   "partiel": false,
+   "code": "const r = await fetch('api/trafic?' + q, { headers: { Accept: 'application/json' } });\nconst j = await r.json();\nreturn r.ok ? { ok: true, data: j } : { ok: false, message: j?.erreur || 'Erreur ' + r.status };"
+  },
+  "tr_cache": {
+   "titre": "Déjà demandé ?",
+   "fichier": "backend/src/Controller/TrafficController.php",
+   "langage": "PHP (Symfony)",
+   "de": 49,
+   "a": 52,
+   "fonction": "TrafficController::list",
+   "role": "Une réponse de moins de 5 secondes est réutilisée pour tous les élèves.",
+   "partiel": false,
+   "code": "$item = $this->cache->getItem('trafic.zone.'.$bbox->key().'.'.implode('-', $wanted));\nif ($item->isHit()) {\n    return new JsonResponse($item->get());\n}"
+  },
+  "tr_src": {
+   "titre": "Interroger les sources",
+   "fichier": "backend/src/Controller/TrafficController.php",
+   "langage": "PHP (Symfony)",
+   "de": 66,
+   "a": 68,
+   "fonction": "TrafficController::list",
+   "role": "Récepteur personnel, OpenSky, Flightradar24 : seulement les sources configurées.",
+   "partiel": false,
+   "code": "$got = $src->fetch($bbox);\n$all = array_merge($all, $got);\n$state[$n] = ['etat' => 'ok', 'appareils' => \\count($got)];"
+  },
+  "tr_merge": {
+   "titre": "Fusionner",
+   "fichier": "backend/src/Controller/TrafficController.php",
+   "langage": "PHP (Symfony)",
+   "de": 74,
+   "a": 74,
+   "fonction": "TrafficController::list",
+   "role": "Un même avion vu par deux sources ne doit apparaître qu'une fois.",
+   "partiel": false,
+   "code": "$merged = Merger::merge($all, $bbox, $now);"
+  },
+  "de_html": {
+   "titre": "Cette page même",
+   "fichier": "frontend/src/pages/CoursDev.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 45,
+   "a": 46,
+   "fonction": "CoursDev",
+   "role": "Le cours que tu lis est construit comme les autres pages : une liste, répétée avec map.",
+   "partiel": false,
+   "code": "{d.chaines.map((c) => {\n  const n = sel[c.id] ?? 0, l = c.liens[n];"
+  },
+  "de_use": {
+   "titre": "Demander le cours",
+   "fichier": "frontend/src/pages/CoursDev.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 31,
+   "a": 31,
+   "fonction": "CoursDev",
+   "role": "La page demande le contenu au serveur.",
+   "partiel": false,
+   "code": "auth.devCours().then((r) => (r.ok ? setD(r.data) : setErr(r.message)));"
+  },
+  "de_api": {
+   "titre": "L'adresse du cours",
+   "fichier": "frontend/src/auth.ts",
+   "langage": "TypeScript",
+   "de": 60,
+   "a": 60,
+   "fonction": "auth.devCours",
+   "role": "Une ligne pour décrire la demande.",
+   "partiel": false,
+   "code": "devCours: () => call<CoursD>('developpeur/cours'),"
+  },
+  "de_srv": {
+   "titre": "Lire le cours",
+   "fichier": "backend/src/Controller/DeveloppeurController.php",
+   "langage": "PHP (Symfony)",
+   "de": 29,
+   "a": 33,
+   "fonction": "DeveloppeurController::cours",
+   "role": "Le serveur renvoie un fichier fabriqué à partir du vrai code du projet.",
+   "partiel": false,
+   "code": "#[Route('/api/developpeur/cours', name: 'api_developpeur_cours', methods: ['GET'])]\npublic function cours(): JsonResponse\n{\n    return JsonResponse::fromJsonString((string) file_get_contents($this->dir.'/cours.json'));\n}"
+  },
+  "pf_form": {
+   "titre": "Le bouton Enregistrer",
+   "fichier": "frontend/src/pages/Profil.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 25,
+   "a": 25,
+   "fonction": "Profil",
+   "role": "Le formulaire envoie nom, personnage, rôle et niveau.",
+   "partiel": false,
+   "code": "<form onSubmit={(e) => { e.preventDefault(); void prefs.ecrire('profil', { ...p, nom: p.nom.trim().slice(0, 60) }).then((x) => setE(x === 'compte' ? 'p.compte' : 'p.appareil')); }}>"
+  },
+  "pf_srv": {
+   "titre": "Recevoir les préférences",
+   "fichier": "backend/src/Controller/LearningController.php",
+   "langage": "PHP (Symfony)",
+   "de": 158,
+   "a": 159,
+   "fonction": "LearningController::putPreference",
+   "role": "Déjà une fiche ? On la modifie. Sinon on en crée une.",
+   "partiel": false,
+   "code": "$p = $this->em->find(UserPreference::class, ['user' => $user->getId(), 'ref' => $ref]) ?? new UserPreference($user, $ref);\n$p->data = $d;"
+  },
+  "pf_db": {
+   "titre": "La table des préférences",
+   "fichier": "backend/src/Entity/UserPreference.php",
+   "langage": "PHP (Symfony)",
+   "de": 10,
+   "a": 10,
+   "fonction": "UserPreference",
+   "role": "Une ligne par élève et par type de préférence.",
+   "partiel": false,
+   "code": "#[ORM\\Table(name: 'user_preference')]"
+  },
+  "dm_lien": {
+   "titre": "Le bouton de démonstration",
+   "fichier": "frontend/src/pages/Demo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 42,
+   "a": 42,
+   "fonction": "Demo",
+   "role": "Un lien vers une vue de la démonstration.",
+   "partiel": false,
+   "code": "<a className=\"btn\" href=\"#/demo/visite\">▶ Lancer la démonstration</a>"
+  },
+  "dm_act": {
+   "titre": "Les vols autorisés",
+   "fichier": "frontend/src/pages/Demo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 9,
+   "a": 13,
+   "fonction": "Demo",
+   "role": "Seuls trois vols sont ouverts sans compte. Toute autre valeur est ignorée.",
+   "partiel": false,
+   "code": "const DEMO_ACTIONS: Record<string, { action: string; titre: string }> = {\n  cockpit: { action: 'go:a320:jfk-cdg:free', titre: 'Poste de pilotage A320 — vol libre' },\n  visite: { action: 'go:a320:jfk-cdg:auto', titre: 'Visite guidée — vol A320 complet en mode automatique' },\n  cessna: { action: 'go:c172:c172-local:guide', titre: 'Cessna 172 — tour de piste guidé' },\n};"
+  },
+  "dm_api": {
+   "titre": "Ne rien envoyer",
+   "fichier": "frontend/src/pages/Demo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 20,
+   "a": 20,
+   "fonction": "Demo",
+   "role": "Un drapeau dit au moteur : aucun appel au serveur pendant la démonstration.",
+   "partiel": false,
+   "code": "(window as unknown as { __PS_NO_API__?: boolean }).__PS_NO_API__ = true;"
+  },
+  "dm_sim": {
+   "titre": "Lancer le vol",
+   "fichier": "frontend/src/pages/Demo.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 28,
+   "a": 28,
+   "fonction": "Demo",
+   "role": "Le même composant Simulator que pour les élèves.",
+   "partiel": false,
+   "code": "<Simulator action={choix.action} />"
+  },
+  "si_if": {
+   "titre": "Une page dans la page",
+   "fichier": "frontend/src/pages/Simulator.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 449,
+   "a": 454,
+   "fonction": "Simulator",
+   "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
+   "partiel": false,
+   "code": "<iframe\n  ref={frame}\n  title=\"Simulateur COCKPIT SCHOOL (moteur d'origine PLANE TRAJECTORIES)\"\n  srcDoc={prepare(doc, startScreen.current)}\n  allow=\"fullscreen; microphone; autoplay\"\n  allowFullScreen"
+  },
+  "si_f": {
+   "titre": "Télécharger le moteur",
+   "fichier": "frontend/src/pages/Simulator.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 400,
+   "a": 402,
+   "fonction": "Simulator",
+   "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
+   "partiel": false,
+   "code": ".then((up) => fetch(up ? 'api/moteur' : 'legacy/plane-trajectories.html', { credentials: 'same-origin' }))\n.then((r) => { if (!r.ok) throw new Error(r.status === 401 ? 'connexion requise' : 'erreur ' + r.status); return r.text(); })\n.then(setDoc, (e: Error) => setLoadErr(e.message));"
+  },
+  "si_srv": {
+   "titre": "Servir le moteur",
+   "fichier": "backend/src/Controller/EngineController.php",
+   "langage": "PHP (Symfony)",
+   "de": 21,
+   "a": 30,
+   "fonction": "EngineController::engine",
+   "role": "Réservé aux comptes connectés : la règle ^/api du pare-feu s'applique.",
+   "partiel": false,
+   "code": "#[Route('/api/moteur', name: 'api_engine', methods: ['GET'])]\npublic function engine(): Response\n{\n    $r = new BinaryFileResponse($this->file, Response::HTTP_OK, [\n        'Content-Type' => 'text/html; charset=UTF-8',\n        'Cache-Control' => 'private, no-store',\n        'X-Frame-Options' => 'SAMEORIGIN',\n    ]);\n\n    return $r;"
+  },
+  "si_ext": {
+   "titre": "Ajouter les extensions",
+   "fichier": "frontend/src/pages/Simulator.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 468,
+   "a": 468,
+   "fonction": "Simulator",
+   "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
+   "partiel": false,
+   "code": "for (const fn of EXTS) { try { if (!fn(f)) all = false; } catch (e) { all = false; console.warn('extension', fn.name, e); } }"
+  },
+  "fs_btn": {
+   "titre": "Le bouton Plein écran",
+   "fichier": "frontend/src/legacy-ext/pleinecran.ts",
+   "langage": "TypeScript",
+   "de": 12,
+   "a": 12,
+   "fonction": "toggle",
+   "role": "Le simulateur n'a pas le droit d'agrandir le site : il envoie un message à la page.",
+   "partiel": false,
+   "code": "function toggle(){ if (window.parent && window.parent !== window) { try { window.parent.postMessage({ type: 'ps-fs' }, '*'); } catch (e) { own(); } } else own(); }"
+  },
+  "fs_msg": {
+   "titre": "Le site reçoit le message",
+   "fichier": "frontend/src/pages/Simulator.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 384,
+   "a": 388,
+   "fonction": "Simulator",
+   "role": "On vérifie d'où vient le message avant d'obéir.",
+   "partiel": false,
+   "code": "if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-fs') {\n  const w = frame.current?.contentWindow;\n  const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();\n  Promise.resolve(p).catch(() => { try { w?.postMessage({ type: 'ps-fs-own' }, '*'); } catch { /* moteur fermé */ } });\n}"
+  },
+  "fs_ret": {
+   "titre": "Le site répond",
+   "fichier": "frontend/src/pages/Simulator.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 392,
+   "a": 392,
+   "fonction": "Simulator",
+   "role": "L'iframe apprend si le plein écran est actif.",
+   "partiel": false,
+   "code": "const fs = () => { try { frame.current?.contentWindow?.postMessage({ type: 'ps-fs-state', on: !!document.fullscreenElement }, '*'); } catch { /* moteur fermé */ } };"
+  },
+  "fs_lab": {
+   "titre": "Changer le texte du bouton",
+   "fichier": "frontend/src/legacy-ext/pleinecran.ts",
+   "langage": "TypeScript",
+   "de": 14,
+   "a": 14,
+   "fonction": "message",
+   "role": "Le bouton affiche le nouvel état.",
+   "partiel": false,
+   "code": "window.addEventListener('message', function(e){ if (e.data && e.data.type === 'ps-fs-state') { window.__PS_FS__.on = !!e.data.on; label(); } if (e.data && e.data.type === 'ps-fs-own') own(); });"
+  },
+  "m_loop": {
+   "titre": "Le battement de cœur",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2950,
+   "a": 2950,
+   "fonction": "loop",
+   "role": "requestAnimationFrame rappelle la fonction avant chaque image, souvent 60 fois par seconde.",
+   "partiel": false,
+   "code": "function loop(now){ requestAnimationFrame(loop); try{ loopBody(now); }catch(e){ loopErr('boucle',e); } }"
+  },
+  "m_body": {
+   "titre": "Un petit pas de temps",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2957,
+   "a": 2958,
+   "fonction": "loopBody",
+   "role": "On mesure le temps écoulé, puis on le découpe en pas de 0,02 s au plus : le calcul reste stable.",
+   "partiel": false,
+   "code": "function loopBody(now){ const rdt=Math.min(0.1,(now-last)/1000); last=now;\n  if(!paused && $('menu').hidden){ safe('commandes',()=>readInputs(rdt)); const T=rdt*rate, n=Math.ceil(T/0.02), dt=T/n;"
+  },
+  "m_pas": {
+   "titre": "Faire avancer le monde",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2960,
+   "a": 2960,
+   "fonction": "loopBody",
+   "role": "À chaque pas : moteurs, systèmes, vol, météo. Toujours dans le même ordre.",
+   "partiel": false,
+   "code": "for(let i=0;i<n && !crashed;i++){ safe('moteur',()=>engStep(dt)); safe('systèmes',()=>sys320(dt)); safe('directeur',()=>{ dirStep(dt); dirApply(); }); safe('vol',()=>{ if(A.kind==='fw'){ if(taxiAuto(dt)) groundMove(dt); else fwStep(dt); } else rwStep(dt); }); safe('tcas',()=>tcasStep(dt)); safe('météo',()=>wxStep(dt)); }"
+  },
+  "m_rend": {
+   "titre": "Dessiner",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2962,
+   "a": 2962,
+   "fonction": "loopBody",
+   "role": "Le ciel d'abord, la scène ensuite. La carte graphique calcule chaque point de l'écran.",
+   "partiel": true,
+   "code": "safe('rendu',()=>{ renderer.autoClear=false; renderer.clear(); renderer.render(skyScene,camera); renderer.clearDepth(); renderer.render(scene,camera); });"
+  },
+  "m_world": {
+   "titre": "Orienter l'avion",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2918,
+   "a": 2918,
+   "fonction": "placeWorld",
+   "role": "Trois angles (assiette, cap, inclinaison) deviennent une rotation 3D.",
+   "partiel": false,
+   "code": "eul.set(S.th,-S.psi,-S.ph,'YXZ'); qAtt.setFromEuler(eul);"
+  },
+  "m_cam": {
+   "titre": "Placer la caméra",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2927,
+   "a": 2929,
+   "fonction": "placeCamera",
+   "role": "La caméra tourne autour de l'avion, sur une sphère. lookAt la fait regarder l'avion.",
+   "partiel": true,
+   "code": "else { const L=A.ext.len*2.6*LK.zoom, ang=S.psi-LK.yaw, el=clamp(0.18+LK.pitch,-0.3,1.4);\n  camera.position.set(-Math.sin(ang)*Math.cos(el)*L, A.yOff+Math.sin(el)*L, Math.cos(ang)*Math.cos(el)*L);\n  camera.up.set(0,1,0); camera.lookAt(0,A.yOff,0);"
+  },
+  "m_drag": {
+   "titre": "Le doigt glisse",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2795,
+   "a": 2795,
+   "fonction": "LK",
+   "role": "Les pixels parcourus deviennent des angles, avec une limite haut et bas.",
+   "partiel": true,
+   "code": "const k=0.0024*Math.min(1,L.zoom); L.ty=clamp(L.ty+dx*k,-Math.PI,Math.PI); L.tp=clamp(L.tp+dy*k,-1.1,1.35); });"
+  },
+  "m_doux": {
+   "titre": "Adoucir le mouvement",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2799,
+   "a": 2799,
+   "fonction": "LK.step",
+   "role": "À chaque image, on parcourt 16 % du chemin restant : le mouvement est doux.",
+   "partiel": true,
+   "code": "L.step=()=>{ L.yaw+=(L.ty-L.yaw)*0.16; L.pitch+=(L.tp-L.pitch)*0.16; L.zoom+=(L.tz-L.zoom)*0.14; };"
+  },
+  "m_view": {
+   "titre": "Changer de vue",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2852,
+   "a": 2852,
+   "fonction": "setView",
+   "role": "Une seule variable, view, décide de ce que la caméra montre.",
+   "partiel": false,
+   "code": "function setView(v){ if(v!=='walk'&&view==='walk'&&GD.on&&GD.steps[GD.i]&&GD.steps[GD.i].walk&&!walkDone()) flash(A.kind==='rw'?'Tour hélicoptère non terminé':'Tour avion non terminé','am'); view=v; document.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('ck').hidden=v!=='ck'; LK.ty=LK.tp=0; LK.tz=1; resize(); }"
+  },
+  "m_hud": {
+   "titre": "Le bandeau de vol",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2941,
+   "a": 2941,
+   "fonction": "hud",
+   "role": "Cinq fois par seconde, les nombres du moteur sont écrits à l'écran.",
+   "partiel": false,
+   "code": "$('h-alt').textContent=fmt(ad.alt,0)+' ft'; $('h-spd').textContent=fmt(Math.max(0,ad.cas),0)+' / '+fmt(ad.gs,0)+' kt';"
+  },
+  "m_btn": {
+   "titre": "Les boutons Train et Volets",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2859,
+   "a": 2859,
+   "fonction": "barre",
+   "role": "On relie chaque bouton à sa fonction.",
+   "partiel": true,
+   "code": "$('b-gear').onclick=toggleGear; $('b-flap').onclick=()=>setFlap(S.flap>=A.flaps.length-1?-(A.flaps.length-1):1);"
+  },
+  "m_gear": {
+   "titre": "Rentrer ou sortir le train",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2836,
+   "a": 2836,
+   "fonction": "toggleGear",
+   "role": "Au sol, l'action est refusée. En vol, S.gear passe de vrai à faux.",
+   "partiel": false,
+   "code": "function toggleGear(){ if(A.kind!=='fw') return; if(S.onGround&&S.gear){ flash('Train : impossible au sol','am'); return; } S.gear=!S.gear; flash(S.gear?'TRAIN SORTI':'TRAIN RENTRÉ','am'); syncBar(); }"
+  },
+  "m_cd": {
+   "titre": "Le train freine l'avion",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 550,
+   "a": 550,
+   "fonction": "fwStep",
+   "role": "Train sorti : plus de traînée, l'avion ralentit. Un bouton change donc la physique.",
+   "partiel": true,
+   "code": "CD0=a.CD0+fl.c+(st.gear?a.gearCD:0)+(st.spoil?0.03:0)+0.010*ice;"
+  },
+  "m_vis": {
+   "titre": "Montrer ou cacher les roues",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 5249,
+   "a": 5249,
+   "fonction": "animation du modèle",
+   "role": "Les roues sont un groupe d'objets 3D : visible ou non.",
+   "partiel": true,
+   "code": "if(u.gear) u.gear.visible=S.onGround||S.gear!==false;"
+  },
+  "m_key": {
+   "titre": "Une touche est enfoncée",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2802,
+   "a": 2802,
+   "fonction": "clavier",
+   "role": "On note seulement que la touche est enfoncée. Le moteur lira plus tard.",
+   "partiel": true,
+   "code": "document.addEventListener('keydown',e=>{ if(/INPUT|SELECT|TEXTAREA/.test((document.activeElement||{}).tagName||'')||!$('menu').hidden) return; const k=e.key; KEYS[k.toLowerCase()]=true;"
+  },
+  "m_read": {
+   "titre": "Clavier → manche",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2817,
+   "a": 2817,
+   "fonction": "readInputs",
+   "role": "sm fait glisser la commande vers sa cible : un vrai manche ne bouge pas d'un coup.",
+   "partiel": false,
+   "code": "function readInputs(dt){ const kb=KEYS, sm=(v,t)=>v+(t-v)*Math.min(1,dt*(t===0?6:3.2));"
+  },
+  "m_forces": {
+   "titre": "Les forces du vol",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 553,
+   "a": 553,
+   "fonction": "fwStep",
+   "role": "Portance L et traînée Dg : pression de l'air × surface de l'aile × coefficient.",
+   "partiel": true,
+   "code": "const Mm=st.mass||a.m, L=q*a.S*CL, Dg=q*a.S*(CD0+a.k*CL*CL+(st.stall?2*Math.sin(alpha)*Math.sin(alpha):0)),"
+  },
+  "m_ck": {
+   "titre": "Le tableau de bord",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 768,
+   "a": 768,
+   "fonction": "drawCockpit",
+   "role": "La planche est redessinée entièrement à chaque image.",
+   "partiel": true,
+   "code": "function drawCockpit(){ if(!ckSize()) return; const g=CK.g, W=CK.w, H=CK.h, ad=airdata()"
+  },
+  "m_pfd": {
+   "titre": "L'horizon artificiel",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 656,
+   "a": 656,
+   "fonction": "drawPFD",
+   "role": "On ne bouge pas l'avion dessiné : on tourne et on décale le ciel et la terre.",
+   "partiel": false,
+   "code": "else { g.translate(cx,cy); g.rotate(-ad.bank*D2R); const off=ad.pitch*ppd;"
+  },
+  "m_pfd2": {
+   "titre": "Peindre ciel et terre",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 657,
+   "a": 657,
+   "fonction": "drawPFD",
+   "role": "Deux rectangles : bleu en haut, brun en bas.",
+   "partiel": false,
+   "code": "g.fillStyle=style==='airbus'?'#1d7fd6':'#1e6fd0'; g.fillRect(-w,-2*h+off,2*w,2*h); g.fillStyle=style==='airbus'?'#8a5230':'#7a4c22'; g.fillRect(-w,off,2*w,2*h);"
+  },
+  "m_aff": {
+   "titre": "Appeler l'écran de pilotage",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 775,
+   "a": 775,
+   "fonction": "drawCockpit",
+   "role": "Même fonction pour chaque avion, avec un style différent.",
+   "partiel": true,
+   "code": "drawPFD(g,X(0),y0,s,s,ad,AL(k)?'airbus':'collins',flag);"
+  },
+  "m_dn": {
+   "titre": "Le bouton Jour / Nuit",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2853,
+   "a": 2853,
+   "fonction": "dayNight",
+   "role": "On ne change pas une couleur : on change l'heure du simulateur.",
+   "partiel": false,
+   "code": "function dayNight(){ const night=SKY.u.night.value<0.5, d=new Date(simMs), base=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()), loc=(night?0:12)-S.lon/15;"
+  },
+  "m_sun": {
+   "titre": "Où est le soleil ?",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2910,
+   "a": 2910,
+   "fonction": "placeWorld",
+   "role": "L'heure donne la position réelle du soleil, puis une direction.",
+   "partiel": false,
+   "code": "const sl=sunLL(simMs), sE=ecef(sl.lat,sl.lon,0), n=Math.hypot(...sE), s=[sE[0]/n,sE[1]/n,sE[2]/n];"
+  },
+  "m_lum": {
+   "titre": "Régler la lumière",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 2914,
+   "a": 2914,
+   "fonction": "placeWorld",
+   "role": "La lampe « soleil » est déplacée et baisse quand la nuit tombe.",
+   "partiel": false,
+   "code": "sunL.position.set(sx,sy,sz); sunL.intensity=0.15+0.85*(1-night); scene.children.forEach(o=>{ if(o.isHemisphereLight) o.intensity=0.25+0.7*(1-night); });"
+  },
+  "m_shad": {
+   "titre": "Un programme pour la carte graphique",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 385,
+   "a": 385,
+   "fonction": "shader de la Terre",
+   "role": "Ce petit programme (GLSL) s'exécute pour chaque point : il mélange la carte de jour et celle de nuit.",
+   "partiel": true,
+   "code": "fragmentShader:`uniform sampler2D dayT; uniform sampler2D nightT; uniform vec3 sunDir;"
+  },
+  "m_guide": {
+   "titre": "Le guide vérifie l'étape",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 1239,
+   "a": 1240,
+   "fonction": "guideTick",
+   "role": "Chaque point à vérifier est une petite fonction qui répond oui ou non.",
+   "partiel": false,
+   "code": "function guideTick(){ if(!GD.on) return; const st=GD.steps[GD.i]; if(view==='walk') walkCheck();\n  const g=$('guide'); if(!g||g.hidden) return; const sig=st.items.map(x=>x[1]()?1:0).join('')+'|'+GD.seen.size; if(sig!==GD.sig){ GD.sig=sig; renderGuide(); }"
+  },
+  "m_guidr": {
+   "titre": "Redessiner le guide",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 1223,
+   "a": 1223,
+   "fonction": "renderGuide",
+   "role": "Le panneau affiche l'étape numéro GD.i.",
+   "partiel": false,
+   "code": "function renderGuide(){ const g=$('guide'); if(!g||!GD.on) { if(g) g.hidden=true; return; } g.hidden=!GD.peda && !GD.steps[GD.i].walk; const st=GD.steps[GD.i], N=GD.steps.length-1;"
+  },
+  "s_unl": {
+   "titre": "Attendre un premier toucher",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3004,
+   "a": 3004,
+   "fonction": "unlock",
+   "role": "Le navigateur interdit le son avant une action de l'utilisateur.",
+   "partiel": false,
+   "code": "['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));"
+  },
+  "s_osc": {
+   "titre": "Créer un son sans fichier",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3017,
+   "a": 3017,
+   "fonction": "O",
+   "role": "Un oscillateur fabrique une vibration : sa fréquence donne la note.",
+   "partiel": false,
+   "code": "function O(type,f){ const o=SND.ctx.createOscillator(); o.type=type; o.frequency.value=f; o.start(); return o; }"
+  },
+  "s_n1": {
+   "titre": "Régime du moteur",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3183,
+   "a": 3183,
+   "fonction": "boucle audio",
+   "role": "Le régime monte en 2,2 secondes environ et descend plus vite.",
+   "partiel": false,
+   "code": "const k=n1t>e.n1?dt/2.2:dt/1.3; e.n1+=(n1t-e.n1)*k; e.n2=run?0.62+0.38*e.n1:n2raw;"
+  },
+  "s_set": {
+   "titre": "Le régime change la note",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3196,
+   "a": 3196,
+   "fonction": "boucle audio",
+   "role": "Plus le moteur tourne vite, plus le son est aigu.",
+   "partiel": false,
+   "code": "set(e.fanO.frequency,600+2900*n1,0.25); set(e.fanG.gain,run&&fw?0.025*n1*lv*(walk||ext?1.8:0.5):0,0.2);"
+  },
+  "s_duck": {
+   "titre": "Baisser le moteur quand on parle",
+   "fichier": "frontend/src/legacy-ext/son.ts",
+   "langage": "TypeScript",
+   "de": 41,
+   "a": 41,
+   "fonction": "son",
+   "role": "Pendant une voix, l'ambiance baisse, puis remonte doucement.",
+   "partiel": true,
+   "code": "N.duck = but; N.voix = voix; N.g.gain.setTargetAtTime(but, t, but < N.g.gain.value ? 0.09 : 0.55);"
+  },
+  "o_say": {
+   "titre": "Faire parler l'ordinateur",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3141,
+   "a": 3141,
+   "fonction": "say",
+   "role": "Le navigateur transforme le texte en voix. Aucun enregistrement.",
+   "partiel": true,
+   "code": "const u=new SpeechSynthesisUtterance(text); u.lang=r.lang; const v=pickVoice(r); if(v) u.voice=v; u.pitch=r.pitch; u.rate=r.rate*(opts.rate||1); u.volume=cl(vol,0,1); speechSynthesis.speak(u);"
+  },
+  "o_role": {
+   "titre": "Choisir la voix du rôle",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3137,
+   "a": 3137,
+   "fonction": "ROLE",
+   "role": "Chaque rôle a sa langue, sa hauteur (pitch) et sa vitesse (rate).",
+   "partiel": true,
+   "code": "pnc:{lang:'fr-FR',pitch:1.25,rate:1.0,vol:0.85,pick:1}"
+  },
+  "o_sub": {
+   "titre": "Afficher le sous-titre",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3143,
+   "a": 3143,
+   "fonction": "say",
+   "role": "Le même texte est écrit à l'écran.",
+   "partiel": false,
+   "code": "if(opts.sub) subtitle((opts.icon||'🔊 ')+text,opts.sub); }"
+  },
+  "o_call": {
+   "titre": "Une annonce",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 3145,
+   "a": 3145,
+   "fonction": "pa",
+   "role": "Carillon, puis chaque phrase l'une après l'autre.",
+   "partiel": false,
+   "code": "function pa(lines,role){ if(!SND.opt.pa) return; cabinChime('ck'); let d=1700; lines.forEach(([r,t,sub])=>{ setTimeout(()=>say(r||role||'pnc',t,{sub,icon:'📢 '}),d); d+=300; }); }"
+  },
+  "w_lit": {
+   "titre": "Lire la météo ici",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 247,
+   "a": 247,
+   "fonction": "frame",
+   "role": "Deux fois par seconde, on demande la météo à l'endroit de l'avion.",
+   "partiel": false,
+   "code": "if (now - wxT > 500) { wxT = now; try { wx = SND.wxHere(); } catch (e) { wx = null; } }"
+  },
+  "w_vit": {
+   "titre": "Vitesse des gouttes",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 262,
+   "a": 262,
+   "fonction": "frame",
+   "role": "Chute + vent − vitesse de l'avion : en vol rapide, la pluie arrive de face.",
+   "partiel": true,
+   "code": "vr = new T.Vector3(wind.x - fwd.x * V, -9 - fwd.y * V, wind.z - fwd.z * V)"
+  },
+  "w_upd": {
+   "titre": "Prévenir la carte graphique",
+   "fichier": "frontend/src/legacy-ext/meteo-vis.ts",
+   "langage": "TypeScript",
+   "de": 271,
+   "a": 271,
+   "fonction": "frame",
+   "role": "Les positions ont changé : la carte graphique doit les relire.",
+   "partiel": false,
+   "code": "rainG.attributes.position.needsUpdate = true; rainM.opacity = Math.min(0.6, 0.25 + rainA * 0.25);"
+  },
+  "w_ess": {
+   "titre": "Le balayage de l'essuie-glace",
+   "fichier": "frontend/src/legacy-ext/meteo3d.ts",
+   "langage": "TypeScript",
+   "de": 43,
+   "a": 43,
+   "fonction": "essuie",
+   "role": "Un cosinus fait l'aller-retour : lent aux bords, rapide au milieu.",
+   "partiel": true,
+   "code": "var ph = EP[u.side] % 1, sw = 0.5 - 0.5 * Math.cos(ph * 2 * Math.PI); o.rotation.z = u.sd * (1.3 - 1.45 * sw);"
+  },
+  "w_cmd": {
+   "titre": "Lire l'interrupteur",
+   "fichier": "frontend/src/legacy-ext/meteo3d.ts",
+   "langage": "TypeScript",
+   "de": 28,
+   "a": 28,
+   "fonction": "wiperRate",
+   "role": "Lent : un passage en 1,6 s. Rapide : 0,9 s.",
+   "partiel": false,
+   "code": "function wiperRate(){ if (!aEssuie()) return 0; var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }"
+  },
+  "w_eff": {
+   "titre": "Effacer les gouttes",
+   "fichier": "frontend/src/legacy-ext/meteo3d.ts",
+   "langage": "TypeScript",
+   "de": 66,
+   "a": 66,
+   "fonction": "gouttes du pare-brise",
+   "role": "Une goutte située entre l'ancienne et la nouvelle position du balai disparaît.",
+   "partiel": false,
+   "code": "var ang = Math.atan2(dx, dy), a0 = Math.min(prevA[k], a), a1 = Math.max(prevA[k], a); if (ang >= a0 - 0.05 && ang <= a1 + 0.05) return false; }"
+  },
+  "w_des": {
+   "titre": "Dessiner les balais",
+   "fichier": "frontend/src/legacy-ext/meteo3d.ts",
+   "langage": "TypeScript",
+   "de": 74,
+   "a": 74,
+   "fonction": "pare-brise",
+   "role": "Le pare-brise est un canvas transparent posé dans la scène.",
+   "partiel": true,
+   "code": "g.lineTo(px + Math.sin(a) * L, py - Math.cos(a) * L); g.stroke();"
+  },
+  "p_glb": {
+   "titre": "Charger le personnage",
+   "fichier": "frontend/src/legacy-ext/humains.ts",
+   "langage": "TypeScript",
+   "de": 49,
+   "a": 49,
+   "fonction": "load",
+   "role": "Un fichier .glb contient le corps, le squelette et les textures.",
+   "partiel": false,
+   "code": "L.parse(b64(G.m), '', function(g){ try { H.tpl.m = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);"
+  },
+  "p_play": {
+   "titre": "Choisir un mouvement",
+   "fichier": "frontend/src/legacy-ext/humains.ts",
+   "langage": "TypeScript",
+   "de": 232,
+   "a": 232,
+   "fonction": "play",
+   "role": "« Marche », « assis », « discussion » : chaque nom désigne une animation.",
+   "partiel": true,
+   "code": "function play(n, fade){ var KM = window.__PS_CORPS__ && __PS_CORPS__.CLIP[n], cl = clipsFor(sx)[KM || n]; if (!cl) return;"
+  },
+  "p_fade": {
+   "titre": "Passer en douceur",
+   "fichier": "frontend/src/legacy-ext/humains.ts",
+   "langage": "TypeScript",
+   "de": 232,
+   "a": 232,
+   "fonction": "play",
+   "role": "L'ancien mouvement s'efface pendant que le nouveau apparaît, en 0,3 seconde.",
+   "partiel": true,
+   "code": "if (cur) { if (fade === 0) cur.stop(); else cur.crossFadeTo(a, fade == null ? 0.3 : fade, false); } cur = a; }"
+  },
+  "p_upd": {
+   "titre": "Bouger les os",
+   "fichier": "frontend/src/legacy-ext/humains.ts",
+   "langage": "TypeScript",
+   "de": 291,
+   "a": 291,
+   "fonction": "tick",
+   "role": "À chaque image, l'AnimationMixer calcule l'angle de chaque os.",
+   "partiel": true,
+   "code": "h.mixer.update(dt);"
+  },
+  "p_corps": {
+   "titre": "Corriger la pose",
+   "fichier": "frontend/src/legacy-ext/humains.ts",
+   "langage": "TypeScript",
+   "de": 291,
+   "a": 291,
+   "fonction": "tick",
+   "role": "Un second module empêche un coude à l'envers ou un bras dans un siège.",
+   "partiel": true,
+   "code": "if (window.__PS_CORPS__) __PS_CORPS__.frame(h);"
+  },
+  "t_btn": {
+   "titre": "Le bouton 1 / 2",
+   "fichier": "frontend/src/components/DesignToggle.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 35,
+   "a": 35,
+   "fonction": "DesignToggle",
+   "role": "Un clic change l'état d.",
+   "partiel": false,
+   "code": "onClick={(e) => { e.stopPropagation(); setD(k);"
+  },
+  "t_app": {
+   "titre": "Appliquer au site",
+   "fichier": "frontend/src/components/DesignToggle.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 15,
+   "a": 15,
+   "fonction": "applyDesign",
+   "role": "Un attribut est posé sur la page. Tout le CSS qui le regarde change d'un coup.",
+   "partiel": false,
+   "code": "document.documentElement.dataset.design = d === '2' ? 'hud' : 'luxe';"
+  },
+  "t_ls": {
+   "titre": "Mémoriser le choix",
+   "fichier": "frontend/src/components/DesignToggle.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 29,
+   "a": 29,
+   "fonction": "DesignToggle",
+   "role": "Le choix est gardé sur l'appareil pour la prochaine visite.",
+   "partiel": false,
+   "code": "useEffect(() => { applyDesign(d); try { localStorage.setItem(KEY, d); } catch { /* mémoire seulement */ } dispatchEvent(new CustomEvent('cs-design', { detail: d })); }, [d]);"
+  },
+  "t_sim": {
+   "titre": "Prévenir le simulateur",
+   "fichier": "frontend/src/components/DesignToggle.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 22,
+   "a": 22,
+   "fonction": "applyDesign",
+   "role": "Le simulateur est une autre page : on appelle son propre module de thèmes.",
+   "partiel": false,
+   "code": "document.querySelectorAll('iframe').forEach((f) => { try { (f.contentWindow as any)?.__PS_THEMES__?.apply(t); } catch { /* autre origine */ } });"
+  },
+  "t_mot": {
+   "titre": "Le thème dans le moteur",
+   "fichier": "frontend/src/legacy-ext/themes.ts",
+   "langage": "TypeScript",
+   "de": 95,
+   "a": 95,
+   "fonction": "apply",
+   "role": "Des classes sont ajoutées ou retirées sur la page du simulateur.",
+   "partiel": false,
+   "code": "function apply(t, save){ if (!allowed(t)) t = 'luxe'; TH.cur = t; document.body.classList.toggle('th-mil', t === 'militaire'); document.body.classList.toggle('th-grade', t === 'grade'); document.body.classList.toggle('th-clair', t === 'clair'); document.body.classList.toggle('th-hud', t === 'hud');"
+  },
+  "g_btn": {
+   "titre": "Toucher un drapeau",
+   "fichier": "frontend/src/components/LangToggle.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 22,
+   "a": 22,
+   "fonction": "pick",
+   "role": "La langue choisie est transmise à setLang.",
+   "partiel": false,
+   "code": "const pick = (l: Lang) => { try { (window as any).__TR__?.prepare(l); } catch { /* sans API : dictionnaires seuls */ } setLang(l); setOpen(false); };"
+  },
+  "g_set": {
+   "titre": "Changer la langue",
+   "fichier": "frontend/src/i18n.ts",
+   "langage": "TypeScript",
+   "de": 189,
+   "a": 194,
+   "fonction": "setLang",
+   "role": "La langue est mémorisée, puis tous les composants abonnés sont prévenus.",
+   "partiel": false,
+   "code": "export function setLang(l: Lang) {\n  current = l;\n  try { localStorage.setItem(KEY, l); } catch { /* mémoire seulement */ }\n  document.documentElement.lang = l;\n  subs.forEach((f) => f(l));\n}"
+  },
+  "g_t": {
+   "titre": "Trouver le texte",
+   "fichier": "frontend/src/i18n.ts",
+   "langage": "TypeScript",
+   "de": 200,
+   "a": 202,
+   "fonction": "t",
+   "role": "Texte absent dans la langue ? On affiche le français plutôt qu'un vide.",
+   "partiel": false,
+   "code": "let s = T[l][k] ?? FR[k];\nif (v) for (const [a, b] of Object.entries(v)) s = s.split('{' + a + '}').join(b);\nreturn s;"
+  },
+  "b_app": {
+   "titre": "Envoyer au serveur",
+   "fichier": "frontend/src/legacy-ext/enquete.ts",
+   "langage": "TypeScript",
+   "de": 17,
+   "a": 17,
+   "fonction": "appel",
+   "role": "Une seule fonction pour toutes les demandes du simulateur.",
+   "partiel": true,
+   "code": "return fetch('/api/v1/' + u, { method: m, credentials: 'same-origin', headers: b ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' }, body: b ? JSON.stringify(b) : undefined })"
+  },
+  "b_vol": {
+   "titre": "Garder le vol",
+   "fichier": "frontend/src/legacy-ext/enquete.ts",
+   "langage": "TypeScript",
+   "de": 22,
+   "a": 22,
+   "fonction": "garderVol",
+   "role": "Le vol est écrit sur l'appareil, puis envoyé au serveur.",
+   "partiel": true,
+   "code": "function garderVol(v){ var L = lire(K), i = L.findIndex(function(x){ return x.id === v.id; }); if (i < 0) L.push(v); else L[i] = v; ecrire(K, L.slice(-500)); appel('PUT', 'flights/' + v.id, versServeur(v))"
+  },
+  "b_srv": {
+   "titre": "Recevoir un vol",
+   "fichier": "backend/src/Controller/FlightController.php",
+   "langage": "PHP (Symfony)",
+   "de": 59,
+   "a": 67,
+   "fonction": "FlightController::putFlight",
+   "role": "Le serveur cherche ce vol parmi ceux de l'élève connecté.",
+   "partiel": false,
+   "code": "#[Route('/flights/{id}', name: 'api_v1_flight_put', methods: ['PUT'], requirements: ['id' => self::UUID])]\npublic function putFlight(string $id, Request $request, #[CurrentUser] User $user): JsonResponse\n{\n    $b = self::body($request, 8192);\n    if ($b instanceof JsonResponse) {\n        return $b;\n    }\n    $f = $this->em->find(FlightLog::class, ['user' => $user->getId(), 'id' => $id]);\n    $new = null === $f;"
+  },
+  "b_db": {
+   "titre": "La table des vols",
+   "fichier": "backend/src/Entity/FlightLog.php",
+   "langage": "PHP (Symfony)",
+   "de": 14,
+   "a": 15,
+   "fonction": "FlightLog",
+   "role": "Un index sur l'élève et la date accélère la recherche.",
+   "partiel": false,
+   "code": "#[ORM\\Table(name: 'flight_log')]\n#[ORM\\Index(name: 'idx_flight_user_start', columns: ['user_id', 'started_at'])]"
+  },
+  "b_list": {
+   "titre": "Relire les vols",
+   "fichier": "backend/src/Controller/FlightController.php",
+   "langage": "PHP (Symfony)",
+   "de": 51,
+   "a": 57,
+   "fonction": "FlightController::flights",
+   "role": "Les 200 derniers vols de l'élève, du plus récent au plus ancien.",
+   "partiel": false,
+   "code": "#[Route('/flights', name: 'api_v1_flights', methods: ['GET'])]\npublic function flights(#[CurrentUser] User $user): JsonResponse\n{\n    $l = $this->em->getRepository(FlightLog::class)->findBy(['user' => $user], ['startedAt' => 'DESC'], 200);\n\n    return self::json(['items' => array_map(static fn (FlightLog $f) => $f->toArray(), $l)]);\n}"
+  },
+  "x_btn": {
+   "titre": "Les boutons PDF et CSV",
+   "fichier": "frontend/src/legacy-ext/exports.ts",
+   "langage": "TypeScript",
+   "de": 25,
+   "a": 25,
+   "fonction": "addBar",
+   "role": "Les deux boutons sont ajoutés au document ouvert.",
+   "partiel": false,
+   "code": "w.innerHTML = '<button type=\"button\" data-xp=\"pdf\"' + (cls ? ' class=\"' + cls + '\"' : '') + '>⬇ PDF</button><button type=\"button\" data-xp=\"csv\"' + (cls ? ' class=\"' + cls + '\"' : '') + '>⬇ CSV</button>';"
+  },
+  "x_clic": {
+   "titre": "Quel bouton ?",
+   "fichier": "frontend/src/legacy-ext/exports.ts",
+   "langage": "TypeScript",
+   "de": 26,
+   "a": 26,
+   "fonction": "addBar",
+   "role": "Un seul écouteur pour les deux boutons : data-xp dit lequel.",
+   "partiel": false,
+   "code": "w.addEventListener('click', function(e){ var b = e.target.closest('[data-xp]'); if (!b) return; e.stopPropagation(); var E = typeof el === 'function' ? el() : el, N = typeof name === 'function' ? name() : name; if (b.dataset.xp === 'pdf') pdf(E, N); else csv(E, N); });"
+  },
+  "x_csv": {
+   "titre": "Fabriquer le fichier",
+   "fichier": "frontend/src/legacy-ext/exports.ts",
+   "langage": "TypeScript",
+   "de": 20,
+   "a": 20,
+   "fonction": "csv",
+   "role": "Le tableau devient du texte, une ligne par rangée, des points-virgules entre les cases.",
+   "partiel": false,
+   "code": "function csv(el, name){ if (!el || !window.DOCEXP) return; var R = rowsOf(el), s = '﻿' + R.map(function(r){ return r.map(cell).join(';'); }).join('\\r\\n'); DOCEXP.save(String(name || 'document').replace(/[^\\w.-]+/g, '_') + '.csv', new Blob([s], { type: 'text/csv;charset=utf-8' })); }"
+  },
+  "a_loop": {
+   "titre": "Un pas de l'atelier",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 7103,
+   "a": 7103,
+   "fonction": "loop (atelier)",
+   "role": "Calculer les systèmes, puis repeindre le schéma.",
+   "partiel": true,
+   "code": "M.step(S,dt); wstep(dt); D=M.ev(S); paint(); paintWorld();"
+  },
+  "a_btn": {
+   "titre": "Allumer les voyants",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 7096,
+   "a": 7096,
+   "fonction": "paint",
+   "role": "Chaque commande sait quel voyant afficher selon l'état S.",
+   "partiel": true,
+   "code": "M.ctl.forEach(g=>g.c.forEach(c=>{ if(c.t==='pb'||c.t==='mom'){ const el=a.querySelector(`[data-c=\"${c.id}\"] .k`); if(!el) return; const l=c.lt?c.lt(S):['',''],"
+  },
+  "a_page": {
+   "titre": "Rafraîchir la page système",
+   "fichier": "legacy/plane-trajectories.html",
+   "langage": "JavaScript",
+   "de": 7101,
+   "a": 7101,
+   "fonction": "paint",
+   "role": "On ne touche à l'écran que si quelque chose a changé.",
+   "partiel": false,
+   "code": "const ph=M.page(PAGE,S,D); if(ph!==pgPrev){ a.querySelector('.scr').innerHTML=ph; pgPrev=ph; }"
   }
  },
  "chaines": [
@@ -420,6 +2488,3428 @@
      "donnees": "P.d, le profil chargé",
      "mecanisme": "variable partagée du module",
      "explication": "La fonction pose(d) range le profil dans P.d ; celle-ci le relit à chaque fois qu'on demande l'équipage."
+    }
+   ]
+  }
+ ],
+ "familles": [
+  {
+   "id": "page",
+   "titre": "Les pages du site"
+  },
+  {
+   "id": "3d",
+   "titre": "3D et animations"
+  },
+  {
+   "id": "son",
+   "titre": "Sons et voix"
+  },
+  {
+   "id": "interface",
+   "titre": "Interface"
+  },
+  {
+   "id": "donnees",
+   "titre": "Données et documents"
+  }
+ ],
+ "trajets": [
+  {
+   "id": "contact",
+   "famille": "page",
+   "titre": "Contact : envoyer une suggestion",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Envoyer la suggestion",
+   "apres": "Merci ! Votre suggestion a bien été envoyée.",
+   "adresses": [
+    "contact"
+   ],
+   "modules": [],
+   "intro": "Le trajet complet de ton schéma : le bouton, le backend, la base, puis le retour à l'écran.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ct_form",
+     "quoi": "le formulaire",
+     "texte": "Le fichier Contact.tsx décrit la page. Le navigateur affiche les champs et le bouton.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ct_env",
+     "quoi": "clic + texte saisi",
+     "texte": "Le clic déclenche la fonction envoyer. Ce code tourne encore dans le navigateur.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "ct_api",
+     "quoi": "requête HTTP POST, en JSON",
+     "texte": "C'est le passage du frontend au backend : un message envoyé par le réseau à une adresse.",
+     "preuve": "suggestion"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "ct_srv",
+     "quoi": "les champs à vérifier",
+     "texte": "Le serveur ne fait jamais confiance au navigateur : il vérifie tout.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "ct_db",
+     "quoi": "une ligne à enregistrer",
+     "texte": "Doctrine traduit ces deux lignes en INSERT INTO suggestion.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "ct_201",
+     "quoi": "confirmation",
+     "texte": "La base a écrit la ligne. Le contrôleur prépare la réponse.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "ct_env",
+     "quoi": "réponse JSON, code 201",
+     "texte": "La fonction, qui attendait avec await, reprend : r.ok est vrai.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ct_ok",
+     "quoi": "nouvel état : « ok »",
+     "texte": "L'état change, React redessine : le message apparaît.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "connexion",
+   "famille": "page",
+   "titre": "Connexion",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Se connecter",
+   "apres": "Bonjour ! Ta page demandée s'ouvre.",
+   "adresses": [
+    "connexion"
+   ],
+   "modules": [],
+   "intro": "Vérifier qui tu es, sans jamais garder ton mot de passe.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "cx_form",
+     "quoi": "le formulaire",
+     "texte": "Account.tsx contient les pages de compte. Celle-ci affiche deux champs.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "cx_sub",
+     "quoi": "e-mail et mot de passe",
+     "texte": "Au clic, submit contrôle la forme de l'adresse, puis appelle auth.login.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "cx_api",
+     "quoi": "POST /api/login",
+     "texte": "La requête part vers le serveur.",
+     "preuve": "login"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "cx_fw",
+     "quoi": "les identifiants",
+     "texte": "Le pare-feu de Symfony intercepte cette adresse avant notre contrôleur.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "cx_repo",
+     "quoi": "recherche par e-mail",
+     "texte": "La base retrouve la ligne du compte dans la table app_user.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "cx_rep",
+     "quoi": "le compte trouvé",
+     "texte": "Mot de passe correct : le contrôleur login est enfin appelé.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "cx_sub",
+     "quoi": "JSON + cookie de session",
+     "texte": "Le cookie est HttpOnly : le JavaScript ne peut pas le lire, un script pirate non plus.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "cx_go",
+     "quoi": "nouvelle adresse",
+     "texte": "Tu reviens à la page que tu voulais voir avant de te connecter.",
+     "preuve": "goAfterLogin"
+    }
+   ]
+  },
+  {
+   "id": "inscription",
+   "famille": "page",
+   "titre": "Créer un compte",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Créer mon compte",
+   "apres": "Compte créé, tu es connecté.",
+   "adresses": [
+    "inscription"
+   ],
+   "modules": [],
+   "intro": "Pourquoi les mêmes règles sont écrites deux fois : dans la page et sur le serveur.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "in_form",
+     "quoi": "le formulaire",
+     "texte": "Trois informations demandées, pas une de plus.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "in_reg",
+     "quoi": "le mot de passe choisi",
+     "texte": "Contrôle immédiat : l'élève voit l'erreur sans attendre le serveur.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "in_srv",
+     "quoi": "POST /api/register",
+     "texte": "Le serveur refait toutes les vérifications.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "in_hash",
+     "quoi": "le compte, mot de passe haché",
+     "texte": "Seule l'empreinte est écrite dans la base.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "in_ok",
+     "quoi": "compte enregistré",
+     "texte": "Le serveur ouvre la session.",
+     "preuve": "$user"
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "in_sub",
+     "quoi": "réponse JSON, code 201",
+     "texte": "La page sait que tout s'est bien passé.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "cx_go",
+     "quoi": "nouvelle adresse",
+     "texte": "Le site s'ouvre.",
+     "preuve": "goAfterLogin"
+    }
+   ]
+  },
+  {
+   "id": "oublie",
+   "famille": "page",
+   "titre": "Mot de passe oublié",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Recevoir un lien",
+   "apres": "Si un compte existe, un e-mail vient d'être envoyé.",
+   "adresses": [
+    "mot-de-passe-oublie"
+   ],
+   "modules": [],
+   "intro": "Un cas où le serveur fait volontairement une réponse vague, pour protéger les élèves.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ou_txt",
+     "quoi": "le formulaire",
+     "texte": "La page choisit entre le formulaire et le message d'envoi.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ou_form",
+     "quoi": "l'adresse e-mail",
+     "texte": "Un seul champ, un seul envoi.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "ou_srv",
+     "quoi": "POST /api/password/forgot",
+     "texte": "Le serveur limite aussi le nombre de demandes.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "ou_find",
+     "quoi": "recherche par e-mail",
+     "texte": "Un spécialiste, le repository, interroge la base.",
+     "preuve": "findOneByEmail"
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "ou_mail",
+     "quoi": "le compte, ou rien",
+     "texte": "Compte trouvé : un e-mail part. Sinon, rien ne part, mais la réponse est la même.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "ou_form",
+     "quoi": "le même message dans tous les cas",
+     "texte": "La page ne sait pas si le compte existe. C'est voulu.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ou_txt",
+     "quoi": "nouvel état : envoyé",
+     "texte": "Le message remplace le formulaire.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "reinit",
+   "famille": "page",
+   "titre": "Nouveau mot de passe",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Enregistrer",
+   "apres": "Mot de passe changé.",
+   "adresses": [
+    "reinitialiser"
+   ],
+   "modules": [],
+   "intro": "Le lien reçu par e-mail contient un jeton : une clé qui ne sert qu'une fois.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "in_form",
+     "quoi": "le formulaire",
+     "texte": "La page est dans le même fichier que l'inscription, avec les mêmes champs.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "re_form",
+     "quoi": "jeton + nouveau mot de passe",
+     "texte": "Le jeton vient de l'adresse du lien.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "re_srv",
+     "quoi": "POST /api/password/reset",
+     "texte": "Le serveur contrôle le jeton avant tout.",
+     "preuve": "token"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "re_db",
+     "quoi": "jeton détruit, nouvelle empreinte",
+     "texte": "Deux écritures : le jeton est supprimé, le mot de passe remplacé.",
+     "preuve": "resetHelper"
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "re_db",
+     "quoi": "confirmation",
+     "texte": "Tout est écrit.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "re_ok",
+     "quoi": "réponse JSON",
+     "texte": "r.ok est vrai : done passe à vrai.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "re_ok",
+     "quoi": "nouvel état : fini",
+     "texte": "Le formulaire laisse place au message.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "admin",
+   "famille": "page",
+   "titre": "Admin : la liste des inscrits",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "liste",
+   "avant": "Chargement…",
+   "apres": "E-mail · prénom · date d'inscription",
+   "adresses": [
+    "admin"
+   ],
+   "modules": [],
+   "intro": "Une page protégée : c'est le serveur qui garde la porte, pas le bouton caché.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ad_tab",
+     "quoi": "le tableau, encore vide",
+     "texte": "La page s'affiche d'abord, les données arrivent ensuite.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "page",
+     "quoi": "ouverture de la page",
+     "texte": "Ici, pas de clic : useEffect lance la demande dès l'affichage.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "api",
+     "quoi": "GET /api/admin/eleves",
+     "texte": "Le cookie de session part avec la requête.",
+     "preuve": "eleves"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "ad_role",
+     "quoi": "le rôle du compte",
+     "texte": "Le pare-feu regarde le rôle avant d'appeler le contrôleur.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "bdd",
+     "quoi": "question à la base",
+     "texte": "Seulement trois colonnes sont lues.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "symfony",
+     "quoi": "les lignes trouvées",
+     "texte": "Le tableau PHP devient du JSON.",
+     "preuve": "inscrits"
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "page",
+     "quoi": "réponse JSON",
+     "texte": "setList range la liste dans l'état.",
+     "preuve": "eleves"
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ad_tab",
+     "quoi": "nouvel état : la liste",
+     "texte": "React dessine une ligne par élève.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "profil",
+   "famille": "page",
+   "titre": "Mon profil pilote",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "form",
+   "avant": "Enregistrer",
+   "apres": "Enregistré sur ton compte.",
+   "adresses": [
+    "profil"
+   ],
+   "modules": [
+    "profil"
+   ],
+   "intro": "Enregistrer deux fois : sur l'appareil tout de suite, sur le compte ensuite.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "choix",
+     "quoi": "le formulaire",
+     "texte": "Le personnage est un choix explicite, jamais deviné.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "pf_form",
+     "quoi": "nom, personnage, rôle, niveau",
+     "texte": "Le formulaire appelle prefs.ecrire.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "pref",
+     "quoi": "PUT /api/v1/preferences/profil",
+     "texte": "D'abord l'appareil (localStorage), puis le serveur.",
+     "preuve": "ecrire"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "pf_srv",
+     "quoi": "les préférences",
+     "texte": "Modifier la fiche existante, ou en créer une.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "pf_db",
+     "quoi": "une ligne par élève",
+     "texte": "Les préférences sont rangées en JSON dans la table.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "pf_srv",
+     "quoi": "confirmation",
+     "texte": "La fiche est écrite.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "pref",
+     "quoi": "réponse : « compte »",
+     "texte": "La fonction dit où la valeur a été gardée : compte ou appareil.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "pf_form",
+     "quoi": "message de confirmation",
+     "texte": "La page affiche le bon message.",
+     "preuve": "ecrire"
+    }
+   ]
+  },
+  {
+   "id": "trafic",
+   "famille": "page",
+   "titre": "Trafic aérien réel",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Sources extérieures"
+   },
+   "ecran": "liste",
+   "avant": "Chargement…",
+   "apres": "Indicatif · altitude · vitesse · route",
+   "adresses": [
+    "trafic"
+   ],
+   "modules": [],
+   "intro": "Des données qui viennent du monde réel, redemandées toutes les 5 secondes.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "tr_tab",
+     "quoi": "le tableau",
+     "texte": "Traffic.tsx décrit le tableau.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "tr_5s",
+     "quoi": "l'aéroport choisi",
+     "texte": "Une minuterie relance la demande.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "tr_q",
+     "quoi": "GET /api/trafic?latmin=…",
+     "texte": "La zone à regarder est écrite dans l'adresse.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "tr_cache",
+     "quoi": "la zone demandée",
+     "texte": "Si un autre élève vient de demander la même zone, la réponse est déjà prête.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "tr_src",
+     "quoi": "demande aux sources",
+     "texte": "C'est le serveur qui interroge les sources : les clés secrètes ne quittent jamais le serveur.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "tr_merge",
+     "quoi": "positions reçues",
+     "texte": "Les listes sont réunies, sans doublon.",
+     "preuve": "$bbox"
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "tr_q",
+     "quoi": "réponse JSON",
+     "texte": "Le navigateur reçoit la liste.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "tr_tab",
+     "quoi": "nouvelle liste",
+     "texte": "Le tableau se redessine, sans recharger la page.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "simulateur",
+   "famille": "page",
+   "titre": "Ouvrir le simulateur",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "3d",
+   "avant": "Chargement…",
+   "apres": "Le simulateur démarre",
+   "adresses": [
+    "simulateur"
+   ],
+   "modules": [],
+   "intro": "Le site React accueille un autre programme, plus ancien et très gros, dans une iframe.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "si_if",
+     "quoi": "une iframe",
+     "texte": "Une page complète à l'intérieur de la page.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "si_f",
+     "quoi": "ouverture de la page",
+     "texte": "Le moteur est demandé dès l'affichage.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "si_srv",
+     "quoi": "GET /api/moteur",
+     "texte": "Le serveur ne l'envoie qu'aux comptes connectés.",
+     "preuve": "api/moteur"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "si_srv",
+     "quoi": "lecture du fichier",
+     "texte": "Le moteur est un seul fichier HTML, posé hors du dossier public.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "si_srv",
+     "quoi": "le fichier",
+     "texte": "Il est renvoyé sans mise en cache.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "si_f",
+     "quoi": "le texte du moteur",
+     "texte": "setDoc le place dans l'iframe : le simulateur démarre.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "si_ext",
+     "quoi": "les extensions",
+     "texte": "Le moteur d'origine n'est pas modifié : des modules s'ajoutent par-dessus.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "si_if",
+     "quoi": "le simulateur",
+     "texte": "Le vol peut commencer.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "entree",
+   "famille": "page",
+   "titre": "Entrée : la vidéo",
+   "zones": {
+    "F": "Frontend",
+    "D": "Fichiers du site"
+   },
+   "ecran": "video",
+   "avant": "Image fixe",
+   "apres": "La vidéo joue",
+   "adresses": [
+    ""
+   ],
+   "modules": [],
+   "intro": "Une page sans backend : tout se passe entre le navigateur et un fichier.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "v_video",
+     "quoi": "la balise vidéo",
+     "texte": "Le navigateur affiche d'abord l'image « poster ».",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "v_play",
+     "quoi": "page affichée",
+     "texte": "Le code vérifie si l'utilisateur veut moins de mouvement.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "v_src",
+     "quoi": "la langue du site",
+     "texte": "Français, anglais ou arabe : le bon fichier est choisi.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "D",
+     "bloc": "v_video",
+     "quoi": "le fichier .mp4 de la langue",
+     "texte": "Le navigateur télécharge la vidéo tout seul : pas besoin de fetch.",
+     "preuve": "src"
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "v_play",
+     "quoi": "la vidéo",
+     "texte": "play() lance la lecture, sans le son : les navigateurs l'exigent.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "v_video",
+     "quoi": "les images",
+     "texte": "La vidéo joue une fois, puis s'arrête sur sa dernière image.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "accueil",
+   "famille": "page",
+   "titre": "Accueil : cartes et date",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "cartes",
+   "avant": "Chargement…",
+   "apres": "Cartes + date des données",
+   "adresses": [
+    "accueil"
+   ],
+   "modules": [],
+   "intro": "Le modèle le plus simple d'une page alimentée par des données.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "h_cartes",
+     "quoi": "la structure de la page",
+     "texte": "Trois cartes, décrites une seule fois.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "h_data",
+     "quoi": "nom du fichier : index",
+     "texte": "La page demande le fichier « index ».",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/index",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "index.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "h_meta",
+     "quoi": "nouvel état : idx",
+     "texte": "Les données sont là : la date s'affiche.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "appareils",
+   "famille": "page",
+   "titre": "Appareils : la fiche",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "liste",
+   "avant": "Chargement…",
+   "apres": "Masse · vitesses · décollage calculé",
+   "adresses": [
+    "appareils"
+   ],
+   "modules": [],
+   "intro": "Des données lues, puis un résultat calculé à partir d'elles.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ap_tab",
+     "quoi": "la structure de la page",
+     "texte": "Le tableau est vide tant que les données ne sont pas là.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ap_data",
+     "quoi": "nom du fichier : aircraft",
+     "texte": "La page demande tous les appareils d'un coup.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/aircraft",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "aircraft.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "ap_calc",
+     "quoi": "les données de l'avion",
+     "texte": "La physique simule un décollage complet, sans rien afficher : seul le résultat compte.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ap_tab",
+     "quoi": "les lignes du tableau",
+     "texte": "Chaque caractéristique devient une ligne.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "missions",
+   "famille": "page",
+   "titre": "Missions : la distance",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "cartes",
+   "avant": "Chargement…",
+   "apres": "Missions + distance en km",
+   "adresses": [
+    "missions"
+   ],
+   "modules": [],
+   "intro": "Où mettre un calcul ? Ici, dans le navigateur, avec une fonction partagée.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "mi_carte",
+     "quoi": "la structure de la page",
+     "texte": "Une carte par mission.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "mi_data",
+     "quoi": "nom du fichier : missions",
+     "texte": "Deux fichiers sont demandés : missions et aéroports.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/missions",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "missions.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "geo_km",
+     "quoi": "deux positions",
+     "texte": "La formule reçoit deux points et rend des kilomètres.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "mi_km",
+     "quoi": "la distance, arrondie",
+     "texte": "Le résultat est écrit dans la carte.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "aeroports",
+   "famille": "page",
+   "titre": "Aéroports : le plan",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "carte",
+   "avant": "Chargement…",
+   "apres": "Plan de l'aéroport à l'échelle",
+   "adresses": [
+    "aeroports"
+   ],
+   "modules": [],
+   "intro": "Dessiner un plan à partir de latitudes et de longitudes.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ae_img",
+     "quoi": "la structure de la page",
+     "texte": "Le plan est un dessin SVG, pas une photo.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "nom du fichier : airports",
+     "texte": "useData est appelé avec le nom « airports ».",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/airports",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "airports.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "ae_proj",
+     "quoi": "latitudes, longitudes",
+     "texte": "Sans cette conversion, le plan serait déformé.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ae_img",
+     "quoi": "des polygones",
+     "texte": "Le navigateur dessine les bâtiments et les pistes.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "parcours",
+   "famille": "page",
+   "titre": "Parcours : choisir un vol",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "cartes",
+   "avant": "Chargement…",
+   "apres": "Ouverture du simulateur",
+   "adresses": [
+    "parcours"
+   ],
+   "modules": [],
+   "intro": "L'adresse de la page sert de mémoire : elle contient le parcours et l'appareil.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "pa_carte",
+     "quoi": "la structure de la page",
+     "texte": "Chaque carte est un lien.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "pa_data",
+     "quoi": "nom du fichier : missions",
+     "texte": "La page demande les missions et les appareils.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/missions",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "missions.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "pa_regle",
+     "quoi": "missions + appareils",
+     "texte": "Le code applique la règle : quel avion peut faire quel vol.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "pa_go",
+     "quoi": "nouvelle adresse",
+     "texte": "Après validation, l'adresse change et le simulateur s'ouvre.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "cours",
+   "famille": "page",
+   "titre": "Cours : lire un module",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "texte",
+   "avant": "Chargement…",
+   "apres": "Le cours, prêt à lire",
+   "adresses": [
+    "cours",
+    "cours/*"
+   ],
+   "modules": [
+    "cours-ext",
+    "formules-ext",
+    "niveau",
+    "menucours"
+   ],
+   "intro": "Le contenu est séparé de la présentation : on corrige un cours sans toucher au code.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "co_html",
+     "quoi": "la structure de la page",
+     "texte": "La page prévoit la place du cours.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "co_load",
+     "quoi": "nom du fichier : academy",
+     "texte": "Six fichiers, un par cycle, sont demandés en même temps.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "d_load",
+     "quoi": "GET /api/data/academy",
+     "texte": "La demande part vers le serveur. « GET » veut dire : donne-moi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "d_file",
+     "quoi": "academy.json",
+     "texte": "Ici, pas de table SQL : les données sont dans des fichiers JSON. Le principe est le même.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "d_route",
+     "quoi": "le contenu du fichier",
+     "texte": "Le contrôleur prépare la réponse. Sans compte connecté, le pare-feu aurait répondu 401.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "d_use",
+     "quoi": "réponse JSON",
+     "texte": "Le JSON devient un objet JavaScript, prêt à être affiché.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "co_safe",
+     "quoi": "le HTML du cours",
+     "texte": "Le contenu est nettoyé avant d'entrer dans la page.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "co_html",
+     "quoi": "du HTML propre",
+     "texte": "Le cours s'affiche.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "qcm",
+   "famille": "page",
+   "titre": "Cours : répondre à un QCM",
+   "zones": {
+    "F": "Frontend"
+   },
+   "ecran": "qcm",
+   "avant": "Choisis une réponse",
+   "apres": "Bonne réponse + explication",
+   "adresses": [],
+   "modules": [],
+   "intro": "Tout se passe dans le navigateur : la réponse ne part nulle part.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "co_quiz",
+     "quoi": "les questions",
+     "texte": "Chaque choix est un bouton radio.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "co_quiz",
+     "quoi": "la réponse choisie",
+     "texte": "setAns range la réponse dans l'état.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "co_score",
+     "quoi": "toutes les réponses",
+     "texte": "Le score est recalculé à partir de l'état.",
+     "preuve": "ans"
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "co_why",
+     "quoi": "nouvel état",
+     "texte": "L'explication s'ouvre sous la question.",
+     "preuve": "ans"
+    }
+   ]
+  },
+  {
+   "id": "feuilles",
+   "famille": "page",
+   "titre": "Cours en pages blanches",
+   "zones": {
+    "F": "Frontend",
+    "B": "Contenu du projet"
+   },
+   "ecran": "texte",
+   "avant": "Choix du cours",
+   "apres": "Exemple résolu, étape par étape",
+   "adresses": [
+    "cours/documents",
+    "cours/physique",
+    "cours/maths",
+    "cours/medical",
+    "cours/geologie",
+    "cours/calculs"
+   ],
+   "modules": [],
+   "intro": "Ici, le contenu est écrit dans le code lui-même : aucun appel au serveur.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "co_wp",
+     "quoi": "la mise en page",
+     "texte": "Un modèle par type de bloc.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "co_wpr",
+     "quoi": "l'adresse : cours/maths",
+     "texte": "Le mot de l'adresse est lu par le code.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "co_wpc",
+     "quoi": "le mot « maths »",
+     "texte": "Le dictionnaire WP donne le bon cours.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "co_wpr",
+     "quoi": "le cours demandé",
+     "texte": "WPCourse reçoit le cours à afficher.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "co_wp",
+     "quoi": "blocs de cours",
+     "texte": "Chaque bloc prend sa mise en page.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "notes",
+   "famille": "page",
+   "titre": "Cours : prendre une note",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "texte",
+   "avant": "Écris ta note…",
+   "apres": "Enregistrée sur ton compte",
+   "adresses": [],
+   "modules": [],
+   "intro": "Écrire sans perdre une ligne, même sans réseau.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "pr_txt",
+     "quoi": "la zone de texte",
+     "texte": "Une zone de texte par note.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "pr_ecr",
+     "quoi": "chaque lettre tapée",
+     "texte": "La note est datée et marquée « à envoyer ».",
+     "preuve": "ecrire"
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "pr_loc",
+     "quoi": "écriture sur l'appareil",
+     "texte": "Même si le réseau tombe, la note est déjà gardée.",
+     "preuve": "garder"
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "pr_put",
+     "quoi": "PUT /api/v1/notes/…",
+     "texte": "L'envoi attend une petite pause, pour ne pas appeler le serveur à chaque lettre.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "pr_ent",
+     "quoi": "une ligne par note",
+     "texte": "Les chapitres lus suivent le même modèle, dans une autre table.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "pr_put",
+     "quoi": "la note enregistrée",
+     "texte": "Le serveur renvoie la note avec son nouveau numéro de version.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "pr_loc",
+     "quoi": "réponse JSON",
+     "texte": "La note n'est plus « à envoyer ».",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "pr_txt",
+     "quoi": "état : enregistré",
+     "texte": "La page affiche où la note est gardée.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "pdf",
+   "famille": "page",
+   "titre": "Cours : télécharger en PDF",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "texte",
+   "avant": "PDF du module",
+   "apres": "Le fichier PDF se télécharge",
+   "adresses": [],
+   "modules": [
+    "exports",
+    "docsmis",
+    "cartes",
+    "preparation",
+    "etudes",
+    "photos"
+   ],
+   "intro": "Le serveur fabrique un fichier à la demande.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "pdf_btn",
+     "quoi": "le bouton",
+     "texte": "Un bouton à côté du titre.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "pdf_go",
+     "quoi": "clic",
+     "texte": "Le code regarde si le serveur répond.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "pdf_route",
+     "quoi": "GET /api/pdf/cours/…",
+     "texte": "Le navigateur ouvre l'adresse du PDF.",
+     "preuve": "pdf/cours"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "pdf_json",
+     "quoi": "academy.json",
+     "texte": "Le même contenu que la page web.",
+     "preuve": "$academy"
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "pdf_dom",
+     "quoi": "le texte du cours",
+     "texte": "Le HTML est mis en page.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "pdf_rep",
+     "quoi": "un fichier PDF",
+     "texte": "Le type du contenu est annoncé dans les en-têtes.",
+     "preuve": "$dompdf"
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "pdf_btn",
+     "quoi": "téléchargement",
+     "texte": "Le navigateur enregistre le fichier.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "lecteur",
+   "famille": "page",
+   "titre": "Lecteur PDF intégré",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "texte",
+   "avant": "Chargement…",
+   "apres": "La page du PDF, dessinée",
+   "adresses": [
+    "cours/pdf"
+   ],
+   "modules": [],
+   "intro": "Afficher un gros PDF sans bloquer le téléphone.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "le_cv",
+     "quoi": "une page vide",
+     "texte": "Chaque page du PDF a sa place réservée.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "le_vu",
+     "quoi": "défilement",
+     "texte": "On surveille les pages qui approchent.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "le_adr",
+     "quoi": "l'adresse du volume",
+     "texte": "Le fichier est demandé une seule fois.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "le_srv",
+     "quoi": "lecture du fichier",
+     "texte": "Le serveur ouvre le volume.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "le_srv",
+     "quoi": "le PDF",
+     "texte": "Il est envoyé, réservé à ce compte (cache privé).",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "le_vu",
+     "quoi": "le PDF",
+     "texte": "La page devient visible : on peut la dessiner.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "le_cv",
+     "quoi": "un dessin",
+     "texte": "pdf.js peint la page.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "imprimer",
+   "famille": "page",
+   "titre": "Version imprimable",
+   "zones": {
+    "F": "Frontend",
+    "D": "Imprimante ou PDF"
+   },
+   "ecran": "texte",
+   "avant": "La page sans menu",
+   "apres": "La fenêtre d'impression s'ouvre",
+   "adresses": [
+    "imprimer"
+   ],
+   "modules": [],
+   "intro": "La solution de secours quand le serveur n'est pas joignable.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "im_mod",
+     "quoi": "les modules à la suite",
+     "texte": "Une mise en page faite pour le papier.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "im_data",
+     "quoi": "la partie demandée",
+     "texte": "La page retrouve le cours grâce à l'adresse.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "D",
+     "bloc": "im_auto",
+     "quoi": "window.print()",
+     "texte": "Le navigateur ouvre sa fenêtre d'impression.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "im_mod",
+     "quoi": "papier ou PDF",
+     "texte": "L'élève choisit « Enregistrer au format PDF ».",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "histoire",
+   "famille": "page",
+   "titre": "History : filtrer les accidents",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul"
+   },
+   "ecran": "liste",
+   "avant": "Tous les thèmes",
+   "apres": "Seulement le thème choisi",
+   "adresses": [
+    "cours/histoire"
+   ],
+   "modules": [
+    "incidents"
+   ],
+   "intro": "Filtrer une liste sans rien redemander au serveur.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "hi_li",
+     "quoi": "toutes les fiches",
+     "texte": "Une fiche par accident, regroupées par année.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "hi_btn",
+     "quoi": "le thème touché",
+     "texte": "setTh change l'état.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "hi_f",
+     "quoi": "thème + recherche",
+     "texte": "On garde les accidents qui correspondent.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "hi_f",
+     "quoi": "la liste réduite",
+     "texte": "Le résultat est gardé tant que rien ne change.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "hi_li",
+     "quoi": "nouvelle liste",
+     "texte": "Les fiches en trop disparaissent.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "labo",
+   "famille": "page",
+   "titre": "Labo : mesurer une réaction",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "qcm",
+   "avant": "Touche la couleur",
+   "apres": "Ton temps de réaction, en ms",
+   "adresses": [
+    "cours/labo"
+   ],
+   "modules": [],
+   "intro": "Mesurer un temps, puis garder le résultat pour l'élève seul.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "la_mot",
+     "quoi": "un mot coloré",
+     "texte": "Le mot et la couleur se contredisent.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "la_rep",
+     "quoi": "la couleur touchée",
+     "texte": "Deux heures, une soustraction : voilà le temps de réaction.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "la_sau",
+     "quoi": "la liste des essais",
+     "texte": "Le résumé est préparé avec la date et l'appareil.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "la_enr",
+     "quoi": "la session",
+     "texte": "Rangée sur l'appareil. Aucune note, aucun envoi.",
+     "preuve": "enregistrer"
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "la_enr",
+     "quoi": "enregistré",
+     "texte": "Les anciennes sessions restent lisibles.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "la_mot",
+     "quoi": "essai suivant",
+     "texte": "Le mot suivant s'affiche.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "notions",
+   "famille": "page",
+   "titre": "Mes notions à revoir",
+   "zones": {
+    "F": "Page du site",
+    "B": "Simulateur",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "liste",
+   "avant": "✗ Pas compris",
+   "apres": "La notion + le cours conseillé",
+   "adresses": [
+    "cours/notions"
+   ],
+   "modules": [
+    "compris"
+   ],
+   "intro": "Deux programmes qui ne se parlent pas : l'un écrit, l'autre lit plus tard.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "no_btn",
+     "quoi": "deux boutons par étape",
+     "texte": "Pendant un vol guidé, chaque étape propose « Compris » ou « Pas compris ».",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "no_mar",
+     "quoi": "étape + réponse",
+     "texte": "La réponse est rangée avec le titre de l'étape.",
+     "preuve": "marquer"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "no_mar",
+     "quoi": "la clé cs-compris",
+     "texte": "Écriture dans le localStorage : une mémoire propre au navigateur.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "no_lire",
+     "quoi": "les réponses gardées",
+     "texte": "Plus tard, la page du site relit la même clé.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "no_li",
+     "quoi": "toutes les étapes",
+     "texte": "On garde seulement « pas compris ».",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "no_li",
+     "quoi": "la liste à revoir",
+     "texte": "Chaque ligne propose un cours.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "calculatrice",
+   "famille": "page",
+   "titre": "La calculatrice",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "calc",
+   "avant": "805 × 2",
+   "apres": "= 1610",
+   "adresses": [],
+   "modules": [],
+   "intro": "Comment un texte devient un résultat.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ca_exp",
+     "quoi": "les touches et l'écran",
+     "texte": "La calculatrice s'ouvre sur toutes les pages.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ca_app",
+     "quoi": "la touche pressée",
+     "texte": "Le calcul est d'abord un simple texte.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "ca_ev",
+     "quoi": "le texte « 805×2 »",
+     "texte": "Découper, ordonner, calculer.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "ca_his",
+     "quoi": "le calcul et son résultat",
+     "texte": "L'historique est gardé sur l'appareil.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "ca_exp",
+     "quoi": "enregistré",
+     "texte": "Le résultat est mis au format français : virgule et non point.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ca_exp",
+     "quoi": "le nombre",
+     "texte": "Le résultat apparaît sous le calcul.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "demo",
+   "famille": "page",
+   "titre": "Démonstration publique",
+   "zones": {
+    "F": "Frontend",
+    "B": "Simulateur"
+   },
+   "ecran": "3d",
+   "avant": "Lancer la démonstration",
+   "apres": "Le vol commence, sans compte",
+   "adresses": [
+    "demo"
+   ],
+   "modules": [],
+   "intro": "Ouvrir une partie du site à tous, sans ouvrir le reste.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "dm_lien",
+     "quoi": "la page publique",
+     "texte": "Aucun compte n'est demandé.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "dm_act",
+     "quoi": "l'adresse : demo/visite",
+     "texte": "La vue demandée est cherchée dans la liste autorisée.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "dm_api",
+     "quoi": "un drapeau",
+     "texte": "Le moteur saura qu'il ne doit rien envoyer.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "dm_sim",
+     "quoi": "l'action du vol",
+     "texte": "Le vol choisi est donné au simulateur.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "dm_sim",
+     "quoi": "le vol",
+     "texte": "La démonstration démarre.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "developpeur",
+   "famille": "page",
+   "titre": "Cette page : le Cours développeur",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "texte",
+   "avant": "Chargement…",
+   "apres": "Le cours que tu lis",
+   "adresses": [
+    "developpeur",
+    "cours/developpeur"
+   ],
+   "modules": [],
+   "intro": "Même cette page suit le modèle.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "de_html",
+     "quoi": "la mise en page",
+     "texte": "CoursDev.tsx décrit la page.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "de_use",
+     "quoi": "ouverture de la page",
+     "texte": "Le contenu est demandé à l'affichage.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "de_api",
+     "quoi": "GET /api/developpeur/cours",
+     "texte": "Une requête, comme les autres.",
+     "preuve": "devCours"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "de_srv",
+     "quoi": "cours.json",
+     "texte": "Le fichier est fabriqué par un outil qui copie les extraits du vrai code.",
+     "preuve": "developpeur/cours"
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "de_srv",
+     "quoi": "le contenu",
+     "texte": "Il est renvoyé tel quel.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "de_use",
+     "quoi": "réponse JSON",
+     "texte": "setD range le cours dans l'état.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "de_html",
+     "quoi": "les schémas",
+     "texte": "Les trajets s'affichent.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "boucle",
+   "famille": "3d",
+   "titre": "3D : une image, 60 fois par seconde",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Image n",
+   "apres": "Image n + 1",
+   "adresses": [],
+   "modules": [
+    "a350poste",
+    "aeroport3d",
+    "aeroportreel",
+    "alertes3d",
+    "cabine",
+    "cabinelum",
+    "exterieur",
+    "exterieur3d",
+    "geometrie3d",
+    "hangars",
+    "hublots",
+    "interieurs",
+    "masques",
+    "micro",
+    "passerelle",
+    "porteavions",
+    "poste3drendu",
+    "posterelief",
+    "rafale",
+    "salle3d",
+    "sup3d",
+    "vitrages",
+    "learjet"
+   ],
+   "intro": "Le cœur du simulateur. Une animation 3D est une suite d'images fixes, recalculées sans arrêt.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "la scène",
+     "texte": "La scène contient tous les objets 3D : avion, sol, ciel, bâtiments.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_loop",
+     "quoi": "l'écran est prêt",
+     "texte": "Le navigateur appelle loop avant chaque nouvelle image.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_body",
+     "quoi": "le temps écoulé",
+     "texte": "Une image a pris du retard ? On fait plus de petits pas pour le rattraper.",
+     "preuve": "loopBody"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "m_pas",
+     "quoi": "un pas de 0,02 s",
+     "texte": "Tout le monde simulé avance d'un cran.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_world",
+     "quoi": "positions et angles",
+     "texte": "Les nombres deviennent une position dans la scène.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "La carte graphique peint l'image. Puis tout recommence.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "vol",
+   "famille": "3d",
+   "titre": "Vol : du clavier à la trajectoire",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "↑ touche enfoncée",
+   "apres": "L'avion pique, l'altitude baisse",
+   "adresses": [],
+   "modules": [
+    "axepiste",
+    "roulage",
+    "temps",
+    "autopilotes",
+    "mcp777",
+    "physique",
+    "attente"
+   ],
+   "intro": "Une touche ne déplace pas l'avion : elle change une commande, et la physique fait le reste.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_hud",
+     "quoi": "le bandeau de vol",
+     "texte": "Altitude, vitesse et cap sont affichés.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_key",
+     "quoi": "une touche",
+     "texte": "La touche est seulement notée.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_read",
+     "quoi": "KEYS : touches enfoncées",
+     "texte": "La touche devient une position du manche, entre −1 et 1.",
+     "preuve": "KEYS"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "m_forces",
+     "quoi": "position du manche",
+     "texte": "Portance, traînée, poussée et poids donnent le mouvement.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_world",
+     "quoi": "nouveaux angles",
+     "texte": "L'avion est orienté dans la scène.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_hud",
+     "quoi": "image + nombres",
+     "texte": "Le paysage bouge et les nombres changent.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "train",
+   "famille": "3d",
+   "titre": "Animation : sortir le train",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Train rentré",
+   "apres": "TRAIN SORTI",
+   "adresses": [],
+   "modules": [
+    "equipements",
+    "systemes",
+    "plafonnier"
+   ],
+   "intro": "Un bouton agit à deux endroits : dans la physique et dans l'image.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_btn",
+     "quoi": "le bouton Train",
+     "texte": "Le bouton est dans la barre du simulateur.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_gear",
+     "quoi": "clic",
+     "texte": "La fonction change une seule valeur : S.gear.",
+     "preuve": "toggleGear"
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_cd",
+     "quoi": "S.gear = vrai",
+     "texte": "Au pas suivant, la physique voit le train sorti : l'avion freine.",
+     "preuve": "gear"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_vis",
+     "quoi": "S.gear = vrai",
+     "texte": "L'image lit la même valeur : les roues deviennent visibles.",
+     "preuve": "gear"
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "Le train apparaît sous l'avion.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "camera",
+   "famille": "3d",
+   "titre": "3D : tourner autour de l'avion",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Glisse le doigt",
+   "apres": "L'avion vu d'un autre côté",
+   "adresses": [],
+   "modules": [
+    "tete",
+    "vuesol",
+    "oeil",
+    "inspection",
+    "transition"
+   ],
+   "intro": "Ce n'est pas l'avion qui tourne, c'est la caméra.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_view",
+     "quoi": "la vue choisie",
+     "texte": "Extérieur, poste, cabine : une variable décide.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_drag",
+     "quoi": "le doigt glisse",
+     "texte": "La distance parcourue devient un angle.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_doux",
+     "quoi": "l'angle voulu",
+     "texte": "Le mouvement est adouci, image après image.",
+     "preuve": "L.zoom"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_cam",
+     "quoi": "l'angle du moment",
+     "texte": "La caméra est placée, puis dirigée vers l'avion.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "La même scène, vue d'ailleurs.",
+     "preuve": "camera"
+    }
+   ]
+  },
+  {
+   "id": "cadrans",
+   "famille": "3d",
+   "titre": "Écrans du cockpit : l'horizon",
+   "zones": {
+    "F": "Tableau de bord",
+    "B": "Données de vol",
+    "D": "Canvas 2D"
+   },
+   "ecran": "cadran",
+   "avant": "Ailes à plat",
+   "apres": "L'horizon s'incline",
+   "adresses": [],
+   "modules": [
+    "planche2d",
+    "instruments",
+    "mcdu",
+    "rendu2d"
+   ],
+   "intro": "Les écrans ne sont pas des images : ils sont dessinés en direct.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_ck",
+     "quoi": "la planche de bord",
+     "texte": "Une surface de dessin (canvas) en bas de l'écran.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_ck",
+     "quoi": "une nouvelle image",
+     "texte": "Toute la planche est redessinée.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_aff",
+     "quoi": "les données de l'avion (ad)",
+     "texte": "airdata() lit l'état du vol : inclinaison, assiette, vitesse.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_pfd",
+     "quoi": "inclinaison, assiette",
+     "texte": "La feuille de dessin est tournée puis décalée.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_pfd2",
+     "quoi": "ciel bleu, terre brune",
+     "texte": "Deux rectangles suffisent à faire un horizon.",
+     "preuve": "off"
+    }
+   ]
+  },
+  {
+   "id": "journuit",
+   "famille": "3d",
+   "titre": "3D : le jour et la nuit",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "☀ Jour",
+   "apres": "☾ Nuit, villes éclairées",
+   "adresses": [],
+   "modules": [
+    "ciel3d",
+    "relief",
+    "carte"
+   ],
+   "intro": "On change l'heure, et toute la lumière suit.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_dn",
+     "quoi": "le bouton Jour / Nuit",
+     "texte": "Un bouton de la barre.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_dn",
+     "quoi": "clic",
+     "texte": "L'heure du simulateur est avancée.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_sun",
+     "quoi": "l'heure (simMs)",
+     "texte": "L'heure donne la direction du soleil.",
+     "preuve": "simMs"
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "m_lum",
+     "quoi": "direction du soleil",
+     "texte": "La lampe de la scène est déplacée.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "m_shad",
+     "quoi": "sunDir",
+     "texte": "La carte graphique reçoit la direction et choisit, point par point, jour ou nuit.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "La nuit tombe.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "terrain",
+   "famille": "3d",
+   "titre": "3D : le relief sous l'avion",
+   "zones": {
+    "F": "Moteur",
+    "B": "Coordonnées",
+    "D": "Images de relief"
+   },
+   "ecran": "3d",
+   "avant": "Sol plat",
+   "apres": "Montagnes et vallées",
+   "adresses": [],
+   "modules": [
+    "atmos",
+    "champ"
+   ],
+   "intro": "Une image dont les couleurs cachent des altitudes.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "relief",
+     "quoi": "le sol",
+     "texte": "Une fonction répond : quelle altitude ici ?",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "tuile",
+     "quoi": "l'avion avance",
+     "texte": "Il change de case : il faut de nouvelles images.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "coord",
+     "quoi": "latitude, longitude",
+     "texte": "La position devient un numéro de case.",
+     "preuve": "merc"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "tuile",
+     "quoi": "numéros de case",
+     "texte": "Neuf images sont demandées, autour de l'avion.",
+     "preuve": "merc"
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "lire",
+     "quoi": "des images",
+     "texte": "Chaque couleur est convertie en mètres.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "relief",
+     "quoi": "65 536 altitudes",
+     "texte": "Le relief fin s'ajoute au relief de base.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "relief",
+     "quoi": "le terrain",
+     "texte": "Le sol prend forme.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "pluie",
+   "famille": "3d",
+   "titre": "Animation : la pluie",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Ciel gris",
+   "apres": "La pluie arrive de face",
+   "adresses": [],
+   "modules": [
+    "meteo",
+    "meteo-vis",
+    "tenue"
+   ],
+   "intro": "Des centaines de gouttes, recalculées à chaque image.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "pluie",
+     "quoi": "les gouttes, cachées",
+     "texte": "Les gouttes existent déjà ; elles sont seulement invisibles.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "w_lit",
+     "quoi": "la position de l'avion",
+     "texte": "Pleut-il ici ?",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "w_vit",
+     "quoi": "intensité, vent",
+     "texte": "La direction des gouttes dépend de la vitesse de l'avion.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "goutte",
+     "quoi": "chaque goutte",
+     "texte": "Une goutte à l'abri est écartée : il ne pleut pas dans la cabine.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "w_upd",
+     "quoi": "les nouvelles positions",
+     "texte": "Le tableau des positions est renvoyé à la carte graphique.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "La pluie tombe.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "essuie",
+   "famille": "3d",
+   "titre": "Animation : l'essuie-glace",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Gouttes sur la vitre",
+   "apres": "Le balai passe, la vitre est nette",
+   "adresses": [],
+   "modules": [
+    "meteo3d"
+   ],
+   "intro": "Un aller-retour fluide, avec une seule formule.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "w_des",
+     "quoi": "le pare-brise",
+     "texte": "Les balais sont dessinés sur la vitre.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "w_cmd",
+     "quoi": "l'interrupteur : lent ou rapide",
+     "texte": "Le code lit la position de l'interrupteur.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "w_ess",
+     "quoi": "la cadence",
+     "texte": "Le temps qui passe devient un angle.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "w_eff",
+     "quoi": "l'angle du balai",
+     "texte": "Les gouttes balayées sont supprimées.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "w_des",
+     "quoi": "balais et gouttes",
+     "texte": "La vitre est redessinée.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "La vue redevient claire.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "personnages",
+   "famille": "3d",
+   "titre": "Animation : un personnage marche",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Debout, immobile",
+   "apres": "Il marche vers la porte",
+   "adresses": [],
+   "modules": [
+    "humains",
+    "corps",
+    "apparence",
+    "embarquement",
+    "cabembarq",
+    "marche",
+    "collisions",
+    "sol",
+    "tourAvion",
+    "vieabord",
+    "securite",
+    "dialogue"
+   ],
+   "intro": "Un squelette bouge, et le corps suit.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "p_glb",
+     "quoi": "un modèle 3D",
+     "texte": "Le personnage est chargé une fois, puis copié.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "p_play",
+     "quoi": "l'ordre : « marche »",
+     "texte": "On demande une animation par son nom.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "p_fade",
+     "quoi": "l'animation choisie",
+     "texte": "Passage en fondu : pas de saut.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "p_upd",
+     "quoi": "le temps écoulé",
+     "texte": "Chaque os tourne un peu.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "p_corps",
+     "quoi": "la pose",
+     "texte": "La pose est contrôlée, puis envoyée au dessin.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "m_rend",
+     "quoi": "les points de l'image",
+     "texte": "Le personnage avance.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "sonmoteur",
+   "famille": "son",
+   "titre": "Son : le moteur accélère",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Haut-parleur"
+   },
+   "ecran": "son",
+   "avant": "Manette au ralenti",
+   "apres": "Le son monte dans les aigus",
+   "adresses": [],
+   "modules": [
+    "son",
+    "ambiance"
+   ],
+   "intro": "Aucun fichier audio : le son est calculé, comme sur un synthétiseur.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "s_unl",
+     "quoi": "le simulateur muet",
+     "texte": "Le son attend le premier toucher de l'écran.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "s_osc",
+     "quoi": "premier toucher",
+     "texte": "Les générateurs de son sont créés.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "s_n1",
+     "quoi": "position de la manette",
+     "texte": "Le régime suit la manette avec un retard, comme un vrai réacteur.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "s_set",
+     "quoi": "le régime n1",
+     "texte": "Le régime règle la hauteur et le volume.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "s_duck",
+     "quoi": "volume mesuré",
+     "texte": "Quelqu'un parle ? Le moteur s'efface.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "s_duck",
+     "quoi": "son mélangé",
+     "texte": "Tu entends le moteur, et tu comprends la voix.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "voix",
+   "famille": "son",
+   "titre": "Voix : une annonce en cabine",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Haut-parleur"
+   },
+   "ecran": "son",
+   "avant": "Ding !",
+   "apres": "Voix + sous-titre",
+   "adresses": [],
+   "modules": [
+    "conversations",
+    "narration",
+    "radio",
+    "soustitres",
+    "equipage"
+   ],
+   "intro": "Le navigateur sait lire un texte à voix haute.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "o_sub",
+     "quoi": "la place du sous-titre",
+     "texte": "Chaque voix a son texte à l'écran.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "o_call",
+     "quoi": "l'étape du vol",
+     "texte": "Le moteur du vol déclenche l'annonce.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "o_role",
+     "quoi": "le rôle : PNC",
+     "texte": "Chaque rôle a sa voix.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "o_say",
+     "quoi": "texte + réglages",
+     "texte": "Le texte est confié au navigateur.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "o_sub",
+     "quoi": "la voix",
+     "texte": "Tu entends et tu lis la même phrase.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "theme",
+   "famille": "interface",
+   "titre": "Interface : changer de thème",
+   "zones": {
+    "F": "Page du site",
+    "B": "Simulateur",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "cartes",
+   "avant": "Thème 1",
+   "apres": "Thème 2 : acier, orange, cyan",
+   "adresses": [],
+   "modules": [
+    "themes",
+    "theme",
+    "fenetres",
+    "mobile",
+    "stabilite",
+    "bulles",
+    "menubar",
+    "fiche"
+   ],
+   "intro": "Un seul attribut change toute l'apparence du site.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "t_btn",
+     "quoi": "les boutons 1 et 2",
+     "texte": "Dans l'en-tête du site.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "t_ls",
+     "quoi": "le thème choisi",
+     "texte": "useEffect réagit au changement de d.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "D",
+     "bloc": "t_ls",
+     "quoi": "la clé cs-design",
+     "texte": "Mémorisé : le thème revient à la prochaine visite.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "t_app",
+     "quoi": "enregistré",
+     "texte": "L'attribut data-design est posé sur la page.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "t_sim",
+     "quoi": "le nom du thème",
+     "texte": "Le simulateur ouvert est prévenu lui aussi.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "t_mot",
+     "quoi": "nouvelles classes CSS",
+     "texte": "Le site et le simulateur changent ensemble.",
+     "preuve": "apply"
+    }
+   ]
+  },
+  {
+   "id": "langue",
+   "famille": "interface",
+   "titre": "Interface : changer de langue",
+   "zones": {
+    "F": "Frontend",
+    "B": "Dictionnaires"
+   },
+   "ecran": "texte",
+   "avant": "🇫🇷 Simulateur",
+   "apres": "🇬🇧 Simulator",
+   "adresses": [],
+   "modules": [],
+   "intro": "Le code ne contient pas les phrases : il contient des clés.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "g_btn",
+     "quoi": "les drapeaux",
+     "texte": "Le sélecteur de langue est présent sur toutes les pages.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "g_set",
+     "quoi": "la langue choisie",
+     "texte": "Tous les composants abonnés sont prévenus.",
+     "preuve": "setLang"
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "g_t",
+     "quoi": "une clé, par exemple nav.cours",
+     "texte": "Le dictionnaire de la langue donne la phrase.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "g_t",
+     "quoi": "le texte traduit",
+     "texte": "La page se redessine dans la nouvelle langue.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "pleinecran",
+   "famille": "interface",
+   "titre": "Site et simulateur se parlent",
+   "zones": {
+    "F": "Page du site",
+    "B": "Simulateur"
+   },
+   "ecran": "3d",
+   "avant": "⛶ Plein écran",
+   "apres": "Tout l'écran",
+   "adresses": [],
+   "modules": [
+    "pleinecran"
+   ],
+   "intro": "Deux pages séparées s'envoient des messages.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "fs_btn",
+     "quoi": "le bouton",
+     "texte": "Il est dans le simulateur, donc dans l'iframe.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "fs_btn",
+     "quoi": "clic",
+     "texte": "Le simulateur demande au lieu d'agir.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "fs_msg",
+     "quoi": "message « ps-fs »",
+     "texte": "Le site vérifie l'expéditeur, puis agrandit toute la page.",
+     "preuve": "ps-fs"
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "fs_ret",
+     "quoi": "message « ps-fs-state »",
+     "texte": "Le site confirme.",
+     "preuve": "ps-fs"
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "fs_lab",
+     "quoi": "nouvel état",
+     "texte": "Le bouton change de texte.",
+     "preuve": "ps-fs-state"
+    }
+   ]
+  },
+  {
+   "id": "guide",
+   "famille": "interface",
+   "titre": "Le guide : valider une étape",
+   "zones": {
+    "F": "Commande",
+    "B": "Guide"
+   },
+   "ecran": "liste",
+   "avant": "☐ Train sorti",
+   "apres": "☑ Étape validée",
+   "adresses": [],
+   "modules": [
+    "etapes"
+   ],
+   "intro": "Le guide ne te croit pas sur parole : il regarde l'état de l'avion.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_guidr",
+     "quoi": "le panneau du guide",
+     "texte": "Il montre l'étape en cours et ses points à vérifier.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "m_gear",
+     "quoi": "action du pilote",
+     "texte": "Tu agis dans le cockpit, pas dans le guide.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "m_guide",
+     "quoi": "nouvel état",
+     "texte": "Chaque vérification est rejouée environ cinq fois par seconde.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "m_guidr",
+     "quoi": "étape validée",
+     "texte": "Si une réponse a changé, le panneau est redessiné.",
+     "preuve": "renderGuide"
+    }
+   ]
+  },
+  {
+   "id": "boitenoire",
+   "famille": "donnees",
+   "titre": "La boîte noire : garder un vol",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Base de données"
+   },
+   "ecran": "liste",
+   "avant": "Vol en cours",
+   "apres": "Le vol est dans ton historique",
+   "adresses": [],
+   "modules": [
+    "enquete",
+    "ecole"
+   ],
+   "intro": "Le simulateur aussi parle au backend et à la base de données.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "m_hud",
+     "quoi": "le vol",
+     "texte": "Le vol se déroule à l'écran.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "b_vol",
+     "quoi": "début ou fin du vol",
+     "texte": "Le vol reçoit un identifiant unique et une date.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "b_app",
+     "quoi": "PUT /api/v1/flights/…",
+     "texte": "Même serveur que le site, même cookie de session.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "b_srv",
+     "quoi": "l'identifiant du vol",
+     "texte": "Le serveur vérifie que ce vol est bien le tien.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "b_db",
+     "quoi": "une ligne dans flight_log",
+     "texte": "Le vol est enregistré.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "B",
+     "bloc": "b_list",
+     "quoi": "les vols enregistrés",
+     "texte": "Une autre adresse permet de les relire.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "b_app",
+     "quoi": "réponse JSON",
+     "texte": "Sans réseau, le vol reste sur l'appareil.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "b_vol",
+     "quoi": "l'historique",
+     "texte": "Tes vols sont retrouvables.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "csv",
+   "famille": "donnees",
+   "titre": "Documents : exporter en CSV",
+   "zones": {
+    "F": "Commande",
+    "B": "Fabrication",
+    "D": "Téléchargements"
+   },
+   "ecran": "liste",
+   "avant": "⬇ CSV",
+   "apres": "Le fichier est téléchargé",
+   "adresses": [],
+   "modules": [],
+   "intro": "Créer un fichier sans serveur.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "x_btn",
+     "quoi": "deux boutons",
+     "texte": "Ajoutés à chaque document du dossier de vol.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "x_clic",
+     "quoi": "clic",
+     "texte": "Le code lit quel bouton a été touché.",
+     "preuve": "data-xp"
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "x_csv",
+     "quoi": "le tableau affiché",
+     "texte": "Les cases deviennent des lignes de texte.",
+     "preuve": "csv"
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "x_csv",
+     "quoi": "un fichier .csv",
+     "texte": "Un Blob est un fichier fabriqué en mémoire.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "x_btn",
+     "quoi": "téléchargement",
+     "texte": "Il s'ouvre dans un tableur.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "atelier",
+   "famille": "donnees",
+   "titre": "Atelier : un schéma vivant",
+   "zones": {
+    "F": "Commande",
+    "B": "Systèmes simulés",
+    "D": "Schéma SVG"
+   },
+   "ecran": "cadran",
+   "avant": "Batterie : OFF",
+   "apres": "Le circuit s'allume",
+   "adresses": [],
+   "modules": [
+    "ateliervol",
+    "dureereelle",
+    "posteatelier",
+    "radiographie",
+    "rafaleatelier",
+    "scanner"
+   ],
+   "intro": "Le même principe que le vol : un état, un calcul, un dessin.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "a_btn",
+     "quoi": "les commandes",
+     "texte": "Chaque commande de l'atelier vient d'une liste.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "a_btn",
+     "quoi": "interrupteur touché",
+     "texte": "L'état S change.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "a_loop",
+     "quoi": "l'état S",
+     "texte": "Les circuits sont recalculés.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "D",
+     "bloc": "a_page",
+     "quoi": "résultat du calcul",
+     "texte": "Le schéma n'est remplacé que s'il a changé.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "E",
+     "bloc": "a_btn",
+     "quoi": "voyants et couleurs",
+     "texte": "Les voyants suivent.",
+     "preuve": null
     }
    ]
   }
