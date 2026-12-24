@@ -705,6 +705,7 @@ html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); te
 
 
 /* vidéo d'entrée du hero (24/12/2026) */
+.entree-hero { padding-bottom: 0; }
 .intro-video { margin: 0 0 22px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #05080c; position: relative; }
 .intro-video video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 70vh; object-fit: cover; background: #05080c; }
 .intro-video figcaption { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }

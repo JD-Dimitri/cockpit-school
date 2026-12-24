@@ -2,11 +2,14 @@
 // Hors connexion, la présentation publique (création de compte, connexion) reste en tête.
 import { useUser } from '../auth';
 import { Welcome } from './Welcome';
+import { IntroVideo } from '../components/IntroVideo';
 
 export function Entree() {
   const user = useUser();
   return (
     <>
+      {/* vidéo d'entrée (24/12/2026) : en tête de la page ENTRÉE, connecté ou non */}
+      <div className="page entree-hero"><IntroVideo /></div>
       {user === null && <Welcome />}
       <section className="page entree">
         <p className="wp-kicker">Cockpit School · Entrée</p>
