@@ -13,10 +13,24 @@
  *  Choix par le bouton « 🎨 Thème » de la barre, mémorisé sur l'appareil (localStorage « ps-theme2 »). État : window.__PS_THEMES__. */
 export const THEMES_EXT = String.raw`(function(){
 if (window.__PS_THEMES__) return;
-var TH = window.__PS_THEMES__ = { cur: 'luxe', list: ['luxe', 'grade', 'militaire', 'clair'], names: { luxe: 'Cockpit de luxe', grade: 'Pilote gradé', militaire: 'Militaire (Rafale)', clair: 'Clair' } };
+var TH = window.__PS_THEMES__ = { cur: 'luxe', list: ['luxe', 'hud', 'grade', 'militaire', 'clair'], names: { luxe: 'Cockpit de luxe (thème 1)', hud: 'HUD acier, orange et cyan (thème 2)', grade: 'Pilote gradé', militaire: 'Militaire (Rafale)', clair: 'Clair' } };
 var CAMO = 'radial-gradient(ellipse 38px 22px at 18% 30%,#4b5320 60%,transparent 62%),radial-gradient(ellipse 30px 18px at 72% 22%,#2f2a1d 60%,transparent 62%),radial-gradient(ellipse 44px 20px at 55% 78%,#6b5a3a 60%,transparent 62%),radial-gradient(ellipse 26px 16px at 88% 70%,#1d2316 60%,transparent 62%),radial-gradient(ellipse 34px 14px at 30% 85%,#2f2a1d 60%,transparent 62%),#56603a';
 var css = document.createElement('style'); css.id = 'ps-themes';
 css.textContent = [
+/* ---------- thème 2 « HUD » (auteur, 24/12/2026 15:30) : acier anthracite, liserés cyan lumineux, accents orange, coins chanfreinés ---------- */
+'body.th-hud{--bg:#0b0d10;--pan:#171a1ef2;--line:#2b3a40;--tx:#e9eef2;--mut:#9aa7b0;--acc:#ff8a2a;--acc2:#ff8a2a;--gold:#2fd6e8}',
+'body.th-hud .panel,body.th-hud #guide,body.th-hud #hud{background:linear-gradient(180deg,rgba(47,214,232,.05),transparent 40%),linear-gradient(180deg,#1d2125f2,#121518f2);border:1px solid rgba(47,214,232,.55);border-radius:0;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 18px rgba(47,214,232,.10)}',
+'body.th-hud button,body.th-hud select{background:linear-gradient(180deg,#23282d,#15181b);color:#e9eef2;border:1px solid rgba(47,214,232,.55);border-radius:3px;box-shadow:inset 0 0 10px rgba(47,214,232,.10);text-shadow:none}',
+'body.th-hud button:hover{border-color:#ff8a2a;box-shadow:0 0 10px rgba(255,138,42,.35)}',
+'body.th-hud button.on{background:linear-gradient(180deg,#ffa24a,#e0661c);border-color:#ffc27f;color:#fff;box-shadow:0 0 12px rgba(255,138,42,.55)}',
+'body.th-hud .lbl{color:#2fd6e8}body.th-hud .num,body.th-hud #hud .v{color:#ff9d45;text-shadow:0 0 6px rgba(255,138,42,.45)}',
+'body.th-hud #menu{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.12),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(255,138,42,.10),transparent 50%),#0b0d10}',
+'body.th-hud #menu h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}body.th-hud #menu h1 b{-webkit-text-fill-color:#ff8a2a;color:#ff8a2a}body.th-hud #menu h2{color:#2fd6e8;border-bottom-color:rgba(255,138,42,.6)}',
+'body.th-hud .card{background:linear-gradient(180deg,#1d2125,#121518);border:1px solid rgba(47,214,232,.5);border-radius:0;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px)}',
+'body.th-hud .card.on{border-color:#ff8a2a;box-shadow:inset 0 0 0 1px #ff8a2a,0 0 12px rgba(255,138,42,.35)}body.th-hud .card .k{color:#2fd6e8}',
+'body.th-hud #ps-start{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.14),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(255,138,42,.12),transparent 50%),#0b0d10!important}',
+'body.th-hud #ps-start h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}body.th-hud #ps-start h1 b{-webkit-text-fill-color:#ff8a2a;color:#ff8a2a;text-shadow:0 0 14px rgba(255,138,42,.55)}',
+'body.th-hud #ps-start button,body.th-hud #go{background:linear-gradient(180deg,#ffa24a,#e0661c)!important;border:1px solid #ffc27f!important;color:#fff!important;border-radius:3px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);box-shadow:0 0 16px rgba(255,138,42,.55)!important}',
 /* ---------- militaire ---------- */
 'body.th-mil{--tx:#e8dfc2;--mut:#bfb48f;--acc:#a8b84a;--acc2:#8f9c3c;--gold:#c9b98a;--line:#3d3a28}',
 'body.th-mil .panel,body.th-mil #guide,body.th-mil #hud{background:linear-gradient(rgba(20,22,14,.55),rgba(20,22,14,.72)),' + CAMO + ';background-size:auto,120px 90px;border:1px solid #1a1c12;box-shadow:inset 0 0 0 1px rgba(201,185,138,.35),0 6px 18px rgba(0,0,0,.6)}',
@@ -78,7 +92,7 @@ css.textContent = [
 ].join('');
 document.head.appendChild(css);
 function allowed(t){ return t !== 'militaire' || (typeof ACK !== 'undefined' && ACK === 'rafale'); }
-function apply(t, save){ if (!allowed(t)) t = 'luxe'; TH.cur = t; document.body.classList.toggle('th-mil', t === 'militaire'); document.body.classList.toggle('th-grade', t === 'grade'); document.body.classList.toggle('th-clair', t === 'clair');
+function apply(t, save){ if (!allowed(t)) t = 'luxe'; TH.cur = t; document.body.classList.toggle('th-mil', t === 'militaire'); document.body.classList.toggle('th-grade', t === 'grade'); document.body.classList.toggle('th-clair', t === 'clair'); document.body.classList.toggle('th-hud', t === 'hud');
   if (save) { try { localStorage.setItem('ps-theme2', t); } catch (e) {} } var b = document.getElementById('b-theme'); if (b) b.textContent = '🎨 ' + (t === 'luxe' ? 'Thème' : TH.names[t]); try { guard(); } catch (e) {} }
 TH.apply = function(t){ apply(t, true); };
 /* garde de contraste (thème « pilote gradé ») : texte clair sur fond sombre, foncé sur fond clair */

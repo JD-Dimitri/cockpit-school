@@ -18,7 +18,7 @@ export function applyUi(u: Ui) {
   try {
     const cur = localStorage.getItem('ps-theme2') || 'luxe';
     if (u === 'clair') { if (cur !== 'clair') localStorage.setItem(PREV, cur); simTheme = 'clair'; }
-    else simTheme = cur === 'clair' ? (localStorage.getItem(PREV) || 'luxe') : cur;
+    else simTheme = localStorage.getItem('cs-design') === '2' ? 'hud' : cur === 'clair' ? (localStorage.getItem(PREV) || 'luxe') : cur === 'hud' ? 'luxe' : cur;  /* thème 2 (24/12/2026) : « hud » dans le simulateur */
     localStorage.setItem('ps-theme2', simTheme);
   } catch { /* stockage indisponible : thème de la session seulement */ }
   document.querySelectorAll('iframe').forEach((f) => { try { (f.contentWindow as any)?.__PS_THEMES__?.apply(simTheme); } catch { /* cadre d'une autre origine */ } });

@@ -1,4 +1,5 @@
 import { ThemeToggle } from './components/ThemeToggle';
+import { DesignToggle } from './components/DesignToggle';
 import './prefs';
 import { useEffect, useState, type JSX } from 'react';
 import { Home } from './pages/Home';
@@ -111,13 +112,17 @@ export function App() {
         <a className="brand" href="#/">
           <span className="mark" aria-hidden="true">✈</span>
           <span className="brand-name">COCKPIT <em>SCHOOL</em></span>
+          {/* sous-titre affiché par le thème 2 seulement */}
+          <span className="brand-sub" aria-hidden="true">PLANE SIMULATOR</span>
         </a>
         {/* interrupteur de thème (auteur, 22/12/2026) : sur PC à gauche du menu ; sur téléphone dans le panneau du menu, « ☰ » à gauche, le nom au centre sur deux lignes, le drapeau à droite */}
         <ThemeToggle />
+        <DesignToggle />
         <button type="button" className="nav-burger" aria-expanded={navOpen} aria-controls="nav-main" onClick={() => setNavOpen(!navOpen)}>{navOpen ? '✕' : '☰'} Menu</button>
         <nav id="nav-main" className={navOpen ? 'open' : ''} aria-label={t('nav.aria')} onClick={() => setNavOpen(false)}>
           {/* téléphone (auteur, 22/12/2026 22:13) : l'interrupteur de thème est dans le panneau du menu */}
           <ThemeToggle className="ui-in-nav" />
+          <DesignToggle className="ui-in-nav" />
           {user
             ? ROUTES.map((x) => (
                 <a key={x.path} href={'#/' + x.path} aria-current={x.path === route.path && !hidden ? 'page' : undefined}>

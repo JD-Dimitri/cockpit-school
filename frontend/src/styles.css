@@ -617,3 +617,88 @@ html.sim-vol .demo-bandeau{padding:3px 10px;font-size:11px;opacity:.85}
 .mod-dev>summary{cursor:pointer;padding:12px 0;font:600 19px/1.3 var(--cond);letter-spacing:.04em;list-style-position:inside}
 .mod-dev[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 .mod-dev-l{text-align:right;font-size:14px}
+
+/* ===================== Bascule de thème 1 / 2 (24/12/2026) ===================== */
+.design-toggle { display: flex; align-items: center; gap: 0; height: 24px; margin-left: 6px; border: 1px solid rgba(255,255,255,.25); border-radius: 6px; overflow: hidden; background: var(--panel); }
+.design-toggle button { min-height: 0; height: 22px; width: 24px; padding: 0; margin: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--mute); font: 700 13px var(--cond); letter-spacing: 0; text-shadow: none; cursor: pointer; }
+.design-toggle button + button { border-left: 1px solid rgba(255,255,255,.18); }
+.design-toggle button.on { background: var(--acc); color: #fff; }
+.design-toggle button:focus-visible { outline: 2px solid var(--cy); outline-offset: -2px; }
+@media print { .design-toggle { display: none; } }
+@media (max-width: 760px) { .top > .design-toggle { display: none; } }
+.brand-sub { display: none; }
+
+/* ---------- Thème 2 « HUD » : acier anthracite, titre chromé, orange et cyan lumineux (images de l'auteur, 24/12/2026) ---------- */
+html[data-design='hud']:not([data-ui='clair']) {
+  --bg: #0b0d10; --panel: #171a1e; --line: #2b3a40; --text: #e9eef2; --mute: #9aa7b0;
+  --acc: #ff8a2a; --am: #ffb347; --gold: #ff8a2a; --cy: #2fd6e8;
+  --hud-o: #ff8a2a; --hud-c: #2fd6e8;
+  --chrome: linear-gradient(180deg, #ffffff 0%, #d9dee2 38%, #8e979e 52%, #c9cfd4 70%, #f4f6f8 100%);
+  --cut: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+}
+html[data-design='hud']:not([data-ui='clair']), html[data-design='hud']:not([data-ui='clair']) body {
+  background: radial-gradient(ellipse at 50% -15%, rgba(47,214,232,.10), transparent 55%), radial-gradient(ellipse at 85% 110%, rgba(255,138,42,.10), transparent 50%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.015) 0 1px, transparent 1px 3px), #0b0d10;
+}
+html[data-design='hud']:not([data-ui='clair']) .top {
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px), linear-gradient(180deg, #2c3136 0%, #1b1f23 60%, #121518 100%);
+  border-bottom: 1px solid var(--hud-c); box-shadow: 0 1px 0 rgba(47,214,232,.35), 0 0 18px rgba(47,214,232,.18), inset 0 -3px 0 rgba(0,0,0,.35);
+}
+html[data-design='hud']:not([data-ui='clair']) .brand { position: relative; }
+html[data-design='hud']:not([data-ui='clair']) .brand-name, html[data-design='hud']:not([data-ui='clair']) .brand-name em {
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 1px 0 rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(255,255,255,.08)); font-weight: 800; letter-spacing: .08em;
+}
+html[data-design='hud']:not([data-ui='clair']) .brand-sub { display: block; font: 700 10px/1 var(--cond); letter-spacing: .32em; color: var(--hud-o); text-shadow: 0 0 8px rgba(255,138,42,.6); white-space: nowrap; }
+html[data-design='hud']:not([data-ui='clair']) .top .brand { flex-wrap: wrap; }
+@media (min-width: 761px) { html[data-design='hud']:not([data-ui='clair']) .brand-sub { position: absolute; left: 34px; bottom: -11px; } }
+@media (max-width: 760px) { html[data-design='hud']:not([data-ui='clair']) .top .brand { flex-direction: column; gap: 1px; } html[data-design='hud']:not([data-ui='clair']) .brand-sub { font-size: 8px; letter-spacing: .24em; } }
+html[data-design='hud']:not([data-ui='clair']) .mark {
+  display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #e9eef2;
+  border: 2px solid var(--hud-o); box-shadow: 0 0 8px rgba(255,138,42,.7), inset 0 0 6px rgba(47,214,232,.7); background: radial-gradient(circle, rgba(47,214,232,.22), transparent 70%);
+}
+html[data-design='hud']:not([data-ui='clair']) .top nav a {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; color: #cfd8de; border-bottom: 3px solid transparent; text-shadow: none;
+}
+html[data-design='hud']:not([data-ui='clair']) .top nav a[aria-current='page'], html[data-design='hud']:not([data-ui='clair']) .top nav a:hover {
+  color: #fff; border-bottom-color: var(--hud-o); box-shadow: 0 6px 10px -6px rgba(255,138,42,.9);
+}
+@media (max-width: 760px) { html[data-design='hud']:not([data-ui='clair']) .top nav { background: #15181c; border-color: var(--hud-c); box-shadow: 0 0 16px rgba(47,214,232,.25); } }
+html[data-design='hud']:not([data-ui='clair']) .card, html[data-design='hud']:not([data-ui='clair']) .ac, html[data-design='hud']:not([data-ui='clair']) .pc-k > a,
+html[data-design='hud']:not([data-ui='clair']) .kv, html[data-design='hud']:not([data-ui='clair']) .tbl, html[data-design='hud']:not([data-ui='clair']) .quiz fieldset, html[data-design='hud']:not([data-ui='clair']) .mod-dev {
+  background: linear-gradient(180deg, rgba(47,214,232,.05), transparent 40%), linear-gradient(180deg, #1d2125, #121518); border: 0; border-radius: 0; clip-path: var(--cut);
+  box-shadow: inset 0 0 0 1px rgba(47,214,232,.55), inset 0 0 18px rgba(47,214,232,.08);
+}
+html[data-design='hud']:not([data-ui='clair']) .card:hover, html[data-design='hud']:not([data-ui='clair']) .pc-k > a:hover {
+  box-shadow: inset 0 0 0 1px var(--hud-c), inset 0 0 22px rgba(47,214,232,.22);
+}
+html[data-design='hud']:not([data-ui='clair']) .card small { color: var(--hud-c); }
+html[data-design='hud']:not([data-ui='clair']) h1, html[data-design='hud']:not([data-ui='clair']) .titlebar h1 {
+  background: var(--chrome); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(0,0,0,.9)); text-transform: uppercase; letter-spacing: .06em;
+}
+html[data-design='hud']:not([data-ui='clair']) h2, html[data-design='hud']:not([data-ui='clair']) .titlebar h2 { color: #e9eef2; text-shadow: none; }
+html[data-design='hud']:not([data-ui='clair']) .pc-rub > h2, html[data-design='hud']:not([data-ui='clair']) .wp-kicker { color: var(--hud-c); text-shadow: 0 0 8px rgba(47,214,232,.45); }
+html[data-design='hud']:not([data-ui='clair']) .pc-rub > h2::after { content: ''; display: block; height: 2px; margin-top: 4px; background: linear-gradient(90deg, var(--hud-o), rgba(255,138,42,0) 60%); }
+html[data-design='hud']:not([data-ui='clair']) .btn, html[data-design='hud']:not([data-ui='clair']) .pc-b, html[data-design='hud']:not([data-ui='clair']) .demo-cta .btn {
+  background: linear-gradient(180deg, #ffa24a, #e0661c); color: #fff; border: 1px solid #ffc27f; border-radius: 4px; clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  box-shadow: 0 0 16px rgba(255,138,42,.55), inset 0 1px 0 rgba(255,255,255,.35); text-shadow: 0 1px 0 rgba(0,0,0,.4);
+}
+html[data-design='hud']:not([data-ui='clair']) button:not(.design-toggle button):not(.ui-toggle):not(.lang-toggle button) {
+  background: linear-gradient(180deg, #23282d, #15181b); color: #e9eef2; border: 1px solid rgba(47,214,232,.55); border-radius: 3px; box-shadow: inset 0 0 10px rgba(47,214,232,.10); text-shadow: none;
+}
+html[data-design='hud']:not([data-ui='clair']) button:not(.design-toggle button):not(.ui-toggle):hover { border-color: var(--hud-o); box-shadow: 0 0 10px rgba(255,138,42,.35); }
+html[data-design='hud']:not([data-ui='clair']) .mat-o a, html[data-design='hud']:not([data-ui='clair']) .mat-o button, html[data-design='hud']:not([data-ui='clair']) .cours-o a, html[data-design='hud']:not([data-ui='clair']) .dev-o a {
+  background: linear-gradient(180deg, #23282d, #15181b); border: 0; border-radius: 0; border-bottom: 3px solid transparent; box-shadow: inset 0 0 0 1px rgba(47,214,232,.35); color: #dfe6ea;
+}
+html[data-design='hud']:not([data-ui='clair']) .mat-o a[aria-current='page'], html[data-design='hud']:not([data-ui='clair']) .mat-o a:hover, html[data-design='hud']:not([data-ui='clair']) .cours-o a[aria-current='page'], html[data-design='hud']:not([data-ui='clair']) .dev-o a[aria-current='page'] {
+  color: #fff; border-bottom-color: var(--hud-o); box-shadow: inset 0 0 0 1px rgba(47,214,232,.6), 0 6px 10px -6px rgba(255,138,42,.9);
+}
+html[data-design='hud']:not([data-ui='clair']) .foot { background: linear-gradient(180deg, #15181b, #0d0f12); border-top: 1px solid var(--hud-c); box-shadow: 0 -1px 12px rgba(47,214,232,.15); }
+html[data-design='hud']:not([data-ui='clair']) .demo-avert { border-color: var(--hud-o); background: rgba(255,138,42,.08); }
+html[data-design='hud']:not([data-ui='clair']) progress { accent-color: var(--hud-c); }
+html[data-design='hud']:not([data-ui='clair']) a { color: var(--hud-c); }
+html[data-design='hud']:not([data-ui='clair']) .card, html[data-design='hud']:not([data-ui='clair']) .card *, html[data-design='hud']:not([data-ui='clair']) .pc-k > a { color: inherit; }
+html[data-design='hud']:not([data-ui='clair']) .card b, html[data-design='hud']:not([data-ui='clair']) .pc-k b { color: #f2f6f8; }
+html[data-design='hud']:not([data-ui='clair']) .card span, html[data-design='hud']:not([data-ui='clair']) .pc-k span { color: var(--mute); }
+html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); text-shadow: 0 0 8px rgba(255,138,42,.6); }

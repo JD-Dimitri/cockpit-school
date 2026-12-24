@@ -1,10 +1,17 @@
-# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 12:45 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 16:30 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 24/12/2026 à 16:30 (Europe/Paris) — bascule de thème 1 / 2
+
+- Demande de l'auteur (24/12 15:30, vidéo et 6 images) : bouton « 1 / 2 » ; 1 = thème actuel (cockpit de luxe), 2 = thème « HUD » des images (acier anthracite, titre chromé, sous-titre « PLANE SIMULATOR » orange, liserés cyan, coins chanfreinés, onglets soulignés d'orange, boutons orange lumineux).
+- `frontend/src/components/DesignToggle.tsx` (en-tête sur PC, panneau du menu sur téléphone ; mémorisé `cs-design`), styles en fin de `styles.css` (`html[data-design='hud']`), thème moteur « hud » (`legacy-ext/themes.ts`, aussi dans le menu 🎨 du simulateur), écran « Démarrer » (`fiche.ts`). Le thème 2 est sombre : le choisir en clair repasse en sombre.
+- Vérifié : site et simulateur (écran de départ, vol A320) en thèmes 1 et 2, PC et téléphone, 0 erreur ; bascule, mémorisation au rechargement ; e2e_acces 24/24, e2e_mobile 20/20.
+- Reste : emblème circulaire de l'avion de chasse des images non repris (logo ✈ cerclé orange/cyan) ; pages de cours « papier » inchangées.
 
 ## Bilan du 24/12/2026 à 12:45 (Europe/Paris) — planche 2D, onglets des matières
 
