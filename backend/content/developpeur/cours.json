@@ -64,7 +64,7 @@
    "fonction": "charger",
    "role": "L'avion est au milieu d'un damier de 3 × 3 cases. Quand il change de case, on en demande neuf nouvelles.",
    "partiel": false,
-   "code": "function charger(N, la, lo){ if (!GEO.enLigne || navigator.onLine === false || Math.abs(la) > 80) return; var m = merc(la, lo, N.z), cx = Math.floor(m[0]), cy = Math.floor(m[1]); if (N.J && N.J.cx === cx && N.J.cy === cy || N.att && N.att.cx === cx && N.att.cy === cy || performance.now() < N.t) return;\n  var J = N.att = { cx: cx, cy: cy, t: {} }, n = 9, ko = false; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) (function(i, j){ tuile(N.z, cx + i, cy + j, function(h){ if (!h) ko = true; J.t[i + ',' + j] = h; if (--n) return; if (N.att !== J) return; N.att = null; if (ko) { N.t = performance.now() + 60000; N.ko = true; return; } N.ko = false; poser(N, J); }); })(i, j); }"
+   "code": "function charger(N, la, lo){ if (document.readyState !== 'complete' /* ne pas retarder le lancement */ || !GEO.enLigne || navigator.onLine === false || Math.abs(la) > 80) return; var m = merc(la, lo, N.z), cx = Math.floor(m[0]), cy = Math.floor(m[1]); if (N.J && N.J.cx === cx && N.J.cy === cy || N.att && N.att.cx === cx && N.att.cy === cy || performance.now() < N.t) return;\n  var J = N.att = { cx: cx, cy: cy, t: {} }, n = 9, ko = false; for (var i = -1; i < 2; i++) for (var j = -1; j < 2; j++) (function(i, j){ tuile(N.z, cx + i, cy + j, function(h){ if (!h) ko = true; J.t[i + ',' + j] = h; if (--n) return; if (N.att !== J) return; N.att = null; if (ko) { N.t = performance.now() + 60000; N.ko = true; return; } N.ko = false; poser(N, J); }); })(i, j); }"
   },
   "lire": {
    "titre": "Image → altitudes",

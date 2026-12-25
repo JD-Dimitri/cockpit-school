@@ -36,8 +36,8 @@ var CFG = {
 };
 /* avions de ligne et Learjet : le poste existant garde ses écrans, son pylône et ses manches ; on remplace ce qui manquait ou flottait (bas de planche, pieds, consoles latérales, parois, arrière) */
 var LIG = {
-  a320: { W: 1.30, fy: -1.10, rz: 1.25, zp: -1.0, yb: -0.82, fw: 2.1, cw: 0.50, gar: 0x74808b, cla: 0x8f9aa4, som: 0x23272b, tis: 0x5b6a7a, air: 1 }, a330: { W: 1.40, fy: -1.10, rz: 1.25, zp: -1.0, yb: -0.82, fw: 2.1, cw: 0.52, gar: 0x74808b, cla: 0x8f9aa4, som: 0x23272b, tis: 0x5b6a7a, air: 1 },
-  a350: { W: 1.40, fy: -1.10, rz: 1.25, zp: -1.02, yb: -0.97, fw: 2.3, cw: 0.52, gar: 0x78838e, cla: 0x98a3ad, som: 0x24282c, tis: 0x56657a, air: 1 }, b777: { W: 1.45, fy: -1.10, rz: 1.25, zp: -1.02, yb: -0.84, fw: 2.4, cw: 0.44, gar: 0x7a7063, cla: 0x968b7c, som: 0x2a2622, tis: 0x6b6256 },
+  a320: { W: 1.30, fy: -1.10, rz: 1.25, zp: -1.0, yb: -0.82, fw: 2.1, cw: 0.50, gar: 0x74808b, cla: 0x8f9aa4, som: 0x23272b, tis: 0x5b6a7a, air: 1 }, a330: { W: 1.40, fy: -1.10, rz: 1.25, zp: -1.0, yb: -0.82, fw: 2.1, cw: 0.58, gar: 0x74808b, cla: 0x8f9aa4, som: 0x23272b, tis: 0x5b6a7a, air: 1 },
+  a350: { W: 1.40, fy: -1.10, rz: 1.25, zp: -1.02, yb: -0.97, fw: 2.3, cw: 0.58, gar: 0x78838e, cla: 0x98a3ad, som: 0x24282c, tis: 0x56657a, air: 1 }, b777: { W: 1.45, fy: -1.10, rz: 1.25, zp: -1.02, yb: -0.84, fw: 2.4, cw: 0.44, gar: 0x7a7063, cla: 0x968b7c, som: 0x2a2622, tis: 0x6b6256 },
   lj60: { W: 0.85, fy: -0.96, rz: 0.95, zp: -0.90, yb: -0.72, fw: 1.42, cw: 0.22, gar: 0x8a7f6e, cla: 0xa89c88, som: 0x26231f, tis: 0x5a4d40 }
 };
 /* ---------- matières : une seule géométrie, lumière cuite dans les sommets (dessus clair, dessous sombre, ombre vers le plancher) ---------- */

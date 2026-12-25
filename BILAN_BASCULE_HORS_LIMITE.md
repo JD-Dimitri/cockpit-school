@@ -1,10 +1,23 @@
-# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 20:15 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, soirée (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 25/12/2026, 20:15 → fin de soirée (Europe/Paris) — postes de pilotage réels, tuyères, passerelle, monde entier
+
+- **Postes** (`helicos.ts`, nouveau) : H125, R44, S-76 et Cessna 172 refaits en entier (cellule, vitres basses, palonniers, cyclique, collectif, cyclique central en T du R44, manettes du plafond, manches en U) ; Rafale : nez, perche, rebord et arceau de verrière, cuve, consoles, siège, seconde place, épine et ailes ; A320, A330, A350, 777, Learjet : bas de planche, palonniers, consoles latérales qui portent le mini-manche, parois, porte et armoires. Les commandes suivent la simulation. Cotes [ESTIMÉ] d'après photographies publiques. L'ancien poste reste pour la vue par les vitres et les zones cliquables.
+- **Rafale** (`rafale.ts`) : tuyères M88 fermées (volets, chemise, accroche-flamme, turbine) ; le disque du fond regardait vers l'avant, on voyait au travers. Flamme remise dans le bon sens.
+- **Cessna** : pare-brise, vitres et filets de couleur à l'extérieur. **Passerelle** : reste rangée contre l'aérogare au poussage (elle disparaissait d'un coup) ; barre du tracteur du bon côté (`alertes3d.ts`).
+- **Tracteur de poussage** refait (châssis profilé, cabine et conducteur, barre à roulettes). **Démarrage** : les images de paysage ne sont plus demandées avant la fin du chargement de la page, elles retardaient le lancement du vol (51 s → 18 s mesurés sans carte graphique ni réseau).
+- **Relief** (`relief.ts`) : deuxième niveau de tuiles (z11, ≈ 70 m) et morceau fin de 80 m sous l'appareil : falaises de La Montagne, route du Littoral, cirques.
+- **Photos** (`photo3d.ts`) : États-Unis (USGS), Suisse, Autriche, Pays-Bas, Espagne, Japon ; tuile vide ou refusée → source suivante → Sentinel-2. Teinte de la mer limitée au niveau de la mer.
+- **Bâtiments du monde entier** (`batiments.ts`) : OpenFreeMap / OpenStreetMap hors de France (lecteur de tuiles vectorielles) ; immeubles inventés de Manhattan, Brooklyn et Paris effacés avec leurs obstacles dès que les vrais sont là. Les vrais bâtiments ne sont PAS des obstacles pour les collisions.
+- **Vérifié avec les vrais serveurs** : New York, Madrid, Zurich, Vienne, Amsterdam, Tokyo, Dakar, La Réunion.
+- **Tests** : `e2e_postes.py` (nouveau : 1 440 regards vers le bas par appareil, commandes, tuyères), `e2e_photo3d.py` 16/16, `e2e_roulage.py` 10/10, `e2e_embarquement.py`, `e2e_sol.py`, `e2e_poste3d_rendu.py` 12/12, `e2e_rendu_cockpit.py`.
+- **Reste** : aéroports et pistes du monde entier (OurAirports, hôte autorisé, 12,8 Mo + 4,1 Mo : à réduire avant intégration) ; météo réelle : aviationweather.gov répond mais n'autorise pas la lecture directe par un navigateur, il faut un relais côté serveur ; e2e_acces_bord et e2e_radio à relancer ; approche RNP A de Nice ; cartes FMEE officielles.
 
 ## Bilan du 25/12/2026, 14:50 → 20:15 (Europe/Paris) — paysages réels vérifiés, trajectoires publiées, postes 3D
 
