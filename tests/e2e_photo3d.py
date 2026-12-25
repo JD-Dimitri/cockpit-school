@@ -47,5 +47,16 @@ with sync_playwright() as p:
               const L=[]; const dx=(r[5]-r[3])*Math.cos(r[2]*D2R),dy=r[4]-r[2],l=Math.hypot(dx,dy),nx=-dy/l/Math.cos(r[2]*D2R),ny=dx/l; for(let t=.2;t<=.8;t+=.1){ const la=r[2]+(r[4]-r[2])*t, lo=r[3]+(r[5]-r[3])*t, o=400/111195; L.push([lire(la,lo),lire(la+ny*o,lo+nx*o),lire(la-ny*o,lo-nx*o)]); } renderer.setRenderTarget(null); world.children.forEach(o=>{ if('_v' in o.userData) o.visible=o.userData._v; }); return L; }""", lieu)
             m = [q for q in r if q[0] is not None]; ok(len(m) >= 3 and all(q[0] for q in m) and sum(1 for q in m if q[1] or q[2]) <= len(m) / 3, f'{lieu} : la photo est alignée sur les pistes 3D ({len(m)} points)', r)
         ok(not er, f'{cas} : aucune erreur', er[:2]); c.close()
+    # serveur muet : huit images sans réponse ne doivent plus bloquer les suivantes (sol vert du 25/12/2026)
+    c = b.new_context(viewport={'width': 800, 'height': 500}); c.route('https://cdnjs.cloudflare.com/**', lambda r: r.fulfill(path=THREE, content_type='application/javascript')); c.route(re.compile('aviationweather|elevation-tiles'), lambda r: r.abort()); MU = [0]
+    def muet(r):
+        MU[0] += 1
+        if MU[0] > 12: eox(r)
+    c.route('https://data.geopf.fr/**', ign); c.route('https://tiles.maps.eox.at/**', muet); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}"); g = c.new_page(); g.set_default_timeout(90000); g.goto(f'{URL}#/simulateur/go:b777:full-777-af:guide'); g.wait_for_timeout(5000); f = [x for x in g.frames if x != g.main_frame][0]; f.wait_for_function("window.__PS_PHOTO__&&typeof GD!=='undefined'&&GD.steps.length", timeout=120000)
+    f.evaluate("()=>{ const a=APTS.KJFK; paused=true; S.lat=a.lat; S.lon=a.lon; S.alt=1500; S.onGround=false; S.V=0; }")
+    for _ in range(40):
+        g.wait_for_timeout(1500); v = f.evaluate("()=>[__PS_PHOTO__.lent||0,(__PS_PHOTO__.AN||[]).map(a=>Object.keys(a.fait||{}).length/(a.c.width/256)**2),__PS_PHOTO__.err]")
+        if v[1] and min(v[1]) >= 0.95: break
+    ok(v[0] >= 8 and min(v[1]) >= 0.95 and not v[2], f'images sans réponse : abandonnées après 12 s, le paysage se complète ({v[1]})', v); c.close()
     b.close()
 print(f'BILAN paysage : {n[0]}/{sum(n)}'); sys.exit(1 if n[1] else 0)
