@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 21:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 20:15 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
@@ -6,7 +6,7 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
-## Bilan du 25/12/2026, 14:50 → 21:00 (Europe/Paris) — paysages réels vérifiés, trajectoires publiées, postes 3D
+## Bilan du 25/12/2026, 14:50 → 20:15 (Europe/Paris) — paysages réels vérifiés, trajectoires publiées, postes 3D
 
 - **Paysage réel** (`photo3d.ts`, `batiments.ts`) : vérifié avec les vrais serveurs (IGN, EOX). Couronne lointaine et globe photographiés (plus de zone verte), bord des photos IGN détouré, file d'images débloquée (délai de 12 s, sol vert intermittent), mer accordée, ombres des ravines éclaircies, sols clairs non surexposés, tuiles perdues redemandées. Bâtiments BD TOPO lus par pages (le centre de Paris dépasse 4 000 par case).
 - **Trajectoires** (`trajectoires.ts`) : départs et arrivées de tous les avions de ligne, du Learjet et du Rafale. IF, FAF, altitude et pente publiés, vent arrière et base si besoin, toucher dans la zone. La Réunion : arrivée par l'ouest par défaut, cap 090° le long de la côte puis virage au Barachois vers l'axe 12 (tracé de l'auteur relu en coordonnées, 19:08 ; suivi à moins de 60 m), ILS 14 au choix. Fenêtre « 🧭 Trajectoire » : plan, pentes, sources, lien Google Earth. Cessna (tour de piste) et hélicoptères : inchangés.
