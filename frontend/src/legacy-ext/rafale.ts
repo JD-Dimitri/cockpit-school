@@ -366,7 +366,11 @@ function ck3d(){ var on = C() && view === 'ck' && $('menu').hidden; if (!on) { i
     bx(0.34, 0.34, 0.14, 0, 0.1, 0.56, dk, -0.2);              /* appui-tête et boîtier du parachute */
     bx(0.94, 1.25, 2.4, 0, -0.62, 2.0, wl);                    /* dos du fuselage derrière le poste (sous la verrière arrière) */
     var rb = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 8, 30, Math.PI), sm); rb.position.set(0, -0.26, 0.82); rb.scale.set(0.95, 0.62, 1); CKG.add(rb);   /* arceau arrière de verrière */
+    /* 25/12/2026 : les trois écrans existent aussi en 3D (la planche était vide), dessinés par les mêmes fonctions que le tableau 2D */
+    CKG.userData.ecr = [[-0.262, 0.2, 384, 400, drawELG], [0, 0.29, 560, 400, drawETM], [0.262, 0.2, 384, 400, drawELD]].map(function(q){ var c = document.createElement('canvas'); c.width = q[2]; c.height = q[3]; var t = new THREE.CanvasTexture(c); t.anisotropy = 8;
+      bx(q[1] + 0.024, 0.232, 0.09, q[0], -0.478, -0.79, new THREE.MeshBasicMaterial({ color: 0x0c0e10 }), -0.32); var m = new THREE.Mesh(new THREE.PlaneGeometry(q[1], 0.208), new THREE.MeshBasicMaterial({ map: t })); m.position.set(q[0], -0.478 + 0.0465 * Math.sin(0.32), -0.79 + 0.0465 * Math.cos(0.32)); m.rotation.x = -0.32; m.name = 'rafale-ecran'; CKG.add(m); return { c: c, t: t, d: q[4] }; });
     CKG.userData.poste = 1; scene.add(CKG); }
+  if (CKG.userData.ecr && !(performance.now() - CKG.userData.te < 180)) { CKG.userData.te = performance.now(); var pw3 = true; try { pw3 = hasPower(); } catch (e) {} CKG.userData.ecr.forEach(function(q){ var g = q.c.getContext('2d'); g.fillStyle = '#020305'; g.fillRect(0, 0, q.c.width, q.c.height); if (pw3) { g.save(); q.d(g, 0, 0, q.c.width, q.c.height); g.restore(); } q.t.needsUpdate = true; }); }
   CKG.visible = true; CKG.quaternion.copy(qAtt); var e = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]).applyQuaternion(qAtt); CKG.position.copy(e);
   CKG.userData.thr.position.z = -0.02 - (S.thr || 0) * 0.14; var IN2 = typeof IN !== 'undefined' ? IN : { pitch: 0, roll: 0 }; CKG.userData.stk.rotation.set((IN2.pitch || 0) * 0.3, 0, -(IN2.roll || 0) * 0.3); }
 /* pilote automatique : bandeau simplifié (cap, altitude) — commandes communes aux biréacteurs d'affaires du simulateur */

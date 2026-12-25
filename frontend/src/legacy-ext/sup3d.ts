@@ -84,15 +84,15 @@ export const SUP3D_EXT = String.raw`(function(){
     var key = (typeof A !== 'undefined' && A.k || '') + ':' + CK3D.G.children.length + ':' + (P.screens ? P.screens().length : 0);
     if (key === hidKey && (hid.length || (++tries % 30))) return; unhide(); hidKey = key;
     var scr = P.screens ? P.screens() : []; if (!scr.length) return;
-    // hauteur du haut des écrans, en repère caméra
-    var top = -1e9; scr.forEach(function(S){ tmpB.setFromObject(S.m); tmpV.set(0, tmpB.max.y, 0); top = Math.max(top, tmpB.max.y); });
-    camera.updateMatrixWorld();
-    CK3D.G.traverse(function(o){ if (!o.isMesh || !o.visible) return;
-      if (o.name === 'fond_casquette' || /^poste_glb/.test((o.parent && o.parent.name) || '')) return;   /* 25/12/2026 : cette règle effaçait boutons, molettes et fenêtres du panneau de pilote automatique (cause cherchée depuis le 23/12) */
-      tmpB.setFromObject(o); if (tmpB.isEmpty()) return; tmpB.getCenter(tmpV);
-      var c = tmpV.clone().applyMatrix4(camera.matrixWorldInverse);                 // centre en repère caméra (z < 0 devant)
-      var dist = Math.hypot(c.x, c.z);
-      if (tmpB.max.y <= top + 0.03 && c.z < 0 && dist < 1.6 && Math.abs(c.x) < 1.1 && !(o.material && o.material.userData && o.material.userData.emis)) { o.visible = false; hid.push(o); }
+    /* 25/12/2026 : calcul dans le repère du poste. Avant, il était fait en repère caméra et monde : selon la direction du regard ou l'inclinaison de l'avion à cet instant,
+       la règle effaçait aussi les écrans et leurs cadres (A320 sans PFD ni ND, par intermittence). Sont masquées les pièces du poste générique placées devant les écrans ou au même niveau (la planche unie les recouvrait). */
+    CK3D.G.updateMatrixWorld(true); camera.updateMatrixWorld(); var inv = CK3D.G.matrixWorld.clone().invert(), cam = camera.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv), mm = new THREE.Matrix4();
+    function boite(o){ if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return tmpB.copy(o.geometry.boundingBox).applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld)); }
+    var top = -1e9, pres = 1e9, ecr = scr.map(function(S){ return S.m; }); ecr.forEach(function(m){ if (!m || !m.geometry) return; m.updateWorldMatrix(true, false); boite(m).getCenter(tmpV); top = Math.max(top, tmpB.max.y); pres = Math.min(pres, cam.z - tmpV.z); });
+    CK3D.G.traverse(function(o){ if (!o.isMesh || !o.visible || !o.geometry || ecr.indexOf(o) >= 0) return;
+      if (o.name === 'fond_casquette' || /^poste_glb/.test((o.parent && o.parent.name) || '')) return;   /* cette règle effaçait boutons, molettes et fenêtres du panneau de pilote automatique */
+      if (boite(o).isEmpty()) return; tmpB.getCenter(tmpV); var dz = cam.z - tmpV.z, dx = tmpV.x - cam.x, dist = Math.hypot(dx, dz);
+      if (tmpB.max.y <= top + (dz > pres - 0.12 ? 0.4 : 0.03) && dz > 0 && dz < pres + 0.12 && dist < 1.6 && Math.abs(dx) < 1.1 && !(o.material && o.material.userData && o.material.userData.emis)) { o.visible = false; hid.push(o); }
     });
     S3.hidden = hid.length;
   }

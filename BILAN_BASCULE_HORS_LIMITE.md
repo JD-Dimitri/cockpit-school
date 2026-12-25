@@ -1,10 +1,21 @@
-# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 13:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 18:15 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 25/12/2026, 14:50 → 18:15 (Europe/Paris) — paysages réels vérifiés, trajectoires publiées, postes 3D
+
+- **Paysage réel** (`photo3d.ts`, `batiments.ts`) : vérifié avec les vrais serveurs (IGN, EOX). Couronne lointaine et globe photographiés (plus de zone verte), bord des photos IGN détouré, mer accordée, ombres des ravines éclaircies, sols clairs non surexposés, tuiles perdues redemandées. Bâtiments BD TOPO lus par pages (le centre de Paris dépasse 4 000 par case).
+- **Trajectoires** (`trajectoires.ts`) : départs et arrivées de tous les avions de ligne, du Learjet et du Rafale. IF, FAF, altitude et pente publiés, vent arrière et base si besoin, toucher dans la zone. La Réunion : RNP AR 12 par défaut (virage à 3 NM, au Barachois, tracés de l'auteur), ILS 14 au choix. Fenêtre « 🧭 Trajectoire » : plan, pentes, sources, lien Google Earth. Cessna (tour de piste) et hélicoptères : inchangés.
+- **Sources** : AIP France et La Réunion (extraits), FAA Kennedy Five, fiches IVAO, airports4xp. Les cartes complètes FMEE du SIA n'ont pas pu être ouvertes. À relire par l'auteur : départ FMEE 12 (AIP 2015), longueur de l'axe LFPG 26R, terrains marqués [ESTIMÉ].
+- **Décollage** : rotation poursuivie après l'envol, V2 + 15 kt jusqu'à 1 500 ft. Rafale : tenue de vitesse et crans de volets bornés.
+- **Postes 3D** (`sup3d.ts`, `rafale.ts`, `coherence.ts`) : A320 et S-76 retrouvent leurs écrans (règle de masquage refaite dans le repère du poste) ; Rafale : trois écrans en 3D ; centrales alignées après un saut en vol.
+- **Tests** : e2e_trajectoires 13 cas (voir le fichier), e2e_photo3d 12/12, `cours.py --verifier` à jour, types 0 erreur.
+- **OGS Tracker** : non intégré (stations optiques au sol, sans rapport avec l'aviation). **Google Earth** : lien seulement.
+- **Reste** : photos nettes de New York (`basemap.nationalmap.gov` à autoriser) ; approche RNP A de Nice ; suites anciennes à relancer (voir la section suivante).
 
 ## Bilan du 25/12/2026, 10:20 → 13:00 (Europe/Paris) — cohérence du vol, urgences, fin de vol, aiguille temporelle, paysage réel
 

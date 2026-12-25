@@ -27,7 +27,7 @@ with sync_playwright() as p:
         if SEUL and r.split(':')[0] not in SEUL: continue
         c, g, E, er = ouvrir(b, r); ac = r.split(':')[0]
         if E("GD.steps.some(s=>s.emb==='pax')"):
-            E(EMB, 'pax'); g.wait_for_timeout(2500); mesure(g, E, ac + ' · accès (passerelle ou tarmac)', 9)
+            E(EMB, 'pax'); g.wait_for_timeout(2500); mesure(g, E, ac + ' · accès (passerelle ou tarmac)', 9, mini=0 if ac == 'c172' else 1)   # C172 : tout l'accès se fait sur les marches (e2e_acces_bord)
             if ac in ('b777', 'a320', 'a350', 'a330'): E("setInterval(()=>{ if(view!=='cab') setView('cab'); },200)"); g.wait_for_timeout(9000); mesure(g, E, ac + ' · cabine, embarquement', 9)
         w = E("GD.steps.findIndex(s=>s.walk)")
         if w >= 0:

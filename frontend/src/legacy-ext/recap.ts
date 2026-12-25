@@ -22,6 +22,7 @@ var SUIVI = [
  ['alt', function(){ return A.kind === 'fw' && AP.on ? Math.round(AP.alt / 100) * 100 : null; }, function(a, b){ return 'Altitude demandée : ' + nb(a) + ' → ' + nb(b) + ' ft'; }],
  ['spd', function(){ return A.kind === 'fw' && AP.on ? Math.round(AP.spd / 5) * 5 : null; }, function(a, b){ return 'Vitesse demandée : ' + a + ' → ' + b + ' kt'; }],
  ['ecart', function(){ return AP.wxOff ? Math.round(AP.wxOff) : 0; }, function(a, b){ return b ? 'Route écartée de ' + Math.abs(b) + '° à ' + (b < 0 ? 'gauche' : 'droite') + ' pour contourner la zone' : 'Retour sur la route prévue'; }],
+ ['cap', function(){ return A.kind === 'fw' && AP.on && AP.lat === 'HDG' && !AP.wxOff ? Math.round(AP.hdg / 5) * 5 % 360 : null; }, function(a, b){ return 'Cap demandé : ' + a + '° → ' + b + '°'; }],
  ['lat', function(){ return A.kind === 'fw' && AP.on ? AP.lat : null; }, function(a, b){ return 'Guidage latéral : ' + a + ' → ' + b; }],
  ['dest', function(){ return MI.dest; }, function(a, b){ return 'Déroutement : ' + nom(a) + ' → ' + nom(b); }],
  ['route', route, function(){ return 'Plan de vol modifié (points de route changés)'; }],

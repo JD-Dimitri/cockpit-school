@@ -493,7 +493,7 @@ TRAJETS = [
   (F, B, 'm_aff', "les données de l'avion (ad)", "airdata() lit l'état du vol : inclinaison, assiette, vitesse.", None),
   (B, D, 'm_pfd', 'inclinaison, assiette', "La feuille de dessin est tournée puis décalée.", None),
   (D, E, 'm_pfd2', 'ciel bleu, terre brune', "Deux rectangles suffisent à faire un horizon.", 'off')]),
- ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'relief', 'photo3d', 'carte'],
+ ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'relief', 'photo3d', 'batiments', 'carte'],
   "On change l'heure, et toute la lumière suit.", [
   ('P', E, 'm_dn', 'le bouton Jour / Nuit', "Un bouton de la barre.", None),
   (E, F, 'm_dn', 'clic', "L'heure du simulateur est avancée.", None),
@@ -526,7 +526,7 @@ TRAJETS = [
   (B, B, 'w_eff', "l'angle du balai", "Les gouttes balayées sont supprimées.", None),
   (B, D, 'w_des', 'balais et gouttes', "La vitre est redessinée.", None),
   (D, E, 'm_rend', "les points de l'image", "La vue redevient claire.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),

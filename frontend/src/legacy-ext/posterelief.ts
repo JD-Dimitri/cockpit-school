@@ -75,8 +75,8 @@ function casquetteGLB(){ var D = P3D.DATA[ACK]; if (!D || !window.CK3D || !CK3D.
     var air = /^(a320|a330|a350|b777)$/.test(ACK), W = ACK === 'b777' ? 1.45 : ACK === 'a350' || ACK === 'a330' ? 1.4 : ACK === 'a320' ? 1.3 : ACK === 's76' ? 0.95 : 0.85, gz = ACK === 'lj60' ? -0.78 : -0.95, cx = -A.eye[0];
     /* l'ancienne casquette (boîte 2W × 0,10) et le bandeau FCU peint (0,09 × 0,02) sont masqués, pas supprimés */
     g0.traverse(function(o){ var p = o.geometry && o.geometry.parameters; if (!o.isMesh || !p) return; if ((Math.abs(p.width - 2 * W) < 1e-3 && Math.abs(p.height - 0.10) < 1e-3) || (Math.abs(p.height - 0.09) < 1e-3 && Math.abs(p.depth - 0.02) < 1e-3)) { o.visible = false; o.userData.remplaceGLB = 1; } });
-    /* fond entre la casquette et la planche : sans lui, on voyait le paysage par la fente (25/12/2026) */
-    var fd = new T.Mesh(new T.BoxGeometry(2 * W, 0.24, 0.02), new T.MeshBasicMaterial({ color: 0x141414 })); fd.position.set(cx, -0.36, D.z - 0.07); fd.name = 'fond_casquette'; g0.add(fd);
+    /* fond entre la casquette et la planche : sans lui, on voyait le paysage par la fente, et entre la planche et la paroi (25/12/2026) */
+    var fd = new T.Mesh(new T.BoxGeometry(2 * W + 0.1, 1.15, 0.02), new T.MeshBasicMaterial({ color: 0x141414 })); fd.position.set(cx, -0.815, D.z - 0.09); fd.name = 'fond_casquette'; g0.add(fd);
     var m = tpl.clone(true); m.position.set(cx, -0.268, gz + 0.031); m.name = 'poste_glb_' + fam;
     m.traverse(function(o){ if (o.name === 'casquette') o.scale.x = 2 * W / LARG[fam]; if (/^fen_(spd|hdg|alt|vs)$/.test(o.name)) afficheur(o, o.name.slice(4)); if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.envMapIntensity = 0.6; var hs = {}; o.material.color.getHSL(hs); if (hs.l < 0.2 && hs.s < 0.35) o.material.color.offsetHSL(0, 0, 0.055); } });
     FEN = FEN.filter(function(f){ return f.t; }); g0.add(m); R.glb = (R.glb || 0) + 1; majFen(); } catch (e) { R.err = String(e && e.stack || e); } }); }

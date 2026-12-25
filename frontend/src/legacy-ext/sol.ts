@@ -13,7 +13,7 @@ const REP: [string, string][] = [
   ['h=a.elev+0.3,   // largeur absente', 'h=a.elev+0.03,   // largeur absente'],
   ["const v=[P(A,-w/2),P(A,w/2),P(B,-w/2),P(B,w/2)];", "const NS=Math.max(1,Math.ceil(L/120)), v=[], uvS=[], ixS=[]; for(let q=0;q<=NS;q++){ const k=q/NS, p=ecef(la1+(la2-la1)*k,lo1+(lo2-lo1)*k,h); v.push(P(p,-w/2),P(p,w/2)); uvS.push(0,1-k,1,1-k); if(q<NS){ const z=q*2; ixS.push(z,z+2,z+1,z+1,z+2,z+3); } }"],
   ["new THREE.Float32BufferAttribute([0,1,1,1,0,0,1,0],2)); g.setIndex([0,2,1,1,2,3]);", 'new THREE.Float32BufferAttribute(uvS,2)); g.setIndex(ixS);'],
-  ['const c=ecef(a.lat,a.lon,a.elev+0.3), cv=', 'const c=ecef(a.lat,a.lon,a.elev+0.03), cv='],
+  ['const c=ecef(a.lat,a.lon,a.elev+0.3), cv=', 'const c=ecef(a.lat,a.lon,a.elev+0.009), cv='],
   ['pos.push(...L(a,0.22,nx,ny),...L(a,0.22,-nx,-ny),...L(b,0.22,nx,ny),...L(b,0.22,-nx,-ny));', 'pos.push(...L(a,0.012,nx,ny),...L(a,0.012,-nx,-ny),...L(b,0.012,nx,ny),...L(b,0.012,-nx,-ny));'],
   ['cl.push(...L(a,0.3),...L(b,0.3));', 'cl.push(...L(a,0.016),...L(b,0.016));'],
   ['const c=L(i,0.21), b=enuBasis', 'const c=L(i,0.012), b=enuBasis'],

@@ -30,7 +30,7 @@ with sync_playwright() as p:
         for sens in ('équipage monte', 'passagers montent', 'passagers descendent'):
             E("(()=>{ const M=__M; Object.assign(M,{marche:0,n:0,nm:0,sac:0,sacN:0,roue:0,sans:0,pas:[],gl:[],saut:0,vmax:0,ph:{}}); __PS_PAS__.log.length=0; setView('emb'); })()")
             E("""s=>{ const C=[{n:'Cdt Marc Durand',s:'Commandant de bord',bag:true},{n:'Opl Claire Martin',s:'Copilote',f:1,bag:true}], L=[{n:'M. Paul Petit',s:'2A',bag:true},{n:'Mme Emma Roux',s:'2B',bag:true},{n:'M. Louis Blanc',s:'3A'}];
-              if(s==='passagers descendent') __PS_BRIDGE__.deplane(ACK==='rafale'?C.slice(0,1):L,3); else __PS_BRIDGE__.replay(s==='équipage monte'?'crew':'pax',s==='équipage monte'?C:L,4,9); }""", sens)
+              if(s==='passagers descendent'){ /* situation d'arrivée : au départ, coherence.ts fait rentrer ceux qui descendraient */ ATC.flown=true; GD.on=false; if(window.__PS_SORTIE__) __PS_SORTIE__.vu=0; } if(s==='passagers descendent') __PS_BRIDGE__.deplane(ACK==='rafale'?C.slice(0,1):L,3); else __PS_BRIDGE__.replay(s==='équipage monte'?'crew':'pax',s==='équipage monte'?C:L,4,9); }""", sens)
             E("__run(42000)"); M = E("__M"); t = f'{k}, {sens} : '
             if not M['n']: ok(False, t + 'personnages présents'); continue
             if sol: ok(M['nm'] > 20 and M['marche'] <= 0.03, t + f'pieds posés sur les marches (écart max {M["marche"]*100:.1f} cm, {M["nm"]} mesures)', M.get('uM')); ok(M['saut'] < 0.12, t + f'pas de saut du corps ({M["saut"]:.2f} m par image)')

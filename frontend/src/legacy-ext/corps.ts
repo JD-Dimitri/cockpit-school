@@ -107,7 +107,7 @@ var LIMB = { arm: ['upperarm_', 'lowerarm_', 'hand_'], leg: ['thigh_', 'calf_', 
    mode : 'monde' (défaut, prise d'objet), 'local' (orientation de la main par rapport à l'avant-bras conservée), 'neutre' (poignet aligné
    sur l'avant-bras, main détendue, identique à gauche et à droite). */
 function reach(h, limb, s, target, mode){ var N = LIMB[limb], B = h.rig.B, A = B[N[0] + s], M = B[N[1] + s], E = B[N[2] + s]; E.getWorldQuaternion(q2); var keep = q2.clone();
-  for (var it = 0; it < 3; it++) { var a = wp(A, V()), m = wp(M, V()), e = wp(E, V()), l1 = a.distanceTo(m), l2 = m.distanceTo(e), d = target.distanceTo(a); if (!(l1 > 1e-4 && l2 > 1e-4)) return false;
+  for (var it = 0; it < (limb === 'leg' ? 8 : 3); it++) { var a = wp(A, V()), m = wp(M, V()), e = wp(E, V()), l1 = a.distanceTo(m), l2 = m.distanceTo(e), d = target.distanceTo(a); if (!(l1 > 1e-4 && l2 > 1e-4)) return false;
     if (e.distanceTo(target) < 0.0015) break; d = Math.min((l1 + l2) * 0.995, Math.max(Math.abs(l1 - l2) * 1.05 + 1e-3, d));
     var cur = Math.acos(Math.max(-1, Math.min(1, u0.copy(a).sub(m).dot(u1.copy(e).sub(m)) / (l1 * l2)))), want = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2))));
     var n = V().crossVectors(u0.copy(a).sub(m), u1.copy(e).sub(m)); if (n.length() < 1e-5) { /* membre tendu : coude vers le bas et l'arrière, genou vers l'avant */ n.copy(wp(B.thigh_l, V())).sub(wp(B.thigh_r, V())); if (limb === 'arm') n.negate(); } n.normalize();

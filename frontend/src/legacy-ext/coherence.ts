@@ -36,7 +36,11 @@ function garer(){ try { var st = etape(), D = MI && APTS[MI.dest]; if (!st || !D
   var s = poste(MI.dest); if (!s) return; S.lat = s.lat; S.lon = s.lon; S.psi = s.hdg * D2R; S.V = 0; S.alt = elevAt(S.lat, S.lon); S.pbrake = true; TX.auto = false; try { showRoute(null); } catch (e) {} CO.poste = s; } catch (e) { CO.err = String(e && e.message || e); } }
 /* voix : la phrase en cours se termine, le reste est abandonné */
 function taire(){ [window.__PS_CONV__, window.__PS_NARS__, window.__PS_EQ__].forEach(function(o){ try { if (o && o.finir) o.finir(); } catch (e) {} }); }
-var _go = goStep; goStep = function(i){ var a = GD && GD.i, on = GD && GD.on, r; r = _go.apply(this, arguments); try { if (on && GD.i !== a) { taire(); accorder(); garer(); setTimeout(accorder, 60); } } catch (e) { CO.err = String(e); } return r; };
+var _go = goStep; goStep = function(i){ var a = GD && GD.i, on = GD && GD.on, r; r = _go.apply(this, arguments); try { if (Math.abs(GD.i - a) !== 1) volOk = false; if (on && GD.i !== a) { taire(); accorder(); garer(); setTimeout(accorder, 60); } } catch (e) { CO.err = String(e); } return r; };
+/* appareil déjà en vol, moteurs en marche (saut direct à une étape) : ses centrales sont forcément alignées ; plus d'« ATT » ni de « MAP NOT AVAIL » en croisière. Une panne choisie garde ses drapeaux. */
+var tVol = 0, volOk = false; function aligner(){ try { if (!S || S.onGround || !MI || !MI.full) { tVol = 0; volOk = false; return; } if (volOk) return; if (!tVol) { tVol = performance.now(); return; } if (performance.now() - tVol < 400 || !(S.eng[0] || S.eng[1]) || !hasPower()) return;
+  volOk = true; if (SYS.irAl != null && SYS.irAl < 1 && !FAIL.ir1) { if (ACK === 'lj60') SYS.ir1 = 'ON'; SYS.irAl = 1; CO.align = (CO.align || 0) + 1; } } catch (e) { CO.err = String(e && e.message || e); } }   /* une seule fois par saut : si le pilote coupe ensuite une centrale, elle reste coupée */
+setInterval(aligner, 500);
 /* l'appareil bouge sans passer par une étape (gaz, vol libre) ; changement de phase en vol */
 var der = ''; setInterval(function(){ try { if (typeof MI === 'undefined' || !MI) return; var p = phase(); if (p !== der) { if (der && window.__PS_CONV__ && __PS_CONV__.finir) __PS_CONV__.finir(); der = p; } accorder(); } catch (e) { CO.err = String(e && e.message || e); } }, 400);
 /* ---------- téléphone : le copilote et les côtés du poste ne disparaissent plus quand l'écran tourne ----------

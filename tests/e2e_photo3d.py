@@ -1,7 +1,7 @@
 """Paysage réel en 3D (25/12/2026 12:58) : tuiles aériennes posées sur le relief. Les serveurs sont simulés : chaque tuile factice porte, à sa vraie position,
 le tracé des pistes de l'aérodrome (magenta, 150 m de large) et un damier. On vérifie le bon serveur selon le lieu, l'alignement avec les pistes 3D, le repli hors ligne, l'absence d'erreur.
 Ce test ne prouve PAS que les serveurs réels répondent. Usage : python3 tests/e2e_photo3d.py"""
-import io, math, os, re, sys
+import json, io, math, os, re, sys
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/'); THREE = os.environ.get('THREE_JS', '/tmp/plane-trajectories-simulator/tests/node_modules/three/build/three.min.js'); n = [0, 0]; RW = {}; VU = {'ign': 0, 'eox': 0}
@@ -13,7 +13,12 @@ def tuile(z, x, y):
     for a, b, c, e in RW.get('l', []):
         p, q = px(a, b, z), px(c, e, z); w = 150 / (40075016 * math.cos(math.radians(a)) / 2 ** z / 256); d.line([(p[0] - x * 256, p[1] - y * 256), (q[0] - x * 256, q[1] - y * 256)], fill=(255, 0, 255), width=max(2, int(w)))
     o = io.BytesIO(); im.save(o, 'PNG'); return o.getvalue()
+def wfs(r):   # bâtiment factice de 40 m × 40 m, 30 m de haut, au centre de chaque case ; la première page est pleine (4 000), pour vérifier la lecture des pages suivantes
+    u = r.request.url; lo, la = [float(v) for v in re.search(r'BBOX=([-\d.]+),([-\d.]+)', u).groups()]; st = int(re.search(r'STARTINDEX=(\d+)', u).group(1)); VU['wfs'] = max(VU.get('wfs', 0), st); a, o = la + 0.01, lo + 0.01; d = 0.00018
+    f = {'type': 'Feature', 'properties': {'hauteur': 30}, 'geometry': {'type': 'Polygon', 'coordinates': [[[o - d, a - d], [o + d, a - d], [o + d, a + d], [o - d, a + d], [o - d, a - d]]]}}; vide = {'type': 'Feature', 'properties': {}, 'geometry': None}
+    r.fulfill(body=json.dumps({'features': [vide] * 4000 if st == 0 else [f]}), content_type='application/json', headers={'Access-Control-Allow-Origin': '*'})
 def ign(r):
+    if '/wfs/' in r.request.url: return wfs(r)
     VU['ign'] += 1; u = r.request.url; z, y, x = [int(re.search(k + r'=(\d+)', u).group(1)) for k in ('TILEMATRIX', 'TILEROW', 'TILECOL')]; r.fulfill(body=tuile(z, x, y), content_type='image/png', headers={'Access-Control-Allow-Origin': '*'})
 def eox(r):
     VU['eox'] += 1; z, y, x = [int(v) for v in re.search(r'/g/(\d+)/(\d+)/(\d+)', r.request.url).groups()]; r.fulfill(body=tuile(z, x, y), content_type='image/png', headers={'Access-Control-Allow-Origin': '*'})
@@ -34,7 +39,7 @@ with sync_playwright() as p:
             g.wait_for_timeout(2500)
             v = E("()=>({n:__PS_PHOTO__.n,ko:__PS_PHOTO__.ko,k:__PS_PHOTO__.U.phK.value,err:__PS_PHOTO__.err,men:(document.getElementById('ps-photo-c')||{}).textContent||'',gl:renderer.getContext().getError()})")
             if cas == 'refus': ok(v['k'] == 0 and not v['men'] and not v['err'], f'{cas} · {lieu} : décor dessiné conservé, aucune mention', v); continue
-            g.screenshot(path=f'/tmp/photo_{lieu}.png'); ok(v['k'] == 1 and VU[att] > 20 and v['ko'] == 0 and (att == 'ign' or VU['ign'] == 0), f"{lieu} : photos demandées au bon serveur ({att} : {VU[att]})", (v, VU)); ok(('IGN' in v['men']) == (att == 'ign') and 'EOX' in v['men'], f'{lieu} : mention des sources', v['men'])
+            g.screenshot(path=f'/tmp/photo_{lieu}.png'); ok(v['k'] == 1 and VU[att] > 20 and v['ko'] == 0 and (att == 'ign' or VU['ign'] == 0), f"{lieu} : photos demandées au bon serveur ({att} : {VU[att]})", (v, VU)); w = E("()=>{ const m=world.children.find(o=>o.name==='ps-batiments-ign'); if(!m) return null; const p=m.geometry.attributes.position, L=[]; for(let i=0;i<p.count;i++) L.push(Math.hypot(p.getX(i)+m.position.x,p.getY(i)+m.position.y,p.getZ(i)+m.position.z)); return [__PS_BAT__.n,Math.max(...L)-Math.min(...L),__PS_BAT__.err]; }"); ok(bool(w) and w[0] > 0 and 30 < w[1] < 33 and VU['wfs'] == 4000 if att == 'ign' else not w, f"{lieu} : bâtiments IGN " + ('en volume, à la bonne hauteur, toutes les pages lues' if att == 'ign' else 'absents hors de France'), w); ok(('IGN' in v['men']) == (att == 'ign') and 'EOX' in v['men'], f'{lieu} : mention des sources', v['men'])
             # alignement : à 400 m de l'axe de la piste 3D, plus de magenta ; sur l'axe hors marquage, magenta (piste cachée le temps de la mesure)
             r = E("""(k)=>{ const a=APTS[k], r=a.rw[0]; const cv=renderer.domElement, gl=renderer.getContext(); world.children.forEach(o=>{ if(o!==PATCH.mesh&&o.name!=='ps-aire') { o.userData._v=o.visible; o.visible=false; } }); MODEL.visible=false; if(MODEL.userData) 0;
               const w2s=(la,lo)=>{ const B=enuBasis(S.lat,S.lon),P0=ecef(S.lat,S.lon,S.alt),q=ecef(la,lo,Math.max(0,elevAt(la,lo))),d=[0,1,2].map(i=>q[i]-P0[i]),s=b=>d[0]*b[0]+d[1]*b[1]+d[2]*b[2]; const v=new THREE.Vector3(s(B.E),s(B.U),-s(B.N)).project(camera); return [(v.x+1)/2*gl.drawingBufferWidth,(v.y+1)/2*gl.drawingBufferHeight,v.z]; };
