@@ -83,7 +83,7 @@ export const ALERTES3D_EXT = String.raw`(function(){
     var push = S.onGround && (S.V || 0) < -0.05 && typeof TX !== 'undefined' && TX.auto;
     if (!push) { if (AL3.tug) AL3.tug.visible = false; return; }
     if (!AL3.tug || AL3.tug.parent !== MODEL) { AL3.tug = tugModel(); MODEL.add(AL3.tug); }
-    var len = (A.ext && A.ext.len) || 37; AL3.tug.visible = true; AL3.tug.position.set(0, -MODEL.position.y, -len * 0.36 - 4.6); AL3.tug.rotation.set(0, 0, 0);
+    var len = (A.ext && A.ext.len) || 37; AL3.tug.visible = true; AL3.tug.position.set(0, -MODEL.position.y, -len * 0.36 - 5.9); AL3.tug.rotation.set(0, Math.PI, 0);   /* 25/12/2026 : la barre était devant le tracteur, dans le vide ; elle relie maintenant le tracteur à la roue avant, la cabine est au-delà du nez */
     AL3.tug.userData.bcn.visible = (performance.now() % 1000) < 500;
   }
   /* ---------- S8.2 : tablette EFB au poste ---------- */
