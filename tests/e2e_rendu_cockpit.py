@@ -33,7 +33,7 @@ with sync_playwright() as p:
         want = 'sticks' if AC == 'a320' else 'yokes'
         check((eq['s'] == 2 and eq['y'] == 0) if want == 'sticks' else (eq['y'] == 2 and eq['s'] == 0), f'{AC} : {"mini-manches" if want == "sticks" else "manches à cornes"} en 3D ({eq})')
         check(eq['g'] >= 1, f'{AC} : vitre sur les écrans du poste 3D')
-        fr.evaluate("new Promise(r=>{ AP.on=false; let k=0; const f=()=>{ IN.roll=1; placeCamera(); ++k>20?r():setTimeout(f,30); }; f(); })")   # vingt images : le manche est amorti
+        fr.evaluate("(()=>{ AP.on=false; for(let k=0;k<12;k++){ IN.roll=1; placeCamera(); const t=performance.now(); while(performance.now()-t<25); } })()")   # douze images : le manche est amorti
         rot = fr.evaluate("(()=>{ const E=__PS_P3R__.eq; return E.sticks.length?E.sticks[0].userData.grip.rotation.z:E.yokes[0].userData.wheel.rotation.z; })()")
         fr.evaluate("IN.roll=0")
         check(abs(rot) > 0.08, f'{AC} : le manche suit la commande de roulis ({rot:.2f})')
