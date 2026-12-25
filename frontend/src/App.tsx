@@ -103,6 +103,9 @@ export function App() {
   const [lang, t] = useLang();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => setNavOpen(false), [head]);
+  // « Le code d'une page » (Admin → Documentation) propose d'abord la dernière page ouverte hors de l'administration
+  const adresse = [head, ...rest].join('/');
+  useEffect(() => { if (user?.admin && head !== 'admin' && head !== 'developpeur') try { sessionStorage.setItem('ps-derniere-page', adresse); } catch { /* stockage refusé */ } }, [user, adresse]);
   const full = !!user && !hidden && route.path === 'simulateur';
   // vol de la démonstration publique : plein écran comme le simulateur, sans compte
   const demoVol = head === 'demo' && !!rest[0];
@@ -158,7 +161,7 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user?.admin && <> · <a className="ft-code" href={'#/admin/documentation/cours/' + encodeURIComponent('page:' + [head, ...rest].join('/'))}>Le code de cette page</a></>}{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
+          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
         </footer>
       )}
     </div>

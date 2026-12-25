@@ -98,7 +98,7 @@ function tex(t){ var c = document.createElement('canvas'), e = document.createEl
   else if (t === 4) { r(0, 0, 128, 64, '#b9c0c7'); r(0, 14, 128, 26, '#4b6a80', '#4a3d24'); }
   else { r(0, 0, 128, 64, '#bdb6aa'); for (var k = 0; k < 128; k += 32) r(k + 7, 16, 18, 30, '#42505c', k % 64 ? '#4a3d24' : '#000'); }
   return [c, e].map(function(x){ var m = new T.CanvasTexture(x); m.wrapS = m.wrapT = T.RepeatWrapping; return m; }); }
-var WALL = [0, 1, 2, 3, 4].map(function(t){ var x = tex(t); return new T.MeshLambertMaterial({ map: x[0], emissiveMap: x[1], emissive: new T.Color(0, 0, 0), side: T.DoubleSide }); }), ROOF = new T.MeshLambertMaterial({ color: 0x7b8187, side: T.DoubleSide }), GLASS = new T.MeshLambertMaterial({ color: 0x3f6076, emissive: new T.Color(0, 0, 0), side: T.DoubleSide });
+var WALL = [0, 1, 2, 3, 4].map(function(t){ var x = tex(t); return new T.MeshLambertMaterial({ map: x[0], emissiveMap: x[1], emissive: new T.Color(0, 0, 0), side: T.DoubleSide }); }), ROOF = new T.MeshLambertMaterial({ color: 0x54595d, side: T.DoubleSide }), GLASS = new T.MeshLambertMaterial({ color: 0x3f6076, emissive: new T.Color(0, 0, 0), side: T.DoubleSide });
 V.WALL = WALL; V.ROOF = ROOF;   /* intérieurs (interieurs.ts) : façades d'aérogare vitrées vues de l'intérieur */
 function build(o){ var ap = APTS[o.k]; if (!ap) return; var M = {}, grp = new T.Group(), b = enuBasis(o.la, o.lo), p0 = ecef(o.la, o.lo, ap.elev); grp.name = 'ps-osm-' + o.k;
   function buf(key, m){ return M[key] || (M[key] = { m: m, p: [], n: [], u: [] }); }

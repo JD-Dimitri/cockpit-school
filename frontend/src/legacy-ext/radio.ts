@@ -7,7 +7,7 @@
  * Aucune fréquence n'est ajoutée ni choisie ici. Le script s'exécute DANS le cadre du moteur (accès à ATC, STN, A, S…).
  */
 export const RADIO_EXT = String.raw`(function(){
-if (window.__PS_RADIO__ || typeof atcRender !== 'function') return; window.__PS_RADIO__ = 1;
+if (window.__PS_RADIO__ || typeof atcRender !== 'function') return; window.__PS_RADIO__ = { reasons: reasons, declare: declare };
 var css = document.createElement('style');
 css.textContent = '#atc .abtn2{margin-top:6px}#atc .abtn2 .emer{border-color:#ff3b30;color:#ff8a80}#atc .apick{margin:6px 0;display:flex;flex-direction:column;gap:4px}'
  + '#atc .apick button{display:flex;justify-content:space-between;gap:8px;text-align:left}#atc .apick .now{border-color:#3ddc84}#atc .apick small{opacity:.75}';
@@ -59,7 +59,8 @@ function standby(){
 }
 function declare(e){
   if ((ATC.q || []).some(function(x){ return x.emer; })) { flash('Urgence déjà déclarée : appuyez sur « Appeler »', 'am'); return; }
-  atcEmergency(e); OPEN = null; ATC.ver++;
+  if (!(window.__PS_URG__ && __PS_URG__.declarer(e))) atcEmergency(e);   /* urgences.ts : la situation annoncée se produit vraiment */
+  OPEN = null; ATC.ver++;
   flash((e[0] === 'mayday' ? 'MAYDAY' : 'PAN PAN') + ' préparé : appuyez sur « Appeler » pour le transmettre', 'am');
 }
 var orig = window.atcRender;

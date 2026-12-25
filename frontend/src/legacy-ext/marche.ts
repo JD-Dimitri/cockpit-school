@@ -28,7 +28,7 @@ export const MARCHE_EXT = String.raw`(function(){
     drop();
     var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: 4 }); if (!h) return false;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
-    h.obj.userData.dehors = 1; MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
+    h.obj.userData.dehors = 1; h.obj.userData.sol = 0.012; /* dessus du béton de l'aire */ MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }
   function drop(){ if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); if (MW.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(MW.h); MW.g = null; MW.h = null; MW.act = ''; }
   function play(n){ if (!MW.h || MW.act === n) return; MW.act = n; try { MW.h.play(n, 0.25); } catch (e) {} }

@@ -72,15 +72,15 @@ function binTick(dt){ BINS.forEach(function(b){ var d = b.target - b.ang; if (Ma
 function closeAll(){ var k = 0; BINS.slice().sort(function(a, b){ return a.z0 - b.z0; }).forEach(function(b){ if (b.target > 0) setTimeout(function(){ if (!b.busy) b.target = 0; }, 400 * k++); }); }
 /* sac personnel visible : sac à dos sur le dos, sac à main à l'épaule */
 function persBag(W, type, col){ var gb = new T.Group(), m = new T.MeshStandardMaterial({ color: col || '#4a4f57', roughness: 0.7 });
-  if (type === 'SAC_A_DOS') { var b = new T.Mesh(new T.BoxGeometry(0.3, 0.4, 0.16), m); b.position.set(0, 1.22, -0.2); gb.add(b); var pk = new T.Mesh(new T.BoxGeometry(0.22, 0.16, 0.05), m); pk.position.set(0, 1.12, -0.3); gb.add(pk); }
+  if (type === 'SAC_A_DOS') { var b = new T.Mesh(new T.BoxGeometry(0.3, 0.4, 0.16), m); b.position.set(0, 1.22, -0.2); gb.add(b); [-1, 1].forEach(function(u){ var sg = new T.Mesh(new T.TorusGeometry(0.15, 0.013, 6, 18, Math.PI * 1.15), m); sg.rotation.y = Math.PI / 2; sg.rotation.x = 0; sg.position.set(u * 0.12, 1.24, 0.005); sg.scale.set(1, 1.35, 1); gb.add(sg); }); var pk = new T.Mesh(new T.BoxGeometry(0.22, 0.16, 0.05), m); pk.position.set(0, 1.12, -0.3); gb.add(pk); }
   else if (type === 'SAC_A_MAIN') { var h = new T.Mesh(new T.BoxGeometry(0.28, 0.2, 0.1), m); h.position.set(-0.24, 0.98, 0); gb.add(h); var st = new T.Mesh(new T.TorusGeometry(0.1, 0.008, 6, 12, Math.PI), new T.MeshStandardMaterial({ color: '#222' })); st.position.set(-0.24, 1.08, 0); st.rotation.y = Math.PI / 2; gb.add(st); }
-  else { var s2 = new T.Mesh(new T.BoxGeometry(0.38, 0.28, 0.08), m); s2.position.set(0.26, 0.82, 0.02); gb.add(s2); }
+  else { var s2 = new T.Mesh(new T.BoxGeometry(0.38, 0.28, 0.08), m); s2.position.set(0.26, 0.82, 0.02); gb.add(s2); var an = new T.Mesh(new T.TorusGeometry(0.05, 0.009, 6, 12, Math.PI), new T.MeshStandardMaterial({ color: '#222' })); an.position.set(0.26, 0.96, 0.02); gb.add(an); }
   gb.userData.pers = type; W.g.add(gb); W.pbag = gb; }
 
 /* ---------- cabine : sièges, allées, plancher ---------- */
 function cab(){ var CB = window.__PS_CAB2__, C = CABIN.cam && CABIN.cam(); if (!CB || !CB.seats || CB.seats.k !== ACK || !C) { try { CABIN.build(ACK); } catch (e) {} CB = window.__PS_CAB2__; C = CABIN.cam && CABIN.cam(); }
   if (!CB || !CB.seats || !C) return null; var S2 = CB.seats; if (!S2.aisles) { var xs = []; S2.seats.forEach(function(s){ if (s.cls !== 'CREW' && xs.every(function(x){ return Math.abs(x - s.x) > 0.2; })) xs.push(s.x); }); xs.sort(function(a, b){ return a - b; });
-    var ai = []; for (var i = 0; i < xs.length - 1; i++) if (xs[i + 1] - xs[i] > 0.62) ai.push((xs[i] + xs[i + 1]) / 2); if (!ai.length) ai.push(C.x || 0); S2.aisles = ai; S2.byId = {}; S2.seats.forEach(function(s){ if (s.id) S2.byId[norm(s.id)] = s; }); }
+    var ai = []; for (var i = 0; i < xs.length - 1; i++) if (xs[i + 1] - xs[i] > 0.62) ai.push((xs[i] + xs[i + 1]) / 2); if (!ai.length) ai.push(C.x || 0); if (window.__PS_AMEN__ && __PS_AMEN__.k === ACK && __PS_AMEN__.sec) ai = __PS_AMEN__.aisles.slice(); S2.aisles = ai; S2.byId = {}; S2.seats.forEach(function(s){ if (s.id) S2.byId[norm(s.id)] = s; }); }
   return { S2: S2, C: C, CB: CB }; }
 
 /* ---------- passage de relais depuis la passerelle ---------- */
@@ -91,24 +91,39 @@ window.__PS_CABIN_IN__ = function(w, from){ try { var K = cab(); if (!K || !w.g)
     /* porte occupée : la personne attend sur la passerelle (ou au pied de l'escalier) au lieu d'apparaître dans quelqu'un */
     { var C1 = K.C, hw1 = (C1.w || 3.6) / 2, q0 = w.g.getWorldPosition(new T.Vector3()); g.worldToLocal(q0); if (Math.abs(q0.x) > hw1 + 1.2 || q0.z < C1.zmin - 4 || q0.z > C1.zmax + 4) { q0.x = -hw1 + 0.25; q0.z = C1.zmin + 0.15; }
       for (var qi = 0; qi < BD.W.length; qi++) { var oq = BD.W[qi]; if (upright(oq) && Math.hypot(oq.x - q0.x, oq.z - q0.z) < MINP + 0.08) { SEP.door = (SEP.door || 0) + 1; return 'wait'; } } }
-    g.attach(w.g); var x = w.g.position.x, z = w.g.position.z, fl = K.S2.floor, C0 = K.C, hw = (C0.w || 3.6) / 2;
-    if (Math.abs(x) > hw + 1.2 || z < C0.zmin - 4 || z > C0.zmax + 4) { x = -hw + 0.25; z = C0.zmin + 0.15; }   /* passerelle pas encore recalée : seuil de la porte avant gauche */
+    g.attach(w.g); var x = w.g.position.x, z = w.g.position.z, fl = K.S2.floor, C0 = K.C, hw = (C0.w || 3.6) / 2, AMN = window.__PS_AMEN__; if (AMN && (AMN.k !== ACK || !AMN.d || !AMN.d.bins)) AMN = null;
+    if (Math.abs(x) > hw + 1.2 || z < C0.zmin - 4 || z > C0.zmax + 4) { x = -hw + 0.25; z = C0.zmin + 0.15; } if (AMN && AMN.zPorte != null) z = Math.max(AMN.zPorte - 0.1, Math.min(AMN.zPorte + 0.1, z));   /* le couloir d'entrée, devant le rang 1 */   /* passerelle pas encore recalée : seuil de la porte avant gauche */
     w.g.position.y = fl; w.g.rotation.set(0, w.g.rotation.y, 0);
     var sd = hash(String(p.n) + '|' + (p.s || '')), h = w.g.userData.h, bag = null; w.g.children.forEach(function(c){ if (c.userData.bag) bag = c; });
     var pers = { spd: 0.85 + rnd(sd, 1) * 0.6, ts: 0.85 + rnd(sd, 2) * 0.3, wait: ['Idle_Loop', 'Idle_LookAround_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop'][Math.floor(rnd(sd, 3) * 4)], stow: 1.8 + rnd(sd, 4) * 2.6, hes: rnd(sd, 5) < 0.35, greet: rnd(sd, 6) < 0.55, sway: 0.02 + rnd(sd, 7) * 0.05, ph: rnd(sd, 8) * 6 };
     if (/enfant|CHD/i.test(p.n || '')) { pers.spd = 1.35; pers.stow = 0; }
     if (h && h.mixer) h.mixer.timeScale = pers.ts;
     var ai = K.S2.aisles, C = K.C, P = [[x, z]], zDoor = z, tgt = null, kind = 'pax';
-    var front = Math.min(C.zmin, zDoor), xa;
-    if (crew) { if (/Commandant|Copilote/.test(p.s || '')) { kind = 'pilote'; xa = ai[0]; P.push([xa, zDoor], [xa, front - 0.6]); } else { kind = 'pnc'; xa = (C.x != null ? C.x : ai[0]) + 0.85; P.push([xa, zDoor + 0.2]); } }
-    else { xa = ai.reduce(function(a, b){ return Math.abs(b - seat.x) < Math.abs(a - seat.x) ? b : a; }, ai[0]); P.push([ai[0], zDoor]); if (Math.abs(xa - ai[0]) > 0.1) { var zx = Math.max(zDoor, front) + 0.6; P.push([ai[0], zx], [xa, zx]); } P.push([xa, seat.z]); tgt = seat; }
-    buildBins(K); var W0 = { w: w, g: w.g, h: h, bag: bag, P: P, i: 1, x: x, z: z, yaw: w.g.rotation.y, seat: tgt, id: norm(p.s), kind: kind, per: pers, ph: 'marche', t: 0, wait: 0, anim: '', name: p.n, xa: xa }; BD.W.push(W0);
+    var front = Math.min(C.zmin, zDoor), xa, iaS = null;
+    if (crew) { if (/Commandant|Copilote/.test(p.s || '')) { kind = 'pilote'; xa = ai[0]; P.push([xa, zDoor], [xa, AMN ? AMN.zA + 0.35 : front - 0.6]); } else { kind = 'pnc'; xa = AMN ? ai[0] - 0.75 : (C.x != null ? C.x : ai[0]) + 0.85; P.push([AMN ? ai[0] : xa, AMN ? zDoor : zDoor + 0.2]); if (AMN) P.push([xa, AMN.zA + 0.95]); } }
+    else { xa = ai.reduce(function(a, b){ return Math.abs(b - seat.x) < Math.abs(a - seat.x) ? b : a; }, ai[0]); P.push([ai[0], zDoor]); if (Math.abs(xa - ai[0]) > 0.1) { var zx = AMN ? zDoor : Math.max(zDoor, front) + 0.6; P.push([ai[0], zx], [xa, zx]); } P.push([xa, dg(seat, K)]); tgt = seat; if (AMN || window.__PS_AMEN__ && __PS_AMEN__.k === ACK && __PS_AMEN__.sec) { var AZ = __PS_AMEN__.alleesA(seat.z); xa = AZ.reduce(function(a, b){ return Math.abs(b - seat.x) < Math.abs(a - seat.x) ? b : a; }, AZ[0]); iaS = AZ.indexOf(xa); P[P.length - 1][0] = xa; } }
+    buildBins(K); var W0 = { w: w, g: w.g, h: h, bag: bag, P: P, i: 1, x: x, z: z, yaw: w.g.rotation.y, seat: tgt, id: norm(p.s), kind: kind, per: pers, ph: 'marche', t: 0, wait: 0, anim: '', name: p.n, xa: xa, ia: iaS }; BD.W.push(W0);
     if (!crew) { var MP = MF.bySeat[norm(p.s)]; if (MP) { MP.boardingStatus = 'EN CABINE'; MP.currentAction = 'cherche son siège'; if (!MP.luggageIds.length && bag) { bag.visible = false; W0.bag = null; } MP.personalItemIds.forEach(function(l){ persBag(W0, MF.luggage[l].luggageType, MF.luggage[l].color); }); } }
     if (!crew) BD.st[norm(p.s)] = 'cabine'; BD.dirty = true; return true; } catch (e) { BD.err = String(e && e.stack || e); return false; } };
 
 /* ---------- animation ---------- */
-function play(W, n, f){ if (W.anim === n || !W.h) return; W.h.play(n, f == null ? 0.25 : f); W.anim = n; }
+function play(W, n, f){ if (W.h && n !== 'Idle_Loop') W.h.cote = null; if (n === 'Walk_Loop' && W.fige > 0.22) n = 'Idle_Loop';   /* 25/12 : on ne marche pas sur place ; immobile depuis 0,2 s = debout */ if (W.anim === n || !W.h) return; W.h.play(n, f == null ? 0.25 : f); W.anim = n; }
 function blocked(W, hx, hz){ for (var i = 0; i < BD.W.length; i++) { var o = BD.W[i]; if (o === W || o.ph === 'assis' || o.ph === 'assoit' || o.ph === 'glisse') continue; var dx = o.x - W.x, dz = o.z - W.z, a = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (a > 0.05 && a < 0.85 && l < 0.4) return o; } return null; }
+/* ---------- entre les sièges (25/12/2026 11:26 et 11:29 : jambes et corps à travers les sièges) ----------
+   CAUSE RACINE : pour gagner sa place, on marchait sur la ligne des assises (z du siège), donc dans les coussins et le dossier de devant.
+   Maintenant : debout dans le dégagement devant le siège, face à l'avant, pas de côté ; puis on s'assoit sans bouger les pieds. */
+function dg(s, K){ var AM = window.__PS_AMEN__; try { return AM ? AM.degagement(s, K.S2) : s.z - 0.3; } catch (e) { return s.z - 0.3; } }
+function dgZ(z, K){ var b = null; K.S2.seats.forEach(function(s){ if (s.cls !== 'CREW' && Math.abs(s.z - z) < 0.06) b = b == null ? dg(s, K) : Math.max(b, dg(s, K)); }); return b == null ? z : b; }
+function face(){ return window.__PS_CAB2__ && __PS_CAB2__.sitRy != null ? __PS_CAB2__.sitRy : Math.PI; }
+function tourne(W, y, dt, v){ var d = y - W.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); W.yaw += Math.sign(d) * Math.min(Math.abs(d), (v || 5) * dt); return Math.abs(d) < 0.12; }
+function cote(W, tx, tz, v, dt){ var ok = tourne(W, face(), dt), dx = tx - W.x; W.z += Math.sign(tz - W.z) * Math.min(Math.abs(tz - W.z), 0.5 * dt); play(W, 'Idle_Loop', 0.15); if (!ok || Math.abs(tz - W.z) > 0.03) return false;
+  if (Math.abs(dx) < 0.012) { W.x = tx; if (W.h) W.h.cote = null; return true; } var st = Math.min(Math.abs(dx), v * dt); W.x += Math.sign(dx) * st; W.uc = ((W.uc || 0) + st / 0.28) % 1; if (W.h) W.h.cote = { u: W.uc, dir: Math.sign(dx) * (Math.cos(W.yaw) >= 0 ? 1 : -1) }; return false; }
+/* pieds fixes : le corps recule vers l'assise exactement de ce que les pieds avancent dans le geste */
+function pieds(h){ var B = h && h.rig && h.rig.B; if (!B || !B.foot_l) return null; h.obj.updateMatrixWorld(true); var a = h.obj.worldToLocal(B.foot_l.getWorldPosition(_v)).z, b = h.obj.worldToLocal(B.foot_r.getWorldPosition(_v)).z; return (a + b) / 2 * h.obj.scale.y; }
+function assoir(W, zd, zf, dt, lever){ var p = pieds(W.h), k = Math.min(1, W.t / (lever ? 1.1 : 1.6)); if (p == null) { W.z += ((lever ? zd : zf) - W.z) * Math.min(1, dt * 3); return; } if (W.p0 == null) W.p0 = lever ? null : p; var z = lever ? zd + Math.max(0, p) * (1 - ez(0.75, 1, k)) : zd + Math.max(0, p - W.p0); if (lever) W.z = Math.min(W.z, Math.max(zd, z)); else W.z = z + (zf - z) * ez(0.55, 1, k); }
+/* avancer dans l'allée n° ia, qui se décale d'une classe à l'autre */
+function suitAllee(W, tz, st){ var AM = window.__PS_AMEN__, z0 = W.z, x0 = W.x; W.z += Math.sign(tz - W.z) * Math.min(Math.abs(tz - W.z), st); var x = AM.xAllee(W.ia, W.z); W.x += Math.max(-st, Math.min(st, x - W.x)); if (Math.hypot(W.x - x0, W.z - z0) > 1e-5) W.yaw = Math.atan2(W.x - x0, W.z - z0); return Math.abs(tz - W.z) < 0.02 && Math.abs(x - W.x) < 0.03; }
+BD.util = { play: play, blocked: blocked, mv: mv, drop: drop, suitAllee: suitAllee, dg: dg, dgZ: dgZ, cote: cote, assoir: assoir, face: face, tourne: tourne };
 function bagHand(){}   /* 24/12/2026 : la valise suit la main après la pose du corps (acces.ts, sac) */
 /* ---------- prendre, soulever et ranger la valise (STAB-002, 19/12) ----------
    Avant, la valise suivait son propre trajet et les mains essayaient de la rejoindre : au-delà de 60 % du geste elle montait seule (0,5 à 1,4 m
@@ -154,23 +169,23 @@ BD.ez = ez; BD.pasDe = pasDe;
 var last = performance.now();
 function tick(){ var now = performance.now(), Tt = Math.min(1, (now - last) / 1000); last = now; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; tick1(dt, now); } }
 function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.dirty && !BD.W.length && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {} } if (!BD.W.length) return; var K = cab(); if (!K) return; var fl = K.S2.floor;
-  binTick(dt); BD.W.forEach(function(W){ W.px = W.x; W.pz = W.z; }); BD.W = BD.W.filter(function(W){ var pr = W.per; W.t += dt; if (W.kind === 'voisin') return voisinTick(W, dt, K, fl);
+  binTick(dt); BD.W.forEach(function(W){ W.px = W.x; W.pz = W.z; }); BD.W = BD.W.filter(function(W){ var pr = W.per; W.t += dt; if (W.kind === 'voisin') return voisinTick(W, dt, K, fl); if (W.kind === 'sortant') return window.__PS_SORTIE__.pas(W, dt, K, fl);
     if (W.ph === 'marche') { var tg = W.P[W.i]; if (!tg) { W.ph = W.kind === 'pax' ? (pr.hes ? 'cherche' : (W.bag && pr.stow ? 'range' : 'glisse')) : 'fin'; W.t = 0; return true; }
       var dx = tg[0] - W.x, dz = tg[1] - W.z, d = Math.hypot(dx, dz); W.dz = Math.abs(dz) > 0.05 ? Math.sign(dz) : W.dz;
       var bl = d > 0.01 ? blocked(W, dx / d, dz / d) : null;
       if (W.shoveT > 0) { W.shoveT -= dt; play(W, 'Walk_Loop'); if (W.h.dir) W.h.dir(-1); }
       else if (bl) { W.wait += dt; play(W, W.wait > 1.5 ? pr.wait : 'Idle_Loop'); if (pr.greet && !W.greeted && W.wait > 0.5 && W.wait < 0.6) { /* coup d'œil au voisin */ } }
-      else { W.wait = 0; var v = pr.spd * (W.i === 1 ? 0.8 : 1), st = Math.min(d, v * dt); if (d > 0.01) { W.x += dx / d * st; W.z += dz / d * st; W.yaw = Math.atan2(dx, dz); } play(W, 'Walk_Loop'); if (W.h && W.h.dir) W.h.dir(1); if (d < 0.02) W.i++; }
+      else { W.wait = 0; var v = pr.spd * (W.i === 1 ? 0.8 : 1), st = Math.min(d, v * dt); if (d > 0.01) { if (W.ia != null && W.i === W.P.length - 1) { suitAllee(W, tg[1], st); } else { W.x += dx / d * st; W.z += dz / d * st; W.yaw = Math.atan2(dx, dz); } } play(W, 'Walk_Loop'); if (W.h && W.h.dir) W.h.dir(1); if (d < 0.02) W.i++; }
       /* salut de tête à l'équipage en entrant (une seule fois) */
       if (pr.greet && !W.greeted && W.i === 2 && W.t > 0.6) { W.greeted = 1; W.nod = 0.9; }
     } else if (W.ph === 'cherche') { play(W, 'Idle_LookAround_Loop'); if (W.t > 1.4) { W.ph = W.bag && pr.stow ? 'range' : 'glisse'; W.t = 0; } }
     else if (W.ph === 'range') { /* GO_3D_SUP § 08 : s'arrêter, se tourner vers le coffre, l'ouvrir, soulever la valise, la glisser, vérifier */
       if (!W.bin) { W.bin = binFor(W.seat, W.xa, W.seat.z); if (!W.bin) { if (!W.soute) { W.soute = 1; lset(W.id, 'valise', 'TRANSFÉRÉ EN SOUTE', 'soute', ''); if (W.bag) W.bag.visible = false; try { flash('Coffres pleins : valise de ' + W.name + ' confiée au PNC pour la soute', 'am'); } catch (e) {} } W.ph = 'glisse'; W.t = 0; return true; } }
       var B = W.bin; if (!W.stowed && B.busy && B.busy !== W) { play(W, pr.wait); W.t = 0; return true; } if (!W.stowed) { B.busy = W; pset(W.id, 'currentAction', 'range sa valise'); }
-      if (W.zs == null) W.zs = placeLibre(B, W.seat.z); var zs = W.zs, zc = rangee(zs, W.seat.z);   /* place dans le coffre ; rangée où se tenir (devant un siège, là où l'on a la place d'avancer) */
+      if (W.zs == null) W.zs = placeLibre(B, W.seat.z); var zs = W.zs, zc = dgZ(rangee(zs, W.seat.z), K);   /* place dans le coffre ; rangée où se tenir (devant un siège, là où l'on a la place d'avancer) */
       /* d'abord se placer en face de la place libre, valise à la main : on ne lance pas une valise à un mètre de soi */
       if (!W.st0 && Math.abs(W.z - zc) > 0.05 && W.t < 6) { W.roule = 1; play(W, 'Walk_Loop'); mv(W, W.xa, zc, 0.6, dt); }
-      else if (W.stowed) { /* rangée : retour à sa rangée */ if (Math.abs(W.z - W.seat.z) < 0.05 || W.t > 8) { W.ph = 'glisse'; W.t = 0; } else { play(W, 'Walk_Loop'); mv(W, W.xa, W.seat.z, 0.6, dt); } }
+      else if (W.stowed) { /* rangée : retour à sa rangée */ if (Math.abs(W.z - dg(W.seat, K)) < 0.05 || W.t > 8) { W.ph = 'glisse'; W.t = 0; } else { play(W, 'Walk_Loop'); mv(W, W.xa, dg(W.seat, K), 0.6, dt); } }
       else { var yT = Math.atan2(B.x - W.x, 0); if (!W.st0) { W.st0 = 1; W.roule = 0; W.t = 0; W.openT = B.ang > 0.9 ? 0 : 0.9; play(W, 'Idle_Loop', 0.2); if (W.openT) setTimeout(function(){ B.target = 1; }, 350); if (W.bag) { W.lift = 1; takeBag(W, B, zs, K, fl); } }
         var dy = yT - W.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); W.yaw += dy * Math.min(1, dt * 6);   /* il se tourne vers le coffre */
         var tL = W.openT + 0.3, dur = Math.max(2.8, pr.stow + 1); W.u = Math.max(0, Math.min(1, (W.t - tL) / dur));
@@ -181,16 +196,16 @@ function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.di
         if (W.t > tL + dur + 0.4) { B.busy = null; if (W.h) { W.h.targets = null; W.h.lift = null; } W.stowed = 1; W.pas = 0; W.t = 0; } } }
     else if (W.ph === 'glisse' && !W.pchk && W.kind === 'pax') { W.pchk = 1; var Bk = blockersOf(W, K); if (Bk.length) { startPass(W, K, Bk); W.ph = 'passage'; W.t = 0; } return true; }
     else if (W.ph === 'passage') { /* recule d'un pas vers l'avant du rang, attend que les voisins soient sortis */ var G2 = W.grp;
-      if (G2.out < G2.n) { if (mv(W, W.xa, W.seat.z - 0.6, 0.5, dt)) { play(W, W.t < 3 ? 'Idle_Loop' : pr.wait); W.yaw = 0; } else play(W, 'Walk_Loop'); pset(W.id, 'currentAction', 'attend que ses voisins le laissent passer'); }
-      else { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.6, dt)) { W.ph = 'glisse'; W.t = 0; } } }
-    else if (W.ph === 'glisse') { var sx = W.seat.x, dx2 = sx - W.x, st2 = Math.min(Math.abs(dx2), 0.55 * dt); W.x += Math.sign(dx2) * st2; W.yaw = dx2 > 0 ? Math.PI / 2 : -Math.PI / 2; play(W, 'Walk_Loop'); if (Math.abs(dx2) < 0.02) { W.ph = 'assoit'; W.t = 0; W.yaw = (window.__PS_CAB2__ && __PS_CAB2__.sitRy != null) ? __PS_CAB2__.sitRy : Math.PI; } }
-    else if (W.ph === 'assoit') { play(W, 'Sitting_Enter', 0.15); W.z += ((W.seat.z + ((__PS_CAB2__ && __PS_CAB2__.sitDz) || 0.1)) - W.z) * Math.min(1, dt * 3); if (W.t > 1.6) { if (W.grp) W.grp.done = true; W.ph = 'assis'; BD.st[W.id] = 'assis'; BD.seated++; BD.dirty = true; underSeat(W, K); pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'boardingStatus', 'INSTALLÉ'); pset(W.id, 'currentAction', 'assis'); drop(W); return false; } }
+      if (G2.out < G2.n) { if (mv(W, W.xa, dg(W.seat, K) - 0.6, 0.5, dt)) { play(W, W.t < 3 ? 'Idle_Loop' : pr.wait); W.yaw = 0; } else play(W, 'Walk_Loop'); pset(W.id, 'currentAction', 'attend que ses voisins le laissent passer'); }
+      else { play(W, 'Walk_Loop'); if (mv(W, W.xa, dg(W.seat, K), 0.6, dt)) { W.ph = 'glisse'; W.t = 0; } } }
+    else if (W.ph === 'glisse') { if (cote(W, W.seat.x, dg(W.seat, K), 0.42, dt)) { W.ph = 'assoit'; W.t = 0; W.p0 = null; W.yaw = face(); } }
+    else if (W.ph === 'assoit') { play(W, 'Sitting_Enter', 0.15); assoir(W, dg(W.seat, K), W.seat.z + ((__PS_CAB2__ && __PS_CAB2__.sitDz) || 0.1), dt); if (W.t > 1.6) { if (W.grp) W.grp.done = true; W.ph = 'assis'; BD.st[W.id] = 'assis'; BD.seated++; BD.dirty = true; underSeat(W, K); pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'boardingStatus', 'INSTALLÉ'); pset(W.id, 'currentAction', 'assis'); drop(W); return false; } }
     else if (W.ph === 'fin') { /* pilote : passe la porte du poste ; PNC : reste à l'office (l'hôtesse « fixe » prend le relais) */ drop(W); return false; }
     /* hochement de tête (réaction) et léger balancement propre à chacun */
     if (W.nod > 0) { W.nod -= dt; play(W, 'Yes', 0.15); if (W.nod <= 0) W.anim = ''; }
     var sw = W.ph === 'marche' && !W.wait ? Math.sin(W.t * 5.4 + pr.ph) * pr.sway : 0;
     W.g.position.set(W.x + (W.pas || 0) + sw * Math.cos(W.yaw), fl, W.z - sw * Math.sin(W.yaw)); W.g.rotation.set(0, W.yaw, 0); if (W.ph === 'marche' || W.ph === 'cherche' || W.roule) bagHand(W); return true; }); if (BD.add && BD.add.length) { BD.W = BD.W.concat(BD.add); BD.add = []; }
-  sep(dt);
+  sep(dt); BD.W.forEach(function(W){ var m = W.px == null ? 1 : Math.hypot(W.x - W.px, W.z - W.pz) / dt; W.fige = m < 0.06 ? (W.fige || 0) + dt : 0; });
   if (BD.dirty && now - (BD.rb || 0) > 900) { BD.dirty = false; BD.rb = now; try { var CB = window.__PS_CAB2__; if (CB && CB.seats && CB.rebuild) CB.rebuild(); } catch (e) {} }
   if (BD.active && now - BD.t0 > 20 * 60000) BD.active = false; }
 /* GO_3D_SUP § 09 : sac gardé avec soi, glissé sous le siège de devant (sur les genoux au premier rang, faute de siège devant) */
@@ -219,13 +234,13 @@ function startPass(W, K, B){ var HU = window.__PS_HUMAN__, S2 = K.S2, n = B.leng
     CV.run({ where: 'Cabine · rang ' + (W.id.match(/\d+/) || [''])[0], pair: [{ id: W.id, n: W.name, sex: sx(W.name), lab: String(W.name).split(/\s+/)[1] || W.name, vol: 0.85 }, { id: b0.id, n: b0.n, sex: (b0.k === 'f' || b0.k === 'cf') ? 'f' : 'm', lab: String(b0.n).split(/\s+/)[1] || b0.n, vol: 0.85 }], lines: [[0, ex[0].replace('{S}', W.id)], [1, ex[1]]] }); } } catch (e) {} }
 function mv(W, tx, tz, v, dt){ var dx = tx - W.x, dz = tz - W.z, d = Math.hypot(dx, dz); if (d < 0.02) { W.x = tx; W.z = tz; return true; } var st = Math.min(d, v * dt); W.x += dx / d * st; W.z += dz / d * st; W.yaw = Math.atan2(dx, dz); return false; }
 function voisinTick(W, dt, K, fl){ var G = W.grp, sdz = (__PS_CAB2__.sitDz != null ? __PS_CAB2__.sitDz : 0.1), sry = __PS_CAB2__.sitRy != null ? __PS_CAB2__.sitRy : Math.PI;
-  if (W.ph === 'leve') { if (W.t < 0) play(W, 'Sitting_Idle_Loop', 0); else { play(W, 'Sitting_Exit', 0.15); W.z += ((W.seat.z) - W.z) * Math.min(1, dt * 2); if (W.t > 1.1) { W.ph = 'sort'; W.t = 0; } } }
-  else if (W.ph === 'sort') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.5, dt)) { W.ph = 'recule'; W.t = 0; } }
+  if (W.ph === 'leve') { if (W.t < 0) play(W, 'Sitting_Idle_Loop', 0); else { play(W, 'Sitting_Exit', 0.15); assoir(W, dg(W.seat, K), 0, dt, true); if (W.t > 1.1) { W.ph = 'sort'; W.t = 0; } } }
+  else if (W.ph === 'sort') { if (cote(W, W.xa, dg(W.seat, K), 0.42, dt)) { W.ph = 'recule'; W.t = 0; } }
   else if (W.ph === 'recule') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.slotZ, 0.7, dt)) { W.ph = 'attend'; W.t = 0; G.out++; W.yaw = Math.PI; pset(W.id, 'currentAction', 'attend dans l\'allée'); } }
   else if (W.ph === 'attend') { W.yaw = Math.PI; play(W, W.per.wait); if (G.done) { G.dt = (G.dt || 0); if (W.t > W.back && W.tw == null) W.tw = 0; if (W.tw != null) { W.ph = 'revient'; W.t = 0; } } else W.t = 0; }
-  else if (W.ph === 'revient') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.seat.z, 0.7, dt)) { W.ph = 'rentre'; W.t = 0; } }
-  else if (W.ph === 'rentre') { play(W, 'Walk_Loop'); if (mv(W, W.seat.x, W.seat.z, 0.45, dt)) { W.ph = 'rassoit'; W.t = 0; W.yaw = sry; } }
-  else if (W.ph === 'rassoit') { play(W, 'Sitting_Enter', 0.15); W.z += ((W.seat.z + sdz) - W.z) * Math.min(1, dt * 3); if (W.t > 1.6) { BD.st[W.id] = 'assis'; pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'currentAction', 'assis'); drop(W);
+  else if (W.ph === 'revient') { play(W, 'Walk_Loop'); if (mv(W, W.xa, dg(W.seat, K), 0.7, dt)) { W.ph = 'rentre'; W.t = 0; } }
+  else if (W.ph === 'rentre') { if (cote(W, W.seat.x, dg(W.seat, K), 0.42, dt)) { W.ph = 'rassoit'; W.t = 0; W.p0 = null; W.yaw = sry; } }
+  else if (W.ph === 'rassoit') { play(W, 'Sitting_Enter', 0.15); assoir(W, dg(W.seat, K), W.seat.z + sdz, dt); if (W.t > 1.6) { BD.st[W.id] = 'assis'; pset(W.id, 'seated', true); pset(W.id, 'seatbeltFastened', true); pset(W.id, 'currentAction', 'assis'); drop(W);
       try { if (__PS_CAB2__.seatedTick) __PS_CAB2__.seatedTick(); if (__PS_CAB2__.rebuild) __PS_CAB2__.rebuild(); } catch (e) {} return false; } }
   W.g.position.set(W.x, fl, W.z); W.g.rotation.set(0, W.yaw, 0); return true; }
 /* Physique (auteur, 19/12/2026 : « un personnage ne traverse aucun objet », capture : passagers debout fondus les uns dans les autres) :
@@ -248,6 +263,8 @@ function sep(dt){ var A = BD.W.filter(upright); if (A.length < 2) return;
 BD.sep = SEP;
 function drop(W){ try { if (W.g && W.g.parent) W.g.parent.remove(W.g); if (W.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(W.h); } catch (e) {} }
 function clearW(){ BD.W.forEach(drop); BD.W = []; }
+/* tout le monde à sa place, coffres fermés (l'avion part, ou l'élève passe à une étape suivante) */
+BD.finir = function(){ clearW(); Object.keys(BD.st).forEach(function(k){ BD.st[k] = 'assis'; }); BINS.forEach(function(b){ b.busy = null; b.target = 0; }); BD.dirty = true; };
 setInterval(function(){ try { tick(); } catch (e) { BD.err = String(e && e.stack || e); } }, 33);
 /* fin de l'embarquement : tout le monde assis */
 setInterval(function(){ if (BD.active && !BD.W.length && Object.keys(BD.st).every(function(k){ return BD.st[k] === 'assis'; }) && Object.keys(BD.st).length) { BD.active = false; BD.dirty = true; closeAll(); } else if (BD.active && !BD.W.length && performance.now() - (BD.lastW || 0) > 25000 && BINS.some(function(b){ return b.target > 0; })) closeAll(); if (BD.W.length) BD.lastW = performance.now(); }, 2000);

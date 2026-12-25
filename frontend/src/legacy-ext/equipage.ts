@@ -201,6 +201,7 @@ function hush(){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } c
 /* annonce en direct (V1, rotation, minima…) : prioritaire, elle remplace ce qui restait à dire */
 function say3(lines){ if (!lines || !lines.length) return; if (box.style.display !== 'block') head('annonces'); Q = lines.slice(); hush(); busy = false; clearTimeout(EQ.tm); pump(); }
 function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(), VU = line(L); (function att(d){ EQ.tm = setTimeout(function(){ if (VU && VU.__parle) return att(250); busy = false; pump(); }, d); })(900 + L[1].length * 30); }   /* la voix a fini avant la réplique suivante */
+EQ.finir = function(){ Q = []; };   /* étape changée : la phrase en cours se termine, la suite n'est plus dite */
 window.__PS_EQ_BUSY__ = function(){ return busy || Q.length > 0; };
 /* conversation lancée (panneau Radio ou étape du parcours) : elle remplace ce qui était en cours */
 function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { head(ph.t); Q = []; if (window.__PS_SON__ && __PS_SON__.finir) __PS_SON__.finir('pil'); else hush(); /* ne coupe plus la phrase en cours de l'instructeur ou d'un dialogue */ busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
@@ -266,7 +267,7 @@ function gpsTick(){
   try {
     var F = window.FPLN; if (!F || !F.pts || !MI || A.kind !== 'fw') return;
     if (GPS.f !== F) { GPS.f = F; if (!F.dense && F.pts.length >= 2) densify(F); GPS.last = F.i; return; }
-    if (F.i === GPS.last) return; var passed = F.pts[F.i - 1], next = F.pts[F.i], after = F.pts[F.i + 1]; GPS.last = F.i;
+    if (F.i === GPS.last) return; var saut = Math.abs(F.i - GPS.last) > 1, passed = F.pts[F.i - 1], next = F.pts[F.i], after = F.pts[F.i + 1]; GPS.last = F.i; if (saut) return;   /* saut d'étape : pas de compte rendu d'un point que l'on n'a pas survolé */
     if (S.onGround || !passed || !next || F.i < 2) return;
     var fl = Math.round(S.alt / FT / 100), lvl = S.alt / FT > 18000 ? 'flight level ' + fl : Math.round(S.alt / FT / 100) * 100 + ' feet', lvlFr = S.alt / FT > 18000 ? 'niveau ' + fl : Math.round(S.alt / FT / 100) * 100 + ' ft';
     var gs = Math.max(S.V, 60), etaN = simMs + gcKm(S.lat, S.lon, next[0], next[1]) * 1000 / gs * 1000, cs = typeof CSN === 'function' ? CSN() : 'SIMU',
@@ -279,7 +280,7 @@ function gpsTick(){
     if (!S0) return;
     var rep = cs + ', position ' + nm(passed) + ' at ' + hhmm(simMs) + ', ' + lvl + ', estimating ' + nm(next) + ' ' + hhmm(etaN) + (after ? ', next ' + nm(after) : '') + '.',
         repFr = 'Position ' + nm(passed) + ' à ' + hhmm(simMs) + ' Z, ' + lvlFr + ', estimée ' + nm(next) + ' à ' + hhmm(etaN) + ' Z' + (after ? ', ensuite ' + nm(after) : '') + '.';
-    setTimeout(function(){ try {
+    setTimeout(function(){ try { if (ATC.curSt && ATC.curSt !== st) return;   /* l'organisme a changé entre-temps (« Marseille Control » entendu près de La Réunion) */
       if (S0.dl) { atcLog('PIL', st, 'ADS-C position report ' + nm(passed) + ' ' + hhmm(simMs) + ' ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl) + ' / ' + nm(next) + ' ' + hhmm(etaN), 'Compte rendu ADS-C envoyé automatiquement par liaison de données. ' + repFr);
         setTimeout(function(){ atcLog('CPDLC', st, 'ROGER. MAINTAIN ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl).toUpperCase() + '.', 'Reçu. Maintenez le ' + lvlFr + '.'); }, 2500); }
       else { atcLog('PIL', st, S0.n + ', ' + rep, repFr); if (typeof speak === 'function' && ATC.voice !== false) try { speak(rep); } catch (e) {}

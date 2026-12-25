@@ -22,7 +22,7 @@ css.textContent = [
 'body.th-hud .panel,body.th-hud #guide,body.th-hud #hud{background:linear-gradient(180deg,rgba(47,214,232,.05),transparent 40%),linear-gradient(180deg,#1d2125f2,#121518f2);border:1px solid rgba(47,214,232,.55);border-radius:0;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);box-shadow:inset 0 0 18px rgba(47,214,232,.10)}',
 'body.th-hud button,body.th-hud select{background:linear-gradient(180deg,#23282d,#15181b);color:#e9eef2;border:1px solid rgba(47,214,232,.55);border-radius:3px;box-shadow:inset 0 0 10px rgba(47,214,232,.10);text-shadow:none}',
 'body.th-hud button:hover{border-color:#ff8a2a;box-shadow:0 0 10px rgba(255,138,42,.35)}',
-'body.th-hud button.on{background:linear-gradient(180deg,#ffa24a,#e0661c);border-color:#ffc27f;color:#fff;box-shadow:0 0 12px rgba(255,138,42,.55)}',
+'body.th-hud button.on{background:linear-gradient(180deg,#ffa24a,#e0661c);border-color:#ffc27f;color:#1a0f04;box-shadow:0 0 12px rgba(255,138,42,.55)}',
 'body.th-hud .lbl{color:#2fd6e8}body.th-hud .num,body.th-hud #hud .v{color:#ff9d45;text-shadow:0 0 6px rgba(255,138,42,.45)}',
 'body.th-hud #menu{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.12),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(255,138,42,.10),transparent 50%),#0b0d10}',
 'body.th-hud #menu h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}body.th-hud #menu h1 b{-webkit-text-fill-color:#ff8a2a;color:#ff8a2a}body.th-hud #menu h2{color:#2fd6e8;border-bottom-color:rgba(255,138,42,.6)}',
@@ -81,6 +81,10 @@ css.textContent = [
 'body.th-clair input,body.th-clair textarea{background:#fff;color:#13202b;border:1px solid #b3bec9;box-shadow:inset 0 1px 2px rgba(20,40,60,.12)}',
 'body.th-clair ::-webkit-scrollbar-track{background:#e4e9ee}body.th-clair ::-webkit-scrollbar-thumb{background:#b3bec9;border:1px solid #fff}',
 'body.th-clair #msg span.am{background:#fff4e0}',
+/* bulle d'étape (auteur, 25/12/2026 12:08 : « rectangle noir sur texte noir ») : fonds clairs dès l'affichage ; elle est redessinée sans cesse, la correction périodique arrivait trop tard */
+'body.th-clair #abub .ah{background:linear-gradient(90deg,#fff1ef,#f6f8fa)}body.th-clair #abub .at b,body.th-clair #abub .clk,body.th-clair #abub .crumb b{color:#13202b}body.th-clair #abub .at span{color:#0a5c8a}body.th-clair #abub .clk small,body.th-clair #abub .crumb{color:#4d5d6b}',
+'body.th-clair #abub .now{background:#fff4dc;color:#13202b}body.th-clair #abub .why{background:#e9f3f9;color:#13202b}body.th-clair #abub .row3 div{background:#f4f7f9;border-color:#cdd5dd;color:#13202b}body.th-clair #abub .bar{background:#d5dce3}',
+'body.th-clair #abub li.ok{color:#17663a}body.th-clair #abub li.cur{color:#8a4b00}body.th-clair #abub .subs li.cur{background:#ffecea;color:#13202b}body.th-clair #abub .subs li em{color:#8e1a14}',
 'body.th-clair ::selection{background:rgba(200,38,31,.25);color:#000}',
 'body.th-clair [data-thbg]{background:linear-gradient(180deg,#ffffff,#f0f3f6)!important;border-color:#cdd5dd!important;box-shadow:0 2px 8px rgba(20,40,60,.1)!important}',
 'body.th-clair #ps-start{background:radial-gradient(ellipse at 50% 30%,#ffffff,#e3e9ef 70%)!important}body.th-clair #ps-start .w,body.th-clair #ps-start .w *{color:#13202b!important}body.th-clair #ps-start .w h1 b{color:#c8261f!important}body.th-clair #ps-start button{background:linear-gradient(180deg,#e0453b,#c8261f)!important;color:#fff!important;border-color:#8e1a14!important}',
@@ -102,19 +106,21 @@ function bgOf(e){ while (e && e !== document.documentElement) { var cs = getComp
 TH.fixed = 0;
 /* couleur de texte retenue : claire dès qu'elle atteint 4,5 de contraste (préférence de l'auteur : clair sur fond sombre), sinon la plus contrastée */
 function best(L2){ if (document.body.classList.contains('th-clair')) { var d0 = (L2 + 0.05) / (0.0056 + 0.05); if (d0 >= 4.5) return '#111111'; } var cl = (L2 > 0.8495 ? L2 + 0.05 : 0.8995) / (Math.min(L2, 0.8495) + 0.05), cd = (L2 + 0.05) / (0.0056 + 0.05); return cl >= 4.5 || cl >= cd ? '#f3f1ea' : '#111111'; }
-function darkBg(){ var on = document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thbg]').forEach(function(e){ if (!on) e.removeAttribute('data-thbg'); }); if (!on) return;
-  document.querySelectorAll('#menu *, .panel *').forEach(function(e){ if (e.hasAttribute('data-thbg') || e.tagName === 'CANVAS' || e.tagName === 'BUTTON' || e.tagName === 'SELECT' || e.tagName === 'IMG' || e.tagName === 'svg' || e.closest('svg') || e.querySelector('canvas') || !e.getClientRects().length) return;
+function darkBg(R){ var on = document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thbg]').forEach(function(e){ if (!on) e.removeAttribute('data-thbg'); }); if (!on) return;
+  (R ? R.closest('#menu,.panel') ? [R].concat([].slice.call(R.querySelectorAll('*'))) : [] : [].slice.call(document.querySelectorAll('#menu *, .panel *'))).forEach(function(e){ if (e.hasAttribute('data-thbg') || e.tagName === 'CANVAS' || e.tagName === 'BUTTON' || e.tagName === 'SELECT' || e.tagName === 'IMG' || e.tagName === 'svg' || e.closest('svg') || e.querySelector('canvas') || !e.getClientRects().length) return;
     var c = rgb(getComputedStyle(e).backgroundColor), g = rgb(getComputedStyle(e).backgroundImage); var x = (c && c.a > 0.5) ? c : (g && g.a > 0.5 ? g : null); if (x && lum(x) < 0.12) e.setAttribute('data-thbg', '1'); }); }
 TH.darkBg = darkBg;
-function guard(){ try { darkBg(); } catch (e) {} var on = document.body.classList.contains('th-grade') || document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thfix]').forEach(function(e){ if (!on) { e.style.removeProperty('color'); e.removeAttribute('data-thfix'); } });
+function guard(R){ try { darkBg(R); } catch (e) {} var on = document.body.classList.contains('th-grade') || document.body.classList.contains('th-clair'); document.querySelectorAll('[data-thfix]').forEach(function(e){ if (!on) { e.style.removeProperty('color'); e.removeAttribute('data-thfix'); } });
   if (!on) return; var n = 0;
-  document.querySelectorAll('body *').forEach(function(e){ if (e.tagName === 'CANVAS' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') return;
+  (R ? [R].concat([].slice.call(R.querySelectorAll('*'))) : [].slice.call(document.querySelectorAll('body *'))).forEach(function(e){ if (e.tagName === 'CANVAS' || e.tagName === 'SCRIPT' || e.tagName === 'STYLE') return;
     if (e.hasAttribute('data-thfix')) { var b0 = bgOf(e); if (b0) e.style.setProperty('color', best(lum(b0)), 'important'); return; }
     var t = false; for (var k = e.firstChild; k; k = k.nextSibling) if (k.nodeType === 3 && k.nodeValue.trim()) { t = true; break; } if (!t || !e.getClientRects().length) return;
     var fg = rgb(getComputedStyle(e).color), bg = bgOf(e); if (!fg || !bg) return; var L1 = lum(fg), L2 = lum(bg), cr = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     if (cr < 4.5) { e.style.setProperty('color', best(L2), 'important'); e.setAttribute('data-thfix', '1'); n++; } });
   TH.fixed += n; }
 TH.guard = guard;
+/* contenu redessiné (bulle d'étape, listes) : corrigé dans la même image, avant l'affichage, au lieu d'attendre la garde périodique */
+new MutationObserver(function(L){ var c = document.body.classList; if (!(c.contains('th-clair') || c.contains('th-grade'))) return; try { var vus = []; for (var i = 0; i < L.length; i++) { var e = L[i].target; if (e.nodeType !== 1 || L[i].type === 'childList' && !L[i].addedNodes.length || vus.indexOf(e) >= 0 || e.tagName === 'HEAD' || e === document.body || e.closest('svg,#ps-aig')) continue; vus.push(e); } vus = vus.filter(function(e){ return e.isConnected && !vus.some(function(q){ return q !== e && q.contains(e); }); }); if (vus.length > 30) guard(); else vus.forEach(function(e){ guard(e); }); } catch (x) {} }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });   /* panneau que l'on vient d'ouvrir : corrigé aussitôt */
 setInterval(function(){ try { guard(); } catch (e) {} }, 1200);
 
 function menu(){ var m = document.getElementById('ps-thm'); if (m) { m.remove(); return; } m = document.createElement('div'); m.id = 'ps-thm'; m.innerHTML = '<div class="hd">🎨 Thème de l\'interface</div>';

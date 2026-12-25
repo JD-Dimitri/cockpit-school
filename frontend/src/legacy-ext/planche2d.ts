@@ -47,14 +47,17 @@ export const PLANCHE2D_EXT = String.raw`(function(){
     T(g, nom, x + w / 2, y + h + 6, '#9aa3ab', Math.max(6, w * 0.085), 'center', '600 ');
     var bat = true; try { bat = (typeof SYS === 'undefined') || SYS.bat1 !== false || sous(); } catch (e) {}
     if (!bat) return; var ad = airdata(), cx = x + w / 2, cy = y + h * 0.5;
-    g.save(); g.beginPath(); g.rect(x + w * 0.2, y + h * 0.08, w * 0.6, h * 0.84); g.clip(); g.translate(cx, cy); g.rotate(-(ad.bank || 0) * Math.PI / 180);
-    var off = (ad.pitch || 0) * h / 50; g.fillStyle = '#1d7fd6'; g.fillRect(-w, -2 * h + off, 2 * w, 2 * h); g.fillStyle = '#8a5230'; g.fillRect(-w, off, 2 * w, 2 * h);
-    g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(-w, off); g.lineTo(w, off); g.stroke(); g.restore();
-    g.strokeStyle = '#ffe14a'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx - w * 0.2, cy); g.lineTo(cx - w * 0.06, cy); g.moveTo(cx + w * 0.06, cy); g.lineTo(cx + w * 0.2, cy); g.stroke();
-    g.fillStyle = '#2c2b29'; g.fillRect(x, y + h * 0.08, w * 0.2, h * 0.84); g.fillRect(x + w * 0.8, y + h * 0.08, w * 0.2, h * 0.84);
-    T(g, String(Math.max(0, Math.round(ad.cas))), x + w * 0.1, cy, '#fff', Math.max(6, w * 0.095), 'center', '700 ');
-    T(g, String(Math.round(ad.alt / 10) * 10), x + w * 0.9, cy, '#3ddc84', Math.max(5.5, w * 0.075), 'center', '700 ');
-    T(g, 'STD', x + w * 0.9, y + h * 0.94, '#3fd0ff', Math.max(5, w * 0.065), 'center'); }
+    /* 25/12/2026 : horizon avec échelles de tangage et d'inclinaison, rubans de vitesse et d'altitude (avant : deux nombres sans échelle) */
+    var hx = x + w * 0.23, hw = w * 0.52, hy = y + h * 0.1, hh = h * 0.8, dg = hh / 44, fs = Math.max(5, w * 0.06), roll = (ad.bank || 0) * Math.PI / 180, off = (ad.pitch || 0) * dg; cx = hx + hw / 2;
+    g.save(); g.beginPath(); g.rect(hx, hy, hw, hh); g.clip(); g.translate(cx, cy); g.rotate(-roll); g.fillStyle = '#1d7fd6'; g.fillRect(-w, -3 * h + off, 2 * w, 3 * h); g.fillStyle = '#8a5230'; g.fillRect(-w, off, 2 * w, 3 * h);
+    g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.moveTo(-w, off); g.lineTo(w, off); for (var p = -30; p <= 30; p += 5) { if (!p) continue; var l = p % 10 ? hw * 0.08 : hw * 0.16, yy = off - p * dg; g.moveTo(-l, yy); g.lineTo(l, yy); } g.stroke(); [-20, -10, 10, 20].forEach(function(p){ T(g, String(Math.abs(p)), hw * 0.25, off - p * dg, '#fff', fs * 0.8, 'center', '600 '); }); g.restore();
+    var R = hh * 0.42; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); [-60, -45, -30, -20, -10, 10, 20, 30, 45, 60].forEach(function(d){ var a = d * Math.PI / 180, q = d % 30 ? 1.06 : 1.12; g.moveTo(cx + Math.sin(a) * R, cy - Math.cos(a) * R); g.lineTo(cx + Math.sin(a) * R * q, cy - Math.cos(a) * R * q); }); g.stroke();
+    var tri = function(a, r1, r2){ g.save(); g.translate(cx, cy); g.rotate(a); g.beginPath(); g.moveTo(0, -r1); g.lineTo(-w * 0.018, -r2); g.lineTo(w * 0.018, -r2); g.closePath(); g.fillStyle = '#fff'; g.fill(); g.restore(); }; tri(0, R, R * 1.12); tri(-roll, R * 0.98, R * 0.86);
+    g.fillStyle = '#000'; g.strokeStyle = '#fff'; g.lineWidth = 1.2; [[-0.36, -0.12], [0.12, 0.36]].forEach(function(s){ g.fillRect(cx + s[0] * hw, cy - 1.5, (s[1] - s[0]) * hw, 3); g.strokeRect(cx + s[0] * hw, cy - 1.5, (s[1] - s[0]) * hw, 3); }); g.fillRect(cx - 1.5, cy - 1.5, 3, 3); g.strokeRect(cx - 1.5, cy - 1.5, 3, 3);
+    var ruban = function(rx, rw, val, pas, gr, vis, gau, fmt){ g.save(); g.beginPath(); g.rect(rx, hy, rw, hh); g.clip(); g.fillStyle = '#3a3b3d'; g.fillRect(rx, hy, rw, hh); var k = hh / vis, v0 = Math.floor((val - vis / 2) / pas) * pas; g.strokeStyle = '#fff'; g.lineWidth = 0.9; for (var v = v0; v <= val + vis / 2 + pas; v += pas) { if (gau && v < 0) continue; var ty = cy - (v - val) * k, tx = gau ? rx + rw : rx; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + (gau ? -1 : 1) * rw * 0.13, ty); g.stroke(); if (v % gr === 0) T(g, String(v), gau ? rx + rw * 0.8 : rx + rw * 0.18, ty, '#fff', fs * 0.82, gau ? 'right' : 'left', '600 '); } g.restore();
+      g.fillStyle = '#000'; g.strokeStyle = '#fff'; g.lineWidth = 1; var bh = fs * 1.7; g.fillRect(rx + 0.5, cy - bh / 2, rw - 1, bh); g.strokeRect(rx + 0.5, cy - bh / 2, rw - 1, bh); T(g, fmt, rx + rw / 2, cy, '#fff', fs, 'center', '700 '); };
+    var kt = Math.max(0, ad.cas), al = ad.alt; ruban(x, w * 0.22, kt < 30 ? 30 : kt, 10, 20, 90, true, kt < 30 ? '30' : String(Math.round(kt))); ruban(x + w * 0.76, w * 0.24, al, 100, 200, 900, false, String(Math.round(al / 10) * 10));
+    var std = !!(SYS.baroStdL), q = SYS.baroL || 1013; T(g, std ? 'STD' : q + ' HPA', x + w * 0.88, y + h * 0.05, '#3ddc84', fs * 0.9, 'center', '700 '); }
   function train(g, x, y, w, h, boe){ boitier(g, x, y, w, h); var bas = !!S.gear, mvt = false;
     T(g, boe ? 'GEAR' : 'LDG GEAR', x + w / 2, y + h * 0.07, '#d9dee2', Math.max(6, w * 0.1), 'center', '600 ');
     [[0.5, 0.18], [0.24, 0.32], [0.76, 0.32]].forEach(function(p){ var px = x + w * p[0], py = y + h * p[1], s = w * 0.11;

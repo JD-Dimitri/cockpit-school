@@ -366,7 +366,7 @@ function ck3d(){ var on = C() && view === 'ck' && $('menu').hidden; if (!on) { i
     bx(0.34, 0.34, 0.14, 0, 0.1, 0.56, dk, -0.2);              /* appui-tête et boîtier du parachute */
     bx(0.94, 1.25, 2.4, 0, -0.62, 2.0, wl);                    /* dos du fuselage derrière le poste (sous la verrière arrière) */
     var rb = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.02, 8, 30, Math.PI), sm); rb.position.set(0, -0.26, 0.82); rb.scale.set(0.95, 0.62, 1); CKG.add(rb);   /* arceau arrière de verrière */
-    scene.add(CKG); }
+    CKG.userData.poste = 1; scene.add(CKG); }
   CKG.visible = true; CKG.quaternion.copy(qAtt); var e = new THREE.Vector3(A.eye[0], A.eye[1], A.eye[2]).applyQuaternion(qAtt); CKG.position.copy(e);
   CKG.userData.thr.position.z = -0.02 - (S.thr || 0) * 0.14; var IN2 = typeof IN !== 'undefined' ? IN : { pitch: 0, roll: 0 }; CKG.userData.stk.rotation.set((IN2.pitch || 0) * 0.3, 0, -(IN2.roll || 0) * 0.3); }
 /* pilote automatique : bandeau simplifié (cap, altitude) — commandes communes aux biréacteurs d'affaires du simulateur */

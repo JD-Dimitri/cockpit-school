@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { auth, useUser, type Inscrit, type Suggestion } from '../auth';
 import { useLang } from '../i18n';
-import { Documentation } from './Documentation';
+import { CodePage, Documentation } from './Documentation';
 
 /**
  * Espace administrateur (demande de l'auteur, 19/12/2026) : gérer le site, pas les élèves.
@@ -33,6 +33,7 @@ export function Admin({ vue, sous, cible }: { vue?: string; sous?: string; cible
         <a href="#/admin/documentation">Comment ce projet a été réalisé ?</a>
         <a href="#/admin/documentation/cours">Cours développeur</a>
       </nav>
+      <CodePage />
       <h2>Élèves inscrits</h2>
       <p className="crumb">E-mail, prénom et date d'inscription seulement. Le travail des élèves n'est pas visible ici.</p>
       {err && <p role="alert">{err}</p>}

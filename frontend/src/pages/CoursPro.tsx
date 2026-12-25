@@ -227,11 +227,12 @@ export function Accueil({ autres }: { autres: ReactNode }) {
   return (
     <section className="page pc-home">
       <MatieresOnglets />
-      <h1>{t('u.cours')}</h1><p className="lead">{t('u.lead')}</p>
-      <p className="pc-reprise">{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}
-        {/* remise à zéro (24/12/2026) : flèche circulaire ; demande confirmation, les notes restent */}
-        <button type="button" className="pc-raz" title="Remettre la progression à zéro" aria-label="Remettre la progression à zéro"
-          onClick={() => { if (confirm('Remettre la progression des cours à zéro ?\n\nLa lecture en cours, les chapitres lus, les exercices et les statuts seront effacés sur cet appareil. Vos notes et favoris sont gardés.')) etat.remiseAZero(); }}>↻</button></p>
+      {/* 25/12/2026 11:50 : « Réinitialiser » à côté du titre. On clique : la lecture revient à zéro et « Reprendre ma lecture » disparaît. On ne clique pas : on reprend où l'on s'est arrêté.
+          Demande confirmation ; les notes et favoris restent. */}
+      <div className="pc-tete"><h1>{t('u.cours')}</h1>{last && CHAP[last] && <button type="button" className="pc-raz"
+        onClick={() => { if (confirm('Remettre la progression des cours à zéro ?\n\nLa lecture en cours, les chapitres lus, les exercices et les statuts seront effacés. Vos notes et favoris sont gardés.')) etat.remiseAZero(); }}><span aria-hidden="true">↻</span> <span>Réinitialiser</span></button>}</div>
+      <p className="lead">{t('u.lead')}</p>
+      <p className="pc-reprise">{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
           histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}
       <Rubrique id="r-prep" t="Préparatoire">

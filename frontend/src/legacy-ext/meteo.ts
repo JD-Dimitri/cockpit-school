@@ -220,7 +220,7 @@ function metarCombo(icao, set, I){
 function applySet(set){
   set = set.filter(function(k, i){ return set.indexOf(k) === i; }); if (wxOnly(set).length) { try { localStorage.removeItem('ps-wx-reel'); } catch (e) {} }
   if (set.indexOf('nuit') >= 0) setDayNight(true); else if (set.indexOf('jour') >= 0) setDayNight(false);
-  var av = inc0(set); Object.keys(INC.on).forEach(function(k){ if (av.indexOf(k) < 0) delete INC.on[k]; });
+  var av = inc0(set).concat((MET.extra || []).some(function(e){ return (e.inc || []).indexOf('ws') >= 0; }) ? ['ws'] : []);   /* micro-rafale apportée par un imprévu : gardée même si la météo préparée est sèche */ Object.keys(INC.on).forEach(function(k){ if (av.indexOf(k) < 0) delete INC.on[k]; });
   MET.set = set;
   var pk = MET.loc || (MET.extra || []).length ? null : presetOf(set), extra = Object.keys(INC.on).some(function(k){ return k === 'minima' || k === 'travers' || k === 'givre'; });
   if (pk && !extra) { MET.inSet = true; try { if (pk !== MET.k) apply(pk); } finally { MET.inSet = false; } MET.set = set; }
@@ -238,8 +238,10 @@ function applySet(set){
   }
   setRegions(set); try { precipTick(); } catch (e) {}   /* pluie ou neige à l'écran tout de suite, sans attendre la minuterie */
   flash(exName() + ' [SIMULÉ]', 'am');
-  try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: Object.keys(INC.on) })); } catch (e) {}
+  ordre(); try { localStorage.setItem('ps-wxset', JSON.stringify({ s: set, i: ordre() })); } catch (e) {}
 }
+/* ordre d'activation des incidents, tenu à jour après chaque changement */
+function ordre(){ INC.ord = (INC.ord || []).filter(function(k){ return INC.on[k]; }); Object.keys(INC.on).forEach(function(k){ if (INC.ord.indexOf(k) < 0) INC.ord.push(k); }); return INC.ord.slice(); }
 function toggle(k){ MET.user = true; if (k === 'sec') MET.secUser = MET.set.indexOf('sec') < 0;   /* 17/12 : temps sec coché par l'élève = condition imposée */
   var set = MET.set.slice(), i = set.indexOf(k);
   if (i >= 0) set.splice(i, 1);
@@ -456,7 +458,7 @@ var IMP = [
   ['xwind-dest', 'Vent de travers fort à l\'arrivée', ['vent'], 'dest', 0, ['travers'], 'Vérifier la limite de vent de travers de l\'appareil ; autre piste ou dégagement'],
   ['snow-dest', 'Neige et piste contaminée à destination', ['neige'], 'dest', 0, ['piste'], 'Recalculer la distance d\'atterrissage, autofrein plus fort']
 ];
-function imprevu(id){ var d = IMP.filter(function(x){ return x[0] === id; })[0]; if (!d || !MI) return; var loc, h = S.psi || 0, Z = APTS[MI.dest];
+function imprevu(id){ if (MET.annT) return null; var d = IMP.filter(function(x){ return x[0] === id; })[0]; if (!d || !MI) return; var loc, h = S.psi || 0, Z = APTS[MI.dest];
   if (d[3] === 'ahead') { var q = ll(S.lat, S.lon, d[4] * 1000 * Math.cos(h), d[4] * 1000 * Math.sin(h)); loc = { lat: q[0], lon: q[1] }; }
   else if (d[3] === 'dest' && Z) loc = { lat: Z.lat, lon: Z.lon }; else loc = { lat: S.lat, lon: S.lon };
   var e = { id: id + '-' + Date.now(), k: id, n: d[1], set: d[2].slice(), loc: loc, inc: d[5].slice(), t: simMs };
@@ -469,7 +471,7 @@ function imprevu(id){ var d = IMP.filter(function(x){ return x[0] === id; })[0];
   if (cf.length) { if (MET.mode !== 'instructeur') { MET.refus = { n: d[1], c: cf, t: simMs }; flash('IMPRÉVU REFUSÉ (météo cohérente) : ' + d[1] + ' — ' + cf[0] + '. Le mode instructeur permet ce test, signalé comme artificiel.', 'red'); return null; }
     e.artificiel = true; e.conflits = cf; }
   MET.refus = null;
-  MET.extra = (MET.extra || []).concat([e]); e.inc.forEach(function(k){ if (k === 'ws' || k === 'piste' || k === 'turb' || k === 'foudre') { INC.on[k] = 1; if (k === 'ws') MET.wsLast = -1e9; } });
+  MET.extra = (MET.extra || []).concat([e]); e.apporte = e.inc.filter(function(k){ return !INC.on[k]; }); e.inc.forEach(function(k){ if (k === 'ws' || k === 'piste' || k === 'turb' || k === 'foudre') { INC.on[k] = 1; if (k === 'ws') MET.wsLast = -1e9; } });
   EXC = {}; applySet(MET.set);
   flash((e.artificiel ? 'TEST INSTRUCTEUR — COMBINAISON ARTIFICIELLE (' + e.conflits[0] + ') : ' : 'IMPRÉVU MÉTÉO [SIMULÉ] : ') + d[1] + '. À décider : ' + d[6] + '.', 'red'); return e; }
 function conflits(e){ var out = [], sk = skyK(), base = (MET.set || []).filter(function(x){ return sk.indexOf(x) < 0; });
@@ -478,8 +480,14 @@ function conflits(e){ var out = [], sk = skyK(), base = (MET.set || []).filter(f
   return out; }
 function artificiel(){ return (MET.extra || []).some(function(x){ return x.artificiel; }); }
 try { MET.mode = localStorage.getItem('ps-wxmode') === 'instructeur' ? 'instructeur' : 'coherent'; } catch (er) { MET.mode = 'coherent'; }
-function clearImprevus(){ MET.extra = []; EXC = {}; applySet(MET.set); }
-window.__PS_WXLAB__ = LAB; window.__PS_WXMOD__ = { reel: function(){ MET.loc = null; MET.extra = []; EXC = {}; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); applySet([]); apply('reel'); }, user: function(){ MET.user = true; MET.defaut = false; }, TOP: TOP, defaut: function(){ return !!MET.defaut; }, skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, conflits: conflits, artificiel: artificiel, refus: function(){ return MET.refus || null; }, mode: function(m){ if (m === 'coherent' || m === 'instructeur') { MET.mode = m; try { localStorage.setItem('ps-wxmode', m); } catch (er) {} } return MET.mode || 'coherent'; }, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
+/* 25/12/2026 11:17 : « annuler les imprévus » les décoche un par un, dans l'ordre inverse de leur activation (le dernier d'abord). Avant, les incidents apportés par un imprévu restaient cochés. */
+function oterImprevu(id){ var L = MET.extra || [], e = L.filter(function(x){ return x.id === id; })[0]; if (!e) return; MET.extra = L.filter(function(x){ return x !== e; }); (e.apporte || []).forEach(function(k){ var h = MET.extra.filter(function(x){ return (x.inc || []).indexOf(k) >= 0; })[0]; if (h) h.apporte = (h.apporte || []).concat([k]); else delete INC.on[k]; }); EXC = {}; applySet(MET.set); }
+function oterIncident(k){ if (!INC.on[k]) return; delete INC.on[k]; EXC = {}; applySet(MET.set); }
+function annuler(quoi, vu, pas){ var L = quoi === 'inc' ? ordre() : (MET.extra || []).map(function(e){ return e.id; }), nom = {}, out = []; INCS.forEach(function(x){ nom[x[0]] = x[1]; }); (MET.extra || []).forEach(function(e){ nom[e.id] = e.n; }); L.reverse(); if (MET.annT) clearTimeout(MET.annT);
+  function un(){ var id = L.shift(); if (id == null) { MET.annT = 0; if (vu) vu(null, 0); return; } if (quoi === 'inc') oterIncident(id); else oterImprevu(id); out.push(id); flash('Annulé : ' + nom[id] + (L.length ? ' — encore ' + L.length : ''), 'am'); if (vu) vu(id, L.length); if (pas === 0) un(); else MET.annT = setTimeout(un, pas || 550); }
+  un(); return out; }
+function clearImprevus(){ return annuler('imp', null, 0); }
+window.__PS_WXLAB__ = LAB; window.__PS_WXMOD__ = { reel: function(){ MET.loc = null; MET.extra = []; EXC = {}; Object.keys(INC.on).forEach(function(x){ delete INC.on[x]; }); applySet([]); apply('reel'); }, user: function(){ MET.user = true; MET.defaut = false; }, TOP: TOP, defaut: function(){ return !!MET.defaut; }, skyOnly: skyOnly, IMP: IMP, imprevu: imprevu, clearImprevus: clearImprevus, annuler: annuler, ordre: ordre, conflits: conflits, artificiel: artificiel, refus: function(){ return MET.refus || null; }, mode: function(m){ if (m === 'coherent' || m === 'instructeur') { MET.mode = m; try { localStorage.setItem('ps-wxmode', m); } catch (er) {} } return MET.mode || 'coherent'; }, extras: function(){ return (MET.extra || []).slice(); }, setLoc: function(l){ MET.loc = l || null; applySet(MET.set); }, loc: function(){ return MET.loc || null; }, regions: function(){ return (MET.regions || []).slice(); }, CHIPS: CHIPS, INCS: INCS, NO: NO, why: why, toggle: toggle, incToggle: incToggle, available: function(){ return inc0(MET.set); }, set: function(){ return MET.set.slice(); }, name: exName, applySet: applySet, isNight: isNight, metar: metarCombo };
 
 /* Panneau météo du moteur : boutons de choix au-dessus des METAR, source exacte affichée */
 var panel0 = window.wxPanelHTML;

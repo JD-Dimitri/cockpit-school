@@ -47,12 +47,12 @@ function build(){ if (B.g) { try { B.g.parent && B.g.parent.remove(B.g); } catch
   /* liaison fixe aérogare → rotonde, et rotonde sur son pilier */
   var lk; if (B.wall) { var wx = B.wall[0] - G.xr, wz = B.wall[1] - G.zr, wl = Math.hypot(wx, wz); lk = box(2.6, 2.6, wl, grey); lk.position.set(G.xr + wx / 2, G.yr + 1.3, G.zr + wz / 2); lk.rotation.y = Math.atan2(wx, wz); grp.add(lk); }
   else { lk = box(2.6, 2.6, G.zr - G.zt - 2, grey); lk.position.set(G.xr, G.yr + 1.3, (G.zr + G.zt) / 2 - 1); grp.add(lk); }
-  var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.4, G.zr); grp.add(rot); B.rot = [rot, lk];
+  var rot = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 3, 20), grey); rot.position.set(G.xr, G.yr + 1.5, G.zr); grp.add(rot); B.rot = [rot, lk];
   var pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, G.yr - G.g, 12), dark); pil.position.set(G.xr, (G.yr + G.g) / 2, G.zr); grp.add(pil); B.pil = pil;
   /* tunnel télescopique (deux sections), mis à jour par place() selon l'avancée */
   /* chaque section : plancher, toit, bas de paroi opaques et grandes vitres latérales (on voit les personnes marcher) */
   var vit = new THREE.MeshLambertMaterial({ color: 0x9fc3dd, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-  B.tun = [0, 1].map(function(){ var t = new THREE.Group(); [[0, -0.46, 0, 1, 0.08, 1, grey], [0, 0.45, 0, 1.04, 0.1, 1.02, grey], [-0.5, -0.3, 0, 0.02, 0.32, 1, grey], [0.5, -0.3, 0, 0.02, 0.32, 1, grey], [-0.5, 0.15, 0, 0.012, 0.6, 1, vit], [0.5, 0.15, 0, 0.012, 0.6, 1, vit]].forEach(function(q){ var m = box(q[3], q[4], q[5], q[6]); m.position.set(q[0], q[1], q[2]); if (q[1] === -0.46) m.userData.sol = 1; t.add(m); }); grp.add(t); return t; });
+  B.tun = [0, 1].map(function(){ var t = new THREE.Group(); [[0, -0.46, 0, 1, 0.08, 1, grey], [0, 0.45, 0, 1.04, 0.1, 1.02, grey], [-0.5, -0.3, 0, 0.02, 0.32, 1, grey], [0.5, -0.3, 0, 0.02, 0.32, 1, grey], [-0.5, 0.15, 0, 0.012, 0.6, 1, vit], [0.5, 0.15, 0, 0.012, 0.6, 1, vit]].forEach(function(q){ var m = box(q[3], q[4], q[5], q[6]); m.position.set(q[0], q[1], q[2]); if (q[1] === -0.46) m.userData.sol = 1; t.add(m); }); grp.add(t); return t; }); B.tun[1].children[0].position.y = -PLA / 2.5 - 0.04;
   /* cabine de passerelle + soufflet + portique */
   var cab = B.cab = new THREE.Group(); var cb = box(2.2, 2.7, 2.6, grey); cb.position.set(-1.1, 1.3, 0); cab.add(cb); var cs = box(2.7, 0.06, 2.5, dark); cs.position.set(-0.85, 0.0, 0); cs.userData.sol = 1; cab.add(cs);   /* plancher : reste plein quand la passerelle est montrée en transparence (on ne marche pas dans le vide) */
   var cw = box(2.22, 0.9, 2.62, glass); cw.position.set(-1.1, 1.75, 0); cab.add(cw);
@@ -88,9 +88,12 @@ function door(grp, G){ try { hublotsPorte(G); var R = G.R, y0 = G.yf - 0.02, y1 
 function doorSet(o){ var D = B.door; if (!D) return; D.o = o; var a = Math.min(1, o * 2), b = Math.max(0, o * 2 - 1);   /* sortie vers l'extérieur puis glissement vers l'avant */
   D.leaf.position.set(-0.42 * a, 0, -0.98 * b); D.hole.visible = o > 0.02; if (D.ve) D.ve.visible = D.ve.userData.m.visible = D.hole.visible; }
 /* position du tunnel et de la cabine selon l'avancée (0 = rentrée, 1 = à la porte) */
+/* 25/12/2026 11:51 (« les pieds ne doivent pas s'enfoncer dans les sols ») : le chemin des personnes était à 1,25 m sous l'axe du tunnel alors que le dessus du plancher
+   dessiné est à 1,134 m (section fixe) et 1,05 m (section coulissante) : pieds 12 à 20 cm dans le plancher. PLA : dessus réel du plancher, le même pour les deux sections. */
+var PLA = 0.42 * 2.7;
 function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) * 4.5;
-  var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.05; B.cab.position.set(cx, cy, cz);
-  var ax = G.xr + 1.6, az = G.zr + 1.2, ay = G.yr + 1.25, bx = cx - 2.2, bz = cz, by = cy + 1.25;
+  var cx = -G.R - 0.45 - gap, cz = G.zd - gap * 0.4, cy = G.yf - 0.03; B.cab.position.set(cx, cy, cz);
+  var ax = G.xr + 1.6, az = G.zr + 1.2, ay = G.yr + PLA + 0.03, bx = cx - 2.2, bz = cz, by = cy + PLA + 0.03;
   var dx = bx - ax, dz = bz - az, dy = by - ay, L = Math.sqrt(dx * dx + dz * dz), yaw = Math.atan2(dx, dz), pitch = Math.atan2(dy, L);
   var L1 = L * 0.55, L2 = L * 0.5;
   [[0, 0, L1, 2.7, 2.6], [1, L - L2, L, 2.5, 2.4]].forEach(function(q){ var m = B.tun[q[0]], s0 = q[1], s1 = q[2], mid = (s0 + s1) / 2, f = mid / L;
@@ -98,7 +101,7 @@ function place(){ var G = B.geo; if (!G) return; var d = B.dock, gap = (1 - d) *
  });
   var f = 0.8, px = ax + dx * f, pz = az + dz * f, py = ay + dy * f - 1.3; B.leg.position.set(px, G.g, pz); B.leg.rotation.y = yaw;
   var hl = py - G.g - 0.6; B.leg.children.forEach(function(c){ if (c.name === 'l1' || c.name === 'l2') { c.scale.y = Math.max(0.2, hl); c.position.set(c.name === 'l1' ? -0.6 : 0.6, 0.6 + hl / 2, 0); } else if (c.name === 'bog') c.position.set(0, 0.55, 0); else c.position.y = 0.55; });
-  B.path = [B.wall ? [B.wall[0], G.yr, B.wall[1]] : [G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - 1.25, az + dz * 0.02], [bx, by - 1.25, bz], [cx + 0.2, cy, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
+  B.path = [B.wall ? [B.wall[0], G.yr, B.wall[1]] : [G.xr, G.yr, G.zt + 0.3], [G.xr, G.yr, G.zr], [ax + dx * 0.02, ay - PLA, az + dz * 0.02], [bx, by - PLA, bz], [cx + 0.2, cy + 0.03, cz], [-G.R + 0.9, G.yf, G.zd], [-G.R + 1.6, G.yf, G.zd + 2.5]]; }
 /* l'étape d'embarquement est-elle encore à venir ou en cours ? (passerelle retirée ensuite) */
 function wanted(){ try { if (B.debUntil && performance.now() < B.debUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';   /* débarquement à l'arrivée */
   if (B.replayUntil && performance.now() < B.replayUntil && R0[ACK] && S.onGround && Math.abs(S.V) < 0.3) return 'dock';
@@ -150,8 +153,11 @@ function board(k, L, gap, walk){ if (!ok()) { groundBoard(k, L, gap, walk); retu
      est déjà dans la passerelle à l'ouverture de l'embarquement (pas de délai). */
   var Lp = B.path ? plen(B.path) : 0, D = k !== 'crew' ? 0 : Math.max(0, (Lp - 1.8) / V * 1000 - walk * 0.8 * 1000) + Math.max(0, 1 - (B.dock || 0)) * 6000;
   L.forEach(function(p, i){ var arr = D + (i * gap + walk * 0.8) * 1000; B.walkers.push({ p: p, crew: k === 'crew', arr: t0 + arr, g: null, ph: Math.random() * 6 }); }); B.delay = D; return D; }
-function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); }); B.walkers = []; }
+function clearWalk(){ B.walkers.forEach(function(w){ if (w.g && B.g) B.g.remove(w.g); if (w.g && w.g.userData.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(w.g.userData.h); }); B.walkers = []; }
 function tick(){ requestAnimationFrame(tick); try { if (!ok()) return; var wn = wanted(); if (B.g && B.ac !== ACK) { B.g.parent && B.g.parent.remove(B.g); B.g = null; }
+    /* 25/12/2026 (auteur : « plusieurs passagers restés debout sur la passerelle alors que l'avion est poussé puis roule ») : quand la passerelle n'était plus
+       demandée, ce calcul s'arrêtait et les marcheurs restaient figés pour toujours. Elle ne se retire plus avec quelqu'un dessus. */
+    if (!wn && B.walkers.length) clearWalk(); if (!wn && (Math.abs(S.V) > 0.3 || !S.onGround)) B.dock = 0;
     if (!wn) { if (B.g) { var nT = performance.now(), dT = Math.min(0.25, (nT - (B.lt || nT)) / 1000); B.lt = nT; B.dock = Math.max(0, B.dock - dT / 6); if (B.door && B.door.o > 0) doorSet(Math.max(0, B.door.o - dT / 3)); if (B.dock <= 0 && !B.walkers.length) { B.g.parent && B.g.parent.remove(B.g); B.g = null; } else place(); } return; }
     if (!B.g) build(); if (B.g.parent !== anc()) anc().add(B.g);
     var tgt = wn === 'dock' || B.walkers.length ? 1 : 0.0, prev = B.dock, nowT = performance.now(), dtT = Math.min(0.25, ((nowT - (B.lt || nowT)) / 1000)); B.lt = nowT; B.dock += Math.sign(tgt - B.dock) * Math.min(Math.abs(tgt - B.dock), dtT / 6);   if (B.door) { var dt2 = B.dock > 0.97 ? 1 : 0; if (B.door.o !== dt2) doorSet(B.door.o + Math.sign(dt2 - B.door.o) * Math.min(Math.abs(dt2 - B.door.o), dtT / 3)); }   /* ≈ 6 s pour s'avancer jusqu'à la porte */ if (B.dock !== prev) { place(); hum(true); } else hum(false);
@@ -170,10 +176,10 @@ requestAnimationFrame(tick);
    Avec passerelle : elle s'avance, les passagers sortent par la porte avant et marchent jusqu'à l'aérogare (chemin d'embarquement parcouru à l'envers).
    Sans passerelle (hélicoptères, avions légers, d'affaires) : ils descendent par la porte et s'éloignent à pied de l'appareil, en évitant le rotor. */
 var GW = [];
-function deplane(L, gap){ gap = gap || 1.6; var t0 = performance.now(); B.deb = (B.deb || 0) + 1;
+function deplane(L, gap, eq){ gap = gap || 1.6; var t0 = performance.now(); B.deb = (B.deb || 0) + 1;
   if (ok()) { clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; B.debUntil = t0 + 8000 + (L.length * gap + 40) * 1000;
-    L.forEach(function(p, i){ B.walkers.push({ p: p, crew: false, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
-  groundClear(); anchorHere(); var spec0 = __PS_ACCES__.spec(-1); L.forEach(function(p, i){ GW.push({ p: spec0.bag ? p : Object.assign({}, p, { bag: false }), dep: t0 + 1500 + i * gap * 1000, g: null }); }); return 'sol'; }
+    L.forEach(function(p, i){ B.walkers.push({ p: p, crew: !!eq, out: true, dep: t0 + 7000 + i * gap * 1000, g: null, ph: Math.random() * 6 }); }); return 'passerelle'; }
+  groundClear(); anchorHere(); var spec0 = __PS_ACCES__.spec(-1); L.forEach(function(p, i){ GW.push({ p: spec0.bag ? p : Object.assign({}, p, { bag: false }), crew: !!eq, dep: t0 + 1500 + i * gap * 1000, g: null }); }); return 'sol'; }
 /* montée à bord sans passerelle (avions légers, d'affaires, hélicoptères, Rafale ; 13/12) : chacun est à bord quand son nom apparaît.
    24/12/2026 18:57 (« le passager traverse l'avion sans monter les escaliers ») : chemin, marches et pose viennent de acces.ts. */
 function groundBoard(k, L, gap, walk){ groundClear(); anchorHere(); var t0 = performance.now(), AC2 = window.__PS_ACCES__;
@@ -219,5 +225,6 @@ placeCamera = function(){ syncAnc(); try { if (GD && GD.markers) GD.markers.visi
     SKY.mesh.position.copy(camera.position); SKY.stars.position.copy(camera.position); } catch (e) {}
   return r; }; })();
 function zoom(z){ try { if (z === 'in') LK.tz = Math.max(0.22, LK.tz * 0.7); else if (z === 'out') LK.tz = Math.min(2.5, LK.tz * 1.4); else if (z === 'glass') { LK.tz = 0.3; LK.ty = 0.35; LK.tp = 0.25; } else if (z === 'reset') { LK.ty = LK.tp = 0; LK.tz = 1; } } catch (e) {} }
-window.__PS_BRIDGE__ = { B: B, board: board, build: build, wanted: wanted, deplane: deplane, replay: replay, camLocal: camLocal, zoom: zoom, anc: function(){ return ANC; }, ground: function(){ return GW; } };
+function vider(){ clearWalk(); groundClear(); B.replayUntil = B.debUntil = 0; }
+window.__PS_BRIDGE__ = { vider: vider, B: B, board: board, build: build, wanted: wanted, deplane: deplane, replay: replay, camLocal: camLocal, zoom: zoom, anc: function(){ return ANC; }, ground: function(){ return GW; } };
 })();`;

@@ -314,7 +314,20 @@ const EXT = String.raw`(function(){
       var ep = new T.Mesh(new T.BoxGeometry(0.05, 0.012, 0.11), new T.MeshLambertMaterial({ map: stripes(n) })); attach(b, ep, new T.Vector3(0, 0.03, 0)); });
   }
   var LIVE = { on: [], pool: [], zero: new T.Matrix4().makeScale(0, 0, 0), bgTex: null, lastSel: 0 };
-  function liveClear(){ var HU = window.__PS_HUMAN__; LIVE.on.forEach(function(a){ release(a, HU); }); LIVE.on = []; }
+  /* 25/12/2026 11:32 (« de l'extérieur vers l'intérieur on doit voir les personnages bouger de manière cohérente ») : les personnes DEBOUT dans la cabine
+     (embarquement, voisins qui se lèvent, toilettes, service) se voient aussi à travers les hublots, au même rang, avec le même geste et la même allure. */
+  var DEB = { L: [], pts: null, t: 0 };
+  function versDehors(z){ var P = DEB.pts; if (!P || P.length < 2) return null; if (z <= P[0][0]) return P[0][1] + (z - P[0][0]); for (var i = 1; i < P.length; i++) if (z <= P[i][0]) return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * (z - P[i - 1][0]) / Math.max(0.01, P[i][0] - P[i - 1][0]); return P[P.length - 1][1] + (z - P[P.length - 1][0]); }
+  function deboutClear(){ DEB.L.forEach(function(a){ if (a.h.obj.parent) a.h.obj.parent.remove(a.h.obj); try { __PS_HUMAN__.drop(a.h); } catch (e) {} }); DEB.L = []; }
+  function debout(slots, HU, now){ var BD = window.__PS_BOARDING__, VB = window.__PS_VIE__ || window.__PS_VB__, W = ((BD && BD.W) || []).concat((VB && VB.W) || []).filter(function(w){ return w.h && w.ph !== 'dedans' && !(w.h.obj && w.h.obj.visible === false); });
+    if (now - DEB.t > 1500) { DEB.t = now; var m = new Map(), CB = window.__PS_CAB2__; if (CB && CB.seats) { var zs = {}; CB.seats.seats.forEach(function(q){ if (q.cls !== 'CREW') zs[q.z.toFixed(2)] = q.z; }); var A1 = Object.keys(zs).map(function(q){ return zs[q]; }).sort(function(a, b){ return a - b; }), S1 = slots.filter(function(q){ return q.side === slots[0].side; }).map(function(q){ return q.z; }).sort(function(a, b){ return a - b; }); DEB.pts = A1.length > 1 && S1.length > 1 ? [[A1[0], S1[0]], [A1[A1.length - 1], S1[S1.length - 1]]] : null; } }
+    if (!W.length || !DEB.pts) { if (DEB.L.length) deboutClear(); return; } var par = slots[0].par, cz = par.worldToLocal(camera.position.clone()).z, K = HU.LOWMEM ? 3 : 6;
+    var best = W.map(function(w){ return { w: w, z: versDehors(w.z) }; }).sort(function(a, b){ return Math.abs(a.z - cz) - Math.abs(b.z - cz); }).slice(0, K);
+    DEB.L = DEB.L.filter(function(a){ if (best.some(function(b){ return b.w === a.w; })) return true; if (a.h.obj.parent) a.h.obj.parent.remove(a.h.obj); HU.drop(a.h); return false; });
+    best.forEach(function(b){ var a = DEB.L.filter(function(q){ return q.w === b.w; })[0], u = b.w.h; if (!a) { var h = HU.make({ sex: u.sexe === 'f' ? 'f' : 'm', seed: u.seed != null ? u.seed : 0.5 }); if (!h) return; a = { w: b.w, h: h, c: '' }; h.obj.userData.dehors = 1; par.add(h.obj); DEB.L.push(a); }
+      var c = u.clip || 'Idle_Loop'; if (a.c !== c) { a.h.play(c, 0.2); a.c = c; } a.h.cote = u.cote || null; a.h.obj.position.set(b.w.x * 0.92, slots[0].y - 1.05, b.z); a.h.obj.rotation.y = b.w.yaw || 0; }); }
+  window.__PS_DEBOUT__ = DEB;
+  function liveClear(){ deboutClear(); var HU = window.__PS_HUMAN__; LIVE.on.forEach(function(a){ release(a, HU); }); LIVE.on = []; }
   function release(a, HU){ try { a.s.cm.setMatrixAt(a.s.j, a.s.m); a.s.cm.instanceMatrix.needsUpdate = true; } catch (e) {}
     if (a.h) { if (a.h.obj.parent) a.h.obj.parent.remove(a.h.obj); if (HU) HU.drop(a.h); } if (a.bg && a.bg.parent) a.bg.parent.remove(a.bg); }
   // Associer chaque siège de hublot au manifeste réel, au plus une fois par côté.
@@ -336,7 +349,7 @@ const EXT = String.raw`(function(){
     if (!want || !HU || !slots.length || d > 60) { if (LIVE.on.length) liveClear(); return; }
     if (!HU.ready()) { HU.load(); return; }
     var now = performance.now();
-    LIVE.on.forEach(function(a){ if (a.h && now > a.h.__next) cycle(a.h, now); });
+    LIVE.on.forEach(function(a){ if (a.h && now > a.h.__next) cycle(a.h, now); }); debout(slots, HU, now);
     if (now - LIVE.lastSel < 700) return; LIVE.lastSel = now;
     var K = HU.LOWMEM ? 6 : 12, cp = new T.Vector3(), lp = new T.Vector3();
     var par0 = slots[0].par; par0.updateMatrixWorld(true); cp.copy(camera.position); par0.worldToLocal(cp);
@@ -349,13 +362,15 @@ const EXT = String.raw`(function(){
       h.play('Sitting_Idle_Loop', 0); var CB = window.__PS_CAB2__; if (!CB.seatAnchor(h, {s:{x:s.x-s.side*0.55,z:s.z}}, {floor:s.y-1.05})) { HU.drop(h); return; }
       h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; s.par.add(h.obj); cycle(h, now - seed * 6000);
       var bg = new T.Mesh(new T.PlaneGeometry(s.sz * 4.5, s.sz * 3.5), new T.MeshBasicMaterial({ map: LIVE.bgTex, side: T.DoubleSide, color: 0x7d848b }));
-      bg.rotation.y = s.side * Math.PI / 2; bg.position.set(s.x - s.side * 1.6, s.y - 0.1, s.z); s.par.add(bg);
+      bg.rotation.y = s.side * Math.PI / 2; bg.position.set(s.x - s.side * 2.6, s.y - 0.1, s.z); s.par.add(bg);
       s.cm.setMatrixAt(s.j, LIVE.zero); s.cm.instanceMatrix.needsUpdate = true;
       LIVE.on.push({ s: s, h: h, bg: bg }); });
   }
   /* ---------- chaque image ---------- */
   var _pc = placeCamera;
   placeCamera = function(){ _pc.apply(this, arguments); hubTick(); };
+  /* 25/12/2026 : vus de dehors, les pilotes n'étaient pas encore montés mais déjà assis au poste (en double avec ceux de la passerelle) */
+  function aBord(){ try { if (!GD.on || !GD.steps) return true; var ic = -1; GD.steps.forEach(function(s, i){ if (s.emb === 'crew') ic = i; }); if (ic < 0 || GD.i > ic) return true; return !!(window.__PS_EMB__ && __PS_EMB__.E.done.crew && !__PS_EMB__.E.run); } catch (e) { return true; } }
   function hubTick(){
     try {
       if (typeof window.__PS_CAMHOOK__ === 'function') window.__PS_CAMHOOK__();   // captures et tests : caméra imposée (aucun effet sinon)
@@ -384,7 +399,7 @@ const EXT = String.raw`(function(){
       try { var pv = near && v !== 'ck' && v !== 'cab' && v !== 'walk'; if (pv !== EX.parVit || (pv && (++EX.pvT || (EX.pvT = 1)) % 30 === 0)) { EX.parVit = pv; interieurParVitres(pv); } } catch (er) {}
       if (EX.nearCol !== near) { EX.nearCol = near; (EX.cols || []).forEach(function(c){ c.g.setAttribute('color', near ? c.near : c.far); }); }
       /* équipage du poste */
-      if (CREW.g) { CREW.g.visible = (near || (v === 'ck' && ACK !== 'rafale')) && !!inFlight;
+      if (CREW.g) { CREW.g.visible = ((near && aBord()) || (v === 'ck' && ACK !== 'rafale')) && !!inFlight && !(window.__PS_SORTIE__ && __PS_SORTIE__.equipage);
         /* GRA-3D-02 / OBS-01 (20/12/2026) : après un accident, les pilotes restaient assis en l'air. Cause : le groupe de l'équipage, enfant de la scène,
            recopiait l'orientation de l'avion AVANT que l'épave soit couchée (alertes3d.ts, MODEL.rotateZ à chaque image) ; l'épave basculait, pas eux.
            Désormais, dès l'accident, l'équipage devient enfant de l'appareil (mêmes cotes que neutralOrigin, exprimées dans le repère de l'avion) :
@@ -396,7 +411,7 @@ const EXT = String.raw`(function(){
         OCC.etat = failed ? { phase: 'après accident', lieu: 'dans l\'appareil, sur leur siège', ceinture: 'attachée', medical: 'indéterminé', evacuation: 'en attente des secours' } : { phase: S.onGround ? 'au sol' : 'en vol', lieu: 'poste de pilotage', ceinture: 'attachée', medical: 'non évalué' };
         crewArt(); var ca = CREW.art;
         if (CREW.cap) CREW.cap.visible = !(ca && ca.cap) && v !== 'ck' && !failed; if (CREW.fo) CREW.fo.visible = !(ca && ca.fo) && !failed;
-        if (ca) { if (ca.cap) ca.cap.obj.visible = v !== 'ck'; if (ca.fo) ca.fo.obj.visible = true; } }
+        if (ca) { if (ca.cap) ca.cap.obj.visible = v !== 'ck'; if (ca.fo) ca.fo.obj.visible = !(window.__PS_SORTIE__ && __PS_SORTIE__.fo); } }
       /* passagers vivants derrière les hublots les plus proches de la caméra */
       liveTick(near && !!inFlight, d);
     } catch (e) { if (!window.__PS_HUBERR__) { window.__PS_HUBERR__ = String(e); console.warn('hublots', e); } }

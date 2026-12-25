@@ -238,6 +238,7 @@ function stepTo(dir){   // dir = +1 vers l'avant (cockpit), −1 vers l'arrière
 CB.stepTo = stepTo;
 function where(){ var C = cam(); if (!C) return ''; var p = CABIN.pos(); if (p == null) return '';
   var rows = C.rows || []; if (!rows.length) return 'cabine';
+  var AM = window.__PS_AMEN__; if (AM && AM.k === ACK) { if (AM.lv) return 'toilettes ' + AM.lv.name; if (AM.lav.some(function(L){ return Math.abs(L.z - p) < 0.45; })) return (p < rows[0].z ? 'avant' : 'arrière') + ' · toilettes'; if (AM.x != null && AM.zi != null) { var cote = AM.x < 0 ? 'gauche' : 'droite'; } }
   if (p < rows[0].z - 0.5) return 'office avant';
   if (p > rows[rows.length - 1].z + 0.6) return 'office arrière';
   var best = rows[0]; rows.forEach(function(r){ if (Math.abs(r.z - p) < Math.abs(best.z - p)) best = r; });
@@ -272,7 +273,7 @@ var DOOR = null;
 function doorMesh(){ var S2 = CB.seats, C = cam(); if (!S2 || !C || !S2.g || !C.rows.length || (S2.dimensions && S2.dimensions.small)) return null;
   if (DOOR && DOOR.k === ACK && DOOR.h.parent === S2.g) return DOOR;
   if (DOOR && DOOR.h.parent) DOOR.h.parent.remove(DOOR.h);
-  var h = new THREE.Group(); h.name = 'ps-porte-poste'; var z0 = C.rows[0].z - 1.45 + 0.04;
+  var h = new THREE.Group(); h.name = 'ps-porte-poste'; var AM = window.__PS_AMEN__, z0 = AM && AM.k === ACK && AM.d && AM.d.bins ? AM.zA + 0.06 : C.rows[0].z - 1.45 + 0.04;
   h.position.set((C.x || 0) - 0.4, S2.floor, z0);
   var p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.95, 0.05), new THREE.MeshLambertMaterial({ color: 0x5b6573 })); p.position.set(0.4, 0.975, 0); h.add(p);
   var handle = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.05), new THREE.MeshLambertMaterial({ color: 0xc3c8ce })); handle.position.set(0.7, 1, 0.05); h.add(handle);

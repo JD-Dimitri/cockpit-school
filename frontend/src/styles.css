@@ -540,6 +540,8 @@ html[data-ui="clair"] .sim iframe { background: #eef1f4; }
 .contact .ct-form{max-width:640px}.contact textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#0c1722;color:var(--text);font:15px/1.5 var(--font)}
 .contact .ct-nat{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:12px 0;display:flex;flex-wrap:wrap;gap:6px 16px}.contact .ct-nat label{display:flex;gap:6px;align-items:center}
 .contact .ct-note{font-size:13px;color:var(--mute)}.contact .ct-ok{padding:10px 14px;border:1px solid var(--grn);border-radius:8px}.contact .ct-hors{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:8px;max-width:640px}
+.dev-page{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}
+.dev-page select{min-height:44px;margin-left:6px;max-width:100%}
 .foot a.ft-admin{margin-left:6px}
 html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 .sg-list{list-style:none;padding:0}.sg-list li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.sg-h{margin:0;font-size:14px;color:var(--mute)}.sg-m{margin:6px 0 0;white-space:pre-wrap}
@@ -739,4 +741,7 @@ html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); te
 /* Remise à zéro de la progression des cours (24/12/2026) */
 .pc-reprise { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; }
 .pc-reprise .pc-b { flex: 1 1 0; min-width: 0; }
-.pc-raz { flex: none; width: 46px; height: 46px; min-height: 46px; padding: 0; border-radius: 50%; font-size: 24px; line-height: 1; display: inline-grid; place-items: center; cursor: pointer; }
+.pc-tete { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.pc-tete h1 { margin: 0; }
+.pc-raz { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 2px solid currentColor; background: transparent; color: inherit; font: 600 15px Inter, sans-serif; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.pc-raz span:first-child { font-size: 20px; line-height: 1; }

@@ -1,10 +1,23 @@
-# BILAN_BASCULE_HORS_LIMITE — 24/12/2026, 22:00 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, 13:00 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 25/12/2026, 10:20 → 13:00 (Europe/Paris) — cohérence du vol, urgences, fin de vol, aiguille temporelle, paysage réel
+
+- **Cohérence** (`coherence.ts`, `reactions.ts`, `conversations.ts`, `meteo.ts`) : annonces et dialogues selon la phase, le lieu, la météo et la panne ; « Annuler les imprévus / les incidents » à côté des titres, dans l'ordre inverse ; la radio suit la position (plus de Marseille près de La Réunion).
+- **Corps et cabine** (`corps.ts`, `contact.ts`, `amenagements.ts`, `cabembarq.ts`) : jambes, dégagement entre sièges, semelles posées sur le sol, toilettes et offices, déplacement par flèches (écran et clavier).
+- **Poste 3D** (`posterelief.ts`, `postevivant.ts`, `sup3d.ts`, `ecrans777.ts`) : bandeau peint « 250 · 270 · 35000 · −1000 » supprimé en 3D et en 2D ; panneau en volume aux valeurs réelles ; MCDU / CDU vivants. Cause racine : `sup3d.ts › occlusionFix` masquait boutons et fenêtres.
+- **MAYDAY** (`urgences.ts`) : chaque motif déclenche la situation ; feu dehors et par les hublots, fumée, éclairage de secours, malaise, attitudes et paroles des voyageurs. Limite : les modèles n'ont pas de visage mobile.
+- **Aiguille temporelle** (`aiguille.ts`) : toucher un point dehors ; couloir de 250 km de chaque côté ; ciel = approximatif.
+- **Fin de vol** (`sortie.ts`, `chrono.ts`, `recap.ts`) : voyageurs puis équipage sortent ; chronomètre au choix ; récapitulatif (normal, ou événements avec mesures constatées) et suites pour le vol suivant.
+- **Paysage réel** (`photo3d.ts`) : photos IGN (France, La Réunion, Antilles, Guyane, Mayotte) et Sentinel-2 ailleurs, posées sur le relief, si Internet. **Vérifié avec des tuiles factices seulement** : l'espace de travail n'a pas accès à data.geopf.fr, tiles.maps.eox.at ni elevation-tiles-prod.s3.amazonaws.com.
+- **Site** : bouton Réinitialiser à côté du titre Cours ; documentation développeur et « code de la page » dans Admin seulement ; textes noirs sur noir corrigés (`themes.ts`, thèmes clair et gradé).
+- **Tests** : e2e_aiguille 70/70 (10 aéronefs) ; e2e_urgences : 10 aéronefs sans échec, en trois passes ; e2e_fin_vol : 8 aéronefs vérifiés ; A330 et A350 à lancer ; e2e_contraste 8/8 (777, H125) ; e2e_reactions 18/18 (777) ; e2e_photo3d (tuiles factices) ; e2e_trajets 33/33 ; e2e_admin 51/51 ; e2e_cours_dev 13/13 ; e2e_mcp777 16/16 ; cours_pro 1198/1198 ; UPS 14/14 ; types 0 erreur.
+- **À finir** : e2e_sol à relancer ; suites anciennes en cours ; e2e_themes 11/14 (à comparer avec la version précédente) ; bâtiments réels IGN autour des aéroports ; captures par thème.
 
 ## Bilan du 25/12/2026 (Europe/Paris) — compteur de vitesse SPEEDOMETER V3, fusionné
 

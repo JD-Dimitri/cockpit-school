@@ -34,15 +34,15 @@ function rng(a){ var x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x -
   if (BD.__vie) return; BD.__vie = true; var _h = BD.hidden; BD.hidden = function(id){ return !!VB.away[norm(id)] || _h.apply(this, arguments); }; })();
 function K(){ var CB = window.__PS_CAB2__, C = CABIN.cam && CABIN.cam(); if (!CB || !CB.seats || !C || !C.rows || C.rows.length < 2) return null; var S2 = CB.seats;
   if (!S2.aisles) { var xs = []; S2.seats.forEach(function(s){ if (s.cls !== 'CREW' && xs.every(function(x){ return Math.abs(x - s.x) > 0.2; })) xs.push(s.x); }); xs.sort(function(a, b){ return a - b; });
-    var ai = []; for (var i = 0; i < xs.length - 1; i++) if (xs[i + 1] - xs[i] > 0.62) ai.push((xs[i] + xs[i + 1]) / 2); if (!ai.length) ai.push(C.x || 0); S2.aisles = ai; }
+    var ai = []; for (var i = 0; i < xs.length - 1; i++) if (xs[i + 1] - xs[i] > 0.62) ai.push((xs[i] + xs[i + 1]) / 2); if (!ai.length) ai.push(C.x || 0); if (window.__PS_AMEN__ && __PS_AMEN__.k === ACK && __PS_AMEN__.sec) ai = __PS_AMEN__.aisles.slice(); S2.aisles = ai; }
   if (!S2.byId) { S2.byId = {}; S2.seats.forEach(function(s){ if (s.id) S2.byId[norm(s.id)] = s; }); }   /* même initialisation que l'embarquement (cabembarq.ts) */
   return { CB: CB, S2: S2, C: C }; }
-function aisleOf(S2, s){ return S2.aisles.reduce(function(a, b){ return Math.abs(b - s.x) < Math.abs(a - s.x) ? b : a; }, S2.aisles[0]); }
+function aisleOf(S2, s){ var AM = window.__PS_AMEN__; if (AM && AM.k === ACK && AM.sec) { var AZ = AM.alleesA(s.z); return AZ.reduce(function(a, b){ return Math.abs(b - s.x) < Math.abs(a - s.x) ? b : a; }, AZ[0]); } return S2.aisles.reduce(function(a, b){ return Math.abs(b - s.x) < Math.abs(a - s.x) ? b : a; }, S2.aisles[0]); }
 /* siège côté allée : aucun autre siège du même rang entre lui et son allée */
 function onAisle(S2, s){ var xa = aisleOf(S2, s); return !S2.seats.some(function(o){ return o !== s && o.cls !== 'CREW' && Math.abs(o.z - s.z) < 0.25 && (o.x - s.x) * (xa - o.x) > 0.01; }); }
 /* ---------- toilettes ---------- */
-function lavs(k){ if (VB.lavK === k.S2.g && VB.lav.length) return VB.lav; VB.lav.forEach(function(L){ if (L.m && L.m.parent) L.m.parent.remove(L.m); }); VB.lav = [];
-  var C = k.C, fl = k.S2.floor;
+function lavs(k){ if (VB.lavK === k.S2.g && VB.lav.length) return VB.lav; VB.lav.forEach(function(L){ if (!L.reel && L.m && L.m.parent) L.m.parent.remove(L.m); }); VB.lav = [];
+  var C = k.C, fl = k.S2.floor, AM = window.__PS_AMEN__; if (AM && AM.k === ACK && AM.g === k.S2.g && AM.lav.length) { VB.lav = AM.lav; VB.lavK = k.S2.g; return VB.lav; }   /* vraies cabines de toilettes (amenagements.ts) */
   k.S2.aisles.forEach(function(xa, ia){ [{ z: C.zmin - 0.15, d: 1, n: 'avant' }, { z: C.zmax + 0.3, d: -1, n: 'arrière' }].forEach(function(e){
     var g = new T.Group(); g.name = 'toilettes-' + e.n + '-' + ia; g.position.set(xa, fl, e.z); if (e.d > 0) g.rotation.y = Math.PI;
     var door = new T.Mesh(new T.BoxGeometry(0.62, 1.92, 0.04), new T.MeshLambertMaterial({ color: 0xd9d6cf })); door.position.set(0, 0.98, 0); g.add(door);
@@ -53,23 +53,29 @@ function lavs(k){ if (VB.lavK === k.S2.g && VB.lav.length) return VB.lav; VB.lav
 function setSign(L){ L.sign.material.color.setHex(L.busy ? 0xcc2222 : 0x22aa44); }
 function spawn(id, k){ try { k = k || K(); if (!k) return false; var HU = window.__PS_HUMAN__; if (!HU || !HU.ready()) return false; var S2 = k.S2;
     var p = (k.CB.list || []).find(function(q){ return norm(q.id) === norm(id); }); if (!p || VB.away[norm(p.id)] || !onAisle(S2, p.s)) return false;
-    var xa = aisleOf(S2, p.s), L = lavs(k).filter(function(l){ return Math.abs(l.x - xa) < 0.05; }).sort(function(a, b){ return Math.abs(a.z - p.s.z) - Math.abs(b.z - p.s.z); })[0]; if (!L) return false;
+    var xa = aisleOf(S2, p.s), AM = window.__PS_AMEN__, ia = AM && AM.k === ACK && AM.sec ? AM.alleesA(p.s.z).indexOf(xa) : null, L = lavs(k).filter(function(l){ return Math.abs(l.x - (ia == null ? xa : AM.xAllee(ia, l.z))) < 0.2; }).sort(function(a, b){ return Math.abs(a.z - p.s.z) - Math.abs(b.z - p.s.z); })[0]; if (!L) return false;
     var h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: p.k.charAt(0) === 'c', seed: rng(p.s.z * 7 + p.s.x) }); if (!h) return false;
     h.obj.userData.action = 'va aux toilettes'; h.obj.userData.nom = p.n; S2.g.add(h.obj);
-    var W = { id: norm(p.id), p: p, h: h, x: p.s.x, z: p.s.z + 0.1, xa: xa, L: L, ph: 'leve', t: 0, yaw: 0, anim: '', stay: 45 + rng(p.s.z + p.s.x * 3) * 65 };
+    var W = { id: norm(p.id), p: p, h: h, x: p.s.x, z: p.s.z + 0.1, xa: xa, ia: ia, L: L, ph: 'leve', t: 0, yaw: 0, anim: '', stay: 45 + rng(p.s.z + p.s.x * 3) * 65 };
     VB.away[W.id] = 1; VB.W.push(W); VB.trips++; try { k.CB.rebuild(); } catch (e) {} return true; } catch (e) { VB.err = String(e && e.message || e); return false; } }
 function play(W, n){ if (W.anim !== n) { W.h.play(n, 0.25); W.anim = n; } }
 function mv(W, tx, tz, v, dt){ var dx = tx - W.x, dz = tz - W.z, d = Math.hypot(dx, dz); if (d < 0.03) { W.x = tx; W.z = tz; return true; } var s = Math.min(d, v * dt); W.x += dx / d * s; W.z += dz / d * s; W.yaw = Math.atan2(dx, dz); return false; }
 function qPos(W){ var L = W.L, i = L.q.indexOf(W); return L.z + L.d * (0.75 + 0.7 * Math.max(0, i)); }
 function walkTick(W, dt, k){ var L = W.L, home = belts() || !cruise(); W.t += dt;
   if (home && /^(allee|file)$/.test(W.ph)) { var i = L.q.indexOf(W); if (i >= 0) L.q.splice(i, 1); W.ph = 'retour'; }
-  if (W.ph === 'leve') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.p.s.z - 0.15, 0.7, dt)) { W.ph = 'allee'; L.q.push(W); } }
+  var U = (window.__PS_BOARDING__ || {}).util, zd = U ? U.dg(W.p.s, k) : W.p.s.z - 0.15;
+  if (W.ph === 'leve') { if (U && W.t < 1.1 && !W.debout) { W.yaw = U.face(); play(W, 'Sitting_Exit'); U.assoir(W, zd, 0, dt, true); } else { W.debout = 1; if (U ? U.cote(W, W.xa, zd, 0.45, dt) : mv(W, W.xa, zd, 0.7, dt)) { W.ph = 'allee'; L.q.push(W); } } }
   else if (W.ph === 'allee' || W.ph === 'file') { var tz = qPos(W), first = L.q[0] === W;
-    if (first && !L.busy) { if (mv(W, L.x, L.z + L.d * 0.35, 0.9, dt)) { L.busy = W; L.q.shift(); setSign(L); W.ph = 'dedans'; W.t = 0; W.h.obj.visible = false; } else play(W, 'Walk_Loop'); }
-    else if (mv(W, W.xa, tz, 0.9, dt)) { W.ph = 'file'; W.yaw = L.d > 0 ? Math.PI : 0; play(W, W.t > 4 ? 'Idle_LookAround_Loop' : 'Idle_Loop'); } else play(W, 'Walk_Loop'); }
+    var va = function(z, v){ return W.ia == null || !U ? mv(W, W.xa, z, v, dt) : U.suitAllee(W, z, v * dt); };
+    if (first && !L.busy && L.reel) { if (!W.devant) { play(W, 'Walk_Loop'); if (va(L.z, 0.9)) { W.devant = 1; L.target = 1; } } else if (L.ang < 0.9) { W.yaw = Math.atan2(L.xi - W.x, 0); play(W, 'Idle_Loop'); } else { play(W, 'Walk_Loop'); if (mv(W, L.xi, L.z, 0.6, dt)) { L.busy = W; L.q.shift(); setSign(L); L.target = 0; W.ph = 'dedans'; W.t = 0; W.devant = 0; } } }
+    else if (first && !L.busy) { if (mv(W, L.x, L.z + L.d * 0.35, 0.9, dt)) { L.busy = W; L.q.shift(); setSign(L); W.ph = 'dedans'; W.t = 0; W.h.obj.visible = false; } else play(W, 'Walk_Loop'); }
+    else if (va(tz, 0.9)) { W.ph = 'file'; W.yaw = L.d > 0 ? Math.PI : 0; play(W, W.t > 4 ? 'Idle_LookAround_Loop' : 'Idle_Loop'); } else play(W, 'Walk_Loop'); }
+  else if (W.ph === 'dedans' && L.reel) { if (L.target === 0 && L.ang < 0.1) W.h.obj.visible = false; if (W.t > W.stay || (home && W.t > 8)) { W.h.obj.visible = true; L.target = 1; W.yaw = Math.atan2(L.x - L.xi, 0); if (L.ang > 0.9) W.ph = 'sortir'; } else play(W, 'Idle_Loop'); }
+  else if (W.ph === 'sortir') { play(W, 'Walk_Loop'); if (mv(W, L.x, L.z, 0.6, dt)) { L.busy = null; setSign(L); L.target = 0; W.ph = 'retour'; W.t = 0; } }
   else if (W.ph === 'dedans') { if (W.t > W.stay || (home && W.t > 8)) { L.busy = null; setSign(L); W.h.obj.visible = true; W.ph = 'retour'; W.t = 0; } }
-  else if (W.ph === 'retour') { play(W, 'Walk_Loop'); if (mv(W, W.xa, W.p.s.z - 0.15, 0.95, dt)) W.ph = 'rentre'; }
-  else if (W.ph === 'rentre') { play(W, 'Walk_Loop'); if (mv(W, W.p.s.x, W.p.s.z + 0.1, 0.55, dt)) { W.ph = 'fin'; } }
+  else if (W.ph === 'retour') { play(W, 'Walk_Loop'); if (W.ia == null || !U ? mv(W, W.xa, zd, 0.95, dt) : U.suitAllee(W, zd, 0.95 * dt)) W.ph = 'rentre'; }
+  else if (W.ph === 'rentre') { if (U ? U.cote(W, W.p.s.x, zd, 0.45, dt) : mv(W, W.p.s.x, zd, 0.55, dt)) { W.ph = 'rassoit'; W.t = 0; W.p0 = null; } }
+  else if (W.ph === 'rassoit') { play(W, 'Sitting_Enter'); if (U) U.assoir(W, zd, W.p.s.z + 0.1, dt); if (W.t > 1.6) W.ph = 'fin'; }
   W.h.obj.position.set(W.x, k.S2.floor, W.z); W.h.obj.rotation.y = W.yaw; return W.ph !== 'fin'; }
 function endTrip(W, k){ try { if (W.h.obj.parent) W.h.obj.parent.remove(W.h.obj); if (window.__PS_HUMAN__) __PS_HUMAN__.drop(W.h); } catch (e) {}
   delete VB.away[W.id]; if (W.L.busy === W) { W.L.busy = null; setSign(W.L); } var i = W.L.q.indexOf(W); if (i >= 0) W.L.q.splice(i, 1); try { k && k.CB.rebuild(); } catch (e) {} }
@@ -87,7 +93,7 @@ function maybeStart(clock){ if (VB.svc) return; var el = serviceClock(clock); if
   else if (!VB.svcDone.s2 && P.hrs >= 5 && remain < 90 * 60e3 && el > 3 * 3600e3) { VB.svcDone.s2 = 1; var h = localH(clock + remain, P.dest.lon); startService(h >= 5 && h < 11 ? 'petit-déjeuner' : 'collation'); } }
 function startService(kind){ var k = K(); if (!k) return false; VB.clearTrays();
   var rows = k.C.rows.map(function(r){ return r.z; }).sort(function(a, b){ return a - b; });
-  VB.svc = { kind: kind, carts: k.S2.aisles.map(function(xa){ return { xa: xa, i: 0, z: k.C.zmin + 0.2, wait: 0, done: false, pnc: [], m: null }; }), rows: rows, paused: false, t: 0, served: 0 };
+  VB.svc = { kind: kind, carts: k.S2.aisles.map(function(xa, ia){ return { xa: xa, ia: ia, i: 0, z: k.C.zmin + 0.2, wait: 0, done: false, pnc: [], m: null }; }), rows: rows, paused: false, t: 0, served: 0 };
   VB.svcLog.push({ kind: kind, at: typeof simMs === 'number' ? simMs : 0 }); try { flash('Service à la place : ' + kind, 'am'); } catch (e) {} return true; }
 VB.startService = startService;
 function cartMesh(k){ var g = new T.Group(); g.name = 'chariot';
@@ -104,17 +110,18 @@ function drawTrays(k){ var M = trayMesh(k), ids = Object.keys(VB.served), n = 0,
     _m.makeScale(cup ? 0.25 : 1, cup ? 4 : 1, cup ? 0.3 : 1); _m.setPosition(p.s.x, k.S2.floor + (cup ? 0.79 : 0.74), p.s.z - 0.27); M.setMatrixAt(n, _m); M.setColorAt(n, _c.setHex(cup ? 0xf2efe6 : 0xdfe3e6)); n++; });
   M.count = n; M.instanceMatrix.needsUpdate = true; if (M.instanceColor) M.instanceColor.needsUpdate = true; }
 VB.clearTrays = function(){ VB.served = {}; VB.clearAt = null; };
-function serveRow(z, kind, xa, k){ (k.CB.list || []).forEach(function(p){ if (Math.abs(p.s.z - z) < 0.3 && Math.abs(aisleOf(k.S2, p.s) - xa) < 0.05 && !VB.away[norm(p.id)]) { VB.served[norm(p.id)] = kind; VB.svc.served++; } }); }
+function xa_(c){ var AM = window.__PS_AMEN__; return AM && AM.k === ACK && AM.sec ? AM.xAllee(c.ia, c.z) : c.xa; }
+function serveRow(z, kind, xa, k){ var AM = window.__PS_AMEN__; if (AM && AM.k === ACK && AM.sec) { var AZ = AM.alleesA(z), ii = k.S2.aisles.indexOf(xa); xa = AZ[Math.min(Math.max(0, ii), AZ.length - 1)]; } (k.CB.list || []).forEach(function(p){ if (Math.abs(p.s.z - z) < 0.3 && Math.abs(aisleOf(k.S2, p.s) - xa) < 0.05 && !VB.away[norm(p.id)]) { VB.served[norm(p.id)] = kind; VB.svc.served++; } }); }
 function svcTick(dt, k, clock){ var V = VB.svc; if (!V) { if (VB.clearAt && clock > VB.clearAt) VB.clearTrays(); return; }
   V.paused = belts() || !cruise(); var HU = window.__PS_HUMAN__, vis = view === 'cab';
   V.carts.forEach(function(c){ if (c.done) return;
     if (V.paused) { c.z = Math.max(k.C.zmin + 0.2, c.z - dt * 0.8); }   /* consigne ceinture : chariot ramené vers l'office avant */
     else if (c.i >= V.rows.length) { c.z = Math.max(k.C.zmin + 0.2, c.z - dt * 0.8); if (c.z <= k.C.zmin + 0.21) c.done = true; }
     else { var tz = V.rows[c.i] - 0.9; if (c.z < tz - 0.02) c.z = Math.min(tz, c.z + dt * 0.6); else { c.wait += dt; if (c.wait > (V.kind === 'boissons' ? 6 : 12)) { serveRow(V.rows[c.i], V.kind, c.xa, k); c.i++; c.wait = 0; } } }
-    if (vis) { if (!c.m || c.m.parent !== k.S2.g) c.m = cartMesh(k); c.m.position.set(c.xa, k.S2.floor, c.z);
+    if (vis) { if (!c.m || c.m.parent !== k.S2.g) c.m = cartMesh(k); c.m.position.set(xa_(c), k.S2.floor, c.z);
       if (HU && HU.ready() && c.pnc.length < 2) { [0, 1].forEach(function(j){ if (c.pnc[j]) return; var h = HU.make({ sex: j ? 'm' : 'f', crew: true, seed: 0.21 + j * 0.37 + c.xa }); if (h) { h.obj.userData.action = 'service à la place'; k.S2.g.add(h.obj); c.pnc[j] = { h: h, anim: '' }; } }); }
       var moving = V.paused || c.i >= V.rows.length || c.wait === 0;
-      c.pnc.forEach(function(P, j){ if (!P) return; var z = c.z + (j ? 0.62 : -0.62); P.h.obj.position.set(c.xa, k.S2.floor, z); P.h.obj.rotation.y = j ? Math.PI : 0; var a = moving ? 'Walk_Formal_Loop' : 'Idle_Loop'; if (P.anim !== a) { P.h.play(a, 0.25); P.anim = a; } }); }
+      c.pnc.forEach(function(P, j){ if (!P) return; var z = c.z + (j ? 0.62 : -0.62); P.h.obj.position.set(xa_(c), k.S2.floor, z); P.h.obj.rotation.y = j ? Math.PI : 0; var a = moving ? 'Walk_Formal_Loop' : 'Idle_Loop'; if (P.anim !== a) { P.h.play(a, 0.25); P.anim = a; } }); }
     else dropCart(c); });
   if (V.carts.every(function(c){ return c.done; })) { V.carts.forEach(dropCart); VB.svc = null; VB.clearAt = clock + 45 * 60e3; try { flash('Service terminé', 'am'); } catch (e) {} } }
 function dropCart(c){ if (c.m && c.m.parent) c.m.parent.remove(c.m); c.m = null; c.pnc.forEach(function(P){ if (!P) return; if (P.h.obj.parent) P.h.obj.parent.remove(P.h.obj); try { __PS_HUMAN__.drop(P.h); } catch (e) {} }); c.pnc = []; }

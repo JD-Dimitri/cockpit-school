@@ -26,8 +26,8 @@ with sync_playwright() as p:
                         and s['vert'] == ret and s['m'] == (t['apres'] if fin else t['avant']) and s['ok'] == fin and s['large'] <= 1): mauvais.append((t['id'], i + 1, s))
         ok(not mauvais, f'{w} px : {n} étapes, chacune avec son fichier, son extrait, sa flèche animée dans le cadre et le bon sens', mauvais[:3])
         for route, tid in (('contact', 'contact'), ('cours/maths', 'feuilles'), ('cours/p1/avion', 'cours'), ('cours/meteo', 'cours'), ('trafic/LFPG', 'trafic'), ('', 'entree')):
-            pg.goto(URL + '#/' + route); pg.wait_for_selector('.foot .ft-code'); pg.wait_for_timeout(150); pg.locator('.foot .ft-code').click(); pg.wait_for_selector('.tj')
-            ok(pg.locator('.tj').get_attribute('data-trajet') == tid, f'{w} px : « Le code de cette page » depuis #/{route} → {tid}', pg.locator('.tj').get_attribute('data-trajet'))
+            pg.goto(URL + '#/' + route); pg.wait_for_selector('.foot'); pg.wait_for_timeout(150); ok(pg.locator('.foot .ft-code').count() == 0, f'{w} px : #/{route}, pas de lien vers le code en pied de page'); pg.goto(URL + '#/admin'); pg.locator('.dev-der').click(); pg.wait_for_selector('.tj')
+            ok(pg.locator('.tj').get_attribute('data-trajet') == tid, f'{w} px : code de la dernière page ouverte, depuis Admin : #/{route} → {tid}', pg.locator('.tj').get_attribute('data-trajet'))
         pg.locator('.tj-q select').select_option('contact'); pg.clock.install(); pg.locator('.tj-c .go').click()
         for _ in range(12): pg.clock.run_for(9000); pg.wait_for_timeout(30)
         ok(pg.locator('.tj-m.ok').count() == 1 and 'revoir' in pg.locator('.tj-c .go').inner_text().lower(), f'{w} px : Lecture va seule jusqu\'à l\'écran final, puis propose Revoir')

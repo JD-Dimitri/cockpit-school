@@ -66,21 +66,22 @@ function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i =
 function charger(fam, cb){ if (GL.tpl[fam]) return cb(GL.tpl[fam]); var DD = null; try { DD = window.__PS_POSTE_DATA__ || (window.parent && window.parent.__PS_POSTE_DATA__); } catch (e) {} if (!DD || !DD.glb[fam]) return;
   if (!T.GLTFLoader) (0, eval)(DD.gltf); new T.GLTFLoader().parse(b64(DD.glb[fam]), '', function(g){ GL.tpl[fam] = g.scene; cb(g.scene); }, function(e){ R.err = 'GLB ' + fam + ' ' + e; }); }
 var LARG = { airbus: 2.4, boeing: 2.6, collins: 1.6 };
-function afficheur(mesh, cle){ var c = document.createElement('canvas'); c.width = 256; c.height = 80; var t = new T.CanvasTexture(c); t.anisotropy = 8; mesh.material = new T.MeshBasicMaterial({ map: t }); FEN.push({ c: c, t: t, k: cle, v: null }); }
+function afficheur(mesh, cle){ var c = document.createElement('canvas'); c.width = 256; c.height = 80; var t = new T.CanvasTexture(c); t.anisotropy = 8; t.flipY = false; /* coordonnées glTF : sans cela les chiffres étaient à l'envers */ mesh.material = new T.MeshBasicMaterial({ map: t }); FEN.push({ c: c, t: t, k: cle, v: null }); }
 function valeur(k){ try { if (k === 'spd') return SYS && SYS.spdMach ? (S.mach || 0).toFixed(2).replace(/^0/, '') : String(Math.round(AP.spd || 0)); if (k === 'hdg') return String(Math.round(((AP.hdg || 0) % 360 + 360) % 360)).padStart(3, '0'); if (k === 'alt') return String(Math.round(AP.alt || 0)).padStart(5, '0'); if (k === 'vs') { var v = Math.round((AP.vs || 0) / 100) * 100; return (v > 0 ? '+' : v < 0 ? '−' : ' ') + String(Math.abs(v)).padStart(4, '0'); } } catch (e) {} return '----'; }
 function majFen(){ var on = typeof hasPower !== 'function' || hasPower(); FEN.forEach(function(f){ var v = on ? valeur(f.k) : ''; if (v === f.v) return; f.v = v; var g = f.c.getContext('2d'); g.fillStyle = '#060606'; g.fillRect(0, 0, 256, 80); if (v) { g.fillStyle = '#ffb02e'; g.font = 'bold 56px "DejaVu Sans Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v, 128, 42); } f.t.needsUpdate = true; }); }
 setInterval(function(){ try { if (FEN.length) majFen(); } catch (e) {} }, 250);
-function casquetteGLB(){ var D = P3D.DATA[ACK]; if (!D || !D.scr || !window.CK3D || !CK3D.G || !CK3D.G.children.length) return; var g0 = CK3D.G.children[0]; if (g0.userData.glb === ACK) return; var fam = D.fam; if (!LARG[fam]) return;
+function casquetteGLB(){ var D = P3D.DATA[ACK]; if (!D || !window.CK3D || !CK3D.G || !CK3D.G.children.length) return; var g0 = CK3D.G.children[0]; if (g0.userData.glb === ACK) return; var fam = ACK === 's76' ? 'collins' : D.fam; if (!LARG[fam]) return;
   g0.userData.glb = ACK; charger(fam, function(tpl){ try { if (g0.userData.glbFait === ACK) return; g0.userData.glbFait = ACK;
-    var air = /^(a320|a330|a350|b777)$/.test(ACK), W = ACK === 'b777' ? 1.45 : ACK === 'a350' || ACK === 'a330' ? 1.4 : ACK === 'a320' ? 1.3 : 0.85, gz = ACK === 'lj60' ? -0.78 : -0.95, cx = -A.eye[0];
+    var air = /^(a320|a330|a350|b777)$/.test(ACK), W = ACK === 'b777' ? 1.45 : ACK === 'a350' || ACK === 'a330' ? 1.4 : ACK === 'a320' ? 1.3 : ACK === 's76' ? 0.95 : 0.85, gz = ACK === 'lj60' ? -0.78 : -0.95, cx = -A.eye[0];
     /* l'ancienne casquette (boîte 2W × 0,10) et le bandeau FCU peint (0,09 × 0,02) sont masqués, pas supprimés */
     g0.traverse(function(o){ var p = o.geometry && o.geometry.parameters; if (!o.isMesh || !p) return; if ((Math.abs(p.width - 2 * W) < 1e-3 && Math.abs(p.height - 0.10) < 1e-3) || (Math.abs(p.height - 0.09) < 1e-3 && Math.abs(p.depth - 0.02) < 1e-3)) { o.visible = false; o.userData.remplaceGLB = 1; } });
-    var m = tpl.clone(true); m.position.set(cx, -0.30, gz + 0.031); m.name = 'poste_glb_' + fam;
-    m.traverse(function(o){ if (o.name === 'casquette') o.scale.x = 2 * W / LARG[fam]; if (/^fen_(spd|hdg|alt|vs)$/.test(o.name)) afficheur(o, o.name.slice(4)); if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.envMapIntensity = 0.6; } });
+    /* fond entre la casquette et la planche : sans lui, on voyait le paysage par la fente (25/12/2026) */
+    var fd = new T.Mesh(new T.BoxGeometry(2 * W, 0.24, 0.02), new T.MeshBasicMaterial({ color: 0x141414 })); fd.position.set(cx, -0.36, D.z - 0.07); fd.name = 'fond_casquette'; g0.add(fd);
+    var m = tpl.clone(true); m.position.set(cx, -0.268, gz + 0.031); m.name = 'poste_glb_' + fam;
+    m.traverse(function(o){ if (o.name === 'casquette') o.scale.x = 2 * W / LARG[fam]; if (/^fen_(spd|hdg|alt|vs)$/.test(o.name)) afficheur(o, o.name.slice(4)); if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.material.envMapIntensity = 0.6; var hs = {}; o.material.color.getHSL(hs); if (hs.l < 0.2 && hs.s < 0.35) o.material.color.offsetHSL(0, 0, 0.055); } });
     FEN = FEN.filter(function(f){ return f.t; }); g0.add(m); R.glb = (R.glb || 0) + 1; majFen(); } catch (e) { R.err = String(e && e.stack || e); } }); }
-/* 23/12/2026 11:40 : DÉSACTIVÉ en attendant correction (R.glbOn) — dans le moteur, les boutons, molettes et fenêtres du modèle ne s'affichent pas
-   (seuls les boîtiers apparaissent), alors que le fichier GLB et le rendu Blender sont corrects. Cause à trouver ; l'ancienne casquette reste affichée. */
-R.glbOn = false;
-setInterval(function(){ try { if (R.glbOn && typeof ACK !== 'undefined' && window.P3D && P3D.on && typeof view !== 'undefined' && view === 'ck') casquetteGLB(); } catch (e) { R.err = String(e && e.stack || e); } }, 500);
+/* désactivé le 23/12/2026 (boutons, molettes et fenêtres absents) : la cause était sup3d.ts › occlusionFix, qui masquait ces pièces ; corrigé le 25/12/2026 */
+R.glbOn = true;
+setInterval(function(){ try { if (R.glbOn && typeof ACK !== 'undefined' && window.P3D && P3D.DATA && typeof view   /* aussi avec les écrans 2D : le bandeau peint « 250 · 270 · 35000 · −1000 » ne doit plus jamais apparaître (auteur, 25/12/2026 12:57) */ !== 'undefined' && view === 'ck') { casquetteGLB(); } } catch (e) { R.err = String(e && e.stack || e); } }, 500);
 setInterval(function(){ try { if (!teintes()) return; if (typeof ACK === 'undefined' || !window.P3D || !P3D.P || !P3D.P.visible) return; ajouter(); } catch (er) { R.err = String(er && er.stack || er); } }, 400);
 })();`;

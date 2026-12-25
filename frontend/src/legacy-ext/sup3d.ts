@@ -88,6 +88,7 @@ export const SUP3D_EXT = String.raw`(function(){
     var top = -1e9; scr.forEach(function(S){ tmpB.setFromObject(S.m); tmpV.set(0, tmpB.max.y, 0); top = Math.max(top, tmpB.max.y); });
     camera.updateMatrixWorld();
     CK3D.G.traverse(function(o){ if (!o.isMesh || !o.visible) return;
+      if (o.name === 'fond_casquette' || /^poste_glb/.test((o.parent && o.parent.name) || '')) return;   /* 25/12/2026 : cette règle effaçait boutons, molettes et fenêtres du panneau de pilote automatique (cause cherchée depuis le 23/12) */
       tmpB.setFromObject(o); if (tmpB.isEmpty()) return; tmpB.getCenter(tmpV);
       var c = tmpV.clone().applyMatrix4(camera.matrixWorldInverse);                 // centre en repère caméra (z < 0 devant)
       var dist = Math.hypot(c.x, c.z);

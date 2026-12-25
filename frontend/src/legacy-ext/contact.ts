@@ -1,0 +1,27 @@
+/** CONTACT DES PIEDS AVEC LE SOL (auteur, 25/12/2026 11:51) : « les pieds, en tout lieu, ne doivent pas s'enfoncer dans les sols, sauf marche sur le sable ou terrain similaire ».
+ *
+ *  Une seule règle, pour tous les personnages et tous les lieux, appliquée en dernier, après l'animation et toutes les corrections de pose :
+ *  le point le plus bas des deux semelles est exactement à la hauteur du sol sur lequel la personne se tient.
+ *  Avant : la hauteur venait de l'animation (cheville supposée à 8,8 cm) et de l'origine du personnage ; pointe ou talon passaient sous le sol à chaque pas, et
+ *  sur la passerelle le chemin suivi était 12 à 20 cm sous le plancher dessiné (passerelle.ts).
+ *   - semelle : talon et pointe mesurés une fois sur le maillage de la chaussure, en pose de repos ;
+ *   - sol : origine du personnage (tous les lieux la placent sur le sol), ou h.obj.userData.sol (hauteur locale) si le lieu en donne une autre ;
+ *   - terrain meuble (sable, neige fraîche, herbe haute) : h.obj.userData.meuble = enfoncement permis en mètres, 0 partout ailleurs ;
+ *   - assis, ou dans un escalier ou une échelle : la pose des pieds est faite marche par marche (humains.ts, acces.ts), on n'y touche pas. */
+export const CONTACT_EXT = String.raw`(function(){
+if (window.__PS_CONTACT__ || typeof THREE === 'undefined') return;
+var T = THREE, CT = window.__PS_CONTACT__ = { err: '', n: 0, on: true, frame: frame, bas: bas, semelle: semelle }, MES = {}, v = new T.Vector3(), w = new T.Vector3(), m = new T.Matrix4();
+/* talon et pointe, exprimés dans le repère de l'os du pied et de l'os des orteils (pose de repos) */
+function semelle(h){ if (h.sml !== undefined) return h.sml; h.sml = null; var B = {}, best = null; h.obj.traverse(function(o){ if (o.isBone) B[o.name] = o; }); if (!B.foot_l || !B.ball_l || !B.pelvis) return null; h.smB = B; var k = h.sexe || 'm'; if (MES[k]) return h.sml = MES[k];
+  var R = {}; ['l', 'r'].forEach(function(s){ R[s] = { t: null, p: null }; }); h.obj.traverse(function(o){ if (!o.isSkinnedMesh) return; var g = o.geometry, P = g.attributes.position, I = g.attributes.skinIndex, W = g.attributes.skinWeight, sk = o.skeleton; if (!P || !I) return; var id = {}, inv = {}; sk.bones.forEach(function(b, i){ if (/^(foot|ball)_[lr]$/.test(b.name)) { id[i] = b.name; inv[b.name] = sk.boneInverses[i]; } });
+    var L = { l: [], r: [] }, dq = P.normalized ? 1 / 32767 : 1, C4 = ['getX', 'getY', 'getZ', 'getW'], of = g.attributes.aOff;
+    for (var i = 0; i < P.count; i++) { var bj = 0, bw = -1; for (var j = 0; j < 4; j++) { var q = W[C4[j]](i); if (q > bw) { bw = q; bj = I[C4[j]](i); } } if (!id[bj]) continue; v.set(P.getX(i) * dq, P.getY(i) * dq, P.getZ(i) * dq); if (of) v.add(w.set(of.getX(i), of.getY(i), of.getZ(i))); v.applyMatrix4(o.bindMatrix); L[id[bj].slice(-1)].push(v.clone()); }
+    ['l', 'r'].forEach(function(s){ if (L[s].length < 20) return; var F = new T.Vector3().setFromMatrixPosition(m.copy(inv['foot_' + s]).invert()), Q = new T.Vector3().setFromMatrixPosition(m.copy(inv['ball_' + s]).invert()), ax = Q.clone().sub(F); var up = null; /* axe vertical de la pose de repos : bassin → tête */ var ip = sk.bones.findIndex(function(b){ return b.name === 'pelvis'; }), ih = sk.bones.findIndex(function(b){ return b.name === 'Head'; }); up = new T.Vector3().setFromMatrixPosition(m.copy(sk.boneInverses[ih]).invert()).sub(w.setFromMatrixPosition(m.copy(sk.boneInverses[ip]).invert())).normalize(); ax.addScaledVector(up, -ax.dot(up)).normalize();
+      var lo = 1e9; L[s].forEach(function(p){ lo = Math.min(lo, p.dot(up)); }); var tl = null, pt = null; var ep = (F.dot(up) - lo) * 0.22; L[s].forEach(function(p){ if (p.dot(up) > lo + ep) return; var a = p.dot(ax); if (!tl || a < tl.a) tl = { a: a, p: p }; if (!pt || a > pt.a) pt = { a: a, p: p }; }); if (!tl) return;
+      R[s].t = tl.p.clone().addScaledVector(up, lo - tl.p.dot(up)).applyMatrix4(inv['foot_' + s]); R[s].p = pt.p.clone().addScaledVector(up, lo - pt.p.dot(up)).applyMatrix4(inv['ball_' + s]); var mi = Q.clone().addScaledVector(up, lo - Q.dot(up)); R[s].m = mi.applyMatrix4(inv['ball_' + s]); }); });
+  if (!R.l.t || !R.r.t) return null; return h.sml = MES[k] = R; }
+/* hauteur du point le plus bas des semelles au-dessus de l'origine du personnage (m, dans le repère de son parent) */
+function bas(h, detail){ var R = semelle(h); if (!R) return null; var B = h.smB, par = h.obj.parent, lo = 1e9, D = {}; h.obj.updateMatrixWorld(true); ['l', 'r'].forEach(function(s){ var y = 1e9; [['foot_', 't'], ['ball_', 'm'], ['ball_', 'p']].forEach(function(q){ v.copy(R[s][q[1]]).applyMatrix4(B[q[0] + s].matrixWorld); par.worldToLocal(v); y = Math.min(y, v.y); }); D[s] = y - h.obj.position.y; lo = Math.min(lo, D[s]); }); return detail ? D : lo; }
+function libre(h){ return !(h.obj.userData.seatFloor != null || h.obj.userData.psSeatAnchor || h.acc || /Sitting|Swim|Jump|Death|Roll/.test(h.clip || '') || h.obj.userData.sansSol); }
+function frame(h){ if (!CT.on || !h.obj.parent || !libre(h)) return; try { var b = bas(h); if (b == null) return; var sol = h.obj.userData.sol != null ? h.obj.userData.sol : 0.002, e = sol - (h.obj.userData.meuble || 0) - b; if (Math.abs(e) < 0.0008) return; e = Math.max(-0.12, Math.min(0.3, e)); var P = h.smB.pelvis; P.getWorldPosition(v); w.set(0, 1, 0).transformDirection(h.obj.parent.matrixWorld); v.addScaledVector(w, e); P.parent.worldToLocal(v); P.position.copy(v); h.obj.updateMatrixWorld(true); h.dsol = e; CT.n++; } catch (er) { CT.err = String(er && er.stack || er); } }
+})();`;
