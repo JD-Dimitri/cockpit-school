@@ -104,7 +104,7 @@ export const ALERTES3D_EXT = String.raw`(function(){
       if (AL3.efb && AL3.efb.parent) AL3.efb.parent.remove(AL3.efb);
       var g = new T.Group(), frame = new T.Mesh(new T.BoxGeometry(0.2, 0.27, 0.014), new T.MeshBasicMaterial({ color: 0x15171a }));
       var scr = new T.Mesh(new T.PlaneGeometry(0.18, 0.24), new T.MeshBasicMaterial({ map: efbTex() })); scr.position.z = 0.008; g.add(frame); g.add(scr);
-      var e = A.eye, sd = e[0] < 0 ? -1 : 1; g.position.set(e[0] + sd * 0.48, e[1] - 0.22, e[2] - 0.35); g.rotation.y = -sd * 1.15; g.rotation.x = -0.2;
+      var e = A.eye, sd = e[0] < 0 ? -1 : 1; g.position.set(e[0] + sd * 0.48, e[1] - 0.22, e[2] - 0.35); if (ACK === 'c172') g.position.set(e[0] + sd * 0.215, e[1] - 0.50, e[2] - 0.60);   /* cabine étroite : la carte restait hors de la paroi */ g.rotation.y = -sd * 1.15; g.rotation.x = -0.2;
       g.userData.k = ACK; P3D.P.add(g); AL3.efb = g; }
     AL3.efb.visible = true;
   }

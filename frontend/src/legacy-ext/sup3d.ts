@@ -56,6 +56,7 @@ export const SUP3D_EXT = String.raw`(function(){
     var b = m.userData.base, kI = 0.22 * L.integ, kD = 0.5 * L.dome, kF = 0.3 * L.flood, base = 1 - 0.86 * n;
     m.color.setRGB(b.r * (base + n * (kI * L.t[0] + kD * warm.r + kF)), b.g * (base + n * (kI * L.t[1] + kD * warm.g + kF * 0.95)), b.b * (base + n * (kI * L.t[2] + kD * warm.b + kF * 0.85)));
     m.color.r += cool.r * n; m.color.g += cool.g * n; m.color.b += cool.b * n; }
+  S3.teinter = teinter;
   function ckUpdate(){
     var n = nightK(), L = eclairage(), P = window.P3D && P3D.P; S3.ckTint = n; S3.lum = L;
     var ann = document.getElementById('ovh'); if (ann) { ann.classList.toggle('ps-ann-dim', n > 0.5 && L.ann < 1); ann.classList.toggle('ps-dome', n > 0.5 && L.dome > 0); ann.classList.toggle('ps-sans-courant', !L.pw); ann.style.setProperty('--ps-integ', String(L.integ)); }

@@ -456,7 +456,7 @@ TRAJETS = [
   (F, E, 'de_html', 'les schémas', "Les trajets s'affichent.", None)]),
 
  # ---------------- mécanismes : 3D, animations, son
- ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'poste3drendu', 'posterelief', 'rafale', 'salle3d', 'sup3d', 'vitrages', 'learjet'],
+ ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'poste3drendu', 'posterelief', 'rafale', 'salle3d', 'sup3d', 'vitrages', 'learjet', 'helicos'],
   "Le cœur du simulateur. Une animation 3D est une suite d'images fixes, recalculées sans arrêt.", [
   ('P', E, 'm_rend', 'la scène', "La scène contient tous les objets 3D : avion, sol, ciel, bâtiments.", None),
   (E, F, 'm_loop', "l'écran est prêt", "Le navigateur appelle loop avant chaque nouvelle image.", None),

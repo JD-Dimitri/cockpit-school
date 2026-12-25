@@ -92,8 +92,8 @@ function binBody(k, sd, H, len, mid){ var hw = function(y){ return G.halfWidth(k
   return { g: g, x: sd * cx, y: cy, h: h }; }
 
 /* l'œil en cabine est à quelques décimètres des gens et des sièges : avec un plan de coupe à 30 cm, il voyait l'INTÉRIEUR des corps (« corps
-   évidés »). Coupe à 4 cm en cabine et dans les bâtiments, valeur d'origine ailleurs (tampon de profondeur logarithmique : précision inchangée). */
-if (typeof placeCamera === 'function' && typeof camera !== 'undefined') { var N0 = camera.near, inn = false, _pc = placeCamera; placeCamera = function(){ var r = _pc.apply(this, arguments); try { var on = view === 'cab' || !!(window.__PS_INT__ && __PS_INT__.on); if (on !== inn) { inn = on; camera.near = on ? 0.04 : N0; camera.updateProjectionMatrix(); } } catch (e) {} return r; }; }
+   évidés »). Coupe à 4 cm en cabine, dans le poste (tubes et rebords proches de l'œil, 25/12/2026) et dans les bâtiments, valeur d'origine ailleurs (tampon de profondeur logarithmique : précision inchangée). */
+if (typeof placeCamera === 'function' && typeof camera !== 'undefined') { var N0 = camera.near, inn = false, _pc = placeCamera; placeCamera = function(){ var r = _pc.apply(this, arguments); try { var on = view === 'cab' || view === 'ck' || !!(window.__PS_INT__ && __PS_INT__.on); if (on !== inn) { inn = on; camera.near = on ? 0.04 : N0; camera.updateProjectionMatrix(); } } catch (e) {} return r; }; }
 
 /* ---------- remplacement des éléments plats de la cabine ---------- */
 G.cabin = function(k, seats, floor, g, d){ var p = P[k]; if (!p || g.userData.geo) return; try { g.userData.geo = 1; var W = d.w, H = d.h, small = !!d.small, near = function(a, b){ return Math.abs(a - b) < 0.012; }, L = g.children.slice(), wins = [], rm = [], zA = 1e9, zB = -1e9, len = 0, AMN = window.__PS_AMEN__, AM = p.bins && AMN, AV = AM ? AM.AV : 0, z1s = Math.min.apply(null, seats.map(function(s){ return s.z; }));
