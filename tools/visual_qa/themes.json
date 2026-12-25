@@ -183,6 +183,30 @@
    ]
   },
   {
+   "id": "compteur-a320",
+   "type": "sim",
+   "route": "go:a320:full-fw:free",
+   "nom": "Compteur de vitesse a320",
+   "shots": [
+    {
+     "view": "ck",
+     "pitch": -0.15,
+     "yaw": 0,
+     "js": "__PS_CPT__.basculer(true)"
+    },
+    {
+     "view": "ck",
+     "pitch": -0.35,
+     "yaw": 0.35
+    },
+    {
+     "view": "ck",
+     "pitch": 0.05,
+     "yaw": -0.5
+    }
+   ]
+  },
+  {
    "id": "cockpit-a320",
    "type": "sim",
    "route": "go:a320:full-fw:free",

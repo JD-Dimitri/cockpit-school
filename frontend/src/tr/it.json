@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "I blocchi che si parlano",
 "Le code de cette page": "Il codice di questa pagina",
 "▶ Lecture": "▶ Riproduci",
-"↺ Revoir": "↺ Rivedi"
+"↺ Revoir": "↺ Rivedi",
+"Compteur de vitesse": "Tachimetro",
+"🧭 Compteur": "🧭 Tachimetro",
+"Compteur de vitesse : indiquée, sol, Mach": "Tachimetro: indicata, al suolo, Mach",
+"Vitesse affichée au cadran": "Velocità mostrata sul quadrante",
+"Indiquée": "Indicata",
+"Sol": "Suolo",
+"Vitesse indiquée": "Velocità indicata",
+"Vitesse sol": "Velocità al suolo",
+"Vitesse sol max": "Velocità al suolo max",
+"# nœuds": "# nodi",
+"Valeurs simulées": "Valori simulati"
 }

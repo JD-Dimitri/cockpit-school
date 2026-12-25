@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "Los bloques que se hablan",
 "Le code de cette page": "El código de esta página",
 "▶ Lecture": "▶ Reproducir",
-"↺ Revoir": "↺ Repetir"
+"↺ Revoir": "↺ Repetir",
+"Compteur de vitesse": "Velocímetro",
+"🧭 Compteur": "🧭 Velocímetro",
+"Compteur de vitesse : indiquée, sol, Mach": "Velocímetro: indicada, suelo, Mach",
+"Vitesse affichée au cadran": "Velocidad mostrada en el dial",
+"Indiquée": "Indicada",
+"Sol": "Suelo",
+"Vitesse indiquée": "Velocidad indicada",
+"Vitesse sol": "Velocidad respecto al suelo",
+"Vitesse sol max": "Velocidad máx. respecto al suelo",
+"# nœuds": "# nudos",
+"Valeurs simulées": "Valores simulados"
 }

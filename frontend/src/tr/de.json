@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "Blöcke, die miteinander sprechen",
 "Le code de cette page": "Der Code dieser Seite",
 "▶ Lecture": "▶ Abspielen",
-"↺ Revoir": "↺ Nochmal"
+"↺ Revoir": "↺ Nochmal",
+"Compteur de vitesse": "Geschwindigkeitsmesser",
+"🧭 Compteur": "🧭 Tacho",
+"Compteur de vitesse : indiquée, sol, Mach": "Geschwindigkeitsmesser: angezeigt, über Grund, Mach",
+"Vitesse affichée au cadran": "Auf der Skala angezeigte Geschwindigkeit",
+"Indiquée": "Angezeigt",
+"Sol": "Grund",
+"Vitesse indiquée": "Angezeigte Geschwindigkeit",
+"Vitesse sol": "Geschwindigkeit über Grund",
+"Vitesse sol max": "Max. Geschwindigkeit über Grund",
+"# nœuds": "# Knoten",
+"Valeurs simulées": "Simulierte Werte"
 }

@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 25/12/2026 (Europe/Paris) — compteur de vitesse SPEEDOMETER V3, fusionné
+
+- Fusion de `pro/speedometer-vol` dans `pro/fondations-pedagogie` (45b5201), accord de l'auteur du 25/12/2026. Ni `main`, ni déploiement.
+- « 🧭 Compteur » dans « ☰ Menu » : vitesse indiquée, sol ou Mach, limites, altitude, V/S, cap, distance. Affichage seul (`airdata()`), aucune physique ajoutée. Code : `frontend/src/legacy-ext/compteur.ts` ; module construit dans le dépôt speedometer (`docs/V3_VOL.md`) : `frontend/src/vendor/speedometer-vol.txt`.
+- Tests après fusion : `tests/e2e_compteur.py` 54/54 (10 appareils, PC, téléphone, anglais) ; e2e_planche2d 46/46 ; e2e_trajets 21/21 ; cours_pro 1198/1198 ; UPS 14/14 ; types 0 erreur ; contrôle visuel 3/3 captures. Avant fusion, `e2e_menubar.py` avait 2 échecs, présents aussi sans le compteur ; non relancé après.
+- Module rattaché au trajet « cadrans » du cours développeur ; thème `compteur-a320` ajouté à l'inventaire visuel.
+- Reste : traductions (6 langues) non relues ; revue visuelle de l'auteur.
+
 ## Bilan du 24/12/2026 à 22:00 (Europe/Paris) — montée à bord réaliste, valise en main, pas synchronisés, documentation dans Admin
 
 - **Demandes de l'auteur** : 18:57 (le passager du Learjet traverse l'avion ; escaliers et jambes dans tous les modèles), 18:58 (captures de toutes les entrées), 19:01 (cours développeur dans Admin → Documentation), 19:17 (poignée de la valise dans la main), 19:18 (pas synchronisés avec le son).

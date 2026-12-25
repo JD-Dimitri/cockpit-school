@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "Blocks that talk to each other",
 "Le code de cette page": "The code of this page",
 "▶ Lecture": "▶ Play",
-"↺ Revoir": "↺ Replay"
+"↺ Revoir": "↺ Replay",
+"Compteur de vitesse": "Speedometer",
+"🧭 Compteur": "🧭 Speedometer",
+"Compteur de vitesse : indiquée, sol, Mach": "Speedometer: indicated, ground, Mach",
+"Vitesse affichée au cadran": "Speed shown on the dial",
+"Indiquée": "Indicated",
+"Sol": "Ground",
+"Vitesse indiquée": "Indicated airspeed",
+"Vitesse sol": "Ground speed",
+"Vitesse sol max": "Max ground speed",
+"# nœuds": "# knots",
+"Valeurs simulées": "Simulated values"
 }

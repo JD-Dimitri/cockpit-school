@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "対話するブロック",
 "Le code de cette page": "このページのコード",
 "▶ Lecture": "▶ 再生",
-"↺ Revoir": "↺ もう一度"
+"↺ Revoir": "↺ もう一度",
+"Compteur de vitesse": "速度計",
+"🧭 Compteur": "🧭 速度計",
+"Compteur de vitesse : indiquée, sol, Mach": "速度計：指示速度、対地速度、マッハ",
+"Vitesse affichée au cadran": "文字盤に表示する速度",
+"Indiquée": "指示",
+"Sol": "対地",
+"Vitesse indiquée": "指示対気速度",
+"Vitesse sol": "対地速度",
+"Vitesse sol max": "最大対地速度",
+"# nœuds": "# ノット",
+"Valeurs simulées": "シミュレーション値"
 }

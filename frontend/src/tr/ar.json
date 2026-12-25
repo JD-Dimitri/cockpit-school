@@ -2040,5 +2040,16 @@
 "Les blocs qui se parlent": "الكتل التي تتخاطب",
 "Le code de cette page": "شيفرة هذه الصفحة",
 "▶ Lecture": "▶ تشغيل",
-"↺ Revoir": "↺ إعادة"
+"↺ Revoir": "↺ إعادة",
+"Compteur de vitesse": "عداد السرعة",
+"🧭 Compteur": "🧭 عداد السرعة",
+"Compteur de vitesse : indiquée, sol, Mach": "عداد السرعة: المبيّنة، الأرضية، ماخ",
+"Vitesse affichée au cadran": "السرعة المعروضة على القرص",
+"Indiquée": "المبيّنة",
+"Sol": "الأرضية",
+"Vitesse indiquée": "السرعة المبيّنة",
+"Vitesse sol": "السرعة الأرضية",
+"Vitesse sol max": "أقصى سرعة أرضية",
+"# nœuds": "# عقدة",
+"Valeurs simulées": "قيم محاكاة"
 }

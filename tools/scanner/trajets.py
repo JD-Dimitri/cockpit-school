@@ -486,7 +486,7 @@ TRAJETS = [
   (F, B, 'm_doux', "l'angle voulu", "Le mouvement est adouci, image après image.", 'L.zoom'),
   (B, D, 'm_cam', "l'angle du moment", "La caméra est placée, puis dirigée vers l'avion.", None),
   (D, E, 'm_rend', "les points de l'image", "La même scène, vue d'ailleurs.", 'camera')]),
- ('cadrans', '3d', 'Écrans du cockpit : l\'horizon', {'F': 'Tableau de bord', 'B': 'Données de vol', 'D': 'Canvas 2D'}, 'cadran', 'Ailes à plat', "L'horizon s'incline", [], ['planche2d', 'instruments', 'mcdu', 'rendu2d'],
+ ('cadrans', '3d', 'Écrans du cockpit : l\'horizon', {'F': 'Tableau de bord', 'B': 'Données de vol', 'D': 'Canvas 2D'}, 'cadran', 'Ailes à plat', "L'horizon s'incline", [], ['planche2d', 'instruments', 'compteur', 'mcdu', 'rendu2d'],
   "Les écrans ne sont pas des images : ils sont dessinés en direct.", [
   ('P', E, 'm_ck', 'la planche de bord', "Une surface de dessin (canvas) en bas de l'écran.", None),
   (E, F, 'm_ck', 'une nouvelle image', "Toute la planche est redessinée.", None),
