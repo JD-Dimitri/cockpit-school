@@ -15,6 +15,7 @@
 - **Corrigé en route** : Rafale, salle de préparation vide (la fiche équipage du moteur levait une erreur) ; bouton Fermer coupé à droite ; H125 et R44, l'élève « copilote » occupe l'unique place ; introduction sur ordinateur, boutons de place hors de l'écran ; Cessna et hélicoptères, lignes de documents sans explication.
 - **Tests exécutés (local)** : avatar, 10 appareils aux deux places (dernier passage Rafale et A320 27/27 ; les autres appareils sans échec, H125 et R44 repassés après correction) ; préparation guidée, 10 appareils (les cinq corrigés 41/41) ; préparation 22/22 ; profil 18/18 ; salle 10/10 ; introduction 56/56 ; personnages 5/5 ; urgences A320 41/41 ; parcours documentaire 268/268 ; cours 76/76 et 1198/1198 ; pied de page 23/23.
 - **Test ajusté** : `e2e_documentaire.py` comptait les liens du nouveau pied de page (demandé à 20:50) comme des renvois au simulateur dans le cours ; il ne regarde plus que le contenu. La CI de 603262f a dû échouer pour cette raison.
+- **Fusion avec l'autre session** (homme ou femme dans la salle, ombres, vitres du 777) : `__PS_PROFIL__.moi()` reste la seule source et indique maintenant `eleve`. Repassés après fusion : avatar A320, Rafale, R44 33/33 ; personnage 10/10 ; profil 18/18 ; préparation 22/22 ; salle 10/10 ; guidée 17/17 ; ombres ; jambes 3/3 ; documentaire 268/268.
 
 ## Bilan du 26/12/2026, 20:50 (Europe/Paris) — RÉORGANISATION DE LA LISTE DES AÉRONEFS, première étape
 
@@ -38,12 +39,23 @@
 - **Compte rendu d'accident** (19:02, 19:05) : `enquete.ts`. Annonces attribuées à leur vrai auteur, hauteur sol ajoutée (l'altimètre seul donnait −193 ft), « Stabilized » seulement si l'approche l'est, colonnes alignées dans le PDF, mots expliqués avec lien vers l'appareil dans la position enregistrée.
 - **Atelier Attitude** : `cours/ateliers/attitude3d.ts`, `Attitude.tsx` ; leçon P07 et chapitre `attitude` des ateliers. L'angle est relu sur le dessin.
 - **Place à bord** (19:14) : `legacy-ext/place.ts`. Corps de l'élève vu par ses yeux, collègue à côté, choix pilote / copilote (introduction, barre, fiche, profil). Galons cousus (`humains.ts`, `patte`). Photo facultative dans le profil (moins de 6 Ko, dans la préférence `profil`).
+- **Homme ou femme** (20:20) : `__PS_PROFIL__.changer()` et `.html()` (`legacy-ext/profil.ts`). Choix dans la salle de préparation et l'introduction, écrit dans la préférence `profil` du compte ; `__PS_PROFIL__.moi()` donne nom, sexe, place et galons à la salle, à l'aérogare et à la visite à pied. Test : `e2e_personnage.py` 10/10, `e2e_profil.py` 18/18.
+- **Plaid et teintes de peau** (20:26) : plaid drapé sur les vraies jambes de chaque passager (`cabine.ts`, `draper`), contrôlé par `e2e_jambes.py` ; 31 teintes de peau (`humains.ts`, `LOOKS`), même mélange sur tous les vols.
 - **Cabine** (19:23) : bord avant de l'assise à 25 cm partout, bassin avancé si le mollet touche ; plaid souple. **Encre** : 2,6 s et floue.
 - **Chaleur** (19:26) : cours `cours/ateliers/chaleur.ts`, `Thermo.tsx` ; simulateur `legacy-ext/thermique.ts` (températures en vue extérieure, air chaud, point GPS avec fichier GPX). Valeurs [ESTIMÉ].
 - **Corrigé en chemin** : position des moteurs du Rafale (`urgences.ts`), faussée par un faisceau de phare ; carte de route New York – Paris affichée pour un vol revenant à son départ.
 - **777, passe 2** : prête, à valider par l'auteur. **Ne pas étendre aux autres postes avant son accord.**
 - **Tests** : `e2e_introduction` 56/56 puis 18/18 (libre) après retouches, `attitude.mjs` 30/30, `e2e_encre` 28/28, `e2e_poste777` 14/14, `e2e_thermique` : les 10 appareils passent (en plusieurs lancements), `e2e_jambes` : les 9 appareils à cabine passent (en plusieurs lancements) ; `e2e_enquete` : 19 contrôles passés, aucun échec, arrêté avant la fin (délai).
 - **Reste** : traduire les ateliers en grand et l'introduction ; fluidité sur téléphone non mesurée ; décisions A320 New York → Paris et fichier de 60 Mo dans l'historique.
+
+## Bilan du 26/12/2026, 20:20 → 21:20 (Europe/Paris) — ombres solaires, 777 : vitres extérieures et série de captures
+
+- **Décision de l'auteur (20:44)** : s'il valide le 777, refaire le même processus pour TOUS les aéronefs. Sinon, attendre l'intégration avec Blender. **Rien n'est validé à ce jour : ne pas étendre.**
+- **Ombres au sol** : `frontend/src/legacy-ext/ombres.ts` (`window.__PS_OMBRE__`), tous les parcours. Test `tests/e2e_ombres.py` : chaque point du sol est comparé à un rayon lancé vers le soleil, 4 439 points justes sur 4 440. Coût mesuré sans carte graphique : environ +20 % par image ; non mesuré sur téléphone. Limites : l'ombre se pose sur le sol, pas sur les murs ni sur les autres objets ; aucun arbre 3D n'existe (végétation des photos aériennes seulement).
+- **777 vu de dehors** : il n'avait qu'une vitre de chaque côté et pas de pare-brise de face. Six vitres posées sur la peau (`VITRES` dans `hublots.ts`), sondes du nez remises au contact [ESTIMÉ]. Les autres avions de ligne ont sans doute le même défaut (même méthode de dessin) : à traiter après validation.
+- **Captures** : `python3 tests/capture_777.py DOSSIER` (30 vues, 3 planches). La soute et le repos équipage n'existent pas en 3D : non capturés.
+- **Test instable** : `e2e_exterieur3d`, « caméra cinéma Face » : délai fixe de 0,5 s, échoue parfois sur une machine lente (hors CI).
+- **Prochaine action** : mode scientifique (températures, vibrations, décibels, écoulement, forces) dans un onglet à côté de « Trajectoire 3D » de la boîte noire (`enquete.ts`, `ecran()`). Rien n'est écrit.
 
 ## Bilan du 26/12/2026, 18:10 → 18:45 (Europe/Paris) — BOEING 777 : poste en vraie 3D, sans Blender (prototype à valider)
 

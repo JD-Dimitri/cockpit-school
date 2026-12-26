@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # dans le simulateur, aux deux places
     for ac in LISTE:
         for role, siege, autre, rang in (('cdb', 'cap', 'fo', 4), ('opl', 'fo', 'cap', 3)):
-            pg.goto('about:blank'); pg.goto(URL + '#/profil'); pg.wait_for_selector('#av-coupe'); pg.wait_for_timeout(500); pg.select_option('.profil form select >> nth=-2', role); pg.locator('.profil form .pc-b[class="pc-b"]').last.click(); pg.wait_for_timeout(500)
+            pg.goto('about:blank'); pg.goto(URL + '#/profil'); pg.wait_for_selector('#av-coupe'); pg.wait_for_timeout(500); pg.select_option('.profil form select:has(option[value=opl])', role); pg.locator('.profil form .pc-b[class="pc-b"]').last.click(); pg.wait_for_timeout(500)
             pg.goto('about:blank'); pg.goto(URL + f'#/simulateur/go:{ac}:{MISSION[ac]}:guide'); f = None
             for _ in range(160):
                 pg.wait_for_timeout(500); f = next((x for x in pg.frames if x != pg.main_frame), None)

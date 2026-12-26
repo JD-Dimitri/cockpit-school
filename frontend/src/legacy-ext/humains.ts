@@ -132,13 +132,14 @@ function clipsFor(sex){ return H.fit[sex] || (H.fit[sex] = window.__PS_APPEAR__.
 function pick(a, r){ return a[Math.floor(r * a.length) % a.length]; }
 /* 16/12/2026 10:03 (« peau couleurs variées : blanc, noir, asiatique, caucasien ») : la peau et les cheveux sont tirés ensemble dans un groupe
    d'apparence cohérent (teintes de peau réalistes, cheveux qui vont avec), pour une foule variée. Proportions égales entre les groupes. */
+/* 26/12/2026 20:26 (auteur : « du blanc caucasien au noir charbon ») : 31 teintes. Le même mélange sur tous les vols : l'apparence n'est jamais déduite d'un nom ni d'une route. */
 var LOOKS = [
-  { n: 'peau claire', skin: [0xf6dcc8, 0xf1cfb4, 0xe9c2a2], hair: [0xd9c6a0, 0xa07a4a, 0x6a4a2a, 0x8a3b1c, 0x3b2414] },
-  { n: 'peau mate (méditerranéenne)', skin: [0xdcb08a, 0xd0a07a, 0xc99a70], hair: [0x2a1a10, 0x3b2414, 0x1b120c] },
-  { n: 'Asie de l\'Est', skin: [0xf0d2ae, 0xe8c39a, 0xdcb28a], hair: [0x0d0b0a, 0x1a1210] },
-  { n: 'Asie du Sud', skin: [0xa8754c, 0x9a6a44, 0x8f6240], hair: [0x0d0b0a, 0x1a1210] },
-  { n: 'peau noire', skin: [0x6b4429, 0x553420, 0x3e2617, 0x2e1c12], hair: [0x0b0908, 0x161010] },
-  { n: 'métissée', skin: [0xc08a5e, 0xae7a50, 0x8a5a38], hair: [0x1b120c, 0x2a1a10, 0x3b2414] }];
+  { n: 'peau claire', skin: [0xf6dcc8, 0xfbe8dc, 0xf3d3bd, 0xf1cfb4, 0xe9c2a2], hair: [0xd9c6a0, 0xa07a4a, 0x6a4a2a, 0x8a3b1c, 0x3b2414] },
+  { n: 'peau mate (méditerranéenne)', skin: [0xe3bb97, 0xdcb08a, 0xd0a07a, 0xc99a70, 0xb98a60], hair: [0x2a1a10, 0x3b2414, 0x1b120c] },
+  { n: 'Asie de l\'Est', skin: [0xf5ddbf, 0xf0d2ae, 0xe8c39a, 0xdcb28a, 0xcb9d72], hair: [0x0d0b0a, 0x1a1210] },
+  { n: 'Asie du Sud', skin: [0xbd8a5f, 0xa8754c, 0x9a6a44, 0x8f6240, 0x744c30], hair: [0x0d0b0a, 0x1a1210] },
+  { n: 'peau noire', skin: [0x7d5233, 0x6b4429, 0x553420, 0x3e2617, 0x2e1c12, 0x1f1511], hair: [0x0b0908, 0x161010] },
+  { n: 'métissée', skin: [0xcf9d72, 0xc08a5e, 0xae7a50, 0x8a5a38, 0x744a2e], hair: [0x1b120c, 0x2a1a10, 0x3b2414] }];
 function look(r){ var g = LOOKS[Math.floor(((r * 13.7) % 1) * LOOKS.length) % LOOKS.length]; return { g: g, skin: pick(g.skin, (r * 5.7) % 1), hair: pick(g.hair, (r * 11.9) % 1) }; }
 function bone(root, re){ var b = null; root.traverse(function(o){ if (!b && o.isBone && re.test(o.name)) b = o; }); return b; }
 /* ---------- uniforme de l'équipage (08/12/2026, défaut vu en cap_ec : « tenue façon combinaison ») ----------

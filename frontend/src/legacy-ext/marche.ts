@@ -16,6 +16,7 @@ export const MARCHE_EXT = String.raw`(function(){
   try { var sv = localStorage.getItem('ps-marche-tp'); if (sv === '0') MW.tp = false; } catch (e) {}
 
   function capSex(){                            // sexe d'après le prénom du commandant de bord (même règle que le plan de cabine)
+    try { if (window.__PS_PROFIL__ && __PS_PROFIL__.moi) { var me = __PS_PROFIL__.moi(); MW.name = me.nom; MW.rang = me.rang; return me.sexe; } } catch (e) {}
     try { var c = window.__PS_CREW__ ? (__PS_CREW__() || {}) : {}, n = String(c.cdb || '').trim(); MW.name = n;
       if (n && window.__PS_SEXE__) return /f$/.test(__PS_SEXE__(n)) ? 'f' : 'm'; } catch (e) {}
     return 'm';
@@ -23,10 +24,10 @@ export const MARCHE_EXT = String.raw`(function(){
   function ensure(){
     var HU = window.__PS_HUMAN__; if (!HU) return false;
     if (!HU.ready()) { HU.load(); return false; }
-    var EL = window.__PS_PROFIL__ && __PS_PROFIL__.eleve(), sx = EL ? EL.sex : capSex(), pv = window.__PS_PROFIL__ ? __PS_PROFIL__.v : 0;
-    if (MW.g && MW.sex === sx && MW.pv === pv) { if (!MW.g.parent) scene.add(MW.g); return true; }
+    var sx = capSex(), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : {};
+    if (MW.g && MW.sex === sx && MW.rg === (MW.rang || 4) && MW.cle === me.cle) { if (!MW.g.parent) scene.add(MW.g); return true; }
     drop();
-    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: EL ? EL.rank : 4, eleve: !!EL }); if (!h) return false; MW.pv = pv;
+    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: MW.rg = MW.rang || 4, eleve: !!me.eleve }); if (!h) return false; MW.cle = me.cle;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
     h.obj.userData.dehors = 1; h.obj.userData.sol = 0.012; /* dessus du béton de l'aire */ MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }

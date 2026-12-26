@@ -202,6 +202,7 @@ function cam(){ if (!I.on || !I.built) return; var p = I.p, fx = Math.sin(p.yaw)
 var SAVE = null, glassOn = false;
 function terminalGlass(on){ try { var V = O().view; if (!V || !V.WALL) return; var m = V.WALL[1]; if (on) { m.transparent = true; m.opacity = 0.16; m.depthWrite = false; } else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } m.needsUpdate = true; glassOn = on; } catch (e) {} }
 function enter(){ var P = pick(); if (!P) return false; try {
+    if (I.built && window.__PS_PROFIL__ && __PS_PROFIL__.moi && I.cle !== __PS_PROFIL__.moi().cle) leaveScene();   /* autre personnage choisi entre-temps */
     if (!I.built || I.built.b !== P.b) { leaveScene(); I.built = build(P); I.built.ac = P.c; spawnPeople(); }
     var s = I.built.SP.vitre; I.p = { x: s.x, y: s.y, yaw: s.yaw, pitch: 0 }; I.fp = false;
     SAVE = { view: typeof view !== 'undefined' ? view : 'ck', fov: camera.fov, up: camera.up.clone() }; try { if (view !== 'ext') setView('ext'); } catch (e) {}
@@ -211,8 +212,8 @@ function exit(){ if (!I.on) return; I.on = false; terminalGlass(false); towerGla
   try { camera.up.set(0, 1, 0); if (SAVE) { camera.fov = SAVE.fov; camera.updateProjectionMatrix(); setView(SAVE.view); } } catch (e) {} if (I.back) { var f = I.back; I.back = null; try { f(); } catch (e) {} } }
 function leaveScene(){ if (!I.built) return; try { world.remove(I.built.G); } catch (e) {} (I.npc || []).forEach(function(n){ try { __PS_HUMAN__.drop(n.h); } catch (e) {} }); I.npc = []; if (I.h) { try { __PS_HUMAN__.drop(I.h); } catch (e) {} I.h = null; I.pg = null; } I.built = null; }
 function spawnPeople(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { HU.load(); HU.onReady && HU.onReady(function(){ if (I.built && !I.h) spawnPeople(); }); return; }
-  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), EL = window.__PS_PROFIL__ && __PS_PROFIL__.eleve(); if (EL) f = EL.sex === 'f';
-  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: EL ? EL.rank : 4, eleve: !!EL }); if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
+  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : null; if (me && me.nom) f = me.sexe === 'f';
+  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: me ? me.rang : 4, eleve: !!(me && me.eleve) }); I.cle = me ? me.cle : ''; if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
   var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; h.obj.userData.trajet = 1; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
 I.enter = enter; I.exit = exit; I.walkable = walkable;
 
@@ -227,7 +228,7 @@ css.textContent = '#ps-intui{position:fixed;left:8px;bottom:10px;z-index:120;dis
 document.head.appendChild(css);
 var U = null;
 function ui(show){ if (!U) { U = document.createElement('div'); U.id = 'ps-intui'; document.body.appendChild(U);
-    U.innerHTML = '<div class="hd"><b data-t></b><button type="button" data-a="fp">🧍 Derrière lui</button><button type="button" data-a="x">✕ Quitter</button><small data-m style="flex-basis:100%"></small></div>'
+    U.innerHTML = '<div class="hd"><b data-t></b><button type="button" data-a="fp">🧍 Vue de dos</button><button type="button" data-a="x">✕ Quitter</button><small data-m style="flex-basis:100%"></small></div>'
       + '<div class="row"><div class="pad"><button type="button" data-k="f" aria-label="Avancer">▲</button><button type="button" data-k="l" aria-label="Tourner à gauche">◀</button><button type="button" data-k="b" aria-label="Reculer">▼</button><button type="button" data-k="r" aria-label="Tourner à droite">▶</button></div>'
       + '<div class="sp"><button type="button" data-g="vitre">🪟 Baie vitrée</button><button type="button" data-g="porte">🛫 Porte d\'embarquement</button><button type="button" data-g="enr">🧳 Enregistrement</button><button type="button" data-a="out">🚪 Sortir vers l\'avion</button><button type="button" data-a="run">🏃 Courir</button><button type="button" data-a="jump">⤒ Sauter</button><button type="button" data-a="tour">🗼 Tour de contrôle</button><button type="button" data-a="lift">🛗 Ascenseur</button><button type="button" data-a="win">🪟 Fenêtre de la vigie</button><button type="button" data-a="follow">✈ Suivre l\'avion</button><button type="button" data-a="auto">▶ Vol automatique</button></div></div>';
     U.querySelectorAll('[data-k]').forEach(function(b){ var k = b.dataset.k; function on(e){ e.preventDefault(); I.key[k] = 1; } function off(){ I.key[k] = 0; } b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
@@ -241,7 +242,7 @@ function ui(show){ if (!U) { U = document.createElement('div'); U.id = 'ps-intui
       refresh(); }); }
   U.style.display = show ? 'flex' : 'none'; refresh(); }
 function refresh(){ if (!U || !I.built) return; U.querySelector('[data-t]').textContent = '🏢 Aérogare ' + I.built.o.k + ' — plan réel (OpenStreetMap), intérieur simulé';
-  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Derrière lui'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run); U.querySelector('[data-a=follow]').classList.toggle('on', !!I.follow); try { U.querySelector('[data-a=auto]').classList.toggle('on', !!(AUTO && AUTO.on)); } catch (e) {}
+  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Vue de dos'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run); U.querySelector('[data-a=follow]').classList.toggle('on', !!I.follow); try { U.querySelector('[data-a=auto]').classList.toggle('on', !!(AUTO && AUTO.on)); } catch (e) {}
   var q = O().dist(I.built.b, I.p.x, I.p.y); U.querySelector('[data-m]').textContent = ((I.p.z || 0) > 1 ? '📍 Vigie de la tour, ' + Math.round(I.p.z) + ' m' : q.in ? '📍 Dans l\'aérogare' : (I.built.tw && inTower(I.p.x, I.p.y, 0)) ? '📍 Pied de la tour de contrôle' : '📍 Dehors, sur l\'aire de trafic') + ' · ' + I.built.gates + ' porte(s), ' + I.built.rows + ' rangées de sièges · flèches, Z Q S D · glisser pour regarder · © contributeurs OpenStreetMap'; }
 /* clavier (avant les commandes de vol) et regard au doigt / à la souris */
 var KM = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r', z: 'f', w: 'f', s: 'b', q: 'l', a: 'l', d: 'r' };
