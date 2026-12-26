@@ -499,8 +499,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 149,
-   "a": 149,
+   "de": 151,
+   "a": 151,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -510,8 +510,8 @@
    "titre": "Nettoyer avant d'afficher",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 58,
-   "a": 58,
+   "de": 59,
+   "a": 59,
    "fonction": "safe",
    "role": "DOMPurify retire tout script caché dans le HTML. C'est une règle de sécurité.",
    "partiel": false,
@@ -532,8 +532,8 @@
    "titre": "La question à choix",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 75,
-   "a": 75,
+   "de": 76,
+   "a": 76,
    "fonction": "QuizBlock",
    "role": "Toucher une réponse appelle onChange.",
    "partiel": true,
@@ -543,8 +543,8 @@
    "titre": "Corriger",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 63,
-   "a": 63,
+   "de": 64,
+   "a": 64,
    "fonction": "QuizBlock",
    "role": "On compte les réponses égales à la bonne. Rien n'est envoyé ni enregistré.",
    "partiel": false,
@@ -554,8 +554,8 @@
    "titre": "Montrer l'explication",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 79,
-   "a": 79,
+   "de": 80,
+   "a": 80,
    "fonction": "QuizBlock",
    "role": "L'explication n'apparaît qu'après une réponse.",
    "partiel": false,
@@ -576,8 +576,8 @@
    "titre": "Quel cours afficher ?",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 107,
-   "a": 107,
+   "de": 108,
+   "a": 108,
    "fonction": "Courses",
    "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
    "partiel": false,
@@ -587,8 +587,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 129,
-   "a": 129,
+   "de": 131,
+   "a": 131,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -598,8 +598,8 @@
    "titre": "Le bouton PDF",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 39,
-   "a": 41,
+   "de": 40,
+   "a": 42,
    "fonction": "PdfButton",
    "role": "Le bouton appelle la fonction go.",
    "partiel": false,
@@ -609,8 +609,8 @@
    "titre": "Demander le PDF",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 34,
-   "a": 37,
+   "de": 35,
+   "a": 38,
    "fonction": "PdfButton",
    "role": "Avec serveur : il fabrique le PDF. Sans serveur : la page imprimable s'ouvre.",
    "partiel": false,
@@ -1038,12 +1038,12 @@
    "titre": "Où sert ce cours ?",
    "fichier": "frontend/src/cours/plan/plan.ts",
    "langage": "TypeScript",
-   "de": 117,
-   "a": 120,
+   "de": 118,
+   "a": 121,
    "fonction": "lieuDe",
    "role": "On cherche ce cours dans la table du plan de vol, et on lit l'étape où il est rangé.",
    "partiel": false,
-   "code": "export function lieuDe(chemin: string[]): { e: Etape; s: Sous }[] {\n  const [a, b, c] = chemin, inv = Object.entries(PAGES).find(([, v]) => v === a)?.[0], cles = a === 'aeronef' ? ['aer:' + (c || 'vues').split(':')[0]] : inv && b ? [`${inv}:${b}`] : ['preparatoire', 'meteo', 'liaison'].includes(a) ? ['pro:' + b] : [`${a}/${b}`, `#/cours/${a}`], R: { e: Etape; s: Sous }[] = [];\n  for (const e of PLAN) for (const s of e.s) if (s.l.some((l) => cles.includes(l.cle) || (!b && !inv && a !== 'aeronef' && l.cle.startsWith(a + '/')))) R.push({ e, s });\n  return R; }"
+   "code": "export function lieuDe(chemin: string[]): { e: Etape; s: Sous }[] {\n  const [a, b, c] = chemin, inv = Object.entries(PAGES).find(([, v]) => v === a)?.[0], cles = a === 'aeronef' ? ['aer:' + (c || 'vues').split(':')[0]] : a === 'ateliers' ? ['atl:' + (c || 'avion').split(':')[0]] : inv && b ? [`${inv}:${b}`] : ['preparatoire', 'meteo', 'liaison'].includes(a) ? ['pro:' + b] : [`${a}/${b}`, `#/cours/${a}`], R: { e: Etape; s: Sous }[] = [];\n  for (const e of PLAN) for (const s of e.s) if (s.l.some((l) => cles.includes(l.cle) || (!b && !inv && a !== 'aeronef' && a !== 'ateliers' && l.cle.startsWith(a + '/')))) R.push({ e, s });\n  return R; }"
   },
   "pv_no": {
    "titre": "Trouver le numéro de l'étape",
@@ -1077,6 +1077,61 @@
    "role": "On garde les équipements dont la liste de pièces contient la pièce touchée. Même table dans les deux sens.",
    "partiel": false,
    "code": "export const parPiece = (a: Ac, p: string) => items(a).filter((i) => i.pieces.includes(p));"
+  },
+  "at_etat": {
+   "titre": "L'état de l'avion à une étape",
+   "fichier": "frontend/src/cours/ateliers/PlanAtelier.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 8,
+   "a": 8,
+   "fonction": "etatA",
+   "role": "On part de la première étape et on ajoute les changements un par un, comme un film.",
+   "partiel": false,
+   "code": "export const etatA = (d: Atelier, i: number) => { const p: Record<string, string> = {}; for (let k = 0; k <= i; k++) for (const [x, v] of Object.entries(d.st[k].p)) { if (v) p[x] = v; else delete p[x]; } return p; };"
+  },
+  "at_clic": {
+   "titre": "La pièce sous le doigt",
+   "fichier": "frontend/src/cours/ateliers/monde3d.ts",
+   "langage": "TypeScript",
+   "de": 70,
+   "a": 70,
+   "fonction": "viser",
+   "role": "Un rayon part de l'œil, passe par le doigt et s'arrête sur la première pièce.",
+   "partiel": false,
+   "code": "const viser = (x: number, y: number) => { const b = cv.getBoundingClientRect(); for (const r of [0, 7, 14]) for (let k = 0; k < (r ? 8 : 1); k++) { rc.setFromCamera(new THREE.Vector2(((x + r * Math.cos(k) - b.left) / b.width) * 2 - 1, 1 - ((y + r * Math.sin(k) - b.top) / b.height) * 2), cam); const h = rc.intersectObject(W.racine, true).find((q) => { const i = q.object.userData.id; let v: THREE.Object3D | null = q.object; while (v) { if (!v.visible) return false; v = v.parent; } return i && !clair.includes(i); }); if (h) return h.object.userData.id as string; } return ''; };"
+  },
+  "at_img": {
+   "titre": "Dessiner une image",
+   "fichier": "frontend/src/cours/ateliers/monde3d.ts",
+   "langage": "TypeScript",
+   "de": 63,
+   "a": 64,
+   "fonction": "dessine",
+   "role": "Environ 60 fois par seconde : chaque valeur avance un peu vers son but, puis le modèle bouge.",
+   "partiel": true,
+   "code": "for (const k in but) { const a = etat[k] ?? 0, b = but[k], pas = (k[0] === 'n' ? 0.45 : 0.9) * Math.max(d, saute ? 99 : 0); etat[k] = Math.abs(b - a) <= pas ? b : a + Math.sign(b - a) * pas; }\nW.maj(t, d, etat);"
+  },
+  "at_vent": {
+   "titre": "Le vent derrière le moteur",
+   "fichier": "frontend/src/cours/ateliers/souffle3d.ts",
+   "langage": "TypeScript",
+   "de": 19,
+   "a": 19,
+   "fonction": "vent",
+   "role": "Deux fois plus loin, deux fois moins de vent.",
+   "partiel": false,
+   "code": "export const vent = (q: Moteur, reg: number, d: number) => { const v0 = sortie(q, reg); return q.W ? v0 * Math.min(1, (q.D! * 0.75) / d) : Math.min(v0, 6.8 * Math.sqrt(poussee(q, reg) / RHO) / d); };"
+  },
+  "at_effet": {
+   "titre": "Reste, glisse ou se renverse",
+   "fichier": "frontend/src/cours/ateliers/souffle3d.ts",
+   "langage": "TypeScript",
+   "de": 23,
+   "a": 23,
+   "fonction": "effet",
+   "role": "On compare le vent à deux seuils, calculés avec le poids de la voiture.",
+   "partiel": false,
+   "code": "export const effet = (o: Objet, v: number): Effet => (v >= vBascule(o) ? 'bascule' : v >= vGlisse(o) ? 'glisse' : 'reste');"
   },
   "la_rep": {
    "titre": "Mesurer la réponse",
@@ -4757,6 +4812,66 @@
      "bloc": "ae_lire",
      "quoi": "fiche et dessin",
      "texte": "La pièce s'allume et bouge.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "ateliers",
+   "famille": "page",
+   "titre": "Ateliers en grand : une étape, un modèle 3D, une voiture",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "liste",
+   "avant": "▶ Pleine poussée",
+   "apres": "La voiture se renverse",
+   "adresses": [
+    "cours/ateliers"
+   ],
+   "modules": [],
+   "intro": "Une étape n'est qu'une petite liste de nombres. Le modèle 3D les suit.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "at_etat",
+     "quoi": "l'avion vu de dessus",
+     "texte": "Les pièces en marche sont calculées en rejouant les étapes.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "at_clic",
+     "quoi": "la pièce touchée",
+     "texte": "Le doigt désigne une pièce, sa fiche s'ouvre.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "at_vent",
+     "quoi": "la poussée et la distance",
+     "texte": "Le même calcul sert au texte et à la scène.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "at_effet",
+     "quoi": "le vent",
+     "texte": "Reste, glisse ou se renverse : trois réponses possibles.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "at_img",
+     "quoi": "l'image suivante",
+     "texte": "La voiture avance un peu à chaque image.",
      "preuve": null
     }
    ]

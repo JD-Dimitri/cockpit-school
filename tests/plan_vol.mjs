@@ -8,7 +8,7 @@ const tous = new Set(); const w = (x) => { if (Array.isArray(x)) x.forEach(w); e
 for (const f of readdirSync(R + '/data').filter((x) => /^academy.*\.json$/.test(x))) w(JSON.parse(readFileSync(`${R}/data/${f}`, 'utf8')));
 for (const c of [M.PREPARATOIRE, M.METEO, M.LIAISON]) c.chapters.forEach((h) => tous.add('pro:' + h.id));
 for (const [p, c] of Object.entries({ phy: M.PHYSIQUE, mat: M.MATHS, med: M.MEDICAL, geo: M.GEOLOGIE, doc: M.DOCS_PILOTE })) c.parts.forEach((x) => x.chapters.forEach((h) => tous.add(`${p}:${h.id}`)));
-M.GROUPS.forEach((g) => tous.add('cal:g-' + g.id)); M.PHASES.forEach((g) => tous.add('cal:ph-' + g.id)); ['vues', 'equipements', 'inverse', 'cabine', 'coupes', 'structures', 'ordre'].forEach((x) => tous.add('aer:' + x));
+M.GROUPS.forEach((g) => tous.add('cal:g-' + g.id)); M.PHASES.forEach((g) => tous.add('cal:ph-' + g.id)); ['vues', 'equipements', 'inverse', 'cabine', 'coupes', 'structures', 'ordre'].forEach((x) => tous.add('aer:' + x)); ['avion', 'moteurs', 'souffle', 'helice', 'roues'].forEach((x) => tous.add('atl:' + x));
 const oublies = [...tous].filter((x) => !cles.has(x)), morts = [...cles].filter((x) => x[0] !== '#' && !tous.has(x));
 t(!oublies.length, `${tous.size} cours, chapitres et parties du poste, tous dans le plan ${oublies}`); t(!morts.length, `aucune adresse morte ${morts}`); t(!dbl.length, `aucun cours rangé deux fois ${dbl}`);
 t(M.PLAN.length === 14 && M.PLAN.every((e) => e.n && e.ou && e.d && e.s.length), `${M.PLAN.length} étapes, ${M.PLAN.reduce((n, e) => n + e.s.length, 0)} sous-chapitres`);

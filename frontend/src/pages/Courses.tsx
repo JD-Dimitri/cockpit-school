@@ -1,4 +1,5 @@
 import { DansLeVol, PlanVol } from './PlanVol';
+import { Ateliers } from './Ateliers';
 import { useEffect, useRef, useState } from 'react';
 import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
@@ -124,6 +125,7 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
   if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
+  if (part === 'ateliers') return <Ateliers ac={mod} chap={sec} />;
   if (part === 'labo') return <Labo sub={mod} />;
   if (part === 'notions') return <Notions />;
   if (part && WP[part]) return <WPCourse c={WP[part]} ch={mod} />;

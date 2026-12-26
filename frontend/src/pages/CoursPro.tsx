@@ -259,6 +259,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <Rubrique id="r-aero" t="Aéronautique">
         <Lien h="#/cours/documents" b="📄 Les documents du pilote" d="Dossier de vol, devis de masse, carburant, log de navigation, manifeste." />
         <Lien h="#/cours/physique" b="⚛ Physique du vol" d="L'air, les forces, les vitesses, les moteurs, l'électricité et les ondes." />
+        <Lien h="#/cours/ateliers" b="🔍 Ateliers en grand : moteurs, hélices, roues" d="L'avion de l'atelier agrandi, étape par étape. Moteurs, hélices et trains en 3D animée, et la voiture projetée par le souffle." />
         <Lien h="#/simulateur/sys" b="⚙ Atelier des systèmes" d="Un bouton → la pièce qu'il actionne : électricité, carburant, hydraulique, air, gouvernes, appareil par appareil." />
         <Lien h="#/simulateur/qcm" b="✔ QCM : séries de questions" d="Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée." />
       </Rubrique>

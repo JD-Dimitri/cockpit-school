@@ -53,11 +53,11 @@ const T = `
 = visite | Visite extérieure | Sur le parking, à pied | Faire le tour de l'appareil et savoir ce qu'on regarde. |
 - Reconnaître l'appareil | parking | Ses formes, ses côtés, ses zones dangereuses. | aer:vues p5/ca1 p6/p020 q1/q1-cellule
 - De quoi il est fait | tour | Matériaux, modèle éclaté, accidents liés aux matériaux. | aer:structures aer:coupes p5/ca2 p8/s_str p8/s_mnt p5-chimie/m5-chimie
-- Les moteurs, vus de près | tour | Entrée d'air, pales, fuites, bouchons. | p1/moteur p5/ca3 q1/q1-propulsion phy:propulsion p5-phys/m5-thermo
+- Les moteurs, vus de près | tour | Entrée d'air, pales, fuites, bouchons. | atl:moteurs p1/moteur p5/ca3 q1/q1-propulsion phy:propulsion p5-phys/m5-thermo
 - L'hélicoptère et l'avion d'affaires | tour | Ce qui change dans la visite. | p5/ca6 p5/ca7 p5/ca8 p2/simLJ p2/simH125 p2/simR44 p2/simS76
-- Pneus, freins et train | tour | Ce qui touche le sol. | v-c/eq-gear geo:pression
+- Pneus, freins et train | tour | Ce qui touche le sol. | atl:roues v-c/eq-gear geo:pression
 = cockpit | Préparation du cockpit | Assis au poste, moteurs arrêtés | Trouver chaque bouton, puis réveiller l'appareil dans l'ordre. | Préparation du poste · Calculateur de vol · Avant le démarrage
-- Découvrir le poste | poste | D'abord où sont les choses, ensuite à quoi elles servent. | aer:equipements aer:inverse v-c/eq-pfd v-c/eq-nd v-c/eq-ecam v-c/eq-isis v-c/eq-stick v-c/eq-efb #/simulateur/sys=Atelier_des_systèmes p5/ca0
+- Découvrir le poste | poste | D'abord où sont les choses, ensuite à quoi elles servent. | aer:equipements aer:inverse v-c/eq-pfd v-c/eq-nd v-c/eq-ecam v-c/eq-isis v-c/eq-stick v-c/eq-efb #/simulateur/sys=Atelier_des_systèmes atl:avion p5/ca0
 - L'électricité | elec | Batteries, groupe auxiliaire, générateurs. | v-c/eq-elec v-c/eq-apu p0/m0-elec phy:elec p5-phys/m5-elec p5/ca4 q2/q2-systemes
 - Savoir où l'on est | irs | Centrales, gyroscopes, compas. | v-c/eq-adirs phy:instruments p5/ca5 p1/instr q1/q1-instruments p5-si/m5-si
 - Feux, carburant, hydraulique, air | feux | Les panneaux du plafond. | v-c/eq-lights v-c/eq-fuelp v-c/eq-hyd v-c/eq-air v-c/eq-fire
@@ -70,6 +70,7 @@ const T = `
 - Parler au contrôleur | avantdem | Les mots exacts, répétés sans faute. | pro:p-son p6/p090 q2/q2-communications p1/nav v-c/eq-radios phy:ondes p5-phys/m5-ondes p8/s_phr e1/e4-anglais
 - La check-list | avantdem | Une ligne lue, une ligne vérifiée. | v-b/doc-checklist doc:ckl
 - Démarrer les moteurs | demarrage | Ce qui tourne, ce qu'on surveille. | v-c/eq-engstart
+- Zone dégagée ? Le souffle des moteurs | avantdem | Comment la poussée fait avancer l'appareil, et pourquoi une voiture derrière serait projetée. | atl:souffle
 = roulage | Roulage et mise en piste | Sur les voies de circulation | Suivre les lignes, ne jamais entrer sur la piste sans autorisation. | Roulage$ · Essais au point
 - Rouler | roulage | Freins, vitesses, panneaux. | geo:roulement geo:granulo geo:physique-sol p8/s_anti
 - L'état de la piste | roulage | Sec, mouillé, neige : la distance change. | geo:adherence geo:chaussees geo:herbe geo:gravier geo:neige pro:m11 p8/s_met
@@ -77,7 +78,7 @@ const T = `
 = decollage | Décollage et montée | En bout de piste | Accélérer, décider à V1, tirer à VR, monter. | Décollage · Montée$ · Montée et croisière
 - Pourquoi un avion vole | decollage | Les quatre forces, la portance. | pro:p-forces phy:forces phy:portance p6/p080 q1/q1-aero p0/m0-fluides p5-phys/m5-fluides p0/m0-meca p5-phys/m5-meca
 - Le vent sur la piste | decollage | De face il aide, de travers il pousse. | pro:l-vecteurs pro:l-travers mat:trigo mat:vect p9/L9 p0/m0-trigo mat:pyth
-- La poussée et les vitesses de décollage | decollage | V1, VR, V2. | v-c/eq-thrust cal:ph-decollage p2/sim1
+- La poussée et les vitesses de décollage | decollage | V1, VR, V2. | atl:helice v-c/eq-thrust cal:ph-decollage p2/sim1
 - Monter | montee | Pente, taux, altimètre. | p9/L11 p7/c8 cal:g-montee cal:ph-montee pro:p-altitude phy:pression pro:l-pression p7/c2 p9/L2 cal:g-atmo phy:isa pro:l-profil
 - Virer sans décrocher | montee | L'inclinaison augmente le poids apparent. | phy:virage p9/L12 cal:g-virage cal:ph-virages
 = croisiere | Croisière | À haute altitude | Tenir la route, surveiller le carburant, éviter le mauvais temps. | Croisière
@@ -112,11 +113,11 @@ const PLUS: Record<string, string[]> = { cockpit: ['apu'], depart: ['moteur', 'r
 export const reperesDe = (e: Etape) => [...new Set([...e.s.map((s) => s.k), ...(PLUS[e.id] || [])])];
 const PAGES: Record<string, string> = { phy: 'physique', mat: 'maths', med: 'medical', geo: 'geologie', doc: 'documents', cal: 'calculs' };
 /** Adresse d'un cours ; pro : fonction qui donne la partie d'un chapitre 00/01/03. */
-export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return l.href; const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : `#/cours/${PAGES[p]}/${q}`; };
+export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return l.href; const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : p === 'atl' ? `#/cours/ateliers/${ac}/${q}` : `#/cours/${PAGES[p]}/${q}`; };
 /** Pour une page de cours ouverte : où ce cours sert dans le vol. */
 export function lieuDe(chemin: string[]): { e: Etape; s: Sous }[] {
-  const [a, b, c] = chemin, inv = Object.entries(PAGES).find(([, v]) => v === a)?.[0], cles = a === 'aeronef' ? ['aer:' + (c || 'vues').split(':')[0]] : inv && b ? [`${inv}:${b}`] : ['preparatoire', 'meteo', 'liaison'].includes(a) ? ['pro:' + b] : [`${a}/${b}`, `#/cours/${a}`], R: { e: Etape; s: Sous }[] = [];
-  for (const e of PLAN) for (const s of e.s) if (s.l.some((l) => cles.includes(l.cle) || (!b && !inv && a !== 'aeronef' && l.cle.startsWith(a + '/')))) R.push({ e, s });
+  const [a, b, c] = chemin, inv = Object.entries(PAGES).find(([, v]) => v === a)?.[0], cles = a === 'aeronef' ? ['aer:' + (c || 'vues').split(':')[0]] : a === 'ateliers' ? ['atl:' + (c || 'avion').split(':')[0]] : inv && b ? [`${inv}:${b}`] : ['preparatoire', 'meteo', 'liaison'].includes(a) ? ['pro:' + b] : [`${a}/${b}`, `#/cours/${a}`], R: { e: Etape; s: Sous }[] = [];
+  for (const e of PLAN) for (const s of e.s) if (s.l.some((l) => cles.includes(l.cle) || (!b && !inv && a !== 'aeronef' && a !== 'ateliers' && l.cle.startsWith(a + '/')))) R.push({ e, s });
   return R; }
 /** Étape du plan qui correspond à une phase de « Dans l'ordre réel » (nom de la phase). */
 export const phaseVers = (nom: string): { e: Etape; k: string } | null => { const e = PLAN.find((x) => x.ph.some((m) => new RegExp(m, 'i').test(nom))); if (!e) return null; const K: [RegExp, string][] = [[/calculateur/i, 'fms'], [/avant le démarrage/i, 'avantdem'], [/préparation du poste/i, 'poste'], [/démarrage|mise en route|radio et/i, 'demarrage'], [/essais/i, 'essais'], [/^roulage$/i, 'roulage'], [/décollage/i, 'decollage'], [/montée/i, 'montee'], [/croisière/i, 'croisiere'], [/préparation de l'arrivée|descente/i, 'descente'], [/approche/i, 'approche'], [/roulage d'arrivée|après l'atterrissage/i, 'retour'], [/mise en sécurité/i, 'securisation'], [/parking|arrêt/i, 'arret']]; return { e, k: K.find(([r]) => r.test(nom))![1] }; };
