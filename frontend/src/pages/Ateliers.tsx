@@ -105,6 +105,7 @@ function Helice({ a, dep }: { a: Ac; dep?: string }) {
 function Roues({ a, dep }: { a: Ac; dep?: string }) {
   const q = TRAINS[a.id], creer = useCallback(() => mondeRoues(q), [q]), L = useMemo(() => etapesRoues(q), [q]);
   return <><p className="lead at-lead">{q.n}{q.type === 'rentrant' ? ' Le modèle montre une jambe principale en grand, et la jambe avant à côté.' : ''}</p><Lecteur3D creer={creer} etapes={L} titre={`${q.type === 'patins' ? 'Patins' : 'Train'} du ${a.n} en 3D`} dep={dep} vues={q.type === 'rentrant' ? [['tout', 'Tout'], ['cote', 'De côté'], ['amort', 'Amortisseur'], ['roue', 'Roue et frein'], ['verrou', 'Verrous'], ['avant', 'Jambe avant'], ['arriere', 'Arrière']] : q.type === 'lame' ? [['tout', 'Tout'], ['cote', 'De côté'], ['roue', 'Roue et frein'], ['avant', 'Roue avant'], ['arriere', 'Arrière']] : [['tout', 'Tout'], ['cote', 'De côté'], ['roul', 'Patins'], ['avant', 'Avant'], ['arriere', 'Arrière']]} cote={(e) => <SurLePlan a={a} e={e} roues />} />
+    <section className="at-fiche"><h2>Le vrai train du {a.n}</h2><dl>{q.fiche.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><p className="ae-aide">Pneus, nombre de roues et sens de repli : valeurs réelles. Longueur de la jambe et épaisseur des pièces : [ESTIMÉ].{q.note ? ' ' + q.note : ''}</p></section>
     <Sources s={q.src} note={`${q.type === 'rentrant' ? 'Mécanisme type : la forme exacte et le sens de repli changent selon l\'appareil. ' : ''}${q.note || ''}`} /></>;
 }
 export function Ateliers({ ac, chap }: { ac?: string; chap?: string }) {

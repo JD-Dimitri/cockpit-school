@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 17:45 → 18:10 (Europe/Paris) — ENCRE entre les thèmes, VRAI TRAIN de chaque appareil
+
+- **Encre** (demande : même passage que la maquette J3DS V12) : `frontend/src/components/encre.ts` + bloc « Encre » de `styles.css`. Sert aux boutons 1 / 2, sombre / clair et au menu 🎨 du simulateur (`parent.__PS_ENCRE__`). 0,9 s sur PC, 0,75 s sur téléphone (demande de 18:05, la maquette dure 3,4 s) ; thème 1 et clair par la droite, thème 2 et sombre par la gauche. Appui pendant le passage : accéléré ×3, puis dernier choix. Navigateur sans View Transitions : fondu. Animations réduites : immédiat. Test : `tests/e2e_encre.py` (CI).
+- **Téléphone** (18:05) : panneau du menu centré, plus haut d'un tiers (288 → 400 px), page floue derrière (`.nav-voile`), boutons plus grands ; les interrupteurs de thème répondent dès que le doigt se pose (`toucher()` dans `encre.ts`).
+- **Vrais trains** : `roues3d.ts`, champ `g` (forme) et `fiche` (valeurs affichées sous le modèle). Erreurs corrigées : Learjet 60 et S-76 (une seule roue avant), Rafale (tout rentre vers l'avant), S-76 (tout rentre vers l'arrière), Cessna 172S (tubes, pas lames), A350 (deux bras de côté, roues avant basses), A330 (jambe qui se raccourcit), 777 (bras de traînée, bogie 13° puis 5°). La jambe avant se replie maintenant aussi.
+- **[À CONFIRMER]** : bras du S-76, du Rafale et du Learjet 60 ; pivotement de la roue du Rafale. **[ESTIMÉ]** : longueurs de jambe, épaisseurs.
+- **Reste demandé** : traduire les chapitres Ateliers en grand (après le test 777).
+
 ## Bilan du 26/12/2026, 16:55 → soirée (Europe/Paris) — PARCOURS DOCUMENTAIRE, TOUR DE CONTRÔLE, COMMUNICATIONS
 
 - **Demandes de l'auteur** (16:55 à 17:12) : parcours documentaire avant tous les autres blocs ; documents de départ figés, imprévus dans une fiche à part, rapport de fin de vol ; chapitre tour de contrôle ; entraînement à l'écoute ; vol avec la tour dans le simulateur ; compris / pas compris sur chaque chapitre. **Ne pas toucher à la salle de préparation ni à l'aéroport** (17:02 et 17:03) : l'auteur y reviendra.

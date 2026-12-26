@@ -125,7 +125,7 @@ setInterval(function(){ try { guard(); } catch (e) {} }, 1200);
 
 function menu(){ var m = document.getElementById('ps-thm'); if (m) { m.remove(); return; } m = document.createElement('div'); m.id = 'ps-thm'; m.innerHTML = '<div class="hd">🎨 Thème de l\'interface</div>';
   TH.list.forEach(function(t){ var ok = allowed(t), b = document.createElement('button'); b.type = 'button'; b.textContent = (TH.cur === t ? '✓ ' : '') + TH.names[t] + (ok ? '' : ' — sur le Rafale');
-    b.disabled = !ok; b.onclick = function(){ apply(t, true); m.remove(); }; m.appendChild(b); });
+    b.disabled = !ok; b.onclick = function(){ m.remove(); if (t === TH.cur) return; var go = function(){ apply(t, true); }; /* même encre que le site, jouée par la page qui contient le simulateur */ var en = null; try { en = parent !== window && parent.__PS_ENCRE__; } catch (e) {} if (en) en(t === 'clair' || t === 'luxe' ? 'right' : 'left', go); else go(); }; m.appendChild(b); });
   document.body.appendChild(m); var r = (document.getElementById('b-theme') || document.body).getBoundingClientRect(); m.style.left = Math.max(6, Math.min(innerWidth - 240, r.left)) + 'px'; m.style.top = Math.max(6, r.top - m.offsetHeight - 6) + 'px';
   try { if (window.__PS_DRAG__) __PS_DRAG__(m, m.querySelector('.hd')); } catch (e) {} }
 TH.menu = menu;
