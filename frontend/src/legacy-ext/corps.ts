@@ -210,7 +210,7 @@ function separate(h){ var R = h.rig; R.want = R.want || V(); R.want.set(0, 0, 0)
 /* fournisseur par défaut : cabine (mêmes cotes que le moteur : assise, dossier, accoudoirs) et paroi courbe de geometrie3d.ts */
 C.furniture.push(function(h){ var CB = window.__PS_CAB2__, S2 = CB && CB.seats; if (!S2 || !h.obj.parent || (h.obj.parent !== S2.g && h.obj.parent.parent !== S2.g)) return null;
   var p = S2.g.worldToLocal(wp(h.rig.B.pelvis, V())), fl = S2.floor, out = []; S2.seats.forEach(function(s){ if (Math.abs(s.x - p.x) > 1 || Math.abs(s.z - p.z) > 1.2) return; var w = s.sw * 0.92, dep = s.cls === 'J' ? 0.75 : 0.5;
-    out.push({ t: 'assise', b: [s.x - w / 2, fl + 0.39, s.z - dep / 2, s.x + w / 2, fl + 0.50, s.z + dep / 2] }, { t: 'dossier', b: [s.x - w / 2, fl + 0.51, s.z + dep / 2 + 0.02, s.x + w / 2, fl + 1.36, s.z + dep / 2 + 0.11] });
+    out.push({ t: 'assise', b: [s.x - w / 2, fl + 0.39, s.z - 0.25, s.x + w / 2, fl + 0.50, s.z + dep / 2] }, { t: 'dossier', b: [s.x - w / 2, fl + 0.51, s.z + dep / 2 + 0.02, s.x + w / 2, fl + 1.36, s.z + dep / 2 + 0.11] });
     [-1, 1].forEach(function(u){ var x = s.x + u * (w / 2 + 0.02); out.push({ t: 'accoudoir', b: [x - 0.025, fl + 0.635, s.z - 0.21, x + 0.025, fl + 0.685, s.z + 0.21] }); }); });
   var G = window.__PS_GEO__, W = G && G.halfWidth ? function(y){ return G.halfWidth(S2.k, y - fl); } : null; return { frame: S2.g, boxes: out, half: W }; });
 var bp = V(), bq = V(), bn = V();

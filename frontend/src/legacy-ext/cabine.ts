@@ -157,6 +157,8 @@ function setActivity(h, p, S2, clock){
   h.mixer.timeScale = a === 'securite' ? 0 : a === 'repos' || a === 'couverture' ? 0.45 + sd * 0.2 : 0.8 + sd * 0.35;
   if (h.blanket) h.blanket.visible = a === 'couverture';
 }
+/* plaid : une étoffe qui épouse les deux cuisses et retombe devant les genoux (c'était une plaque rigide que les mains traversaient) */
+var PLAID = null; function plaid(){ if (PLAID) return PLAID.clone(); var g = new THREE.PlaneGeometry(1, 1, 26, 26), P = g.attributes.position; for (var i = 0; i < P.count; i++) { var u = P.getX(i), v = 0.5 - P.getY(i), x = u * 0.44, s = v * 0.62, ax = Math.abs(x), cu = Math.exp(-Math.pow((ax - 0.088) / 0.062, 2)), tombe = Math.max(0, ax - 0.135), pli = 0.006 * Math.sin(x * 46 + s * 9) + 0.004 * Math.sin(s * 38 + x * 12), y = 0.030 * cu - 0.012 - tombe * 1.1 + pli, z = 0.02 - s; if (s > 0.42) { var q = s - 0.42; z = -0.40 - 0.035 * Math.sin(Math.min(1, q / 0.06) * Math.PI / 2) + 0.02 * q; y -= q * 0.92; } P.setXYZ(i, x, y, z); } g.computeVertexNormals(); PLAID = g; return g.clone(); }
 function seatAnchor(h, p, S2){
   // Recaler le bassin dans le repère du siège après évaluation de la pose assise.
   h.obj.rotation.y = Math.PI; h.obj.position.set(p.s.x, S2.floor, p.s.z);
@@ -165,7 +167,13 @@ function seatAnchor(h, p, S2){
   if (!hip) return false;
   var v = hip.getWorldPosition(new THREE.Vector3()), target = new THREE.Vector3(p.s.x, S2.floor + 0.60 - (window.__PS_GEO__ && S2.k ? __PS_GEO__.drop(S2.k) : 0), p.s.z + 0.06);
   var delta = target.sub(v); if (!Number.isFinite(delta.length()) || delta.length() > 0.85) return false;
-  h.obj.position.add(delta); h.obj.updateMatrixWorld(true); return true;
+  h.obj.position.add(delta); h.obj.updateMatrixWorld(true);
+  /* 26/12/2026 19:23 (auteur : « les jambes du personnage traversent le siège […] à corriger dans tous les aéronefs »). CAUSE RACINE : l'assise de la classe affaires avançait de 37 cm devant le
+     centre du siège, plus loin que le genou ; et une personne petite pliait le genou au milieu du coussin. L'assise finit maintenant à 25 cm partout, et le bassin avance juste assez pour que
+     le mollet descende devant le bord, jamais au travers. */
+  var par = h.obj.parent, k = h.obj.scale.y || 1, g = 9; h.obj.traverse(function(o){ if (o.isBone && /^calf_[lr]$/.test(o.name)) { o.getWorldPosition(v); if (par) par.worldToLocal(v); g = g === 9 ? v.z : Math.max(g, v.z); } });
+  h.avance = 0; var trop = g === 9 ? 0 : g + 0.062 * Math.min(1.1, k) - (p.s.z - 0.25); if (trop > 0) { h.avance = Math.min(0.20, trop); h.obj.position.z -= h.avance; h.obj.updateMatrixWorld(true); }
+  return true;
 }
 CB.seatAnchor = seatAnchor;
 function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S2 || !CB.list) return;
@@ -180,7 +188,7 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
     if (!seatAnchor(h, p, S2)) { HU.drop(h); return; }
     h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; h.obj.userData.seatFloor = S2.floor; h.lap = !/^(a320|a350|a330|b777)$/.test(S2.k); g.add(h.obj);   /* cabine étroite : mains posées sur les cuisses (corps.ts) */
     // Couverture simple, posée sur les genoux (accessoire indépendant du corps articulé).
-    if (/^(a320|a350|a330|b777)$/.test(S2.k)) { var b = new THREE.Mesh(new THREE.BoxGeometry(Math.min(p.s.sw * 0.78, 0.36), 0.065, 0.32), new THREE.MeshLambertMaterial({ color: 0x8298b2, side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.68, p.s.z - 0.13); b.rotation.x = -0.07; g.add(b); h.blanket = b; }
+    if (/^(a320|a350|a330|b777)$/.test(S2.k)) { var b = new THREE.Mesh(plaid(), new THREE.MeshLambertMaterial({ color: [0x8298b2, 0x9a8f86, 0x7d9a8c][Math.floor(seedOf(p.id) * 3)], side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.665, p.s.z - (h.avance || 0)); b.scale.setScalar(Math.min(1, h.obj.scale.y || 1)); g.add(b); h.blanket = b; }
     setActivity(h, p, S2, clock); CB.art[p.id] = h; changed = true; });
   updateScreens(clock);
   if (CB.zc != null && Math.abs(cp.z - CB.zc) > 4 && CB.list.length > 40) changed = true;   /* l'œil a avancé dans l'allée : autres personnes proches */

@@ -1,6 +1,6 @@
 // Passage d'un thème à l'autre « comme une encre » (demande de l'auteur, 26/12/2026 17:49), repris de sa maquette J3DS V12.
 // Deux masques nuageux, calculés une fois, glissent sur la page à des vitesses différentes : le nouveau thème apparaît à travers, le bord se déforme en chemin.
-// Durée : 0,9 s, 0,75 s sur téléphone (auteur, 26/12/2026 18:05 : « fluide et rapide » ; la maquette dure 3,4 s). Sur téléphone, un seul masque : moitié moins de dessin par image. Un appui pendant le passage l'accélère, puis le dernier choix est joué.
+// Durée : 2,6 s, 2,4 s sur téléphone (auteur, 26/12/2026 19:23 : « diminuer la vitesse […] comme un mouvement de nuage en déplacement, rajouter du flou » ; 0,9 s auparavant). Taches larges, bords très doux, léger flou des deux images. Sur téléphone, un seul masque : moitié moins de dessin par image. Un appui pendant le passage l'accélère, puis le dernier choix est joué.
 // Animations réduites demandées par l'appareil : changement immédiat. Navigateur sans transition de vue : fondu des couleurs.
 import { flushSync } from 'react-dom';
 /** Bouton qui répond dès que le doigt se pose, sans attendre qu'il se lève. Le clavier et les lecteurs d'écran passent par le clic. */
@@ -21,10 +21,10 @@ function tache(W: number, H: number, graine: number, miroir: boolean): string {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d')!, im = x.createImageData(W, H), T = W / 3.4, Z = W - 2 * T;
   const h = (a: number, b: number) => { let n = (Math.imul(a, 374761393) + Math.imul(b, 668265263) + Math.imul(graine, 1274126177)) | 0; n = Math.imul(n ^ (n >>> 13), 1103515245); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
   const f = (v: number) => v * v * (3 - 2 * v), bruit = (u: number, v: number) => { const a = Math.floor(u), b = Math.floor(v), p = f(u - a), q = f(v - b), t = h(a, b), l = h(a, b + 1); return (t + (h(a + 1, b) - t) * p) * (1 - q) + (l + (h(a + 1, b + 1) - l) * p) * q; };
-  const g = Math.max(9, Math.min(T, H) / 4.5), b01 = (v: number) => Math.max(0, Math.min(1, v));
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / g, v = j / g, n = bruit(u, v) * 0.5 + bruit(u * 2.3 + 9, v * 2.3) * 0.3 + bruit(u * 5 + 3, v * 5 + 7) * 0.2;
+  const g = Math.max(14, Math.min(T, H) / 2.3), b01 = (v: number) => Math.max(0, Math.min(1, v));
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const u = i / g, v = j / g, n = bruit(u, v) * 0.64 + bruit(u * 2.1 + 9, v * 2.1) * 0.28 + bruit(u * 4.3 + 3, v * 4.3 + 7) * 0.08;
     const p = (i - T) / Z, e = p * 1.5 - 0.25 + (j / H - 0.5) * 0.16 * Math.sin(Math.PI * b01(p));
-    const a = p <= 0 ? 0 : p >= 1 ? 1 : f(Math.min(1, p / 0.18)) * f(b01((e - ((n - 0.5) * 1.9 + 0.5)) / 0.34 + 0.5)); im.data[(j * W + (miroir ? W - 1 - i : i)) * 4 + 3] = a * 255; }
+    const a = p <= 0 ? 0 : p >= 1 ? 1 : f(Math.min(1, p / 0.18)) * f(b01((e - ((n - 0.5) * 1.35 + 0.5)) / 0.80 + 0.5)); im.data[(j * W + (miroir ? W - 1 - i : i)) * 4 + 3] = a * 255; }
   x.putImageData(im, 0, 0); return 'url(' + c.toDataURL() + ')';
 }
 const faits = new Map<string, [string, string]>(), images: HTMLImageElement[] = [];
@@ -37,10 +37,10 @@ let encours: VT | null = null, attente: { cote: Cote; go: () => void } | null = 
 /** Joue le changement `go` sous l'encre ; `cote` : d'où elle arrive. */
 export function encre(cote: Cote, go: () => void): void {
   const r = document.documentElement;
-  if (encours) { attente = { cote, go }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(3); return; }
+  if (encours) { attente = { cote, go }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(4); return; }
   const poser = () => flushSync(go);
   if (calme()) return poser();
-  if (!doc().startViewTransition) { r.classList.add('encre-fondu'); clearTimeout(minuterie); minuterie = window.setTimeout(() => r.classList.remove('encre-fondu'), 800); return poser(); }
+  if (!doc().startViewTransition) { r.classList.add('encre-fondu'); clearTimeout(minuterie); minuterie = window.setTimeout(() => r.classList.remove('encre-fondu'), 1700); return poser(); }
   const [a, b] = masques(cote); r.dataset.encre = cote; r.style.setProperty('--encre1', a); r.style.setProperty('--encre2', b);
   const t = encours = doc().startViewTransition!(poser); t.ready.catch(() => { /* page cachée : le thème est tout de même posé */ });
   const fin = () => { encours = null; delete r.dataset.encre; r.style.removeProperty('--encre1'); r.style.removeProperty('--encre2'); const s = attente; attente = null; if (s) encre(s.cote, s.go); }; t.finished.then(fin, fin);

@@ -11178,7 +11178,7 @@ function build(k){ while(G.children.length) G.remove(G.children[0]); mats=[]; co
         mx=new THREE.Matrix4(), rq=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),0.12), V=(x,y,z)=>new THREE.Vector3(x,y,z);
   // l'avant de l'appareil est vers −z : le passager regarde vers −z, le dossier est derrière lui (+z)
   seats.forEach((s,i)=>{ const dep=s.cls==='J'?0.75:s.cls==='CREW'?0.5:0.5, w=s.sw*0.92;
-    mx.makeScale(w,1,dep); mx.setPosition(s.x,floor+0.45,s.z); cush.setMatrixAt(i,mx);
+    mx.makeScale(w,1,dep/2+0.25); mx.setPosition(s.x,floor+0.45,s.z+(dep/2-0.25)/2); cush.setMatrixAt(i,mx);   // 26/12/2026 : le bord avant reste à 25 cm du centre dans toutes les classes, sinon les jambes traversaient l'assise
     mx.compose(V(s.x,floor+0.45+0.42,s.z+dep/2+0.04),rq,V(w,1,1)); back.setMatrixAt(i,mx);                      // dossier légèrement incliné vers l'arrière
     mx.compose(V(s.x,floor+0.45+0.86,s.z+dep/2+0.095),rq,V(w*0.9,1,1)); head.setMatrixAt(i,mx);
     [-1,1].forEach((u,j)=>{ mx.makeTranslation(s.x+u*(w/2+0.02),floor+0.66,s.z); arm.setMatrixAt(i*2+j,mx); mx.makeTranslation(s.x+u*w*0.35,floor+0.2,s.z); leg.setMatrixAt(i*2+j,mx); }); });

@@ -23,7 +23,7 @@ with sync_playwright() as p:
             g.locator('.nav-burger').click(); m = g.evaluate("()=>{const n=document.querySelector('#nav-main').getBoundingClientRect(),v=getComputedStyle(document.querySelector('.nav-voile'));return [n.left,innerWidth-n.right,n.height,v.backdropFilter,Math.min(...[...document.querySelectorAll('#nav-main a,#nav-main .ui-toggle,#nav-main .design-toggle button')].map(x=>x.getBoundingClientRect().height))]}")
             ok(abs(m[0] - m[1]) < 2 and 390 <= m[2] <= 425 and 'blur' in m[3] and m[4] >= 40, f'téléphone : panneau centré, {m[2]:.0f} px de haut (avant : 288), page floue, boutons de {m[4]:.0f} px au moins', m)
         bt = lambda s: g.locator(s).locator('visible=true').first; avant = g.screenshot()
-        bt('.design-toggle button:has-text("2")').click(); attend(g); a = g.evaluate(FIGE, 340 if tel else 430); g.wait_for_timeout(250); milieu = g.screenshot(); ok(a == [['encre-left', 750 if tel else 900]], f'{q} : 1 → 2, encre rapide venant de la gauche', a); libre(g); g.wait_for_timeout(300); apres = g.screenshot()
+        bt('.design-toggle button:has-text("2")').click(); attend(g); a = g.evaluate(FIGE, 1200 if tel else 1300); g.wait_for_timeout(250); milieu = g.screenshot(); ok(a == [[x, 2400 if tel else 2600] for x in ('encre-left', 'encre-net')], f'{q} : 1 → 2, nuage lent et flou venant de la gauche', a); libre(g); g.wait_for_timeout(300); apres = g.screenshot()
         ok(milieu != avant and milieu != apres and avant != apres, f'{q} : au milieu, ni le thème 1 ni le thème 2 seul'); ok(g.evaluate(ETAT) == ['hud', 'sombre', '2', 'sombre'], f'{q} : thème 2 posé et gardé', g.evaluate(ETAT))
         if OUT: OUT.mkdir(parents=True, exist_ok=True); [(OUT / f'encre_{q}_{k}.png').write_bytes(x) for k, x in (('1_avant', avant), ('2_milieu', milieu), ('3_apres', apres))]
         bt('.design-toggle button:has-text("1")').click(); attend(g); ok(g.evaluate(FIGE, 100)[0][0] == 'encre-right', f'{q} : 2 → 1, encre venant de la droite'); libre(g); ok(g.evaluate(ETAT)[0] == 'luxe', f'{q} : retour au thème 1')
@@ -33,7 +33,7 @@ with sync_playwright() as p:
         bt('.design-toggle button:has-text("2")').click(); attend(g); libre(g); g.wait_for_timeout(1600)
         # appui pendant le passage : il s'accélère, puis le dernier choix est joué
         bt('.design-toggle button:has-text("1")').click(); attend(g); g.evaluate("()=>[...document.querySelectorAll('.ui-toggle')].find(x=>x.offsetParent).click()"); v = g.evaluate("async()=>{const a=(" + ANIM + ")()[0];await a.ready;return a.playbackRate}")   # la vitesse change à l'image suivante
-        g.wait_for_function("()=>document.documentElement.dataset.ui==='clair'"); libre(g); ok(v == 3 and g.evaluate(ETAT)[:2] == ['luxe', 'clair'], f'{q} : deuxième appui, passage accéléré puis dernier choix joué', (v, g.evaluate(ETAT)))
+        g.wait_for_function("()=>document.documentElement.dataset.ui==='clair'"); libre(g); ok(v == 4 and g.evaluate(ETAT)[:2] == ['luxe', 'clair'], f'{q} : deuxième appui, passage accéléré puis dernier choix joué', (v, g.evaluate(ETAT)))
         
         if tel:
             g.locator('.nav-voile').click(position={'x': 20, 'y': 800}); ok(not g.locator('.nav-voile').count(), 'téléphone : toucher la page floue ferme le panneau')

@@ -896,17 +896,20 @@ html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); te
 /* ---------- Encre : passage d'un thème à l'autre (maquette J3DS V12, 26/12/2026). Masques calculés dans components/encre.ts ---------- */
 ::view-transition { pointer-events: none; }
 [data-encre]::view-transition-image-pair(root) { isolation: auto; }
-[data-encre]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-[data-encre]::view-transition-new(root) { mix-blend-mode: normal; -webkit-mask: var(--encre1) 0 0/340% 100% no-repeat, var(--encre2) 0 0/420% 100% no-repeat; mask: var(--encre1) 0 0/340% 100% no-repeat, var(--encre2) 0 0/420% 100% no-repeat; animation: encre-right .9s cubic-bezier(.35,.15,.65,.85) both; }
-[data-encre="left"]::view-transition-new(root) { animation-name: encre-left; }
-@keyframes encre-right { from { -webkit-mask-position: 3% 0, 3% 0; mask-position: 3% 0, 3% 0; } to { -webkit-mask-position: 100% 0, 100% 0; mask-position: 100% 0, 100% 0; } }
-@keyframes encre-left { from { -webkit-mask-position: 97% 0, 97% 0; mask-position: 97% 0, 97% 0; } to { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } }
-.encre-fondu, .encre-fondu * { transition: background-color .7s ease-in-out, color .7s ease-in-out, border-color .7s ease-in-out !important; }
+[data-encre]::view-transition-old(root) { mix-blend-mode: normal; animation: encre-voile 2.6s ease-in both; }
+[data-encre]::view-transition-new(root) { mix-blend-mode: normal; -webkit-mask: var(--encre1) 0 0/340% 126% no-repeat, var(--encre2) 0 0/420% 140% no-repeat; mask: var(--encre1) 0 0/340% 126% no-repeat, var(--encre2) 0 0/420% 140% no-repeat; animation: encre-right 2.6s cubic-bezier(.42,.08,.58,.92) both, encre-net 2.6s ease-out both; }
+[data-encre="left"]::view-transition-new(root) { animation-name: encre-left, encre-net; }
+/* le nuage dérive aussi de haut en bas ; chaque image est floue tant qu'elle est dans la brume */
+@keyframes encre-net { from { filter: blur(12px); } 55% { filter: blur(6px); } to { filter: blur(0); } }
+@keyframes encre-voile { from { filter: blur(0); } to { filter: blur(12px); } }
+@keyframes encre-right { from { -webkit-mask-position: 3% 0, 3% 100%; mask-position: 3% 0, 3% 100%; } to { -webkit-mask-position: 100% 100%, 100% 0; mask-position: 100% 100%, 100% 0; } }
+@keyframes encre-left { from { -webkit-mask-position: 97% 100%, 97% 0; mask-position: 97% 100%, 97% 0; } to { -webkit-mask-position: 0 0, 0 100%; mask-position: 0 0, 0 100%; } }
+.encre-fondu, .encre-fondu * { transition: background-color 1.6s ease-in-out, color 1.6s ease-in-out, border-color 1.6s ease-in-out !important; }
 
 /* fiche du vrai train (26/12/2026) */
 .at-vraitrain { margin: 1.4rem 0; } .at-vraitrain dl { margin: .5rem 0; display: grid; gap: .1rem; } .at-vraitrain dl > div { display: grid; grid-template-columns: minmax(8rem, 15rem) 1fr; gap: .2rem 1rem; padding: .45rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); } .at-vraitrain dt { font-weight: 700; } .at-vraitrain dd { margin: 0; } @media (max-width: 560px) { .at-vraitrain dl > div { grid-template-columns: 1fr; } }
 
-@media (max-width: 760px) { [data-encre]::view-transition-new(root) { -webkit-mask: var(--encre1) 0 0/340% 100% no-repeat; mask: var(--encre1) 0 0/340% 100% no-repeat; animation-duration: .75s; } }
+@media (max-width: 760px) { [data-encre]::view-transition-new(root) { -webkit-mask: var(--encre1) 0 0/340% 126% no-repeat; mask: var(--encre1) 0 0/340% 126% no-repeat; animation-duration: 2.4s; } [data-encre]::view-transition-old(root) { animation-duration: 2.4s; } }
 
 /* ---------- Téléphone (auteur, 26/12/2026 18:05) : panneau du menu centré et plus haut d'un tiers, page floue derrière, boutons plus sensibles ---------- */
 .nav-voile { display: none; }
