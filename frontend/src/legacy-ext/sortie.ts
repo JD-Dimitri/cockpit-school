@@ -33,7 +33,7 @@ SO.remettre = remettre;
 var t0 = 0, tc = 0;
 function tick(){ if (typeof MI === 'undefined' || !MI || typeof GD === 'undefined' || !GD.steps) return; var E = EM(), k = idx(), N = GD.steps.length, n = performance.now(); if (!E) return;
   /* dernière étape : l'appareil qui roule encore doucement s'arrête, frein de parc serré (Rafale) */ if (GD.i >= N - 1 && S.onGround && Math.abs(S.V) > 0.3 && Math.abs(S.V) < 15 && A.kind === 'fw') { S.thr = 0; S.pbrake = true; }
-  var fini = !GD.on && SO.vu, ici = gare() && (fini || (k >= 0 ? GD.i >= k : GD.i >= N - 1)); if (GD.on) SO.vu = 1; if (!ici) { if (SO.ph) remettre(); return; }
+  var fini = !GD.on && SO.vu, ici = gare() && !(MI && MI.escale === 1) && (fini || (k >= 0 ? GD.i >= k : GD.i >= N - 1)); if (GD.on) SO.vu = 1; if (!ici) { if (SO.ph) remettre(); return; }
   if (!SO.ph) { SO.ph = 'voyageurs'; t0 = n; SO.L = liste(); SO.total = SO.L.length; }
   if (SO.ph === 'voyageurs') { if (!SO.L.length && !SO.total) { SO.L = liste(); SO.total = SO.L.length; } var D = Math.min(150000, 6000 + SO.total * 1300), q = Math.floor(SO.total * Math.max(0, n - t0 - 5000) / D), m = 0; if (fini && n - t0 > 4000) q = SO.total; while (SO.n < Math.min(q, SO.total) && m++ < 500) lever(SO.L[SO.n]); if (m) rafraichir();
     if (SO.n >= SO.total && (E.debDone || fini || n - t0 > D + 20000)) { SO.ph = 'attente'; tc = n; } }

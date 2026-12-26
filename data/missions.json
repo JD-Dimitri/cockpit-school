@@ -9,7 +9,12 @@
    "lon": -73.771781,
    "hdg": 300.86512298027765,
    "elev": 4
-  }
+  },
+  "acs": [
+   "a330",
+   "a350",
+   "b777"
+  ]
  },
  "cdg-jfk": {
   "n": "Vol libre Paris-CDG → JFK",
@@ -21,6 +26,87 @@
    "lon": 2.562117,
    "hdg": 265.33439164008746,
    "elev": 110
+  },
+  "acs": [
+   "a330",
+   "a350",
+   "b777"
+  ]
+ },
+ "jfk-yqx": {
+  "n": "Vol libre New York JFK → Gander",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 31L.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "31L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "start": {
+   "lat": 40.627994,
+   "lon": -73.771781,
+   "hdg": 300.86512298027765,
+   "elev": 4
+  }
+ },
+ "yqx-cdg": {
+  "n": "Vol libre Gander → Paris-CDG",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 21.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "21",
+  "dest": "LFPG",
+  "destRw": "08L",
+  "start": {
+   "lat": 48.948399,
+   "lon": -54.5602,
+   "hdg": 190.91269379495276,
+   "elev": 151
+  }
+ },
+ "cdg-yqx": {
+  "n": "Vol libre Paris-CDG → Gander",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 27L.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "27L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "start": {
+   "lat": 49.023253,
+   "lon": 2.562117,
+   "hdg": 265.33439164008746,
+   "elev": 110
+  }
+ },
+ "yqx-jfk": {
+  "n": "Vol libre Gander → New York JFK",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 21.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "21",
+  "dest": "KJFK",
+  "destRw": "31R",
+  "start": {
+   "lat": 48.948399,
+   "lon": -54.5602,
+   "hdg": 190.91269379495276,
+   "elev": 151
   }
  },
  "heli-ny": {
@@ -100,14 +186,19 @@
   "soon": true
  },
  "full-fw": {
-  "dep": "KJFK",
-  "depRw": "31L",
-  "n": "Parcours pilote complet JFK → CDG",
-  "d": "Arrivée au parking à pied, tour avion, cockpit « cold & dark », devis de masse et carburant, mise en route, roulage, décollage 31L, croisière, approche et atterrissage 08L à CDG, roulage, parking.",
   "fw": true,
   "full": true,
-  "dest": "LFPG",
-  "destRw": "08L",
+  "ac": "a320",
+  "simule": true,
+  "n": "Vol simulé New York → Paris avec escale · vol 1 sur 2 : JFK → Gander",
+  "d": "Vol simulé en A320. Escale à Gander, à Terre-Neuve : le plein est fait, les voyageurs restent à bord, puis l'avion repart. Premier vol : préparation, décollage 31L de New York, croisière, atterrissage à Gander, plein de carburant.",
+  "dep": "KJFK",
+  "depRw": "31L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "escale": 1,
+  "suite": "full-fw-2",
+  "but": "Paris",
   "start": {
    "rw": {
     "lat": 40.627994,

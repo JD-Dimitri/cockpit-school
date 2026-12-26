@@ -6,7 +6,7 @@ import { ETAPES } from './etapesVol';
 export const REPERES: Record<string, { n: string; re: string; sinon?: string[] }> = {
   dossier: { n: 'Dossier de vol', re: 'Briefing', sinon: ['poste'] }, masse: { n: 'Devis de masse', re: 'Devis de masse', sinon: ['poste'] }, carburant: { n: 'Bilan carburant', re: 'Bilan carburant', sinon: ['poste'] },
   parking: { n: 'Arrivée au parking', re: 'Arrivée au parking', sinon: ['poste'] }, tour: { n: 'Visite extérieure', re: 'visite extérieure', sinon: ['poste'] }, equipage: { n: 'Équipage à bord', re: "Montée à bord de l'équipage", sinon: ['poste'] },
-  poste: { n: 'Installation au poste', re: 'Monter à bord|Vérifications avant décollage' }, elec: { n: 'Alimentation électrique', re: 'Alimentation|Avant la mise en route', sinon: ['poste'] }, irs: { n: 'Centrales et feux', re: 'inertielles|AHRS', sinon: ['elec', 'poste'] },
+  poste: { n: 'Installation au poste', re: 'Monter à bord|Retour au poste, avion|Vérifications avant décollage' }, elec: { n: 'Alimentation électrique', re: 'Alimentation|Avant la mise en route', sinon: ['poste'] }, irs: { n: 'Centrales et feux', re: 'inertielles|AHRS', sinon: ['elec', 'poste'] },
   feux: { n: 'Feux, consignes, carburant', re: 'Feux, consignes|AHRS, feux|Alimentation et feux', sinon: ['elec', 'poste'] }, fms: { n: 'Calculateur de vol et performances', re: 'FMS|Performances', sinon: ['poste'] },
   pax: { n: 'Embarquement', re: 'Embarquement', sinon: ['poste'] }, securite: { n: 'Message de sécurité aux passagers', re: 'Roulage \\| Après mise en route', sinon: ['pax', 'poste'] }, avantdem: { n: 'Avant le démarrage', re: 'Before Start|Avant la mise en route', sinon: ['demarrage'] },
   demarrage: { n: 'Démarrage des moteurs', re: '^Mise en route \\|', sinon: ['poste'] }, roulage: { n: 'Roulage', re: '^Roulage \\| (Après mise|Roulage vers)', sinon: ['decollage'] }, essais: { n: 'Essais moteur', re: 'Essais moteur', sinon: ['roulage'] },
@@ -15,6 +15,7 @@ export const REPERES: Record<string, { n: string; re: string; sinon?: string[] }
   atterrissage: { n: 'Atterrissage', re: '^Atterrissage \\|' }, retour: { n: 'Retour au parking', re: "Après l'atterrissage|retour au parking", sinon: ['arret', 'atterrissage'] }, arret: { n: 'Arrêt des moteurs', re: 'arrêt des moteurs|Arrêt du moteur|Arrêt et sécurisation', sinon: ['atterrissage'] },
   securisation: { n: 'Mise en sécurité', re: 'écurisation', sinon: ['arret', 'atterrissage'] }, debarquement: { n: 'Débarquement', re: 'Débarquement', sinon: ['fin'] }, fin: { n: 'Fin du vol', re: '^Fin \\|' },
   /* étapes que certains appareils ont en plus */
+  escale: { n: 'Escale et plein de carburant', re: 'Escale à', sinon: ['arret'] },
   apu: { n: 'APU ou groupe de parc', re: 'Alimentation sol ou APU', sinon: ['elec'] }, moteur: { n: 'Deuxième moteur', re: 'Démarrage du moteur 1|Démarrage du moteur gauche', sinon: ['demarrage'] }, regime: { n: 'Montée en régime', re: 'Après la mise en route$|Embrayage', sinon: ['demarrage'] }, niveau: { n: 'Montée vers le niveau de croisière', re: 'Montée vers le niveau', sinon: ['montee'] }, coupure: { n: 'Coupure du moteur', re: 'Arrêt \\(POH\\)|^Arrêt \\|', sinon: ['arret'] },
 };
 /** Numéro de l'étape sur cet appareil ; exact = false quand l'appareil n'a pas cette étape et qu'on ouvre la plus proche. */
@@ -25,7 +26,7 @@ export function etape(ac: string, k: string): { i: number; n: number; t: string;
 }
 /** Parcours complets proposés pour chaque appareil. */
 export const PARCOURS: Record<string, [string, string][]> = {
-  a320: [['full-fw', 'New York JFK → Paris CDG'], ['full-fw-ret', 'Paris CDG → New York JFK']], a330: [['full-330', 'Paris Orly → La Réunion'], ['full-330-ret', 'La Réunion → Paris Orly']], a350: [['full-350', 'Paris Orly → La Réunion'], ['full-350-ret', 'La Réunion → Paris Orly']],
+  a320: [['full-fw', 'Vol simulé New York → Paris, 1 sur 2 : JFK → Gander'], ['full-fw-2', 'Vol simulé New York → Paris, 2 sur 2 : Gander → Paris CDG'], ['full-fw-ret', 'Vol simulé Paris → New York, 1 sur 2 : Paris CDG → Gander'], ['full-fw-ret-2', 'Vol simulé Paris → New York, 2 sur 2 : Gander → JFK']], a330: [['full-330', 'Paris Orly → La Réunion'], ['full-330-ret', 'La Réunion → Paris Orly']], a350: [['full-350', 'Paris Orly → La Réunion'], ['full-350-ret', 'La Réunion → Paris Orly']],
   b777: [['full-777-af', 'Paris CDG → La Réunion (Air France)'], ['full-777-af-ret', 'La Réunion → Paris CDG (Air France)'], ['full-777-uu', 'Paris CDG → La Réunion (Air Austral)'], ['full-777-uu-ret', 'La Réunion → Paris CDG (Air Austral)']],
   lj60: [['full-lj60-nce', 'Paris Le Bourget → Nice'], ['full-lj60-ele', 'Austin → North Eleuthera'], ['full-lj60-pbi', 'Austin → Palm Beach'], ['full-lj60-teb', 'New York Teterboro → Palm Beach']], c172: [['full-c172', 'Toussus-le-Noble, tour de piste']],
   h125: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], r44: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], s76: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], rafale: [['rafale-lfrj-lfrj', 'Landivisiau, tour de piste']],
@@ -97,6 +98,7 @@ const T = `
 = securite | Parking et mise en sécurité | Moteurs arrêtés | Rouler jusqu'au poste, tout éteindre dans l'ordre, faire descendre tout le monde. | Roulage d'arrivée · Après l'atterrissage · Parking · Arrêt · Mise en sécurité
 - Rejoindre le parking | retour | Dégager la piste, suivre le sol. |
 - Éteindre dans l'ordre | arret | L'ordre du départ, à l'envers. | aer:ordre
+- Faire une escale technique | escale | Quand l'avion ne peut pas aller droit au but : se poser, faire le plein, repartir. | #/cours/documentaire/fuel=Bilan_carburant,_ligne_par_ligne
 - Débarquer | debarquement | Beacon éteint, porte ouverte. |
 - Écrire ce qui n'allait pas | securisation | Le vol suivant en dépend. | v-b/doc-techlog
 = bilan | Retour d'expérience | Après le vol | Revoir ce qu'on a compris, et apprendre des accidents. |

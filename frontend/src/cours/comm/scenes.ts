@@ -24,12 +24,12 @@ export function aDire(t: string, en: boolean): string {
 }
 
 /* ---------- lieux ---------- */
-const LIEU: Record<string, [string, string]> = { KJFK: ['Kennedy', 'New York JFK'], LFPG: ['De Gaulle', 'Paris-CDG'], LFPO: ['Orly', 'Paris-Orly'], FMEE: ['Gillot', 'La Réunion'], FIMP: ['Mauritius', 'Maurice'], LFPN: ['Toussus', 'Toussus-le-Noble'], LFOX: ['Etampes', 'Étampes'], LFRJ: ['Landivisiau', 'Landivisiau'], LFRB: ['Brest', 'Brest'], PA91: ['Charles de Gaulle', 'le porte-avions'], KAUS: ['Austin', 'Austin'], KPBI: ['Palm Beach', 'Palm Beach'], KTEB: ['Teterboro', 'Teterboro'], MYEH: ['North Eleuthera', 'North Eleuthera'], LFPB: ['Le Bourget', 'Paris-Le Bourget'], LFMN: ['Nice', 'Nice'], KFLL: ['Fort Lauderdale', 'Fort Lauderdale'], MYNN: ['Nassau', 'Nassau'], LFML: ['Marseille', 'Marseille'], KEWR: ['Newark', 'Newark'], KLGA: ['LaGuardia', 'LaGuardia'], KJRB: ['Downtown Heliport', 'l\'héliport de Manhattan'], JFKH: ['Kennedy', 'New York JFK'] };
+const LIEU: Record<string, [string, string]> = { KJFK: ['Kennedy', 'New York JFK'], LFPG: ['De Gaulle', 'Paris-CDG'], CYQX: ['Gander', 'Gander'], CYYT: ['Saint John\'s', 'Saint-Jean de Terre-Neuve'], LFPO: ['Orly', 'Paris-Orly'], FMEE: ['Gillot', 'La Réunion'], FIMP: ['Mauritius', 'Maurice'], LFPN: ['Toussus', 'Toussus-le-Noble'], LFOX: ['Etampes', 'Étampes'], LFRJ: ['Landivisiau', 'Landivisiau'], LFRB: ['Brest', 'Brest'], PA91: ['Charles de Gaulle', 'le porte-avions'], KAUS: ['Austin', 'Austin'], KPBI: ['Palm Beach', 'Palm Beach'], KTEB: ['Teterboro', 'Teterboro'], MYEH: ['North Eleuthera', 'North Eleuthera'], LFPB: ['Le Bourget', 'Paris-Le Bourget'], LFMN: ['Nice', 'Nice'], KFLL: ['Fort Lauderdale', 'Fort Lauderdale'], MYNN: ['Nassau', 'Nassau'], LFML: ['Marseille', 'Marseille'], KEWR: ['Newark', 'Newark'], KLGA: ['LaGuardia', 'LaGuardia'], KJRB: ['Downtown Heliport', 'l\'héliport de Manhattan'], JFKH: ['Kennedy', 'New York JFK'] };
 export const lieu = (c: string) => LIEU[c] || [c, c];
 /* fréquences publiées quand elles sont connues du projet (SIA, AIP, AirNav) ; sinon fréquence d'exercice, signalée [SIMULÉ] */
 const F: Record<string, Record<string, string>> = {
   KJFK: { atis: '128.725', del: '135.050', gnd: '121.900', twr: '123.900', dep: '135.900', app: '132.400', ctr: '125.325' }, LFPG: { atis: '127.130', del: '121.840', gnd: '121.610', twr: '119.250', dep: '124.355', app: '119.850', ctr: '128.105' },
-  LFPO: { atis: '131.355', del: '121.555', gnd: '121.705', twr: '118.700', dep: '127.750', app: '123.875', ctr: '128.105' }, FMEE: { atis: '126.800', del: '121.900', gnd: '121.900', twr: '118.400', dep: '119.400', app: '119.400', ctr: '119.400' }, LFPN: { twr: '119.300', gnd: '121.705' }, KJRB: { twr: '123.075' } };
+  LFPO: { atis: '131.355', del: '121.555', gnd: '121.705', twr: '118.700', dep: '127.750', app: '123.875', ctr: '128.105' }, FMEE: { atis: '126.800', del: '121.900', gnd: '121.900', twr: '118.400', dep: '119.400', app: '119.400', ctr: '119.400' }, LFPN: { twr: '119.300', gnd: '121.705' }, KJRB: { twr: '123.075' }, CYQX: { twr: '118.100' } };
 export const freq = (c: string, k: string) => F[c]?.[k] || ({ atis: '127.500', del: '121.750', gnd: '121.800', twr: '118.500', dep: '125.300', app: '124.600', ctr: '132.450' } as Record<string, string>)[k];
 export const freqPubliee = (c: string, k: string) => !!F[c]?.[k];
 
@@ -186,6 +186,6 @@ export function scenes(v: Vol): Scene[] { const c = CLASSE[v.ac]; return c === '
 /** Le vol, lu dans les documents du parcours documentaire. */
 export function volDe(p: { ac: string; mi: string; n: string; dep: string; dest: string; altn: string; d: Record<string, number> }, docs: Record<string, { textes: string[] }>): Vol {
   const T = (k: string) => (p.d[k] != null ? docs[k].textes[p.d[k]] : '') || '', g = (r: RegExp, t: string) => r.exec(t)?.[1], qn = (ic: string) => { const m = new RegExp(`METAR ${ic} [^\\n]*? (Q|A)(\\d{4})`).exec(T('metar')); return m ? (m[1] === 'Q' ? +m[2] : Math.round((+m[2] / 100) * 33.8639)) : 1015; };
-  const piste1 = (ic: string) => ({ LFPN: '25R', LFRJ: '25', FMEE: '12', LFPO: '24', LFPG: '26R', KJFK: '31L' } as Record<string, string>)[ic] || '09';
+  const piste1 = (ic: string) => ({ LFPN: '25R', LFRJ: '25', FMEE: '12', LFPO: '24', LFPG: '26R', KJFK: '31L', CYQX: '21' } as Record<string, string>)[ic] || '09';
   return { ac: p.ac, mi: p.mi, n: p.n, dep: p.dep, dest: p.dest, altn: p.altn, rd: g(/SID \S+ (\d\d[LRC]?)/, T('sid')) || piste1(p.dep), ra: g(/Approche \S+ (\d\d[LRC]?)/, T('app')) || piste1(p.dest), qd: qn(p.dep), qa: qn(p.dest) };
 }

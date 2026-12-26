@@ -47,7 +47,7 @@ with sync_playwright() as p:
             if e['sol'] and not e['rw']: dire(e['gear'], f"{q} : au sol, train rentré")
             return e
         if a != 'rafale':
-            o = f.evaluate('()=>LS.ok'); mauvais = [x for x, v in o.items() if not v]; dire(mauvais == (['fuel'] if a == 'a320' else []), f'{a} : devis proposé hors limites {mauvais}')   # A320 New York → Paris : étape trop longue, dit à l\'élève
+            o = f.evaluate('()=>LS.ok'); mauvais = [x for x, v in o.items() if not v]; dire(mauvais == [], f'{a} : devis proposé hors limites {mauvais}')   # A320 New York → Paris : étape trop longue, dit à l\'élève
         for k in range(1, N):
             f.evaluate("(k)=>JUMP(k,'guide')", k); g.wait_for_timeout(900); e = controle(k, 'avance')
             if prec is not None: dire(e['f'] <= prec + 1, f"{a} étape {k} : le carburant remonte de {prec:.0f} à {e['f']:.0f} kg")

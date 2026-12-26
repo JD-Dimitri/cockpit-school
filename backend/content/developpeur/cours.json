@@ -939,8 +939,8 @@
    "titre": "Une ligne, une explication",
    "fichier": "frontend/src/cours/documentaire/lignes.ts",
    "langage": "TypeScript",
-   "de": 212,
-   "a": 218,
+   "de": 213,
+   "a": 219,
    "fonction": "expliquer",
    "role": "Chaque sorte de ligne a sa règle. La première qui reconnaît la ligne donne l'explication, avec les nombres de cette ligne.",
    "partiel": false,
@@ -1011,6 +1011,39 @@
    "role": "Le terrain le plus proche, la distance et le vent sont calculés à cet instant.",
    "partiel": true,
    "code": "function informer(e){ var g = genre(e), p = proche(), sol = S.onGround, w = p ? ventA(p.k) : '', ou = p ? p.n + ', à ' + nb(p.km) + ' km' : 'le terrain le plus proche', pax = ACK !== 'rafale' && ((LS && LS.pax) || 0) > 0, grave = /^(feu|fumee|pression|moteur)$/.test(g), ctl, eq;\n  if (sol) { ctl = g === 'temps' ? 'Information : ' + e.n.toLowerCase() + '. Départs suspendus le temps nécessaire, rappelez quand vous êtes prêts.' : 'Reçu. Maintenez votre position' + (grave ? ', les pompiers arrivent vers vous.' : '. Prévenez si vous avez besoin d\\'assistance.'); eq = g === 'temps' ? 'Notre départ est retardé à cause du temps. Nous vous donnerons une nouvelle heure dès que possible.' : 'Nous restons à l\\'arrêt le temps d\\'un contrôle. Restez assis, ceinture attachée.'; }\n  else if (g === 'temps') { ctl = 'Information : ' + e.n.toLowerCase() + '. Écart de route ou changement de niveau approuvé à votre demande. Rappelez une fois sorti.'; eq = 'Nous allons traverser ou contourner une zone agitée. Asseyez-vous et attachez votre ceinture. Le service s\\'arrête quelques minutes.'; }\n  else { ctl = (grave ? 'Mayday reçu. ' : g === 'medical' ? 'Pan-pan reçu. ' : 'Reçu. ') + 'Terrain le plus proche : ' + ou + (w ? ', ' + w : '') + '. ' + (g === 'medical' ? 'Une ambulance vous attendra.' : grave ? 'Les autres avions sont écartés, les secours sont en alerte.' : g === 'carburant' ? 'Pas de retard, vous êtes numéro un.' : 'Dites-moi ce que vous voulez faire.'); eq = pax ? (g === 'medical' ? 'Un passager a besoin de soins. Si un médecin est à bord, qu\\'il se présente à l\\'équipage.' : 'Nous avons un problème technique. L\\'équipage le traite. Restez assis, ceinture attachée, et suivez les consignes de l\\'équipage de cabine.') : 'Je pilote. Check-list, puis décision.'; }\n  if (sol && !pax) eq = 'Je coupe et je fais contrôler l\\'appareil.'; else if (!pax && g === 'temps')"
+  },
+  "es_bes": {
+   "titre": "Calculer le plein du second vol",
+   "fichier": "frontend/src/legacy-ext/escale.ts",
+   "langage": "TypeScript",
+   "de": 52,
+   "a": 52,
+   "fonction": "besoin",
+   "role": "Distance, vitesse et consommation donnent la quantité à mettre dans les réservoirs.",
+   "partiel": false,
+   "code": "function besoin(){ var w = WB.a320, m = MISSIONS[MI.suite], a = APTS[m.dep], b = APTS[m.dest], t = Math.round((gcKm(a.lat, a.lon, b.lat, b.lon) / 1.852 / w.gs + 0.25) * w.burn); return { trip: t, total: Math.min(w.fuelMax, w.taxi + t + Math.round(t * 0.05) + w.alt + w.res30) }; }"
+  },
+  "es_plein": {
+   "titre": "Remplir les réservoirs",
+   "fichier": "frontend/src/legacy-ext/escale.ts",
+   "langage": "TypeScript",
+   "de": 85,
+   "a": 85,
+   "fonction": "setInterval",
+   "role": "Environ une tonne par minute, tant que les conditions de sécurité sont remplies.",
+   "partiel": false,
+   "code": "if (s && s.escale === 1 && !paused && X.portes && SYS.belts === 'OFF' && !S.eng[0] && !S.eng[1] && !X.plein) { var b = besoin().total; ajoute(Math.min(b - S.fuel, dt * 1000 / 60 * Math.max(1, rate || 1))); if (S.fuel >= b - 1) { X.plein = true; flash('Plein terminé : ' + nf(S.fuel) + ' kg', 'am'); } }"
+  },
+  "es_suite": {
+   "titre": "Lancer le second vol",
+   "fichier": "frontend/src/legacy-ext/escale.ts",
+   "langage": "TypeScript",
+   "de": 87,
+   "a": 87,
+   "fonction": "suite",
+   "role": "Le second vol repart de Gander avec ses propres documents.",
+   "partiel": false,
+   "code": "function suite(){ var m = vol(); if (!m || !m.suite) return; var mode = AUTO && AUTO.on ? 'auto' : 'guide', k = m.suite; BR.fromSim = true; selMI = k; try { renderMenu(); } catch (e) {} selAC = 'a320'; selMI = k; BR.launchMode(mode); flash('Second vol : ' + MISSIONS[k].n.split(' : ').pop(), 'am'); }"
   },
   "tc_vei": {
    "titre": "Surveiller les événements",
@@ -1137,8 +1170,8 @@
    "titre": "Où sert ce cours ?",
    "fichier": "frontend/src/cours/plan/plan.ts",
    "langage": "TypeScript",
-   "de": 118,
-   "a": 121,
+   "de": 120,
+   "a": 123,
    "fonction": "lieuDe",
    "role": "On cherche ce cours dans la table du plan de vol, et on lit l'étape où il est rangé.",
    "partiel": false,
@@ -1148,8 +1181,8 @@
    "titre": "Trouver le numéro de l'étape",
    "fichier": "frontend/src/cours/plan/plan.ts",
    "langage": "TypeScript",
-   "de": 21,
-   "a": 24,
+   "de": 22,
+   "a": 25,
    "fonction": "etape",
    "role": "L'étape est cherchée par son sens. Si l'appareil ne l'a pas, on prend la plus proche.",
    "partiel": false,
@@ -1159,8 +1192,8 @@
    "titre": "Aller à l'étape",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 340,
-   "a": 347,
+   "de": 341,
+   "a": 348,
    "fonction": "JUMP",
    "role": "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil.",
    "partiel": false,
@@ -1813,7 +1846,7 @@
    "fonction": "Demo",
    "role": "Seuls trois vols sont ouverts sans compte. Toute autre valeur est ignorée.",
    "partiel": false,
-   "code": "const DEMO_ACTIONS: Record<string, { action: string; titre: string }> = {\n  cockpit: { action: 'go:a320:jfk-cdg:free', titre: 'Poste de pilotage A320 — vol libre' },\n  visite: { action: 'go:a320:jfk-cdg:auto', titre: 'Visite guidée — vol A320 complet en mode automatique' },\n  cessna: { action: 'go:c172:c172-local:guide', titre: 'Cessna 172 — tour de piste guidé' },\n};"
+   "code": "const DEMO_ACTIONS: Record<string, { action: string; titre: string }> = {\n  cockpit: { action: 'go:a320:jfk-yqx:free', titre: 'Poste de pilotage A320 — vol libre' },\n  visite: { action: 'go:a320:jfk-yqx:auto', titre: 'Visite guidée — vol A320 complet en mode automatique' },\n  cessna: { action: 'go:c172:c172-local:guide', titre: 'Cessna 172 — tour de piste guidé' },\n};"
   },
   "dm_api": {
    "titre": "Ne rien envoyer",
@@ -1841,8 +1874,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 495,
-   "a": 500,
+   "de": 496,
+   "a": 501,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -1852,8 +1885,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 446,
-   "a": 448,
+   "de": 447,
+   "a": 449,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -1874,8 +1907,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 515,
-   "a": 515,
+   "de": 516,
+   "a": 516,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -1896,8 +1929,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 430,
-   "a": 434,
+   "de": 431,
+   "a": 435,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -1907,8 +1940,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 438,
-   "a": 438,
+   "de": 439,
+   "a": 439,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -4915,6 +4948,58 @@
      "bloc": "cm_cor",
      "quoi": "la correction",
      "texte": "Ce qui manque est montré.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "escale",
+   "famille": "3d",
+   "titre": "Faire escale : le plein, puis le second vol",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Tu arrives à l'étape Escale",
+   "apres": "L'avion est plein, prêt pour le second vol",
+   "adresses": [],
+   "modules": [
+    "escale"
+   ],
+   "intro": "Un vol trop long est coupé en deux vols, comme en réalité.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "es_bes",
+     "quoi": "l'étape Escale",
+     "texte": "Tu es posé, moteurs arrêtés.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "es_bes",
+     "quoi": "la distance qui reste",
+     "texte": "Le programme calcule la quantité à atteindre.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "es_plein",
+     "quoi": "des kilos de carburant",
+     "texte": "La jauge monte jusqu'à cette quantité.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "es_suite",
+     "quoi": "le second vol",
+     "texte": "Tu touches Continuer : de nouveaux documents arrivent.",
      "preuve": null
     }
    ]

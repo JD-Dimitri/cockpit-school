@@ -24,7 +24,7 @@ with sync_playwright() as p:
                     for k in range(n): g.locator('.ae-ph-n button').nth(k).click(); r.append(g.locator('.ae-b.rouge').count() > 0); vus += 1
                     r.append(vus == n)
             t(all(r), f'{w} px, {a} : cinq parties, zones 1 à 5, fiche, effet, sens inverse, phases {r if not all(r) else ""}')
-        g.goto(U + '#/cours/aeronef/a320/ordre:1'); g.wait_for_selector('.ae-doc tr.sel'); g.wait_for_timeout(300); t(g.locator('.ae-ecr tr.sel').inner_text().split() == ['FROM', '/', 'TO', 'KJFK', '/', 'LFPG'] and g.locator('.ae-lien path').count() >= 1, f'{w} px : la valeur du document arrive dans la bonne case, avec la flèche')
+        g.goto(U + '#/cours/aeronef/a320/ordre:1'); g.wait_for_selector('.ae-doc tr.sel'); g.wait_for_timeout(300); t(g.locator('.ae-ecr tr.sel').inner_text().split() == ['FROM', '/', 'TO', 'KJFK', '/', 'CYQX'] and g.locator('.ae-lien path').count() >= 1, f'{w} px : la valeur du document arrive dans la bonne case, avec la flèche')
         g.goto(U + '#/cours/aeronef/a320/equipements:tcas'); g.wait_for_selector('.ae-fiche'); g.get_by_text("Voir l'année 1986").click(); g.wait_for_timeout(500); t('/cours/histoire/XA-JED' in g.url, f'{w} px : l\'origine mène à la bonne année de l\'Histoire')
         t(not er, f'{w} px : aucune erreur {er[:2]}'); c.close()
     b.close()

@@ -159,7 +159,7 @@ function ckTxt(c){ var pf = prof(c);
     + 'PARKING\n  Fuel control switches ... CUTOFF          Hydraulic panel ......... SET\n  Seat belts .............. OFF             Parking brake ........... SET\n'
     + 'SECURING THE AIRCRAFT\n  IRS ..................... OFF             Emergency lights ........ OFF\n  Packs ................... OFF';
   return null; }
-function notamTxt(c){ var pf = prof(c), fir = function(ic){ return /^(LFRR|EGGX|HSSS)$/.test(ic) ? ic : ic === 'LFMN' || ic === 'LFML' ? 'LFMM' : ic === 'KAUS' ? 'KZHU' : /^K(PBI|FLL)$/.test(ic) ? 'KZMA' : /^MY/.test(ic) ? 'MYNA' : /^LFR/.test(ic) || ic === 'PA91' ? 'LFRR' : /^LF/.test(ic) ? 'LFFF' : /^FM/.test(ic) ? 'FMMM' : /^FI/.test(ic) ? 'FIMM' : /^K/.test(ic) ? 'KZNY' : 'XXXX'; },
+function notamTxt(c){ var pf = prof(c), fir = function(ic){ return /^(LFRR|EGGX|HSSS)$/.test(ic) ? ic : ic === 'LFMN' || ic === 'LFML' ? 'LFMM' : ic === 'KAUS' ? 'KZHU' : /^K(PBI|FLL)$/.test(ic) ? 'KZMA' : /^MY/.test(ic) ? 'MYNA' : /^LFR/.test(ic) || ic === 'PA91' ? 'LFRR' : /^LF/.test(ic) ? 'LFFF' : /^FM/.test(ic) ? 'FMMM' : /^FI/.test(ic) ? 'FIMM' : /^CY/.test(ic) ? 'CZQX' : /^K/.test(ic) ? 'KZNY' : 'XXXX'; },
     d = new Date(), y = String(d.getUTCFullYear()).slice(2), mm = String(d.getUTCMonth() + 1).padStart(2, '0'), dd = String(d.getUTCDate()).padStart(2, '0'), B = y + mm + dd + '0600', C = y + mm + String(Math.min(28, d.getUTCDate() + 7)).padStart(2, '0') + '2359', n = 4100, out = [];
   function N(ic, e, q){ n += 37; out.push('A' + n + '/' + y + ' NOTAMN\nQ) ' + fir(ic) + '/' + (q || 'QMXLC') + '/IV/NBO/A/000/999\nA) ' + ic + '  B) ' + B + '  C) ' + C + '\nE) ' + e); }
   var seen = {};
@@ -174,6 +174,7 @@ function notamTxt(c){ var pf = prof(c), fir = function(ic){ return /^(LFRR|EGGX|
     else if (ic === 'FMEE') N(ic, 'GRUE 85 FT AMSL A 1 200 M AU SUD DU SEUIL 12, BALISEE DE NUIT.', 'QOBCE');
     else if (ic === 'FIMP') N(ic, 'PAPI RWY 14 U/S.', 'QLPAS');
     else if (ic === 'KJFK') { N(ic, 'RWY 13R/31L REDL 300M NORTH SIDE U/S.', 'QLEAS'); N(ic, 'TWY K CLSD BTN TWY A AND B.', 'QMXLC'); }
+    else if (ic === 'CYQX') { N(ic, 'RWY 13/31 : DENEIGEMENT EN COURS 0600-0900, RWY 03/21 EN SERVICE.', 'QMRXX'); }
     else if (ic === 'KEWR') N(ic, 'RWY 11/29 CLSD 0300-1000.', 'QMRLC');
     else N(ic, 'AUCUN NOTAM PARTICULIER EN VIGUEUR (EXERCICE).', 'QXXXX'); });
   if (pf.cls === 'ga') N('LFPN', 'TMA PARIS PARTIE 1 : PLANCHER 1 500 FT AMSL AU NORD DE LA ROUTE. NAVIGATION VFR A 2 500 FT SEULEMENT AU SUD DE RAMBOUILLET - DOURDAN. VERIFIER LA CARTE VAC.', 'QATCH');
@@ -200,10 +201,10 @@ function paChart(c, arr){ var inner = '<rect x="330" y="240" width="200" height=
 
 /* ---------- branchement ---------- */
 /* ---------- corrections relevées en réunissant les documents de tous les parcours (26/12/2026) ---------- */
-var D2 = Math.PI / 180, FT = 0.3048, DEG = { KPBI: 'KFLL', MYEH: 'MYNN', LFMN: 'LFML', JFKH: 'KLGA', KJRB: 'KLGA' }, NOMS = { KFLL: 'Fort Lauderdale', MYNN: 'Nassau', LFML: 'Marseille-Provence' };
+var D2 = Math.PI / 180, FT = 0.3048, DEG = { KPBI: 'KFLL', MYEH: 'MYNN', LFMN: 'LFML', JFKH: 'KLGA', KJRB: 'KLGA', CYQX: 'CYYT' }, NOMS = { KFLL: 'Fort Lauderdale', MYNN: 'Nassau', LFML: 'Marseille-Provence', CYYT: 'Saint-Jean de Terre-Neuve' };
 var SILLAGE = { a320: 'M', b777: 'H', a350: 'H', a330: 'H', lj60: 'M', rafale: 'M', c172: 'L', s76: 'L', h125: 'L', r44: 'L' };   /* OACI Doc 4444 : L ≤ 7 000 kg, M < 136 000 kg, H ≥ 136 000 kg */
 function corr(c){ if (!c) return c; if (c.k === 'a330') c.type = 'A339'; if (DEG[c.dest]) c.altn = DEG[c.dest]; if (c.etd && c.fh > 0) { var m = +c.etd.slice(0, 2) * 60 + +c.etd.slice(2) + Math.round(c.fh * 60); c.eta = String(Math.floor(m / 60) % 24).padStart(2, '0') + String(m % 60).padStart(2, '0'); } return c; }
-function noms(t){ return t.replace(/\b(KFLL|MYNN|LFML) \(\1\)/g, function(m, k){ return k + ' (' + NOMS[k] + ')'; }); }
+function noms(t){ return t.replace(/\b(KFLL|MYNN|LFML|CYYT) \(\1\)/g, function(m, k){ return k + ' (' + NOMS[k] + ')'; }); }
 function fplCorr(c, t){ var W = c.W || {}, L = c.L || {}, w = SILLAGE[c.k] || 'M', h = Math.max(0, ((L.block || 0) - (W.taxi || 0)) / (W.burn || 1)), mn = Math.round(h * 60), e = String(Math.floor(mn / 60)).padStart(2, '0') + String(mn % 60).padStart(2, '0');
   t = t.replace(/(TYPE \/ TURBULENCE \.+ \S+ \/ )[LMH]/, '$1' + w).replace(/(\n-[A-Z0-9]{3,4}\/)[LMH]-/, '$1' + w + '-').replace(/E\/\d{4}/g, 'E/' + e).replace(/(ROUTE \.\. N\d{4}(?:VFR|[FA]\d{3})) *\n?(16  DEST)/, '$1 DCT\n$2').replace(/(ROUTE \.\. N\d{4}VFR) *\n/, '$1 DCT\n').replace(/(\n-N\d{4}(?:VFR|[FA]\d{3})) *\n/, '$1 DCT\n');
   if (c.k === 'lj60' || c.k === 's76') t = t.replace(/P\/\d+/g, 'P/' + (((L.pax || 0) + (L.child || 0)) + 2)); return t; }
@@ -252,7 +253,7 @@ function init(){ var D = DOCS.D;
   wrap('apt', aptChart); try { delete D.apt.__psm; D.apt.fw = 0; } catch (e) {}
   if (D.fpl) { var f0 = D.fpl.gen; D.fpl.gen = function(c){ var r = f0.call(this, c); if (r && r.txt) r = { txt: fplCorr(c, r.txt) }; return r; }; }
   if (D.ofp) { var g0 = D.ofp.gen; D.ofp.gen = function(c){ var r = g0.call(this, c); if (r && r.txt && /NaN/.test(r.txt)) { var L = c.L || {}, W = c.W || {}; r = { txt: r.txt.replace(/VENT MOYEN −?\+?NaN[^\n]*/, 'VENT MOYEN calme').replace(/( +)NaN$/gm, function(m, e){ var v = nf((L.block || 0) - (W.taxi || 0) - (L.trip || 0)); return ' '.repeat(Math.max(1, e.length + 3 - v.length)) + v; }).replace(/NaN/g, '0') }; } return r; }; }
-  Object.keys(D).forEach(function(id){ var d = D[id], g1 = d.gen; if (typeof g1 !== 'function') return; d.gen = function(c){ var r = g1.call(this, corr(c)); if (r && r.txt && /KFLL|MYNN|LFML/.test(r.txt)) { r = Object.assign({}, r, { txt: noms(r.txt) }); } return r; }; Object.keys(g1).forEach(function(k){ d.gen[k] = g1[k]; }); });
+  Object.keys(D).forEach(function(id){ var d = D[id], g1 = d.gen; if (typeof g1 !== 'function') return; d.gen = function(c){ var r = g1.call(this, corr(c)); if (r && r.txt && /KFLL|MYNN|LFML|CYYT/.test(r.txt)) { r = Object.assign({}, r, { txt: noms(r.txt) }); } return r; }; Object.keys(g1).forEach(function(k){ d.gen[k] = g1[k]; }); });
   ['sid', 'app'].forEach(function(id){ var d = D[id], g2 = d && d.gen; if (!g2) return; d.gen = function(c){ var r = g2.call(this, c); if (r && r.svg) r = Object.assign({}, r, { svg: r.svg.replace(/Élévation (\d+) ft/g, function(m, v){ return 'Élévation ' + Math.round(v / 0.3048) + ' ft'; }) }); return r; }; Object.keys(g2).forEach(function(k){ d.gen[k] = g2[k]; }); });   /* altitude du terrain donnée en mètres par le moteur */
   if (D.perf && D.sid) { var p0 = D.perf.gen; D.perf.gen = function(c){ var r = p0.call(this, c), q = null; try { q = /SID \S+ (\d\d[LRC]?)/.exec(D.sid.gen(c).txt || ''); } catch (e) {} if (r && r.txt && q) r = { txt: r.txt.replace(/RWY \d\d[LRC]?/, 'RWY ' + q[1]) }; return r; }; Object.keys(p0).forEach(function(k){ D.perf.gen[k] = p0[k]; }); }   /* même piste que la carte de départ (Orly affichait une 27L qui n'existe pas) */
   if (DOCS.ctx) { var c0 = DOCS.ctx; DOCS.ctx = function(){ return corr(c0.apply(this, arguments)); }; }
