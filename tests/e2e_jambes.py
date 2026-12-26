@@ -10,10 +10,14 @@ with sync_playwright() as p:
         if len(sys.argv) > 1 and ac not in sys.argv[1:]: continue
         E = []; c = b.new_context(viewport={'width': 900, 'height': 640}); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}"); c.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=T3, content_type='text/javascript')); g = c.new_page(); g.set_default_timeout(120000); g.on('pageerror', lambda e: E.append(str(e)[:200])); g.goto(f'{URL}/#/simulateur/go:{ac}:{mi}:guide:@croisiere'); g.wait_for_timeout(15000); f = [x for x in g.frames if x != g.main_frame][0]
         f.evaluate("()=>{try{document.querySelector('#ps-prep [data-close]').click()}catch(e){} setView('cab')}"); M = []
-        for _ in range(40):
+        for _ in range(150):   # serveur de CI lent : on attend les passagers, le critère ne change pas
             g.wait_for_timeout(1000); M = f.evaluate("()=>window.__PS_CAB2__&&__PS_CAB2__.seats&&Object.keys(__PS_CAB2__.art).length") or 0
             if M: break
-        g.wait_for_timeout(4000); M = f.evaluate(MES) if M else []; bad = [m for m in M if m[1] > 10]; n += 1; bon = bool(M) and not bad and not E; ok += bon; print('OK   ' if bon else 'ÉCHEC', f'{ac} : {len(M)} passagers proches, aucune jambe à travers l\'assise', '' if bon else str([bad[:6], E[:2]]), flush=True)
+        g.wait_for_timeout(4000); M = f.evaluate(MES) if M else []
+        for _ in range(20):
+            if M: break
+            g.wait_for_timeout(2000); M = f.evaluate(MES) if f.evaluate("()=>!!(window.__PS_CAB2__&&__PS_CAB2__.seats)") else []
+        bad = [m for m in M if m[1] > 10]; n += 1; bon = bool(M) and not bad and not E; ok += bon; print('OK   ' if bon else 'ÉCHEC', f'{ac} : {len(M)} passagers proches, aucune jambe à travers l\'assise', '' if bon else str([bad[:6], E[:2]]), flush=True)
         if ac in ('a320', 'a330', 'a350', 'b777') and M:
             # plaid : posé sur chaque passager proche, aucun point de la jambe ne doit dépasser du tissu
             q = f.evaluate("""()=>{const C=__PS_CAB2__,S2=C.seats,out=[];for(const id in C.art){const h=C.art[id],s=S2.seats.find(q=>q.id===id);if(!h.blanket||!s)continue;h.blanket.visible=true;if(!C.draper(h,{s},S2)){out.push([id,'non posé']);continue}const L=C.jambes(h,S2.g),G=h.blanket.geometry,P=G.attributes.position,N=31;let pire=-9;for(const v of L){let y=-9;for(let j=0;j<24;j++){const z0=P.getZ(j*N),z1=P.getZ((j+1)*N);if(v.z>z0||v.z<z1)continue;for(let i=0;i<30;i++){const a=j*N+i,x0=P.getX(a),x1=P.getX(a+1);if(v.x<x0||v.x>x1)continue;const t=(v.x-x0)/(x1-x0),w=(v.z-z0)/((z1-z0)||1);y=(P.getY(a)*(1-t)+P.getY(a+1)*t)*(1-w)+(P.getY(a+N)*(1-t)+P.getY(a+N+1)*t)*w}}if(y>-5)pire=Math.max(pire,v.y-y)}out.push([id,Math.round(pire*1000)])}return out}"""); n += 1; mal = [x for x in q if not isinstance(x[1], int) or x[1] > -8]; ok += bool(q) and not mal; print('OK   ' if q and not mal else 'ÉCHEC', f'{ac} : {len(q)} plaids posés, le tissu passe au moins 8 mm au-dessus des jambes', '' if q and not mal else str(mal[:6]), flush=True); g.wait_for_timeout(300)
