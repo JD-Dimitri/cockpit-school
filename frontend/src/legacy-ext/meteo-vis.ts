@@ -80,6 +80,7 @@ const EXT = String.raw`(function(){
     var h = '<div class="hd"><b>⚡ Imprévus météorologiques</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🌦 Météo préparée en salle : ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
       + '<h4>🌦 Météo <small>— cochez ou décochez ; les combinaisons impossibles sont grisées avec la raison</small></h4>' + chipsHtml(M, M.set())
+      + '<p style="margin:6px 0 10px"><button type="button" class="an" data-toutclr="1">🌤 Retour au ciel dégagé, par étapes</button> <small class="nt">la pluie, la grêle et le vent cessent avant les nuages</small></p>'
       + '<h4 class="ti"><span>⚡ Imprévus</span><button type="button" class="an" data-impclr="1"' + (ex.length ? '' : ' disabled') + '>↺ Annuler les imprévus' + (ex.length ? ' (' + ex.length + ')' : '') + '</button></h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p>'
       + (M.mode ? '<label class="nt" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" data-wxmode="1"' + (M.mode() === 'instructeur' ? ' checked' : '') + '> Mode instructeur — test de robustesse : les combinaisons impossibles sont acceptées et signalées « TEST ARTIFICIEL »</label>' : '')
       + (M.refus && M.refus() ? '<p class="nt" style="color:#ff8a80;margin:0 0 8px">Refusé : ' + esc(M.refus().n) + ' — ' + esc(M.refus().c[0]) + '</p>' : '')
@@ -146,11 +147,11 @@ const EXT = String.raw`(function(){
       if (k === 'ahead') { var hh = S.psi || 0; l = { k: k, lat: S.lat + 25000 * Math.cos(hh) / 111320, lon: S.lon + 25000 * Math.sin(hh) / (111320 * Math.cos(S.lat * Math.PI / 180)) }; }
       else if (k === 'dep' && D) l = { k: k, lat: D.lat, lon: D.lon }; else if (k === 'dest' && Z) l = { k: k, lat: Z.lat, lon: Z.lon };
       try { M.setLoc(l); } catch (er) {} openP(); return; }
-    var c = t.closest('[data-chip]'); if (c) { try { M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
+    var c = t.closest('[data-chip]'); if (c) { try { if (M.clic && !M.artificiel()) { M.vu(function(){ if (document.getElementById('ps-wxp')) openP(); }); M.clic(c.dataset.chip); } else M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
     var wm = t.closest('[data-wxmode]'); if (wm) { try { M.mode(wm.checked ? 'instructeur' : 'coherent'); } catch (er) {} openP(); return; }
     var im = t.closest('[data-imp]'); if (im) { try { M.imprevu(im.dataset.imp); } catch (er) {} openP(); return; }
-    if (t.closest('[data-impclr],[data-incclr]')) { try { M.annuler(t.closest('[data-incclr]') ? 'inc' : 'imp', function(){ if (document.getElementById('ps-wxp')) openP(); }); } catch (er) {} return; }
+    if (t.closest('[data-impclr],[data-incclr],[data-toutclr]')) { try { M.annuler(t.closest('[data-toutclr]') ? 'tout' : t.closest('[data-incclr]') ? 'inc' : 'imp', function(){ if (document.getElementById('ps-wxp')) openP(); }); } catch (er) {} return; }
     if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.reel(); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
     if (t.closest('[data-fail]')) { closeP(); try { failOpen(true); } catch (er) {} return; }
     if (t.closest('#ps-wxp .x')) closeP();

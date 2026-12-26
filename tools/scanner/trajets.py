@@ -464,7 +464,7 @@ TRAJETS = [
   (B, B, 'm_pas', 'un pas de 0,02 s', "Tout le monde simulé avance d'un cran.", None),
   (B, D, 'm_world', 'positions et angles', "Les nombres deviennent une position dans la scène.", None),
   (D, E, 'm_rend', "les points de l'image", "La carte graphique peint l'image. Puis tout recommence.", None)]),
- ('vol', '3d', 'Vol : du clavier à la trajectoire', GPU, '3d', '↑ touche enfoncée', "L'avion pique, l'altitude baisse", [], ['axepiste', 'roulage', 'temps', 'autopilotes', 'mcp777', 'physique', 'attente'],
+ ('vol', '3d', 'Vol : du clavier à la trajectoire', GPU, '3d', '↑ touche enfoncée', "L'avion pique, l'altitude baisse", [], ['axepiste', 'roulage', 'temps', 'autopilotes', 'mcp777', 'physique', 'attente', 'destabilise'],
   "Une touche ne déplace pas l'avion : elle change une commande, et la physique fait le reste.", [
   ('P', E, 'm_hud', 'le bandeau de vol', "Altitude, vitesse et cap sont affichés.", None),
   (E, F, 'm_key', 'une touche', "La touche est seulement notée.", None),
@@ -510,7 +510,7 @@ TRAJETS = [
   (D, B, 'lire', 'des images', "Chaque couleur est convertie en mètres.", None),
   (B, F, 'relief', '65 536 altitudes', "Le relief fin s'ajoute au relief de base.", None),
   (F, E, 'relief', 'le terrain', "Le sol prend forme.", None)]),
- ('pluie', '3d', 'Animation : la pluie', GPU, '3d', 'Ciel gris', 'La pluie arrive de face', [], ['meteo', 'meteo-vis', 'tenue'],
+ ('pluie', '3d', 'Animation : la pluie', GPU, '3d', 'Ciel gris', 'La pluie arrive de face', [], ['meteo', 'meteo-vis', 'tenue', 'conformite'],
   "Des centaines de gouttes, recalculées à chaque image.", [
   ('P', E, 'pluie', 'les gouttes, cachées', "Les gouttes existent déjà ; elles sont seulement invisibles.", None),
   (E, F, 'w_lit', "la position de l'avion", "Pleut-il ici ?", None),
@@ -526,7 +526,7 @@ TRAJETS = [
   (B, B, 'w_eff', "l'angle du balai", "Les gouttes balayées sont supprimées.", None),
   (B, D, 'w_des', 'balais et gouttes', "La vitre est redessinée.", None),
   (D, E, 'm_rend', "les points de l'image", "La vue redevient claire.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),
