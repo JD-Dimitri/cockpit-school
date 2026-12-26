@@ -160,7 +160,7 @@ BLOCS = {
  'de_api': ("L'adresse du cours", 'frontend/src/auth.ts', '  devCours: () =>', "('developpeur/cours'),", 'auth.devCours', "Une ligne pour décrire la demande."),
  'de_srv': ("Lire le cours", C + 'DeveloppeurController.php', "    #[Route('/api/developpeur/cours'", '\n    }', 'DeveloppeurController::cours', "Le serveur renvoie un fichier fabriqué à partir du vrai code du projet."),
  # --- profil
- 'pf_form': ("Le bouton Enregistrer", P + 'Profil.tsx', "<form onSubmit={(e) => { e.preventDefault(); void prefs.ecrire('profil'", '}}>', 'Profil', "Le formulaire envoie nom, personnage, rôle et niveau."),
+ 'pf_form': ("Le bouton Enregistrer", P + 'Profil.tsx', "<form onSubmit={(e) => { e.preventDefault(); try { localStorage.setItem('ps-place'", '}}>', 'Profil', "Le formulaire envoie nom, personnage, rôle et niveau."),
  'pf_srv': ("Recevoir les préférences", C + 'LearningController.php', "        $p = $this->em->find(UserPreference::class, ['user' => $user->getId(), 'ref' => $ref]) ??", '$p->data = $d;', 'LearningController::putPreference', "Déjà une fiche ? On la modifie. Sinon on en crée une."),
  'pf_db': ("La table des préférences", 'backend/src/Entity/UserPreference.php', "#[ORM\\Table(name: 'user_preference')]", ']', 'UserPreference', "Une ligne par élève et par type de préférence."),
  # --- démo
@@ -627,7 +627,7 @@ TRAJETS = [
   (F, E, 'qui_p', 'son nom et son siège', "Sa ligne est surlignée dans le document.", None),
   (E, F, 'qui_v', 'une place du plan', "Dans l'autre sens, on part de la place et on cherche la personne.", None),
   (F, E, 'qui_v', 'la caméra devant elle', "La vue se place face à la personne, où qu'elle soit.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'poste777', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'poste777', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),

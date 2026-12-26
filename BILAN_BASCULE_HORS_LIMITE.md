@@ -6,6 +6,19 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 18:45 → 20:15 (Europe/Paris) — INTRODUCTION, ATTITUDE, PLACE À BORD, TEMPÉRATURES, POINT GPS
+
+- **Introduction de chaque parcours** (18:54) : `legacy-ext/introduction.ts`. Le vol, documents, tablette et voix, vue aérienne, salle, puis « Lancer la simulation ». Vol figé avant ce bouton. Vaut pour parcours complets, libres, scénarios et urgences. Non affichée dans les tests automatiques sauf `localStorage ps-intro-vol = 1`.
+- **Compte rendu d'accident** (19:02, 19:05) : `enquete.ts`. Annonces attribuées à leur vrai auteur, hauteur sol ajoutée (l'altimètre seul donnait −193 ft), « Stabilized » seulement si l'approche l'est, colonnes alignées dans le PDF, mots expliqués avec lien vers l'appareil dans la position enregistrée.
+- **Atelier Attitude** : `cours/ateliers/attitude3d.ts`, `Attitude.tsx` ; leçon P07 et chapitre `attitude` des ateliers. L'angle est relu sur le dessin.
+- **Place à bord** (19:14) : `legacy-ext/place.ts`. Corps de l'élève vu par ses yeux, collègue à côté, choix pilote / copilote (introduction, barre, fiche, profil). Galons cousus (`humains.ts`, `patte`). Photo facultative dans le profil (moins de 6 Ko, dans la préférence `profil`).
+- **Cabine** (19:23) : bord avant de l'assise à 25 cm partout, bassin avancé si le mollet touche ; plaid souple. **Encre** : 2,6 s et floue.
+- **Chaleur** (19:26) : cours `cours/ateliers/chaleur.ts`, `Thermo.tsx` ; simulateur `legacy-ext/thermique.ts` (températures en vue extérieure, air chaud, point GPS avec fichier GPX). Valeurs [ESTIMÉ].
+- **Corrigé en chemin** : position des moteurs du Rafale (`urgences.ts`), faussée par un faisceau de phare ; carte de route New York – Paris affichée pour un vol revenant à son départ.
+- **777, passe 2** : prête, à valider par l'auteur. **Ne pas étendre aux autres postes avant son accord.**
+- **Tests** : `e2e_introduction` 56/56 puis 18/18 (libre) après retouches, `attitude.mjs` 30/30, `e2e_encre` 28/28, `e2e_poste777` 14/14, `e2e_thermique` : les 10 appareils passent (en plusieurs lancements), `e2e_jambes` : les 9 appareils à cabine passent (en plusieurs lancements) ; `e2e_enquete` : 19 contrôles passés, aucun échec, arrêté avant la fin (délai).
+- **Reste** : traduire les ateliers en grand et l'introduction ; fluidité sur téléphone non mesurée ; décisions A320 New York → Paris et fichier de 60 Mo dans l'historique.
+
 ## Bilan du 26/12/2026, 18:10 → 18:45 (Europe/Paris) — BOEING 777 : poste en vraie 3D, sans Blender (prototype à valider)
 
 - **Demande** : GO_TEST_777_REALISTIC_COCKPIT, d'abord sans Blender ; ne pas tout refaire, remplacer ce qui n'est pas conforme. Rapport complet : `docs/pro/RAPPORT_TEST_777_SANS_BLENDER.md`.
