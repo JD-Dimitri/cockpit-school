@@ -115,10 +115,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
         st = fr.evaluate("({sel: selAC, menu: !$('menu').hidden, intro: !!(document.getElementById('intro') && !document.getElementById('intro').hidden), brief: !!(document.getElementById('br-skip') && document.getElementById('br-skip').offsetParent)})")
         check(f'page Appareils {ac} : « Simulateur » → écran de départ, {ac} choisi, sans introduction ni dossier', st.get('sel') == ac and st.get('menu') and not st.get('intro') and not st.get('brief'), str(st))
-        # choix direct (19/11 21:59) : la liste des appareils est à l'écran, carte de l'appareil choisi entourée et visible
-        pk = fr.evaluate("""(ac) => { const c = document.querySelector('#c-ac [data-ac="' + ac + '"]'); if (!c) return {};
-          const r = c.getBoundingClientRect(); return {pick: c.classList.contains('ps-pick'), vis: r.top >= 0 && r.bottom <= innerHeight,
-          n: document.querySelectorAll('#c-ac .ps-pick').length}; }""", ac)
+        # choix direct (19/11 21:59) : la liste des aéronefs est ouverte sur l'appareil choisi, et sur lui seul
+        pk = fr.evaluate("""(ac) => { const c = document.querySelector('#ps-aero .av[data-k="' + ac + '"]'); if (!c) return {};
+          const r = c.querySelector('summary').getBoundingClientRect(); return {pick: c.open, vis: r.top >= -1 && r.bottom <= innerHeight,
+          n: document.querySelectorAll('#ps-aero .av[open]').length}; }""", ac)
         check(f'page Appareils {ac} ({w} px) : liste des appareils affichée, carte {ac} entourée et visible', pk.get('pick') and pk.get('vis') and pk.get('n') == 1, str(pk))
         b.close()
 print(f'{sum(checks)}/{len(checks)} vérifications')

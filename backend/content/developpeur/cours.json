@@ -1045,6 +1045,39 @@
    "partiel": false,
    "code": "function suite(){ var m = vol(); if (!m || !m.suite) return; var mode = AUTO && AUTO.on ? 'auto' : 'guide', k = m.suite; BR.fromSim = true; selMI = k; try { renderMenu(); } catch (e) {} selAC = 'a320'; selMI = k; BR.launchMode(mode); flash('Second vol : ' + MISSIONS[k].n.split(' : ').pop(), 'am'); }"
   },
+  "ae_vols": {
+   "titre": "Ranger les vols d'un aéronef",
+   "fichier": "frontend/src/legacy-ext/aeronefs.ts",
+   "langage": "TypeScript",
+   "de": 28,
+   "a": 28,
+   "fonction": "W.vols",
+   "role": "Un vol complet va dans deux listes : pédagogique et automatique. Les autres vont dans vol libre.",
+   "partiel": false,
+   "code": "W.vols = function(k){ var V = { guide: [], auto: [], free: [], scn: [] }, own = !!AC[k].ownMis; Object.keys(MISSIONS).forEach(function(key){ var m = MISSIONS[key]; if (m.retire || /^sc-/.test(key) || m.soon || m.link || de(m, key).indexOf(k) < 0) return; var o = { mi: key, n: trajet(key, m, k), d: m.d }; if (m.full || own) { V.guide.push(o); V.auto.push(o); } if (!m.full) V.free.push(o); });"
+  },
+  "ae_clic": {
+   "titre": "Le clic sur un trajet",
+   "fichier": "frontend/src/legacy-ext/aeronefs.ts",
+   "langage": "TypeScript",
+   "de": 54,
+   "a": 54,
+   "fonction": "ecoute",
+   "role": "Un seul écouteur pour toute la liste. Il regarde quel bouton a été touché.",
+   "partiel": false,
+   "code": "function ecoute(el){ el.addEventListener('click', function(ev){ var b = ev.target.closest('button'); if (!b || !el.contains(b)) return; var k = b.closest('.av').dataset.k; if (b.dataset.fiche != null) window.__PS_FICHE__(k); else if (b.dataset.scn) scnStart(b.dataset.scn); else if (b.dataset.mi) W.lancer(k, b.dataset.mi, b.dataset.mode); });"
+  },
+  "ae_lance": {
+   "titre": "Lancer le vol",
+   "fichier": "frontend/src/legacy-ext/aeronefs.ts",
+   "langage": "TypeScript",
+   "de": 35,
+   "a": 36,
+   "fonction": "W.lancer",
+   "role": "Il coche le mode, puis appuie à ta place sur le bouton d'origine.",
+   "partiel": false,
+   "code": "W.lancer = function(k, mi, mode){ var p = D.getElementById('m-peda'), a = D.getElementById('m-auto'); if (p) p.checked = mode === 'guide'; if (a) a.checked = mode === 'auto'; try { localStorage.setItem('sim-intro', '1'); } catch (x) {} selAC = k; renderMenu();\n  var b = complet(k) === mi ? D.querySelector('#c-ac [data-ac=\"' + k + '\"]') : D.querySelector('.m2-mis [data-mi=\"' + mi + '\"][data-k=\"' + k + '\"]'); if (!b) { BR.fromSim = true; renderMenu(); selAC = k; selMI = mi; BR.launchMode(mode); return; } window.__PS_BYP__ = 1; try { b.click(); } finally { window.__PS_BYP__ = 0; } };"
+  },
   "pg_etapes": {
    "titre": "La liste des étapes",
    "fichier": "frontend/src/legacy-ext/prepguide.ts",
@@ -1269,8 +1302,8 @@
    "titre": "Aller à l'étape",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 346,
-   "a": 353,
+   "de": 347,
+   "a": 354,
    "fonction": "JUMP",
    "role": "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil.",
    "partiel": false,
@@ -1951,8 +1984,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 501,
-   "a": 506,
+   "de": 499,
+   "a": 504,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -1962,8 +1995,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 452,
-   "a": 454,
+   "de": 450,
+   "a": 452,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -1984,8 +2017,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 521,
-   "a": 521,
+   "de": 519,
+   "a": 519,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -2006,8 +2039,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 436,
-   "a": 440,
+   "de": 434,
+   "a": 438,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -2017,8 +2050,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 444,
-   "a": 444,
+   "de": 442,
+   "a": 442,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -5077,6 +5110,58 @@
      "bloc": "es_suite",
      "quoi": "le second vol",
      "texte": "Tu touches Continuer : de nouveaux documents arrivent.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "aeronefs",
+   "famille": "3d",
+   "titre": "Choisir un aéronef, puis un vol",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Une ligne par aéronef",
+   "apres": "Le vol démarre",
+   "adresses": [],
+   "modules": [
+    "aeronefs"
+   ],
+   "intro": "Tout ce qu'un aéronef peut voler est rangé sous son nom.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ae_vols",
+     "quoi": "les vols, par aéronef",
+     "texte": "Tu ouvres une ligne, puis une sorte de vol.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ae_clic",
+     "quoi": "le trajet et le mode",
+     "texte": "Tu touches un trajet.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "ae_lance",
+     "quoi": "l'aéronef, le trajet, le mode",
+     "texte": "Le moteur reçoit ton choix.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "ae_lance",
+     "quoi": "le vol choisi",
+     "texte": "La liste se ferme et le vol commence.",
      "preuve": null
     }
    ]

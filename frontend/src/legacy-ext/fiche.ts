@@ -9,6 +9,7 @@
  */
 const SCRIPT = String.raw`(function(){
 var IMG = __IMG__, CRED = __CRED__;
+window.__PS_FICHE_IMG__ = IMG;
 var BYP = 0; window.__PS_BYP__ = 0;
 var st = document.createElement('style');
 st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,8,14,.86);overflow:auto;padding:16px}'
