@@ -31,6 +31,15 @@
 - **Tests** : `e2e_introduction` 56/56 puis 18/18 (libre) après retouches, `attitude.mjs` 30/30, `e2e_encre` 28/28, `e2e_poste777` 14/14, `e2e_thermique` : les 10 appareils passent (en plusieurs lancements), `e2e_jambes` : les 9 appareils à cabine passent (en plusieurs lancements) ; `e2e_enquete` : 19 contrôles passés, aucun échec, arrêté avant la fin (délai).
 - **Reste** : traduire les ateliers en grand et l'introduction ; fluidité sur téléphone non mesurée ; décisions A320 New York → Paris et fichier de 60 Mo dans l'historique.
 
+## Bilan du 26/12/2026, 20:20 → 21:20 (Europe/Paris) — ombres solaires, 777 : vitres extérieures et série de captures
+
+- **Décision de l'auteur (20:44)** : s'il valide le 777, refaire le même processus pour TOUS les aéronefs. Sinon, attendre l'intégration avec Blender. **Rien n'est validé à ce jour : ne pas étendre.**
+- **Ombres au sol** : `frontend/src/legacy-ext/ombres.ts` (`window.__PS_OMBRE__`), tous les parcours. Test `tests/e2e_ombres.py` : chaque point du sol est comparé à un rayon lancé vers le soleil, 4 439 points justes sur 4 440. Coût mesuré sans carte graphique : environ +20 % par image ; non mesuré sur téléphone. Limites : l'ombre se pose sur le sol, pas sur les murs ni sur les autres objets ; aucun arbre 3D n'existe (végétation des photos aériennes seulement).
+- **777 vu de dehors** : il n'avait qu'une vitre de chaque côté et pas de pare-brise de face. Six vitres posées sur la peau (`VITRES` dans `hublots.ts`), sondes du nez remises au contact [ESTIMÉ]. Les autres avions de ligne ont sans doute le même défaut (même méthode de dessin) : à traiter après validation.
+- **Captures** : `python3 tests/capture_777.py DOSSIER` (30 vues, 3 planches). La soute et le repos équipage n'existent pas en 3D : non capturés.
+- **Test instable** : `e2e_exterieur3d`, « caméra cinéma Face » : délai fixe de 0,5 s, échoue parfois sur une machine lente (hors CI).
+- **Prochaine action** : mode scientifique (températures, vibrations, décibels, écoulement, forces) dans un onglet à côté de « Trajectoire 3D » de la boîte noire (`enquete.ts`, `ecran()`). Rien n'est écrit.
+
 ## Bilan du 26/12/2026, 18:10 → 18:45 (Europe/Paris) — BOEING 777 : poste en vraie 3D, sans Blender (prototype à valider)
 
 - **Demande** : GO_TEST_777_REALISTIC_COCKPIT, d'abord sans Blender ; ne pas tout refaire, remplacer ce qui n'est pas conforme. Rapport complet : `docs/pro/RAPPORT_TEST_777_SANS_BLENDER.md`.
