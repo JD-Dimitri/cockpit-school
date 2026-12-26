@@ -6,6 +6,7 @@
 // les « étapes du vol » : les résultats des exemples et des corrigés sont calculés par les mêmes fonctions, ils ne peuvent pas diverger.
 // Partie I : un chapitre par famille de formules ; Partie II : un chapitre par étape du vol. Corrigés en fin de chapitre. Imprimable.
 import { useEffect } from 'react';
+import { SimChapitre } from './PlanVol';
 import type React from 'react';
 import { FORMULAS, FORMULA_BY_ID, GROUPS, PHASES, defaults } from '../modules/calc-convert/lib/aviation';
 
@@ -102,6 +103,7 @@ function PhaseChapter({ ph, n }: { ph: Ph; n: number }) {
     <section className="wp-ch" id={'ph-' + ph.id}>
       <h2><span className="wp-n">Chapitre {GROUPS.length + n}</span> {ph.title}</h2>
       {ph.intro ? <p className="wp-lead">{ph.intro}</p> : null}
+      <SimChapitre chemin={['calculs', 'ph-' + ph.id]} />
       {ph.formulas && ph.formulas.length ? (
         <>
           <h4>Les calculs de cette étape</h4>
@@ -130,7 +132,8 @@ function PhaseChapter({ ph, n }: { ph: Ph; n: number }) {
   );
 }
 
-export function CalcCourse() {
+export function CalcCourse({ ch }: { ch?: string }) {
+  useEffect(() => { if (ch) document.getElementById(ch)?.scrollIntoView(); }, [ch]);
   useEffect(() => { document.title = 'Cours complet des calculs — Cockpit School'; window.scrollTo(0, 0); }, []);
   const go = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
   return (
@@ -173,6 +176,7 @@ export function CalcCourse() {
           return (
             <section className="wp-ch" id={'g-' + g.id} key={g.id}>
               <h2><span className="wp-n">Chapitre {i + 1}</span> {g.label}</h2>
+              <SimChapitre chemin={['calculs', 'g-' + g.id]} />
               {fs.map((f) => <Section f={f} key={f.id} />)}
               <Corriges list={fs} />
             </section>

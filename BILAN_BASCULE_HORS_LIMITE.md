@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 15:50 → 17:15 (Europe/Paris) — PLAN DE VOL : introduction, table des matières, bouton vers la simulation
+
+- **Demande de l'auteur** (15:50) : une introduction qui fait comprendre tout le projet, une table des matières construite comme un vol (chapitres, sous-chapitres, sous-sous-chapitres menant aux cours), et dans chaque cours un bouton vers l'étape correspondante d'un parcours dans la simulation.
+- **Fait** : `#/cours/plan` (introduction, choix de l'appareil et du parcours, trajet dessiné, table de 14 étapes et 53 sous-chapitres, 306 liens) ; `#/cours/plan/<étape>` (comprendre → trouver les boutons par zone → les toucher dans l'ordre → le faire) ; bandeau et bouton sur chaque page de cours, sous chaque chapitre des cours en pages blanches et des calculs, sous chaque phase de « Dans l'ordre réel » et dans « De la pièce au bouton ».
+- **Une seule table** : `frontend/src/cours/plan/plan.ts`. Tout nouveau cours doit y être rangé : `tests/plan_vol.mjs` (CI) échoue sinon. `etapesVol.ts` : titres des étapes relevés dans le simulateur.
+- **Saut** : `#/simulateur/go:<appareil>:<parcours>:guide:@<repère>` ; l'étape est cherchée par son sens (`REPERES`), jamais par son numéro ; le moteur (`JUMP`) fait les gestes précédents et place l'appareil. « Message de sécurité » : cabine, démonstration lancée (avions de ligne).
+- **Première ouverture de COURS** : mène maintenant au plan de vol (avant : P01).
+- **Tests** : `plan_vol.mjs` 16/16 ; `e2e_plan_vol.py` (voir le dernier message et le fichier).
+- **Limites** : le Rafale n'a que 7 étapes, le bouton ouvre alors la plus proche et le dit ; seuls les parcours complets sont proposés dans le choix (pas les vols libres ni les scénarios).
+
 ## Bilan du 26/12/2026, 14:30 → 16:00 (Europe/Paris) — chapitre STRUCTURES : matériaux, modèle éclaté 3D, accidents liés aux matériaux
 
 - **Demandes de l'auteur** (14:29 à 14:55) : chapitre dans cet ordre : 1. liste des matériaux partie par partie (dehors, dedans, électrique) ; 2. modèle éclaté : appareil entier → toucher une partie → structure → pièces, avec six vues ; 3. incidents et accidents liés aux matériaux. Pour les 10 appareils.

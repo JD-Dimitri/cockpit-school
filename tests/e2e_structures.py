@@ -38,7 +38,7 @@ with sync_playwright() as p:
             t(len(set(ang)) == 6 and all(zok), f'{w} px, {a} : six vues différentes, numérotées'); g.locator('.e3-v').get_by_role('button', name='En biais').click(); pret()
             mz = []
             for zid, zn in Z:
-                b0 = g.locator('.e3-l button').filter(has_text=zn).first
+                b0 = g.locator('.e3-l button').filter(has_text='. ' + zn).first
                 if not b0.count(): mz.append(zn + ' sans numéro'); continue
                 b0.click(); pret(); e = g.evaluate('()=>__ST3D__.etat()'); n0 = g.locator('.e3-n').count()
                 if e['niveau'] != 'zone' or e['t'] != 1 or n0 < 1 or zn not in g.locator('.e3-fil').inner_text(): mz.append(zn)

@@ -1,3 +1,4 @@
+import { DansLeVol, PlanVol } from './PlanVol';
 import { useEffect, useRef, useState } from 'react';
 import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
@@ -104,10 +105,15 @@ function useGlossary(dep: string) {
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
 // HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, geologie: GEOLOGIE };
-export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
-  // première ouverture de COURS : le cours préparatoire (consigne GO_PRO_METEO § 5) ; ensuite l'accueil et la reprise
+/** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
+export function Courses(q: { part?: string; mod?: string; sec?: string }) {
+  if (q.part === 'plan') { etat.voir(); return <PlanVol id={q.mod} />; }
+  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} /></>;
+}
+function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
+  // première ouverture de COURS : l'introduction « plan de vol » (auteur, 26/12/2026 15:50) ; ensuite l'accueil et la reprise
   const premiere = !part && !etat.seen();
-  useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/preparatoire/p-aeronef'); } }, [premiere]);
+  useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/plan'); } }, [premiere]);
   // 24/12/2026 : le cours développeur est dans Admin → Documentation ; l'ancienne adresse y renvoie
   const dev = part === 'developpeur';
   useEffect(() => { if (dev) location.replace('#/admin/documentation/cours' + (mod ? '/' + encodeURIComponent([mod, sec].filter(Boolean).join('/')) : '')); }, [dev, mod, sec]);
@@ -115,12 +121,12 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   if (dev) return <p className="page">Chargement…</p>;
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
-  if (part === 'calculs') return <CalcCourse />;
+  if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
   if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
   if (part === 'labo') return <Labo sub={mod} />;
   if (part === 'notions') return <Notions />;
-  if (part && WP[part]) return <WPCourse c={WP[part]} />;
+  if (part && WP[part]) return <WPCourse c={WP[part]} ch={mod} />;
   return <CoursesMain part={part} mod={mod} />;
 }
 function CoursesMain({ part, mod }: { part?: string; mod?: string }) {

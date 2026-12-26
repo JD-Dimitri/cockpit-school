@@ -15,9 +15,10 @@ export function Entree() {
         <p className="wp-kicker">Cockpit School · Entrée</p>
         <h1>Introduction au projet</h1>
         <p className="lead">Comprendre comment vole réellement un avion, du dossier de vol préparé au sol jusqu'au parking d'arrivée, sans simulateur coûteux ni cockpit. Le projet est pédagogique : faire découvrir le métier de pilote, donner les bases théoriques, et pourquoi pas faire naître des vocations.</p>
+        <p><a className="pv-sim" href="#/cours/plan"><b>🛫 Ouvrir ton plan de vol</b><small>Comprendre tout le projet en suivant un vol, étape par étape</small></a></p>
         <div className="en-grid">
           <a className="card" href="#/cours"><b>📚 Cours</b><span>Test de niveau, Académie (commencer par le cours), Atelier des systèmes, QCM, HISTORY (leçons des accidents), médecine aéronautique, calculs, physique, mathématiques.</span></a>
-          <a className="card" href="#/simulateur"><b>✈ Simulateur</b><span>Huit appareils, parcours guidés étape par étape, mode automatique pour regarder un vol entier, scénarios de pannes et d'urgences, reconstitutions.</span></a>
+          <a className="card" href="#/simulateur"><b>✈ Simulateur</b><span>Dix appareils, parcours guidés étape par étape, mode automatique pour regarder un vol entier, scénarios de pannes et d'urgences, reconstitutions.</span></a>
           <a className="card" href="#/contact"><b>✉ Contact</b><span>Votre espace suggestions : ce qu'il faut améliorer, ajouter ou supprimer.</span></a>
         </div>
         <h2>Comment étudier</h2>

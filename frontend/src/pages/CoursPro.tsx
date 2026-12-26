@@ -232,6 +232,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <div className="pc-tete"><h1>{t('u.cours')}</h1>{last && CHAP[last] && <button type="button" className="pc-raz"
         onClick={() => { if (confirm('Remettre la progression des cours à zéro ?\n\nLa lecture en cours, les chapitres lus, les exercices et les statuts seront effacés. Vos notes et favoris sont gardés.')) etat.remiseAZero(); }}><span aria-hidden="true">↻</span> <span>Réinitialiser</span></button>}</div>
       <p className="lead">{t('u.lead')}</p>
+      <p><a className="pv-sim" href="#/cours/plan"><b>🛫 Ton plan de vol : commence ici</b><small>L'introduction, et tous les cours rangés dans l'ordre d'un vol</small></a></p>
       <p className="pc-reprise">{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
           histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}

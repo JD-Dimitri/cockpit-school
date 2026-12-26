@@ -11,6 +11,7 @@
  * #/simulateur/go:<appareil>:<parcours>:<mode> lance un parcours validé sur la page Parcours, par les boutons du menu
  * d'origine (même suite qu'aujourd'hui : dossier de vol, puis parcours dans le mode choisi).
  */
+import { REPERES } from '../cours/plan/plan';
 import { useEffect, useRef, useState } from 'react';
 import { apiAvailable } from '../auth';
 import { installRadioExt } from '../legacy-ext/radio';
@@ -298,7 +299,7 @@ const prepare = (html: string, start = false) =>
     .replace('<button type="button" id="b-pause">Pause</button>', '<button type="button" id="b-pause">Pause</button> <button type="button" id="b-calcx" title="Calculatrice, convertisseurs et formules de pilotage" onclick="window.__PS_CALC__&&__PS_CALC__()">🧮 Calculatrice</button>');
 
 // intro, niveau, acad, qcm, sys : ouverts depuis COURS (22/12/2026)
-const ACTION = /^(scn:[a-z]+(:[a-z0-9-]+)?|auto|guide|exam|brief|intro|niveau|acad|qcm|sys|sys:[a-z0-9]+(:[a-z0-9]+)?|doc:[a-z0-9-]+|go:[a-z0-9]+:[a-z0-9-]+:(guide|auto|free)|ac:[a-z0-9]+)$/;
+const ACTION = /^(scn:[a-z]+(:[a-z0-9-]+)?|auto|guide|exam|brief|intro|niveau|acad|qcm|sys|sys:[a-z0-9]+(:[a-z0-9]+)?|doc:[a-z0-9-]+|go:[a-z0-9]+:[a-z0-9-]+:(guide|auto|free)(:@[a-z]+)?|ac:[a-z0-9]+)$/;
 
 /** Scénario météo d'un cours : « scn:<scénario>:<chapitre> ». Ouvre un vol pédagogique neuf (aucun vol en cours n'est modifié : quitter le
  *  simulateur l'a déjà fermé), attend qu'il soit prêt, applique toujours les mêmes choix météo, puis affiche la consigne et le retour au cours. */
@@ -324,6 +325,16 @@ function lancerScenario(w: any, k: string): boolean {
   d.body.appendChild(b); return true;
 }
 
+/** Depuis un cours : « …:@repère » mène à l'étape qui porte ce sens dans ce parcours (saut direct du moteur : gestes précédents faits, appareil placé). */
+function allerEtape(w: any, ac: string, k: string) {
+  const suite = (c: string, vu: string[] = []): string[] => (!REPERES[c] || vu.includes(c) ? [] : [c, ...(REPERES[c].sinon || []).flatMap((x) => suite(x, [...vu, c]))]), R = [...new Set(suite(k))].map((c) => REPERES[c].re); let n = 0;
+  const it = setInterval(() => { if (++n > 240) { clearInterval(it); return; }
+    try { const i = w.eval(`(function(R){ if (typeof GD==='undefined' || !GD.on || GD.steps.length<3 || ACK!==${JSON.stringify(ac)} || !window.JUMP || !document.getElementById('menu').hidden) return -2; for (var j=0;j<R.length;j++){ var r=new RegExp(R[j],'i'), q=GD.steps.findIndex(function(s){ return r.test(s.ph+' | '+s.t); }); if (q>=0) return q; } return -1; })(${JSON.stringify(R)})`);
+      if (i === -2) return; clearInterval(it); w.__PS_REPERE__ = { k, i }; if (i < 0) return;
+      w.eval(`(function(i,s){ setTimeout(function(){ var b=document.getElementById('brief'); if (i>0) { try { BR.close ? BR.close() : (b&&(b.hidden=true)); } catch (e) { if (b) b.hidden=true; } } if (i>0) JUMP(i,'guide'); __PS_REPERE__.fait=true;
+        if (s) { var n=0, t=setInterval(function(){ if (++n>40) return clearInterval(t); try { if (GD.i!==i) return; setView('cab'); if (window.__PS_SECU__ && __PS_SECU__.lancer()) { clearInterval(t); try { closePanels(); var m=document.getElementById('g-min'); if (m && !document.getElementById('guide').classList.contains('min')) m.click(); } catch (e2) {} } } catch (e) {} }, 700); } }, 1200); })(${i},${k === 'securite'})`);
+    } catch { /* moteur encore en chargement */ } }, 500);
+}
 /** Reprend act() de l'Académie d'origine avec les fonctions publiques du moteur. */
 function runAction(w: any, k: string): boolean {
   if (k.startsWith('scn:')) return lancerScenario(w, k);
@@ -437,7 +448,7 @@ export function Simulator({ action }: { action?: string }) {
       const w = frame.current?.contentWindow as any;
       let done = false;
       try {
-        done = !!w && runAction(w, k);
+        done = !!w && runAction(w, k); const m = k.match(/^go:([a-z0-9]+):.*:@([a-z]+)$/); if (done && m) allerEtape(w, m[1], m[2]);
       } catch (e) {
         console.warn('Action du cours non lancée', k, e);
         return;

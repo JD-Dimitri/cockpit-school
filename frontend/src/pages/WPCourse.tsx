@@ -2,6 +2,7 @@
 // les documents du pilote, avec des explications détaillées ; ajouter les cours de physique, mathématiques, etc. ; les cours PDF sont
 // plus lisibles ». Même présentation que le cours des calculs (feuilles blanches, chapitres, exemples, exercices, corrigés, impression PDF).
 import { useEffect } from 'react';
+import { SimChapitre } from './PlanVol';
 import type React from 'react';
 import DOMPurify from 'dompurify';
 
@@ -34,8 +35,8 @@ function B({ b }: { b: Block }) {
   return null;
 }
 
-export function WPCourse({ c }: { c: Course }) {
-  useEffect(() => { document.title = c.title + ' — Cockpit School'; window.scrollTo(0, 0); }, [c]);
+export function WPCourse({ c, ch: cible }: { c: Course; ch?: string }) {
+  useEffect(() => { document.title = c.title + ' — Cockpit School'; window.scrollTo(0, 0); if (cible) document.getElementById('c-' + cible)?.scrollIntoView(); }, [c, cible]);
   const go = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }); };
   let n = 0;
   return (
@@ -68,6 +69,7 @@ export function WPCourse({ c }: { c: Course }) {
                 <h2><span className="wp-n">Chapitre {n}</span> {ch.title}</h2>
                 {ch.intro ? <p className="wp-intro"><H s={ch.intro} /></p> : null}
                 {ch.blocks.map((b, j) => <B b={b} key={j} />)}
+                <SimChapitre chemin={[c.id, ch.id]} />
                 {ch.exercises && ch.exercises.length ? <div className="wp-train"><h4>Exercices</h4><ol>{ch.exercises.map((e, j) => <li key={j}><H s={e.q} /></li>)}</ol></div> : null}
                 {ch.exercises && ch.exercises.length ? (
                   <section className="wp-cor"><h3>Corrigés du chapitre</h3>

@@ -7,6 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, TYPES, ZONES, item, items, lieu, parPiece, type Ac, type Item } from '../cours/aeronef/donnees';
 import { ORIGINES } from '../cours/aeronef/origines';
 import { ECRANS, VOLS, volParcours, docs } from '../cours/aeronef/ordre';
+import { SimPhase } from './PlanVol';
 import { Structures } from '../cours/aeronef/Structures';
 import { Coupes } from '../cours/aeronef/Coupes';
 import { Visualisateur } from '../cours/aeronef/Visualisateur';
@@ -95,7 +96,7 @@ function Inverse({ a, dep }: { a: Ac; dep?: string }) {
           {p ? <><p>{a.pieces[p].d} <b>{R.length} commande{R.length > 1 ? 's' : ''} ou écran{R.length > 1 ? 's' : ''}.</b></p>
             {zs.some((n) => n < 6) && <Poste a={a} z={z} setZ={setZ} rouges={new Set(zs)} />}
             {zs.map((n) => <div key={n}><h3 className="ae-zt"><b>{n}</b> {ZONES[n]}</h3><Zone a={a} z={n} rouge={new Set(R.map((i) => i.id))} filtre={(i) => a.pans.find((q) => q.zone === n && q.n === i.pan)!.items.some((x) => R.includes(x))} choisir={(id) => { location.hash = `#/cours/aeronef/${a.id}/${n === 6 ? 'cabine' : 'equipements'}:${id}`; }} /></div>)}
-            {suite.length > 0 && <><h3>Combinaison, dans l'ordre d'un vol</h3><ol className="ae-comb">{suite.slice(0, 14).map((s, n) => <li key={n}><small>{s.f}</small> {s.e.geste}</li>)}</ol></>}</> : <p className="ae-vide">Aucune pièce choisie.</p>}
+            {suite.length > 0 && <><h3>Combinaison, dans l'ordre d'un vol</h3><ol className="ae-comb">{suite.slice(0, 14).map((s, n) => <li key={n}><small>{s.f}</small> {s.e.geste}</li>)}</ol><SimPhase nom={suite[0].f} /></>}</> : <p className="ae-vide">Aucune pièce choisie.</p>}
         </section>
       </div></>);
 }
@@ -127,7 +128,7 @@ function Ordre({ a, dep, dossier }: { a: Ac; dep?: number; dossier?: boolean }) 
       <p className="ae-vol"><b>{perso && dos ? 'Dossier de ton parcours' : "Vol d'exemple"}</b> : {perso && dos ? dos.n : `${VOLS[a.id].deN} → ${VOLS[a.id].aN}`} {dos && <button type="button" onClick={() => setPerso(!perso)}>{perso ? "Voir le vol d'exemple" : `Reprendre mon parcours (${dos.v.de} → ${dos.v.a})`}</button>}{!dos && <small> Pour avoir les valeurs d'un parcours, ouvre cette partie depuis sa salle de préparation.</small>}</p>
       {perso && !!dos?.maj?.length && <div className="ae-vol"><b>Modifié pendant ce vol</b><ul>{dos.maj.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <nav className="ae-ph-n" aria-label="Phases">{a.ordre.map((p, k) => <button key={k} type="button" aria-pressed={k === f} onClick={() => { setF(k); setN(0); }}><b>{k + 1}</b> {p.n}</button>)}</nav>
-      {ph.pq && <p className="ae-pq">{ph.pq}</p>}
+      {ph.pq && <p className="ae-pq">{ph.pq}</p>}<SimPhase nom={ph.n} />
       <div className="ae-geste"><button type="button" onClick={() => aller(-1)} aria-label="Geste précédent">←</button><p><small>Geste {n + 1} sur {ph.etapes.length} · {e.qui}</small><strong>{e.geste}</strong>{val && <em>{val[1]} : {val[2]}</em>}</p><button type="button" onClick={() => aller(1)} aria-label="Geste suivant">→</button></div>
       <div className="ae-duo ordre" ref={box}>
         <section className="ae-cadre"><h2><b>Poste</b> Zone {z} · {ZONES[z]}</h2>

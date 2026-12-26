@@ -37,7 +37,7 @@ with sync_playwright() as p:
                     g.wait_for_timeout(500)
                     if E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q[0])", q): break
                 t(E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q[0])", q), f"{a} : sa place sur le plan mène à lui {q}"); cap('0_suivi'); E("()=>__PS_QUI__.arret()")
-        E(vol); E("()=>setView('cab')"); g.wait_for_timeout(9000); [g.wait_for_timeout(1000) for _ in range(15) if not E("(q)=>!!__PS_QUI__.trouve({n:q.n,s:q.s,eq:true})||/aux commandes/.test(__PS_QUI__.msg||'')", pil)]; n = toucher('pax')
+        E(vol); E("()=>setView('cab')"); g.wait_for_timeout(9000); n = toucher('pax')
         if not n: print('     ', a, ': aucun passager dans le champ au départ de la vue cabine')
         if n and E('__PS_EMB__.pax().length') and E("__PS_QUI__.presents().some(p=>!p.eq)"):
             t(n and f.locator('#ps-qui h3').count() and f.locator('#ps-qui h3').inner_text() == n, f'{a} : toucher un passager affiche son nom ({n})'); cap('1_passager')
