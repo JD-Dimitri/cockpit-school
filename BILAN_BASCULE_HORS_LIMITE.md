@@ -37,12 +37,22 @@
 - **Tests** : `e2e_introduction` 56/56 puis 18/18 (libre) après retouches, `attitude.mjs` 30/30, `e2e_encre` 28/28, `e2e_poste777` 14/14, `e2e_thermique` : les 10 appareils passent (en plusieurs lancements), `e2e_jambes` : les 9 appareils à cabine passent (en plusieurs lancements) ; `e2e_enquete` : 19 contrôles passés, aucun échec, arrêté avant la fin (délai).
 - **Reste** : traduire les ateliers en grand et l'introduction ; fluidité sur téléphone non mesurée ; décisions A320 New York → Paris et fichier de 60 Mo dans l'historique.
 
+## Bilan du 26/12/2026, 22:19 → 00:10 (Europe/Paris) — GO_REALISTIC_FLEET : 777 validé, A320 reconstruit ; imbrications, cou, accueil
+
+- **Décision de l'auteur (22:19)** : le 777 est VALIDÉ visuellement ; appliquer la méthode à toute la flotte, dans l'ordre A320, A350, A330neo, Learjet 60, C172P, Rafale, R44, H125, S-76B, sans attendre de nouvelle directive. Chaque appareil reste soumis à validation humaine. Méthode et sources : `docs/pro/PHOTOTHEQUE_FLOTTE.md`. Registre : `docs/pro/REGISTRE_CONFORMITE_AERONEFS.md`.
+- **Outils communs** : `kitposte.ts` (sorti du 777, comportement identique : `e2e_poste777` 14/14). Registre des postes : `window.__PS_POSTES7__[appareil]`.
+- **A320** : `poste320.ts`, 372 commandes en volume dont 219 actives (192 sur 199 essayées changent un état en croisière), six vitres vues de dehors. Test `tests/e2e_postes.py`.
+- **Imbrications (22:47)** : (1) entrée : la porte de la passerelle est à 1,3 à 4 m du seuil en cabine, tous les arrivants étaient posés au même point ; (2) mains dans les dossiers : `C.dossier` dans `corps.ts` ; (3) valise qui restait seule quand son propriétaire touchait la caméra. Test `tests/e2e_imbrication.py` (A320, 777, A330 passent ; A350 non lancé).
+- **Son propre cou (22:50)** : peau de la tête et du cou non dessinée, col fermé, regard borné (`place.ts`).
+- **Accueil (23:17)** : `accueil.ts`. Porte avant ouverte sur le bout de la passerelle, un steward et deux hôtesses, siège annoncé, réponse par le nom avec allée, rang et côté. Sortie par la même porte. Test `tests/e2e_accueil.py` (A320, A330, A350, 777).
+- **Reste** : A350 (en cours), puis la suite de la flotte ; mode scientifique dans l'espace 3D des trajectoires (rien d'écrit) ; traduction des ateliers.
+
 ## Bilan du 26/12/2026, 20:20 → 21:20 (Europe/Paris) — ombres solaires, 777 : vitres extérieures et série de captures
 
 - **Décision de l'auteur (20:44)** : s'il valide le 777, refaire le même processus pour TOUS les aéronefs. Sinon, attendre l'intégration avec Blender. **Rien n'est validé à ce jour : ne pas étendre.**
 - **Ombres au sol** : `frontend/src/legacy-ext/ombres.ts` (`window.__PS_OMBRE__`), tous les parcours. Test `tests/e2e_ombres.py` : chaque point du sol est comparé à un rayon lancé vers le soleil, 4 439 points justes sur 4 440. Coût mesuré sans carte graphique : environ +20 % par image ; non mesuré sur téléphone. Limites : l'ombre se pose sur le sol, pas sur les murs ni sur les autres objets ; aucun arbre 3D n'existe (végétation des photos aériennes seulement).
 - **777 vu de dehors** : il n'avait qu'une vitre de chaque côté et pas de pare-brise de face. Six vitres posées sur la peau (`VITRES` dans `hublots.ts`), sondes du nez remises au contact [ESTIMÉ]. Les autres avions de ligne ont sans doute le même défaut (même méthode de dessin) : à traiter après validation.
-- **Captures** : `python3 tests/capture_777.py DOSSIER` (30 vues, 3 planches). La soute et le repos équipage n'existent pas en 3D : non capturés.
+- **Captures** : `python3 tests/capture_flotte.py DOSSIER` (30 vues, 3 planches). La soute et le repos équipage n'existent pas en 3D : non capturés.
 - **Test instable** : `e2e_exterieur3d`, « caméra cinéma Face » : délai fixe de 0,5 s, échoue parfois sur une machine lente (hors CI).
 - **Prochaine action** : mode scientifique (températures, vibrations, décibels, écoulement, forces) dans un onglet à côté de « Trajectoire 3D » de la boîte noire (`enquete.ts`, `ecran()`). Rien n'est écrit.
 

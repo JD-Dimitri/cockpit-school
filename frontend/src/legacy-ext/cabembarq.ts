@@ -89,11 +89,14 @@ window.__PS_CABIN_IN__ = function(w, from){ try { var K = cab(); if (!K || !w.g)
     if (!crew && !seat) return false;
     g.updateMatrixWorld(true); w.g.updateMatrixWorld(true);
     /* porte occupée : la personne attend sur la passerelle (ou au pied de l'escalier) au lieu d'apparaître dans quelqu'un */
-    { var C1 = K.C, hw1 = (C1.w || 3.6) / 2, q0 = w.g.getWorldPosition(new T.Vector3()); g.worldToLocal(q0); if (Math.abs(q0.x) > hw1 + 1.2 || q0.z < C1.zmin - 4 || q0.z > C1.zmax + 4) { q0.x = -hw1 + 0.25; q0.z = C1.zmin + 0.15; }
+    /* 26/12/2026 22:47 (auteur : « dans l'entrée de l'avion on voit des personnages imbriqués »). CAUSE RACINE : la place libre était cherchée au bout de la passerelle, puis la personne était posée ailleurs,
+       au seuil, sans nouveau contrôle : tout le monde arrivait au même point. Le contrôle porte maintenant sur le point exact où elle sera posée, et l'entrée ne reçoit que trois personnes à la fois. */
+    { var C1 = K.C, hw1 = (C1.w || 3.6) / 2, q0 = w.g.getWorldPosition(new T.Vector3()), AM0 = window.__PS_AMEN__; g.worldToLocal(q0); if (AM0 && (AM0.k !== ACK || !AM0.d || !AM0.d.bins)) AM0 = null; if (Math.abs(q0.x) > hw1 + 1.2 || q0.z < C1.zmin - 4 || q0.z > C1.zmax + 4) { q0.x = -hw1 + 0.25; q0.z = C1.zmin + 0.15; } if (AM0 && AM0.zPorte != null) q0.z = Math.max(AM0.zPorte - 0.1, Math.min(AM0.zPorte + 0.1, q0.z)); var dep = AM0 && window.__PS_ACCUEIL__ ? __PS_ACCUEIL__.depart() : null; if (dep) { q0.x = dep.x; q0.z = dep.z; } /* on arrive à pied par la passerelle, puis on passe la porte (accueil.ts) */
+      if (BD.W.filter(function(o){ return upright(o) && o.i <= 1 && o.ph === 'marche'; }).length > 2) return 'wait';
       for (var qi = 0; qi < BD.W.length; qi++) { var oq = BD.W[qi]; if (upright(oq) && Math.hypot(oq.x - q0.x, oq.z - q0.z) < MINP + 0.08) { SEP.door = (SEP.door || 0) + 1; return 'wait'; } } }
     g.attach(w.g); var x = w.g.position.x, z = w.g.position.z, fl = K.S2.floor, C0 = K.C, hw = (C0.w || 3.6) / 2, AMN = window.__PS_AMEN__; if (AMN && (AMN.k !== ACK || !AMN.d || !AMN.d.bins)) AMN = null;
     if (Math.abs(x) > hw + 1.2 || z < C0.zmin - 4 || z > C0.zmax + 4) { x = -hw + 0.25; z = C0.zmin + 0.15; } if (AMN && AMN.zPorte != null) z = Math.max(AMN.zPorte - 0.1, Math.min(AMN.zPorte + 0.1, z));   /* le couloir d'entrée, devant le rang 1 */   /* passerelle pas encore recalée : seuil de la porte avant gauche */
-    w.g.position.y = fl; w.g.rotation.set(0, w.g.rotation.y, 0);
+    if (dep) { x = dep.x; z = dep.z; w.g.rotation.y = Math.PI / 2; } w.g.position.y = fl; w.g.rotation.set(0, w.g.rotation.y, 0);
     var sd = hash(String(p.n) + '|' + (p.s || '')), h = w.g.userData.h, bag = null; w.g.children.forEach(function(c){ if (c.userData.bag) bag = c; });
     var pers = { spd: 0.85 + rnd(sd, 1) * 0.6, ts: 0.85 + rnd(sd, 2) * 0.3, wait: ['Idle_Loop', 'Idle_LookAround_Loop', 'Idle_TalkingPhone_Loop', 'Idle_FoldArms_Loop'][Math.floor(rnd(sd, 3) * 4)], stow: 1.8 + rnd(sd, 4) * 2.6, hes: rnd(sd, 5) < 0.35, greet: rnd(sd, 6) < 0.55, sway: 0.02 + rnd(sd, 7) * 0.05, ph: rnd(sd, 8) * 6 };
     if (/enfant|CHD/i.test(p.n || '')) { pers.spd = 1.35; pers.stow = 0; }
@@ -108,7 +111,7 @@ window.__PS_CABIN_IN__ = function(w, from){ try { var K = cab(); if (!K || !w.g)
 
 /* ---------- animation ---------- */
 function play(W, n, f){ if (W.h && n !== 'Idle_Loop') W.h.cote = null; if (n === 'Walk_Loop' && W.fige > 0.22) n = 'Idle_Loop';   /* 25/12 : on ne marche pas sur place ; immobile depuis 0,2 s = debout */ if (W.anim === n || !W.h) return; W.h.play(n, f == null ? 0.25 : f); W.anim = n; }
-function blocked(W, hx, hz){ for (var i = 0; i < BD.W.length; i++) { var o = BD.W[i]; if (o === W || o.ph === 'assis' || o.ph === 'assoit' || o.ph === 'glisse') continue; var dx = o.x - W.x, dz = o.z - W.z, a = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (a > 0.05 && a < 0.85 && l < 0.4) return o; } return null; }
+function blocked(W, hx, hz){ for (var i = 0; i < BD.W.length; i++) { var o = BD.W[i]; if (o === W || o.ph === 'assis' || o.ph === 'assoit' || o.ph === 'glisse' && Math.abs(o.x - W.x) > 0.4) continue; /* celui qui entre dans sa rangée est encore à moitié dans l'allée : on attend */ var dx = o.x - W.x, dz = o.z - W.z, a = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx); if (a > 0.05 && a < 0.85 && l < 0.4) return o; } return null; }
 /* ---------- entre les sièges (25/12/2026 11:26 et 11:29 : jambes et corps à travers les sièges) ----------
    CAUSE RACINE : pour gagner sa place, on marchait sur la ligne des assises (z du siège), donc dans les coussins et le dossier de devant.
    Maintenant : debout dans le dégagement devant le siège, face à l'avant, pas de côté ; puis on s'assoit sans bouger les pieds. */
@@ -172,7 +175,7 @@ function tick1(dt, now){ if (!BD.W.length && BINS.length) binTick(dt); if (BD.di
   binTick(dt); BD.W.forEach(function(W){ W.px = W.x; W.pz = W.z; }); BD.W = BD.W.filter(function(W){ var pr = W.per; W.t += dt; if (W.kind === 'voisin') return voisinTick(W, dt, K, fl); if (W.kind === 'sortant') return window.__PS_SORTIE__.pas(W, dt, K, fl);
     if (W.ph === 'marche') { var tg = W.P[W.i]; if (!tg) { W.ph = W.kind === 'pax' ? (pr.hes ? 'cherche' : (W.bag && pr.stow ? 'range' : 'glisse')) : 'fin'; W.t = 0; return true; }
       var dx = tg[0] - W.x, dz = tg[1] - W.z, d = Math.hypot(dx, dz); W.dz = Math.abs(dz) > 0.05 ? Math.sign(dz) : W.dz;
-      var bl = d > 0.01 ? blocked(W, dx / d, dz / d) : null;
+      var bl = d > 0.01 ? blocked(W, dx / d, dz / d) : null; if (!bl && window.__PS_ACCUEIL__ && __PS_ACCUEIL__.tient(W, dt)) bl = W;
       if (W.shoveT > 0) { W.shoveT -= dt; play(W, 'Walk_Loop'); if (W.h.dir) W.h.dir(-1); }
       else if (bl) { W.wait += dt; play(W, W.wait > 1.5 ? pr.wait : 'Idle_Loop'); if (pr.greet && !W.greeted && W.wait > 0.5 && W.wait < 0.6) { /* coup d'œil au voisin */ } }
       else { W.wait = 0; var v = pr.spd * (W.i === 1 ? 0.8 : 1), st = Math.min(d, v * dt); if (d > 0.01) { if (W.ia != null && W.i === W.P.length - 1) { suitAllee(W, tg[1], st); } else { W.x += dx / d * st; W.z += dz / d * st; W.yaw = Math.atan2(dx, dz); } } play(W, 'Walk_Loop'); if (W.h && W.h.dir) W.h.dir(1); if (d < 0.02) W.i++; }
@@ -254,7 +257,10 @@ function freeAt(o, x, z, A, skip){ for (var j = 0; j < A.length; j++) { var q = 
 function shove(o, by, need, dt, A, depth){ if (o.ph !== 'marche' || depth > 4) return false; var sg = Math.sign(o.z - by.z) || -(o.dz || 1), st = Math.min(need + 0.01, 0.6 * dt), nz = o.z + sg * st;
   if (!freeAt(o, o.x, nz, A, by)) { var q = null; for (var j = 0; j < A.length; j++) { var c = A[j]; if (c !== o && c !== by && Math.hypot(o.x - c.x, nz - c.z) < lim(o, c)) { q = c; break; } } if (!q || !shove(q, o, st, dt, A, depth + 1) || !freeAt(o, o.x, nz, A, by)) return false; }
   o.z = nz; o.shoveT = 0.35; if (o.g) o.g.position.z = nz; SEP.shoved++; return true; }
-function sep(dt){ var A = BD.W.filter(upright); if (A.length < 2) return;
+/* deux corps déjà l'un dans l'autre (reprise après une pause, changement de vue) : le second recule sur son propre chemin jusqu'à ce que la place soit libre */
+function ecarter(A, dt){ for (var i = 0; i < A.length; i++) for (var j = i + 1; j < A.length; j++) { var a = A[i], b = A[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz), m = lim(a, b) - 0.03; if (d >= m) continue; var q = b.ph === 'marche' || a.ph !== 'marche' ? b : a, o = q === b ? a : b, P0 = q.P && q.P[Math.max(0, (q.i || 1) - 1)], ux, uz, l; if (P0 && (l = Math.hypot(P0[0] - q.x, P0[1] - q.z)) > 0.05) { ux = (P0[0] - q.x) / l; uz = (P0[1] - q.z) / l; } else { ux = q.i <= 1 ? -1 : 0; uz = q.i <= 1 ? 0 : (q.z - o.z || 1) > 0 ? 1 : -1; } var st = Math.min(m - d + 0.01, 0.9 * dt); q.x += ux * st; q.z += uz * st; q.px = q.x; q.pz = q.z; SEP.ecart = (SEP.ecart || 0) + 1; } }
+BD.debout = function(){ return BD.W.filter(upright); };
+function sep(dt){ var A = BD.W.filter(upright); if (A.length < 2) return; ecarter(A, dt);
   for (var it = 0; it < 2; it++) A.forEach(function(W){ if (W.px == null || (W.x === W.px && W.z === W.pz)) return;
     for (var j = 0; j < A.length; j++) { var o = A[j]; if (o === W) continue; var m = lim(W, o), dn = Math.hypot(W.x - o.x, W.z - o.z), d0 = Math.hypot(W.px - o.x, W.pz - o.z); if (dn >= m || dn >= d0 - 1e-4) continue;
       if (W.ph !== 'marche' && o.ph === 'marche') { shove(o, W, m - dn, dt, A, 0); dn = Math.hypot(W.x - o.x, W.z - o.z); if (dn >= m || dn >= d0 - 1e-4) continue; }

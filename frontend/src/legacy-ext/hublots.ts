@@ -67,7 +67,9 @@ const EXT = String.raw`(function(){
   }
 
   /* Vitres du poste vues de dehors : chaque vitre = quatre coins [azimut depuis l'avant (degrés), hauteur (m)] : bas avant, bas arrière, haut arrière, haut avant ; projetés sur la peau depuis l'axe de l'avion au point zc. [ESTIMÉ, d'après la vue de face et de profil du 777] */
-  var VITRES = { b777: { zc: -32.7, v: [[[1.6, 1.5], [33, 1.44], [40, 2.28], [2.4, 2.4]], [[36, 1.43], [62, 1.4], [66, 2.16], [43, 2.26]], [[65, 1.42], [84, 1.56], [83, 2.02], [69, 2.13]]] } };
+  var VITRES = { b777: { zc: -32.7, v: [[[1.6, 1.5], [33, 1.44], [40, 2.28], [2.4, 2.4]], [[36, 1.43], [62, 1.4], [66, 2.16], [43, 2.26]], [[65, 1.42], [84, 1.56], [83, 2.02], [69, 2.13]]] },
+    /* A320 : pare-brise plus droit, glace latérale coulissante, dernière vitre au coin arrière coupé */
+    a320: { zc: -15.9, v: [[[1.8, 1.0], [35, 0.95], [41, 1.62], [2.6, 1.72]], [[38, 0.94], [66, 0.92], [69, 1.52], [44, 1.6]], [[69, 0.93], [93, 1.02], [88, 1.34], [72, 1.5]]] } };
   function vitres(geo, C){ var P = geo.attributes.position, seg = 0, z0 = P.getZ(0); while (seg < P.count && Math.abs(P.getZ(seg) - z0) < 1e-6) seg++; var N = Math.floor(P.count / seg), A = []; if (seg < 9 || N < 4) return null; for (var i = 0; i < N; i++) { var w = 0, hi = -1e9, lo = 1e9; for (var j = 0; j < seg; j++) { var k = i * seg + j; w = Math.max(w, Math.abs(P.getX(k))); hi = Math.max(hi, P.getY(k)); lo = Math.min(lo, P.getY(k)); } A.push([P.getZ(i * seg), w, (hi - lo) / 2, (hi + lo) / 2]); }
     var dans = function(x, y, z){ for (var i = 1; i < A.length; i++) if (z <= A[i][0]) { var a = A[i - 1], b = A[i], f = (z - a[0]) / ((b[0] - a[0]) || 1), w = a[1] + (b[1] - a[1]) * f, h = a[2] + (b[2] - a[2]) * f, yc = a[3] + (b[3] - a[3]) * f; return f >= 0 && Math.pow(x / w, 2) + Math.pow((y - yc) / h, 2) < 1; } return false; };
     var pt = function(az, y, e){ var s = Math.sin(az * D2R), c = -Math.cos(az * D2R), a = 0, b = 8; for (var i = 0; i < 26; i++) { var m = (a + b) / 2; if (dans(s * m, y, C.zc + c * m)) a = m; else b = m; } a += e; return [s * a, y, C.zc + c * a]; };

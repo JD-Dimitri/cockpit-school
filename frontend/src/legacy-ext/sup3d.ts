@@ -91,7 +91,7 @@ export const SUP3D_EXT = String.raw`(function(){
     function boite(o){ if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); return tmpB.copy(o.geometry.boundingBox).applyMatrix4(mm.multiplyMatrices(inv, o.matrixWorld)); }
     var top = -1e9, pres = 1e9, ecr = scr.map(function(S){ return S.m; }); ecr.forEach(function(m){ if (!m || !m.geometry) return; m.updateWorldMatrix(true, false); boite(m).getCenter(tmpV); top = Math.max(top, tmpB.max.y); pres = Math.min(pres, cam.z - tmpV.z); });
     CK3D.G.traverse(function(o){ if (!o.isMesh || !o.visible || !o.geometry || ecr.indexOf(o) >= 0) return;
-      if (o.name === 'fond_casquette' || /^poste_glb/.test((o.parent && o.parent.name) || '')) return;   /* cette règle effaçait boutons, molettes et fenêtres du panneau de pilote automatique */
+      if (o.userData.garde7 || o.name === 'fond_casquette' || /^poste_glb/.test((o.parent && o.parent.name) || '')) return;   /* cette règle effaçait boutons, molettes et fenêtres du panneau de pilote automatique */
       if (boite(o).isEmpty()) return; tmpB.getCenter(tmpV); var dz = cam.z - tmpV.z, dx = tmpV.x - cam.x, dist = Math.hypot(dx, dz);
       if (tmpB.max.y <= top + (dz > pres - 0.12 ? 0.4 : 0.03) && dz > 0 && dz < pres + 0.12 && dist < 1.6 && Math.abs(dx) < 1.1 && !(o.material && o.material.userData && o.material.userData.emis)) { o.visible = false; hid.push(o); }
     });

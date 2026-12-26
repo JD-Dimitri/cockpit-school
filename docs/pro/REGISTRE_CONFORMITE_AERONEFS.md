@@ -3,6 +3,17 @@
 Statuts : NON COMMENCÉ · DOCUMENTÉ · MODÉLISÉ · INTERACTIF · TESTÉ · VALIDATION VISUELLE EN ATTENTE · VALIDÉ · BLOQUÉ · NON APPLICABLE.
 Le pourcentage de développement et le pourcentage de validation ne sont jamais confondus. État au 23/12/2026.
 
+## GO_REALISTIC_FLEET : avancement au 26/12/2026 (estimations de l'auteur du code, à confirmer par revue humaine)
+
+| Appareil | Documentation | Photothèque | Cockpit | Extérieur | Cabine | Matériaux | Éclairage | Interactivité | Tests | Validation humaine | Statut |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Boeing 777-300ER | 60 % | 40 % | 80 % | 55 % | 55 % | 60 % | 65 % | 70 % | 85 % | 100 % (visuel, 26/12) | VALIDÉ (visuel) |
+| Airbus A320-200 | 60 % | 35 % | 80 % | 50 % | 55 % | 60 % | 65 % | 80 % | 85 % | 0 % | VALIDATION VISUELLE EN ATTENTE |
+| Airbus A350-900 | 20 % | 20 % | 15 % | 30 % | 50 % | 20 % | 30 % | 30 % | 20 % | 0 % | EN COURS |
+| A330-900neo, Learjet 60, C172P, Rafale, R44, H125, S-76B | 15 % | 15 % | 15 % | 30 % | 40 % | 20 % | 30 % | 30 % | 20 % | 0 % | NON COMMENCÉ |
+
+Écarts connus de l'A320 : cotes [ESTIMÉ] ; extérieur repris seulement pour les vitres du poste et les sondes ; panneau plafond arrière simplifié ; la photo de référence n° 2 (OE-LMC) porte des instruments de secours à aiguilles, la variante retenue est celle à ISIS (photo n° 1) ; 153 commandes gardent leur position sans effet simulé ou sont visuelles.
+
 ## Flotte du dépôt (10 appareils, inventaire du moteur chargé)
 
 | Appareil (clé) | Variante retenue | Photos de référence présentes | Géométrie cockpit | Géométrie extérieure | Statut global |

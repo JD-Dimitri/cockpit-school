@@ -144,7 +144,9 @@ var MAXW = (window.__PS_HUMAN__ && __PS_HUMAN__.LOWMEM) || (navigator.deviceMemo
    seulement de l'heure d'arrivée ; chacun reste à QGAP m au moins derrière celui qui le précède (même sens), ne recule jamais, et
    s'arrête au seuil tant que la porte de la cabine est occupée (__PS_CABIN_IN__ répond « wait »). Arrêté, il joue l'attente, pas la marche. */
 var QGAP = 0.8;
-function queueS(w, sT, last){ if (w.capS != null) sT = Math.min(sT, w.capS); if (last != null) sT = Math.min(sT, last - QGAP); if (w.sq != null && sT < w.sq) sT = w.sq; var held = w.sq != null && sT - w.sq < 0.002 && sT > 0; w.sq = sT;
+/* seuil occupé par quelqu'un de la cabine : la file s'arrête 60 cm avant, au lieu d'entrer dans cette personne */
+function seuil(){ var P = B.path; if (!P || !B.geo) return null; if (B.sdP !== P) { B.sdP = P; B.sd = null; var L = plen(P); for (var s = 0; s < L; s += 0.05) if (along(P, s).p[0] > -B.geo.R + 0.6) { B.sd = s; break; } } if (B.sd == null) return null; var BD = window.__PS_BOARDING__, C = window.CABIN && CABIN.cam && CABIN.cam(), hw = ((C && C.w) || 3.6) / 2; return BD && BD.debout && BD.debout().some(function(o){ return o.i <= 1 && o.x < -hw + 1.0; }) ? B.sd - 0.6 : null; }
+function queueS(w, sT, last){ if (!w.out) { var sl = seuil(); if (sl != null && (w.sq == null || w.sq <= sl + 0.02)) sT = Math.min(sT, sl); } if (w.capS != null) sT = Math.min(sT, w.capS); if (last != null) sT = Math.min(sT, last - QGAP); if (w.sq != null && sT < w.sq) sT = w.sq; var held = w.sq != null && sT - w.sq < 0.002 && sT > 0; w.sq = sT;
   var h = w.g && w.g.userData.h; if (h) { var want = held ? 'Idle_Loop' : (w.crew ? 'Walk_Formal_Loop' : 'Walk_Loop'); if (w.qa !== want) { h.play(want, 0.25); w.qa = want; } } return sT; }
 function board(k, L, gap, walk){ if (!ok()) { groundBoard(k, L, gap, walk); return 0; } clearWalk(); if (!B.g || B.ac !== ACK) build(); B.want = 1; var t0 = performance.now(), V = 1.35;
   /* 08/12/2026 (cap_ec : « pilotes absents de la passerelle ») : les premiers marcheurs (commandant, copilote) partaient déjà au milieu ou

@@ -636,7 +636,7 @@ TRAJETS = [
   (F, E, 'qui_p', 'son nom et son siège', "Sa ligne est surlignée dans le document.", None),
   (E, F, 'qui_v', 'une place du plan', "Dans l'autre sens, on part de la place et on cherche la personne.", None),
   (F, E, 'qui_v', 'la caméra devant elle', "La vue se place face à la personne, où qu'elle soit.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'poste777', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'accueil', 'poste777', 'kitposte', 'poste320', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),
