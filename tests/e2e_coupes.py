@@ -25,11 +25,16 @@ with sync_playwright() as p:
                     if g.locator('.cx-c.ote').count() != j or not g.locator('.cx-fiche h3').inner_text().startswith(f'Couche {j} : '): mal.append(f'oignon {i} {j}')
                     if j < L - 1: g.get_by_role('button', name='Retirer la couche').click()
                 if CAP and i == 0: g.get_by_role('button', name='Remettre').click(click_count=1); g.get_by_role('button', name='Remettre').click(); g.get_by_role('button', name='Remettre').click(); g.locator('.cx').screenshot(path=f'{CAP}/cp_{w}_{a}_oignon.png')
-            g.goto('about:blank'); g.goto(f'{U}#/cours/aeronef/{a}/coupes:scanner'); g.wait_for_selector('.cx-cur'); s = set()
+            g.goto('about:blank'); g.goto(f'{U}#/cours/aeronef/{a}/coupes:scanner'); g.wait_for_selector('.cx-cur'); s = set(); ded = set()
             for q in range(60):
                 s |= {x.split('. ', 1)[1] for x in g.locator('.cx-tr .ae-puces button').all_inner_texts()}
+                for x in range(g.locator('.cx-tr .cx-liste, .cx-tr .ae-puces button').count() and g.locator('.cx-tr > div:not(.st-ded) .ae-puces button').count()):
+                    g.locator('.cx-tr > div .ae-puces button').nth(x).click(); ded |= set(g.locator('.st-ded h3').all_inner_texts())
+                    if CAP and 'À l\'intérieur : Toilettes' in ded and not os.path.exists(f'{CAP}/dw_{w}_{a}.png'): g.locator('.cx').screenshot(path=f'{CAP}/dw_{w}_{a}.png')
                 if CAP and q == 9: g.locator('.cx').screenshot(path=f'{CAP}/cp_{w}_{a}_scanner.png')
                 g.get_by_role('button', name='Tranche suivante').click()
+            att = {'ligne': {'Cuisine (galley)', 'Toilettes', 'Siège passager'}, 'autre': set()}['ligne' if a in ('a320', 'a330', 'a350', 'b777') else 'autre'] | ({'Repos de l\'équipage'} if a in ('a330', 'a350', 'b777') else set())
+            t({'À l\'intérieur : ' + x for x in att} <= ded and ded, f'{w} px, {a} : scanner, détail de {len(ded)} éléments {sorted(x[16:] for x in ded)}')
             t(not mal and z > 15 and k > 20 and len(s) >= 8, f'{w} px, {a} : {z} zones, {nO} objets, {k} couches, {len(s)} éléments vus au scanner {mal[:3]}'); t(g.evaluate('document.documentElement.scrollWidth<=innerWidth+1'), f'{w} px, {a} : pas de débordement')
         t(not er, f'{w} px : aucune erreur {er[:1]}'); c.close()
     b.close()

@@ -37,7 +37,7 @@ with sync_playwright() as p:
                     g.wait_for_timeout(500)
                     if E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q[0])", q): break
                 t(E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q[0])", q), f"{a} : sa place sur le plan mène à lui {q}"); cap('0_suivi'); E("()=>__PS_QUI__.arret()")
-        E(vol); E("()=>setView('cab')"); g.wait_for_timeout(9000); n = toucher('pax')
+        E(vol); E("()=>setView('cab')"); g.wait_for_timeout(9000); [g.wait_for_timeout(1000) for _ in range(15) if not E("(q)=>!!__PS_QUI__.trouve({n:q.n,s:q.s,eq:true})||/aux commandes/.test(__PS_QUI__.msg||'')", pil)]; n = toucher('pax')
         if not n: print('     ', a, ': aucun passager dans le champ au départ de la vue cabine')
         if n and E('__PS_EMB__.pax().length') and E("__PS_QUI__.presents().some(p=>!p.eq)"):
             t(n and f.locator('#ps-qui h3').count() and f.locator('#ps-qui h3').inner_text() == n, f'{a} : toucher un passager affiche son nom ({n})'); cap('1_passager')
@@ -48,8 +48,8 @@ with sync_playwright() as p:
                 E("(q)=>document.querySelector(`#ps-seatmap [data-s=\"${q.s}\"]`).dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}))", q); g.wait_for_timeout(2500); t(E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q.n)", q) and f.locator('#ps-quiv').count() == 1, f"{a} : toucher une place mène à la personne ({q['n']}, {q['s']})"); cap('3_vue'); E("()=>__PS_QUI__.arret()")
         else: print('     ', a, ': aucun passager au manifeste ou en cabine')
         E("()=>{ const o=document.getElementById('ps-qui'); if(o) o.remove(); const w=document.getElementById('ps-seatmap'); if(w) w.remove(); }")
-        r = E("()=>{ const L=__PS_EMB__.crew(); return L.map(p=>[p.n,p.s]); }"); pil = E("()=>{ const L=__PS_EMB__.crew(); return L.find(p=>/copilote|opl/i.test(p.s))||L[0]; }"); E("(q)=>__PS_QUI__.aller({n:q.n,s:q.s,eq:true})", pil); g.wait_for_timeout(9000)
-        if not E("(q)=>!!__PS_QUI__.trouve({n:q.n,s:q.s,eq:true})", pil): t(E("()=>/aux commandes/.test(document.body.innerText)"), f"{a} : pilote non dessiné ({pil['n']}) : l'élève est prévenu que c'est sa place")
+        r = E("()=>{ const L=__PS_EMB__.crew(); return L.map(p=>[p.n,p.s]); }"); pil = E("()=>{ const L=__PS_EMB__.crew(); return L.find(p=>/copilote|opl/i.test(p.s))||L[0]; }"); E("(q)=>__PS_QUI__.aller({n:q.n,s:q.s,eq:true})", pil); g.wait_for_timeout(9000); [g.wait_for_timeout(1000) for _ in range(15) if not E("(q)=>!!__PS_QUI__.trouve({n:q.n,s:q.s,eq:true})||/aux commandes/.test(__PS_QUI__.msg||'')", pil)]
+        if not E("(q)=>!!__PS_QUI__.trouve({n:q.n,s:q.s,eq:true})", pil): t(E("()=>/aux commandes/.test(__PS_QUI__.msg||'')"), f"{a} : pilote non dessiné ({pil['n']}) : l'élève est prévenu que c'est sa place")
         elif E("()=>!!(__PS_POSTE_CREW__.art&&(__PS_POSTE_CREW__.art.fo||__PS_POSTE_CREW__.art.cap))"): t(E("(q)=>!!(__PS_QUI__.f&&__PS_QUI__.f.q&&__PS_QUI__.f.q.n===q.n)", pil), f"{a} : l'équipage aussi ({pil['n']}, {pil['s']})"); cap('4_equipage')
         else: print('     ', a, ': pas de second pilote visible au poste')
         E("()=>__PS_QUI__.arret()"); E("(q)=>__PS_QUI__.plan({n:q.n,s:q.s,eq:true})", pil); g.wait_for_timeout(400); t(f.locator('.ps-qui-d tr.s').count() == 1 and f.locator('.ps-qe,.ps-qp').count() >= min(1, len(r)), f'{a} : document et plan de l\'équipage ({len(r)} membres)'); cap('5_plan_equipage')

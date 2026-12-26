@@ -1,6 +1,7 @@
 // Coupes, couches en oignon et scanner (26/12/2026). Une zone touchée s'allume et ouvre sa fiche ; les puces servent quand la zone est trop petite pour le doigt.
 import { useEffect, useState } from 'react';
 import { VUES, contour, coupe, objets, tranche, type Objet, type Z } from './coupesDonnees';
+import { Dedans } from './Structures';
 import type { Ac } from './donnees';
 
 const COUL = ['#2f5f86', '#7a4a21', '#2f6b4c', '#6b3d73', '#7a2f35', '#4c5a2a', '#35507a', '#7a6426'];
@@ -61,7 +62,7 @@ function Scanner({ a }: { a: Ac }) {
     <label className="cx-cur">Position : {Math.round(((x - x0) / (x1 - x0)) * 100)} % de la longueur<input type="range" min={x0} max={x1} value={x} onChange={(e) => setX(+e.target.value)} /></label>
     <p className="ae-pager"><button type="button" onClick={() => saut(-1)}>← Tranche précédente</button><span>nez → queue</span><button type="button" onClick={() => saut(1)}>Tranche suivante →</button></p>
     {L.length ? <div className="cx-tr"><svg className="cx-coupe" viewBox="0 0 300 300" role="img" aria-label={`Tranche : ${L.map((q) => q.n).join(', ')}`}><defs><clipPath id="cx-rond"><circle cx="150" cy="150" r="138" /></clipPath></defs><g clipPath="url(#cx-rond)">{L.map((q, i) => <g key={q.id} className={'cx-z' + (z?.id === q.id ? ' sel' : '')} onClick={() => setS(q.id)}><rect x="8" y={19 + i * haut} width="284" height={haut - 3} fill={COUL[i % COUL.length]} /><text x="150" y={19 + i * haut + haut / 2 + 7} fontSize="22" textAnchor="middle">{i + 1}</text></g>)}</g><circle className="cx-corps vide" cx="150" cy="150" r="138" /></svg>
-      <div><div className="ae-puces">{L.map((q, i) => <button key={q.id} type="button" aria-pressed={z?.id === q.id} onClick={() => setS(q.id)}>{i + 1}. {q.n}</button>)}</div><Fiche z={z} /></div></div> : <p className="ae-vide">Rien de décrit à cet endroit précis : passe à la tranche suivante.</p>}</>;
+      <div><div className="ae-puces">{L.map((q, i) => <button key={q.id} type="button" aria-pressed={z?.id === q.id} onClick={() => setS(q.id)}>{i + 1}. {q.n}</button>)}</div><Fiche z={z} /></div>{z && <Dedans a={a} zone={z.n} />}</div> : <p className="ae-vide">Rien de décrit à cet endroit précis : passe à la tranche suivante.</p>}</>;
 }
 export function Coupes({ a, dep, quoi }: { a: Ac; dep?: string; quoi?: string }) {
   const V: [string, string][] = [...VUES, ['oignon', 'Couches en oignon'], ['scanner', 'Scanner, du nez à la queue']], [v, setV] = useState(V.some((x) => x[0] === dep) ? dep! : 'milieu');

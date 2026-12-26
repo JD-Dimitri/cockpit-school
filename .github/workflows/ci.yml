@@ -38,6 +38,8 @@ jobs:
         run: node tests/aeronef_donnees.mjs
       - name: Histoire (accidents et incidents, totaux, pays, vie privée)
         run: node tests/histoire_accidents.mjs
+      - name: Modèle éclaté 3D (chaque pièce a sa forme)
+        run: node tests/modele3d.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium

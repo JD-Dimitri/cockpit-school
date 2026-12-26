@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 14:30 → 16:00 (Europe/Paris) — chapitre STRUCTURES : matériaux, modèle éclaté 3D, accidents liés aux matériaux
+
+- **Demandes de l'auteur** (14:29 à 14:55) : chapitre dans cet ordre : 1. liste des matériaux partie par partie (dehors, dedans, électrique) ; 2. modèle éclaté : appareil entier → toucher une partie → structure → pièces, avec six vues ; 3. incidents et accidents liés aux matériaux. Pour les 10 appareils.
+- **Modèle 3D** (`cours/aeronef/modele3d.ts`, `Eclate3D.tsx`) : dessiné par le code, 347 à 1 388 formes par appareil ; trois niveaux, six vues et rotation, curseur, numéros, couleurs par pièce, nature ou matériau. Repli en dessin 2D sans WebGL. Une pièce ajoutée dans `structuresDonnees.ts` doit recevoir sa forme : `tests/modele3d.mjs` (31/31, dans la CI) le contrôle.
+- **Matériaux** (`Materiaux.tsx`, codes dans `structuresDonnees.ts`) : matériau, nature, visible ou caché pour chaque pièce. [À CONFIRMER] tant que la source du constructeur n'est pas lue.
+- **Accidents** (`materiauxCas.ts`) : 22 cas, source officielle liée (un seul par source secondaire : Sichuan 8633). Rafale : aucun cas public retrouvé, c'est écrit.
+- **Scanner** (`Coupes.tsx`) : la zone touchée montre l'intérieur de la cuisine, des WC, du repos, des sièges et des systèmes.
+- **Limites** : formes simplifiées, nombre de couples, nervures et étages indicatif ; visserie par type, pas une à une.
+
 ## Bilan du 26/12/2026, 12:40 → 14:30 (Europe/Paris) — Histoire complète, clic sur une personne, documents par parcours, coupes
 
 - **Histoire** (`tools/histoire/accidents.py`, `pages/HistoireAccidents.tsx`, `data/accidents-*.json`) : 180 639 événements du NTSB (1962 à 2026, domaine public) et 2 544 de Wikidata (CC0), un fichier par année chargé à la demande ; filtres, recherche, 31 décisions reliées aux équipements dans les deux sens. Aucun nom de personne ; exploitant seulement en transport commercial. Aucune liste mondiale complète n'est libre de droits.

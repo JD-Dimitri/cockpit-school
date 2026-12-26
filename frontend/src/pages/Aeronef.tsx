@@ -7,11 +7,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, TYPES, ZONES, item, items, lieu, parPiece, type Ac, type Item } from '../cours/aeronef/donnees';
 import { ORIGINES } from '../cours/aeronef/origines';
 import { ECRANS, VOLS, volParcours, docs } from '../cours/aeronef/ordre';
+import { Structures } from '../cours/aeronef/Structures';
 import { Coupes } from '../cours/aeronef/Coupes';
 import { Visualisateur } from '../cours/aeronef/Visualisateur';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 
-const MODES: [string, string][] = [['vues', 'Vues de l\'appareil'], ['equipements', 'Partie 1 · Poste de pilotage'], ['inverse', 'De la pièce au bouton'], ['cabine', 'Partie 2 · Cabine'], ['coupes', 'Coupes, couches et scanner'], ['ordre', 'Dans l\'ordre réel']];
+const MODES: [string, string][] = [['vues', 'Vues de l\'appareil'], ['equipements', 'Partie 1 · Poste de pilotage'], ['inverse', 'De la pièce au bouton'], ['cabine', 'Partie 2 · Cabine'], ['coupes', 'Coupes, couches et scanner'], ['structures', 'Structures, vue éclatée'], ['ordre', 'Dans l\'ordre réel']];
 const cle = (a: string) => 'cs-aeronef-' + a;
 const lus = (a: string): string[] => { try { return JSON.parse(localStorage.getItem(cle(a)) || '[]'); } catch { return []; } };
 
@@ -153,6 +154,6 @@ export function Aeronef({ ac, mode }: { ac?: string; mode?: string }) {
   return (
     <section className="page ae" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/aeronef">Présentation générale</a> › {a.n}</p><h1>{a.n}</h1>
       <nav className="ae-m" aria-label="Parties du cours">{MODES.map(([k, t]) => <a key={k} href={`#/cours/aeronef/${a.id}/${k}`} aria-current={m === k ? 'page' : undefined}>{t}</a>)}</nav>
-      {m === 'equipements' ? <Equipements key={'e' + dep} a={a} zones={[1, 2, 3, 4, 5].filter((z) => a.pans.some((p) => p.zone === z))} dep={dep} /> : m === 'inverse' ? <Inverse key={'i' + dep} a={a} dep={dep} /> : m === 'cabine' ? <Equipements key={'c' + dep} a={a} zones={[6]} dep={dep} /> : m === 'coupes' ? <Coupes key={'x' + dep + src} a={a} dep={dep} quoi={src} /> : m === 'ordre' ? <Ordre key={'o' + src} a={a} dep={+(dep || 0)} dossier={src === 'dossier'} /> : <Vues a={a} />}
+      {m === 'equipements' ? <Equipements key={'e' + dep} a={a} zones={[1, 2, 3, 4, 5].filter((z) => a.pans.some((p) => p.zone === z))} dep={dep} /> : m === 'inverse' ? <Inverse key={'i' + dep} a={a} dep={dep} /> : m === 'cabine' ? <Equipements key={'c' + dep} a={a} zones={[6]} dep={dep} /> : m === 'coupes' ? <Coupes key={'x' + dep + src} a={a} dep={dep} quoi={src} /> : m === 'structures' ? <Structures key={'s' + dep} a={a} dep={dep} /> : m === 'ordre' ? <Ordre key={'o' + src} a={a} dep={+(dep || 0)} dossier={src === 'dossier'} /> : <Vues a={a} />}
     </section>);
 }
