@@ -23,7 +23,7 @@ with sync_playwright() as p:
                 if i: g.get_by_role('button', name='Étape suivante').click()
                 g.wait_for_timeout(60); tt.add(g.locator('.at-pas strong').inner_text())
                 if i in (0, M // 2, M - 1): g.evaluate('()=>__AT3D__.avancer(0.5)'); g.wait_for_timeout(500); T.append(teintes())
-            et = g.evaluate('()=>__AT3D__.etat().etiq'); g.locator('.at-det summary', has_text='Toutes les pièces').click(); g.locator('.at-pcs button').first.click(); f = g.locator('.at-fiche').count()
+            et = g.evaluate('()=>__AT3D__.etat().etiq'); g.locator('.at-det summary', has_text='Toutes les pièces').click(); g.locator('.at-pcs button').first.click(); f = g.locator('aside.at-fiche').count()
             ok(len(tt) == M and min(T) >= 12 and et > 0 and f == 1, f'{a} : {ch}, {M} étapes, image dessinée, étiquettes, fiche', (len(tt), M, T, et, f))
         va(f'{a}/souffle'); g.wait_for_timeout(200); prete(); g.locator('.at-go').click(); g.wait_for_timeout(1500); g.evaluate('()=>__AT3D__.avancer(3)'); g.wait_for_timeout(500); r = g.locator('.at-res').inner_text(); ok(('Déplacé' in r) == (a in REAC), f'{a} : souffle, voiture ' + ('projetée' if a in REAC else 'qui reste en place'), r)
     g.locator('button', has_text='Personne debout').click(); ok('Personne' in g.locator('.at-res').inner_text(), 'souffle : changer d\'objet')

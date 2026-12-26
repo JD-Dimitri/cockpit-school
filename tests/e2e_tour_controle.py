@@ -32,6 +32,7 @@ with sync_playwright() as p:
             g.wait_for_timeout(500)
         d = E("()=>{ const r=DOCS.D.maj.gen(DOCS.ctx()); return [String(r.html).replace(/<[^>]+>/g,' '), __PS_TOURC__.der, __PS_TOURC__.err, document.getElementById('ps-tc').innerText]; }")
         t(d[1] and n in d[0] and d[0].count("Le contrôle informe l'équipage") >= 2, f"{a} : imprévu puis incident ({m}), le contrôle informe l'équipage, inscrit dans la fiche"); t('Terrain le plus proche' in d[1]['ctl'] and 'km' in d[1]['ctl'] and 'NaN' not in d[0] + d[3] and 'undefined' not in d[0] + d[3], f"{a} : {d[1]['ctl'][:150]}")
+        t(E("()=>![...document.querySelectorAll('body *')].some(e=>e.children.length===0||/Commandant/.test(e.textContent)&&e.textContent.length<400?/Commandant[^:]*: ?« Mayday reçu/.test(e.textContent):false)"), f"{a} : l'équipage ne répète pas la phrase du contrôle à son compte")
         t(('passagers' in d[0].lower()) == (a != 'rafale') or a == 'rafale', f"{a} : {'l équipage informe les passagers' if a != 'rafale' else 'pilote seul'}"); 
         if CAP and a in ('a350', 'h125'): g.screenshot(path=f'{CAP}/tour_{a}_incident.png')
         t(not d[2] and not er, f'{a} : aucune erreur {d[2]} {er[:1]}'); c.close()

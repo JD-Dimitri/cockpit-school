@@ -231,7 +231,7 @@ function shortAtc(t){ t = String(t || '').replace(/^SIMU \d+, /, '').replace(/^F
 var log1 = window.atcLog;
 window.atcLog = function(who, st, en, fr){
   log1.apply(this, arguments);
-  try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
+  try { if (who !== 'ATC' || window.__PS_TOURC_NOTE__ || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
     var s = shortAtc(en), f = shortAtc(fr || '');
     /* 26/12/2026 : un accusé de réception ou une information du contrôle n'est pas une instruction : le commandant ne le « dit » pas */
     var info = /(^|\s)reçu\.|^Information/i.test(s);
