@@ -126,7 +126,7 @@ function Ordre({ a, dep, dossier }: { a: Ac; dep?: number; dossier?: boolean }) 
   return (
     <><p className="ae-aide">Ici, l'ordre compte : ce sont les gestes d'un vol complet, avec le document qui donne chaque valeur. À ne pas utiliser en vol réel.</p>
       <p className="ae-vol"><b>{perso && dos ? 'Dossier de ton parcours' : "Vol d'exemple"}</b> : {perso && dos ? dos.n : `${VOLS[a.id].deN} → ${VOLS[a.id].aN}`} {dos && <button type="button" onClick={() => setPerso(!perso)}>{perso ? "Voir le vol d'exemple" : `Reprendre mon parcours (${dos.v.de} → ${dos.v.a})`}</button>}{!dos && <small> Pour avoir les valeurs d'un parcours, ouvre cette partie depuis sa salle de préparation.</small>}</p>
-      {perso && !!dos?.maj?.length && <div className="ae-vol"><b>Modifié pendant ce vol</b><ul>{dos.maj.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
+      {perso && !!dos?.maj?.length && <div className="ae-vol"><b>Arrivé pendant ce vol (fiche des imprévus et incidents)</b><ul>{dos.maj.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <nav className="ae-ph-n" aria-label="Phases">{a.ordre.map((p, k) => <button key={k} type="button" aria-pressed={k === f} onClick={() => { setF(k); setN(0); }}><b>{k + 1}</b> {p.n}</button>)}</nav>
       {ph.pq && <p className="ae-pq">{ph.pq}</p>}<SimPhase nom={ph.n} />
       <div className="ae-geste"><button type="button" onClick={() => aller(-1)} aria-label="Geste précédent">←</button><p><small>Geste {n + 1} sur {ph.etapes.length} · {e.qui}</small><strong>{e.geste}</strong>{val && <em>{val[1]} : {val[2]}</em>}</p><button type="button" onClick={() => aller(1)} aria-label="Geste suivant">→</button></div>

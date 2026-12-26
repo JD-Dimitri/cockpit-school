@@ -1,6 +1,7 @@
 // « Mes notions à revoir » (23/12/2026) : toutes les étapes marquées « pas compris » dans les parcours, avec les cours conseillés et
 // la demande d'éclaircissement. Lu sur l'appareil (localStorage « cs-compris », écrit par le simulateur). Aucune note.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { lireMarques, marquer } from '../cours/revoir';
 
 type Etape = { v: 0 | 1; t: string; ph: string; date: string };
 type Parcours = { n: string; etapes: Record<string, Etape> };
@@ -15,6 +16,8 @@ function cours(ph: string, ac: string): [string, string][] {
 
 export function Notions() {
   const [d] = useState<Record<string, Parcours>>(() => { try { return JSON.parse(localStorage.getItem('cs-compris') || '{}'); } catch { return {}; } });
+  const [M, setM] = useState(lireMarques); useEffect(() => { const f = () => setM(lireMarques()); window.addEventListener('cs-marques', f); return () => window.removeEventListener('cs-marques', f); }, []);
+  const non = Object.entries(M).filter(([, m]) => m.v === 0), oui = Object.values(M).filter((m) => m.v === 1).length, G = [...new Set(non.map(([, m]) => m.g))];
   const lignes = Object.entries(d).flatMap(([k, p]) => Object.entries(p.etapes).filter(([, e]) => e.v === 0).map(([i, e]) => ({ k, p, i, e })));
   const compris = Object.values(d).reduce((n, p) => n + Object.values(p.etapes).filter((e) => e.v === 1).length, 0);
   const eclaircir = (p: Parcours, i: string, e: Etape) => {
@@ -24,10 +27,13 @@ export function Notions() {
   return (
     <section className="page notions">
       <p className="crumb"><a href="#/cours">Cours</a> › Mes notions à revoir</p>
-      <h1>Mes notions à revoir</h1>
-      <p className="lead">Les étapes des parcours que vous avez marquées « ✗ Pas compris ». Pour chacune : le cours conseillé, puis, si c'est toujours flou, une demande d'éclaircissement à l'auteur, qui ajoutera de la matière. Pour vous seul : aucune note.</p>
-      <p className="sub">{lignes.length} notion(s) à revoir · {compris} étape(s) marquée(s) comprise(s).</p>
-      {!lignes.length && <p>Rien à revoir pour l'instant. Dans un parcours, chaque étape propose « ✓ Compris » ou « ✗ Pas compris ».</p>}
+      <h1>À revoir : ton rapport</h1>
+      <p className="lead">Ici arrive tout ce que tu as marqué « Pas compris », dans les cours et dans les parcours. Ce rapport est pour toi seul : aucune note.</p>
+      <p><b>{non.length + lignes.length} point{non.length + lignes.length > 1 ? 's' : ''} à revoir</b>, {oui + compris} compris. {non.length + lignes.length > 0 && <button type="button" className="noprint nt-imp" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>}</p>
+      <h2>Dans les cours</h2>{!non.length && <p>Rien à revoir. Au bas de chaque chapitre, deux boutons : « Compris » et « Pas compris ».</p>}
+      {G.map((g) => <section key={g}><h3>{g} ({non.filter(([, m]) => m.g === g).length})</h3><ul className="nt-list">{non.filter(([, m]) => m.g === g).map(([k, m]) => <li key={k}><a href={m.h}><b>{m.t}</b></a> <small>marqué le {new Date(m.date).toLocaleDateString('fr-FR')}</small> <button type="button" className="lnk noprint" onClick={() => marquer(k, { v: 1, t: m.t, g: m.g, h: m.h })}>✓ C'est compris maintenant</button></li>)}</ul></section>)}
+      <h2>Dans les parcours</h2>
+      {!lignes.length && <p>Rien à revoir pour l'instant. Dans un parcours, chaque étape propose « Compris » ou « Pas compris ».</p>}
       <ol className="nt-list">
         {lignes.map(({ k, p, i, e }) => (
           <li key={k + i}><b>{p.n}</b> — étape {i} · {e.ph} : {e.t}

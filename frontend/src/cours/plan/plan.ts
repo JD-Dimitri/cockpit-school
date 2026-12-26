@@ -36,7 +36,7 @@ export const adresseSim = (ac: string, mi: string, k: string) => `#/simulateur/$
    Cours : partie/module (académie), pro:chapitre, phy: mat: med: geo: doc: cal: (chapitre d'un cours en pages), aer:mode, ou adresse=titre. */
 const T = `
 = orientation | Avant de partir | Chez toi | À qui sert ce projet, par où commencer, et comment devient-on pilote. |
-- Comprendre ce que fait un pilote | dossier | Le métier en quelques pages, sans calcul. | pro:p-aeronef pro:p-apprendre p1/pilote p2/sim3 #/simulateur/niveau=Test_de_niveau
+- Comprendre ce que fait un pilote | dossier | Le métier en quelques pages, sans calcul. | #/cours/documentaire=Le_parcours_documentaire pro:p-aeronef pro:p-apprendre p1/pilote p2/sim3 #/simulateur/niveau=Test_de_niveau
 - Les bases à avoir | dossier | Tu peux y revenir plus tard, quand un cours t'y renvoie. | pro:p-observer pro:p-nombres p1/avion p1/vol p0/m0-maths p0/m0-unites p7/c1 p9/L1 mat:mental mat:prop mat:pct mat:puiss mat:equ mat:fct mat:moy phy:unites cal:g-unites #/cours/mathematiques=Mathématiques_et_calculs,_accueil
 - Devenir pilote de loisir | dossier | Licence, visite médicale, école, budget. | p3/lic p3/med p3/ecole p3/budget
 - En faire un métier | dossier | Les voies, le financement, le premier poste. | p4/r1 p4/r2 p4/r3 p4/r4 p5-intro/m5-intro e1/e1-concours #/cours/preparation=Préparer_sa_formation
@@ -67,7 +67,7 @@ const T = `
 - L'embarquement | pax | Manifeste, places, bagages. | aer:cabine v-b/doc-manifest p8/s_sur
 - Le message de sécurité | securite | Ceinture, issues, masque, gilet : la démonstration se joue pendant le roulage. | med:pression p8/s_feu
 = depart | Mise en route et repoussage | Porte fermée | Autorisation, check-list, puis les moteurs un par un. | Démarrage · Mise en route · Radio et réglages
-- Parler au contrôleur | avantdem | Les mots exacts, répétés sans faute. | pro:p-son p6/p090 q2/q2-communications p1/nav v-c/eq-radios phy:ondes p5-phys/m5-ondes p8/s_phr e1/e4-anglais
+- Parler au contrôleur | avantdem | Les mots exacts, répétés sans faute. | #/cours/tour=Tour_de_contrôle #/cours/ecoute=Entraînement_aux_communications pro:p-son p6/p090 q2/q2-communications p1/nav v-c/eq-radios phy:ondes p5-phys/m5-ondes p8/s_phr e1/e4-anglais
 - La check-list | avantdem | Une ligne lue, une ligne vérifiée. | v-b/doc-checklist doc:ckl
 - Démarrer les moteurs | demarrage | Ce qui tourne, ce qu'on surveille. | v-c/eq-engstart
 = roulage | Roulage et mise en piste | Sur les voies de circulation | Suivre les lignes, ne jamais entrer sur la piste sans autorisation. | Roulage$ · Essais au point

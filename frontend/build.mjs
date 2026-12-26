@@ -35,7 +35,7 @@ if (demo) cpSync(resolve(here, 'public.htaccess'), resolve(out, '.htaccess'));
 // la démonstration ne publie pas les cours complets (réservés aux comptes, F41) : ni académie, ni PDF, ni études
 if (demo) {
   for (const f of readdirSync(resolve(out, 'data')).filter((x) => x.startsWith('accidents-'))) rmSync(resolve(out, 'data', f));
-  for (const f of ['academy.json', 'academy-0.json', 'academy-2.json', 'academy-3.json', 'academy-4.json', 'academy-5.json', 'pdf']) rmSync(resolve(out, 'data', f), { recursive: true, force: true });
+  for (const f of ['academy.json', 'academy-0.json', 'academy-2.json', 'academy-3.json', 'academy-4.json', 'academy-5.json', 'parcours-doc.json', 'parcours-doc-cartes.json', 'parcours-doc-images.json', 'pdf']) rmSync(resolve(out, 'data', f), { recursive: true, force: true });
 }
 // études publiées à part (N722BD, Learjet 60) : pages autonomes, servies telles quelles dans les deux modes
 if (!demo) cpSync(resolve(here, 'etudes'), resolve(out, 'etudes'), { recursive: true });

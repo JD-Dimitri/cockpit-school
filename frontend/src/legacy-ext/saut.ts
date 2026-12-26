@@ -9,8 +9,10 @@
 export const SAUT_EXT = String.raw`(function(){
 if (window.__PS_SAUT__ || !window.JUMP || typeof goStep !== 'function' || typeof WB === 'undefined') return;
 var Q = window.__PS_SAUT__ = { k: null, n: 0, err: '' }, FROID = {}, CLES = ['master1', 'master2', 'engMode', 'bat1', 'alt1', 'avion', 'mix', 'mags', 'fuelSel'];
-/* devis proposés au départ, remis dans les limites (contrôle du 26/12/2026) : A330 trop lourd de 1,8 t avec 10 t de fret ; H125 centré trop en arrière car le pilote et le passager avant étaient comptés sur la banquette. Bras H125 [ESTIMÉ] : places avant 1,55 m, banquette 2,54 m, moyenne pour 2 personnes devant et 2 derrière. */
-WB.a330.cargo = 8000; WB.h125.dowArm = 3.58; WB.h125.fuelArm = 3.475; WB.h125.zones = [['Cabine (2 places avant, banquette)', 2.075, 1], ['Coffres latéraux', 3.2, 1]];
+/* devis proposés au départ, remis dans les limites (contrôle du 26/12/2026) : A330 trop lourd de 1,8 t avec 10 t de fret ; H125 centré trop en arrière car le pilote et le passager avant étaient comptés sur la banquette. Bras H125 [ESTIMÉ] : places avant 1,55 m, banquette 2,54 m, moyenne pour 2 personnes devant et 3 derrière.
+   Nombre de passagers : le même sur le devis, le manifeste, le plan de vol et dans la cabine (150 au lieu de 132 sur l'A320, 6 au lieu de 10 sur le S-76, 3 au lieu de 4 sur le H125, 1 au lieu de 2 sur le R44). */
+WB.a320.pax = 132; WB.s76.pax = 10; WB.h125.pax = 4; WB.r44.pax = 2;
+WB.a330.cargo = 8000; WB.h125.dowArm = 3.58; WB.h125.fuelArm = 3.475; WB.h125.zones = [['Cabine (2 places avant, banquette)', 2.17, 1], ['Coffres latéraux', 3.2, 1]];
 var tt = function(s){ return s.ph + ' | ' + s.t; }, DEM = /^Mise en route \| .*(Démarrage|Mise en route du moteur)/i, ARR = /arrêt des moteurs|Arrêt du moteur|Arrêt et sécurisation|Arrêt \(POH\)|^Atterrissage \| .*arrêt$/i;
 /* part de la consommation prévue déjà brûlée quand l'étape commence */
 function part(k){ var s = GD.steps[k], T = tt(s), L = GD.steps, dec = L.findIndex(function(x){ return /takeoff/i.test(x.fly || '') || /^Décollage \|/.test(x.ph + ' | '); }), pos = L.findIndex(function(x){ return /^(land|hLand)$/.test(x.fly || '') || x.ph === 'Atterrissage' || x.ph === 'Appontage'; });

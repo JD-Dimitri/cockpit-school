@@ -3,7 +3,10 @@ import { CalcPanel } from './CalcPanel';
 /** Onglets des matières officielles en tête du COURS (demande de l'auteur, 24/12/2026 11:53) : remplacent les boutons
  *  rouges qui s'empilaient en haut des parties et des modules. */
 const MATIERES: [string, string][] = [
+  ['#/cours/documentaire', '📑 Parcours documentaire'],
   ['#/cours/plan', '🛫 Plan de vol'],
+  ['#/cours/tour', '🗼 Tour de contrôle'],
+  ['#/cours/ecoute', '🎧 Communications'],
   ['#/cours/aeronef', '✈ L\'aéronef'],
   ['#/cours/maths', '📐 Mathématiques'],
   ['#/cours/physique', '⚛ Physique du vol'],

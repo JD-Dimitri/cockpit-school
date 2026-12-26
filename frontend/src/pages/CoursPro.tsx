@@ -232,7 +232,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
       <div className="pc-tete"><h1>{t('u.cours')}</h1>{last && CHAP[last] && <button type="button" className="pc-raz"
         onClick={() => { if (confirm('Remettre la progression des cours à zéro ?\n\nLa lecture en cours, les chapitres lus, les exercices et les statuts seront effacés. Vos notes et favoris sont gardés.')) etat.remiseAZero(); }}><span aria-hidden="true">↻</span> <span>Réinitialiser</span></button>}</div>
       <p className="lead">{t('u.lead')}</p>
-      <p><a className="pv-sim" href="#/cours/plan"><b>🛫 Ton plan de vol : commence ici</b><small>L'introduction, et tous les cours rangés dans l'ordre d'un vol</small></a></p>
+      <p className="dc-voies"><a className="pv-sim" href="#/cours/documentaire"><b>1. 📑 Le parcours documentaire</b><small>Un vol entier en texte et en images, document par document</small></a><a className="pv-sim" href="#/cours/plan"><b>2. 🛫 Ton plan de vol</b><small>Tous les cours, rangés dans l'ordre d'un vol</small></a><a className="pv-sim" href="#/simulateur"><b>3. ✈ Le simulateur</b><small>Faire le vol soi-même</small></a></p>
       <p className="pc-reprise">{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
       {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
           histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}
@@ -244,6 +244,10 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <Lien h="#/simulateur/niveau" b="🎯 Test de niveau" d="60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note." />
         <Lien h="#/simulateur/acad" b="🎓 Académie : commencer par le cours" d="Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle." />
         <Lien h="#/simulateur/intro" b="📘 Introduction au projet" d="La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE)." />
+      </Rubrique>
+      <Rubrique id="r-comm" t="Communications">
+        <Lien h="#/cours/tour" b="🗼 Tour de contrôle" d="Qui parle à l'avion, quand et avec quels mots. Tous les échanges de chaque vol, et ce que fait le contrôle en cas d'incident." />
+        <Lien h="#/cours/ecoute" b="🎧 Entraînement aux communications" d="Écoute un message, réponds, écris ce que tu as compris, puis vérifie. Contrôle, poste de pilotage et cabine, pour chaque appareil et chaque parcours." />
       </Rubrique>
       <Rubrique id="r-meteo" t="Météorologie">{carte('01', '#/cours/meteo', METEO)}</Rubrique>
       <Rubrique id="r-geo" t="Géologie"><Lien h="#/cours/geologie" b="🪨 Géologie pour l'aéronautique" d="Les terrains et leur physique : herbe, sable, argile, marécage, neige, lac salé, gravier ; pistes et portance ; volcans, relief, sols sous les aéroports." /></Rubrique>
@@ -267,7 +271,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <li className="pc-k"><a href="#/cours" onClick={(e) => { e.preventDefault(); setCalc(true); }}><b>🧮 Calculatrice et formules</b><span>La calculatrice du pilote, avec ses formules et mini-cours.</span></a></li>
         <Lien h="#/cours/notes" b={'🗒 ' + t('u.notes')} d="Bloc-notes persistant : vos notes et favoris sont gardés sur cet appareil (et sur votre compte en ligne)." />
         <Lien h="#/cours/pdf" b={t('u.pdf')} d="Lire les volumes en PDF." />
-        <Lien h="#/cours/notions" b="✗ Mes notions à revoir" d="Les étapes marquées « pas compris » dans les parcours, avec le cours conseillé et la demande d'éclaircissement." />
+        <Lien h="#/cours/notions" b="✗ Mes notions à revoir" d="Tout ce que tu as marqué « pas compris », dans les cours et dans les parcours. Le rapport s'imprime." />
       </Rubrique>
       <Rubrique id="r-annexes" t="Documents annexes">
         <Lien h="#/cours/annexes" b={t('u.annexes')} d="Tables, unités et compléments communs à tous les cours." />
