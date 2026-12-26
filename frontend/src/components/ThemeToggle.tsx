@@ -4,6 +4,7 @@
 // (legacy-ext/themes.ts), appliqué dans chaque cadre ouvert. Mémorisé sur l'appareil (localStorage « cs-ui »).
 // En revenant au sombre, le simulateur reprend le thème sombre choisi avant (luxe, pilote gradé ou militaire).
 import { useEffect, useState } from 'react';
+import { encre, toucher } from './encre';
 
 export type Ui = 'sombre' | 'clair';
 const KEY = 'cs-ui', PREV = 'cs-ui-sim-prev';
@@ -34,7 +35,7 @@ export function ThemeToggle({ className = '' }: { className?: string }) {
     <button type="button" className={'ui-toggle' + (clair ? ' on' : '') + (className ? ' ' + className : '')} role="switch" aria-checked={clair}
       aria-label={clair ? 'Thème clair (passer au thème sombre)' : 'Thème sombre (passer au thème clair)'}
       title={clair ? 'Thème clair : toucher pour le thème sombre' : 'Thème sombre : toucher pour le thème clair'}
-      onClick={(e) => { e.stopPropagation(); setUi(clair ? 'sombre' : 'clair'); }}>
+      {...toucher(() => { const u: Ui = clair ? 'sombre' : 'clair'; encre(u === 'clair' ? 'right' : 'left', () => { applyUi(u); setUi(u); }); })}>
       <span className="ui-ic" aria-hidden="true">☾</span><span className="ui-track" aria-hidden="true"><span className="ui-knob" /></span><span className="ui-ic" aria-hidden="true">☀</span>
     </button>
   );

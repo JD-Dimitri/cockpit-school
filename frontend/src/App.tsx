@@ -103,6 +103,7 @@ export function App() {
   const [lang, t] = useLang();
   const [navOpen, setNavOpen] = useState(false);
   useEffect(() => setNavOpen(false), [head]);
+  useEffect(() => { if (!navOpen) return; const f = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavOpen(false); }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); }, [navOpen]);
   // « Le code d'une page » (Admin → Documentation) propose d'abord la dernière page ouverte hors de l'administration
   const adresse = [head, ...rest].join('/');
   useEffect(() => { if (user?.admin && head !== 'admin' && head !== 'developpeur') try { sessionStorage.setItem('ps-derniere-page', adresse); } catch { /* stockage refusé */ } }, [user, adresse]);
@@ -115,7 +116,7 @@ export function App() {
   else body = hidden ? hidden(rest) : route.el(rest);
   return (
     <div className={full || demoVol ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
-      <header className="top">
+      <header className={navOpen ? 'top menu-ouvert' : 'top'}>
         {head !== '' && <BackButton />}
         <a className="brand" href="#/">
           <span className="mark" aria-hidden="true">✈</span>
@@ -152,6 +153,8 @@ export function App() {
           </a>}
         </nav>
       </header>
+      {/* téléphone (auteur, 26/12/2026 18:05) : la page est floue tant que le panneau du menu est ouvert ; la toucher le ferme */}
+      {navOpen && <div className="nav-voile" aria-hidden="true" onClick={() => setNavOpen(false)} />}
       {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
       <LangToggle />
       {user && head !== 'imprimer' && <CalcDock space={head} />}

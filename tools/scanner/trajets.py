@@ -221,7 +221,8 @@ BLOCS = {
  'p_upd': ("Bouger les os", X + 'humains.ts', 'h.mixer.update(dt); relax(h);', ';', 'tick', "À chaque image, l'AnimationMixer calcule l'angle de chaque os."),
  'p_corps': ("Corriger la pose", X + 'humains.ts', 'if (window.__PS_CORPS__) __PS_CORPS__.frame(h);', ';', 'tick', "Un second module empêche un coude à l'envers ou un bras dans un siège."),
  # --- thème, langue
- 't_btn': ("Le bouton 1 / 2", K + 'DesignToggle.tsx', "onClick={(e) => { e.stopPropagation(); setD(k);", 'setD(k);', 'DesignToggle', "Un clic change l'état d."),
+ 't_btn': ("Le bouton 1 / 2", K + 'DesignToggle.tsx', "{...toucher(() => choisir(k)", 'choisir(k)', 'DesignToggle', "Le bouton répond dès que le doigt se pose et demande le thème touché."),
+ 't_encre': ("Le passage en encre", K + 'encre.ts', 'export function encre(', '\n}', 'encre', "Le navigateur photographie l'ancien thème, puis le nouveau apparaît à travers un nuage qui traverse l'écran."),
  't_app': ("Appliquer au site", K + 'DesignToggle.tsx', "  document.documentElement.dataset.design =", ';', 'applyDesign', "Un attribut est posé sur la page. Tout le CSS qui le regarde change d'un coup."),
  't_ls': ("Mémoriser le choix", K + 'DesignToggle.tsx', '  useEffect(() => { applyDesign(d);', '[d]);', 'DesignToggle', "Le choix est gardé sur l'appareil pour la prochaine visite."),
  't_sim': ("Prévenir le simulateur", K + 'DesignToggle.tsx', "    document.querySelectorAll('iframe').forEach(", '});', 'applyDesign', "Le simulateur est une autre page : on appelle son propre module de thèmes."),
@@ -621,6 +622,7 @@ TRAJETS = [
  ('theme', 'interface', 'Interface : changer de thème', {'F': 'Page du site', 'B': 'Simulateur', 'D': "Mémoire de l'appareil"}, 'cartes', 'Thème 1', 'Thème 2 : acier, orange, cyan', [], ['themes', 'theme', 'fenetres', 'mobile', 'stabilite', 'bulles', 'menubar', 'fiche'],
   "Un seul attribut change toute l'apparence du site.", [
   ('P', E, 't_btn', 'les boutons 1 et 2', "Dans l'en-tête du site.", None),
+  (E, E, 't_encre', 'le thème demandé', "Le changement est joué comme une encre en moins d'une seconde.", None),
   (E, F, 't_ls', 'le thème choisi', "useEffect réagit au changement de d.", None),
   (F, D, 't_ls', 'la clé cs-design', "Mémorisé : le thème revient à la prochaine visite.", None),
   (D, F, 't_app', 'enregistré', "L'attribut data-design est posé sur la page.", None),

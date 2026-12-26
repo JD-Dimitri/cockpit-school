@@ -865,3 +865,33 @@ html[data-design='hud']:not([data-ui='clair']) .pc-num { color: var(--hud-o); te
 .at-res{display:flex;flex-wrap:wrap;gap:4px 26px;border-left:6px solid #2f8f5b;background:var(--panel);border-radius:0 10px 10px 0;padding:10px 16px}.at-res.glisse{border-color:#e08a1e}.at-res.bascule{border-color:#d3121b}.at-res p{margin:4px 0}.at-res b{font-size:20px}
 @media(max-width:900px){.at-ch{grid-template-columns:repeat(2,minmax(0,1fr))}.at-ch small{display:none}.at-duo{grid-template-columns:minmax(0,1fr)}.at-duo .at-plan{position:static}.at-plan .at-svg{height:auto;max-height:80vh;aspect-ratio:4/5.6}.at-plan.petit .at-svg{height:auto;aspect-ratio:1}.at-toile{height:62vh;min-height:380px}.at-pas strong{font-size:18px}.at-pcs li{grid-template-columns:minmax(0,1fr)}.ae .at-ets button{font-size:12px;max-width:180px}}
 @media(prefers-reduced-motion:reduce){.at *{animation:none!important}}
+
+/* ---------- Encre : passage d'un thème à l'autre (maquette J3DS V12, 26/12/2026). Masques calculés dans components/encre.ts ---------- */
+::view-transition { pointer-events: none; }
+[data-encre]::view-transition-image-pair(root) { isolation: auto; }
+[data-encre]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+[data-encre]::view-transition-new(root) { mix-blend-mode: normal; -webkit-mask: var(--encre1) 0 0/340% 100% no-repeat, var(--encre2) 0 0/420% 100% no-repeat; mask: var(--encre1) 0 0/340% 100% no-repeat, var(--encre2) 0 0/420% 100% no-repeat; animation: encre-right .9s cubic-bezier(.35,.15,.65,.85) both; }
+[data-encre="left"]::view-transition-new(root) { animation-name: encre-left; }
+@keyframes encre-right { from { -webkit-mask-position: 3% 0, 3% 0; mask-position: 3% 0, 3% 0; } to { -webkit-mask-position: 100% 0, 100% 0; mask-position: 100% 0, 100% 0; } }
+@keyframes encre-left { from { -webkit-mask-position: 97% 0, 97% 0; mask-position: 97% 0, 97% 0; } to { -webkit-mask-position: 0 0, 0 0; mask-position: 0 0, 0 0; } }
+.encre-fondu, .encre-fondu * { transition: background-color .7s ease-in-out, color .7s ease-in-out, border-color .7s ease-in-out !important; }
+
+/* fiche du vrai train (26/12/2026) */
+.at-fiche { margin: 1.4rem 0; } .at-fiche dl { margin: .5rem 0; display: grid; gap: .1rem; } .at-fiche dl > div { display: grid; grid-template-columns: minmax(8rem, 15rem) 1fr; gap: .2rem 1rem; padding: .45rem 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); } .at-fiche dt { font-weight: 700; } .at-fiche dd { margin: 0; } @media (max-width: 560px) { .at-fiche dl > div { grid-template-columns: 1fr; } }
+
+@media (max-width: 760px) { [data-encre]::view-transition-new(root) { -webkit-mask: var(--encre1) 0 0/340% 100% no-repeat; mask: var(--encre1) 0 0/340% 100% no-repeat; animation-duration: .75s; } }
+
+/* ---------- Téléphone (auteur, 26/12/2026 18:05) : panneau du menu centré et plus haut d'un tiers, page floue derrière, boutons plus sensibles ---------- */
+.nav-voile { display: none; }
+button, a, summary, label, select, input, [role="button"], [role="switch"], [role="radio"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (max-width: 760px) {
+  .nav-voile { display: block; position: fixed; inset: 0; z-index: 900; background: rgba(0,0,0,.34); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); touch-action: none; }
+  .top.menu-ouvert { z-index: 950; }
+  .top nav, html[data-design='hud']:not([data-ui='clair']) .top nav { position: fixed; top: 84px; right: 0; bottom: 8px; left: 0; margin: auto !important; width: min(80vw, 330px); height: fit-content; max-height: calc(100dvh - 92px); overflow-y: auto; box-sizing: border-box; gap: 8px; padding: 14px; }
+  .top nav a { display: flex; align-items: center; justify-content: center; min-height: 46px; box-sizing: border-box; padding: 8px 10px; font-size: 15.5px; white-space: nowrap; }
+  .top nav .ui-in-nav { margin: 0 0 4px; }
+  .nav-burger { position: relative; min-height: 40px; padding: 8px 13px; } .top { grid-template-columns: 84px 1fr 44px; } .top .back { min-height: 40px; padding: 6px 13px; }
+  .top nav .ui-toggle { height: 40px; padding: 4px 14px; gap: 9px; font-size: 18px; } .top nav .ui-toggle .ui-track { width: 46px; height: 24px; } .top nav .ui-toggle .ui-knob { width: 20px; height: 20px; } .top nav .ui-toggle.on .ui-knob { left: 23px; }
+  .top nav .design-toggle { height: 44px; border-radius: 10px; } .top nav .design-toggle button { width: 60px; height: 42px; font-size: 19px; }
+  .top nav a:active, .top nav button:active, .nav-burger:active, .top .back:active { filter: brightness(1.35); transform: scale(.97); }
+}
