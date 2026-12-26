@@ -26,7 +26,10 @@ with sync_playwright() as p:
         for _ in range(30):
             g.wait_for_timeout(500)
             if E("()=>!S.onGround&&GD.i===__PS_TOURC__.etape('croisiere')"): break
-        g.wait_for_timeout(1500); n = E("()=>{ const M=__PS_WXMOD__; M.imprevu(M.IMP[0][0]); return M.IMP[0][1]; }"); g.wait_for_timeout(3500); m = E("()=>{ const f=FAILS.find(x=>/^M|Moteur/.test(x.g)&&(!window.failAvail||failAvail(x)))||FAILS[0]; FAIL[f.id]=1; return f.n; }"); g.wait_for_timeout(3500)
+        g.wait_for_timeout(1500); n = E("()=>{ const M=__PS_WXMOD__; M.imprevu(M.IMP[0][0]); return M.IMP[0][1]; }"); g.wait_for_timeout(3500); m = E("()=>{ const f=FAILS.find(x=>/^M|Moteur/.test(x.g)&&(!window.failAvail||failAvail(x)))||FAILS[0]; FAIL[f.id]=1; return f.n; }"); g.wait_for_timeout(1500)
+        for _ in range(40):      # le contrôle répond toutes les secondes ; machine lente : on attend sa réponse
+            if E("()=>/Terrain le plus proche/.test((__PS_TOURC__.der||{}).ctl||'')"): break
+            g.wait_for_timeout(500)
         d = E("()=>{ const r=DOCS.D.maj.gen(DOCS.ctx()); return [String(r.html).replace(/<[^>]+>/g,' '), __PS_TOURC__.der, __PS_TOURC__.err, document.getElementById('ps-tc').innerText]; }")
         t(d[1] and n in d[0] and d[0].count("Le contrôle informe l'équipage") >= 2, f"{a} : imprévu puis incident ({m}), le contrôle informe l'équipage, inscrit dans la fiche"); t('Terrain le plus proche' in d[1]['ctl'] and 'km' in d[1]['ctl'] and 'NaN' not in d[0] + d[3] and 'undefined' not in d[0] + d[3], f"{a} : {d[1]['ctl'][:150]}")
         t(('passagers' in d[0].lower()) == (a != 'rafale') or a == 'rafale', f"{a} : {'l équipage informe les passagers' if a != 'rafale' else 'pilote seul'}"); 

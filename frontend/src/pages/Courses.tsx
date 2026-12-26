@@ -2,6 +2,7 @@ import { DansLeVol, PlanVol } from './PlanVol';
 import { Documentaire } from './Documentaire';
 import { Ecoute, Tour } from './Communications';
 import { BoutonsCompris } from '../components/Compris';
+import { Ateliers } from './Ateliers';
 import { useEffect, useRef, useState } from 'react';
 import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
@@ -109,14 +110,14 @@ function useGlossary(dep: string) {
 // HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, geologie: GEOLOGIE };
 const SANS_MARQUE = new Set(['notes', 'glossaire', 'notions', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
-const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications' };
+const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
   if (q.part === 'plan') { etat.voir(); return <PlanVol id={q.mod} />; }
   if (q.part === 'documentaire') { etat.voir(); return <Documentaire sub={q.mod} />; }   // strictement documentaire : aucun bouton vers la simulation
   if (q.part === 'tour') { etat.voir(); return <><DansLeVol chemin={['tour', q.mod || '']} /><Tour sub={q.mod} /></>; }
   if (q.part === 'ecoute') { etat.voir(); return <><DansLeVol chemin={['ecoute', q.mod || '']} /><Ecoute sub={q.mod} vol={q.sec} /></>; }
-  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris cle={[q.part, q.mod, q.sec].filter(Boolean).join('/')} groupe={GROUPE[q.part] || 'Cours'} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
+  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || 'Cours'} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
 }
 function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
   // première ouverture de COURS : le parcours documentaire, premier de tous les blocs (auteur, 26/12/2026 16:55) ; ensuite l'accueil et la reprise
@@ -132,6 +133,7 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
   if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
+  if (part === 'ateliers') return <Ateliers ac={mod} chap={sec} />;
   if (part === 'labo') return <Labo sub={mod} />;
   if (part === 'notions') return <Notions />;
   if (part && WP[part]) return <WPCourse c={WP[part]} ch={mod} />;

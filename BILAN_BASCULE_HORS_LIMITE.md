@@ -6,6 +6,31 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 16:55 → soirée (Europe/Paris) — PARCOURS DOCUMENTAIRE, TOUR DE CONTRÔLE, COMMUNICATIONS
+
+- **Demandes de l'auteur** (16:55 à 17:12) : parcours documentaire avant tous les autres blocs ; documents de départ figés, imprévus dans une fiche à part, rapport de fin de vol ; chapitre tour de contrôle ; entraînement à l'écoute ; vol avec la tour dans le simulateur ; compris / pas compris sur chaque chapitre. **Ne pas toucher à la salle de préparation ni à l'aéroport** (17:02 et 17:03) : l'auteur y reviendra.
+- **Parcours documentaire** : `#/cours/documentaire[/etape-<id>|/<document>]`, ouvert par défaut par COURS. 18 étapes, 23 documents, 51 vols. Chaque ligne est expliquée par `cours/documentaire/lignes.ts`. Aucun lien vers le simulateur. Images d'un seul vol : A350 Paris → La Réunion.
+  - Données : `tools/parcours_doc/extraire.py` (relève les documents réels du simulateur), `assembler.py`, `captures.py`. **À relancer si `docsmis.ts`, `plans.ts` ou les masses changent.** Dix scénarios sans destination et A350 CDG ⇄ La Réunion (non proposés par le simulateur) n'y sont pas.
+- **Documents corrigés** en les relevant tous (`docsmis.ts`) : carte d'aérodrome à l'échelle des vraies pistes, dégagements impossibles, codes NOTAM, catégories de sillage, autonomie, heure d'arrivée, masses, nombre de passagers.
+- **Documents figés** (`recap.ts`) : photo du dossier au départ ; « Fiche des imprévus et incidents » en vol ; « Rapport de fin de vol » (vécu, décisions).
+- **Tour** : cours `#/cours/tour` (9 chapitres) ; simulateur `tourcontrole.ts`, bouton « 🗼 Tour » : avant décollage, croisière, arrivée, après l'atterrissage ; à chaque imprévu ou incident le contrôle informe l'équipage, puis l'équipage informe les passagers.
+- **Écoute** : `#/cours/ecoute`, 1 103 échanges (contrôle ↔ pilote en majorité, pilote ↔ copilote, cabine ↔ poste), voix de synthèse et bruit radio. Messages écrits pour l'école sur la phraséologie publique (SERA, DSNA, CAP 413, FAA) ; aucun enregistrement réel (droits). Correction du texte libre par mots clés, pas par compréhension.
+- **Compris / pas compris** : `components/Compris.tsx`, `cours/revoir.ts` (gardé dans le navigateur) ; rapport dans `#/cours/notions`.
+- **Tests** : `documentaire.mjs` 73/73, `communications.mjs` 6705/6705, `e2e_documentaire.py` 268/268 (CI) ; `e2e_tour_controle.py` et `e2e_documents_vol.py` : tous les appareils (local, Rafale hors du second).
+- **Décisions attendues** : A320 New York → Paris (voir plus bas) ; route de l'exercice au-dessus de Khartoum alors qu'un NOTAM la ferme : gardée comme piège, expliquée.
+- **Non relancés ce soir** : `e2e_embarquement`, `urgences`, `imprevus`, `radio`, `trajectoires`, `ordre_parcours`, `qui`. Échecs déjà connus, non corrigés : `meteo_50km` 12/13, `alertes3d` 9/10, `vivants` 10/14, `dialogue` 18/19, `vie_abord` 15/16.
+
+## Bilan du 26/12/2026, 16:17 → soirée (Europe/Paris) — ATELIERS EN GRAND : avion agrandi, moteurs, hélice ou rotor, roues, souffle
+
+- **Demandes de l'auteur** (16:17 et 16:27) : chapitre moteurs et hélices (structure, fonctionnement, modèle 3D animé), chapitre « gears », avion vu de dessus des ateliers repris en grand avec toutes les étapes détaillées ; comprendre comment les moteurs font avancer l'avion et pourquoi une voiture proche serait projetée.
+- **Fait**, pour les 10 appareils : `#/cours/ateliers/<appareil>/<avion|moteurs|souffle|helice|roues>[:étape]`. Page : `frontend/src/pages/Ateliers.tsx` ; code : `frontend/src/cours/ateliers/`.
+  - `avion` : le schéma de l'atelier (même dessin), 588 étapes au total, états relevés dans le modèle de l'atelier par `tools/ateliers/extraire.py` → `data/atelier-*.json`. À relancer si l'atelier change.
+  - `moteurs` : double flux (2 ou 3 arbres, étages réels, postcombustion, inverseurs), turbomoteur, pistons à quatre temps (ordre d'allumage réel), transmission. `helice` : pas variable, drapeau, inverse ; plateau cyclique. `roues` : train rentrant (1, 2 ou 3 essieux), lame, patins.
+  - `souffle` : vent, force, seuils et scène animée issus d'un seul calcul (`souffle3d.ts`, jet turbulent) [CALCULÉ]. Ce ne sont pas les distances de sécurité des manuels.
+- **Accès** : COURS → Aéronautique ; plan de vol (étapes 3, 4, 6, 8) ; bouton « 🔍 EN GRAND » dans l'Atelier des systèmes.
+- **Tests** : `ateliers_donnees.mjs` 73/73 (CI) ; `e2e_ateliers.py` : les 10 appareils passent (CI : a320 et c172, la 3D logicielle est lente).
+- **Limites** : textes en français seulement ; formes dessinées, mécanisme de train type (le sens de repli réel change selon l'appareil) ; Rafale : nombre d'étages du M88 [À CONFIRMER] ; masses et traction du Cessna [ESTIMÉ] ; rendu, fluidité sur téléphone et réalisme à valider par l'auteur.
+
 ## Bilan du 26/12/2026, 15:50 → 17:15 (Europe/Paris) — PLAN DE VOL : introduction, table des matières, bouton vers la simulation
 
 - **Demande de l'auteur** (15:50) : une introduction qui fait comprendre tout le projet, une table des matières construite comme un vol (chapitres, sous-chapitres, sous-sous-chapitres menant aux cours), et dans chaque cours un bouton vers l'étape correspondante d'un parcours dans la simulation.

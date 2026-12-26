@@ -903,6 +903,61 @@
      "w": 14000
     }
    ]
+  },
+  {
+   "id": "ateliers-avion",
+   "type": "site",
+   "route": "#/cours/ateliers/a320/avion:37",
+   "nom": "Ateliers : avion entier",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "ateliers-moteurs",
+   "type": "site",
+   "route": "#/cours/ateliers/a320/moteurs:poussee",
+   "nom": "Ateliers : moteurs 3D",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "ateliers-souffle",
+   "type": "site",
+   "route": "#/cours/ateliers/a320/souffle",
+   "nom": "Ateliers : poussée et souffle",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "ateliers-helice",
+   "type": "site",
+   "route": "#/cours/ateliers/h125/helice:cyclique",
+   "nom": "Ateliers : hélice et rotor",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
+  },
+  {
+   "id": "ateliers-roues",
+   "type": "site",
+   "route": "#/cours/ateliers/a320/roues:pose",
+   "nom": "Ateliers : roues et train",
+   "shots": [
+    0,
+    0.4,
+    0.8
+   ]
   }
  ]
 }

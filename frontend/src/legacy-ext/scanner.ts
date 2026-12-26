@@ -99,7 +99,9 @@ export const SCANNER_EXT = String.raw`(function(){
   function go(){ SC.on = true; SC.log = []; SC.prev = null; SC.prevK = null; try { var t = M().tours.vol; t._ok = true; SYSAT.tourStart('vol', 'auto'); t._ok = false; } catch (e) { err(e); }   /* feuille d'équipage : valeurs déjà saisies (ou par défaut) */ tick(); }
   function tick(){ try { var a = A(); if (!a || a.hidden || !window.SYSAT) return; addBtn(); if (!SC.on) { render(null, []); return; } stepWatch(); var sn = snapshot(); if (!sn) return; var ch = diff(sn); SC.stepCh = SC.stepCh.concat(ch); render(sn, ch); } catch (e) { err(e); } }
   function addBtn(){ var a = A(), hd = a && a.querySelector('header'); if (!hd || hd.querySelector('[data-scan]')) return; var b = document.createElement('button'); b.type = 'button'; b.dataset.scan = '1'; b.title = 'Radiographie en direct : avion transparent, pièces et fils en action'; b.textContent = '🩻';
-    var ref = hd.querySelector('[data-ckl]'); if (ref) ref.before(b); else hd.appendChild(b); b.onclick = function(){ SC.on = !SC.on; b.classList.toggle('on', SC.on); SC.prev = null; SC.prevK = null; if (SC.on) addLog('Scanner activé', 'st'); tick(); }; }
+    var ref = hd.querySelector('[data-ckl]'); if (ref) ref.before(b); else hd.appendChild(b); b.onclick = function(){ SC.on = !SC.on; b.classList.toggle('on', SC.on); SC.prev = null; SC.prevK = null; if (SC.on) addLog('Scanner activé', 'st'); tick(); };
+    /* 26/12/2026 16:17 (auteur) : le même schéma en grand, avec les moteurs, l'hélice et les roues en 3D animée */
+    var n = document.createElement('button'); n.type = 'button'; n.dataset.grand = '1'; n.title = 'Ateliers en grand : avion agrandi, moteurs, hélice et roues en 3D animée'; n.textContent = '🔍 EN GRAND'; b.before(n); n.onclick = function(){ var h = '#/cours/ateliers/' + acKey() + '/moteurs'; try { parent.location.hash = h; } catch (e) { location.hash = h; } }; }
   setInterval(tick, 500);
   SC.go = go; SC.tick = tick; SC.snapshot = snapshot;
 })();`;
