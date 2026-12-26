@@ -17,6 +17,7 @@ import { SCENARIOS } from '../cours/pro/scenarios';
 import { NOTIONS, PAR_ID } from '../cours/pro/notions';
 import { Schema } from '../cours/pro/Schema';
 import { Activite } from '../cours/pro/Activites';
+import { Attitude } from '../cours/ateliers/Attitude';
 import { etat, ouvrir, useEtat, type Note } from '../cours/pro/etat';
 import { has, plat, t } from '../cours/pro/outils';
 import { glossData, makeGlossary, NOTION_DE } from '../glossaire';
@@ -34,6 +35,7 @@ const H = memo(({ s }: { s: string }) => <span className="gm" dangerouslySetInne
 
 function Bloc({ b }: { b: ProBlock }): ReactNode {
   if ('fig' in b) return <Schema id={b.fig} />;
+  if ('attitude' in b) return <Attitude choix />;
   if ('act' in b) return <Activite id={b.act} />;
   if ('err' in b) return <div className="pc-err"><b>{t('u.erreur')}</b><p><H s={b.err} /></p></div>;
   if ('p' in b) return <p><H s={b.p} /></p>;

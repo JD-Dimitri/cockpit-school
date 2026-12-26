@@ -122,7 +122,7 @@ function linesFor(ph){ var ck = checklist(ph.k); return ph.L.concat(ck); }
    déclenchées par l'état réel de l'avion : « 100 knots », « V1 », « rotate », « positive climb », altitude de transition,
    1 000 ft (approche stabilisée), 500 ft, minima, puis à l'atterrissage « spoilers », « reverse green », « decel », « 70 knots ». */
 function live(){
-  if (!MI || !GD.on || typeof airdata !== 'function') return; var f = (MI.n || '') + '|' + ACK; if (f !== EQ.flight) { EQ.flight = f; EQ.st = {}; }
+  if (!MI || !GD.on || (window.__PS_INTROV__ && __PS_INTROV__.on) || typeof airdata !== 'function') return; var f = (MI.n || '') + '|' + ACK; if (f !== EQ.flight) { EQ.flight = f; EQ.st = {}; }
   var d; try { d = airdata(); } catch (e) { return; } var st = EQ.st, two = twoCrew(), F = fw(), cas = d.cas || 0, ra = d.ra == null ? 9999 : d.ra, vs = d.vs || 0, gnd = S.onGround;
   var PM = two ? 'OPL' : 'CDB';
   function once(k, lines){ if (st[k]) return; st[k] = 1; say3(lines); }
@@ -134,12 +134,12 @@ function live(){
     if (v1 && cas >= v1) once('v1', [[PM, 'V1.', 'V1.']]);
     if (vr && cas >= vr) once('vr', [[PM, 'Rotate.', 'Rotation.']]);
   }
-  if (F && !gnd && vs > 300 && ra > 30 && ra < 1500) once('pos', [[PM, 'Positive climb.', 'Vario positif.'], ['CDB', 'Gear up.', 'Train rentré.']].concat(two ? [['OPL', 'Gear up.', 'Train rentré.']] : []));
+  if (F && !gnd && S.gear && vs > 300 && ra > 30 && ra < 1500) once('pos', [[PM, 'Positive climb.', 'Vario positif.'], ['CDB', 'Gear up.', 'Train rentré.']].concat(two ? [['OPL', 'Gear up.', 'Train rentré.']] : []));
   var h = S.alt / FT, ta = typeof transAlt === 'function' ? transAlt() : 18000;
   if (!gnd && vs > 300 && h > ta) once('ta', [[PM, 'Transition altitude, standard set.', 'Altitude de transition : calage standard.'], ['CDB', 'Standard set, crosschecked.', 'Standard affiché, contre-vérifié.']]);
   if (!gnd && vs < -300 && h < ta && st.ta) once('tl', [[PM, 'Transition level, QNH ' + qnh() + ' set.', 'Niveau de transition : QNH ' + qnh() + ' affiché.'], ['CDB', 'QNH ' + qnh() + ' set, crosschecked.', 'QNH ' + qnh() + ' affiché, contre-vérifié.']]);
   if (!gnd && st.ta && vs < -200 && ra < 1500 && ra > 1000) once('ldgck', checklist('ldg'));
-  if (!gnd && st.ta && vs < -200 && ra <= 1000 && ra > 500) once('1000', [[PM, 'One thousand.', 'Mille pieds.'], ['CDB', 'Stabilized, continue.', 'Stabilisé, on continue.']]);
+  if (!gnd && st.ta && vs < -200 && ra <= 1000 && ra > 500) once('1000', [[PM, 'One thousand.', 'Mille pieds.'], S.gear && vs > -1100 && Math.abs(d.bank || 0) < 10 ? ['CDB', 'Stabilized, continue.', 'Stabilisé, on continue.'] : ['CDB', 'Not stabilized, go around.', 'Non stabilisé, remise de gaz.']]);
   if (!gnd && st.ta && vs < -200 && ra <= 500 && ra > 220) once('500', [[PM, 'Five hundred.', 'Cinq cents.']]);
   if (!gnd && st.ta && vs < -200 && ra <= 220 && ra > 50) once('mini', [[PM, 'Minimums.', 'Minima.'], ['CDB', 'Landing.', 'On atterrit.']]);
   if (F && gnd && ATC.flown && cas > 40) once('touch', two ? [['OPL', 'Spoilers.', 'Déporteurs sortis.'], ['OPL', 'Reverse green.', 'Inverseurs verts.'], ['OPL', 'Decel.', 'Décélération.']] : [['CDB', 'Braking.', 'Freinage.']]);
@@ -213,7 +213,7 @@ function curPhases(){ var t = cur(); return P().filter(function(x){ return x.re.
 function curPhase(){ return curPhases()[0] || null; }
 function tick(){
   try {
-    if (!MI || !GD.on || window.__PS_NAR_BUSY__ || (typeof crashed !== 'undefined' && crashed)) return; /* la narration (présentation, dossier de vol) parle d'abord */ var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
+    if (!MI || !GD.on || (window.__PS_INTROV__ && __PS_INTROV__.on) || window.__PS_NAR_BUSY__ || (typeof crashed !== 'undefined' && crashed)) return; /* la narration (présentation, dossier de vol) parle d'abord */ var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
     if (t && id !== EQ.last) { EQ.last = id; var first = true;
       // une étape du parcours peut couvrir plusieurs phases (ex. A320 : « Après mise en route, roulage ») : elles s'enchaînent
       curPhases().forEach(function(ph){ var k = (MI.n || '') + '|' + ACK + '|' + ph.k; if (EQ.played[k]) return; EQ.played[k] = 1;
@@ -233,10 +233,12 @@ window.atcLog = function(who, st, en, fr){
   log1.apply(this, arguments);
   try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
     var s = shortAtc(en), f = shortAtc(fr || '');
-    var L = ATC.co
+    /* 26/12/2026 : un accusé de réception ou une information du contrôle n'est pas une instruction : le commandant ne le « dit » pas */
+    var info = /(^|\s)reçu\.|^Information/i.test(s);
+    var L = info ? [['OPL', s, 'Le contrôle répond : ' + (f || s)]] : ATC.co
       ? [['OPL', 'Captain, ' + s + ' Confirm?', 'Commandant, ' + (f || s) + ' Vous confirmez ?'], ['CDB', 'Confirmed, read it back.', 'Confirmé, collationnez.']]
       : [['CDB', s, (f || s) + ' (annoncé au copilote)'], ['OPL', 'Checked.', 'Vérifié.']];
-    if (box.style.display !== 'block') head('radio');
+    if (box.style.display !== 'block' || (!busy && !Q.length)) head('radio');
     Q = Q.concat(L); pump();
   } catch (e) {}
 };

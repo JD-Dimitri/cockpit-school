@@ -6,6 +6,7 @@ export type ProBlock =
   | Block
   | { fig: string }        // schéma légendé (schemas.ts), traduit
   | { act: string }        // activité interactive (Activites.tsx) ; version statique à l'impression
+  | { attitude: true }     // atelier : on écrit un angle, l'appareil le prend
   | { err: string };       // erreur fréquente
 export interface ProChapter {
   id: string;              // ancre stable : les notes et la progression y sont attachées, ne jamais la changer

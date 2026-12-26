@@ -58,7 +58,7 @@ const opts = {
   minify: !watch,
   sourcemap: !demo,
   jsx: 'automatic',
-  loader: { '.svg': 'text', '.webp': 'dataurl', '.txt': 'text', '.glb': 'base64' },
+  loader: { '.svg': 'text', '.webp': 'dataurl', '.jpg': 'dataurl', '.txt': 'text', '.glb': 'base64' },
   define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
   nodePaths: process.env.NODE_DIRS ? [process.env.NODE_DIRS] : [],
   alias: process.env.THREE_PATH ? { three: process.env.THREE_PATH } : {},

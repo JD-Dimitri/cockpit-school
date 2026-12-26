@@ -163,7 +163,9 @@ window.__PS_AMB__ = ambience;
 /* ---------- déclenchement ---------- */
 function shown(id){ var e = document.getElementById(id); return !!(e && !e.hidden && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none'); }
 var T0 = {};
-function ready(){ try { if (!(GD.on && GD.steps && GD.steps.length && !shown('menu') && !shown('ps-start') && !shown('ps-fiche') && !shown('rtdlg'))) return false;
+/* 26/12/2026 (auteur, 18:54) : la présentation a sa propre introduction (introduction.ts) ; aucune voix ici tant qu'elle est ouverte */
+NA.parler = speak; NA.intro = intro; NA.docx = DOCX; NA.phTxt = PH_TXT;
+function ready(){ try { if (window.__PS_INTROV__ && __PS_INTROV__.on) return false; if (!(GD.on && GD.steps && GD.steps.length && !shown('menu') && !shown('ps-start') && !shown('ps-fiche') && !shown('rtdlg'))) return false;
   /* la proposition « trajet temps réel » passe d'abord ; si l'élève ne la ferme pas, la présentation démarre au bout de 20 s */
   var f = (MI && MI.n || '') + '|' + ACK; if (!T0[f]) T0[f] = Date.now(); return !shown('rtprop') || Date.now() - T0[f] > 20000; } catch (e) { return false; } }
 function curT(){ try { var s = GD.steps[GD.i]; return s ? (s.t || '') + ' ' + (s.ph || '') : ''; } catch (e) { return ''; } }

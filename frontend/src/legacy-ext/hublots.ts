@@ -411,7 +411,7 @@ const EXT = String.raw`(function(){
         OCC.etat = failed ? { phase: 'après accident', lieu: 'dans l\'appareil, sur leur siège', ceinture: 'attachée', medical: 'indéterminé', evacuation: 'en attente des secours' } : { phase: S.onGround ? 'au sol' : 'en vol', lieu: 'poste de pilotage', ceinture: 'attachée', medical: 'non évalué' };
         crewArt(); var ca = CREW.art;
         if (CREW.cap) CREW.cap.visible = !(ca && ca.cap) && v !== 'ck' && !failed; if (CREW.fo) CREW.fo.visible = !(ca && ca.fo) && !failed;
-        if (ca) { if (ca.cap) ca.cap.obj.visible = v !== 'ck'; if (ca.fo) ca.fo.obj.visible = !(window.__PS_SORTIE__ && __PS_SORTIE__.fo); } }
+        if (ca) { if (ca.cap) ca.cap.obj.visible = true;   /* 26/12/2026 : plus de siège vide ; vu par ses yeux, seule la tête est repliée (place.ts) */ if (ca.fo) ca.fo.obj.visible = !(window.__PS_SORTIE__ && __PS_SORTIE__.fo); } }
       /* passagers vivants derrière les hublots les plus proches de la caméra */
       liveTick(near && !!inFlight, d);
     } catch (e) { if (!window.__PS_HUBERR__) { window.__PS_HUBERR__ = String(e); console.warn('hublots', e); } }

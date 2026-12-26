@@ -922,3 +922,22 @@ button, a, summary, label, select, input, [role="button"], [role="switch"], [rol
   .top nav .design-toggle { height: 44px; border-radius: 10px; } .top nav .design-toggle button { width: 60px; height: 42px; font-size: 19px; }
   .top nav a:active, .top nav button:active, .nav-burger:active, .top .back:active { filter: brightness(1.35); transform: scale(.97); }
 }
+/* atelier « Attitude » : on écrit un angle, l'appareil le prend (26/12/2026) */
+.att-w{container:att/inline-size}
+.att{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:14px 24px;margin:18px 0;align-items:start}
+.att-int{margin:0 0 6px;font-weight:600;font-size:1.05rem}
+.att-ch{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid transparent}
+.att-ch.on{border-color:currentColor}
+.att-ch label{font-weight:600}.att-ch label small{font-weight:400;opacity:.85}
+.att-n{white-space:nowrap;font-size:1.15rem}
+.att-n input{width:5.2ch;box-sizing:content-box;min-height:32px;padding:6px 8px;font:600 1.15rem/1.2 inherit;font-size:1.15rem;text-align:right;border-radius:8px;border:1px solid #7b8791;background:#fff;color:#14181d;font-variant-numeric:tabular-nums}
+.att-ch input[type=range]{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:#c4251d}
+.att-ex{margin:10px 0}
+.att-vue .at-toile{height:min(52vh,460px);min-height:320px}
+.att-vue .at-3d.grand .at-toile{height:auto;min-height:0}
+.att-res{grid-column:1/-1;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start}
+.att-res p{margin:0 0 8px;max-width:68ch}.att-ha{width:150px;height:150px}.att-dit{font-size:1.12rem}
+@container att (max-width:760px){.att{grid-template-columns:minmax(0,1fr)}.att-vue{order:-1}.att-vue .at-toile{height:38vh;min-height:260px}}
+@container att (max-width:480px){.att-res{grid-template-columns:104px minmax(0,1fr);gap:12px}.att-ha{width:104px;height:104px}}
+@media(min-width:821px){.at-ch.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.av-photo{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}.av-photo img{border-radius:50%;object-fit:cover}.av-photo input{min-height:44px;max-width:100%}

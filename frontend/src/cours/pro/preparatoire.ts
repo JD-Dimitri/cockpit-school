@@ -104,6 +104,8 @@ export const PREPARATOIRE: ProCourse = {
       blocks: [
         { fig: 'axes' },
         { ul: ['**Tangage** : le nez monte ou descend.', '**Roulis** : une aile monte, l\'autre descend.', '**Lacet** : le nez va à gauche ou à droite.'] },
+        { p: 'Tangage, roulis et lacet sont des **mouvements**. Assiette, inclinaison et cap sont les **angles** obtenus. 45° d\'assiette : le nez est levé de 45°. 45° d\'inclinaison : l\'appareil penche d\'un côté.' },
+        { attitude: true },
         { p: 'Traversez une rivière à la nage en visant l\'arbre d\'en face : le courant vous emporte. Votre corps pointe vers l\'arbre (c\'est le **cap**), mais votre trajet réel part de côté (c\'est la **route**). L\'angle entre les deux est la **dérive**.' },
         { p: 'De même, un tapis roulant change votre vitesse par rapport au hall, pas votre allure de marche. La **vitesse air** est la vitesse dans la masse d\'air. La **vitesse sol** est la vitesse au-dessus du sol : c\'est elle qui fixe l\'heure d\'arrivée.' },
         { ex: 'Vitesse air 120 kt. Vent de 20 kt, de face puis arrière.', steps: ['De face : 120 − 20 = **100 kt** au sol.', 'Arrière : 120 + 20 = **140 kt** au sol.'] },

@@ -20,3 +20,7 @@ declare module '*.glb' {
 declare module '*.css';
 // valeurs posées au build par esbuild (define) — build.mjs
 declare const process: { env: { NODE_ENV: string; PS_DEMO_BUILD: string } };
+declare module '*.jpg' {
+  const src: string;
+  export default src;
+}
