@@ -924,6 +924,50 @@
    "partiel": false,
    "code": "function Carte({ r, ix, an }: { r: Ligne; ix: Index; an: number }) {\n  const j = +r[1].slice(2), d = `${j === 1 ? '1er' : j} ${MOIS[+r[1].slice(0, 2) - 1]} ${an}`;\n  return <article className=\"ha-l\"><p><span className={'ha-t' + (r[0] ? ' i' : '')}>{r[0] ? 'Incident' : 'Accident'}</span> <b>{r[4] || 'Aéronef non précisé'}</b>{r[5] ? ` · ${r[5]}` : ''}</p>\n    <p className=\"ha-m\">{d} · {[r[2], pays(r[3])].filter(Boolean).join(', ')} · <Bilan m={r[6]} g={r[7]} l={r[8]} />{r[11] ? ` · ${DEG[r[11]]}` : ''}</p>\n    {r[9].length > 0 && <p>{r[9].map((t) => ix.types[t]).join(' → ')}{r[10] >= 0 ? ` (phase : ${ix.phases[r[10]].toLowerCase()})` : ''}</p>}\n    {r[14] && <details><summary>Texte du NTSB (anglais)</summary><p lang=\"en\">{r[14]}</p></details>}\n    <p className=\"ha-ref\">Dossier NTSB {r[13]}</p></article>;"
   },
+  "sa_dem": {
+   "titre": "Retenir l'étape demandée",
+   "fichier": "frontend/src/legacy-ext/saut.ts",
+   "langage": "TypeScript",
+   "de": 57,
+   "a": 57,
+   "fonction": "JUMP",
+   "role": "On note l'étape visée, puis on laisse le moteur faire le saut.",
+   "partiel": false,
+   "code": "var _j = window.JUMP; window.JUMP = window.DIRECT = function(k, then){ if (GD.on && GD.steps.length && k !== GD.i) Q.k = Math.max(0, Math.min(GD.steps.length - 1, k)); return _j(k, then); };"
+  },
+  "sa_part": {
+   "titre": "Combien a déjà brûlé ?",
+   "fichier": "frontend/src/legacy-ext/saut.ts",
+   "langage": "TypeScript",
+   "de": 16,
+   "a": 18,
+   "fonction": "part",
+   "role": "À chaque phase du vol correspond une part du carburant prévu : 0 au départ, la moitié en croisière, tout à l'arrivée.",
+   "partiel": false,
+   "code": "function part(k){ var s = GD.steps[k], T = tt(s), L = GD.steps, dec = L.findIndex(function(x){ return /takeoff/i.test(x.fly || '') || /^Décollage \\|/.test(x.ph + ' | '); }), pos = L.findIndex(function(x){ return /^(land|hLand)$/.test(x.fly || '') || x.ph === 'Atterrissage' || x.ph === 'Appontage'; });\n  if (dec < 0 || k <= dec) return 0; if (pos >= 0 && k > pos) return 1; if (k === pos) return s.fly === 'hLand' ? 0.95 : 0.985; if (s.fly === 'climb') return L.findIndex(function(x){ return x.fly === 'climb'; }) === k ? 0.02 : 0.06; if (s.fly === 'cruise') return 0.5; if (s.fly === 'hCruise') return 0.4; if (s.fly === 'descent') return 0.92; if (s.fly === 'approach') return 0.965;\n  return 0.98 * (k - dec) / Math.max(1, pos - dec); }"
+  },
+  "sa_carb": {
+   "titre": "Le carburant à bord",
+   "fichier": "frontend/src/legacy-ext/saut.ts",
+   "langage": "TypeScript",
+   "de": 19,
+   "a": 19,
+   "fonction": "carburant",
+   "role": "Bilan du vol, moins le roulage, moins ce que les étapes passées ont brûlé, jamais sous la réserve.",
+   "partiel": false,
+   "code": "function carburant(k){ var w = WB[ACK], base = LS.short ? LS.need : LS.block; if (!w || !(base > 0)) return null; var L = GD.steps, iD = L.findIndex(function(x){ return DEM.test(tt(x)); }), iT = L.findIndex(function(x){ return /takeoff/i.test(x.fly || '') || x.ph === 'Décollage'; }), sol = k <= iD ? 0 : k >= iT ? w.taxi : w.taxi * 0.3; return Math.max(base - sol - (LS.trip || 0) * part(k), w.res30 || 0); }"
+  },
+  "sa_rem": {
+   "titre": "Moteurs et masse",
+   "fichier": "frontend/src/legacy-ext/saut.ts",
+   "langage": "TypeScript",
+   "de": 46,
+   "a": 53,
+   "fonction": "remettre",
+   "role": "Un moteur tourne seulement entre son étape de démarrage et l'étape d'arrêt.",
+   "partiel": false,
+   "code": "function remettre(k){ var L = GD.steps, D = [], A = -1; L.forEach(function(s, i){ if (DEM.test(tt(s))) D.push(i); if (A < 0 && ARR.test(tt(s))) A = i; });\n  var deux = D.length > 1, der = D[D.length - 1], f; if (ACK === 'rafale') placeRafale(k); f = carburant(k); if (f != null) { S.fuel = f; S.mass = (LS.zfw || WB[ACK].dow + 600) + f; }\n  if (D.length && k <= der) { var m = [false, false]; if (deux && k > D[0]) m[/moteur 2|droit/i.test(L[D[0]].t) ? 1 : 0] = true; CLES.forEach(function(c){ if (c in FROID) SYS[c] = FROID[c]; }); GD.primed = false; S.eng = [false, false]; S.n2 = [0, 0]; if (A2()) S.nr = 0; refaire(0, k); commandes(m, k, der); S.eng = m; S.n2 = [m[0] ? 1 : 0, m[1] ? 1 : 0]; if (A2()) S.nr = 0; }\n  else if (D.length && (A < 0 || k <= A)) { var t = [true, !!(A_tw())]; commandes(t, k, der); S.eng = t; S.n2 = [1, t[1] ? 1 : 0]; }\n  if (A >= 0 && k > A) { S.eng = [false, false]; S.n2 = [0, 0]; if (A2()) S.nr = 0; S.thr = 0; CLES.slice(0, 3).forEach(function(c){ if (c in FROID) SYS[c] = FROID[c]; }); if (ACK === 'c172') { SYS.mix = FROID.mix; SYS.mags = FROID.mags; } refaire(A, k); S.eng = [false, false]; S.n2 = [0, 0]; }\n  var deb = L.findIndex(function(s){ return s.emb === 'deb'; }); if (deb >= 0 && k > deb && window.__PS_EMB__) __PS_EMB__.E.debDone = true;\n  if (L[k].fly === 'land' && A_fw() && ACK !== 'c172' && typeof vlsNow === 'function') { var v = vlsNow(S.mass) + 5; S.V = tasFromCas(v * KT, S.alt); AP.spd = v; }\n  try { pedSync(); ovhSync(); renderGuide(); } catch (e) {} }"
+  },
   "qui_t": {
    "titre": "Où s'arrête le doigt ?",
    "fichier": "frontend/src/legacy-ext/qui.ts",
@@ -1016,12 +1060,12 @@
    "titre": "Aller à l'étape",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 329,
-   "a": 336,
+   "de": 330,
+   "a": 337,
    "fonction": "JUMP",
    "role": "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil.",
    "partiel": false,
-   "code": "function allerEtape(w: any, ac: string, k: string) {\n  const suite = (c: string, vu: string[] = []): string[] => (!REPERES[c] || vu.includes(c) ? [] : [c, ...(REPERES[c].sinon || []).flatMap((x) => suite(x, [...vu, c]))]), R = [...new Set(suite(k))].map((c) => REPERES[c].re); let n = 0;\n  const it = setInterval(() => { if (++n > 240) { clearInterval(it); return; }\n    try { const i = w.eval(`(function(R){ if (typeof GD==='undefined' || !GD.on || GD.steps.length<3 || ACK!==${JSON.stringify(ac)} || !window.JUMP || !document.getElementById('menu').hidden) return -2; for (var j=0;j<R.length;j++){ var r=new RegExp(R[j],'i'), q=GD.steps.findIndex(function(s){ return r.test(s.ph+' | '+s.t); }); if (q>=0) return q; } return -1; })(${JSON.stringify(R)})`);\n      if (i === -2) return; clearInterval(it); w.__PS_REPERE__ = { k, i }; if (i < 0) return;\n      w.eval(`(function(i,s){ setTimeout(function(){ var b=document.getElementById('brief'); if (i>0) { try { BR.close ? BR.close() : (b&&(b.hidden=true)); } catch (e) { if (b) b.hidden=true; } } if (i>0) JUMP(i,'guide'); __PS_REPERE__.fait=true;\n        if (s) { var n=0, t=setInterval(function(){ if (++n>40) return clearInterval(t); try { if (GD.i!==i) return; setView('cab'); if (window.__PS_SECU__ && __PS_SECU__.lancer()) { clearInterval(t); try { closePanels(); var m=document.getElementById('g-min'); if (m && !document.getElementById('guide').classList.contains('min')) m.click(); } catch (e2) {} } } catch (e) {} }, 700); } }, 1200); })(${i},${k === 'securite'})`);\n    } catch { /* moteur encore en chargement */ } }, 500);"
+   "code": "function allerEtape(w: any, ac: string, k: string) {\n  const suite = (c: string, vu: string[] = []): string[] => (!REPERES[c] || vu.includes(c) ? [] : [c, ...(REPERES[c].sinon || []).flatMap((x) => suite(x, [...vu, c]))]), R = [...new Set(suite(k))].map((c) => REPERES[c].re); let n = 0;\n  const it = setInterval(() => { if (++n > 240) { clearInterval(it); return; }\n    try { const i = w.eval(`(function(R){ if (typeof GD==='undefined' || !GD.on || GD.steps.length<3 || ACK!==${JSON.stringify(ac)} || !window.JUMP || !document.getElementById('menu').hidden) return -2; for (var j=0;j<R.length;j++){ var r=new RegExp(R[j],'i'), q=GD.steps.findIndex(function(s){ return r.test(s.ph+' | '+s.t); }); if (q>=0) return q; } return -1; })(${JSON.stringify(R)})`);\n      if (i === -2) return; clearInterval(it); w.__PS_REPERE__ = { k, i }; if (i < 0) return;\n      w.eval(`(function(i,s){ setTimeout(function(){ var b=document.getElementById('brief'); if (i>0) { try { BR.close ? BR.close() : (b&&(b.hidden=true)); } catch (e) { if (b) b.hidden=true; } } if (i>0) JUMP(i,'guide'); __PS_REPERE__.fait=true;\n        if (s) { var n=0, t=setInterval(function(){ if (++n>120) return clearInterval(t); try { if (GD.i!==i) return; setView('cab'); if (window.__PS_SECU__ && __PS_SECU__.lancer()) { clearInterval(t); try { closePanels(); var m=document.getElementById('g-min'); if (m && !document.getElementById('guide').classList.contains('min')) m.click(); } catch (e2) {} } } catch (e) {} }, 700); } }, 1200); })(${i},${k === 'securite'})`);\n    } catch { /* moteur encore en chargement */ } }, 500);"
   },
   "ae_inv": {
    "titre": "Retrouver les commandes d'une pièce",
@@ -1643,8 +1687,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 484,
-   "a": 489,
+   "de": 485,
+   "a": 490,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -1654,8 +1698,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 435,
-   "a": 437,
+   "de": 436,
+   "a": 438,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -1676,8 +1720,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 503,
-   "a": 503,
+   "de": 504,
+   "a": 504,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -1698,8 +1742,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 419,
-   "a": 423,
+   "de": 420,
+   "a": 424,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -1709,8 +1753,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 427,
-   "a": 427,
+   "de": 428,
+   "a": 428,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -5632,6 +5676,66 @@
      "bloc": "m_rend",
      "quoi": "les points de l'image",
      "texte": "La vue redevient claire.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "saut",
+   "famille": "3d",
+   "titre": "Sauter à une étape sans fausser l'avion",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Étape 4 : l'avion est au parking",
+   "apres": "Étape choisie : bon carburant, bons moteurs",
+   "adresses": [],
+   "modules": [
+    "saut"
+   ],
+   "intro": "Avancer vite ne doit pas donner un avion faux : le carburant, la masse et les moteurs suivent l'étape.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "sa_dem",
+     "quoi": "l'étape choisie",
+     "texte": "On retient son numéro.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "sa_part",
+     "quoi": "le numéro de l'étape",
+     "texte": "On cherche où en est le vol.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "sa_carb",
+     "quoi": "une part de 0 à 1",
+     "texte": "On retire ce qui a brûlé.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "sa_rem",
+     "quoi": "les kilos restants",
+     "texte": "La masse et les moteurs sont mis d'accord.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "sa_rem",
+     "quoi": "un appareil cohérent",
+     "texte": "L'étape s'ouvre avec le bon plein et les bons moteurs.",
      "preuve": null
     }
    ]

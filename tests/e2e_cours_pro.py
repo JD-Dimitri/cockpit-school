@@ -12,7 +12,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: E.append(str(e)[:200]))
     cx.add_init_script("window.__PT_DEMO__=true; window.__dit=[]; window.SpeechSynthesisUtterance=function(t){ this.text=t; }; if(window.speechSynthesis){ speechSynthesis.getVoices=()=>['fr-FR','en-GB','ja-JP','ar-SA'].map(l=>({lang:l,name:l})); speechSynthesis.speak=u=>{ __dit.push([u.lang,u.text]); setTimeout(()=>u.onend&&u.onend(),5); }; }")
     pg.goto(URL + '#/cours'); pg.wait_for_timeout(900)
-    ok('preparatoire/p-aeronef' in pg.url, 'première visite : COURS ouvre le cours préparatoire', pg.url)
+    ok('cours/plan' in pg.url and pg.locator('.pv').count() > 0, 'première visite : COURS ouvre le plan de vol (demande du 26/12/2026 15:50)', pg.url)
+    va(pg, '#/cours/preparatoire/p-aeronef', 900)   # une première lecture, pour vérifier ensuite sa reprise
     va(pg, '#/cours', 1200); ok(pg.locator('.pc-home .pc-k').count() >= 9, 'ensuite : accueil du bloc COURS'); ok('P01' in pg.inner_text('.pc-home .pc-b'), 'reprise de la lecture proposée')
     ok(pg.locator('.pc-num').all_inner_texts()[:4] == ['00', '01', '02', '03'] and pg.locator('#autres').count() == 1, 'ordre 00, 01, 02, 03, 04'); ok(pg.locator('.cycle').count() >= 5 and 'COURS V' in pg.inner_text('#autres ~ div, .pc-autres').upper(), 'les cinq cycles existants restent accessibles (et le Cours V, ajouté depuis : 6 cycles)', pg.locator('.cycle').count())
     pg.screenshot(path=str(OUT / 'cours_accueil.png'))

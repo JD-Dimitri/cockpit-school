@@ -13,7 +13,17 @@
 - **Une seule table** : `frontend/src/cours/plan/plan.ts`. Tout nouveau cours doit y être rangé : `tests/plan_vol.mjs` (CI) échoue sinon. `etapesVol.ts` : titres des étapes relevés dans le simulateur.
 - **Saut** : `#/simulateur/go:<appareil>:<parcours>:guide:@<repère>` ; l'étape est cherchée par son sens (`REPERES`), jamais par son numéro ; le moteur (`JUMP`) fait les gestes précédents et place l'appareil. « Message de sécurité » : cabine, démonstration lancée (avions de ligne).
 - **Première ouverture de COURS** : mène maintenant au plan de vol (avant : P01).
-- **Tests** : `plan_vol.mjs` 16/16 ; `e2e_plan_vol.py` (voir le dernier message et le fichier).
+- **Tests** : `plan_vol.mjs` 16/16 ; `e2e_plan_vol.py` : tous les contrôles passent sur les 10 appareils (26/12/2026).
+
+## Saut d'étape cohérent (demande du 26/12/2026 16:11)
+- **Module** : `frontend/src/legacy-ext/saut.ts`. Le saut d'étape reste une avance rapide ; l'état de l'appareil est maintenant celui de l'étape.
+  - Carburant : plein du bilan jusqu'au décollage, puis consommé selon l'étape, jamais sous la réserve. Parts de consommation [ESTIMÉ]. Le remplissage n'est pas une étape du pilote.
+  - Moteurs : arrêtés avant leur étape de démarrage, un par un, arrêtés après l'étape d'arrêt. R44 : il s'arrêtait en vol après un saut (contact sur OFF).
+  - Rafale : il restait posé, train rentré, pendant tout le circuit ; il est placé à chaque étape, à terre et au porte-avions. Positions [SIMULÉ].
+  - Devis proposés : A330 trop lourd de 1,8 t (fret 10 t → 8 t) ; H125 centré trop en arrière (pilote compté sur la banquette), bras [ESTIMÉ] à confirmer.
+- **Test** : `tests/e2e_etat_saut.py`, 10 appareils, toutes les étapes, aller et retour, et 4 autres missions Rafale. Local seulement (trop long pour la CI).
+- **Décision attendue** : A320 New York → Paris demande 22,0 t de carburant pour 18,7 t de réservoirs (« impossible sans escale », dit à l'élève). Le simulateur vole quand même avec 22,0 t. Choix : réservoirs supplémentaires et moins de charge, ou une autre route.
+
 - **Limites** : le Rafale n'a que 7 étapes, le bouton ouvre alors la plus proche et le dit ; seuls les parcours complets sont proposés dans le choix (pas les vols libres ni les scénarios).
 
 ## Bilan du 26/12/2026, 14:30 → 16:00 (Europe/Paris) — chapitre STRUCTURES : matériaux, modèle éclaté 3D, accidents liés aux matériaux

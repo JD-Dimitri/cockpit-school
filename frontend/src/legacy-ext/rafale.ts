@@ -149,6 +149,7 @@ M('rafale-lfrj-pa', { n: 'Rafale M · Landivisiau → appontage sur le Charles-d
 M('rafale-pa-app', { n: 'Rafale M · appontage : finale à 1,5 NM (en vol)', d: 'En finale sur l\'axe de la piste oblique, 128 kt, train et crosse sortis, pente 3,5°. Suivre l\'optique d\'appontage, ne pas réduire au toucher (plein gaz au contact en cas de bolter).', pa: true, start: function(){ var a = approach(1.5); return { lat: a.lat, lon: a.lon, hdg: a.hdg, elev: 0 }; }, air: function(){ return approach(1.5); }, dest: 'PA91', destRw: null });
 M('rafale-lfrj-app', { n: 'Rafale M · Landivisiau : finale piste 25 (en vol)', d: 'Finale à 4 NM de la piste 25 de Landivisiau, 1 300 ft, 140 kt.', start: lfrj25, air: function(){ var r = rwStart('LFRJ', '25'), h = r.hdg * D2, d = 4 * 1852, p = offsetLL(r.lat, r.lon, -d * Math.cos(h), -d * Math.sin(h)); return { lat: p[0], lon: p[1], alt: r.elev + d * Math.tan(3 * D2), hdg: r.hdg, v: 140, gear: true, thr: 0.24, th: 10 * D2, gam: -3 * D2 }; }, dest: 'LFRJ', destRw: '25' });
 M('rafale-montee', { n: 'Rafale M · montée rapide à haute altitude, descente et atterrissage (Landivisiau)', d: 'Parcours pédagogique : décollage piste 25 de Landivisiau en post-combustion, montée rapide dans l\'enveloppe du simulateur jusqu\'au plafond opérationnel de 50 000 ft [RÉFÉRENCÉ ministère des Armées], palier avec accélération en post-combustion, puis descente et atterrissage. On observe la pression, la température, la densité, l\'écart entre vitesse indiquée et vitesse vraie, et la couleur du ciel. Profil simplifié de simulation, pas une procédure militaire ni un profil opérationnel.', start: lfrj25, dest: 'LFRJ', destRw: '25', montee: true });
+RF.approach = approach; RF.lfrj25 = lfrj25;
 RF.missions = ['rafale-montee', 'rafale-pa-pa', 'rafale-pa-lfrj', 'rafale-lfrj-lfrj', 'rafale-lfrj-pa', 'rafale-pa-app', 'rafale-lfrj-app'];
 try { var _fo = window.FULLOF; window.FULLOF = function(k){ return k === K ? 'rafale-lfrj-lfrj' : (_fo ? _fo(k) : 'full-fw'); }; } catch (e) {}
 
@@ -499,6 +500,7 @@ if (typeof startMission === 'function') { var _smR = startMission; startMission 
    atterrissage ou appontage avec crosse ; remise des gaz en cas de bolter. Lois de pilotage simplifiées [SIMULÉ]. */
 function wrapD(x){ x = (x + 540) % 360; return x - 180; }
 function P25(along, left){ var r = rwStart('LFRJ', '25'), h = r.hdg * D2, hl = h - Math.PI / 2; return offsetLL(r.lat, r.lon, along * Math.cos(h) + left * Math.cos(hl), along * Math.sin(h) + left * Math.sin(hl)); }
+RF.P25 = P25;
 function wpsFor(id){ var m = MISSIONS[id] || {}, el = (APTS.LFRJ && APTS.LFRJ.elev) || 0, ft = function(x){ return el + x * FT; };
   if (m.dest === 'PA91') { var W = [];
     if (id === 'rafale-pa-pa') W.push({ f: function(){ return fromLoc(-2500, -5000); }, alt: function(){ return PA.deck + 800 * FT; } }, { f: function(){ return fromLoc(-2500, 5000); }, alt: function(){ return PA.deck + 800 * FT; } });

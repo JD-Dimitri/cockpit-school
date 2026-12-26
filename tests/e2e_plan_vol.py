@@ -45,7 +45,11 @@ with sync_playwright() as p:
                     try:
                         if f and f.evaluate("()=>!!(window.__PS_REPERE__&&__PS_REPERE__.fait)"): break
                     except Exception: pass
-                g.wait_for_timeout(6000 if k == 'securite' else 2500)
+                g.wait_for_timeout(2500)
+                for _ in range(90 if k == 'securite' else 0):      # personnages chargés plus tard sur une machine lente
+                    fr = next((x for x in g.frames if x != g.main_frame), None)
+                    if fr and fr.evaluate("()=>!!window.__PS_SECU__ && __PS_SECU__.etat === 'en cours'"): break
+                    g.wait_for_timeout(1000)
                 try: r = f.evaluate("()=>({ac:ACK,i:GD.i,n:GD.steps.length-1,t:GD.steps[GD.i].t,sol:S.onGround,eng:!!(S.eng&&S.eng[0]),v:Math.round(S.V),alt:Math.round(S.alt),brief:!document.getElementById('brief')||document.getElementById('brief').hidden,vue:view,secu:window.__PS_SECU__&&__PS_SECU__.etat,titres:GD.steps.map(s=>s.ph+' | '+s.t),crash:typeof crashed!=='undefined'&&!!crashed})")
                 except Exception as x: r = {'ac': str(x)[:80]}
                 num = re.search(r'étape (\d+) sur (\d+)', dit); bon = r.get('ac') == a and num and int(num[1]) == r['i'] and int(num[2]) == r['n'] and (r['brief'] or r['i'] == 0) and not r['crash']
