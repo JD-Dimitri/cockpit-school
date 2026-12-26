@@ -542,7 +542,7 @@ html[data-ui="clair"] .sim iframe { background: #eef1f4; }
 .contact .ct-note{font-size:13px;color:var(--mute)}.contact .ct-ok{padding:10px 14px;border:1px solid var(--grn);border-radius:8px}.contact .ct-hors{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:8px;max-width:640px}
 .dev-page{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:12px 0}
 .dev-page select{min-height:44px;margin-left:6px;max-width:100%}
-.foot a.ft-admin{margin-left:6px}
+.foot p{margin:8px 0 0}.ft-liens{display:flex;flex-wrap:wrap;gap:0 22px}.ft-liens a{display:inline-flex;align-items:center;min-height:42px;font-size:15px}
 html[data-ui="clair"] .contact textarea{background:#fff;color:#13202b}
 .sg-list{list-style:none;padding:0}.sg-list li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}.sg-h{margin:0;font-size:14px;color:var(--mute)}.sg-m{margin:6px 0 0;white-space:pre-wrap}
 .pc-rub>h2{margin:22px 0 2px;font:700 15px var(--cond);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}.pc-k.off>span{display:flex;flex-direction:column;gap:6px;padding:16px 18px;border:1px dashed var(--line);border-radius:10px;opacity:.7}
