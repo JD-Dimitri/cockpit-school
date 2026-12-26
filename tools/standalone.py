@@ -16,6 +16,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
 CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 
+if len(sys.argv) < 2 or sys.argv[1].startswith('-'):
+    print(__doc__); sys.exit(0 if '--help' in sys.argv else 2)      # sans nom de sortie : l'aide, jamais un fichier nommé « --help »
+
 def arg(name, default=None):
     return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
