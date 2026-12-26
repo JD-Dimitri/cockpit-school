@@ -16,7 +16,7 @@ with sync_playwright() as p:
                 if f and f.evaluate("([a,m])=>!!window.__PS_ORDRE__&&!!MI&&!!window.DOCS&&!!DOCS.D.maj&&MI===MISSIONS[m]&&ACK===a", [a, m]): g.wait_for_timeout(1200); return g, f
             except Exception: pass
         return g, None
-    g, f = ouvrir('a320', 'full-fw'); L = f.evaluate("()=>Object.entries(MISSIONS).map(([k,m])=>[k,m.ac||(typeof MI_AC!=='undefined'&&MI_AC[k])||null,!!m.fw,m.dest||null])"); g.close()
+    g, f = ouvrir('a320', 'full-fw'); L = f.evaluate("()=>Object.entries(MISSIONS).map(([k,m])=>[k,m.ac||(m.acs&&m.acs[0])||(typeof MI_AC!=='undefined'&&MI_AC[k])||null,!!m.fw,m.dest||null])"); g.close()
     V = [(a, k) for k, ac, fw, dest in L if dest for a in ([ac] if ac else ['a320'] if fw else ['h125', 'r44', 's76'])]
     print(len(V), 'couples ; sans destination (scénarios) :', [k for k, _, _, d in L if not d], flush=True)
     for j, (a, k) in enumerate(V):

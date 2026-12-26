@@ -86,6 +86,9 @@ BLOCS = {
  'cm_voix': ("Faire parler l'appareil", 'frontend/src/cours/comm/voix.ts', 'export async function jouer(', 'return true;\n}', 'jouer', "Une voix par personne, l'une après l'autre, avec un bruit de radio."),
  'cm_cor': ("Corriger", P + 'Communications.tsx', 'const mots = s.cle.map(', 'fini = s.q.every', 'Exercice', "On cherche dans ta phrase les éléments importants : piste, niveau, cap."),
  'tc_inf': ("Le contrôle informe l'équipage", X + 'tourcontrole.ts', 'function informer(e)', "else if (!pax && g === 'temps')", 'informer', "Le terrain le plus proche, la distance et le vent sont calculés à cet instant."),
+ 'es_bes': ("Calculer le plein du second vol", X + 'escale.ts', 'function besoin()', '}; }', 'besoin', "Distance, vitesse et consommation donnent la quantité à mettre dans les réservoirs."),
+ 'es_plein': ("Remplir les réservoirs", X + 'escale.ts', "if (s && s.escale === 1 && !paused", "'am'); } }", 'setInterval', "Environ une tonne par minute, tant que les conditions de sécurité sont remplies."),
+ 'es_suite': ("Lancer le second vol", X + 'escale.ts', 'function suite()', "'am'); }", 'suite', "Le second vol repart de Gander avec ses propres documents."),
  'tc_vei': ("Surveiller les événements", X + 'tourcontrole.ts', 'function veille()', "'🗼 Tour ●'; } }", 'veille', "Moins d'une seconde après un imprévu, le message est écrit dans la fiche du vol."),
  'sa_dem': ("Retenir l'étape demandée", X + 'saut.ts', 'var _j = window.JUMP;', 'return _j(k, then); };', 'JUMP', "On note l'étape visée, puis on laisse le moteur faire le saut."),
  'sa_part': ("Combien a déjà brûlé ?", X + 'saut.ts', 'function part(k)', 'Math.max(1, pos - dec); }', 'part', "À chaque phase du vol correspond une part du carburant prévu : 0 au départ, la moitié en croisière, tout à l'arrivée."),
@@ -479,6 +482,12 @@ TRAJETS = [
   (B, D, 'cm_voix', 'le texte à dire', "L'appareil parle, une voix par personne.", None),
   (D, F, 'cm_cor', 'ta réponse', "On cherche les éléments importants dans ta phrase.", None),
   (F, E, 'cm_cor', 'la correction', "Ce qui manque est montré.", None)]),
+ ('escale', '3d', "Faire escale : le plein, puis le second vol", GPU, '3d', "Tu arrives à l'étape Escale", "L'avion est plein, prêt pour le second vol", [], ['escale'],
+  "Un vol trop long est coupé en deux vols, comme en réalité.", [
+  ('P', E, 'es_bes', "l'étape Escale", "Tu es posé, moteurs arrêtés.", None),
+  (E, F, 'es_bes', 'la distance qui reste', "Le programme calcule la quantité à atteindre.", None),
+  (F, F, 'es_plein', 'des kilos de carburant', "La jauge monte jusqu'à cette quantité.", None),
+  (F, E, 'es_suite', 'le second vol', "Tu touches Continuer : de nouveaux documents arrivent.", None)]),
  ('tourcontrole', '3d', "Un incident : la tour informe l'équipage", GPU, '3d', 'Un incident est ajouté', 'La tour répond avec le terrain le plus proche', [], ['tourcontrole'],
   "La tour parle à l'équipage, l'équipage parle aux passagers.", [
   ('P', E, 'tc_vei', 'un incident', "Tu l'ajoutes pendant le vol.", None),

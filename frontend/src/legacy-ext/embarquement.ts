@@ -196,6 +196,7 @@ setInterval(function(){ try { if (!P || P.hidden || E.run) { autoT = 0; return; 
 /* ---------- débarquement à l'arrivée (« à la fin de l'atterrissage on doit voir les passagers sortir ») ----------
    À la dernière étape du parcours, avion arrêté au sol : les passagers du manifeste sortent (passerelle ou à pied), avec leurs pas. */
 E.deb = ''; setInterval(function(){ try { if (typeof GD === 'undefined' || !GD.on || !GD.steps || !GD.steps.length) return; var cs = GD.steps[GD.i] || {}, hasDeb = GD.steps.some(function(s){ return s.emb === 'deb'; }), last = hasDeb ? cs.emb === 'deb' || GD.steps.slice(0, GD.i).some(function(s){ return s.emb === 'deb'; }) : GD.i >= GD.steps.length - 1, k = (typeof ACK !== 'undefined' ? ACK : '') + ':' + (typeof MI !== 'undefined' && MI ? MI.dest : '');
+  if (MI && MI.escale === 1) return;   /* escale technique : les voyageurs restent à bord */
   if (!last) { if (E.deb === k) E.deb = ''; return; } if (E.deb === k || !S.onGround || Math.abs(S.V) > 0.3) return;
   var L = E.list.pax.length ? E.list.pax : paxOf(), NT = L.length; E.deb = k; if (NT > 90) L = L.slice(0, 80).concat(L.slice(-10));   /* gros-porteur : 90 personnes montrées dehors, la cabine se vide entièrement (sortie.ts) */ if (!L.length) { E.debDone = true; return; }
   var how = window.__PS_BRIDGE__ && __PS_BRIDGE__.deplane ? __PS_BRIDGE__.deplane(L, 1.6) : '';

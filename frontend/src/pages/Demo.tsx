@@ -5,10 +5,10 @@
 // (`node build.mjs --demo`), qui ne contient ni API ni compte.
 import { Simulator } from './Simulator';
 
-/** Actions autorisées dans la démonstration : vols civils stables uniquement (A320 JFK → Paris, Cessna 172 local). */
+/** Actions autorisées dans la démonstration : vols civils stables uniquement (A320 JFK → Gander, Cessna 172 local). */
 const DEMO_ACTIONS: Record<string, { action: string; titre: string }> = {
-  cockpit: { action: 'go:a320:jfk-cdg:free', titre: 'Poste de pilotage A320 — vol libre' },
-  visite: { action: 'go:a320:jfk-cdg:auto', titre: 'Visite guidée — vol A320 complet en mode automatique' },
+  cockpit: { action: 'go:a320:jfk-yqx:free', titre: 'Poste de pilotage A320 — vol libre' },
+  visite: { action: 'go:a320:jfk-yqx:auto', titre: 'Visite guidée — vol A320 complet en mode automatique' },
   cessna: { action: 'go:c172:c172-local:guide', titre: 'Cessna 172 — tour de piste guidé' },
 };
 
@@ -50,7 +50,7 @@ export function Demo({ vue }: { vue?: string }) {
         </a>
         <a className="card" href="#/demo/visite">
           <b>🧭 Visite guidée</b>
-          <span>Un vol complet New York → Paris en mode automatique : chaque étape est annoncée et expliquée, du roulage à l'atterrissage.</span>
+          <span>Vol simulé New York → Paris, première partie jusqu'à l'escale de Gander, en mode automatique : chaque étape est annoncée et expliquée, du roulage à l'atterrissage.</span>
         </a>
         <a className="card" href="#/demo/cessna">
           <b>✈ Cessna 172</b>

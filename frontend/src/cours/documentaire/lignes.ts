@@ -77,6 +77,7 @@ const R: Record<string, Regle[]> = {
     [/^(.+?)\s+(ARR|point|VRP|approche|appontage|circuit)\s+(\d{3})\s+(\d+)\s+(\d+)\s+(\d+:\d\d)\s+(.+)/, (m) => `${m[2] === 'ARR' ? 'L\'arrivée' : m[2] === 'VRP' ? 'Un repère visible du sol' : 'Le point'} ${m[1].trim()} : direction ${vers(+m[3])} (${m[3]}°), ${+m[4] >= 1000 && +m[4] < 6000 ? `${(+m[4]).toLocaleString('fr-FR')} pieds` : `niveau ${m[4]}`}, ${m[5]} NM depuis le point d'avant. On doit y être ${duree(m[6])} après le départ, avec ${kg(n(m[7]))}. En vol, écris le chiffre réel à côté.`],
     [/^ROUTE ATC : (.+)/, 'La route telle qu\'elle est déposée au contrôle. Elle doit être la même, mot pour mot, que dans la case 15 du plan de vol.'],
     [/^COMMANDANT : /, 'Les signatures. En signant, le commandant dit : j\'ai vérifié, j\'accepte ce vol. Celui qui a préparé le document signe aussi.'],
+    [/^VOL SIMULÉ/, 'Ce vol est un exercice. En réalité, cette ligne est faite par un gros-porteur ou un A321LR, qui vont droit au but. Avec un A320 classique, les réservoirs sont trop petits : l\'escale à Gander, avec un plein, est ce que ferait un vrai équipage.'],
   ],
   fpl: [
     [/^FORMULAIRE DE PLAN DE VOL/, 'Le formulaire international de l\'OACI. Les cases gardent les mêmes numéros dans tous les pays. Les numéros manquants servent au contrôle.'],

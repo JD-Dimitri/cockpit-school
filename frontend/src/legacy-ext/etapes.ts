@@ -10,7 +10,7 @@ export const ETAPES_EXT = String.raw`(function(){
   if (window.__PS_ETAPES__ || typeof stepsFor !== 'function') return;
   var _sf = stepsFor;
   stepsFor = function(){ var st = _sf.apply(this, arguments);
-    try { if (!st || !st.length || st.some(function(s){ return s.emb === 'deb'; })) return st;
+    try { if (!st || !st.length || MI && MI.escale === 1 || st.some(function(s){ return s.emb === 'deb'; })) return st;   /* escale technique : personne ne descend */
       var n = 0; try { var c = window.__PS_CREW__ ? (__PS_CREW__() || {}) : {}; n = String(c.paxl || '').split('\n').filter(function(l){ return l.trim(); }).length; } catch (e) {}
       var hasPax = st.some(function(s){ return s.emb === 'pax'; }) || n > 0; if (!hasPax) return st;
       var fin = st.length - 1, isFin = /Fin/i.test(st[fin].ph || '') || st[fin].calc === 'end'; if (!isFin) return st;
