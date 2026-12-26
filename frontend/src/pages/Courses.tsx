@@ -14,6 +14,7 @@ import { LecteurPdf } from './LecteurPdf';
 import { etat } from '../cours/pro/etat';
 import { CoursHistory } from './CoursHistory';
 import { Labo } from './Labo';
+import { Aeronef } from './Aeronef';
 import { Notions } from './Notions';
 import { MEDICAL } from '../cours/medical';
 import { GEOLOGIE } from '../cours/geologie';
@@ -116,6 +117,7 @@ export function Courses({ part, mod, sec }: { part?: string; mod?: string; sec?:
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
+  if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
   if (part === 'labo') return <Labo sub={mod} />;
   if (part === 'notions') return <Notions />;
   if (part && WP[part]) return <WPCourse c={WP[part]} />;

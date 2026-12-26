@@ -22,7 +22,7 @@ var MK = window.__PS_MASK__ = { on: false, cause: '', cab: null, t: 0, log: [], 
 var V = function(){ return new THREE.Vector3(); }, JAUNE = 0xf2c230, TUBE = 0xe9eef2;
 function ac(){ return typeof ACK !== 'undefined' ? ACK : ''; }
 function applicable(){ return /^(a320|a350|a330|b777|lj60)$/.test(ac()); }
-function cabAlt(){ try { if (ac() === 'lj60' && typeof LJ !== 'undefined' && LJ.cab != null) return LJ.cab; if (typeof E320 !== 'undefined' && E320.cab != null) return E320.cab; } catch (e) {} return null; }
+function cabAlt(){ try { if (ac() === 'lj60') return MK.lj != null ? MK.lj : window.LJCAB != null ? window.LJCAB : null;   /* 26/12/2026 : LJ désigne ici l'étude du Learjet (learjet.ts), pas sa pressurisation : l'altitude cabine n'était jamais lue, les masques ne tombaient jamais */ if (typeof E320 !== 'undefined' && E320.cab != null) return E320.cab; } catch (e) {} return null; }
 function manuel(){ try { return ac() === 'a320' && SYS.oxyMask === true; } catch (e) { return false; } }
 function sol(){ try { return !!S.onGround; } catch (e) { return true; } }
 function heure(){ try { var d = new Date(simMs); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ':' + ('0' + d.getUTCSeconds()).slice(-2) + ' Z'; } catch (e) { return ''; } }
@@ -40,8 +40,8 @@ function tick(){ try {
   /* 26/12/2026 08:05 (auteur : « je ne vois pas de masque […] pendant une dépressurisation ? ») : CAUSE RACINE : la cabine ne montait que de 6 000 ft/min ; les masques passagers (14 000 ft)
      tombaient après plus d'une minute, et l'équipage attendait 9 550 ft. Une dépressurisation RAPIDE dure quelques secondes [ordre de grandeur ESTIMÉ : 40 000 ft/min] ; l'équipage met son
      masque dès l'alarme, avant tout autre geste. */
-  var dep = !sol() && !!(FAIL.depress || FAIL.ljDep); if (dep && !(typeof paused !== 'undefined' && paused)) { var gg = Math.max(1, typeof rate !== 'undefined' ? rate : 1), mt = 40000 / 60 * dt * gg, pl = S.alt / FT; if (ac() === 'lj60') LJ.cab = Math.min(pl, LJ.cab + mt); else if (typeof E320 !== 'undefined') E320.cab = Math.min(pl, E320.cab + mt); }
-  if (dep && !MK.crew) { MK.crew = true; MK.tCrew = 0; note('Équipage : masques à oxygène du poste (dépressurisation)'); }
+  var dep = !sol() && !!(FAIL.depress || FAIL.ljDep); if (dep && !(typeof paused !== 'undefined' && paused)) { var gg = Math.max(1, typeof rate !== 'undefined' ? rate : 1), mt = 40000 / 60 * dt * gg, pl = S.alt / FT; if (ac() === 'lj60') MK.lj = Math.min(pl, (MK.lj != null ? MK.lj : window.LJCAB || 0) + mt); else if (typeof E320 !== 'undefined') E320.cab = Math.min(pl, E320.cab + mt); }
+  if (!dep) MK.lj = null; if (dep && !MK.crew) { MK.crew = true; MK.tCrew = 0; note('Équipage : masques à oxygène du poste (dépressurisation)'); }
   var cab = cabAlt(); MK.cabine = cab;
   if (!MK.crew && !sol() && cab != null && cab > MK.SEUIL_POSTE) { MK.crew = true; MK.tCrew = 0; note('Équipage : masques à oxygène du poste (alarme altitude cabine, ' + Math.round(cab) + ' ft)'); }
   if (!MK.on && !sol() && ((cab != null && cab > MK.SEUIL) || manuel())) {

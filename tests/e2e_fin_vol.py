@@ -42,7 +42,11 @@ with sync_playwright() as p:
             if E("__PS_SORTIE__.ph") == 'vide': break
             g.wait_for_timeout(2000)
         g.wait_for_timeout(800); s = E("()=>[__PS_SORTIE__.ph,!!(__PS_HUB__.crew.g&&__PS_HUB__.crew.g.visible),(__PS_SORTIE__.eq||[]).length]"); ok(s[0] == 'vide' and not s[1] and s[2] > 0, f'{ac} : équipage sorti, poste vide', s)
-        E("()=>{ window.FORCE=1; goStep(GD.steps.length); }"); g.wait_for_timeout(2200); s = E("()=>{ const r=document.getElementById('ps-recap'); return [!!r,r&&r.innerText.includes('Récapitulatif du vol'),!!localStorage.getItem('ps-suite-'+ACK),__PS_CHRONO__.fin]; }"); ok(s == [True, True, True, 1], f'{ac} : récapitulatif affiché à la fin du parcours', s)
+        E("()=>{ window.FORCE=1; goStep(GD.steps.length); }")
+        for _ in range(30):
+            g.wait_for_timeout(500)
+            if E("!!document.getElementById('ps-recap')"): break
+        s = E("()=>{ const r=document.getElementById('ps-recap'); return [!!r,r&&r.innerText.includes('Récapitulatif du vol'),!!localStorage.getItem('ps-suite-'+ACK),__PS_CHRONO__.fin]; }"); ok(s == [True, True, True, 1], f'{ac} : récapitulatif affiché à la fin du parcours', s)
         E("()=>{ document.querySelector('#ps-recap [data-r=x]').click(); __PS_RECAP__.rappel(); }"); s = E("()=>{ const q=document.getElementById('ps-recap-b'); const t=q&&q.textContent; if(q) q.click(); return [t,(document.getElementById('ps-recap')||{innerText:''}).innerText.slice(0,80)]; }"); ok(s[0] and 'précédent' in s[0] and 'Suites du vol précédent' in s[1], f'{ac} : rappel au début du vol suivant', s)
         v = E("[__PS_RECAP__.err,__PS_SORTIE__.err,__PS_CHRONO__.err||'']"); ok(not er and not any(v), f'{ac} : aucune erreur', (er[:2], v)); c.close()
     b.close()

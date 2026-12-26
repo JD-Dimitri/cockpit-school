@@ -1,10 +1,21 @@
-# BILAN_BASCULE_HORS_LIMITE — 25/12/2026, soirée (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 26/12/2026 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Bilan du 26/12/2026 (Europe/Paris) — imprévus réalistes, personnages, cours « Présentation générale de l'aéronef »
+
+- **Imprévus** (`destabilise.ts`, `conformite.ts`, commit ca97c68) : écarts réels de roulis, tangage, altitude, décrochage et sortie ; radio, équipage, passagers et procédure par imprévu ; météo activée et désactivée dans l'ordre naturel. Amplitudes [ESTIMÉ].
+- **Masques** (`masques.ts`) : visage mesuré, masques en cabine et au poste, masque du commandant.
+- **Bras et mains** (`corps.ts`, `pilotes.ts`, `securite.ts`) : main posée sur l'accoudoir de SA rangée, jamais dans le siège de devant ; poignet plié de 18° au plus sur une commande ; mains de la démonstration séparées. Tests : `e2e_bras_passagers.py`, `e2e_mains.py`.
+- **Tracteur** (`alertes3d.ts`) : cabine creuse, deux sièges, plancher, pédales, bacs de roue. **Matières** (`humains.ts`) : plis du tissu, grain de peau, yeux.
+- **Cours `#/cours/aeronef`** (`frontend/src/cours/aeronef/`, `pages/Aeronef.tsx`) : 10 aéronefs en familles ; vues ; poste en zones 1 à 5 ; fiche et visualisateur ; sens inverse ; cabine ; « Dans l'ordre réel » avec document et écran. Une seule table de données. Origine d'un équipement seulement avec document officiel, lien vers HISTORY. Bouton dans la salle de préparation. Tests : `aeronef_donnees.mjs` (CI), `e2e_aeronef.py` (CI).
+- **Photos** : Wikimedia Commons, auteur et licence affichés. Pas de photo libre trouvée pour S-76 et Rafale : plan dessiné.
+- **Reste** : personnages de style simplifié à remplacer par des corps anatomiques libres ; clic sur une personne ↔ siège ; base complète des accidents (NTSB, Wikidata) dans HISTORY ; aéroports OurAirports ; relais météo réelle.
+- **Échecs connus antérieurs à ce travail** : `e2e_meteo_50km` (12/13), `e2e_alertes3d` (9/10), `e2e_vivants` (10/14), `e2e_dialogue` (18/19).
 
 ## Bilan du 25/12/2026, 20:15 → fin de soirée (Europe/Paris) — postes de pilotage réels, tuyères, passerelle, monde entier
 

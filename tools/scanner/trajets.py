@@ -74,6 +74,8 @@ BLOCS = {
  'hi_btn': ("Le filtre par thème", P + 'CoursHistory.tsx', "{(Object.keys(THEMES) as Theme[]).map((t) => <button", '</button>)}', 'CoursHistory', "Toucher un thème appelle setTh."),
  'hi_f': ("Filtrer la liste", P + 'CoursHistory.tsx', 'const list = useMemo(', '[th, q]);', 'CoursHistory', "useMemo ne refait le calcul que si le thème ou la recherche change."),
  'la_mot': ("Le mot coloré", 'frontend/src/labo/Cognitif.tsx', '<p className="cg-mot" style={{ color: COUL[p.e][1] }}>', '</p>', 'Stroop', "Le mot dit une couleur, l'encre en montre une autre."),
+ 'ae_lire': ("Lire la table des équipements", 'frontend/src/cours/aeronef/donnees.ts', 'function lire(t: string): Pan[] {', '  return P;', '|', "Une ligne de texte devient une fiche : le code coupe la ligne à chaque barre verticale."),
+ 'ae_inv': ("Retrouver les commandes d'une pièce", 'frontend/src/cours/aeronef/donnees.ts', 'export const parPiece', 'i.pieces.includes(p));', 'includes', "On garde les équipements dont la liste de pièces contient la pièce touchée. Même table dans les deux sens."),
  'la_rep': ("Mesurer la réponse", 'frontend/src/labo/Cognitif.tsx', 'const rep = (k: number) => { const p = plan.current[i], ms', 'p.m === p.e;', 'Stroop', "performance.now() donne l'heure en millisecondes : la différence est le temps de réaction."),
  'la_enr': ("Garder les résultats", 'frontend/src/labo/session.ts', 'export function enregistrer(s: Session)', '/* plein */ } }', 'enregistrer', "Résultats rangés sur l'appareil de l'élève, 500 sessions au plus."),
  'la_sau': ("Envoyer au rangement", 'frontend/src/labo/Cognitif.tsx', 'function sauver(exercice', '\n}', 'sauver', "On ajoute la date, l'appareil et le réglage de l'écran."),
@@ -422,6 +424,13 @@ TRAJETS = [
   (B, D, 'la_enr', 'la session', "Rangée sur l'appareil. Aucune note, aucun envoi.", 'enregistrer'),
   (D, F, 'la_enr', 'enregistré', "Les anciennes sessions restent lisibles.", None),
   (F, E, 'la_mot', 'essai suivant', "Le mot suivant s'affiche.", None)]),
+ ('aeronef', 'page', "Présentation de l'aéronef : du bouton à la pièce", LOC, 'liste', 'Levier de train', 'Le train rentre sur le dessin', ['cours/aeronef'], [],
+  "Une seule table relie boutons et pièces : on la lit dans un sens, puis dans l'autre.", [
+  ('P', E, 'ae_lire', 'le poste', "Les équipements sont rangés par zone, de 1 à 5.", None),
+  (E, F, 'ae_lire', 'le bouton touché', "Sa ligne donne la fiche et les pièces qu'il commande.", None),
+  (F, B, 'ae_inv', 'la pièce', "Dans l'autre sens, on cherche tous les boutons qui citent cette pièce.", None),
+  (B, F, 'ae_inv', 'les boutons', "Ils passent en rouge.", None),
+  (F, E, 'ae_lire', 'fiche et dessin', "La pièce s'allume et bouge.", None)]),
  ('notions', 'page', 'Mes notions à revoir', {'F': 'Page du site', 'B': 'Simulateur', 'D': "Mémoire de l'appareil"}, 'liste', '✗ Pas compris', 'La notion + le cours conseillé', ['cours/notions'], ['compris'],
   "Deux programmes qui ne se parlent pas : l'un écrit, l'autre lit plus tard.", [
   ('P', E, 'no_btn', 'deux boutons par étape', "Pendant un vol guidé, chaque étape propose « Compris » ou « Pas compris ».", None),

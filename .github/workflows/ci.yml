@@ -34,13 +34,15 @@ jobs:
         working-directory: .
       - name: Contenu des cours, calculs, traductions, liens
         run: node tests/cours_pro.mjs
+      - name: Présentation de l'aéronef (aucun équipement oublié, liens, sens inverse)
+        run: node tests/aeronef_donnees.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium
       - name: Parcours du bloc COURS dans un navigateur
         run: |
           python3 -m http.server 8766 --directory frontend/dist &
-          sleep 2 && python3 tests/e2e_cours_pro.py
+          sleep 2 && python3 tests/e2e_cours_pro.py && python3 tests/e2e_aeronef.py
       - name: PDF (signets, liens internes, pages vides)
         run: python3 tests/pdf_volumes.py
   serveur:

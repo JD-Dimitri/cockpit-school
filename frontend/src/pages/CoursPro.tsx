@@ -237,6 +237,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
           histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}
       <Rubrique id="r-prep" t="Préparatoire">
         {carte('00', '#/cours/preparatoire', PREPARATOIRE)}
+        <Lien h="#/cours/aeronef" b="✈ Présentation générale de l'aéronef" d="Vues de l'appareil, chaque bouton et chaque écran, la pièce qui bouge, puis tout dans l'ordre réel d'un vol. Avions de ligne, petits avions, hélicoptères." />
         <Lien h="#/cours/preparation" b={t('u.preparation')} d={t('u.preparationd')} />
         <Lien h="#/cours/p5-intro" b={t('u.officier')} d={t('u.officierd')} />
         <Lien h="#/simulateur/niveau" b="🎯 Test de niveau" d="60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note." />

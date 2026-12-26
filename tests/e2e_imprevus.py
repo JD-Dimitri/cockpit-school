@@ -27,7 +27,7 @@ VOL = """()=>{ const D=APTS[MI.dest]||APTS.LFPG, bas=A.kind==='rw'||ACK==='c172'
 RUN = """([sec,wx,inc,ap,stall])=>{ paused=true; const M=__PS_WXMOD__, D=__PS_DEST__, FW=A.kind==='fw', bas=!FW||ACK==='c172'; crashed=null; M.user(); Object.keys(__PS_INC__.on).forEach(k=>delete __PS_INC__.on[k]); M.applySet(wx); inc.forEach(k=>{ if(!__PS_INC__.on[k]&&M.available().includes(k)) M.incToggle(k); });
  S.alt=elevAt(S.lat,S.lon)+(bas?5000:14000)*FT; if(FW){ S.V=ACK==='c172'?52:180; S.thr=ACK==='c172'?.8:.6; } S.gam=S.ph=0; S.th=.04; S.onGround=false; S.flap=0; AP.gamHold=0; AP.on=ap&&(FW||A.afcs); AP.ath=AP.on&&FW&&ACK!=='c172'; AP.alt=S.alt/FT; AP.spd=ACK==='c172'?100:270; AP.lat='HDG'; AP.hdg=S.psi*57.3; if(!FW){ AP.althold=true; S.nr=1; S.ve=0; S.vn=-40; S.vu=0; }
  Object.assign(D,{s:0,dec:null,ass:null,ev:null,alt:0,gT:0,decN:0,evN:0}); D.log.length=0; const r={ph:0,th:0,a0:S.alt/FT,am:1e9,aM:0,dec:0,ass:0,pdec:0,ndec:9}, dt=1/50; let k=0, tr=stall;
- for(let t=0;t<sec&&!crashed;t+=dt){ if(tr&&t>2){ AP.on=AP.ath=false; S.thr=0; S.V=Math.max(38,S.V-6*dt*3); S.th+=5/57.3*dt; AP.gamHold=.12; if(D.dec) tr=false; } wxStep(dt); engStep(dt); if(typeof sys320==='function') sys320(dt); if(FW) fwStep(dt); else rwStep(dt); if(++k%12===0){ D.lire(); D.auto(); }
+ for(let t=0;t<sec&&!crashed;t+=dt){ if(tr&&t>2){ AP.on=AP.ath=false; S.thr=0; S.V=Math.max(ACK==='c172'?25:38,S.V-6*dt*3); S.th+=5/57.3*dt; AP.gamHold=.12; if(D.dec) tr=false; } wxStep(dt); engStep(dt); if(typeof sys320==='function') sys320(dt); if(FW) fwStep(dt); else rwStep(dt); if(++k%12===0){ D.lire(); D.auto(); }
   r.ph=Math.max(r.ph,Math.abs(S.ph*57.3)); r.th=Math.max(r.th,Math.abs(S.th*57.3)); r.am=Math.min(r.am,S.alt/FT); r.aM=Math.max(r.aM,S.alt/FT); if(D.dec){ r.dec+=dt; r.pdec=Math.max(r.pdec,Math.abs(S.ph*57.3)); r.ndec=Math.min(r.ndec,S.th*57.3); } if(D.ass) r.ass=1; }
  r.crash=!!crashed; r.err=D.err; for(const q in r) if(typeof r[q]==='number') r[q]=+r[q].toFixed(1); crashed=null; M.applySet([]); Object.keys(__PS_INC__.on).forEach(k=>delete __PS_INC__.on[k]); D.s=0; D.dec=D.ass=null; return r; }"""
 OS = "const B={}; h.obj.traverse(o=>{ if(o.isBone) B[o.name]=o; }); const W=n=>B[n].getWorldPosition(new THREE.Vector3());"
@@ -61,16 +61,17 @@ with sync_playwright() as p:
         E(VOL); E("()=>{ setView('ck'); AP.on=false; __PS_WXMOD__.applySet(['orage']); }"); g.wait_for_timeout(3000 if ac == 'rafale' else 6000)
         if ac not in ('r44', 'h125', 'rafale'):
             r = E("()=>{ const h=__PS_POSTE_CREW__.art&&__PS_POSTE_CREW__.art.fo; if(!h) return null; return [!!h.targets&&!!h.targets.pil,h.prise,(" + POIGNET + ")(h),__PS_PIL__.err]; }"); ok(r and r[0] and not r[3] and max(r[2]) < 75, t + 'l\'autre pilote tient les commandes', r)
+            g.wait_for_timeout(5000); d = E("()=>{ const h=__PS_POSTE_CREW__.art.fo; " + OS + " return ['l','r'].map(s=>{ const f=h.targets&&h.targets['arm_'+s]; const p=f&&f(h); return p?+(p.distanceTo(W('hand_'+s))*100).toFixed(1):null; }); }"); ok(d and max(x or 0 for x in d) < 6, t + f'ses mains touchent les commandes (écart {d} cm)', d)
         if ligne or ac == 'lj60':
             E("()=>{ const f=FAILS.find(x=>x.id==='avioSmk'); if(failAvail(f)) failSet('avioSmk',true); else __PS_URG__.declarer(['mayday','smoke in the cockpit','fumée']); }"); g.wait_for_timeout(7500)
             r = E("()=>{ const h=__PS_POSTE_CREW__.art.fo, V=__PS_MASK__.visage(h); let m=null; h.obj.traverse(o=>{ if(o.name==='masque-pilote') m=o; }); return [!!m, m?+(m.getWorldPosition(new THREE.Vector3()).distanceTo(V.p)*100).toFixed(1):99, __PS_MASK__.err, document.getElementById('ps-masque-cdb')?.style.display]; }"); ok(r[0] and r[1] < 1 and not r[2] and r[3] == '', t + 'fumée : masque et lunettes sur les deux pilotes', r)
             E("()=>{ failSet('avioSmk',false); __PS_URG__.fin(); }")
         if ligne or ac == 'lj60':
             E("()=>{ __PS_WXMOD__.applySet([]); S.alt=33000*FT; S.V=225; AP.on=true; AP.alt=33000; failSet(ACK==='lj60'?'ljDep':'depress',true); }"); r = None
-            for _ in range(40):
+            for _ in range(90):
                 g.wait_for_timeout(1000); r = E("()=>[Math.round(__PS_MASK__.cabine||0),__PS_MASK__.on,__PS_MASK__.portesPoste||0,+(__PS_MASK__.t||0).toFixed(1),__PS_MASK__.err]")
                 if r[1] and r[2]: break
-            ok(r[1] and r[2] >= 1 and not r[4], t + f'dépressurisation rapide : masques des pilotes et des passagers (cabine {r[0]} ft)', r); E("()=>{ failSet(ACK==='lj60'?'ljDep':'depress',false); try{E320.cab=4000}catch(e){} try{LJ.cab=4000}catch(e){} __PS_MASK__.remettre(); __PS_URG__.fin(); }"); E(VOL)
+            ok(r[1] and r[2] >= 1 and not r[4], t + f'dépressurisation rapide : masques des pilotes et des passagers (cabine {r[0]} ft)', r); E("()=>{ failSet(ACK==='lj60'?'ljDep':'depress',false); try{E320.cab=4000}catch(e){} __PS_MASK__.remettre(); __PS_URG__.fin(); }"); E(VOL)
         # cabine
         if ligne:
             E("()=>{ __PS_WXMOD__.applySet([]); __PS_DEST__.s=0; AP.on=true; setView('cab'); }"); g.wait_for_timeout(13000)

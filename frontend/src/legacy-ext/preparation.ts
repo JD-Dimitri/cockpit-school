@@ -105,7 +105,7 @@ function elapsed(){ return P.t0 == null ? 0 : Math.max(0, (simMs - P.t0) / 1000)
 function render(){
   var L = T(), tot = L.reduce(function(a, t){ return a + t[2]; }, 0), done = L.filter(function(t){ return P.done[t[0]]; }), plan = done.reduce(function(a, t){ return a + t[2]; }, 0);
   var cur = L.filter(function(t){ return t[0] === CUR; })[0] || L[0], acc = +window.RSEL === 6 && !window.RT_LOCK, c = C();
-  var h = '<button type="button" class="x acts" data-close style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer (reprendre plus tard)</span></button><div class="in">'
+  var h = '<button type="button" class="x acts" data-close style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer (reprendre plus tard)</span></button><div class="in"><p style="margin:4px 0 10px"><button type="button" data-ordre style="font:700 14px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #ffd60a;background:#3a3208;color:#ffe45c;cursor:pointer;max-width:100%;text-align:left">📖 Cours : tous les gestes de ce vol, dans l\'ordre réel</button></p>'
     + '<h2>🏢 Salle de préparation du vol</h2><div class="sub">' + (c.flt || '') + ' · ' + (c.dep || '') + ' → ' + (c.dest || '') + ' · ' + (c.name || ACK) + ' — avant la visite extérieure de l\'avion</div>'
     + '<div class="room">Table de préparation : dossier de vol, cartes, calculatrice. Durée de référence ≈ 2 h [ESTIMÉ]. ' + (AUTO && AUTO.on ? 'Mode automatique : l\'instructeur fait la préparation devant vous.' : '') + '</div>'
     + '<div class="clk">⏱ Temps de préparation <b>' + hm(elapsed()) + '</b> <span>/ ≈ ' + hm(tot * 60) + '</span><div class="bar"><i style="width:' + Math.round(plan / tot * 100) + '%"></i></div>'
@@ -178,6 +178,8 @@ R.addEventListener('click', function(e){ var t = e.target;
   var c = t.closest('[data-c]'); if (c) { var d = R.querySelector('[data-cor="' + c.dataset.c + '"]'); if (d) d.style.display = 'block'; if (P.ok[c.dataset.c] !== true) P.seen = 1; return; }
   if (t.closest('[data-ok]')) { P.done[CUR] = 1; var L = T(), nx = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (nx) CUR = nx[0]; render(); return; }
   if (t.closest('[data-go]')) { finish(); return; }
+  /* 26/12/2026 (auteur, 12:16 et 12:17) : de la salle de préparation vers le cours, partie « Dans l'ordre réel », pour l'aéronef du parcours choisi. Nouvel onglet : la préparation en cours n'est pas perdue. */
+  if (t.closest('[data-ordre]')) { var h9 = '#/cours/aeronef/' + ACK + '/ordre', w9 = null; try { var L9 = parent.location; w9 = window.open(L9.href.split('#')[0] + h9, '_blank'); } catch (er) {} if (!w9) try { parent.location.hash = h9; } catch (er2) {} return; }
   if (t.closest('[data-close]')) { hide(); return; }
 });
 var BK = document.createElement('button'); BK.type = 'button'; BK.id = 'ps-prepback'; BK.textContent = '↩ Retour à la salle de préparation'; BK.style.cssText = 'position:fixed;z-index:4000;left:50%;transform:translateX(-50%);top:8px;display:none;padding:9px 14px;border-radius:12px;border:2px solid #3ddc84;background:#0f2a1c;color:#fff;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 20px #000a';

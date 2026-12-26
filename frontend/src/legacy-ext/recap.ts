@@ -52,7 +52,7 @@ function tick(){ if (typeof MI === 'undefined' || !MI || typeof paused === 'unde
     var on = (window.__PS_INC__ || { on: {} }).on, app = {}; M.extras().forEach(function(e){ (e.apporte || []).forEach(function(k){ app[k] = 1; }); }); Object.keys(on).forEach(function(k){ if (app[k] && !v.act['c:' + k]) return; var c = 'c:' + k, q = M.INCS.filter(function(x){ return x[0] === k; })[0]; vu[c] = 1; ouvrir(c, 'incident', k, q ? q[1] : k, { cond: q ? q[2] : '' }); }); }
   if (typeof FAILS !== 'undefined') FAILS.forEach(function(f){ if (FAIL[f.id]) { var c = 'p:' + f.id; vu[c] = 1; ouvrir(c, 'panne', f.id, f.n, { fam: f.g }); } });
   var NU = { feu: 'Feu moteur', fumee: 'Fumée à bord', elec: 'Urgence électrique', double: 'Double panne moteur', panne: 'Panne moteur', medical: 'Urgence médicale à bord', fuite: 'Fuite de carburant', rugueux: 'Moteur qui tourne mal' };
-  if (U()) Object.keys(U().e).forEach(function(k){ var e = U().e[k]; if (!e.propre || e.fume) return; if (v.ev.some(function(q){ return q.type === 'panne' && !q.fin && U().cle(q.k) === 'u:' + k; })) return; var c = 'u:' + k; vu[c] = 1; ouvrir(c, 'panne', k, NU[k] || k, { urg: 1 }); });
+  if (U()) Object.keys(U().e).forEach(function(k){ var e = U().e[k]; if (!e.propre || e.fume || k === 'turb') return; if (v.ev.some(function(q){ return q.type === 'panne' && !q.fin && U().cle(q.k) === 'u:' + k; })) return; var c = 'u:' + k; vu[c] = 1; ouvrir(c, 'panne', k, NU[k] || k, { urg: 1 }); });
   Object.keys(v.act).forEach(function(c){ if (!vu[c]) fermer(c); });
   /* ce qui a été fait */
   var r = releve(); SUIVI.forEach(function(s){ var a = v.reg[s[0]], b = r[s[0]]; if (a != null && b != null && a !== b) mesure(s[2](a, b)); }); v.reg = r;
