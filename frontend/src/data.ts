@@ -60,7 +60,7 @@ const cache = new Map<string, Promise<unknown>>();
 
 /** Version autonome (un seul fichier HTML) : les données y sont intégrées dans window.__PT_DATA__. */
 declare global {
-  interface Window { __PT_DATA__?: Record<string, unknown>; __PT_LEGACY__?: string }
+  interface Window { __PT_DATA__?: Record<string, unknown>; __PT_LEGACY__?: string; __PT_GZ__?: Record<string, string> }
 }
 
 /**
@@ -70,6 +70,8 @@ declare global {
 export function load<T>(name: string): Promise<T> {
   const embedded = window.__PT_DATA__?.[name];
   if (embedded !== undefined) return Promise.resolve(embedded as T);
+  const gz = window.__PT_GZ__?.[name];   // fichier autonome : accidents compressés dans la page
+  if (gz && !cache.has(name)) cache.set(name, (async () => new Response(new Blob([Uint8Array.from(atob(gz), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json())());
   if (!cache.has(name)) {
     const json = (r: Response) => {
       if (!r.ok) throw new Error(`${name} : ${r.status === 401 ? 'connexion requise' : r.status}`);

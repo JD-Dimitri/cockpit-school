@@ -36,6 +36,8 @@ jobs:
         run: node tests/cours_pro.mjs
       - name: Présentation de l'aéronef (aucun équipement oublié, liens, sens inverse)
         run: node tests/aeronef_donnees.mjs
+      - name: Histoire (accidents et incidents, totaux, pays, vie privée)
+        run: node tests/histoire_accidents.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium

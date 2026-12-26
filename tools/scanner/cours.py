@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from trajets import BLOCS, FAMILLES, TRAJETS
 R = pathlib.Path(__file__).resolve().parents[2]; SORTIE = R / 'backend/content/developpeur/cours.json'
 X = 'frontend/src/legacy-ext/'
-LANG = {'.ts': 'TypeScript', '.tsx': 'TypeScript + JSX (React)', '.php': 'PHP (Symfony)', '.html': 'JavaScript', '.jsx': 'JavaScript + JSX (React)', '.js': 'JavaScript', '.yaml': 'YAML (réglages Symfony)'}
+LANG = {'.py': 'Python', '.ts': 'TypeScript', '.tsx': 'TypeScript + JSX (React)', '.php': 'PHP (Symfony)', '.html': 'JavaScript', '.jsx': 'JavaScript + JSX (React)', '.js': 'JavaScript', '.yaml': 'YAML (réglages Symfony)'}
 # id : (titre, fichier, début de l'extrait, fin de l'extrait, fonction, rôle en une phrase)
 B = {
  'page': ('La page Admin (React)', 'frontend/src/pages/Admin.tsx', '  useEffect(() => {\n    if (vue || !user || user.demo', '}, [user, vue]);', 'Admin', "Quand la page s'affiche, elle demande la liste des inscrits, puis la garde en mémoire avec setList : React redessine alors le tableau."),

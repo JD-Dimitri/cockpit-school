@@ -6,11 +6,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, TYPES, ZONES, item, items, lieu, parPiece, type Ac, type Item } from '../cours/aeronef/donnees';
 import { ORIGINES } from '../cours/aeronef/origines';
-import { ECRANS, VOLS, docs } from '../cours/aeronef/ordre';
+import { ECRANS, VOLS, volParcours, docs } from '../cours/aeronef/ordre';
+import { Coupes } from '../cours/aeronef/Coupes';
 import { Visualisateur } from '../cours/aeronef/Visualisateur';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
 
-const MODES: [string, string][] = [['vues', 'Vues de l\'appareil'], ['equipements', 'Partie 1 · Poste de pilotage'], ['inverse', 'De la pièce au bouton'], ['cabine', 'Partie 2 · Cabine'], ['ordre', 'Dans l\'ordre réel']];
+const MODES: [string, string][] = [['vues', 'Vues de l\'appareil'], ['equipements', 'Partie 1 · Poste de pilotage'], ['inverse', 'De la pièce au bouton'], ['cabine', 'Partie 2 · Cabine'], ['coupes', 'Coupes, couches et scanner'], ['ordre', 'Dans l\'ordre réel']];
 const cle = (a: string) => 'cs-aeronef-' + a;
 const lus = (a: string): string[] => { try { return JSON.parse(localStorage.getItem(cle(a)) || '[]'); } catch { return []; } };
 
@@ -50,7 +51,7 @@ function Fiche({ a, i, on, agir }: { a: Ac; i: Item; on: boolean; agir: () => vo
         <dt>Action</dt><dd>{i.act}{i.eff && <> <b className="ae-fl">→</b> {i.eff}</>}</dd>
         <dt>Agit sur</dt><dd>{i.pieces.map((p) => a.pieces[p]).filter(Boolean).map((p) => `${p.n} (${p.vis ? 'visible' : 'caché'})`).join(', ') || '—'}</dd>
         <dt>Pourquoi</dt><dd>{i.pq || 'Fonction de base de l\'appareil.'}</dd>
-        <dt>Origine</dt><dd>{o ? <><b>{o.an}</b> · {o.quoi}. <b>Décision :</b> {o.dec} ({o.qui}). {o.evt ? <a href={`#/cours/histoire/${o.evt}`}>Voir l'année {o.an} dans l'Histoire</a> : <><a href="#/cours/histoire">Histoire, {o.an}</a> · <a href={o.url} target="_blank" rel="noreferrer">document officiel</a></>}</> : <span className="ae-mute">Aucun lien avec un accident établi par un rapport officiel dans nos sources.</span>}</dd>
+        <dt>Origine</dt><dd>{o ? <><b>{o.an}</b> · {o.quoi}. <b>Décision :</b> {o.dec} ({o.qui}). {o.evt ? <a href={`#/cours/histoire/${o.evt}`}>Voir l'année {o.an} dans l'Histoire</a> : <><a href={'#/cours/histoire/annee-' + o.an.slice(0, 4)}>Histoire, {o.an}</a> · <a href={o.url} target="_blank" rel="noreferrer">document officiel</a></>}</> : <span className="ae-mute">Aucun lien avec un accident établi par un rapport officiel dans nos sources.</span>}</dd>
       </dl>
       <button type="button" className="ae-agir" aria-pressed={on} onClick={agir}>{on ? '↺ Revenir en arrière' : '▶ Agir et voir l\'effet'}</button>
     </article>);
@@ -109,8 +110,11 @@ function Vues({ a }: { a: Ac }) {
         <div className="ae-puces">{L.map(([k, x]) => <button key={k} type="button" aria-pressed={p === k} className={x.vis ? '' : 'cache'} onClick={() => setP(k)}>{x.n}</button>)}</div></section>
       <p><a className="ae-suite" href={`#/cours/aeronef/${a.id}/equipements`}>Entrer dans le poste de pilotage →</a></p></>);
 }
-function Ordre({ a, dep }: { a: Ac; dep?: number }) {
-  const [f, setF] = useState(dep || 0), [n, setN] = useState(0), ph = a.ordre[f], e = ph.etapes[n], D = docs(VOLS[a.id]), it = e.ids.map((x) => item(a, x)).filter(Boolean) as Item[], z = it[0]?.zone || 3, box = useRef<HTMLDivElement>(null), [tr, setTr] = useState('');
+type Dossier = { ac: string; n: string; v: Record<string, string>; maj?: string[] };
+const lireDossier = (ac: string): Dossier | null => { try { const d = JSON.parse(localStorage.getItem('ps-ordre-vol') || 'null') as Dossier | null; return d && d.ac === ac && d.v ? d : null; } catch { return null; } };
+function Ordre({ a, dep, dossier }: { a: Ac; dep?: number; dossier?: boolean }) {
+  const [dos] = useState(() => lireDossier(a.id)), [perso, setPerso] = useState(!!dossier && !!dos);
+  const [f, setF] = useState(dep || 0), [n, setN] = useState(0), ph = a.ordre[f], e = ph.etapes[n], D = docs(perso && dos ? volParcours(a.id, dos.v) : VOLS[a.id]), it = e.ids.map((x) => item(a, x)).filter(Boolean) as Item[], z = it[0]?.zone || 3, box = useRef<HTMLDivElement>(null), [tr, setTr] = useState('');
   const nums: Record<string, number[]> = {}; ph.etapes.forEach((q, k) => q.ids.forEach((x) => { (nums[x] = nums[x] || []).push(k + 1); }));
   const doc = e.doc && D[e.doc[0]], val = doc && doc.l.find((l) => l[0] === e.doc![1]), ec = e.ecr && ECRANS[e.ecr[0]];
   const remplies = ec ? Object.fromEntries(ph.etapes.slice(0, n + 1).filter((q) => q.ecr && q.ecr[0] === e.ecr![0] && q.doc).map((q) => [q.ecr![1], D[q.doc![0]].l.find((l) => l[0] === q.doc![1])?.[2] || ''])) : {};
@@ -118,7 +122,9 @@ function Ordre({ a, dep }: { a: Ac; dep?: number }) {
   /* flèche du document vers la case de l'écran, ou vers le bouton à toucher */
   useLayoutEffect(() => { const c = box.current; if (!c) return; const calc = () => { const s = c.querySelector('.ae-doc tr.sel'), t = c.querySelector('.ae-ecr tr.sel') || c.querySelector('.ae-b.rouge'); if (!s || !t) { setTr(''); return; } const o = c.getBoundingClientRect(), p = s.getBoundingClientRect(), q = t.getBoundingClientRect(), cote = q.right < p.left + 8; const x1 = cote ? p.left - o.left : p.left + p.width / 2 - o.left, y1 = cote ? p.top + p.height / 2 - o.top : (q.top > p.top ? p.bottom : p.top) - o.top, x2 = cote ? q.right - o.left + 4 : q.left + q.width / 2 - o.left, y2 = cote ? q.top + q.height / 2 - o.top : (q.top > p.top ? q.top - 4 : q.bottom + 4) - o.top; setTr(cote ? `M${x1} ${y1} C ${x1 - 40} ${y1}, ${x2 + 40} ${y2}, ${x2} ${y2}` : `M${x1} ${y1} C ${x1 + 30} ${(y1 + y2) / 2}, ${x2 + 30} ${(y1 + y2) / 2}, ${x2} ${y2}`); }; calc(); const ro = new ResizeObserver(calc); ro.observe(c); return () => ro.disconnect(); }, [f, n, a.id]);
   return (
-    <><p className="ae-aide">Ici, l'ordre compte : ce sont les gestes d'un vol complet, avec le document qui donne chaque valeur. Vol d'exemple, à ne pas utiliser en vol réel.</p>
+    <><p className="ae-aide">Ici, l'ordre compte : ce sont les gestes d'un vol complet, avec le document qui donne chaque valeur. À ne pas utiliser en vol réel.</p>
+      <p className="ae-vol"><b>{perso && dos ? 'Dossier de ton parcours' : "Vol d'exemple"}</b> : {perso && dos ? dos.n : `${VOLS[a.id].deN} → ${VOLS[a.id].aN}`} {dos && <button type="button" onClick={() => setPerso(!perso)}>{perso ? "Voir le vol d'exemple" : `Reprendre mon parcours (${dos.v.de} → ${dos.v.a})`}</button>}{!dos && <small> Pour avoir les valeurs d'un parcours, ouvre cette partie depuis sa salle de préparation.</small>}</p>
+      {perso && !!dos?.maj?.length && <div className="ae-vol"><b>Modifié pendant ce vol</b><ul>{dos.maj.map((x, i) => <li key={i}>{x}</li>)}</ul></div>}
       <nav className="ae-ph-n" aria-label="Phases">{a.ordre.map((p, k) => <button key={k} type="button" aria-pressed={k === f} onClick={() => { setF(k); setN(0); }}><b>{k + 1}</b> {p.n}</button>)}</nav>
       {ph.pq && <p className="ae-pq">{ph.pq}</p>}
       <div className="ae-geste"><button type="button" onClick={() => aller(-1)} aria-label="Geste précédent">←</button><p><small>Geste {n + 1} sur {ph.etapes.length} · {e.qui}</small><strong>{e.geste}</strong>{val && <em>{val[1]} : {val[2]}</em>}</p><button type="button" onClick={() => aller(1)} aria-label="Geste suivant">→</button></div>
@@ -137,7 +143,7 @@ function Ordre({ a, dep }: { a: Ac; dep?: number }) {
       <ol className="ae-liste">{ph.etapes.map((q, k) => <li key={k} className={k === n ? 'sel' : k < n ? 'fait' : ''}><button type="button" onClick={() => setN(k)}><small>{q.qui}</small> {q.geste}{q.doc && <i> · {D[q.doc[0]].t}</i>}</button></li>)}</ol></>);
 }
 export function Aeronef({ ac, mode }: { ac?: string; mode?: string }) {
-  const a = ac ? AC[ac] : undefined, [m, dep] = (mode ? decodeURIComponent(mode) : 'vues').split(':');
+  const a = ac ? AC[ac] : undefined, [m, dep, src] = (mode ? decodeURIComponent(mode) : 'vues').split(':');
   useEffect(() => { document.title = (a ? a.n + ' — ' : '') + 'Présentation générale de l\'aéronef — Cockpit School'; }, [a]);
   if (!a) return (
     <section className="page ae"><p className="crumb"><a href="#/cours">Cours</a> › Présentation générale</p><h1>Présentation générale de l'aéronef</h1>
@@ -147,6 +153,6 @@ export function Aeronef({ ac, mode }: { ac?: string; mode?: string }) {
   return (
     <section className="page ae" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/aeronef">Présentation générale</a> › {a.n}</p><h1>{a.n}</h1>
       <nav className="ae-m" aria-label="Parties du cours">{MODES.map(([k, t]) => <a key={k} href={`#/cours/aeronef/${a.id}/${k}`} aria-current={m === k ? 'page' : undefined}>{t}</a>)}</nav>
-      {m === 'equipements' ? <Equipements key={'e' + dep} a={a} zones={[1, 2, 3, 4, 5].filter((z) => a.pans.some((p) => p.zone === z))} dep={dep} /> : m === 'inverse' ? <Inverse key={'i' + dep} a={a} dep={dep} /> : m === 'cabine' ? <Equipements key={'c' + dep} a={a} zones={[6]} dep={dep} /> : m === 'ordre' ? <Ordre a={a} dep={+(dep || 0)} /> : <Vues a={a} />}
+      {m === 'equipements' ? <Equipements key={'e' + dep} a={a} zones={[1, 2, 3, 4, 5].filter((z) => a.pans.some((p) => p.zone === z))} dep={dep} /> : m === 'inverse' ? <Inverse key={'i' + dep} a={a} dep={dep} /> : m === 'cabine' ? <Equipements key={'c' + dep} a={a} zones={[6]} dep={dep} /> : m === 'coupes' ? <Coupes key={'x' + dep + src} a={a} dep={dep} quoi={src} /> : m === 'ordre' ? <Ordre key={'o' + src} a={a} dep={+(dep || 0)} dossier={src === 'dossier'} /> : <Vues a={a} />}
     </section>);
 }

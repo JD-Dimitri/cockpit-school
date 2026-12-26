@@ -312,8 +312,8 @@
    "titre": "Le chargeur de données",
    "fichier": "frontend/src/data.ts",
    "langage": "TypeScript",
-   "de": 80,
-   "a": 84,
+   "de": 82,
+   "a": 86,
    "fonction": "load",
    "role": "En ligne, il appelle l'API. Sans serveur, il lit le fichier JSON posé à côté du site.",
    "partiel": false,
@@ -323,8 +323,8 @@
    "titre": "Prévenir la page",
    "fichier": "frontend/src/data.ts",
    "langage": "TypeScript",
-   "de": 96,
-   "a": 99,
+   "de": 98,
+   "a": 101,
    "fonction": "useData",
    "role": "Quand la réponse arrive, setData change l'état : React redessine la page tout seul.",
    "partiel": false,
@@ -840,8 +840,8 @@
    "titre": "Une fiche par accident",
    "fichier": "frontend/src/pages/CoursHistory.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 172,
-   "a": 172,
+   "de": 179,
+   "a": 179,
    "fonction": "CoursHistory",
    "role": "Le même composant Fiche, répété pour chaque accident.",
    "partiel": false,
@@ -851,8 +851,8 @@
    "titre": "Le filtre par thème",
    "fichier": "frontend/src/pages/CoursHistory.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 165,
-   "a": 165,
+   "de": 171,
+   "a": 171,
    "fonction": "CoursHistory",
    "role": "Toucher un thème appelle setTh.",
    "partiel": false,
@@ -862,8 +862,8 @@
    "titre": "Filtrer la liste",
    "fichier": "frontend/src/pages/CoursHistory.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 137,
-   "a": 137,
+   "de": 138,
+   "a": 138,
    "fonction": "CoursHistory",
    "role": "useMemo ne refait le calcul que si le thème ou la recherche change.",
    "partiel": false,
@@ -880,6 +880,94 @@
    "partiel": false,
    "code": "<p className=\"cg-mot\" style={{ color: COUL[p.e][1] }}>{COUL[p.m][0]}</p>"
   },
+  "ha_iso": {
+   "titre": "Ramener les pays au même code",
+   "fichier": "tools/histoire/accidents.py",
+   "langage": "Python",
+   "de": 39,
+   "a": 42,
+   "fonction": "pays_iso",
+   "role": "Les deux bases du NTSB n'écrivent pas les pays pareil : CH veut dire Chine dans l'une et Suisse dans l'autre.",
+   "partiel": false,
+   "code": "def pays_iso(c, ancien):\n    if ancien: n = FIPS.get(c, ''); c = ISO.get(n.lower(), '')\n    else: n = NOMS.get(c, c)\n    return '' if not c or c == 'UN' else '=' + c if re.match(r'[A-Z]{2}$', c) and c[0] not in 'QX' else '=' + n"
+  },
+  "ha_load": {
+   "titre": "Charger une seule année",
+   "fichier": "frontend/src/pages/HistoireAccidents.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 93,
+   "a": 93,
+   "fonction": "load",
+   "role": "180 000 lignes pèsent trop lourd pour un téléphone : on demande seulement le fichier de l'année ouverte.",
+   "partiel": true,
+   "code": "if (ix.annees.some((a) => a[0] === an)) load<Ligne[]>('accidents-' + an).then((r) => v && setR(r), (e) => v && setErr(e.message)); else setR([]);"
+  },
+  "ha_f": {
+   "titre": "Filtrer les lignes",
+   "fichier": "frontend/src/pages/HistoireAccidents.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 82,
+   "a": 82,
+   "fonction": "garde",
+   "role": "Une ligne reste si elle passe tous les filtres et contient tous les mots cherchés, sans tenir compte des accents.",
+   "partiel": false,
+   "code": "const garde = (r: Ligne, f: F, ix: Index, q: string[]) => (!f.t || r[0] === +f.t) && (!f.u || r[12] === +f.u) && (!f.m || r[6] > 0) && (!q.length || (() => { const s = norm([r[2], pays(r[3]), r[4], r[5], r[13], r[9].map((t) => ix.types[t]).join(' '), r[14]].join(' ')); return q.every((w) => s.includes(w)); })());"
+  },
+  "ha_c": {
+   "titre": "Une ligne = une carte",
+   "fichier": "frontend/src/pages/HistoireAccidents.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 65,
+   "a": 71,
+   "fonction": "Carte",
+   "role": "Les colonnes sont dans un ordre fixe : r[4] est l'aéronef, r[6] le nombre de morts.",
+   "partiel": false,
+   "code": "function Carte({ r, ix, an }: { r: Ligne; ix: Index; an: number }) {\n  const j = +r[1].slice(2), d = `${j === 1 ? '1er' : j} ${MOIS[+r[1].slice(0, 2) - 1]} ${an}`;\n  return <article className=\"ha-l\"><p><span className={'ha-t' + (r[0] ? ' i' : '')}>{r[0] ? 'Incident' : 'Accident'}</span> <b>{r[4] || 'Aéronef non précisé'}</b>{r[5] ? ` · ${r[5]}` : ''}</p>\n    <p className=\"ha-m\">{d} · {[r[2], pays(r[3])].filter(Boolean).join(', ')} · <Bilan m={r[6]} g={r[7]} l={r[8]} />{r[11] ? ` · ${DEG[r[11]]}` : ''}</p>\n    {r[9].length > 0 && <p>{r[9].map((t) => ix.types[t]).join(' → ')}{r[10] >= 0 ? ` (phase : ${ix.phases[r[10]].toLowerCase()})` : ''}</p>}\n    {r[14] && <details><summary>Texte du NTSB (anglais)</summary><p lang=\"en\">{r[14]}</p></details>}\n    <p className=\"ha-ref\">Dossier NTSB {r[13]}</p></article>;"
+  },
+  "qui_t": {
+   "titre": "Où s'arrête le doigt ?",
+   "fichier": "frontend/src/legacy-ext/qui.ts",
+   "langage": "TypeScript",
+   "de": 34,
+   "a": 34,
+   "fonction": "pointerup",
+   "role": "Si le doigt a glissé de plus de 9 points, c'était un mouvement de caméra, pas un toucher.",
+   "partiel": false,
+   "code": "addEventListener('pointerup', function(e){ try { var d = d0; d0 = null; if (!d || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 9 || performance.now() - d.t > 600) return; if (typeof MI === 'undefined' || !MI) return; var p = d.p || sous(e.clientX, e.clientY); if (p) { Q.dernier = p; fiche(p); Q.bloc = performance.now(); } } catch (x) { Q.err = String(x && x.stack || x); } }, true);"
+  },
+  "qui_s": {
+   "titre": "Trouver la personne sous le doigt",
+   "fichier": "frontend/src/legacy-ext/qui.ts",
+   "langage": "TypeScript",
+   "de": 29,
+   "a": 31,
+   "fonction": "sous",
+   "role": "La tête et les pieds de chacun sont projetés sur l'écran ; on garde la personne la plus proche de la caméra.",
+   "partiel": false,
+   "code": "function sous(x, y, L0){ if (!cam) return null; var b = renderer.domElement.getBoundingClientRect(), best = null, bz = 1e9; if (x < b.left || x > b.right || y < b.top || y > b.bottom) return null;\n  var ecran = function(p){ var q = p.clone().applyMatrix4(cam.matrixWorldInverse); if (q.z > -0.15) return null; var d = -q.z; q.applyMatrix4(cam.projectionMatrix); return { x: b.left + (q.x + 1) / 2 * b.width, y: b.top + (1 - q.y) / 2 * b.height, d: d }; };\n  (L0 || Q.presents()).forEach(function(p){ var t = p._t || (p._t = p.h ? tete(p.h) : p.pos), up = V(0, 1, 0); if (p.h) up.transformDirection(p.h.obj.matrixWorld); var assis = !p.h || /Sitting/.test(p.h.clip || ''), a = ecran(t.clone().addScaledVector(up, 0.16)), c = ecran(t.clone().addScaledVector(up, assis ? -0.75 : -1.5)); if (!a || !c || a.d > 60) return; var h = Math.hypot(a.x - c.x, a.y - c.y), l = Math.max(16, h * (assis ? 0.34 : 0.20)), ux = (c.x - a.x) / (h || 1), uy = (c.y - a.y) / (h || 1), k = (x - a.x) * ux + (y - a.y) * uy, e = Math.abs((x - a.x) * uy - (y - a.y) * ux); if (k < -6 || k > h + 6 || e > l) return; if (a.d < bz) { bz = a.d; best = p; } }); return best; }"
+  },
+  "qui_p": {
+   "titre": "Le document et le plan",
+   "fichier": "frontend/src/legacy-ext/qui.ts",
+   "langage": "TypeScript",
+   "de": 44,
+   "a": 44,
+   "fonction": "extrait",
+   "role": "On retrouve sa ligne dans le manifeste, avec deux lignes avant et deux après.",
+   "partiel": false,
+   "code": "function extrait(p){ var L = p && p.eq ? crew() : pax(), i = L.findIndex(function(q){ return p && q.n === p.n && (p.eq || q.s === p.s); }), a = Math.max(0, i - 2), b = Math.min(L.length, a + 5); return '<b>' + (p && p.eq ? 'Déclaration générale : équipage' : 'Manifeste passagers') + '</b><table><tbody>' + L.slice(a, b).map(function(q, k){ return '<tr class=\"' + (a + k === i ? 's' : '') + '\"><td>' + (a + k + 1) + '</td><td>' + esc(q.n) + '</td><td>' + esc(q.s) + '</td></tr>'; }).join('') + '</tbody></table><small>' + (i < 0 ? 'Cette personne n\\'est pas dans ce document.' : 'Ligne ' + (i + 1) + ' sur ' + L.length) + '</small>'; }"
+  },
+  "qui_v": {
+   "titre": "Suivre la personne",
+   "fichier": "frontend/src/legacy-ext/qui.ts",
+   "langage": "TypeScript",
+   "de": 55,
+   "a": 55,
+   "fonction": "trouve",
+   "role": "On la cherche partout : passerelle, parking, allée, siège, poste de pilotage.",
+   "partiel": false,
+   "code": "function trouve(p){ var L = Q.presents(); return L.filter(function(q){ return q.n === p.n && q.eq === !!p.eq && (p.eq || !p.s || !q.s || q.s === p.s); })[0]; } Q.trouve = trouve;"
+  },
   "ae_lire": {
    "titre": "Lire la table des équipements",
    "fichier": "frontend/src/cours/aeronef/donnees.ts",
@@ -890,6 +978,17 @@
    "role": "Une ligne de texte devient une fiche : le code coupe la ligne à chaque barre verticale.",
    "partiel": false,
    "code": "function lire(t: string): Pan[] {\n  const P: Pan[] = [];\n  for (const l0 of t.split('\\n')) { const l = l0.trim(); if (!l) continue; const c = l.replace(/^=\\s*/, '').split('|').map((x) => x.trim());\n    if (l.startsWith('=')) { P.push({ zone: +c[0], n: c[1], deux: c[2] === '*', pq: c[3] || '', items: [] }); continue; }\n    const pan = P[P.length - 1], ids = c[0].split(',').map((x) => x.trim());\n    for (const id of ids) { const k = indice(id, ids, c[2]), chif = (id.match(/(\\d)\\d?$/) || [])[1], f = (s: string) => s.replace(/#\\s*\\([^)]*\\)/, k).replace(/#/g, k), [act, ...eff] = f(c[4] || '').split('→');\n      pan.items.push({ id, zone: pan.zone, pan: pan.n, deux: pan.deux, type: c[1] as Type, n: nommer(c[2], id, ids, k, f), sert: f(c[3]), act: act.trim(), eff: eff.join('→').trim(), pieces: (c[5] || '').split(/\\s+/).filter(Boolean).map((p) => p.replace('#', ids.length > 1 ? chif || '1' : '1')), orig: c[6] || undefined, pq: c[7] || pan.pq }); } }\n  return P;"
+  },
+  "cp_tr": {
+   "titre": "Calculer une tranche",
+   "fichier": "frontend/src/cours/aeronef/coupesDonnees.ts",
+   "langage": "TypeScript",
+   "de": 213,
+   "a": 213,
+   "fonction": "tranche",
+   "role": "On garde toutes les zones qui contiennent la position du curseur, puis on les range du haut vers le bas.",
+   "partiel": false,
+   "code": "export const tranche = (ac: string, x: number): Z[] => { const vus = new Set<string>(); return [...coupe(ac, 'milieu'), ...coupe(ac, 'roues')].filter((z) => x >= z.x && x <= z.x + z.w && !vus.has(z.id) && !!vus.add(z.id)).sort((a, b) => a.y - b.y); };"
   },
   "ae_inv": {
    "titre": "Retrouver les commandes d'une pièce",
@@ -1511,8 +1610,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 472,
-   "a": 477,
+   "de": 473,
+   "a": 478,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -1522,8 +1621,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 423,
-   "a": 425,
+   "de": 424,
+   "a": 426,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -1544,8 +1643,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 491,
-   "a": 491,
+   "de": 492,
+   "a": 492,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -1566,8 +1665,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 407,
-   "a": 411,
+   "de": 408,
+   "a": 412,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -1577,8 +1676,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 415,
-   "a": 415,
+   "de": 416,
+   "a": 416,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -4372,6 +4471,84 @@
    ]
   },
   {
+   "id": "accidents",
+   "famille": "page",
+   "titre": "Histoire : 180 000 accidents, une année à la fois",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Fichiers par année"
+   },
+   "ecran": "liste",
+   "avant": "Année 1996",
+   "apres": "Ses accidents et incidents",
+   "adresses": [
+    "cours/histoire/annee-1996",
+    "cours/histoire/recherche",
+    "cours/histoire/decisions"
+   ],
+   "modules": [],
+   "intro": "Préparer une fois, puis ne charger que ce qu'on regarde.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "ha_load",
+     "quoi": "l'année touchée",
+     "texte": "L'adresse de la page contient l'année.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ha_load",
+     "quoi": "l'année demandée",
+     "texte": "La page demande ce fichier et aucun autre.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "D",
+     "bloc": "ha_iso",
+     "quoi": "accidents-1996",
+     "texte": "Ce fichier a été écrit bien avant, par un programme qui a lu les bases publiques.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "ha_load",
+     "quoi": "le fichier de l'année",
+     "texte": "Les autres années ne sont pas chargées.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "ha_f",
+     "quoi": "les filtres",
+     "texte": "Incidents, mortels, avion, lieu : tout se filtre sur l'appareil.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "ha_f",
+     "quoi": "les lignes gardées",
+     "texte": "Rien n'est redemandé au serveur.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "ha_c",
+     "quoi": "30 cartes",
+     "texte": "La suite s'affiche à la demande.",
+     "preuve": null
+    }
+   ]
+  },
+  {
    "id": "aeronef",
    "famille": "page",
    "titre": "Présentation de l'aéronef : du bouton à la pièce",
@@ -4411,6 +4588,14 @@
      "bloc": "ae_inv",
      "quoi": "la pièce",
      "texte": "Dans l'autre sens, on cherche tous les boutons qui citent cette pièce.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "B",
+     "bloc": "cp_tr",
+     "quoi": "une tranche",
+     "texte": "Le scanner fait pareil avec la position : il garde les zones traversées.",
      "preuve": null
     },
     {
@@ -5346,6 +5531,66 @@
      "bloc": "m_rend",
      "quoi": "les points de l'image",
      "texte": "La vue redevient claire.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "quiestce",
+   "famille": "3d",
+   "titre": "Toucher une personne : qui est-ce ?",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Un passager sur la passerelle",
+   "apres": "Son nom, son siège, sa ligne du manifeste",
+   "adresses": [],
+   "modules": [
+    "qui"
+   ],
+   "intro": "Une image 3D n'a pas de boutons : il faut calculer qui est sous le doigt.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "qui_t",
+     "quoi": "un toucher",
+     "texte": "On distingue le toucher du glissement.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "qui_s",
+     "quoi": "la position du doigt",
+     "texte": "Chaque personne est projetée sur l'écran.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "qui_p",
+     "quoi": "son nom et son siège",
+     "texte": "Sa ligne est surlignée dans le document.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "qui_v",
+     "quoi": "une place du plan",
+     "texte": "Dans l'autre sens, on part de la place et on cherche la personne.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "qui_v",
+     "quoi": "la caméra devant elle",
+     "texte": "La vue se place face à la personne, où qu'elle soit.",
      "preuve": null
     }
    ]

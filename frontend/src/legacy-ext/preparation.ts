@@ -12,6 +12,15 @@
  *  (1 h = 10 min). La préparation validée, l'élève va à l'avion. En mode automatique, l'instructeur fait la préparation devant
  *  l'élève, au même rythme. */
 export const PREP_EXT = String.raw`(function(){
+/* « Dans l'ordre réel » reprend le dossier du parcours choisi (26/12/2026 13:48) : seules les valeurs écrites dans ce dossier partent ; les autres sont marquées absentes par la page du cours */
+function dossierOrdre(){ try { var c = DOCS.ctx(), L = c.L || {}, G = function(k){ try { var g = DOCS.D[k].gen(c); return String(g.txt || g.html || (typeof g === 'string' ? g : JSON.stringify(g))).replace(/<[^>]+>/g, ' '); } catch (e) { return ''; } }, v = { vol: c.flt, de: c.dep, a: c.dest, alt: c.altn }, T = function(x){ return x > 0 ? (x / 1000).toFixed(x < 10000 ? 2 : 1) : ''; }, o = G('ofp'), m;
+  v.zfw = T(L.zfw); v.tow = T(L.tow); v.bloc = T(L.block); if (L.cg > 0) v.cg = L.cg.toFixed(1); else v.cg = L.cgOK ? 'dans la zone' : ''; ['v1', 'vr', 'v2', 'vapp'].forEach(function(k){ if (L[k] > 0) v[k] = String(L[k]); }); if (L.trim) v.ths = String(L.trim);
+  if ((m = /NIVEAU (FL\d+)/.exec(o)) || (m = /ALTITUDE ([\d ]+ft)/.exec(o))) v.fl = m[1]; if ((m = /MACH 0?(\.\d+)/.exec(o))) v.mach = m[1];
+  var N = o.match(/([A-Z0-9]{4}) \(([^)]*(?:\([^)]*\))?[^)]*)\)/g) || []; [['deN', 0], ['aN', 1]].forEach(function(q){ var x = N[q[1]] && /\((.*)\)$/.exec(N[q[1]]); if (x) v[q[0]] = x[1]; });
+  if ((m = /SID (\w{4}) (\d\d[LCR]?)/.exec(G('sid'))) && m[1] === c.dep) { v.pdep = m[2]; v.sid = 'départ ' + m[2]; } if ((m = /Approche (ILS|RNP|RNAV|VOR|LOC)[^\d]*(\d\d[LCR]?) (\w{4})/.exec(G('app'))) && m[3] === c.dest) { v.parr = m[2]; v.ilsn = m[1] + ' ' + m[2]; }
+  var W = G('metar'), met = function(k){ var x = new RegExp('METAR ' + k + ' \\d{6}Z (?:AUTO )?(VRB|\\d{3})(\\d{2,3})(?:G\\d+)?KT[^\\n]*? (M?\\d\\d)/M?\\d\\d (Q|A)(\\d{4})').exec(W); return x && { vent: x[1] + '/' + x[2], t: x[3].replace('M', '-').replace(/^(-?)0(\d)/, '$1$2'), q: x[4] === 'Q' ? String(+x[5]) : String(Math.round(+x[5] / 100 * 33.8639)) }; }, d = met(c.dep), a = met(c.dest); if (d) { v.vent = d.vent; v.tempd = d.t; v.qnhd = d.q; } if (a) { v.qnha = a.q; v.venta = a.vent; }
+  Object.keys(v).forEach(function(k){ if (!v[k] || v[k] === 'NaN') delete v[k]; }); localStorage.setItem('ps-ordre-vol', JSON.stringify({ ac: ACK, n: (MI && MI.n) || (v.de + ' → ' + v.a), v: v, maj: (function(){ try { var a = __PS_RECAP__.amend(c); return a ? a.L.map(function(l){ return l.t; }).concat(a.L.reduce(function(o, l){ return o.concat(l.m.map(function(m){ return m.t; })); }, []), a.chif) : []; } catch (e) { return []; } })() })); return v; } catch (e) { return null; } }
+window.__PS_ORDRE__ = dossierOrdre;
 if (window.__PS_PREP__) return;
 var P = window.__PS_PREP__ = { done: {}, open: false, key: null, ans: {}, ok: {}, t0: null, first: {} };
 var css = document.createElement('style');
@@ -179,7 +188,7 @@ R.addEventListener('click', function(e){ var t = e.target;
   if (t.closest('[data-ok]')) { P.done[CUR] = 1; var L = T(), nx = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (nx) CUR = nx[0]; render(); return; }
   if (t.closest('[data-go]')) { finish(); return; }
   /* 26/12/2026 (auteur, 12:16 et 12:17) : de la salle de préparation vers le cours, partie « Dans l'ordre réel », pour l'aéronef du parcours choisi. Nouvel onglet : la préparation en cours n'est pas perdue. */
-  if (t.closest('[data-ordre]')) { var h9 = '#/cours/aeronef/' + ACK + '/ordre', w9 = null; try { var L9 = parent.location; w9 = window.open(L9.href.split('#')[0] + h9, '_blank'); } catch (er) {} if (!w9) try { parent.location.hash = h9; } catch (er2) {} return; }
+  if (t.closest('[data-ordre]')) { var h9 = '#/cours/aeronef/' + ACK + '/ordre:0' + (dossierOrdre() ? ':dossier' : ''), w9 = null; try { var L9 = parent.location; w9 = window.open(L9.href.split('#')[0] + h9, '_blank'); } catch (er) {} if (!w9) try { parent.location.hash = h9; } catch (er2) {} return; }
   if (t.closest('[data-close]')) { hide(); return; }
 });
 var BK = document.createElement('button'); BK.type = 'button'; BK.id = 'ps-prepback'; BK.textContent = '↩ Retour à la salle de préparation'; BK.style.cssText = 'position:fixed;z-index:4000;left:50%;transform:translateX(-50%);top:8px;display:none;padding:9px 14px;border-radius:12px;border:2px solid #3ddc84;background:#0f2a1c;color:#fff;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 20px #000a';

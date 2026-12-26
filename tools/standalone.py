@@ -10,7 +10,7 @@ Intègre dans frontend/dist/index.html :
 Usage : python3 tools/standalone.py SORTIE.html [--three CHEMIN_three.min.js]
 À lancer après « node frontend/build.mjs ».
 """
-import re, base64, json, pathlib, sys
+import re, base64, gzip, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
@@ -33,7 +33,9 @@ def main():
     # vidéos d'entrée du hero (française, anglaise, arabe) : intégrées au fichier (pas de serveur pour les servir)
     for f, mime in (('entree.mp4', 'video/mp4'), ('entree-fin.jpg', 'image/jpeg'), ('entree-en.mp4', 'video/mp4'), ('entree-en-fin.jpg', 'image/jpeg'), ('entree-ar.mp4', 'video/mp4'), ('entree-ar-fin.jpg', 'image/jpeg')):
         app = app.replace('"media/' + f + '"', '"data:' + mime + ';base64,' + base64.b64encode((DIST / 'media' / f).read_bytes()).decode() + '"')
-    data = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((ROOT / 'data').glob('*.json'))}
+    data = {p.stem: json.loads(p.read_text(encoding='utf-8')) for p in sorted((ROOT / 'data').glob('*.json')) if not p.stem.startswith('accidents-')}
+    # accidents (180 000 événements) : compressés, décompressés dans le navigateur à l'ouverture d'une année
+    gz = {p.stem: base64.b64encode(gzip.compress(json.dumps(json.loads(p.read_text(encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0)).decode() for p in sorted((ROOT / 'data').glob('accidents-*.json'))}
     legacy = (ROOT / 'legacy/plane-trajectories.html').read_text(encoding='utf-8')
     if CDN_TAG not in legacy:
         sys.exit('Balise three.js du CDN introuvable dans legacy/ : version autonome non construite.')
@@ -58,6 +60,7 @@ def main():
     html = html.replace('<link rel="stylesheet" href="app.css">', '<style>\n' + css + '\n</style>')
     boot = ('<script>window.__PT_DATA__=' + js_string(json.dumps(data, ensure_ascii=False)) + ';'
             'window.__PT_DATA__=JSON.parse(window.__PT_DATA__);'
+            'window.__PT_GZ__=' + json.dumps(gz) + ';'
             'window.__PT_LEGACY__=' + js_string(legacy) + ';'
             # pas de serveur, donc pas de connexion possible : version de démonstration (bandeau), pour les essais de l'auteur
             # lecteur PDF hors ligne : quatre volumes des cours PRO et pdf.js (les autres volumes restent sur le site)

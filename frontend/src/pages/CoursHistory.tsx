@@ -2,6 +2,7 @@
 // synthèse, les leçons retenues, les mesures adoptées et une illustration par accident ; puis la fiche globale.
 import { useMemo, useState } from 'react';
 import { useLang } from '../i18n';
+import { Annee, Annees, Decisions, DecisionsAnnee, Recherche } from './HistoireAccidents';
 import { EVTS, FICHE, THEMES, dateFr, forme, nomVol, parAnnee, synthese, type Evt, type Forme, type Theme } from '../cours/history';
 
 const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
@@ -136,6 +137,9 @@ export function CoursHistory({ sub }: { sub?: string }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => EVTS.filter((e) => (!th || e.theme === th) && (!q || JSON.stringify(e).toLowerCase().includes(q.toLowerCase()))), [th, q]);
   if (sub === 'fiche') return <FicheGlobale />;
+  if (sub === 'recherche') return <Recherche />;
+  if (sub === 'decisions') return <Decisions />;
+  if (/^annee-\d{4}$/.test(sub || '')) return <Annee an={+sub!.slice(6)} />;
   const un = sub ? EVTS.find((e) => e.id === sub) : undefined;
   if (un) {
     const i = EVTS.indexOf(un), prev = EVTS[i - 1], next = EVTS[i + 1];
@@ -159,6 +163,8 @@ export function CoursHistory({ sub }: { sub?: string }) {
         <div className="hi-axe">{Array.from({ length: Math.floor(a1 / 10) - Math.floor(a0 / 10) + 1 }, (_, k) => (Math.floor(a0 / 10) + k) * 10).map((d) => <span key={d} style={{ left: Math.max(2, ((d - a0) / (a1 - a0 + 1)) * 100) + '%' }}>{d}</span>)}</div>
         {tous.map(([a, l]) => <a key={a} href={'#an-' + a} onClick={(ev) => { ev.preventDefault(); document.getElementById('an-' + a)?.scrollIntoView({ behavior: 'smooth' }); }} title={`${a} : ${l.length} accident(s)`} className="hi-pt" style={{ left: ((+a - a0) / (a1 - a0 + 1)) * 100 + '%', height: 10 + l.length * 8 + 'px', background: THEMES[l[0].theme].c }} />)}
       </div>
+      <Annees />
+      <h2>Les fiches de leçons de la FAA</h2>
       <EnNote />
       <div className="hi-filtres">
         <button type="button" className={'chip' + (th ? '' : ' on')} onClick={() => setTh('')}>Tous les thèmes</button>
@@ -168,7 +174,8 @@ export function CoursHistory({ sub }: { sub?: string }) {
       <p className="sub">{list.length} accident(s) affiché(s).</p>
       {ans.map(([a, l]) => (
         <section key={a} className="hi-an" id={'an-' + a}>
-          <h2><span>{a}</span></h2>
+          <h2><span>{a}</span> <a href={'#/cours/histoire/annee-' + a}>Tous les événements de {a}</a></h2>
+          <DecisionsAnnee an={+a} />
           {l.map((e) => <Fiche key={e.id} e={e} />)}
         </section>
       ))}

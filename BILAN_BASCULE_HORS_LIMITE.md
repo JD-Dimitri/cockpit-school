@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 12:40 → 14:30 (Europe/Paris) — Histoire complète, clic sur une personne, documents par parcours, coupes
+
+- **Histoire** (`tools/histoire/accidents.py`, `pages/HistoireAccidents.tsx`, `data/accidents-*.json`) : 180 639 événements du NTSB (1962 à 2026, domaine public) et 2 544 de Wikidata (CC0), un fichier par année chargé à la demande ; filtres, recherche, 31 décisions reliées aux équipements dans les deux sens. Aucun nom de personne ; exploitant seulement en transport commercial. Aucune liste mondiale complète n'est libre de droits.
+- **Qui est-ce ?** (`legacy-ext/qui.ts`) : toucher une personne → nom, siège, ligne du document, plan ; toucher une place → caméra sur la personne. Tests `e2e_qui.py` en cours de reprise au moment de ce commit.
+- **Documents par parcours** (`preparation.ts`, `cours/aeronef/ordre.ts`) : « Dans l'ordre réel » reprend le dossier du parcours ; une valeur absente est marquée, jamais empruntée au vol d'exemple. Test `e2e_ordre_parcours.py` (en cours). Les tests attendent désormais le bon appareil : le moteur s'ouvre d'abord sur l'A320, des résultats antérieurs étaient faux.
+- **Mise à jour en vol** (`recap.ts`) : « Rapport de vol en cours » et amendement daté en tête de 13 documents dès qu'un imprévu, un incident ou une panne est activé. Test `e2e_documents_vol.py`.
+- **Coupes, oignon, scanner** (`coupesDonnees.ts`, `Coupes.tsx`) : 10 appareils, test `e2e_coupes.py` 42/42. Couches non lues dans une source officielle marquées [À CONFIRMER] ; descriptions des zones encore à vérifier.
+- **Décisions de l'auteur** : version Pro +++, niveau proche d'une formation officielle ; toutes sources publiques non confidentielles ; Rafale limité au public.
+- **Reste** : sources à lire (FAA AMT cellule et moteurs refusent la lecture automatique), écarts relevés avec les sources (à trier : Learjet MTOW et VFE, fréquences et altitude de transition de FMEE, vitesse d'approche du Rafale corrigée à 120 kt), tableau de couverture EASA, corps anatomiques libres, version autonome v24, aéroports OurAirports.
+
 ## Bilan du 26/12/2026 (Europe/Paris) — imprévus réalistes, personnages, cours « Présentation générale de l'aéronef »
 
 - **Imprévus** (`destabilise.ts`, `conformite.ts`, commit ca97c68) : écarts réels de roulis, tangage, altitude, décrochage et sortie ; radio, équipage, passagers et procédure par imprévu ; météo activée et désactivée dans l'ordre naturel. Amplitudes [ESTIMÉ].
