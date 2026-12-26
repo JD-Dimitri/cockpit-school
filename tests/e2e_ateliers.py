@@ -1,11 +1,13 @@
 """Ateliers en grand dans un navigateur : 10 appareils, 5 chapitres, étapes, pièces touchées, voiture projetée, téléphone, accès depuis l'atelier.
 Servir frontend/dist sur le port 8766 (ou FRONT_URL), puis : python3 tests/e2e_ateliers.py [a320 c172 …]"""
-import os, sys
+import os, pathlib, sys
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/'); n = [0, 0]; AV = sys.argv[1:] or ['a320', 'a330', 'a350', 'b777', 'lj60', 'c172', 'h125', 'r44', 's76', 'rafale']; REAC = {'a320', 'a330', 'a350', 'b777', 'lj60', 'rafale'}
 def ok(c, m, d=''): n[0 if c else 1] += 1; print('OK   ' if c else 'ÉCHEC', m, '' if c else d, flush=True)
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader']); c = b.new_context(viewport={'width': 1200, 'height': 900}); g = c.new_page(); E = []; g.set_default_timeout(45000); g.on('pageerror', lambda e: E.append(str(e)[:200])); c.add_init_script('window.__PT_DEMO__=true')
+    T3 = pathlib.Path(__file__).resolve().parents[1] / 'frontend/node_modules/three/build/three.min.js'   # même version r128 que le CDN du simulateur, servie en local
+    if T3.exists(): c.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=T3.read_text(encoding='utf-8'), content_type='text/javascript'))
     va = lambda r: g.goto(URL + '#/cours/ateliers/' + r)
     def prete(): g.wait_for_selector('.at-toile canvas'); g.wait_for_function('()=>window.__AT3D__ && __AT3D__.etat().images > 2')
     # une image vraiment dessinée : assez de teintes différentes au centre du modèle

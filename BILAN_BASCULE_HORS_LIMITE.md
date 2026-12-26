@@ -6,6 +6,17 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 16:17 → soirée (Europe/Paris) — ATELIERS EN GRAND : avion agrandi, moteurs, hélice ou rotor, roues, souffle
+
+- **Demandes de l'auteur** (16:17 et 16:27) : chapitre moteurs et hélices (structure, fonctionnement, modèle 3D animé), chapitre « gears », avion vu de dessus des ateliers repris en grand avec toutes les étapes détaillées ; comprendre comment les moteurs font avancer l'avion et pourquoi une voiture proche serait projetée.
+- **Fait**, pour les 10 appareils : `#/cours/ateliers/<appareil>/<avion|moteurs|souffle|helice|roues>[:étape]`. Page : `frontend/src/pages/Ateliers.tsx` ; code : `frontend/src/cours/ateliers/`.
+  - `avion` : le schéma de l'atelier (même dessin), 588 étapes au total, états relevés dans le modèle de l'atelier par `tools/ateliers/extraire.py` → `data/atelier-*.json`. À relancer si l'atelier change.
+  - `moteurs` : double flux (2 ou 3 arbres, étages réels, postcombustion, inverseurs), turbomoteur, pistons à quatre temps (ordre d'allumage réel), transmission. `helice` : pas variable, drapeau, inverse ; plateau cyclique. `roues` : train rentrant (1, 2 ou 3 essieux), lame, patins.
+  - `souffle` : vent, force, seuils et scène animée issus d'un seul calcul (`souffle3d.ts`, jet turbulent) [CALCULÉ]. Ce ne sont pas les distances de sécurité des manuels.
+- **Accès** : COURS → Aéronautique ; plan de vol (étapes 3, 4, 6, 8) ; bouton « 🔍 EN GRAND » dans l'Atelier des systèmes.
+- **Tests** : `ateliers_donnees.mjs` 73/73 (CI) ; `e2e_ateliers.py` : les 10 appareils passent (CI : a320 et c172, la 3D logicielle est lente).
+- **Limites** : textes en français seulement ; formes dessinées, mécanisme de train type (le sens de repli réel change selon l'appareil) ; Rafale : nombre d'étages du M88 [À CONFIRMER] ; masses et traction du Cessna [ESTIMÉ] ; rendu, fluidité sur téléphone et réalisme à valider par l'auteur.
+
 ## Bilan du 26/12/2026, 15:50 → 17:15 (Europe/Paris) — PLAN DE VOL : introduction, table des matières, bouton vers la simulation
 
 - **Demande de l'auteur** (15:50) : une introduction qui fait comprendre tout le projet, une table des matières construite comme un vol (chapitres, sous-chapitres, sous-sous-chapitres menant aux cours), et dans chaque cours un bouton vers l'étape correspondante d'un parcours dans la simulation.
