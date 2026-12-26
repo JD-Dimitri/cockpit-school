@@ -6,6 +6,12 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 18:10 → 18:45 (Europe/Paris) — BOEING 777 : poste en vraie 3D, sans Blender (prototype à valider)
+
+- **Demande** : GO_TEST_777_REALISTIC_COCKPIT, d'abord sans Blender ; ne pas tout refaire, remplacer ce qui n'est pas conforme. Rapport complet : `docs/pro/RAPPORT_TEST_777_SANS_BLENDER.md`.
+- **Code** : `frontend/src/legacy-ext/poste777.ts` (`window.__PS_B777__`). Les anciennes pièces sont masquées, pas supprimées.
+- **Test** : `tests/e2e_poste777.py` (CI). **Extension aux autres appareils : attendre la validation de l'auteur.**
+
 ## Bilan du 26/12/2026, 17:45 → 18:10 (Europe/Paris) — ENCRE entre les thèmes, VRAI TRAIN de chaque appareil
 
 - **Encre** (demande : même passage que la maquette J3DS V12) : `frontend/src/components/encre.ts` + bloc « Encre » de `styles.css`. Sert aux boutons 1 / 2, sombre / clair et au menu 🎨 du simulateur (`parent.__PS_ENCRE__`). 0,9 s sur PC, 0,75 s sur téléphone (demande de 18:05, la maquette dure 3,4 s) ; thème 1 et clair par la droite, thème 2 et sombre par la gauche. Appui pendant le passage : accéléré ×3, puis dernier choix. Navigateur sans View Transitions : fondu. Animations réduites : immédiat. Test : `tests/e2e_encre.py` (CI).

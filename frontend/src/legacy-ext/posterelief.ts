@@ -22,7 +22,7 @@ export const POSTE_DATA_OBJ = { gltf: GLTF, glb: { airbus: PA, boeing: PB, colli
 export const POSTERELIEF_EXT = String.raw`(function(){ if (window.__PS_RELIEF__ || typeof THREE === 'undefined') return;
 var T = THREE, R = window.__PS_RELIEF__ = { n: 0, err: '' };
 /* teintes relevées sur les photothèques (moyenne de zones de panneau non éclairées) [OBSERVÉ] */
-var COL = { airbus: '#8b99a7', boeing: '#4d4843', collins: '#3d4146' };
+var COL = { airbus: '#8b99a7', boeing: '#6a6157', collins: '#3d4146' };
 function teintes(){ try { var D = window.P3D && P3D.DATA; if (!D) return false; var ch = false; Object.keys(D).forEach(function(k){ var c = COL[D[k].fam]; if (c && !D[k].colOrig) { D[k].colOrig = D[k].col; D[k].col = c; ch = true; } });
   /* planche déjà construite avec l'ancienne teinte : reconstruction (une seule fois) */ if (ch && P3D.P && P3D.P.children.length && typeof ACK !== 'undefined') P3D.build(ACK); return true; } catch (e) { return false; } }
 var lam = {}; function L(c, opt){ var k = c + (opt ? JSON.stringify(opt) : ''); return lam[k] || (lam[k] = new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.62, metalness: 0.15 }, opt || {}))); }
