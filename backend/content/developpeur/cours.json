@@ -1005,8 +1005,8 @@
    "titre": "Le contrôle informe l'équipage",
    "fichier": "frontend/src/legacy-ext/tourcontrole.ts",
    "langage": "TypeScript",
-   "de": 44,
-   "a": 48,
+   "de": 46,
+   "a": 50,
    "fonction": "informer",
    "role": "Le terrain le plus proche, la distance et le vent sont calculés à cet instant.",
    "partiel": true,
@@ -1016,12 +1016,12 @@
    "titre": "Surveiller les événements",
    "fichier": "frontend/src/legacy-ext/tourcontrole.ts",
    "langage": "TypeScript",
-   "de": 51,
-   "a": 52,
+   "de": 53,
+   "a": 54,
    "fonction": "veille",
    "role": "Moins d'une seconde après un imprévu, le message est écrit dans la fiche du vol.",
    "partiel": false,
-   "code": "function veille(){ var R = window.__PS_RECAP__; if (!R || !R.v || typeof MI === 'undefined' || !MI) return; var E = R.v.ev.filter(function(e){ return !(e.type === 'meteo' && e.prep); }); if (T.cle !== R.v) { T.cle = R.v; T.vu = E.length; T.der = null; if (!(T.garde && performance.now() - T.garde < 9000)) T.sit = null; return; } if (E.length <= T.vu) return;\n  E.slice(T.vu).forEach(function(e){ var i = informer(e); T.der = i; e.mes.push({ h: simMs, t: 'Le contrôle informe l\\'équipage : ' + i.ctl }); e.mes.push({ h: simMs, t: (i.pax ? 'Le commandant informe les passagers : ' : 'Dans le poste : ') + i.eq }); try { atcLog('ATC', null, i.ctl, ''); } catch (x) { T.err = String(x); } }); T.vu = E.length; if (D.getElementById('ps-tc')) rendre(); else { var b = D.getElementById('b-tourc'); if (b) b.textContent = '🗼 Tour ●'; } }"
+   "code": "function veille(){ var R = window.__PS_RECAP__; if (!R || !R.v || typeof MI === 'undefined' || !MI) return; var E = R.v.ev.filter(function(e){ return !(e.type === 'meteo' && e.prep); }); if (T.cle !== R.v) { T.cle = R.v; T.vu = E.length; T.der = null; if (!(T.garde && performance.now() - T.garde < 9000)) T.sit = null; return; } if (E.length <= T.vu) return;\n  E.slice(T.vu).forEach(function(e){ var i = informer(e); T.der = i; e.mes.push({ h: simMs, t: 'Le contrôle informe l\\'équipage : ' + i.ctl }); e.mes.push({ h: simMs, t: (i.pax ? 'Le commandant informe les passagers : ' : 'Dans le poste : ') + i.eq }); try { journal('ATC', i.ctl, ''); } catch (x) { T.err = String(x); } }); T.vu = E.length; if (D.getElementById('ps-tc')) rendre(); else { var b = D.getElementById('b-tourc'); if (b) b.textContent = '🗼 Tour ●'; } }"
   },
   "sa_dem": {
    "titre": "Retenir l'étape demandée",

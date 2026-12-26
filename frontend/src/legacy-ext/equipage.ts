@@ -231,7 +231,7 @@ function shortAtc(t){ t = String(t || '').replace(/^SIMU \d+, /, '').replace(/^F
 var log1 = window.atcLog;
 window.atcLog = function(who, st, en, fr){
   log1.apply(this, arguments);
-  try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
+  try { if (who !== 'ATC' || window.__PS_TOURC_NOTE__ || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
     var s = shortAtc(en), f = shortAtc(fr || '');
     var L = ATC.co
       ? [['OPL', 'Captain, ' + s + ' Confirm?', 'Commandant, ' + (f || s) + ' Vous confirmez ?'], ['CDB', 'Confirmed, read it back.', 'Confirmé, collationnez.']]

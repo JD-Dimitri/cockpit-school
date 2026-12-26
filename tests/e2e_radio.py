@@ -34,7 +34,7 @@ with sync_playwright() as p:
         ctx.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         ctx.route('https://aviationweather.gov/**', lambda r: r.abort())
         serveur(ctx)
-        pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg = ctx.new_page(); pg.set_default_timeout(150000); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(URL + f'#/simulateur/go:{ac}:{mi}:free')
         fr = None
         for _ in range(150):
@@ -52,7 +52,7 @@ with sync_playwright() as p:
         fr.evaluate("(() => { for (const id of ['br-skip', 'br-go']) { const b = document.getElementById(id); if (b && b.offsetParent && !b.hidden) { b.click(); return id; } } return null; })()")
         pg.wait_for_timeout(800)
         fr.evaluate("(() => { ATC.voice = false; ATC.snd = false; hasPower = () => true; radioPowered = () => true; paused = false; atcOpen(true); atcRender(true); })()")
-        fr.wait_for_selector('#atc .abtn2', timeout=8000)
+        fr.wait_for_selector('#atc .abtn2', timeout=90000)   # machine sans carte graphique : images très lentes
         labels = fr.locator('#atc .abtn2 button').all_text_contents()
         check(f'{tag} : boutons Répéter, Standby, Radio, Mayday / Pan-Pan', [l.strip() for l in labels] == ['Répéter', 'Standby', 'Radio ▾', 'Mayday / Pan-Pan'], str(labels))
         check(f'{tag} : au sol, Mayday / Pan-Pan désactivé', fr.locator('#atc [data-x=emer]').is_disabled())

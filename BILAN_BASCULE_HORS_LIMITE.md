@@ -26,7 +26,9 @@
 - **Compris / pas compris** : `components/Compris.tsx`, `cours/revoir.ts` (gardé dans le navigateur) ; rapport dans `#/cours/notions`.
 - **Tests** : `documentaire.mjs` 73/73, `communications.mjs` 6705/6705, `e2e_documentaire.py` 268/268 (CI) ; `e2e_tour_controle.py` et `e2e_documents_vol.py` : tous les appareils (local, Rafale hors du second).
 - **Décisions attendues** : A320 New York → Paris (voir plus bas) ; route de l'exercice au-dessus de Khartoum alors qu'un NOTAM la ferme : gardée comme piège, expliquée.
-- **Non relancés ce soir** : `e2e_embarquement`, `urgences`, `imprevus`, `radio`, `trajectoires`, `ordre_parcours`, `qui`. Échecs déjà connus, non corrigés : `meteo_50km` 12/13, `alertes3d` 9/10, `vivants` 10/14, `dialogue` 18/19, `vie_abord` 15/16.
+- **Relancés** : `e2e_radio.py a320` 14/14 (délais allongés : machine sans carte graphique) ; `e2e_urgences.py` : 273 contrôles passés, aucun échec, arrêté avant la fin (trop long).
+- **Fichier parasite** : `--help` (60 Mo, version autonome) enregistré par erreur dans 0f8dda1, retiré dans 24f9430 ; il reste dans l'historique. L'effacer demande une réécriture de l'historique : décision de l'auteur.
+- **Non menés au bout ce soir** : `e2e_embarquement`, `imprevus` (délai dépassé, aucun résultat). Non relancés : `trajectoires`, `ordre_parcours`, `qui`. Échecs déjà connus, non corrigés : `meteo_50km` 12/13, `alertes3d` 9/10, `vivants` 10/14, `dialogue` 18/19, `vie_abord` 15/16.
 
 ## Bilan du 26/12/2026, 16:17 → soirée (Europe/Paris) — ATELIERS EN GRAND : avion agrandi, moteurs, hélice ou rotor, roues, souffle
 
