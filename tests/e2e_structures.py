@@ -9,7 +9,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     for w in (1280, 360):
         c = b.new_context(viewport={'width': w, 'height': 900}); c.add_init_script('window.__PT_DEMO__=true'); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)))
-        for a in ('a320', 'a330', 'a350', 'b777', 'lj60', 'c172', 'h125', 'r44', 's76', 'rafale'):
+        for a in sys.argv[1:] or ('a320', 'a330', 'a350', 'b777', 'lj60', 'c172', 'h125', 'r44', 's76', 'rafale'):
             g.goto('about:blank'); g.goto(f'{U}#/cours/aeronef/{a}/structures'); g.wait_for_selector('.st-detail'); S = g.locator('#st-eclate > .ae-puces button'); n = S.count(); np = 0; mal = []
             for i in range(n):
                 S.nth(i).click(); nom = S.nth(i).inner_text().split('. ', 1)[1]; P = g.locator('.st-detail .cx-liste button')
