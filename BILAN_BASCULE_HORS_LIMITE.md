@@ -6,6 +6,12 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 20:50 (Europe/Paris) — RÉORGANISATION DE LA LISTE DES AÉRONEFS, première étape
+
+- **Demande de l'auteur** : l'organisation de la liste des aéronefs ne lui convient pas ; la ligne bleue (« Introduction au projet » … « Tous les cours ») va dans le pied de page.
+- **Fait** : les six liens sont dans le pied de page du site (`App.tsx`, `PIED`) et tout en bas de la page du simulateur (`menucours.ts`), qui n'a pas le pied de page du site. Plus rien entre les scénarios et le choix du moment du vol.
+- **Test** : `tests/e2e_pied.py` 23/23 (CI). **Suite** : l'auteur dira le reste de la réorganisation.
+
 ## Bilan du 26/12/2026, 19:42 → 21:00 (Europe/Paris) — VOL SIMULÉ A320 NEW YORK ⇄ PARIS AVEC ESCALE À GANDER
 
 - **Décision de l'auteur** (19:42 à 19:45) : faire ce qui se fait en réalité ; si l'avion n'est pas celui de la vraie ligne, le dire à l'élève (« vol simulé ») et faire une escale : plein, redémarrage, décollage, atterrissage à Paris.

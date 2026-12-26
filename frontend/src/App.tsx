@@ -83,6 +83,9 @@ function useRoute(): string[] {
   return r;
 }
 
+/** Liens d'étude du pied de page. */
+const PIED: [string, string][] = [['#/simulateur/intro', 'Introduction au projet'], ['#/simulateur/niveau', 'Test de niveau'], ['#/simulateur/acad', 'Académie'], ['#/simulateur/sys', 'Atelier des systèmes'], ['#/simulateur/qcm', 'QCM'], ['#/cours', 'Tous les cours']];
+
 export function App() {
   const [head = '', ...rest] = useRoute();
   const user = useUser();
@@ -164,7 +167,13 @@ export function App() {
       <main id="contenu">{body}</main>
       {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
-          {t('foot')} · <a href="#/profil">Mon profil pilote</a>{user?.admin && <> · <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a></>}
+          {/* liens d'étude (auteur, 26/12/2026 20:50) : ils étaient au milieu de la liste des aéronefs du simulateur */}
+          <nav className="ft-liens" aria-label="Étudier">
+            {user && PIED.map(([h, n]) => <a key={h} href={h}>{n}</a>)}
+            <a href="#/profil">Mon profil pilote</a>
+            {user?.admin && <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>}
+          </nav>
+          <p>{t('foot')}</p>
         </footer>
       )}
     </div>

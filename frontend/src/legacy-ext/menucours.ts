@@ -1,7 +1,7 @@
 /**
  * Menu du simulateur, réorganisé (demandes de l'auteur, 22/12/2026) :
  *  - 21:45 : Introduction au projet, test de niveau, Académie, Atelier des systèmes et QCM passent dans COURS (et ENTRÉE) ;
- *    ils sont retirés du menu du simulateur, qui garde un lien vers COURS. Les boutons de la barre de vol restent.
+ *    ils sont retirés du menu du simulateur, qui garde ces liens dans son pied de page (26/12/2026 20:50). Les boutons de la barre de vol restent.
  *  - 21:47 : titres « Choix du moment du vol » et « Choix de l'aéronef » ; la ligne directrice de chaque appareil est
  *    placée dans sa boîte (le repère | mène toujours directement à l'étape).
  *  - 23/12 04:59 : « les parcours Paris ↔ La Réunion sont invisibles » : chaque boîte d'appareil liste maintenant tous ses parcours et
@@ -13,7 +13,7 @@
 export const MENUCOURS_EXT = String.raw`(function(){ if (window.__PS_MENUCOURS__) return; window.__PS_MENUCOURS__ = 1;
 var st = document.createElement('style'); st.id = 'ps-menucours';
 st.textContent = '#menu #m-intro,#menu .acad-b,#menu #samenu,#menu .ps-qcm-menu{display:none!important}'
- + '#menu .ps-vers-cours{display:block;margin:8px 0 12px;padding:9px 12px;border:1px solid #2b3d50;border-radius:10px;font:600 13.5px Inter,sans-serif;color:inherit;text-decoration:none}#menu .ps-vers-cours button{background:none!important;border:0!important;box-shadow:none!important;padding:2px 3px;color:#3fd0ff;font:600 13.5px Inter,sans-serif;text-decoration:underline;cursor:pointer;text-shadow:none}'
+ + '#menu .ps-vers-cours{display:flex;flex-wrap:wrap;gap:0 22px;margin:26px 0 0;padding:10px 0 4px;border-top:1px solid #8a7c5a88}#menu .ps-vers-cours button{background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:42px;color:#3fd0ff;font:500 15px Inter,sans-serif;letter-spacing:0;text-transform:none;text-decoration:underline;cursor:pointer;text-shadow:none}'
  + '#c-ac.ps-acld{display:flex!important;flex-direction:column;gap:10px}#c-ac .ac-box{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:10px;align-items:stretch;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:8px}'
  + '#c-ac .ac-box>.card{margin:0;min-width:0}#c-ac .ac-box>.ld-row{margin:0;min-width:0;overflow-x:auto}#menu .ld.ps-vide{display:none}'
  + '#menu .m2-mis.ps-bloc{margin:4px 0 14px;border:1px solid #7a2a24;border-radius:14px;padding:10px 12px;background:#1c1916}#menu .m2-mis.ps-bloc>h2{cursor:pointer;margin:0 0 6px}#menu .m2-mis.ps-bloc>h2:after{content:" ▾";color:#ff7a6e}#menu .m2-mis.ps-bloc.ps-ferme>h2:after{content:" ▸"}#menu .m2-mis.ps-ferme>*:not(h2){display:none}'
@@ -31,10 +31,11 @@ function deplaces(){ var box = document.querySelector('#menu .box'); if (!box) r
   box.querySelectorAll('.card').forEach(function(c){ var b = c.querySelector('b'); if (c.tagName === 'BUTTON' && b && b.textContent.trim() === 'QCM') c.classList.add('ps-qcm-menu'); });
   if (!box.querySelector('.ps-vers-cours')) { var a = document.createElement('div'); a.className = 'ps-vers-cours';
     /* 22/12/2026 22:55 (auteur) : chaque entrée mène directement à sa page (l'Atelier des systèmes s'ouvre sur l'atelier, pas sur COURS) */
-    a.innerHTML = '📚 <button type="button" data-go="intro">Introduction au projet</button> · <button type="button" data-go="niveau">Test de niveau</button> · <button type="button" data-go="acad">Académie</button> · <button type="button" data-go="sys">⚙ Atelier des systèmes</button> · <button type="button" data-go="qcm">QCM</button> · <button type="button" data-go="cours">Tous les cours →</button>';
+    a.setAttribute('role', 'navigation'); a.setAttribute('aria-label', 'Étudier'); a.innerHTML = [['intro', 'Introduction au projet'], ['niveau', 'Test de niveau'], ['acad', 'Académie'], ['sys', 'Atelier des systèmes'], ['qcm', 'QCM'], ['cours', 'Tous les cours']].map(function(q){ return '<button type="button" data-go="' + q[0] + '">' + q[1] + '</button>'; }).join('');
     a.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var k = b.dataset.go;
       try { if (k === 'intro') INTRO.open(); else if (k === 'niveau') INTRO.test(); else if (k === 'acad') ACAD.open(); else if (k === 'sys') SYSAT.open(); else if (k === 'qcm') qcmOpen(); else parent.location.hash = '#/cours'; } catch (er) { try { parent.location.hash = '#/cours'; } catch (e2) {} } }; });
-    var tm = document.getElementById('c-tm'), h = tm && tm.previousElementSibling; if (h && h.parentNode === box) box.insertBefore(a, h); else box.insertBefore(a, box.firstChild); } }
+    box.appendChild(a); }
+  var pied = box.querySelector('.ps-vers-cours'); if (box.lastElementChild !== pied) box.appendChild(pied); }   /* 26/12/2026 20:50 (auteur) : plus au milieu de la liste des aéronefs, mais dans le pied de page */
 function lignes(){ var ac = document.getElementById('c-ac'), ld = document.querySelector('#menu .ld'); if (!ac || !ld) return;
   var n = 0;
   ac.querySelectorAll(':scope > [data-ac], :scope > .ac-box').forEach(function(el){ var card = el.classList.contains('ac-box') ? el.querySelector('[data-ac]') : el; if (!card) return; var k = card.dataset.ac;
