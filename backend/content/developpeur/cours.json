@@ -202,8 +202,8 @@
    "titre": "Ton choix dans « Mon profil pilote »",
    "fichier": "frontend/src/pages/Profil.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 29,
-   "a": 29,
+   "de": 31,
+   "a": 31,
    "fonction": "Profil",
    "role": "Le personnage est un choix explicite. Le prénom ne décide jamais.",
    "partiel": true,
@@ -235,12 +235,12 @@
    "titre": "Ton nom dans l'équipage",
    "fichier": "frontend/src/legacy-ext/profil.ts",
    "langage": "TypeScript",
-   "de": 12,
-   "a": 12,
+   "de": 19,
+   "a": 19,
    "fonction": "__PS_CREW__",
    "role": "La fonction d'origine donne l'équipage ; celle-ci y place ton nom, au rôle choisi. C'est le principe du décorateur.",
    "partiel": false,
-   "code": "window.__PS_CREW__ = function(k){ var c = c0(k), n = nom(); if (n && c) { var r = P.d.role === 'opl' ? 'opl' : 'cdb'; if (c[r] !== n) c[r] = n; } return c; };"
+   "code": "window.__PS_CREW__ = function(k){ var c, n = nom(); try { c = c0(k); } catch (e) { c = SEUL; } if (n && c) { var r = opl() ? 'opl' : 'cdb'; if (c[r] !== n) c[r] = n; } return c; };"
   },
   "v_video": {
    "titre": "La balise vidéo",
@@ -939,8 +939,8 @@
    "titre": "Une ligne, une explication",
    "fichier": "frontend/src/cours/documentaire/lignes.ts",
    "langage": "TypeScript",
-   "de": 213,
-   "a": 219,
+   "de": 215,
+   "a": 221,
    "fonction": "expliquer",
    "role": "Chaque sorte de ligne a sa règle. La première qui reconnaît la ligne donne l'explication, avec les nombres de cette ligne.",
    "partiel": false,
@@ -1044,6 +1044,83 @@
    "role": "Le second vol repart de Gander avec ses propres documents.",
    "partiel": false,
    "code": "function suite(){ var m = vol(); if (!m || !m.suite) return; var mode = AUTO && AUTO.on ? 'auto' : 'guide', k = m.suite; BR.fromSim = true; selMI = k; try { renderMenu(); } catch (e) {} selAC = 'a320'; selMI = k; BR.launchMode(mode); flash('Second vol : ' + MISSIONS[k].n.split(' : ').pop(), 'am'); }"
+  },
+  "pg_etapes": {
+   "titre": "La liste des étapes",
+   "fichier": "frontend/src/legacy-ext/prepguide.ts",
+   "langage": "TypeScript",
+   "de": 17,
+   "a": 17,
+   "fonction": "etapes",
+   "role": "Un document sans objet pour ce vol n'est pas dans la liste.",
+   "partiel": false,
+   "code": "function etapes(){ var L = []; ORDRE.forEach(function(g){ g[2].forEach(function(k){ var r = DOCS.D[k] && gen(k); if (r && fiche(k) && !/^\\S+ — sans objet/.test(r.txt || '')) L.push({ t: 'doc', k: k, g: g[1], n: fiche(k).n }); }); L.push({ t: 'calc', k: g[0], g: g[1], n: CALC[g[0]] }); }); L.push({ t: 'fin', k: 'fin', g: 'Bilan', n: 'Ta préparation' }); return L; }"
+  },
+  "pg_peut": {
+   "titre": "Le droit d'avancer",
+   "fichier": "frontend/src/legacy-ext/prepguide.ts",
+   "langage": "TypeScript",
+   "de": 40,
+   "a": 40,
+   "fonction": "peut",
+   "role": "Sans réponse « Compris » ou « Pas compris », le bouton Suivant reste bloqué.",
+   "partiel": false,
+   "code": "function peut(q){ if (q.t === 'fin') return true; var m = marque(q); if (m === 0) return true; if (m !== 1) return false; return q.t !== 'calc' || justes(tache(q.k)); }"
+  },
+  "pg_marque": {
+   "titre": "Garder la réponse",
+   "fichier": "frontend/src/legacy-ext/prepguide.ts",
+   "langage": "TypeScript",
+   "de": 23,
+   "a": 23,
+   "fonction": "marquer",
+   "role": "La réponse part dans le rapport des points à revoir.",
+   "partiel": false,
+   "code": "function marquer(q, v){ var d = lire(); d[cle(q)] = { v: v, t: q.n + ' (' + court() + ')', g: 'Préparation du vol', h: q.t === 'calc' ? '#/cours/calculs' : '#/cours/documentaire/' + q.k, date: new Date().toISOString() }; try { localStorage.setItem(CLE, JSON.stringify(d)); parent.dispatchEvent(new Event('cs-marques')); } catch (x) {} }"
+  },
+  "av_ana": {
+   "titre": "Analyser la photo",
+   "fichier": "frontend/src/avatar/visage.ts",
+   "langage": "TypeScript",
+   "de": 33,
+   "a": 36,
+   "fonction": "analyser",
+   "role": "La photo est lue par le navigateur. Elle n'est envoyée à aucun serveur.",
+   "partiel": false,
+   "code": "export async function analyser(f: Blob, sexe: 'm' | 'f'): Promise<Analyse | Echec> {\n  const u = URL.createObjectURL(f);\n  try {\n    const im = new Image(); im.src = u; try { await im.decode(); } catch { return { erreur: 'Cette image ne peut pas être lue. Essaie une photo JPEG ou PNG.' }; }"
+  },
+  "av_rap": {
+   "titre": "Mesurer les proportions",
+   "fichier": "frontend/src/avatar/visage.ts",
+   "langage": "TypeScript",
+   "de": 22,
+   "a": 23,
+   "fonction": "rapports",
+   "role": "Des distances divisées entre elles : la taille de la photo ne compte plus.",
+   "partiel": false,
+   "code": "export function rapports(p: Pt[]) { const o = (i: number): Pt => { const q = p.slice(i, i + 6); return [q.reduce((a, v) => a + v[0], 0) / 6, q.reduce((a, v) => a + v[1], 0) / 6]; }, og = o(36), od = o(42), h = D([(og[0] + od[0]) / 2, (og[1] + od[1]) / 2], p[8]), l = D(p[1], p[15]);\n  return { visage: l / h, machoire: D(p[5], p[11]) / l, menton: D(p[57], p[8]) / h, nezl: D(p[31], p[35]) / l, bouche: D(p[48], p[54]) / l, levres: (D(p[51], p[62]) + D(p[66], p[57])) / h, yeux: D(og, od) / l, oeil: D(og, od) }; }"
+  },
+  "av_warp": {
+   "titre": "Déformer le visage",
+   "fichier": "frontend/src/legacy-ext/avatar.ts",
+   "langage": "TypeScript",
+   "de": 15,
+   "a": 23,
+   "fonction": "AV.warp",
+   "role": "Chaque point du visage est déplacé de quelques millimètres, en douceur.",
+   "partiel": false,
+   "code": "AV.warp = function(p, f, R, oeil){ var x = p.x, y = p.y, z = p.z, av = ss(-0.01, 0.05, z), sx = 0, o = oeil ? Math.sign(x) * R.oeil[0] : x, oy = oeil ? R.oeil[1] : y;\n  sx += 0.10 * f.visage * (0.35 + 0.65 * (1 - ss(R.oeil[1] + 0.03, R.haut, y))) * ss(R.menton[0] - 0.05, R.menton[0] + 0.01, y);\n  sx += 0.17 * f.machoire * G(y - (R.menton[0] + 0.022), 0.024) * ss(0.012, 0.045, Math.abs(x));\n  p.x = x + (oeil ? o : x) * sx;\n  var gn = G(y - R.nez[0], 0.014) * G(x, 0.016) * ss(R.nez[1] - 0.045, R.nez[1] - 0.012, z); p.x += x * 0.42 * f.nezl * gn; p.z += 0.0075 * f.nezs * G(y - R.nez[0] - 0.006, 0.017) * G(x, 0.010) * ss(R.nez[1] - 0.035, R.nez[1], z);\n  var gb = G(y - R.bouche[0], 0.013) * av; p.x += x * 0.24 * f.bouche * gb * G(x, 0.03);\n  p.y += (y - R.bouche[0]) * 0.55 * f.levres * G(y - R.bouche[0], 0.0075) * G(x, 0.022) * av; p.z += 0.0028 * f.levres * G(y - R.bouche[0], 0.010) * G(x, 0.017) * av;\n  p.y -= 0.013 * f.menton * (1 - ss(R.menton[0] + 0.004, R.bouche[0] + 0.012, y)) * ss(0.0, 0.06, z) ;\n  p.x += Math.sign(x) * 0.0042 * f.yeux * G(oy - R.oeil[1], 0.022) * G(Math.abs(o) - R.oeil[0], 0.02) * av; return p; };"
+  },
+  "av_make": {
+   "titre": "Fabriquer le personnage",
+   "fichier": "frontend/src/legacy-ext/avatar.ts",
+   "langage": "TypeScript",
+   "de": 55,
+   "a": 55,
+   "fonction": "HU.make",
+   "role": "Le personnage de l'élève reçoit son apparence. Tous les autres sont fabriqués comme avant.",
+   "partiel": true,
+   "code": "HU.make = function(o){ o = o || {}; var a = o.av || (o.eleve ? AV.courant() : null); if (!a || typeof a !== 'object') return make0(o);"
   },
   "tc_vei": {
    "titre": "Surveiller les événements",
@@ -1192,8 +1269,8 @@
    "titre": "Aller à l'étape",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 341,
-   "a": 348,
+   "de": 345,
+   "a": 352,
    "fonction": "JUMP",
    "role": "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil.",
    "partiel": false,
@@ -1797,8 +1874,8 @@
    "titre": "Le bouton Enregistrer",
    "fichier": "frontend/src/pages/Profil.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 27,
-   "a": 27,
+   "de": 29,
+   "a": 29,
    "fonction": "Profil",
    "role": "Le formulaire envoie nom, personnage, rôle et niveau.",
    "partiel": false,
@@ -1874,8 +1951,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 496,
-   "a": 501,
+   "de": 500,
+   "a": 505,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -1885,8 +1962,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 447,
-   "a": 449,
+   "de": 451,
+   "a": 453,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -1907,8 +1984,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 516,
-   "a": 516,
+   "de": 520,
+   "a": 520,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -1929,8 +2006,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 431,
-   "a": 435,
+   "de": 435,
+   "a": 439,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -1940,8 +2017,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 439,
-   "a": 439,
+   "de": 443,
+   "a": 443,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -5000,6 +5077,134 @@
      "bloc": "es_suite",
      "quoi": "le second vol",
      "texte": "Tu touches Continuer : de nouveaux documents arrivent.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "prepguide",
+   "famille": "3d",
+   "titre": "Préparer le vol avec un guide",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Préparation guidée",
+   "apres": "Un document, puis le suivant",
+   "adresses": [],
+   "modules": [
+    "prepguide"
+   ],
+   "intro": "Un document à la fois, et on n'avance pas sans avoir répondu.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "pg_etapes",
+     "quoi": "les documents du vol",
+     "texte": "Tu touches « Préparation guidée ».",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "pg_etapes",
+     "quoi": "la liste dans l'ordre",
+     "texte": "Une étape par document réellement produit.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "pg_marque",
+     "quoi": "compris ou pas compris",
+     "texte": "Ta réponse est enregistrée.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "pg_peut",
+     "quoi": "oui ou non",
+     "texte": "Le programme regarde si tu peux avancer.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "pg_peut",
+     "quoi": "l'étape suivante",
+     "texte": "Le bouton Suivant s'ouvre.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "avatar",
+   "famille": "3d",
+   "titre": "Ton visage sur le personnage",
+   "zones": {
+    "F": "Commande",
+    "B": "Moteur",
+    "D": "Carte graphique"
+   },
+   "ecran": "3d",
+   "avant": "Une photo ou une description",
+   "apres": "Un pilote qui te ressemble",
+   "adresses": [],
+   "modules": [
+    "avatar"
+   ],
+   "intro": "Des distances sur une photo deviennent des réglages sur un visage 3D.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "av_ana",
+     "quoi": "la photo",
+     "texte": "Tu choisis une photo de toi.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "av_ana",
+     "quoi": "l'image",
+     "texte": "Elle est lue dans le navigateur.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "F",
+     "bloc": "av_rap",
+     "quoi": "68 points",
+     "texte": "Les points donnent des proportions.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "av_warp",
+     "quoi": "des réglages de −1 à 1",
+     "texte": "Le visage 3D est déformé en douceur.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "F",
+     "bloc": "av_make",
+     "quoi": "le visage déformé",
+     "texte": "Le personnage est fabriqué avec ton apparence.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "av_make",
+     "quoi": "ton avatar",
+     "texte": "Il est à ta place dans le poste.",
      "preuve": null
     }
    ]

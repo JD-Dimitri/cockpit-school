@@ -70,6 +70,8 @@ def main():
             'window.__PT_PDF__=JSON.parse(' + js_string(json.dumps(pdf, ensure_ascii=False)) + ');'
             # --profil "Nom:m" ou "Nom:f" : profil pilote proposé au premier lancement de ce fichier (choix explicite de l'auteur, jamais déduit)
             + ("try{if(!localStorage.getItem('ps-pref-profil'))localStorage.setItem('ps-pref-profil'," + js_string(json.dumps({'nom': profil[0], 'avatar': profil[1], 'role': 'cdb', 'niveau': 'debut'}, ensure_ascii=False)) + ')}catch(e){};' if profil else '') +
+            # avatar de l'élève : repérage du visage hors ligne (rien n'est envoyé)
+            'window.__PT_VISAGE__=JSON.parse(' + js_string(json.dumps({'lib': re.sub(r'\n//# sourceMappingURL=.*', '', (DIST / 'vendor/visage/face-api.js').read_text(encoding='utf-8')), **{f: {'bin': base64.b64encode((DIST / f'vendor/visage/{f}.bin').read_bytes()).decode(), 'man': json.loads((DIST / f'vendor/visage/{f}.json').read_text(encoding='utf-8'))} for f in ('tiny_face_detector_model', 'face_landmark_68_model')}}, ensure_ascii=False)) + ');'
             'window.__PT_ETUDES__=' + js_string(json.dumps(etudes)) + ';window.__PT_ETUDES__=JSON.parse(window.__PT_ETUDES__);'
             'window.__PT_DEMO__=true;'
             # espace Développeur : documentation intégrée au fichier (en ligne : /api/developpeur/doc, compte connecté)

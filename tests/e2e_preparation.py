@@ -36,6 +36,8 @@ with sync_playwright() as p:
         check('7 tâches, durée de référence ≈ 2 h', len(T) == 7 and 110 <= sum(t[1] for t in T) <= 130, [t[0] for t in T])
         check('toutes les réponses attendues sont calculées', all(q[1] not in (None, '') for t in T for q in t[2]), T)
         if SHOT: pg.screenshot(path=f'{SHOT}/prep_{ac}.png')
+        check('deux façons de préparer proposées', fr.locator('#ps-prep [data-mode]').count() == 2 and not fr.locator('#ps-prep .gr').is_visible()); fr.evaluate("document.querySelector('#ps-prep [data-mode=libre]').click()"); pg.wait_for_timeout(300); pg.set_default_timeout(120000)
+        fr.evaluate('()=>{renderer.render=()=>{}}')      # la 3D derrière la page ne sert pas à la suite
         # mauvaise réponse puis bonnes réponses
         tid, q0 = T[0][0], T[0][2][0]
         fr.fill(f'[data-q="{tid}.{q0[0]}"]', '1'); fr.click(f'[data-v="{tid}.{q0[0]}"]'); pg.wait_for_timeout(200)

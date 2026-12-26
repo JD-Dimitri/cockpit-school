@@ -287,10 +287,11 @@ const EXT = String.raw`(function(){
   function crewArt(){
     var HU = window.__PS_HUMAN__; if (!HU || !CREW.g || !CREW.pos) return;
     if (!HU.ready()) { if (CREW.g.visible) HU.load(); return; }
+    var pv = window.__PS_PROFIL__ ? __PS_PROFIL__.v : 0; if (CREW.art && CREW.art.pv !== pv) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
     if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) crewMotion(h, now); }); return; }
-    var art = { k: CREW.k };
+    var art = { k: CREW.k, pv: pv };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
-      var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3 }); if (!h) return;
+      var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3, eleve: !!(window.__PS_PROFIL__ && __PS_PROFIL__.est(r[0])) }); if (!h) return;
       CREW.g.add(h.obj); crewMotion(h, performance.now()); anchorCrew(h,P); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
       try { kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
     if (art.cap || art.fo) CREW.art = art;

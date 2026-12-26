@@ -211,8 +211,8 @@ function exit(){ if (!I.on) return; I.on = false; terminalGlass(false); towerGla
   try { camera.up.set(0, 1, 0); if (SAVE) { camera.fov = SAVE.fov; camera.updateProjectionMatrix(); setView(SAVE.view); } } catch (e) {} if (I.back) { var f = I.back; I.back = null; try { f(); } catch (e) {} } }
 function leaveScene(){ if (!I.built) return; try { world.remove(I.built.G); } catch (e) {} (I.npc || []).forEach(function(n){ try { __PS_HUMAN__.drop(n.h); } catch (e) {} }); I.npc = []; if (I.h) { try { __PS_HUMAN__.drop(I.h); } catch (e) {} I.h = null; I.pg = null; } I.built = null; }
 function spawnPeople(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { HU.load(); HU.onReady && HU.onReady(function(){ if (I.built && !I.h) spawnPeople(); }); return; }
-  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn)));
-  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: 4 }); if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
+  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), EL = window.__PS_PROFIL__ && __PS_PROFIL__.eleve(); if (EL) f = EL.sex === 'f';
+  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: EL ? EL.rank : 4, eleve: !!EL }); if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
   var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; h.obj.userData.trajet = 1; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
 I.enter = enter; I.exit = exit; I.walkable = walkable;
 

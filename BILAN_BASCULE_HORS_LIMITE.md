@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 20:57 → nuit (Europe/Paris) — PRÉPARATION GUIDÉE et AVATAR DE L'ÉLÈVE
+
+- **Préparation guidée** (auteur, 20:57) : dans la salle de préparation, deux boutons, « Préparation guidée » et « Préparation sans guide ». Guidée : une étape par document réellement produit pour ce vol (à quoi il sert, quoi faire, chaque ligne expliquée), puis les sept calculs et un bilan. « Compris » ou « Pas compris » est obligatoire pour avancer ; les réponses vont dans le même rapport « À revoir ». Fichiers : `legacy-ext/prepguide.ts`, `preparation.ts`, `cours/documentaire/fiches.json` (écrit par `tools/parcours_doc/assembler.py`).
+- **Avatar** (auteur, 20:59 et 21:00) : page Mon profil pilote, partie « Mon avatar ». Description (teint, coupe, crâne rasé, barbe, yeux, lunettes, corpulence, taille, huit traits du visage) avec aperçu 3D, ou photo. Le personnage apparaît dans la salle, l'aérogare, la visite extérieure, la passerelle et le poste, à la place choisie (commandant ou copilote). Sans avatar : personnage homme ou femme, comme avant. Détails : `docs/AVATAR.md`.
+- **IA gratuite** : `@vladmandic/face-api` 1.7.15 (MIT), 68 points du visage, dans le navigateur, hors ligne aussi. La photo n'est jamais envoyée ; le visage posé sur le personnage reste sur l'appareil (`ps-visage`), hors du compte.
+- **Limite honnête** : ressemblance, pas copie exacte. Les seuils (barbe, crâne rasé, couleur des cheveux) n'ont été essayés que sur des rendus de nos personnages, **pas encore sur la photo d'une vraie personne** : à essayer par l'auteur.
+- **Corrigé en route** : Rafale, salle de préparation vide (la fiche équipage du moteur levait une erreur) ; bouton Fermer coupé à droite ; H125 et R44, l'élève « copilote » occupe l'unique place ; introduction sur ordinateur, boutons de place hors de l'écran ; Cessna et hélicoptères, lignes de documents sans explication.
+- **Tests exécutés (local)** : avatar, 10 appareils aux deux places (dernier passage Rafale et A320 27/27 ; les autres appareils sans échec, H125 et R44 repassés après correction) ; préparation guidée, 10 appareils (les cinq corrigés 41/41) ; préparation 22/22 ; profil 18/18 ; salle 10/10 ; introduction 56/56 ; personnages 5/5 ; urgences A320 41/41 ; parcours documentaire 268/268 ; cours 76/76 et 1198/1198 ; pied de page 23/23.
+- **Test ajusté** : `e2e_documentaire.py` comptait les liens du nouveau pied de page (demandé à 20:50) comme des renvois au simulateur dans le cours ; il ne regarde plus que le contenu. La CI de 603262f a dû échouer pour cette raison.
+
 ## Bilan du 26/12/2026, 20:50 (Europe/Paris) — RÉORGANISATION DE LA LISTE DES AÉRONEFS, première étape
 
 - **Demande de l'auteur** : l'organisation de la liste des aéronefs ne lui convient pas ; la ligne bleue (« Introduction au projet » … « Tous les cours ») va dans le pied de page.

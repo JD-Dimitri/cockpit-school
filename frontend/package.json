@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@vladmandic/face-api": "1.7.15",
     "dompurify": "3.5.2",
     "leaflet": "^1.9.4",
     "pdfjs-dist": "4.10.38",

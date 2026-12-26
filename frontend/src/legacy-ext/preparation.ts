@@ -37,7 +37,7 @@ css.textContent = '#ps-prep{position:fixed;inset:0;z-index:900;display:none;back
   '#ps-prep .q .r{margin-top:6px;font-size:13px}#ps-prep .q .r.good{color:#86efac}#ps-prep .q .r.bad{color:#fca5a5}#ps-prep .q .cor{margin-top:6px;padding:8px;border-left:3px solid #fbbf24;background:#1b1a0e;color:#fde68a;font-size:13px;display:none}' +
   '#ps-prep .data{font:13px/1.6 "JetBrains Mono",monospace;background:#14120f;border-radius:8px;padding:8px 10px;color:#cde;white-space:pre-wrap;overflow-wrap:anywhere}' +
   '#ps-prep .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ps-prep .acts button{padding:9px 13px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:700 14px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;cursor:pointer}' +
-  '#ps-prep .acts button.go{background:#1f6b3a;border-color:#3ddc84;color:#fff}#ps-prep .acts button:disabled{opacity:.45;cursor:not-allowed}#ps-prep .x{position:fixed;top:10px;right:12px;z-index:2}' +
+  '#ps-prep .acts button.go{background:#1f6b3a;border-color:#3ddc84;color:#fff}#ps-prep .acts button:disabled{opacity:.45;cursor:not-allowed}#ps-prep .x.x{position:fixed;top:10px;left:auto;right:48px;width:auto;margin:0;padding:0;z-index:2;white-space:nowrap}#ps-prep .in [data-ordre]{max-width:calc(100% - 120px)!important}' +
   '#ps-prep .room{font-size:13px;color:#9fb3c4;margin:2px 0 8px}#b-prep{white-space:nowrap}';
 document.head.appendChild(css);
 var R = document.createElement('div'); R.id = 'ps-prep'; R.setAttribute('role', 'dialog'); R.setAttribute('aria-label', 'Salle de préparation du vol'); document.body.appendChild(R);
@@ -114,8 +114,9 @@ function elapsed(){ return P.t0 == null ? 0 : Math.max(0, (simMs - P.t0) / 1000)
 function render(){
   var L = T(), tot = L.reduce(function(a, t){ return a + t[2]; }, 0), done = L.filter(function(t){ return P.done[t[0]]; }), plan = done.reduce(function(a, t){ return a + t[2]; }, 0);
   var cur = L.filter(function(t){ return t[0] === CUR; })[0] || L[0], acc = +window.RSEL === 6 && !window.RT_LOCK, c = C();
-  var h = '<button type="button" class="x acts" data-close style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer (reprendre plus tard)</span></button><div class="in"><p style="margin:4px 0 10px"><button type="button" data-ordre style="font:700 14px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #ffd60a;background:#3a3208;color:#ffe45c;cursor:pointer;max-width:100%;text-align:left">📖 Cours : tous les gestes de ce vol, dans l\'ordre réel</button></p>'
+  var h = '<button type="button" class="x acts" data-close aria-label="Fermer, reprendre plus tard" title="Reprendre plus tard" style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer</span></button><div class="in' + (P.mode || done.length || AUTO && AUTO.on ? '' : ' choix') + '"><p style="margin:4px 0 10px"><button type="button" data-ordre style="font:700 14px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #ffd60a;background:#3a3208;color:#ffe45c;cursor:pointer;max-width:100%;text-align:left">📖 Cours : tous les gestes de ce vol, dans l\'ordre réel</button></p>'
     + '<h2>🏢 Salle de préparation du vol</h2><div class="sub">' + (c.flt || '') + ' · ' + (c.dep || '') + ' → ' + (c.dest || '') + ' · ' + (c.name || ACK) + ' — avant la visite extérieure de l\'avion</div>'
+    + '<div class="ps-mode" role="group" aria-label="Comment veux-tu préparer ce vol ?"><button type="button" data-mode="guide" aria-pressed="' + (P.mode === 'guide') + '">' + (window.__PS_PGUIDE__ && __PS_PGUIDE__.reste() ? 'Reprendre la préparation guidée' : 'Préparation guidée') + '<small>' + (window.__PS_PGUIDE__ && __PS_PGUIDE__.reste() ? 'Étape ' + __PS_PGUIDE__.reste() : 'Chaque document, étape par étape, avec les explications') + '</small></button><button type="button" data-mode="libre" aria-pressed="' + (P.mode === 'libre') + '">Préparation sans guide<small>Tu organises seul tes sept tâches</small></button></div>'
     + '<div class="room">Table de préparation : dossier de vol, cartes, calculatrice. Durée de référence ≈ 2 h [ESTIMÉ]. ' + (AUTO && AUTO.on ? 'Mode automatique : l\'instructeur fait la préparation devant vous.' : '') + '</div>'
     + '<div class="clk">⏱ Temps de préparation <b>' + hm(elapsed()) + '</b> <span>/ ≈ ' + hm(tot * 60) + '</span><div class="bar"><i style="width:' + Math.round(plan / tot * 100) + '%"></i></div>'
     + '<label>Rythme <select data-rate><option value="real"' + (acc ? '' : ' selected') + '>Temps réel (1 h = 1 h)</option><option value="6"' + (acc ? ' selected' : '') + '>Accéléré (1 h = 10 min)</option></select></label>'
@@ -128,7 +129,7 @@ function render(){
           + ' <span class="acts" style="display:inline-flex;margin:0"><button type="button" data-v="' + id + '">Vérifier</button><button type="button" data-c="' + id + '">Voir la correction</button></span>'
           + '<div class="r ' + (ok === true ? 'good' : ok === false ? 'bad' : '') + '">' + (ok === true ? '✔ Juste' + (P.first[id] ? ' du premier coup' : '') : ok === false ? '✘ À revoir' : '') + '</div><div class="cor" data-cor="' + id + '">' + esc(q[4]) + '</div></div>'; }).join('')
     + '<div class="acts">' + (P.done[cur[0]] ? '<span style="color:#86efac">✅ Tâche validée</span>' : '<button type="button" class="go" data-ok' + (cur[3].q.every(function(q){ return P.ok[cur[0] + '.' + q[0]] === true; }) ? '' : ' disabled') + '>Valider la tâche</button>') + '</div></div></div>'
-    + '<div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" class="go" data-go' + (done.length === L.length ? '' : ' disabled') + '>✈ Préparation terminée : aller à l\'avion (visite extérieure)</button></div>'
+    + '<div class="acts ps-finl" style="justify-content:flex-end;margin-top:14px"><button type="button" class="go" data-go' + (done.length === L.length ? '' : ' disabled') + '>✈ Préparation terminée : aller à l\'avion (visite extérieure)</button></div>'
     + '<p class="sub">Réponses calculées sur les données du vol du simulateur [CALCULÉ] ; les documents de l\'exploitant et de l\'appareil font foi. Score : ' + Object.keys(P.first).length + ' bonne(s) réponse(s) du premier coup.</p></div>';
   var y = R.scrollTop; R.innerHTML = h; R.scrollTop = y; }
 /* ---------- icône de chaque tâche : documents liés et ressources en ligne (demande du 07/12/2026 07:30 : « en cliquant sur l'icône de
@@ -198,7 +199,7 @@ function show(){ if (P.t0 == null) P.t0 = simMs; back(false); R.style.display = 
 function hide(){ R.style.display = 'none'; P.open = false; }
 function finish(){ hide(); P.finished = P.key; flash('Préparation du vol terminée [SIMULÉ] : direction l\'avion pour la visite extérieure.', 'am');
   try { if (GD.on && GD.i === 0) goStep(1); } catch (e) {} }
-window.__PS_PREP_OPEN__ = show; P.T = T; P.check = check;
+window.__PS_PREP_OPEN__ = show; P.T = T; P.check = check; P.render = render; P.finish = finish;
 setInterval(function(){ if (P.open) { var e = R.querySelector('.clk b'); if (e) e.textContent = hm(elapsed()); } }, 1000);
 
 /* 19/12 14:02 (« l'affichage doit correspondre et être synchronisé ») : la météo change → METAR, questions et documents ouverts sont refaits.
@@ -222,7 +223,7 @@ setInterval(autoTick, 1000);
 setInterval(function(){ try {
   var on = typeof GD !== 'undefined' && GD.on && MI && MI.full && $('menu').hidden && !document.getElementById('ps-start')?.offsetHeight;
   if (!on) return; var key = (MI.n || '') + '|' + ACK;
-  if (P.key !== key) { P.key = key; P.done = {}; P.ans = {}; P.ok = {}; P.first = {}; P.t0 = null; P.autoT = 0; P.autoGo = 0; CUR = 'meteo';
+  if (P.key !== key) { P.key = key; P.done = {}; P.ans = {}; P.ok = {}; P.first = {}; P.mode = ''; P.t0 = null; P.autoT = 0; P.autoGo = 0; CUR = 'meteo';
     if (GD.i === 0) show(); }
   var bb = document.getElementById('b-prep'), ref = document.getElementById('b-docs');
   if (!bb && ref) { bb = document.createElement('button'); bb.type = 'button'; bb.id = 'b-prep'; bb.textContent = '🏢 Préparation'; bb.title = 'Salle de préparation du vol'; bb.onclick = show; ref.parentNode.insertBefore(bb, ref); }
