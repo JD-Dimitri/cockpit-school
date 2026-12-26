@@ -13,6 +13,7 @@ import { MOTEURS, etapesMoteur, type Moteur } from '../cours/ateliers/moteursDon
 import { mondeMoteur } from '../cours/ateliers/moteurs3d';
 import { ETAPES_HELICE, ETAPES_ROTOR, mondeHelice, mondeRotor } from '../cours/ateliers/helices3d';
 import { OBJETS, RHO, G, distance, effet, force, mondeSouffle, poussee, sortie, vBascule, vGlisse, vent, type MondeSouffle } from '../cours/ateliers/souffle3d';
+import { Thermo } from '../cours/ateliers/Thermo';
 import { Attitude } from '../cours/ateliers/Attitude';
 import { TRAINS, etapesRoues, mondeRoues } from '../cours/ateliers/roues3d';
 import type { Ecran, Etape3, Monde } from '../cours/ateliers/monde3d';
@@ -68,7 +69,7 @@ const VM: [string, string][] = [['tout', 'Tout'], ['cote', 'De côté'], ['dessu
 function Moteurs({ a, dep }: { a: Ac; dep?: string }) {
   const q = MOTEURS[a.id], creer = useCallback(() => mondeMoteur(q), [q]), L = useMemo(() => etapesMoteur(q), [q]), h = a.fam === 'helico';
   return <><p className="lead at-lead">{q.n}. {q.nb > 1 ? 'Deux moteurs identiques, un de chaque côté.' : 'Un seul moteur.'} Le modèle est coupé pour montrer l'intérieur : même couleur, même arbre.</p><Archi q={q} />
-    <Lecteur3D creer={creer} etapes={L} titre={`Moteur ${q.n} en 3D`} vues={h ? [...(q.type === 'pistons' ? VP : VM), ['trans', 'Transmission']] : q.type === 'pistons' ? VP : VM} dep={dep} cote={(e) => <SurLePlan a={a} e={e} />} />
+    <Lecteur3D creer={creer} etapes={L} titre={`Moteur ${q.n} en 3D`} vues={h ? [...(q.type === 'pistons' ? VP : VM), ['trans', 'Transmission']] : q.type === 'pistons' ? VP : VM} dep={dep} outils={(x) => <Thermo key={q.ac} q={q} {...x} />} cote={(e) => <SurLePlan a={a} e={e} />} />
     <section className="ae-cadre at-suite"><h2>Et ensuite ?</h2><p><a className="ae-suite" href={`#/cours/ateliers/${a.id}/souffle`}>Comment cette force met l'appareil en marche →</a></p></section><Sources s={q.src} note={q.note} /></>;
 }
 /* ---------- poussée et souffle ---------- */

@@ -6,6 +6,29 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan du 26/12/2026, 19:42 → 21:00 (Europe/Paris) — VOL SIMULÉ A320 NEW YORK ⇄ PARIS AVEC ESCALE À GANDER
+
+- **Décision de l'auteur** (19:42 à 19:45) : faire ce qui se fait en réalité ; si l'avion n'est pas celui de la vraie ligne, le dire à l'élève (« vol simulé ») et faire une escale : plein, redémarrage, décollage, atterrissage à Paris.
+- **Fait** (`frontend/src/legacy-ext/escale.ts`) : `full-fw` = JFK → Gander (CYQX), étape « Escale » (voyageurs à bord, APU, ceintures détachées, jauge qui monte), puis `full-fw-2` = Gander → Paris. Retour : `full-fw-ret` et `full-fw-ret-2`. Chaque vol a ses documents, sa masse, son plein et son contrôle aérien. Bouton jaune « VOL SIMULÉ · Pourquoi ? » toujours visible, mention à l'introduction, au briefing et sur le plan de vol.
+- **Carburant** [CALCULÉ] : 9 223 kg puis 16 466 kg, pour 18 730 kg de réservoirs. Avant : 22,0 t, impossible.
+- **Vols libres** : A320 et Learjet 60 passent par Gander (`jfk-yqx`, `yqx-cdg`, `cdg-yqx`, `yqx-jfk`) ; JFK ⇄ CDG direct reste aux A330, A350 et 777.
+- **Limites** : voies de circulation et aérogare de Gander non modélisées ; fréquences de Gander [SIMULÉ] sauf la tour (118,100) ; ILS 21 et marques à confirmer sur les cartes de NAV CANADA ; débit du plein [ESTIMÉ].
+- **Test** : `tests/e2e_escale.py`, les deux sens, ordinateur et téléphone (local).
+- **À venir** : l'auteur enverra des liens de vidéos et leurs textes horodatés. Règle : titre, auteur, lien, minute et explications écrites pour le projet ; transcription entière seulement avec l'accord de l'auteur de la vidéo ; page « Sources et références » à créer.
+
+## Bilan du 26/12/2026, 18:45 → 20:15 (Europe/Paris) — INTRODUCTION, ATTITUDE, PLACE À BORD, TEMPÉRATURES, POINT GPS
+
+- **Introduction de chaque parcours** (18:54) : `legacy-ext/introduction.ts`. Le vol, documents, tablette et voix, vue aérienne, salle, puis « Lancer la simulation ». Vol figé avant ce bouton. Vaut pour parcours complets, libres, scénarios et urgences. Non affichée dans les tests automatiques sauf `localStorage ps-intro-vol = 1`.
+- **Compte rendu d'accident** (19:02, 19:05) : `enquete.ts`. Annonces attribuées à leur vrai auteur, hauteur sol ajoutée (l'altimètre seul donnait −193 ft), « Stabilized » seulement si l'approche l'est, colonnes alignées dans le PDF, mots expliqués avec lien vers l'appareil dans la position enregistrée.
+- **Atelier Attitude** : `cours/ateliers/attitude3d.ts`, `Attitude.tsx` ; leçon P07 et chapitre `attitude` des ateliers. L'angle est relu sur le dessin.
+- **Place à bord** (19:14) : `legacy-ext/place.ts`. Corps de l'élève vu par ses yeux, collègue à côté, choix pilote / copilote (introduction, barre, fiche, profil). Galons cousus (`humains.ts`, `patte`). Photo facultative dans le profil (moins de 6 Ko, dans la préférence `profil`).
+- **Cabine** (19:23) : bord avant de l'assise à 25 cm partout, bassin avancé si le mollet touche ; plaid souple. **Encre** : 2,6 s et floue.
+- **Chaleur** (19:26) : cours `cours/ateliers/chaleur.ts`, `Thermo.tsx` ; simulateur `legacy-ext/thermique.ts` (températures en vue extérieure, air chaud, point GPS avec fichier GPX). Valeurs [ESTIMÉ].
+- **Corrigé en chemin** : position des moteurs du Rafale (`urgences.ts`), faussée par un faisceau de phare ; carte de route New York – Paris affichée pour un vol revenant à son départ.
+- **777, passe 2** : prête, à valider par l'auteur. **Ne pas étendre aux autres postes avant son accord.**
+- **Tests** : `e2e_introduction` 56/56 puis 18/18 (libre) après retouches, `attitude.mjs` 30/30, `e2e_encre` 28/28, `e2e_poste777` 14/14, `e2e_thermique` : les 10 appareils passent (en plusieurs lancements), `e2e_jambes` : les 9 appareils à cabine passent (en plusieurs lancements) ; `e2e_enquete` : 19 contrôles passés, aucun échec, arrêté avant la fin (délai).
+- **Reste** : traduire les ateliers en grand et l'introduction ; fluidité sur téléphone non mesurée ; décisions A320 New York → Paris et fichier de 60 Mo dans l'historique.
+
 ## Bilan du 26/12/2026, 18:10 → 18:45 (Europe/Paris) — BOEING 777 : poste en vraie 3D, sans Blender (prototype à valider)
 
 - **Demande** : GO_TEST_777_REALISTIC_COCKPIT, d'abord sans Blender ; ne pas tout refaire, remplacer ce qui n'est pas conforme. Rapport complet : `docs/pro/RAPPORT_TEST_777_SANS_BLENDER.md`.
@@ -31,7 +54,7 @@
 - **Écoute** : `#/cours/ecoute`, 1 103 échanges (contrôle ↔ pilote en majorité, pilote ↔ copilote, cabine ↔ poste), voix de synthèse et bruit radio. Messages écrits pour l'école sur la phraséologie publique (SERA, DSNA, CAP 413, FAA) ; aucun enregistrement réel (droits). Correction du texte libre par mots clés, pas par compréhension.
 - **Compris / pas compris** : `components/Compris.tsx`, `cours/revoir.ts` (gardé dans le navigateur) ; rapport dans `#/cours/notions`.
 - **Tests** : `documentaire.mjs` 73/73, `communications.mjs` 6705/6705, `e2e_documentaire.py` 268/268 (CI) ; `e2e_tour_controle.py` et `e2e_documents_vol.py` : tous les appareils (local, Rafale hors du second).
-- **Décisions attendues** : A320 New York → Paris (voir plus bas) ; route de l'exercice au-dessus de Khartoum alors qu'un NOTAM la ferme : gardée comme piège, expliquée.
+- **À savoir** : A320 New York → Paris réglé le soir même (escale à Gander) ; route de l'exercice au-dessus de Khartoum alors qu'un NOTAM la ferme : gardée comme piège, expliquée.
 - **Relancés** : `e2e_radio.py a320` 14/14 (délais allongés : machine sans carte graphique) ; `e2e_urgences.py` : 273 contrôles passés, aucun échec, arrêté avant la fin (trop long).
 - **Fichier parasite** : `--help` (60 Mo, version autonome) enregistré par erreur dans 0f8dda1, retiré dans 24f9430 ; il reste dans l'historique. **Décision de l'auteur (26/12/2026) : ne pas réécrire l'historique maintenant ; attendre la fin des travaux parallèles, puis le lui redemander.**
 - **Non menés au bout ce soir** : `e2e_embarquement`, `imprevus` (délai dépassé, aucun résultat). Non relancés : `trajectoires`, `ordre_parcours`, `qui`. Échecs déjà connus, non corrigés : `meteo_50km` 12/13, `alertes3d` 9/10, `vivants` 10/14, `dialogue` 18/19, `vie_abord` 15/16.
@@ -63,7 +86,7 @@
   - Rafale : il restait posé, train rentré, pendant tout le circuit ; il est placé à chaque étape, à terre et au porte-avions. Positions [SIMULÉ].
   - Devis proposés : A330 trop lourd de 1,8 t (fret 10 t → 8 t) ; H125 centré trop en arrière (pilote compté sur la banquette), bras [ESTIMÉ] à confirmer.
 - **Test** : `tests/e2e_etat_saut.py`, 10 appareils, toutes les étapes, aller et retour, et 4 autres missions Rafale. Local seulement (trop long pour la CI).
-- **Décision attendue** : A320 New York → Paris demande 22,0 t de carburant pour 18,7 t de réservoirs (« impossible sans escale », dit à l'élève). Le simulateur vole quand même avec 22,0 t. Choix : réservoirs supplémentaires et moins de charge, ou une autre route.
+- **Réglé le 26/12/2026** : A320 New York → Paris, vol simulé avec escale à Gander.
 
 - **Limites** : le Rafale n'a que 7 étapes, le bouton ouvre alors la plus proche et le dit ; seuls les parcours complets sont proposés dans le choix (pas les vols libres ni les scénarios).
 

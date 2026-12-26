@@ -944,3 +944,7 @@ button, a, summary, label, select, input, [role="button"], [role="switch"], [rol
 @container att (max-width:480px){.att-res{grid-template-columns:104px minmax(0,1fr);gap:12px}.att-ha{width:104px;height:104px}}
 @media(min-width:821px){.at-ch.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .av-photo{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}.av-photo img{border-radius:50%;object-fit:cover}.av-photo input{min-height:44px;max-width:100%}
+
+/* aiguille thermostatique et vision réaliste (26/12/2026) */
+.th-c{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:center;margin:10px 0}.th-cad{width:150px;height:auto}.th-c p{margin:4px 0;max-width:60ch}.th-c .th-t{font-size:1.9rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}.th-h{width:160px;height:40px;display:block;margin:6px 0}.th-n{max-width:68ch}.th-r{margin:10px 0}.at-l:has(.th.aig) .at-ets button.sel{background:#8f1510e8;border-left-color:#ff8a78}.at-l:has(.th.aig) .at-ets button.sel{color:#fff!important}.at-reel .at-ets button:not(.sel),.at-reel .at-traits :not(.s){opacity:0}.at-l:has(.th.aig) .at-traits path.s{stroke:#e8251a!important;stroke-width:4px;opacity:1}.at-l:has(.th.aig) .at-traits circle.s{fill:#e8251a;stroke:#fff}
+@media(max-width:480px){.th-c{grid-template-columns:112px minmax(0,1fr);gap:12px}.th-cad{width:112px}}

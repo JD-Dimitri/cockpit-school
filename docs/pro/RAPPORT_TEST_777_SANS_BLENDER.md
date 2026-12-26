@@ -1,4 +1,4 @@
-# Test 777-300ER : poste de pilotage réaliste, première passe SANS Blender (26/12/2026)
+# Test 777-300ER : poste de pilotage réaliste, SANS Blender (26/12/2026, passe 2 d'après une photo de référence)
 
 Moteur : three.js r128 dans le navigateur. Blender et bpy : absents de l'environnement, non utilisés (demande de l'auteur). Toute la géométrie est écrite en JavaScript dans `frontend/src/legacy-ext/poste777.ts` ; aucun modèle externe, aucune photographie.
 
@@ -13,27 +13,29 @@ Moteur : three.js r128 dans le navigateur. Blender et bpy : absents de l'environ
 | Éclairage : jour, plafonnier, rétroéclairage de nuit | ajouté |
 | Neuf vues (bouton « 🎥 Vues du poste ») | ajoutées |
 
-## Commandes (165)
-58 agissent dans le simulateur ; les autres gardent leur position sans effet simulé, ou sont seulement visuelles. L'info-bulle de chaque commande le dit.
+## Passe 2 (18:35 → 19:40)
+Photo réelle fournie par l'auteur (JetPhotos, droits réservés) : servie de modèle pour les teintes et la disposition, **jamais copiée dans le dépôt ni dans le rendu**. Refaits : palette brune, casquette et panneau de pilotage automatique, tableau de bord, deux CDU, console, manches, coque. Planche 2D : le même modèle, vu de face et aplati (onglets Tableau, Pilote auto, Console, Plafond).
+
+## Commandes (286)
+91 agissent dans le simulateur ; les autres gardent leur position sans effet simulé, ou sont seulement visuelles. L'info-bulle de chaque commande le dit.
 
 ## Écarts qui restent
-- Panneaux du tableau de bord sous les écrans, EFIS et afficheur : encore simplifiés. Commandes du pilote automatique inchangées.
 - Sièges : forme simple, sans housse ni commandes de réglage. Montants et vitres latérales : formes droites.
 - Pas d'ombres portées ni d'occlusion calculées ; reliefs de matière discrets.
 - Cotes et teintes [ESTIMÉ] ; place exacte de quelques panneaux [À CONFIRMER] sur un plan officiel.
-- Comparaison avec une photo réelle non jointe : les images A et B citées n'ont pas été reçues, et les photos JetPhotos sont protégées (accord du photographe demandé).
+- Ressemblance à la photo : jugement humain attendu.
 
-## Note provisoire : 62 / 100
+## Note provisoire : 72 / 100 (62 à la passe 1 ; estimation de l'auteur du code, à confirmer par une revue humaine)
 | Critère | Note | Preuve |
 |---|---|---|
-| Architecture et proportions | 13/20 | écrans à 20 cm, disposition générale ; montants et tableau simplifiés |
-| Instruments | 13/20 | écrans vivants, 165 commandes ; bas du tableau pauvre |
+| Architecture et proportions | 15/20 | disposition reprise de la photo ; montants encore droits |
+| Instruments | 16/20 | écrans vivants, 286 commandes |
 | Détails géométriques | 10/15 | commandes, vis, caches ; sièges simples |
-| Matériaux et textures | 7/15 | matières PBR sobres, peu d'usure |
+| Matériaux et textures | 9/15 | teintes mesurées sur la photo, peu d'usure |
 | Éclairage | 6/10 | jour, nuit, rétroéclairage ; pas d'ombres portées |
-| Interactivité | 7/10 | 58 commandes reliées, vérifiées une par une |
+| Interactivité | 9/10 | 91 commandes reliées, vérifiées une par une |
 | Fluidité | 2/5 | non mesurée sur un vrai téléphone |
-| Stabilité | 4/5 | 12/12 au test dédié, A320 inchangé |
+| Stabilité | 5/5 | 14/14 au test dédié, A320 inchangé |
 
 ## Limites constatées
 - **Faisable seul par le code** : panneaux, boutons, gravures, manettes, éclairage, liaisons, tests, captures.
