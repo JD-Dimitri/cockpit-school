@@ -157,8 +157,24 @@ function setActivity(h, p, S2, clock){
   h.mixer.timeScale = a === 'securite' ? 0 : a === 'repos' || a === 'couverture' ? 0.45 + sd * 0.2 : 0.8 + sd * 0.35;
   if (h.blanket) h.blanket.visible = a === 'couverture';
 }
-/* plaid : une étoffe qui épouse les deux cuisses et retombe devant les genoux (c'était une plaque rigide que les mains traversaient) */
-var PLAID = null; function plaid(){ if (PLAID) return PLAID.clone(); var g = new THREE.PlaneGeometry(1, 1, 26, 26), P = g.attributes.position; for (var i = 0; i < P.count; i++) { var u = P.getX(i), v = 0.5 - P.getY(i), x = u * 0.44, s = v * 0.62, ax = Math.abs(x), cu = Math.exp(-Math.pow((ax - 0.088) / 0.062, 2)), tombe = Math.max(0, ax - 0.135), pli = 0.006 * Math.sin(x * 46 + s * 9) + 0.004 * Math.sin(s * 38 + x * 12), y = 0.030 * cu - 0.012 - tombe * 1.1 + pli, z = 0.02 - s; if (s > 0.42) { var q = s - 0.42; z = -0.40 - 0.035 * Math.sin(Math.min(1, q / 0.06) * Math.PI / 2) + 0.02 * q; y -= q * 0.92; } P.setXYZ(i, x, y, z); } g.computeVertexNormals(); PLAID = g; return g.clone(); }
+/* plaid (auteur, 26/12/2026 20:26 : « le plaid est traversé par la jambe »). CAUSE RACINE : une forme unique, dessinée pour des cuisses serrées ; un passager aux genoux écartés passait au travers.
+   L'étoffe est maintenant posée sur CE passager : points réels de la peau de ses jambes, dans leur pose, puis tissu tendu par-dessus, qui retombe sur les côtés et devant les tibias. */
+var NU = 30, NH = 24, NB = 12;
+function jambes(h, g){ var body = null; h.obj.traverse(function(o){ if (o.isSkinnedMesh && o.userData.body) body = o; }); if (!body) return null; h.obj.updateMatrixWorld(true); g.updateWorldMatrix(true, false);
+  var G = body.geometry, P = G.attributes.position, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, sk = body.skeleton, q = function(a){ if (!a.normalized) return 1; var r = a.array; return r instanceof Int16Array ? 1 / 32767 : r instanceof Uint16Array ? 1 / 65535 : r instanceof Int8Array ? 1 / 127 : r instanceof Uint8Array ? 1 / 255 : 1; }, kp = q(P), ks = q(SW), X = ['getX', 'getY', 'getZ', 'getW'], inv = new THREE.Matrix4().copy(g.matrixWorld).invert(), M = sk.bones.map(function(b, i){ return new THREE.Matrix4().multiplyMatrices(b.matrixWorld, sk.boneInverses[i]).multiply(body.bindMatrix).premultiply(inv); }), ok = sk.bones.map(function(b){ return /^(thigh|calf)_[lr]$/.test(b.name); }), out = [], v = new THREE.Vector3(), t = new THREE.Vector3();
+  for (var i = 0; i < P.count; i++) { var bi = 0, bw = -1, k, w; for (k = 0; k < 4; k++) { w = SW[X[k]](i); if (w > bw) { bw = w; bi = SI[X[k]](i); } } if (!ok[bi]) continue; v.set(P.getX(i) * kp, P.getY(i) * kp, P.getZ(i) * kp); var o = new THREE.Vector3(), W = 0; for (k = 0; k < 4; k++) { w = SW[X[k]](i) * ks; if (w < 1e-4) continue; o.addScaledVector(t.copy(v).applyMatrix4(M[SI[X[k]](i)]), w); W += w; } out.push(o.divideScalar(W || 1)); }
+  return out; }
+/** Tissu tendu sur des points : hauteur au-dessus (nappe), puis distance devant (pan qui tombe). */
+function draper(h, p, S2){ var L = jambes(h, S2.g), b = h.blanket; if (!L || L.length < 60 || !b) return false; var hip = null; h.obj.traverse(function(o){ if (o.isBone && o.name === 'pelvis') hip = o; }); var hp = S2.g.worldToLocal(hip.getWorldPosition(new THREE.Vector3())), E = 0.024, zk = 9, x0 = 9, x1 = -9, ym = -9; L.forEach(function(q){ if (q.y > S2.floor + 0.42) { zk = Math.min(zk, q.z); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); } ym = Math.max(ym, q.y); });
+  x0 -= 0.055; x1 += 0.055; var za = hp.z - 0.10, zb = zk - 0.012, sol = S2.floor + 0.515 - (window.__PS_GEO__ && S2.k ? __PS_GEO__.drop(S2.k) : 0), G = b.geometry, A2 = G.attributes.position, n = 0, Y = [];
+  var haut = function(x, z){ var y = sol; for (var i = 0; i < L.length; i++) { var q = L[i], dx = Math.abs(q.x - x), dz = Math.abs(q.z - z); if (dx > 0.24 || dz > 0.24) continue; var c = q.y + E - 0.62 * Math.max(0, Math.hypot(dx, dz) - 0.018); if (c > y) y = c; } return y; };
+  var devant = function(x, y){ var z = 9; for (var i = 0; i < L.length; i++) { var q = L[i], dx = Math.abs(q.x - x), dy = Math.abs(q.y - y); if (dx > 0.26 || dy > 0.20) continue; var c = q.z - E + 0.55 * Math.max(0, Math.hypot(dx, dy) - 0.018); if (c < z) z = c; } return z; };
+  for (var j = 0; j <= NH + NB; j++) for (var i = 0; i <= NU; i++) { var u = i / NU, x = x0 + (x1 - x0) * u, y, z, pli = 0.0035 * Math.sin(u * 23 + j * 0.35); if (j <= NH) { z = za + (zb - za) * j / NH; y = haut(x, z) + Math.abs(pli); Y[i] = y; } else { var s = (j - NH) / NB; y = Y[i] - 0.19 * s - 0.012 * s * Math.sin(u * 9); z = Math.min(zb - E * Math.sin(Math.min(1, s * 4) * Math.PI / 2), devant(x, y)) - Math.abs(pli) * 2 * s; } A2.setXYZ(n++, x, y, z); }
+  A2.needsUpdate = true; G.computeVertexNormals(); G.computeBoundingSphere(); h.drapT = performance.now(); return true; }
+CB.draper = draper; CB.jambes = jambes;
+function plaid(){ return new THREE.PlaneGeometry(1, 1, NU, NH + NB); }
+/** Redrapé quand la pose a bougé (genou déplacé de plus d'un centimètre), jamais à chaque image. */
+function suivrePlaid(h, p, S2){ if (!h.blanket || !h.blanket.visible) return; var k = ''; h.obj.traverse(function(o){ if (o.isBone && /^calf_[lr]$/.test(o.name)) { var e = o.matrixWorld.elements, v = S2.g.worldToLocal(new THREE.Vector3(e[12], e[13], e[14])); k += Math.round(v.x * 80) + ',' + Math.round(v.y * 80) + ',' + Math.round(v.z * 80) + ';'; } }); if (k !== h.drapK) { h.drapK = k; draper(h, p, S2); } }
 function seatAnchor(h, p, S2){
   // Recaler le bassin dans le repère du siège après évaluation de la pose assise.
   h.obj.rotation.y = Math.PI; h.obj.position.set(p.s.x, S2.floor, p.s.z);
@@ -183,12 +199,12 @@ function seatedTick(){ try { var HU = window.__PS_HUMAN__, S2 = CB.seats; if (!S
   var hid2 = window.__PS_BOARDING__ && __PS_BOARDING__.hidden, near = CB.list.filter(function(p){ return !(hid2 && hid2(p.id)); }).sort(function(a, b){ return Math.hypot(a.s.x - cp.x, a.s.z - cp.z) - Math.hypot(b.s.x - cp.x, b.s.z - cp.z); }).slice(0, K);
   var want = {}; near.forEach(function(p){ want[p.id] = p; }); var changed = false;
   Object.keys(CB.art).forEach(function(id){ if (!want[id] || CB.art[id].obj.userData.nom !== want[id].n) { var a = CB.art[id]; dropArt(a); delete CB.art[id]; changed = true; } });
-  near.forEach(function(p){ if (CB.art[p.id]) { setActivity(CB.art[p.id], p, S2, clock); return; } var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: seedOf(p.n + '|' + p.id) });
+  near.forEach(function(p){ if (CB.art[p.id]) { setActivity(CB.art[p.id], p, S2, clock); suivrePlaid(CB.art[p.id], p, S2); return; } var ch = p.k.charAt(0) === 'c', h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: ch, seed: seedOf(p.n + '|' + p.id) });
     if (!h) return; h.play('Sitting_Idle_Loop', 0);
     if (!seatAnchor(h, p, S2)) { HU.drop(h); return; }
     h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; h.obj.userData.seatFloor = S2.floor; h.lap = !/^(a320|a350|a330|b777)$/.test(S2.k); g.add(h.obj);   /* cabine étroite : mains posées sur les cuisses (corps.ts) */
     // Couverture simple, posée sur les genoux (accessoire indépendant du corps articulé).
-    if (/^(a320|a350|a330|b777)$/.test(S2.k)) { var b = new THREE.Mesh(plaid(), new THREE.MeshLambertMaterial({ color: [0x8298b2, 0x9a8f86, 0x7d9a8c][Math.floor(seedOf(p.id) * 3)], side: THREE.DoubleSide })); b.position.set(p.s.x, S2.floor + 0.665, p.s.z - (h.avance || 0)); b.scale.setScalar(Math.min(1, h.obj.scale.y || 1)); g.add(b); h.blanket = b; }
+    if (/^(a320|a350|a330|b777)$/.test(S2.k)) { var b = new THREE.Mesh(plaid(), new THREE.MeshLambertMaterial({ color: [0x8298b2, 0x9a8f86, 0x7d9a8c][Math.floor(seedOf(p.id) * 3)], side: THREE.DoubleSide })); b.frustumCulled = false; g.add(b); h.blanket = b; }   /* sommets écrits dans le repère de la cabine par draper() */
     setActivity(h, p, S2, clock); CB.art[p.id] = h; changed = true; });
   updateScreens(clock);
   if (CB.zc != null && Math.abs(cp.z - CB.zc) > 4 && CB.list.length > 40) changed = true;   /* l'œil a avancé dans l'allée : autres personnes proches */
