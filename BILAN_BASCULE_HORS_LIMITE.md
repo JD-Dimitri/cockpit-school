@@ -36,7 +36,7 @@ Directives complètes : `docs/pro/directives/` (GO_GLOBAL_AVIATION_UNIVERSE, GO_
 - **Fait** : site découpé (`frontend/build.mjs`, `src/paresse.tsx`) ; accueil 19,8 Mo → 0,43 Mo de code ; une seule langue à la fois ; modèles 3D et images en fichiers ; version autonome gardée (`dist-seul/` → `tools/standalone.py`) ; ZIP (`tools/paquet.py`) ; dépôt des deux dans GitHub Actions ; test `tests/e2e_decoupage.py` ; `.devcontainer/`, `.vscode/`.
 - **Limite** : le code des postes de tous les appareils reste dans le morceau « Simulator » (1,3 Mo compressé) ; seuls les modèles `.glb` des postes sont pris un appareil à la fois.
 - **À faire, dans l'ordre** : 1. traduction totale (en, de, it, es, ja, ar ; titres, onglets, images, documents) ; 2. anatomie détaillée et vue éclatée (accord attendu sur le crédit BodyParts3D, CC BY 4.0) ; 3. postes d'après les images de l'auteur ; 4. Concorde, U-2, équipages ; 5. revue de code, audit de sécurité, SEO, connexion / élève / admin, bouton et page de maintenance.
-- **Décision attendue** : le dépôt GitHub est **public** (vérifié le 27/12) : cours et moteur y sont lisibles par tous, alors que le site les réserve aux comptes.
+- **Décision prise (auteur, 27/12/2026 12:37)** : le dépôt GitHub **reste public** ; ne pas changer sa visibilité. Conséquence connue : cours et moteur y sont lisibles par tous.
 
 ## File d'attente du 27/12/2026, 07:48 → 07:57 (demandes de l'auteur)
 

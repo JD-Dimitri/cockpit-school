@@ -79,13 +79,20 @@ jobs:
       - name: Verrou des dépendances (à récupérer une fois pour le versionner)
         uses: actions/upload-artifact@v4
         with: { name: composer-lock, path: backend/composer.lock, retention-days: 5 }
-      - name: Environnement VS Code / Codespaces (l'image se construit)
-        run: docker build -q .devcontainer
       - name: Tests PHP
         working-directory: backend
         # Flex réécrit des fichiers du dépôt à l'installation (.env, phpunit.xml.dist, config) : on teste le dépôt, donc on les rétablit
         env: { APP_ENV: test }
         run: git checkout -- . && git clean -fdq -e vendor . && mkdir -p var && vendor/bin/phpunit -c phpunit.xml.dist
+  codespaces:
+    # à part : un échec ici est signalé sans empêcher les tests PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Environnement VS Code / Codespaces (l'image se construit, extensions PHP présentes)
+        run: |
+          docker build --progress=plain -t cockpit-dev .devcontainer
+          docker run --rm cockpit-dev php -r 'foreach (["intl","gd","pdo_mysql","pdo_sqlite","mbstring"] as $x) if (!extension_loaded($x)) { echo "manque $x\n"; exit(1); } echo "extensions : ok\n";'
   migration:
     runs-on: ubuntu-latest
     services:
