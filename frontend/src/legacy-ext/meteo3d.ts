@@ -23,7 +23,7 @@ export const METEO3D_EXT = String.raw`(function(){
   var tex = new T.CanvasTexture(cv), glass = new T.Mesh(new T.CylinderGeometry(0.92, 0.92, 1.2, 48, 1, true, Math.PI - 1.745, 3.49), new T.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: T.BackSide })); tex.wrapS = T.RepeatWrapping; tex.repeat.x = -1; W.vitre = glass;   /* vue de l'intérieur : texture retournée */
   glass.renderOrder = 30; var GG = new T.Group(); GG.add(glass); GG.visible = false; scene.add(GG);
   var GK = 5;   /* 4,6 m devant l'œil (avant le 19/12 : 0,92 m, donc devant les montants et la planche : des gouttes y étaient peintes) */
-  var D = [], last = performance.now(), wPhase = 0, prevA = [0, 0];
+  var D = []; W.vider = function(){ D.length = 0; }; var last = performance.now(), wPhase = 0, prevA = [0, 0];
   function aEssuie(){ return SYS.wiper !== undefined || SYS.wiperL !== undefined; }   /* pas de commande d'essuie-glace sur cet appareil → pas de bras dessiné */
   function wiperRate(){ if (!aEssuie()) return 0; var s = SYS.wiper || SYS.wiperL || 'OFF'; if (/FAST|HI/.test(s)) return 1 / 0.9; if (/SLOW|LO/.test(s)) return 1 / 1.6; return 0; }
   var SNOW = 0;

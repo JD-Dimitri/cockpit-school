@@ -41,6 +41,7 @@ function afficheur(P, x, y, w, h, get, col){ add(P.par, plaque(w + 0.006, h + 0.
 function finir(P){ var n = P.vis.length, iv = new T.InstancedMesh(cyl(0.0032, 0.0032, 0.0016, 12), M(0x8b8f92, { m: 0.8, r: 0.4 }), n), fe = new T.InstancedMesh(new T.BoxGeometry(0.0046, 0.0008, 0.0004), M(0x26272a), n), m = new T.Matrix4(), q = new T.Quaternion().setFromEuler(new T.Euler(PI / 2, 0, 0)), u = new T.Vector3(1, 1, 1); P.vis.forEach(function(v, i){ m.compose(new T.Vector3(v[0], v[1], Z0), q, u); iv.setMatrixAt(i, m); m.compose(new T.Vector3(v[0], v[1], Z0 + 0.0009), new T.Quaternion().setFromEuler(new T.Euler(0, 0, i * 1.7)), u); fe.setMatrixAt(i, m); }); P.par.add(iv, fe);
   var t = new T.CanvasTexture(P.c); t.anisotropy = 8; P.mat = new T.MeshBasicMaterial({ color: 0xe6e2d8, alphaMap: t, transparent: true, depthWrite: false }); var pl = add(P.par, new T.PlaneGeometry(P.w, P.h), P.mat, 0, 0, Z0 + 0.0003); pl.renderOrder = 3; pl.name = 'gravures'; }
 /* ---------- états ---------- */
+/* valeur calculée par commandesairbus.ts, sinon celle du poste */ function CA(n, d){ var c = window.__PS_CAIR__; return c && c.vu && c.vu[n] ? c.vu[n]() : d; }
 function eff(id){ try { sysEffect(id); } catch (e) {} try { ovhSync(); } catch (e) {} try { if (typeof syncBar === 'function') syncBar(); } catch (e) {} maj(true); }
 function inv(id){ return function(){ SYS[id] = !SYS[id]; eff(id); }; }
 function suiv(id, L){ return function(){ var i = L.indexOf(SYS[id]); SYS[id] = L[(i + 1) % L.length]; eff(id); }; }
@@ -80,7 +81,7 @@ function masquer(){ if (!Q.g) return; var n = 0, racines = [P3D.P, window.CK3D &
       if (tc.z < 0.95 && !garde(o)) h = 1; if (y < -1.1 && ts.x > 2 && ts.y < 0.08) h = 0; /* sol */ if (z < -1.0 && y > -0.3 && ts.y < 0.12 && ts.x < 0.8 && ts.x > 0.1) h = 0; /* essuie-glaces */
       if (!h) return; o.userData.m777 = 1; if (p) { var H = P3D.hits(), i = H.indexOf(o); if (i >= 0) H.splice(i, 1); } o.visible = false; Q.cache.push(o); n++; }); }); Q.masques = Q.cache.length; }`;
 /** vues, œil, planche 2D, toucher, cycle de vie. Attend : AK, VUES, PL, FOND, construire(), raccorder(), teinter(), animer() */
-export const KIT_FIN = String.raw`(window.__PS_POSTES7__ = window.__PS_POSTES7__ || {})[AK] = Q;   /* registre des postes en vraie 3D : place.ts, pilotes.ts et postevivant.ts s'en servent */
+export const KIT_FIN = String.raw`Q.LOC = LOC; Q.maj = function(f){ maj(f); }; (window.__PS_POSTES7__ = window.__PS_POSTES7__ || {})[AK] = Q;   /* registre des postes en vraie 3D : place.ts, pilotes.ts et postevivant.ts s'en servent */
 /* ---------- neuf vues ; décalage de l'œil dans le repère du poste, sans traverser sièges ni parois ---------- */
 var dec = null, dv = new T.Vector3();
 function vue(i){ var v = VUES[i]; if (!v) return; Q.vue = i; dec = i ? v[1] : null; LK.ty = v[2]; LK.tp = v[3]; LK.tz = v[4]; LK.yaw = v[2]; LK.pitch = v[3]; LK.zoom = v[4]; if (liste) { liste.hidden = true; btn.setAttribute('aria-expanded', 'false'); } if (typeof ovhPinned !== 'undefined' && !ovhPinned && $('ovh')) $('ovh').hidden = true; }

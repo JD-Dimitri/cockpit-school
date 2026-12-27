@@ -13,7 +13,7 @@ var AK = 'b777', PLA = [0x7a6354, 0x5f4d41], FOND = 0x1d1917, BR = 0x6f594b, BR2
 /* teintes mesurées sur la photo du 777 fournie par l'auteur (26/12/2026 18:35) ; la photo sert de modèle, elle n'est pas dans le projet */
 ${KIT_OUTILS}
 /* commandes777.ts donne à chaque commande son effet ; les positions restent ici */
-Q.LOC = LOC; Q.maj = function(f){ maj(f); }; Q.txt = txt; function C7(n, d){ var c = window.__PS_C777__; return c && c.vu && c.vu[n] ? c.vu[n]() : d; }
+Q.LOC = LOC; Q.txt = txt; function C7(n, d){ var c = window.__PS_C777__; return c && c.vu && c.vu[n] ? c.vu[n]() : d; }
 /* ---------- PLAFOND : quatre colonnes et le bandeau des feux ---------- */
 function plafond(g, cx){ var W0 = 1.06, H0 = 0.9, O = new T.Group(); O.name = 'plafond777'; O.position.set(cx, 0.385, -0.2); O.rotation.x = 1.345; g.add(O); Q.O = O; add(O, plaque(W0 + 0.05, H0 + 0.05, 0.05, 0.02, 0.008), M(SOMB, { e: 0x2c2522, ei: 0.3 }), 0, 0, -0.047); var P = panneau(O, W0, H0, 1750); P.nom = 'plafond';
   var c = [-0.3975, -0.1325, 0.1325, 0.3975], w = 0.262, y; function U(i, h, t){ y[i] -= h; module(P, c[i], y[i] + h / 2, w, h, t); return y[i] + h / 2; } y = [0.445, 0.445, 0.445, 0.445];
