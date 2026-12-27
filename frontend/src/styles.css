@@ -1046,3 +1046,6 @@ html[data-ui="clair"] .wp-page .wp-at .at-outils button:not([aria-pressed=true])
 .cr-v { font-weight: 700; margin-inline-end: 6px; } .cr-v::after { content: ' :'; } .cr-ok { color: #7fd6a0; } .cr-cond { color: #ffd27a; } .cr-verif { color: #ffb38a; } .cr-non { color: #ff9a92; }
 html[data-ui="clair"] .cr-ok { color: #1b6330; } html[data-ui="clair"] .cr-cond { color: #6b4a00; } html[data-ui="clair"] .cr-verif { color: #8a3b00; } html[data-ui="clair"] .cr-non { color: #a81d16; }
 .cr-ph { padding: 0; list-style: none; } .cr-ph li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+/* 27/12/2026 14:38 (auteur : « les titres doivent être plus visibles ») : sur l'apparence 2, le métal clair prévu pour les fonds sombres restait sur les pages de lecture claires. Les titres y prennent l'encre de la page, avec un filet d'accent. */
+html[data-design='hud'] :is(.pv, .pc, .pc-a, .pdf) :is(h1, h2, h3, h4), html[data-design='hud']:not([data-ui='clair']) :is(.pv, .pc, .pc-a, .pdf) :is(h1, h2, h3, h4) { background: none; color: var(--p-tx); -webkit-text-fill-color: currentColor; filter: none; text-shadow: none; text-transform: none; letter-spacing: 0; overflow-wrap: anywhere; }
+html[data-design='hud'] :is(.pv, .pc-a) h1 { padding-bottom: 8px; border-bottom: 4px solid #e8322a; }

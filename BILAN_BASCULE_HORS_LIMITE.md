@@ -28,8 +28,13 @@
 - **Rafale** (`humains.ts`) : pilotes chargés dès l'ouverture du simulateur ; ils apparaissaient trop tard.
 - **Porte-avions** (`porteavions.ts`) : plus personne sur la piste oblique. **Pas revu à l'image.**
 
+- **Titres des pages de lecture** (`styles.css`, fin de fichier), demande de 14:38 : en apparence 2, l'encre de la page remplace le métal clair, plus un filet rouge ; « DOCUMENTAIRE » ne déborde plus. Vu à l'image sur fond sombre et clair.
+
 ### Tests
-- Vérification des types : réussie. `e2e_pilotes_visibles`, `e2e_bras_passagers`, `e2e_vols` : en cours au moment du commit, voir le commit suivant.
+- Vérification des types : réussie. Titres : 16 pages × 4 apparences, contraste d'au moins 4,5 partout (contrôle ponctuel, non versionné).
+- `e2e_pilotes_visibles` : c172, h125, r44, rafale réussis ; **s76 en échec, les pilotes ne se voient pas de côté de l'extérieur. À corriger en premier.** A320, A330, A350, 777 et Learjet non contrôlés sur le code final (A320 et C172 réussis juste avant).
+- `e2e_bras_passagers` : 777 réussi ; A320 : aucun bras mesuré dans le délai, **donc pas de résultat**, à relancer.
+- `e2e_vols` : interrompu, à relancer.
 - `e2e_meteo3d` : 7/9. Lancé avant ce lot, interrompu dans son analyse : échec « gouttes en vol » (2,3 m/s sur la vitre) **à examiner** ; le second échec n'a pas été relevé.
 - **À relancer** : `e2e_meteo3d`, `e2e_ombres`, `e2e_poste777`, `e2e_imbrication a350`, `e2e_cabine3d`, `e2e_assis`, `e2e_jambes`.
 
@@ -124,10 +129,7 @@ Directives complètes : `docs/pro/directives/` (GO_GLOBAL_AVIATION_UNIVERSE, GO_
 - **Fait** : site découpé (`frontend/build.mjs`, `src/paresse.tsx`) ; accueil 19,8 Mo → 0,43 Mo de code ; une seule langue à la fois ; modèles 3D et images en fichiers ; version autonome gardée (`dist-seul/` → `tools/standalone.py`) ; ZIP (`tools/paquet.py`) ; dépôt des deux dans GitHub Actions ; test `tests/e2e_decoupage.py` ; `.devcontainer/`, `.vscode/`.
 - **Limite** : le code des postes de tous les appareils reste dans le morceau « Simulator » (1,3 Mo compressé) ; seuls les modèles `.glb` des postes sont pris un appareil à la fois.
 - **À faire, dans l'ordre** : 1. traduction totale (en, de, it, es, ja, ar ; titres, onglets, images, documents) ; 2. anatomie détaillée et vue éclatée (accord attendu sur le crédit BodyParts3D, CC BY 4.0) ; 3. postes d'après les images de l'auteur ; 4. Concorde, U-2, équipages ; 5. revue de code, audit de sécurité, SEO, connexion / élève / admin, bouton et page de maintenance.
-- **Décision (auteur, 27/12/2026 14:00)** : passer le dépôt en **privé** (remplace le « non » de 12:37). État réel : à lire dans GitHub.
-- **Constaté le 27/12** : 0 fork, 0 étoile, aucun déploiement, aucune version publiée, pas de licence. En privé : CodeQL s'arrête (offre gratuite), 2 000 minutes d'Actions par mois ; mesuré : 1 175 minutes en 9 jours. **Alléger la CI est donc prioritaire** (tests rapides à chaque envoi, ciblés selon les fichiers, complets aux jalons, lourds sur PC) ; plan à proposer à l'auteur avant de le mettre en place.
-- **Crédits** : registre unique `frontend/src/credits.json`, page `#/credits`, `tools/credits.py`, `tests/credits.mjs`. Crédit BodyParts3D **accepté** (27/12, 13:11). À régler avant une vente : données FlightGear (GPL) dans `legacy/`, capture Flightradar24 dans `etudes/N722BD.html`, origine des vidéos d'accueil et des illustrations.
-- **Démonstration publique** : liste blanche de pages dans `frontend/build.mjs`, contrôle `tests/perimetre_demo.mjs`.
+- **Décision prise (auteur, 27/12/2026 12:37)** : le dépôt GitHub **reste public** ; ne pas changer sa visibilité. Conséquence connue : cours et moteur y sont lisibles par tous.
 
 ## File d'attente du 27/12/2026, 07:48 → 07:57 (demandes de l'auteur)
 
