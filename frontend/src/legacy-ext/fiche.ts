@@ -10,7 +10,6 @@
 const SCRIPT = String.raw`(function(){
 var IMG = __IMG__, CRED = __CRED__;
 window.__PS_FICHE_IMG__ = IMG;
-var BYP = 0; window.__PS_BYP__ = 0;
 var st = document.createElement('style');
 st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,8,14,.86);overflow:auto;padding:16px}'
  + '#ps-fiche .w{max-width:760px;margin:0 auto;background:#1a1815;border:1px solid #1f3a52;border-radius:14px;padding:16px;color:#e6f1fa;font:14px/1.45 Inter,system-ui,sans-serif}'
@@ -52,9 +51,7 @@ function go(k, mi, mode){
   var p = document.getElementById('m-peda'), a = document.getElementById('m-auto');
   if (p) p.checked = mode === 'guide'; if (a) a.checked = mode === 'auto';
   try { localStorage.setItem('sim-intro', '1'); } catch (e) {}
-  selAC = k; renderMenu();
-  var b = fullOf(k) === mi ? document.querySelector('#c-ac [data-ac="' + k + '"]') : document.querySelector('.m2-mis [data-mi="' + mi + '"][data-k="' + k + '"]');
-  close(); if (!b) return; BYP = 1; try { b.click(); } finally { BYP = 0; }
+  selAC = k; renderMenu(); close(); if (!__PS_LANCE__(k, mi)) { BR.fromSim = true; renderMenu(); selAC = k; selMI = mi; BR.launchMode(mode); }
 }
 /* 21/12/2026 (auteur : « PARCOURS 1 / BOEING : → PÉDAGOGIQUE → automatique… ; on garde les descriptions mais on ne répète pas le nom
    du même aéronef ») : un bloc par parcours, numéroté, avec ses modes en sous-choix ; le nom de l'appareil de la fiche est retiré des
@@ -90,47 +87,7 @@ function open(k){
   d.querySelectorAll('.go').forEach(function(b){ b.onclick = function(){ go(k, b.dataset.mi, b.dataset.mode); }; });
 }
 window.__PS_FICHE__ = open;
-/* ---------- rubrique SCÉNARIOS en tête du menu du simulateur (auteur, 21/12/2026 09:01 : « réorganiser tous les scénarios et les intégrer au
-   début du simulateur, mais pas dans les parcours eux-mêmes ») : reconstitutions historiques puis scénarios fictifs d'entraînement, chacun
-   avec ses appareils ; les missions-scénarios (sc-…) et les scénarios pédagogiques détaillés (avec débriefing) sont réunis ici. ---------- */
-var st2 = document.createElement('style');
-st2.textContent = '#ps-scn-top{margin:4px 0 14px;border:1px solid #7a2a24;border-radius:14px;padding:10px 12px;background:#1c1916}#ps-scn-top>h2{margin:0 0 2px}#ps-scn-top .sn{font-size:12.5px;opacity:.75;margin:0 0 8px}'
- + '#ps-scn-top h3{font:700 13px Barlow Condensed,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#ff7a6e;margin:10px 0 6px}#ps-scn-top .sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:8px}'
- + '#ps-scn-top .sc{border:1px solid #2b3d50;border-radius:12px;padding:9px 11px;background:#1d1b18;display:flex;flex-direction:column;gap:3px}#ps-scn-top .sc b{font-size:14px}#ps-scn-top .sc span{font-size:12px;opacity:.78}#ps-scn-top .sc small{font:700 10.5px Barlow Condensed,sans-serif;letter-spacing:.12em;color:#3fd0ff;text-transform:uppercase}'
- + '#ps-scn-top .ab{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}#ps-scn-top .ab button{font:600 12.5px Inter,sans-serif;padding:6px 9px;border-radius:8px;border:1px solid #3fd0ff;background:#24221f;color:#fff;cursor:pointer}#ps-scn-top .ab button.d{border-color:#f0463a}'
- + '#ps-scn-top details>summary{cursor:pointer;list-style:none}#ps-scn-top details>summary::-webkit-details-marker{display:none}#ps-scn-top details>summary h2:after{content:" ▾";color:#ff7a6e}#ps-scn-top details:not([open])>summary h2:after{content:" ▸"}';
-document.head.appendChild(st2);
-var HIST = { 'sc-1549': 1, 'sc-9525': 1, 'sc-n722': 1, 'sc-s76': 1 }, LIEN = { 'sc-1549': 'US1549' };
-function acsOf(key){ var m = MISSIONS[key] || {}, keys = Object.keys(AC); var fwK = keys.filter(function(x){ return AC[x].kind === 'fw' && !AC[x].sep; }), rwK = keys.filter(function(x){ return AC[x].kind !== 'fw'; });
-  var mi = typeof MI_AC !== 'undefined' ? MI_AC[key] : null; return m.acs ? m.acs.filter(function(x){ return AC[x]; }) : mi ? [mi] : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : []; }
-function court(k){ return (AC[k] && AC[k].name || k).replace(/^(Airbus|Boeing|Dassault|Sikorsky|Robinson|Cessna)\s+/, '').replace(/\s*\(.*\)$/, ''); }
-function scnTop(){ var box = document.querySelector('#menu .box'); if (!box) return;
-  /* les missions-scénarios restent dans la liste d'origine (leurs boutons servent au lancement) mais n'y sont plus affichées */
-  var nomsSc = {}; Object.keys(MISSIONS).forEach(function(k){ if (/^sc-/.test(k)) nomsSc[MISSIONS[k].n] = 1; });
-  box.querySelectorAll('.m2-mis .m2-card').forEach(function(c){ var t = c.querySelector('b'); if (c.querySelector('[data-mi^="sc-"]') || (t && nomsSc[t.textContent])) c.style.display = 'none'; });
-  var h2 = box.querySelector('.m2-mis h2'); if (h2) h2.textContent = 'Missions et vols libres — un clic lance';
-  var S0 = []; try { S0 = SCNS || []; } catch (e) {}
-  var mk = Object.keys(MISSIONS).filter(function(k){ return /^sc-/.test(k); });
-  function carte(o){ return '<div class="sc"><small>' + o.tag + '</small><b>' + esc(o.n) + '</b>' + (o.d ? '<span>' + esc(String(o.d).slice(0, 190)) + (String(o.d).length > 190 ? '…' : '') + '</span>' : '') + '<div class="ab">' + o.b + '</div></div>'; }
-  function mis(k){ var m = MISSIONS[k], lk = LIEN[k] && S0.find(function(x){ return x.id === LIEN[k]; });
-    if (m.link || m.soon) return carte({ tag: HIST[k] ? 'Reconstitution' : 'Scénario fictif', n: m.n, d: m.d, b: m.link ? '<a href="' + esc(m.link) + '" target="_blank" rel="noopener" style="color:#3fd0ff;font-size:12.5px">Ouvrir l\'étude ↗</a>' : '<span>À venir</span>' });
-    var nn = String(m.n).replace(/^Scénario fictif\s*·\s*/, ''); nn = nn.charAt(0).toUpperCase() + nn.slice(1);
-    return carte({ tag: HIST[k] ? 'Reconstitution' : 'Scénario fictif', n: nn, d: m.d, b: acsOf(k).map(function(a){ return '<button type="button" data-smi="' + k + '" data-sk="' + a + '">▶ ' + esc(court(a)) + '</button>'; }).join('') + (lk ? '<button type="button" class="d" data-scn="' + lk.id + '">▶ Version détaillée avec débriefing</button>' : '') }); }
-  function base(x){ var n = String(x.name), c = court(x.ac); return n.replace(new RegExp('\\s*·\\s*' + c.replace(/[-.()]/g, '.') + '\\s*$'), '').replace(/\s*·\s*(Boeing 777|A350-900|Learjet 60|Cessna 172)\s*$/, ''); }
-  function grp(list){ var G = [], ix = {}; list.forEach(function(x){ var b = base(x); if (ix[b] == null) { ix[b] = G.length; G.push({ n: b, d: x.context, cat: x.cat, L: [] }); } G[ix[b]].L.push(x); }); return G; }
-  function det(g){ return carte({ tag: g.cat === 'B' ? 'Reconstitution · débriefing' : 'Entraînement · débriefing', n: g.n, d: g.d, b: g.L.map(function(x){ return '<button type="button" class="d" data-scn="' + x.id + '">▶ ' + esc(court(x.ac)) + '</button>'; }).join('') }); }
-  var lies = {}; Object.keys(LIEN).forEach(function(k){ lies[LIEN[k]] = 1; });
-  var H = mk.filter(function(k){ return HIST[k]; }).map(mis).concat(grp(S0.filter(function(x){ return x.cat === 'B' && !lies[x.id]; })).map(det)),
-      F = mk.filter(function(k){ return !HIST[k]; }).map(mis).concat(grp(S0.filter(function(x){ return x.cat === 'A'; })).map(det));
-  var el = document.getElementById('ps-scn-top'), open0 = el ? el.querySelector('details').open : true;
-  if (!el) { el = document.createElement('section'); el.id = 'ps-scn-top'; var sub = box.querySelector('.sub'); if (sub && sub.parentNode === box) sub.after(el); else box.insertBefore(el, box.firstChild); }
-  el.innerHTML = '<details' + (open0 ? ' open' : '') + '><summary><h2>Scénarios — reconstitutions et urgences</h2></summary><p class="sn">Séparés des parcours : situations d\'entraînement (pannes, urgences) et reconstitutions d\'événements réels d\'après les rapports officiels. Une reconstitution n\'est jamais une reproduction exacte [SIMULÉ].</p>'
-    + '<h3>Reconstitutions historiques</h3><div class="sg">' + H.join('') + '</div><h3>Scénarios fictifs d\'entraînement</h3><div class="sg">' + F.join('') + '</div></details>';
-  el.querySelectorAll('[data-smi]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); var t = box.querySelector('.m2-mis [data-mi="' + b.dataset.smi + '"][data-k="' + b.dataset.sk + '"]'); if (t) { BYP = 1; try { t.click(); } finally { BYP = 0; } } }; });
-  el.querySelectorAll('[data-scn]').forEach(function(b){ b.onclick = function(e){ e.preventDefault(); try { scnStart(b.dataset.scn); } catch (er) { console.warn('scénario', er); } }; });
-}
-try { if (typeof renderMenu === 'function') { var _rmS = renderMenu; renderMenu = function(){ var r = _rmS.apply(this, arguments); try { scnTop(); } catch (e) { console.warn('rubrique scénarios', e); } return r; }; setTimeout(function(){ try { scnTop(); } catch (e) {} }, 0); } } catch (e) {}
-window.__PS_SCNTOP__ = scnTop;
+/* la rubrique SCÉNARIOS en tête du menu (21/12/2026) est retirée : chaque scénario est rangé dans son aéronef (aeronefs.ts, 26/12 ; ancien menu enlevé le 27/12). */
 
 /* Calculateur (24/11/2026) : bouton « 🧮 Calculatrice » de la barre ; la page affiche le module par-dessus le simulateur.
    Mode automatique (observation) → version « cours » ; vol libre et mode guidé → version « simulateur » et pause du vol,
@@ -215,11 +172,6 @@ if (window.__PS_START__) {
   if (window.__PS_GO__) goStart();
   var w0 = setInterval(function(){ var m = document.getElementById('menu'); if (!document.getElementById('ps-start')) return clearInterval(w0); if (m && m.hidden) { sc.remove(); clearInterval(w0); } }, 300);
 }
-document.addEventListener('click', function(e){
-  if (BYP || window.__PS_BYP__) return;
-  var c = e.target && e.target.closest ? e.target.closest('#c-ac [data-ac]') : null; if (!c) return;
-  e.stopPropagation(); e.preventDefault(); open(c.dataset.ac);
-}, true);
 })();`;
 
 /** Texte à poser dans le document du moteur avant </body> (images des appareils fournies par la page). */
@@ -228,10 +180,10 @@ export const ficheScript = (images: Record<string, string>, start = false, credi
 
 /** Écran « Démarrer » (demande de l'auteur du 20/11 20:27, affiché une seule fois : 21/11 00:01). */
 const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisissez un appareil : sa fiche vous le présente, puis vous choisissez votre vol (parcours guidé ou automatique, vol libre, mission, scénario). Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";
-const START_CSS = "#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0f2848,#040b18 70%);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#f0463a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:1px solid #c8a45a;border-radius:12px;background:linear-gradient(180deg,#173a6b,#0b2142);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(40,110,200,.35);color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}#ps-start.hud{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.14),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(255,138,42,.12),transparent 50%),#0b0d10}#ps-start.hud h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}#ps-start.hud h1 b{-webkit-text-fill-color:#ff8a2a;color:#ff8a2a;text-shadow:0 0 14px rgba(255,138,42,.55)}#ps-start.hud [data-start]{border:1px solid #ffc27f;border-radius:3px;background:linear-gradient(180deg,#ffa24a,#e0661c);box-shadow:0 0 16px rgba(255,138,42,.55);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}";
+const START_CSS = "#ps-start.or,body.th-or #ps-start{background:radial-gradient(ellipse at 50% -10%,#d4af5a2b,transparent 55%),#050505!important}#ps-start.or button,body.th-or #ps-start button{background:linear-gradient(180deg,#ecd08c,#b88a30)!important;border:1px solid #f7e6b8!important;color:#171104!important;border-radius:5px;box-shadow:none!important}#ps-start.or h1,#ps-start.or h1 b{background:linear-gradient(180deg,#fff6dc 0%,#ecd08c 45%,#c79a3e 62%,#f0d99c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0f2848,#040b18 70%);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#f0463a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:1px solid #c8a45a;border-radius:12px;background:linear-gradient(180deg,#173a6b,#0b2142);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(40,110,200,.35);color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}#ps-start.hud{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.14),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(222,170,72,.12),transparent 50%),#0b0d10}#ps-start.hud h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}#ps-start.hud h1 b{-webkit-text-fill-color:#dcaa4a;color:#dcaa4a;text-shadow:0 0 14px rgba(222,170,72,.55)}#ps-start.hud [data-start]{border:1px solid #f2dba6;border-radius:3px;background:linear-gradient(180deg,#e9c274,#c08a2a);box-shadow:0 0 16px rgba(222,170,72,.55);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}";
 /** Texte à poser juste après <body> : l'écran « Démarrer » est visible dès la première image, avant le menu du moteur. */
 export const startEarly = (): string => '<style>' + START_CSS + '</style><div id="ps-start">' + START_HTML + '</div>' +
   // bouton actif dès son affichage : le toucher est retenu, l'écran suivant s'ouvre dès que le moteur est prêt (16/12/2026)
   // thème 2 « HUD » (24/12/2026) : l'écran de départ précède le moteur et ses thèmes, il lit donc lui-même le choix 1 / 2
-  "<script>try{if(localStorage.getItem('cs-design')==='2'&&localStorage.getItem('cs-ui')!=='clair')document.getElementById('ps-start').classList.add('hud')}catch(e){}</script>" +
+  "<script>try{var d=localStorage.getItem('cs-design');if(d>'1'&&localStorage.getItem('cs-ui')!=='clair')document.getElementById('ps-start').classList.add(d==='3'?'or':'hud')}catch(e){}</script>" +
   "<script>(function(){var b=document.querySelector('#ps-start [data-start]');b.onclick=function(){if(window.__PS_GO__)return;window.__PS_GO__=1;b.textContent='CHARGEMENT…';b.setAttribute('aria-busy','true');try{localStorage.setItem('sim-intro','1')}catch(e){}};})()</script>";

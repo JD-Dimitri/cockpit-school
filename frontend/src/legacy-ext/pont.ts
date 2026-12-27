@@ -32,10 +32,9 @@ window.__PS_PONT__ = Object.freeze({
   /* mêmes gestes que dans le menu d'origine : mode coché, puis clic sur l'appareil (parcours complet) ou sur le bouton de la mission */
   lancer: function(ac, mi, mode){ if (!a(AC, ac) || !a(MISSIONS, mi) || MODES.indexOf(mode) < 0) refus('Parcours ou appareil inconnu', mi + ' / ' + ac + ' / ' + mode);
     var p = document.getElementById('m-peda'), u = document.getElementById('m-auto'); if (p) p.checked = mode === 'guide'; if (u) u.checked = mode === 'auto'; intro(); selAC = ac; renderMenu();
-    var full = (window.FULLOF ? FULLOF(ac) : null) === mi, b = full ? document.querySelector('#c-ac [data-ac="' + ac + '"]') : document.querySelector('.m2-mis [data-mi="' + mi + '"][data-k="' + ac + '"]');
+    if (__PS_LANCE__(ac, mi)) return true;
     /* 25/12/2026 : trajets retour sans bouton dans le menu (A320, A330, A350, hélicoptères) */
-    if (!b) { if (!MISSIONS[mi].full || mode === 'free') return false; BR.fromSim = true; renderMenu(); selAC = ac; selMI = mi; BR.launchMode(mode); return true; }
-    window.__PS_BYP__ = 1; try { b.click(); } finally { window.__PS_BYP__ = 0; } return true; },
+    if (!MISSIONS[mi].full || mode === 'free') return false; BR.fromSim = true; renderMenu(); selAC = ac; selMI = mi; BR.launchMode(mode); return true; },
   action: function(k){ if (ACTIONS.indexOf(k) < 0) refus('Action inconnue', k); if (!selAC) selAC = 'a320'; if (!selMI || !MISSIONS[selMI]) selMI = (AC[selAC].kind === 'fw') ? 'full-fw' : 'full-rw';
     try { renderMenu(); } catch (e) {} if (k === 'brief') { if (window.BR && BR.show) BR.show(false, 0); return true; } BR.launchMode(k); return true; },
   meteoPrete: function(){ return typeof MI !== 'undefined' && !!MI && !!window.__PS_WXMOD__ && !!window.__PS_ATM__ && document.getElementById('menu').hidden; },

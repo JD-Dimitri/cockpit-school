@@ -8,13 +8,12 @@
  */
 export const MENUCOURS_EXT = String.raw`(function(){ if (window.__PS_MENUCOURS__) return; window.__PS_MENUCOURS__ = 1;
 var st = document.createElement('style'); st.id = 'ps-menucours';
-st.textContent = '#menu #m-intro,#menu .acad-b,#menu #samenu,#menu .ps-qcm-menu{display:none!important}'
+st.textContent = ''
  + '#menu .ps-vers-cours{display:flex;flex-wrap:wrap;gap:0 22px;margin:26px 0 0;padding:10px 0 4px;border-top:1px solid #8a7c5a88}#menu .ps-vers-cours button{background:none!important;border:0!important;box-shadow:none!important;padding:0;min-height:42px;color:#3fd0ff;font:500 15px Inter,sans-serif;letter-spacing:0;text-transform:none;text-decoration:underline;cursor:pointer;text-shadow:none}'
  + '#menu #ps-wxb.ps-wx-in{position:static!important;display:inline-flex;align-items:center;margin:6px 0 12px;top:auto;right:auto}#menu .ps-wx-note{display:inline-block;margin-left:10px;font-size:12.5px;opacity:.75}';
 document.head.appendChild(st);
 function titres(){ var tm = document.getElementById('c-tm'), h = tm && tm.previousElementSibling; if (h && h.tagName === 'H2' && h.textContent !== 'Choix du moment du vol — heure de départ') h.textContent = 'Choix du moment du vol — heure de départ'; }
 function deplaces(){ var box = document.querySelector('#menu .box'); if (!box) return;
-  box.querySelectorAll('.card').forEach(function(c){ var b = c.querySelector('b'); if (c.tagName === 'BUTTON' && b && b.textContent.trim() === 'QCM') c.classList.add('ps-qcm-menu'); });
   if (!box.querySelector('.ps-vers-cours')) { var a = document.createElement('div'); a.className = 'ps-vers-cours';
     /* 22/12/2026 22:55 (auteur) : chaque entrée mène directement à sa page (l'Atelier des systèmes s'ouvre sur l'atelier, pas sur COURS) */
     a.setAttribute('role', 'navigation'); a.setAttribute('aria-label', 'Étudier'); a.innerHTML = [['intro', 'Introduction au projet'], ['niveau', 'Test de niveau'], ['acad', 'Académie'], ['sys', 'Atelier des systèmes'], ['qcm', 'QCM'], ['cours', 'Tous les cours']].map(function(q){ return '<button type="button" data-go="' + q[0] + '">' + q[1] + '</button>'; }).join('');

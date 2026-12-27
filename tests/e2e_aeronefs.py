@@ -23,10 +23,10 @@ with sync_playwright() as p:
     for l, h in ((390, 844), (1280, 800)):
         c, g, f, er = ouvrir(b, l, h); E = f.evaluate; E('()=>{renderer.render=()=>{}}')      # la 3D derrière le menu ne sert pas à ce contrôle
         r = E("()=>[document.querySelectorAll('#ps-aero .av').length,Object.keys(AC).filter(k=>AC[k].name).length,document.querySelectorAll('#ps-aero details[open]').length,__PS_AERO__.err]"); t(r[0] == r[1] == 10 and r[2] == 0 and not r[3], f'{l} : dix aéronefs, une ligne chacun, tout est replié', r)
-        r = E("()=>['ps-scn-top','c-ac'].map(i=>document.getElementById(i).offsetHeight).concat(document.querySelector('.m2-mis').offsetHeight)"); t(r == [0, 0, 0], f'{l} : anciennes listes par parcours retirées de l\'écran', r)
+        r = E("()=>[document.querySelectorAll('#ps-scn-top,#c-ac>*,#c-mi>*,.m2-mis,.acad-b,#samenu,#m-intro,.ps-qcm-menu,#menu .card:not([data-tm])').length,document.body.dataset.ancien]"); t(r == [0, ''], f'{l} : l\'ancien menu n\'existe plus dans la page', r)
         # rien de perdu : chaque vol et chaque scénario lançable du moteur est dans au moins un aéronef, et chaque ancien bouton a son équivalent
-        r = E("""()=>{const A=document.getElementById('ps-aero'),H=(k,q)=>!!A.querySelector('.av[data-k="'+k+'"] '+q),m=[];
-          document.querySelectorAll('.m2-mis [data-mi]').forEach(x=>{if(/^sc-/.test(x.dataset.mi))return;if(!H(x.dataset.k,'[data-mi="'+x.dataset.mi+'"]'))m.push(x.dataset.k+':'+x.dataset.mi)});
+        r = E("""()=>{const A=document.getElementById('ps-aero'),H=(k,q)=>!!A.querySelector('.av[data-k="'+k+'"] '+q),m=[],m2=x=>m.push(x);
+          const K=Object.keys(AC).filter(k=>AC[k].name);Object.keys(MISSIONS).forEach(key=>{const m=MISSIONS[key];if(/^sc-/.test(key)||m.soon||m.link||m.retire||m.full)return;const L=m.acs?m.acs:MI_AC[key]?[MI_AC[key]]:m.ac?[m.ac]:m.fw?K.filter(x=>AC[x].kind==='fw'&&!AC[x].sep&&!AC[x].ownMis):m.rw?K.filter(x=>AC[x].kind!=='fw'):[];L.forEach(k=>{if(!H(k,'[data-mi="'+key+'"]'))m2(k+':'+key)})});
           Object.keys(MISSIONS).forEach(k=>{const x=MISSIONS[k];if(!/^sc-/.test(k)&&!x.soon&&!x.link&&!x.retire&&!A.querySelector('[data-mi="'+k+'"]'))m.push(k)}); SCNS.forEach(x=>{if(!H(x.ac,'[data-scn="'+x.id+'"]'))m.push('scn '+x.id)});
           Object.keys(MISSIONS).filter(k=>MISSIONS[k].full&&MISSIONS[k].ac).forEach(k=>['guide','auto'].forEach(o=>{if(!H(MISSIONS[k].ac,'[data-mi="'+k+'"][data-mode='+o+']'))m.push(k+' '+o)}));return m}"""); t(not r, f'{l} : aucun vol ni scénario perdu', r)
         r = E("()=>[...document.querySelectorAll('#ps-aero .tr')].map(x=>x.textContent).filter(x=>/undefined|^[—·]|^\\s*$/.test(x))"); t(not r, f'{l} : intitulés propres', r)

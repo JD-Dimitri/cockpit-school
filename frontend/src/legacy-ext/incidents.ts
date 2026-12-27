@@ -33,7 +33,7 @@ function faaTop(){ var box = document.querySelector('#menu .box'); if (!box) ret
   el = document.createElement('section'); el.id = 'ps-faa-top';
   el.innerHTML = '<details><summary><h2>Incidents FAA — leçons des accidents</h2></summary><p class="sn">' + D.length + ' accidents d\'avions de transport (bibliothèque FAA « Lessons Learned », ' + D[0].a + '–' + D[D.length - 1].a + '). Chaque fiche donne une synthèse, les leçons retenues et les mesures adoptées ; la page FAA d\'origine reste en lien. [FACTUEL]</p>'
     + '<div class="fl"><button type="button" data-t="">Tous</button>' + Object.keys(T).map(function(k){ return '<button type="button" data-t="' + k + '" style="border-color:' + T[k][1] + '">' + esc(T[k][0]) + '</button>'; }).join('') + '</div><div class="sg"></div></details>';
-  var sc = document.getElementById('ps-scn-top'); if (sc && sc.parentNode === box) sc.after(el); else box.insertBefore(el, box.firstChild);
+  var li = document.getElementById('ps-aero'); if (!li) return; li.after(el);   /* après la liste des aéronefs */
   el.querySelectorAll('.fl button').forEach(function(b){ b.onclick = function(){ filtre = b.dataset.t || ''; rendre(el); }; });
   rendre(el); }
 window.__PS_FAATOP__ = faaTop;

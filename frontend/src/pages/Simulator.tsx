@@ -12,7 +12,7 @@
  * d'origine (même suite qu'aujourd'hui : dossier de vol, puis parcours dans le mode choisi).
  */
 import { REPERES } from '../cours/plan/plan';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { apiAvailable } from '../auth';
 import { installRadioExt } from '../legacy-ext/radio';
 import { installMeteoExt } from '../legacy-ext/meteo';
@@ -132,6 +132,9 @@ import { ROULAGE_EXT } from '../legacy-ext/roulage';
 import { VIEABORD_EXT } from '../legacy-ext/vieabord';
 import { HANGARS_EXT } from '../legacy-ext/hangars';
 import { THEMES_EXT } from '../legacy-ext/themes';
+import { sansAncienMenu } from '../legacy-ext/sansancien';
+import { DIRECT } from '../legacy-ext/direct';
+import { revenir } from '../components/BackButton';
 import { MENUBAR_EXT } from '../legacy-ext/menubar';
 import { SCANNER_EXT } from '../legacy-ext/scanner';
 import { RADIO_EXT } from '../legacy-ext/radiographie';
@@ -215,8 +218,8 @@ const PA_OLD = 'function paEvent(ph,prev){ ';
 const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
 /** Le moteur d'origine charge three.js depuis un CDN (empreinte vérifiée) ; dans le site, c'est la copie locale, identique. */
 const THREE_CDN = /<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"[^>]*><\/script>/;
-const prepare = (html: string, start = false) =>
-  osmPatch(trajPatch(annoncesPatch(regardPatch(solPatch(patchNiveau(html)))))).replace(THREE_CDN, '<script src="vendor/three/three.min.js"></script>').replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+const prepare = (html: string, start = false, action?: string) =>
+  osmPatch(trajPatch(annoncesPatch(regardPatch(solPatch(patchNiveau(sansAncienMenu(html))))))).replace(THREE_CDN, '<script src="vendor/three/three.min.js"></script>').replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     /* bouton « Démarrer » des scénarios (cartes sc-…) : repli par le NOM startMission, pour passer par toutes ses extensions (météo, Rafale…) */
@@ -229,7 +232,7 @@ const prepare = (html: string, start = false) =>
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
     .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script>' + PONT_EXT + '</script>' + ficheScript(AIRCRAFT_IMAGES, start, AIRCRAFT_CREDITS) + '<script>' + NARRATION_EXT + '</script><script>' + COHERENCE_EXT + '</script><script>' + REACTIONS_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + QUI_EXT + '</script><script>' + SAUT_EXT + '</script><script>' + ESCALE_EXT + '</script><script>' + TOURC_EXT + '</script><script>' + A350_EXT + '</script><script>' + RAFALE3D_EXT + '</script><script>' + POSTERAFALE_EXT + '</script><script>' + RAFALE_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + PREPGUIDE_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + RAFALE_AT_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + ACCES_EXT + '</script><script>' + PAS_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + CONTACT_EXT + '</script><script>' + GEO_EXT + '</script><script>' + AMENAGEMENTS_EXT + '</script><script>' + APPEAR_EXT + '</script><script>' + CORPS_EXT + '</script><script>' + DIALOGUE_EXT + '</script><script>' + TENUE_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + AVATAR_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + ATMOS_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + COMPTEUR_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEVIVANT_EXT + '</script><script>' + POSTE777_EXT + '</script><script>' + POSTE320_EXT + '</script><script>' + POSTE350_EXT + '</script><script>' + POSTE330_EXT + '</script><script>' + ACCUEIL_EXT + '</script><script>' + OMBRES_EXT + '</script><script>' + THERMIQUE_EXT + '</script><script>' + PLACE_EXT + '</script><script>' + INTROV_EXT + '</script><script>' + AIGUILLE_EXT + '</script><script>' + URGENCES_EXT + '</script><script>' + CHRONO_EXT + '</script><script>' + TRAJECTOIRES_EXT + '</script><script>' + SORTIE_EXT + '</script><script>' + RECAP_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + DUREE_EXT + '</script><script>' + TETE_EXT + '</script><script>' + PHOTOS_EXT + '</script><script>' + INSPECT_EXT + '</script><script>' + COLL_EXT + '</script><script>' + OSMR_EXT + '</script><script>' + THEME_EXT + '</script><script>' + MICRO_EXT + '</script><script>' + DOCSMIS_EXT + '</script><script>' + ECOLE_EXT + '</script><script>' + INTERIEURS_EXT + '</script><script>' + CABEMBARQ_EXT + '</script><script>' + CONV_EXT + '</script><script>' + TRANSITION_EXT + '</script><script>' + VITRAGES_EXT + '</script><script>' + AXEPISTE_EXT + '</script><script>' + ROULAGE_EXT + '</script><script>' + VIEABORD_EXT + '</script><script>' + HANGARS_EXT + '</script><script>' + THEMES_EXT + '</script><script>' + MENUBAR_EXT + '</script><script>' + FENETRES_EXT + '</script><script>' + SOUSTITRES_EXT + '</script><script>' + SON_EXT + '</script><script>' + RELIEF_EXT + '</script><script>' + PHOTO3D_EXT + '</script><script>' + BATIMENTS_EXT + '</script><script>' + SOL_EXT + '</script><script>' + CHAMP_EXT + '</script><script>' + PROFIL_EXT + '</script><script>' + ENQUETE_EXT + '</script><script>' + MASQUES_EXT + '</script><script>' + PORTEAVIONS3D_EXT + '</script><script>' + PORTEAVIONS_EXT + '</script><script>' + SECURITE_EXT + '</script><script>' + ETUDES_EXT + '</script><script>' + LEARJET_EXT + '</script><script>' + INCIDENTS_EXT + '</script><script>' + MENUCOURS_EXT + '</script><script>' + AERONEFS_EXT + '</script><script>' + COMPRIS_EXT + '</script><script>' + POSTERELIEF_EXT + '</script><script>' + ECRANS777_EXT + '</script><script>' + PLANCHE2D_EXT + '</script><script>' + HELICOS_EXT + '</script><script>' + DESTABILISE_EXT + '</script><script>' + PILOTES_EXT + '</script><script>' + CONFORMITE_EXT + '</script></body>')
-    .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
+    .replace(/<body( [^>]*)?>/, (b) => b + DIRECT(action) + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
     // petits appareils (06/12/2026) : pompes carburant nécessaires au démarrage (Learjet : STBY PUMP ; H125 : FUEL PUMP ; S-76 : BOOST)
@@ -396,9 +399,8 @@ function runAction(w: any, k: string): boolean {
 export function Simulator({ action }: { action?: string }) {
   // Parcours ou action lancés depuis la version Pro : l'introduction du moteur d'origine (déjà présentée par l'accueil et
   // la fiche du parcours) ne doit pas réapparaître par-dessus le vol. Même effet que son bouton « Passer ».
-  if (action && ACTION.test(action)) {
-    try { localStorage.setItem('sim-intro', '1'); } catch { /* stockage indisponible : runAction masque l'introduction */ }
-  }
+  // 27/12/2026 : même sans vol demandé, elle ne s'ouvre plus toute seule par-dessus la page « Démarrer » (elle est dans ENTRÉE et à #/simulateur/intro).
+  try { localStorage.setItem('sim-intro', '1'); } catch { /* stockage indisponible : le pont masque l'introduction */ }
   // Version autonome : srcdoc (même origine que la page, y compris ouverte en file://, ce qui permet de lancer les actions).
   const embedded = window.__PT_LEGACY__;
   // En ligne : moteur servi par l'API, seulement aux comptes connectés (F41) ; sans serveur : fichier statique (développement).
@@ -407,6 +409,7 @@ export function Simulator({ action }: { action?: string }) {
   const [doc, setDoc] = useState<string | null>(embedded ?? null);
   // Écran de départ « Démarrer » seulement quand on ouvre le simulateur sans vol demandé (figé au premier affichage : pas de rechargement)
   const startScreen = useRef(!(action && ACTION.test(action)));
+  const premiere = useRef(action && ACTION.test(action) ? action : undefined);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   // Calculateur : version demandée par le moteur (« simulateur » ou « cours » selon le mode), null = fermé
   const [calc, setCalc] = useState<null | 'cours' | 'simulateur'>(null);
@@ -421,6 +424,8 @@ export function Simulator({ action }: { action?: string }) {
         const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
         Promise.resolve(p).catch(() => { try { w?.postMessage({ type: 'ps-fs-own' }, '*'); } catch { /* moteur fermé */ } });
       }
+      // page d'étude fermée : retour à la page d'où l'on vient, jamais à l'ancien menu (legacy-ext/direct.ts)
+      if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-etude-fermee') { if (e.data.sim) location.hash = '#/simulateur'; else revenir('#/cours'); }
       if (e.source === frame.current?.contentWindow && e.data?.type === 'ps-vol') document.documentElement.classList.toggle('sim-vol', !!e.data.vol);
     };
     window.addEventListener('message', on);
@@ -439,6 +444,8 @@ export function Simulator({ action }: { action?: string }) {
   const frame = useRef<HTMLIFrameElement>(null);
   const loaded = useRef(false);
 
+  // préparé une seule fois : le moteur ne doit pas être rechargé quand on passe d'une page d'étude à une autre
+  const page = useMemo(() => (doc ? prepare(doc, startScreen.current, premiere.current) : ''), [doc]);
   /** Attend que le moteur soit prêt (≤ 30 s : téléphones lents, moteur de 4,8 Mo), puis lance l'action demandée. */
   // PARC1 / FICHE (demandes de l'auteur du 20/11 20:01 et 20:12) : choix de l'aéronef → fiche (caractéristiques, tous ses
   // parcours) → simulateur ; posé dans le document du moteur dès son chargement (legacy-ext/fiche.ts, voir prepare).
@@ -459,7 +466,10 @@ export function Simulator({ action }: { action?: string }) {
   };
 
   useEffect(() => {
-    if (action && ACTION.test(action) && loaded.current) launch(action);
+    if (!loaded.current) return;
+    const k = action && ACTION.test(action) ? action : null;
+    try { (frame.current?.contentWindow as any)?.__PS_DIRECT__?.demander(k); } catch { /* cadre non lisible */ }
+    if (k) launch(k);
   }, [action]);
 
   // Demande de l'auteur (20/11 07:49) : une fois le vol lancé (menu du moteur fermé), la bande du site (logo, Parcours,
@@ -484,7 +494,7 @@ export function Simulator({ action }: { action?: string }) {
         <iframe
           ref={frame}
           title="Simulateur COCKPIT SCHOOL (moteur d'origine PLANE TRAJECTORIES)"
-          srcDoc={prepare(doc, startScreen.current)}
+          srcDoc={page}
           allow="fullscreen; microphone; autoplay"
           allowFullScreen
           onLoad={() => {
