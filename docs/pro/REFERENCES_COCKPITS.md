@@ -24,3 +24,9 @@
 - 14:10 : étape suivante demandée : augmenter leur qualité graphique avec la même méthode que le 777, à partir de **sources publiques** (registre par appareil : adresse, titre, auteur, date, variante, information, fiabilité, licence, pièce concernée). À faire après la flotte moderne.
 - 14:10 : aucun appareil ne doit voler sans personnage aux commandes, quel que soit le parcours.
 - 14:06 : toute correction vaut pour tous les parcours et tous les aéronefs.
+
+## Cockpits interactifs (auteur, 27/12/2026, 15:05)
+
+> « Lorsqu'on a donné les images, ce n'était pas pour recréer des images statiques dans les cockpits, mais de créer les cockpits interactifs avec les mêmes boutons, les mêmes apparences. Tous les appareils, tous les boutons devraient être interactifs. »
+
+Règle : un bouton visible est un bouton réel. Il se touche, il bouge, il agit sur un système de la simulation quand ce système existe, et sinon il dit clairement ce qu'il ferait dans l'appareil réel. Aucun dessin de bouton sans zone active.
