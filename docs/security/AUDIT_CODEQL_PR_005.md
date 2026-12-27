@@ -59,12 +59,13 @@ Limite : le moteur d'origine reste affiché dans une page intégrée de même or
 | Cours, documents, communications, histoire, corps humain, modèles, crédits | local | tous réussis |
 | Parcours documentaire, cours, administration, crédits, démo, aéronefs, introduction, ateliers | local, navigateur | 268, 76, 51, 8, 60, 26, 20 et 19 vérifications, toutes réussies |
 | Avatar, postes, plan de vol, mobile, météo, parcours, version autonome hors ligne | local, navigateur | 21/21, réussi, 13/13 et 14/14, 20/20, 7/7, 36/36, 13/13 |
-| Personnes et objets imbriqués | local | A320, A330 et A350 réussis ; **777 : 1 échec**, voir ci-dessous |
+| Personnes et objets imbriqués | local | A320, A330 et A350 réussis ; **777 : échec intermittent**, voir ci-dessous |
 | Radio | local | **interrompu** par la limite de 15 minutes : 24 contrôles passés, aucun échec, suite non terminée |
 
-**Échecs trouvés pendant l'audit, antérieurs à lui** (vérifié sur les versions `1c0bd72` et `297bf43`) :
-- main d'un passager assis dans le dossier de devant (A320, 26E et 30B). Deux causes : au-delà de 9 m, les passagers assis gardaient la pose brute de l'animation ; un passager assis était pris pour quelqu'un qui tire une valise posée dans la cabine. Corrigé (`corps.ts`, `acces.ts`).
-- 777 : la main d'un passager qui marche effleure un dossier (2 cm, un instant, pas à chaque passage). **Non corrigé.**
+**Échecs trouvés pendant l'audit, sans lien avec lui** :
+- main d'un passager assis dans le dossier de devant (A320, 26E et 30B), déjà présent sur `1c0bd72` et `297bf43`. Deux causes : au-delà de 9 m, les passagers assis gardaient la pose brute de l'animation ; un passager assis était pris pour quelqu'un qui tire une valise posée dans la cabine. Corrigé (`corps.ts`, `acces.ts`).
+- main d'un passager qui se glisse debout dans sa rangée (A320, 3B) : une exécution de la CI sur deux échouait. Elle était écartée vers le dossier voisin, elle revient maintenant vers le corps. Quatre passages réussis de suite.
+- 777 : la main d'un passager qui marche dans l'allée effleure un dossier (0 à 4 cm, un instant, environ un passage sur deux). Ancienneté non établie. **Non corrigé** ; la CI ne teste que l'A320.
 - `e2e_front.py` : test ancien, il attend une page d'accueil refaite depuis. Hors CI, à réécrire ou à retirer avec l'accord de l'auteur.
 
 **Régression causée par l'audit, trouvée par la CI et corrigée** : la liste d'actions du nouveau pont oubliait `acad` et `qcm`. L'Académie et le QCM ne s'ouvraient plus depuis les liens des cours (de `496fd86` à `0ad7506`, jamais en production). Liste complétée ; `tests/securite.mjs` compare désormais les actions admises par l'adresse et par le pont. Liens revérifiés dans le navigateur : 23/23.
@@ -78,6 +79,7 @@ Limite : le moteur d'origine reste affiché dans une page intégrée de même or
 ## 5. Commits
 
 - `496fd86` : corrections et tests ; `1eaa3ff` : fusion du travail de l'autre session ; `7077c3e` : test d'accès.
+- `0ad7506` et les deux précédents : passagers, tests, documents ; `9fefa2a` : Académie et QCM. Sur `9fefa2a`, une exécution complète de la CI est verte, l'autre a échoué sur le passager de la rangée 3 (corrigé ensuite).
 - `6f15c2c` déposait le rapport CodeQL en fichier téléchargeable. Sur un dépôt public, ce n'était pas prudent : retiré, fichier supprimé.
 
 ## 6. Risques résiduels
