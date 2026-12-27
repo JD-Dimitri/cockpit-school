@@ -6,6 +6,16 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## AUDIT DE SÉCURITÉ, PR n° 5 — 27/12/2026
+
+- **Rapport complet** : `docs/security/AUDIT_CODEQL_PR_005.md`. CodeQL : 15 alertes → **0** sur le code de la PR.
+- **À respecter pour tout nouveau code** : HTML par `frontend/src/securite.ts` ; liens par `frontend/src/liens.ts` ; ordres au moteur par `frontend/src/legacy-ext/pont.ts` (jamais `eval`) ; dans le moteur, texte par `TXT()`, `HTM()` ou `NETN()`. Contrôlé par `tests/securite.mjs` et `tests/e2e_securite.py` (en CI).
+- **Décision de l'auteur, 14:27** : passage du dépôt en privé **reporté après stabilisation** (il l'avait demandé à 14:00). Vérifications : `docs/ci/BILAN_PASSAGE_PRIVE.md`.
+- **Décision attendue** : optimisation de la CI (`docs/ci/PROPOSITION_OPTIMISATION_CI.md`, rien n'est activé) ; fusion de la PR n° 5.
+- **Personnages** : passagers assis corrigés au-delà de 9 m, et ils ne « tirent » plus la valise d'un autre (`corps.ts`, `acces.ts`).
+- **Reste** : 777, main d'un passager en marche qui effleure un dossier (2 cm, par moments) ; `e2e_front.py` périmé ; `e2e_radio` à terminer sur une machine plus rapide.
+- **Correction** : l'interface n'était pas passée en CI sur `1c0bd72` (exécution annulée). Dernière réussite complète avant l'audit : `6ab9361`.
+
 ## PASSATION — 27/12/2026, 14:35 (Europe/Paris) — À LIRE EN PREMIER
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school (public). **Branche** : `pro/fondations-pedagogie`. **Dernier commit** : `git log -1`.
