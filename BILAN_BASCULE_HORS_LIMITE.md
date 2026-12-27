@@ -6,7 +6,53 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
-## PASSATION — 27/12/2026, 12:55 (Europe/Paris) — À LIRE EN PREMIER
+## PASSATION — 27/12/2026, 14:35 (Europe/Paris) — À LIRE EN PREMIER
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school (public). **Branche** : `pro/fondations-pedagogie`. **Dernier commit** : `git log -1`.
+- **Bascule** demandée par l'auteur vers un autre compte. REINIT. = non communiquée. Une autre session pousse aussi sur cette branche : `git fetch` avant tout.
+- **CI** du présent commit : non lue.
+
+### Décisions de l'auteur aujourd'hui
+- 14:06 : toute correction vaut pour tous les parcours et tous les aéronefs.
+- 14:10 : **modèles des parcours historiques validés** ; ensuite, les monter au niveau du 777 avec des sources publiques.
+- 14:10 : des personnages aux commandes dans tous les aéronefs, jamais un avion vide.
+- 14:30 : **tous les aéroports, même méthode que le 777** (`docs/pro/directives/GO_AEROPORTS_METHODE_777.md`). Remplace la consigne du 26/12 de ne pas toucher aux aéroports. **C'est la prochaine tâche.**
+
+### Réalisé dans ce lot
+- **Postes Cessna 172, H125, R44, S-76** (`helicos.ts`) repris d'après les photos de l'auteur : planche arrondie, casquette, cerclages en relief, bandeau bois, écrans superposés, housses, tôle rivetée. Vus à l'image. **À valider par l'auteur.**
+- **Pilotes** (`pilotes.ts`, `helicos.ts`) : mains sur le cyclique et le collectif ; elles entraient dans la cuisse. Cessna : volants rapprochés, **pas revu à l'image**.
+- **Passagers** (`corps.ts`) : bras écartés du corps, vu sur le 777 ; bras croisés remplacés par des mains jointes.
+- **Train et phare de roue** (`exterieur3d.ts`) : rentré et éteint dès l'arrivée en croisière ; train vu sur le 777.
+- **Affaires du 777** (`sieges.ts`) : fauteuils à coque, écran fixé, plaques de classe, vus ; bras d'écran des premiers rangs refait, pas revu.
+- **Learjet** (`learjet.ts`, `hublots.ts`) : escalier rentré, panneaux gris hors du fuselage supprimés. Vu.
+- **Rafale** (`humains.ts`) : pilotes chargés dès l'ouverture du simulateur ; ils apparaissaient trop tard.
+- **Porte-avions** (`porteavions.ts`) : plus personne sur la piste oblique. **Pas revu à l'image.**
+
+- **Titres des pages de lecture** (`styles.css`, fin de fichier), demande de 14:38 : en apparence 2, l'encre de la page remplace le métal clair, plus un filet rouge ; « DOCUMENTAIRE » ne déborde plus. Vu à l'image sur fond sombre et clair.
+
+### Tests
+- Vérification des types : réussie. Titres : 16 pages × 4 apparences, contraste d'au moins 4,5 partout (contrôle ponctuel, non versionné).
+- `e2e_pilotes_visibles` : c172, h125, r44, rafale réussis ; **s76 en échec, les pilotes ne se voient pas de côté de l'extérieur. À corriger en premier.** A320, A330, A350, 777 et Learjet non contrôlés sur le code final (A320 et C172 réussis juste avant).
+- `e2e_bras_passagers` : 777 réussi ; A320 : aucun bras mesuré dans le délai, **donc pas de résultat**, à relancer.
+- `e2e_vols` : interrompu, à relancer.
+- `e2e_meteo3d` : 7/9. Lancé avant ce lot, interrompu dans son analyse : échec « gouttes en vol » (2,3 m/s sur la vitre) **à examiner** ; le second échec n'a pas été relevé.
+- **À relancer** : `e2e_meteo3d`, `e2e_ombres`, `e2e_poste777`, `e2e_imbrication a350`, `e2e_cabine3d`, `e2e_assis`, `e2e_jambes`.
+
+### Reste à faire, dans l'ordre
+1. **Aéroports, méthode du 777.** Base existante : `frontend/src/legacy-ext/aeroportreel.ts` et `frontend/assets/osm/aeroports.json` (contours OpenStreetMap de LFPG, KJFK, FMEE, LFPO, LFPN, LFRJ, KJRB). Sans bâtiments réels : LaGuardia, Gander et les escales du Learjet. Commencer par les captures de départ de chaque aéroport et le registre des sources ; rien n'est commencé.
+2. Poste du Learjet 60 d'après photos (`ligne('lj60')` dans `helicos.ts`).
+3. A320 : cloison avant, trappes de train, registre des sources ; finition A350, A330neo, Rafale.
+4. Contrôle des pilotes sur les dix appareils ; captures du Rafale au décollage (3e vue) et à l'appontage.
+5. Téléphone : en cabine, bulles, radio et boutons cachent la vue (constaté sur la v32).
+6. Parcours historiques au niveau du 777, puis Concorde et U-2S pilotables ; vie à bord ; traductions.
+
+### Décisions attendues
+- Validation à l'œil des postes repris et de la cabine du 777. Purge des 60 Mo : attendre son signal.
+
+### JP
+Lot du jour : ████████░░ 80 % [ESTIMÉ]. JPGLOB : ███████░░░ environ 65 % [ESTIMÉ], abaissé par la nouvelle demande sur les aéroports.
+
+## PASSATION — 27/12/2026, 12:55 (Europe/Paris) (passation précédente)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school (public). **Branche** : `pro/fondations-pedagogie`. **Dernier commit** : `git log -1` (celui de cette passation). **État Git** : tout est enregistré et poussé ; aucune fusion dans `main`, aucun déploiement.
 - **Compte** : Claude, proche de la limite d'utilisation (dit par l'auteur à 12:51). Statut à la reprise : À VÉRIFIER. REINIT. = non communiquée.
@@ -83,10 +129,7 @@ Directives complètes : `docs/pro/directives/` (GO_GLOBAL_AVIATION_UNIVERSE, GO_
 - **Fait** : site découpé (`frontend/build.mjs`, `src/paresse.tsx`) ; accueil 19,8 Mo → 0,43 Mo de code ; une seule langue à la fois ; modèles 3D et images en fichiers ; version autonome gardée (`dist-seul/` → `tools/standalone.py`) ; ZIP (`tools/paquet.py`) ; dépôt des deux dans GitHub Actions ; test `tests/e2e_decoupage.py` ; `.devcontainer/`, `.vscode/`.
 - **Limite** : le code des postes de tous les appareils reste dans le morceau « Simulator » (1,3 Mo compressé) ; seuls les modèles `.glb` des postes sont pris un appareil à la fois.
 - **À faire, dans l'ordre** : 1. traduction totale (en, de, it, es, ja, ar ; titres, onglets, images, documents) ; 2. anatomie détaillée et vue éclatée (accord attendu sur le crédit BodyParts3D, CC BY 4.0) ; 3. postes d'après les images de l'auteur ; 4. Concorde, U-2, équipages ; 5. revue de code, audit de sécurité, SEO, connexion / élève / admin, bouton et page de maintenance.
-- **Décision (auteur, 27/12/2026 14:00)** : passer le dépôt en **privé** (remplace le « non » de 12:37). État réel : à lire dans GitHub.
-- **Constaté le 27/12** : 0 fork, 0 étoile, aucun déploiement, aucune version publiée, pas de licence. En privé : CodeQL s'arrête (offre gratuite), 2 000 minutes d'Actions par mois ; mesuré : 1 175 minutes en 9 jours. **Alléger la CI est donc prioritaire** (tests rapides à chaque envoi, ciblés selon les fichiers, complets aux jalons, lourds sur PC) ; plan à proposer à l'auteur avant de le mettre en place.
-- **Crédits** : registre unique `frontend/src/credits.json`, page `#/credits`, `tools/credits.py`, `tests/credits.mjs`. Crédit BodyParts3D **accepté** (27/12, 13:11). À régler avant une vente : données FlightGear (GPL) dans `legacy/`, capture Flightradar24 dans `etudes/N722BD.html`, origine des vidéos d'accueil et des illustrations.
-- **Démonstration publique** : liste blanche de pages dans `frontend/build.mjs`, contrôle `tests/perimetre_demo.mjs`.
+- **Décision prise (auteur, 27/12/2026 12:37)** : le dépôt GitHub **reste public** ; ne pas changer sa visibilité. Conséquence connue : cours et moteur y sont lisibles par tous.
 
 ## File d'attente du 27/12/2026, 07:48 → 07:57 (demandes de l'auteur)
 

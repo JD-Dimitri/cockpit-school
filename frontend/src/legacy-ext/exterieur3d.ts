@@ -107,6 +107,10 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
       for (i = 0; i < NY; i++) for (j = 0; j < NZ; j++) { var k = i * (NZ + 1) + j; if (s > 0) I.push(k, k + NZ + 1, k + 1, k + 1, k + NZ + 1, k + NZ + 2); else I.push(k, k + 1, k + NZ + 1, k + 1, k + NZ + 2, k + NZ + 1); } var G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); o.geometry.dispose(); o.geometry = G; o.position.set(0, 0, 0); o.visible = true; o.material = o.material.clone(); o.material.side = T.DoubleSide; o.material.color.set(0xe9ecef);
       var B = [], add = function(i, j){ var k = (i * (NZ + 1) + j) * 3; B.push(new T.Vector3(P[k] + s * 0.006, P[k + 1], P[k + 2])); }; for (i = 0; i <= NY; i++) add(i, 0); for (j = 1; j <= NZ; j++) add(NY, j); for (i = NY - 1; i >= 0; i--) add(i, NZ); for (j = NZ - 1; j >= 0; j--) add(0, j); o.add(new T.Line(new T.BufferGeometry().setFromPoints(B), new T.LineBasicMaterial({ color: 0x4a5560 }))); }); }
   function gear(dt){ var u = MODEL.userData; if (!u.gear) return; var want = (S.onGround || S.gear !== false) ? 1 : 0;
+    /* 27/12/2026 (auteur : « la roue ne doit pas sortir en vol ») : arrivée directe en vol (étape choisie, croisière) = train déjà rentré, sans voir le repli ; au-dessus de 10 000 ft, un train resté sorti après un saut est rentré */
+    var zt = S.alt || 0, saute = X.gearM !== MODEL || Math.abs(zt - (X.gearZ == null ? zt : X.gearZ)) > 60 + dt * 150; X.gearM = MODEL; X.gearZ = zt;
+    if (saute && !S.onGround && zt > 3050 && A.gearRetract !== false && ACK !== 'c172' && A.kind === 'fw' && S.gear !== false) { S.gear = false; want = 0; try { pedSync(); } catch (e) {} }
+    if (saute && !S.onGround) X.gearP = want; if (saute && !S.onGround && zt > 3050 && SYS.landL === 'ON') SYS.landL = 'OFF';
     X.gearP += Math.max(-dt / 8, Math.min(dt / 8, want - X.gearP)); if (S.onGround) X.gearP = 1;
     /* 27/12/2026 : le train montait d'un bloc et s'écrasait ; les roues dépassaient au-dessus des ailes. Chaque jambe pivote maintenant autour de son attache :
        les jambes principales vers le fuselage, la jambe avant vers l'avant [SIMPLIFIÉ : sens réel sur les avions de ligne ; les trappes ne sont pas dessinées]. */
@@ -132,7 +136,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
     var L = MODEL.userData.L; if (!L) return; var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0, nt = night > 0.3;
     var t = (performance.now() / 1000) % 1.2, air = !S.onGround;
     var nav = SYS.navLt === true || (typeof SYS.navLt === 'string' && SYS.navLt !== 'OFF'), strobe = SYS.strobe === 'ON' || (SYS.strobe === 'AUTO' && air) || SYS.strobe === true || (A.kind === 'rw' && SYS.beacon);
-    var land = SYS.landL === 'ON' || SYS.nose === 'T.O';
+    var land = (SYS.landL === 'ON' || SYS.nose === 'T.O') && (!MODEL.userData.gear || X.gearP > 0.9);   /* le phare de roue avant s'éteint train rentré */
     if (!nt) {                                        // de jour : allumés aussi, plus petits (le soleil les écrase)
       [['port', nav], ['stbd', nav], ['tail', nav]].forEach(function(q){ if (L[q[0]]) L[q[0]].visible = q[1]; });
       if (L.bcn) L.bcn.visible = !!SYS.beacon && t < 0.15; if (L.bcn2) L.bcn2.visible = !!SYS.beacon && t < 0.15;
