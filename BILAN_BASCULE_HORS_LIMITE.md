@@ -9,7 +9,7 @@
 ## Bilan du 26 au 27/12/2026, 23:48 → 01:30 (Europe/Paris) — LISTE DU SIMULATEUR RANGÉE PAR AÉRONEF
 
 - **Demande de l'auteur** (23:48, 23:49) : au début du simulateur, tout regrouper par aéronef et non plus plusieurs aéronefs dans un même parcours ; listes déployables au clic.
-- **Fait** (`legacy-ext/aeronefs.ts`) : dix lignes repliées. Dans chacune : Vol pédagogique, Vol automatique, Vol libre, Scénarios et urgences, Aller à une étape, Fiche. Une seule ligne ouverte à la fois. Heure de départ et météo dans une ligne à part, au-dessus. Les anciennes rubriques sont cachées, pas supprimées : leurs boutons lancent toujours les vols.
+- **Fait** (`legacy-ext/aeronefs.ts`) : dix lignes repliées. Dans chacune : Fiche de l'appareil (première ligne, demande de 01:04), Vol pédagogique, Vol automatique, Vol libre, Scénarios et urgences, Aller à une étape. Une seule ligne ouverte à la fois. Heure de départ et météo dans une ligne à part, au-dessus. Les anciennes rubriques sont cachées, pas supprimées : leurs boutons lancent toujours les vols.
 - **Règle du moteur** : seuls les parcours complets et le Rafale ont des étapes guidées et un mode automatique. Les autres trajets sont donc rangés en vol libre seulement.
 - **Doublons retirés** : les cartes sc-… lançaient les mêmes scénarios que la liste avec bilan ; un seul bouton par scénario et par aéronef.
 - **Corrigé** : les raccourcis sc-… ne démarraient plus (`introduction.ts` écrasait leur lancement, « MI.start is not a function »).
