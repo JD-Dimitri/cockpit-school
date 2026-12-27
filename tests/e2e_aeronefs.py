@@ -26,6 +26,7 @@ with sync_playwright() as p:
           Object.keys(MISSIONS).forEach(k=>{const x=MISSIONS[k];if(!/^sc-/.test(k)&&!x.soon&&!x.link&&!x.retire&&!A.querySelector('[data-mi="'+k+'"]'))m.push(k)}); SCNS.forEach(x=>{if(!H(x.ac,'[data-scn="'+x.id+'"]'))m.push('scn '+x.id)});
           Object.keys(MISSIONS).filter(k=>MISSIONS[k].full&&MISSIONS[k].ac).forEach(k=>['guide','auto'].forEach(o=>{if(!H(MISSIONS[k].ac,'[data-mi="'+k+'"][data-mode='+o+']'))m.push(k+' '+o)}));return m}"""); t(not r, f'{l} : aucun vol ni scénario perdu', r)
         r = E("()=>[...document.querySelectorAll('#ps-aero .tr')].map(x=>x.textContent).filter(x=>/undefined|^[—·]|^\\s*$/.test(x))"); t(not r, f'{l} : intitulés propres', r)
+        r = E("()=>[...document.querySelectorAll('#ps-aero .dd')].every(d=>d.firstElementChild.matches('[data-fiche]'))"); t(r, f'{l} : la fiche de l\'appareil est la première ligne de chaque aéronef')
         mal = []
         for k in E("()=>[...document.querySelectorAll('#ps-aero .av')].map(d=>d.dataset.k)"):
             f.locator(f'#ps-aero .av[data-k={k}]>summary').click(); g.wait_for_timeout(120)
@@ -35,6 +36,7 @@ with sync_playwright() as p:
                 if r != [1, 1, True, True, True, True]: mal.append((k, q, r))
         t(not mal, f'{l} : chaque ligne s\'ouvre au clic, une seule à la fois, boutons assez grands, rien ne déborde', mal)
         if CAP: f.locator('#ps-aero .av[data-k=b777]>summary').click(); f.locator('#ps-aero .av[data-k=b777] [data-g=guide]>summary').click(); g.wait_for_timeout(500); g.screenshot(path=f'{CAP}/aeronefs_{l}.png')
+        f.locator('#ps-aero .av[data-k=a320]>summary').click(); f.locator('#ps-aero .av[data-k=a320] [data-fiche]').click(); g.wait_for_timeout(500); t('A320' in f.inner_text('#ps-fiche h2'), f'{l} : la fiche s\'ouvre'); f.click('#ps-fiche [data-x]')
         f.locator('#ps-regl>summary').click(); g.wait_for_timeout(300); f.locator('#ps-regl [data-tm]').nth(1).click(); g.wait_for_timeout(900); t(E("()=>document.querySelector('#ps-regl summary small').textContent===document.querySelector('#c-tm .on b').textContent&&!!document.querySelector('#ps-regl #ps-wxb')"), f'{l} : heure de départ choisie et affichée, météo au même endroit'); t(not er, f'{l} : aucune erreur', er); c.close()
     for k, q, s, veut in (('b777', 'guide', '[data-mi=full-777-af-ret]', ['b777', 'full-777-af-ret', True, False]), ('a330', 'auto', '[data-mi=full-330-ret]', ['a330', 'full-330-ret', True, True]), ('a320', 'free', '[data-mi=jfk-yqx]', ['a320', 'jfk-yqx', False, False]), ('rafale', 'guide', '[data-mi=rafale-pa-pa]', ['rafale', 'rafale-pa-pa', True, False]), ('s76', 'guide', '[data-mi=full-rw]', ['s76', 'full-rw', True, False]), ('c172', 'scn', '[data-scn]', None)):
         c, g, f, er = ouvrir(b, 390, 844); f.locator(f'#ps-aero .av[data-k={k}]>summary').tap(); f.locator(f'#ps-aero .av[data-k={k}] [data-g={q}]>summary').tap(); g.wait_for_timeout(300); f.locator(f'#ps-aero .av[data-k={k}] [data-g={q}] {s}').first.tap(); r = None
