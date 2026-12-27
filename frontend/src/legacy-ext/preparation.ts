@@ -13,7 +13,7 @@
  *  l'élève, au même rythme. */
 export const PREP_EXT = String.raw`(function(){
 /* « Dans l'ordre réel » reprend le dossier du parcours choisi (26/12/2026 13:48) : seules les valeurs écrites dans ce dossier partent ; les autres sont marquées absentes par la page du cours */
-function dossierOrdre(){ try { var c = DOCS.ctx(), L = c.L || {}, G = function(k){ try { var g = DOCS.D[k].gen(c); return String(g.txt || g.html || (typeof g === 'string' ? g : JSON.stringify(g))).replace(/<[^>]+>/g, ' '); } catch (e) { return ''; } }, v = { vol: c.flt, de: c.dep, a: c.dest, alt: c.altn }, T = function(x){ return x > 0 ? (x / 1000).toFixed(x < 10000 ? 2 : 1) : ''; }, o = G('ofp'), m;
+function dossierOrdre(){ try { var c = DOCS.ctx(), L = c.L || {}, G = function(k){ try { var g = DOCS.D[k].gen(c); return TXT(String(g.txt || g.html || (typeof g === 'string' ? g : JSON.stringify(g))).replace(/</g, ' <')); } catch (e) { return ''; } }, v = { vol: c.flt, de: c.dep, a: c.dest, alt: c.altn }, T = function(x){ return x > 0 ? (x / 1000).toFixed(x < 10000 ? 2 : 1) : ''; }, o = G('ofp'), m;
   v.zfw = T(L.zfw); v.tow = T(L.tow); v.bloc = T(L.block); if (L.cg > 0) v.cg = L.cg.toFixed(1); else v.cg = L.cgOK ? 'dans la zone' : ''; ['v1', 'vr', 'v2', 'vapp'].forEach(function(k){ if (L[k] > 0) v[k] = String(L[k]); }); if (L.trim) v.ths = String(L.trim);
   if ((m = /NIVEAU (FL\d+)/.exec(o)) || (m = /ALTITUDE ([\d ]+ft)/.exec(o))) v.fl = m[1]; if ((m = /MACH 0?(\.\d+)/.exec(o))) v.mach = m[1];
   var N = o.match(/([A-Z0-9]{4}) \(([^)]*(?:\([^)]*\))?[^)]*)\)/g) || []; [['deN', 0], ['aN', 1]].forEach(function(q){ var x = N[q[1]] && /\((.*)\)$/.exec(N[q[1]]); if (x) v[q[0]] = x[1]; });
@@ -100,7 +100,7 @@ function T(){
           ['clr', 'Altitude initiale de la clairance de départ du simulateur (ft)', fw ? 5000 : 1500, 0, 'La clairance IFR du simulateur : « climb and maintain 5000 feet » (avions) ; montée initiale vers 1 500 ft pour les hélicoptères.']] }]
   ];
 }
-function phasesTxt(){ try { var out = [], seen = {}; (GD.steps || []).forEach(function(s, i){ if (!seen[s.ph]) { seen[s.ph] = 1; out.push('▸ ' + s.ph); } out.push('   ' + (i + 1) + '. ' + String(s.t || '').replace(/<[^>]+>/g, '')); }); return out.join('\n'); } catch (e) { return ''; } }
+function phasesTxt(){ try { var out = [], seen = {}; (GD.steps || []).forEach(function(s, i){ if (!seen[s.ph]) { seen[s.ph] = 1; out.push('▸ ' + s.ph); } out.push('   ' + (i + 1) + '. ' + TXT(s.t || '')); }); return out.join('\n'); } catch (e) { return ''; } }
 
 /* ---------- vérification d'une réponse ---------- */
 function check(q, v){ var tgt = q[2], tol = q[3];

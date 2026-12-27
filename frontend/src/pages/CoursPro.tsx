@@ -5,7 +5,7 @@
 import { CalcPanel } from '../components/CalcPanel';
 import { MatieresOnglets } from '../components/CoursOnglets';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import DOMPurify from 'dompurify';
+import { propre } from '../securite';
 import { useUser } from '../auth';
 import type { ProBlock, ProChapter, ProCourse } from '../cours/pro/types';
 import { PREPARATOIRE } from '../cours/pro/preparatoire';
@@ -29,7 +29,7 @@ for (const c of Object.values(PRO)) c.chapters.forEach((ch, i) => { CHAP[ch.id] 
 export const lien = (id: string) => `#/cours/${CHAP[id].c.id}/${id}`;
 /** Titre traduit s'il a une clé (c.<id>), sinon celui du chapitre. */
 export const titre = (ch: ProChapter) => (has('c.' + ch.id) ? t('c.' + ch.id) : ch.title);
-const md = (s: string) => DOMPurify.sanitize(s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])_(.+?)_(?=[\s).,;]|$)/g, '$1<i>$2</i>'));
+const md = (s: string) => propre(s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])_(.+?)_(?=[\s).,;]|$)/g, '$1<i>$2</i>'));
 /** memo : React 19 réécrit innerHTML à chaque dessin, ce qui effacerait les notions soulignées. */
 const H = memo(({ s }: { s: string }) => <span className="gm" dangerouslySetInnerHTML={{ __html: md(s) }} />);
 

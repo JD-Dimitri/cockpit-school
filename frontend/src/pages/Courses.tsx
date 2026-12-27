@@ -21,7 +21,7 @@ import { GEOLOGIE } from '../cours/geologie';
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
 import type React from 'react';
-import DOMPurify from 'dompurify';
+import { htmlPropre } from '../securite';
 import { type Quiz } from '../data';
 import { useCourses, allParts } from '../courses';
 import { apiAvailable } from '../auth';
@@ -52,7 +52,7 @@ function courseAction(e: React.MouseEvent<HTMLDivElement>) {
 }
 
 /** Le contenu des cours est du HTML rédigé dans le projet ; il est tout de même nettoyé avant affichage. */
-const safe = (h: string) => ({ __html: DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) });
+const safe = (h: string) => htmlPropre(h);
 
 function QuizBlock({ quiz }: { quiz: Quiz[] }) {
   const [ans, setAns] = useState<Record<number, number>>({});

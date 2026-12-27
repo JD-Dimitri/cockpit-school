@@ -141,7 +141,7 @@ DATA = json.loads((ROOT / 'data/aircraft.json').read_text(encoding='utf-8'))
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     pg = b.new_page()
-    pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
+    pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
     pg.route('https://aviationweather.gov/**', lambda r: r.abort())
     pg.route('https://legacy.local/', lambda r: r.fulfill(body=LEGACY, content_type='text/html'))

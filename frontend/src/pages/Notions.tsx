@@ -2,6 +2,7 @@
 // la demande d'éclaircissement. Lu sur l'appareil (localStorage « cs-compris », écrit par le simulateur). Aucune note.
 import { useEffect, useState } from 'react';
 import { lireMarques, marquer } from '../cours/revoir';
+import { pageSure } from '../liens';
 
 type Etape = { v: 0 | 1; t: string; ph: string; date: string };
 type Parcours = { n: string; etapes: Record<string, Etape> };
@@ -31,8 +32,8 @@ export function Notions() {
       <p className="lead">Ici arrive tout ce que tu as marqué « Pas compris », dans les cours et dans les parcours. Ce rapport est pour toi seul : aucune note.</p>
       <p><b>{non.length + lignes.length} point{non.length + lignes.length > 1 ? 's' : ''} à revoir</b>, {oui + compris} compris. {non.length + lignes.length > 0 && <button type="button" className="noprint nt-imp" onClick={() => window.print()}>Imprimer ou enregistrer en PDF</button>}</p>
       <h2>Dans les cours</h2>{!non.length && <p>Rien à revoir. Au bas de chaque chapitre, deux boutons : « Compris » et « Pas compris ».</p>}
-      {G.map((g) => <section key={g}><h3>{g} ({non.filter(([, m]) => m.g === g).length})</h3><ul className="nt-list">{non.filter(([, m]) => m.g === g).map(([k, m]) => <li key={k}><a href={m.h}><b>{m.t}</b></a> <small>marqué le {new Date(m.date).toLocaleDateString('fr-FR')}</small> <button type="button" className="lnk noprint" onClick={() => marquer(k, { v: 1, t: m.t, g: m.g, h: m.h })}>✓ C'est compris maintenant</button></li>)}</ul></section>)}
-      {oui > 0 && <details className="nt-oui"><summary>Ce que tu as compris dans les cours ({oui})</summary><ul>{Object.entries(M).filter(([, m]) => m.v === 1).map(([k, m]) => <li key={k}><a href={m.h}>{m.t}</a> <small>{m.g}</small></li>)}</ul></details>}
+      {G.map((g) => <section key={g}><h3>{g} ({non.filter(([, m]) => m.g === g).length})</h3><ul className="nt-list">{non.filter(([, m]) => m.g === g).map(([k, m]) => <li key={k}><a href={pageSure(m.h, "#/cours")}><b>{m.t}</b></a> <small>marqué le {new Date(m.date).toLocaleDateString('fr-FR')}</small> <button type="button" className="lnk noprint" onClick={() => marquer(k, { v: 1, t: m.t, g: m.g, h: m.h })}>✓ C'est compris maintenant</button></li>)}</ul></section>)}
+      {oui > 0 && <details className="nt-oui"><summary>Ce que tu as compris dans les cours ({oui})</summary><ul>{Object.entries(M).filter(([, m]) => m.v === 1).map(([k, m]) => <li key={k}><a href={pageSure(m.h, "#/cours")}>{m.t}</a> <small>{m.g}</small></li>)}</ul></details>}
       <h2>Dans les parcours</h2>
       {!lignes.length && <p>Rien à revoir pour l'instant. Dans un parcours, chaque étape propose « Compris » ou « Pas compris ».</p>}
       <ol className="nt-list">

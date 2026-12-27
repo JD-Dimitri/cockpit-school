@@ -10,13 +10,13 @@ import { ANATOMIE, EXTREME } from '../cours/corpsHumain';
 import { GEOLOGIE } from '../cours/geologie';
 import { GROUPS, PHASES } from '../modules/calc-convert/lib/aviation';
 import { CHAP, lien as lienPro, titre } from './CoursPro';
-import { PARCOURS, PLAN, REPERES, adresse, adresseSim, etape, garderChoix, lieuDe, lireChoix, phaseVers, reperesDe, type Choix, type Etape, type Lien } from '../cours/plan/plan';
+import { PARCOURS, PLAN, REPERES, adresse, adresseSim, choixSur, etape, garderChoix, lieuDe, lireChoix, phaseVers, reperesDe, type Choix, type Etape, type Lien } from '../cours/plan/plan';
 
 export function useChoix(): Choix { const [c, set] = useState(lireChoix); useEffect(() => { const f = () => set(lireChoix()); window.addEventListener('cs-choix', f); return () => window.removeEventListener('cs-choix', f); }, []); return c; }
 export function ChoixVol({ court }: { court?: boolean }) {
   const c = useChoix();
-  return <div className={'pv-choix' + (court ? ' court' : '')}><label>Appareil<select value={c.ac} onChange={(e) => garderChoix({ ac: e.target.value, mi: PARCOURS[e.target.value][0][0] })}>{Object.keys(PARCOURS).map((a) => <option key={a} value={a}>{AC[a].n}</option>)}</select></label>
-    <label>Parcours<select value={c.mi} onChange={(e) => garderChoix({ ...c, mi: e.target.value })}>{PARCOURS[c.ac].map(([m, n]) => <option key={m} value={m}>{n}</option>)}</select></label></div>;
+  return <div className={'pv-choix' + (court ? ' court' : '')}><label>Appareil<select value={c.ac} onChange={(e) => garderChoix(choixSur(e.target.value, null))}>{Object.keys(PARCOURS).map((a) => <option key={a} value={a}>{AC[a].n}</option>)}</select></label>
+    <label>Parcours<select value={c.mi} onChange={(e) => garderChoix(choixSur(c.ac, e.target.value))}>{PARCOURS[c.ac].map(([m, n]) => <option key={m} value={m}>{n}</option>)}</select></label></div>;
 }
 /** Le bouton : ouvre le parcours choisi, directement à l'étape. */
 export function EnSimulation({ k, petit, ac }: { k: string; petit?: boolean; ac?: string }) {

@@ -155,7 +155,7 @@ window.__PS_CALC__ = function(){
   try { parent.postMessage({ type: 'ps-calc-open', variant: auto ? 'cours' : 'simulateur' }, '*'); } catch (e) {}
 };
 window.addEventListener('message', function(e){
-  if (!e.data || e.data.type !== 'ps-calc-closed') return;
+  if (e.source !== window.parent || !e.data || e.data.type !== 'ps-calc-closed') return;
   if (CALCP) { CALCP = false; try { if (paused) { var bp = document.getElementById('b-pause'); if (bp) bp.click(); } } catch (x) {} }
 });
 /* Fin du parcours (20/11 23:21) : une fois les dernières procédures faites (« Terminer »), tous les écrans se referment :

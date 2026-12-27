@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { auth, useUser } from '../auth';
 import { CoursDev } from './CoursDev';
+import { htmlPropre } from '../securite';
 
 /**
  * Admin → Documentation (demande de l'auteur, 24/12/2026 19:01 : « intégrer les cours du développeur dans Documentation dans Admin et garder
@@ -58,7 +59,7 @@ export function Documentation({ vue, cible }: { vue?: string; cible?: string }) 
       <Onglets />
       <p className="crumb">Admin · Documentation</p>
       <h1>{doc.title}</h1>
-      <article className="body" dangerouslySetInnerHTML={{ __html: doc.html }} />
+      <article className="body" dangerouslySetInnerHTML={htmlPropre(doc.html)} />
     </section>
   );
 }

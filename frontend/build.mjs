@@ -45,6 +45,10 @@ if (!demo) try { execFileSync(process.execPath, [resolve(here, '../tools/learjet
 const pj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'pdfjs-dist/build');
 mkdirSync(resolve(out, 'vendor/pdfjs'), { recursive: true });
 for (const f of ['pdf', 'pdf.worker']) cpSync(resolve(pj, f + '.min.mjs'), resolve(out, 'vendor/pdfjs', f + '.min.js'));
+// three.js r128 servi par le site (27/12/2026, audit de sécurité) : plus aucun script venu d'un autre serveur au lancement du simulateur
+const tj = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), 'three');
+mkdirSync(resolve(out, 'vendor/three'), { recursive: true });
+cpSync(resolve(tj, 'build/three.min.js'), resolve(out, 'vendor/three/three.min.js')); cpSync(resolve(tj, 'examples/js/controls/OrbitControls.js'), resolve(out, 'vendor/three/OrbitControls.js')); cpSync(resolve(tj, 'LICENSE'), resolve(out, 'vendor/three/LICENSE.txt'));
 // AVATAR DE L'ÉLÈVE : repérage du visage sur l'appareil (@vladmandic/face-api, MIT) : bibliothèque et deux petits modèles, chargés seulement si l'élève choisit une photo
 const fa = resolve(process.env.NODE_DIRS || resolve(here, 'node_modules'), '@vladmandic/face-api');
 mkdirSync(resolve(out, 'vendor/visage'), { recursive: true });

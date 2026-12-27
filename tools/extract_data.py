@@ -92,7 +92,7 @@ def main():
         pg = b.new_page()
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
+        pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
         pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
         pg.route('https://legacy.local/', lambda r: r.fulfill(body=html, content_type='text/html'))
         pg.goto('https://legacy.local/')

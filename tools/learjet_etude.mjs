@@ -48,7 +48,7 @@ const inj = `<!-- LEARJET ÉTUDE PRO : couche COCKPIT SCHOOL (tools/learjet_etud
 `;
 // Accès en lecture aux contrôles d'orbite de l'étude (sans modifier son code) : on note chaque instance créée
 // d'OrbitControls et la scène passée au rendu. Indispensable aux vues avant / arrière / gauche / droite / dessous.
-const ORB = '<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>';
+const ORB = '<script src="../vendor/three/OrbitControls.js"></script>';
 const hook = `<script>(function(){ var O = THREE.OrbitControls; if (!O) return; window.__LJ_CTRLS = []; THREE.OrbitControls = class extends O { constructor(c, d){ super(c, d); window.__LJ_CTRLS.push(this); } }; })();</script>`;
 if (!html.includes(ORB)) throw new Error('balise OrbitControls introuvable');
 html = html.replace(ORB, ORB + hook);

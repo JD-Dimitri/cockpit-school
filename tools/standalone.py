@@ -15,7 +15,8 @@ import re, base64, gzip, json, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
 SEUL = ROOT / 'frontend/dist-seul'      # même code en un seul fichier (le site, lui, est découpé en morceaux)
-CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>'
+TROIS, ORBITE = '<script src="../vendor/three/three.min.js"></script>', '<script src="../vendor/three/OrbitControls.js"></script>'      # études
 
 if len(sys.argv) < 2 or sys.argv[1].startswith('-'):
     print(__doc__); sys.exit(0 if '--help' in sys.argv else 2)      # sans nom de sortie : l'aide, jamais un fichier nommé « --help »
@@ -46,12 +47,12 @@ def main():
     legacy = legacy.replace(CDN_TAG, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
 
     # études publiées à part (frontend/etudes) : intégrées au fichier ; ouvertes par frontend/src/legacy-ext/etudes.ts (pas de serveur)
-    # three.js r128 et OrbitControls 0.128.0 des CDN remplacés par les mêmes versions locales : l'étude s'ouvre aussi hors ligne
+    # three.js r128 et OrbitControls 0.128.0 (servis par le site) intégrés au fichier : l'étude s'ouvre aussi hors ligne
     orbit = three.parent.parent / 'examples/js/controls/OrbitControls.js'
     def etude(f):
-        t = f.read_text(encoding='utf-8').replace(CDN_TAG, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
+        t = f.read_text(encoding='utf-8').replace(TROIS, '<script>' + three.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
         if orbit.exists():
-            t = t.replace('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>', '<script>' + orbit.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
+            t = t.replace(ORBITE, '<script>' + orbit.read_text(encoding='utf-8').replace('</script', '<\\/script') + '</script>')
         # polices Google retirées (hors ligne, la feuille distante bloquait l'écriture de la page) : polices de repli du document
         t = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts\.(?:googleapis|gstatic)\.com[^>]*>\n?', '', t)
         return base64.b64encode(t.encode('utf-8')).decode()

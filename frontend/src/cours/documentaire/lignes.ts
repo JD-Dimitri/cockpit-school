@@ -146,7 +146,7 @@ const R: Record<string, Regle[]> = {
     [/^WINTEM/, 'Vents et températures au niveau du vol.'],
   ],
   sid: [
-    [/^SID (\S+) (\S+) \(schéma\) : (.+)/, (m) => `Départ de ${m[1]}, piste ${m[2]}. ${/pente minimale ([\d,]+) %/.test(m[3]) ? `Pente minimale ${m[3].match(/pente minimale ([\d,]+) %/)![1]} % : monter d'au moins ${m[3].match(/pente minimale ([\d,]+) %/)![1].replace(',', ',')} m tous les 100 m. ` : 'Montée dans l\'axe jusqu\'à 1 500 pieds : on ne tourne pas plus bas. '}${/vecteurs radar/.test(m[3]) ? '« Vecteurs radar » : le contrôleur donne ensuite les caps un par un. ' : ''}${/FL060/.test(m[3]) ? 'FL060 : ne pas monter plus haut sans autorisation. ' : ''}`],
+    [/^SID (\S+) (\S+) \(schéma\) : (.+)/, (m) => `Départ de ${m[1]}, piste ${m[2]}. ${/pente minimale ([\d,]+) %/.test(m[3]) ? `Pente minimale ${m[3].match(/pente minimale ([\d,]+) %/)![1]} % : monter d'au moins ${m[3].match(/pente minimale ([\d,]+) %/)![1]} m tous les 100 m. ` : 'Montée dans l\'axe jusqu\'à 1 500 pieds : on ne tourne pas plus bas. '}${/vecteurs radar/.test(m[3]) ? '« Vecteurs radar » : le contrôleur donne ensuite les caps un par un. ' : ''}${/FL060/.test(m[3]) ? 'FL060 : ne pas monter plus haut sans autorisation. ' : ''}`],
     [/^Départ VFR (\S+).*piste (\S+),/, (m) => `Départ à vue de ${m[1]}, piste ${m[2]}. On monte, on sort par le point indiqué, on reste sous la zone des gros avions.`],
     [/^Catapultage/, 'Pas de piste de départ : l\'avion est lancé par la catapulte. Niveau public seulement, les vraies procédures ne sont pas publiées.'],
   ],

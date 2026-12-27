@@ -6,7 +6,7 @@ const CorpsExplore = paresse(() => import('../cours/ateliers/Milieu'), 'CorpsExp
 import { useEffect } from 'react';
 import { SimChapitre } from './PlanVol';
 import type React from 'react';
-import DOMPurify from 'dompurify';
+import { propre } from '../securite';
 
 export type Block =
   | { p: string }
@@ -21,7 +21,7 @@ export type Block =
 export type Chapter = { id: string; title: string; intro?: string; blocks: Block[]; exercises?: { q: string; a: string[] }[] };
 export type Course = { id: string; kicker: string; title: string; sub: string; small: string; parts: { title: string; chapters: Chapter[] }[] };
 
-const md = (s: string) => DOMPurify.sanitize(s.replace(/\[([^\]]+)\]\(((?:https:\/\/|#\/)(?:[^\s()]|\([^\s()]*\))+)\)/g, (_m, t: string, u: string) => `<a href="${u.replace(/_/g, '%5F')}"${u[0] === '#' ? '' : ' rel="noreferrer"'}>${t}</a>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>'));
+const md = (s: string) => propre(s.replace(/\[([^\]]+)\]\(((?:https:\/\/|#\/)(?:[^\s()]|\([^\s()]*\))+)\)/g, (_m, t: string, u: string) => `<a href="${u.replace(/_/g, '%5F')}"${u[0] === '#' ? '' : ' rel="noreferrer"'}>${t}</a>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>'));
 const H = ({ s }: { s: string }) => <span dangerouslySetInnerHTML={{ __html: md(s) }} />;
 
 function B({ b }: { b: Block }) {

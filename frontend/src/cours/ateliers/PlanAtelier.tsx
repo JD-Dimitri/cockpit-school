@@ -1,6 +1,7 @@
 // L'avion vu de dessus de l'Atelier des systèmes, le même modèle, en grand : chaque pièce prend la couleur et le mouvement calculés par l'atelier.
 // data/atelier-<appareil>.json est relevé par tools/ateliers/extraire.py ; rien n'est redessiné ici.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { svgPropre } from '../../securite';
 export type EtapeAt = { ph: string; t: string; v?: string; ou?: string; pt?: string[]; n?: string; h?: string; ln?: [string, string][]; say?: string[][]; p: Record<string, string>; f: [string, number, number] };
 export type Atelier = { n: string; sub: string; vb: string; svg: string; noms: Record<string, string>; coul: Record<string, string>; leg: Record<string, string>; st: EtapeAt[] };
 export const court = (n: string) => n.split(/[(:,—]/)[0].trim();
@@ -10,8 +11,8 @@ const FOND: Record<string, [string, string]> = { park: ['#262a2e', 'Au parking']
 type Boite = [number, number, number, number];
 export function PlanAtelier({ d, etat, touche, zoom, choisir, sel, env, marge = 26, titre }: { d: Atelier; etat: Record<string, string>; touche: string[]; zoom: boolean; choisir?: (id: string) => void; sel?: string; env?: [string, number, number]; marge?: number; titre: string }) {
   const g = useRef<SVGGElement>(null), s = useRef<SVGSVGElement>(null), T = useMemo(() => d.vb.split(' ').map(Number) as Boite, [d]), [B, setB] = useState<Boite>(T), [num, setNum] = useState<{ id: string; x: number; y: number }[]>([]), cle = touche.join();
-  /* contenu : dessin de l'atelier, produit par notre propre code (aucune donnée extérieure) */
-  const html = useMemo(() => ({ __html: d.svg }), [d]);
+  /* dessin de l'atelier (data/atelier-*.json), nettoyé comme du SVG */
+  const html = useMemo(() => svgPropre(d.svg), [d]);
   useEffect(() => { g.current?.querySelectorAll<SVGElement>('[data-p]').forEach((e) => { const id = e.dataset.p!, [c, ...m] = (etat[id] || '').split(' '); e.classList.remove('on', 'flow', 'rev', 'blink', 'dim', 'st', 'spin', 'tch'); if (c) { e.classList.add('on', ...m.filter(Boolean)); e.style.setProperty('--c', d.coul[c] || c); } if (touche.includes(id) || sel === id) e.classList.add('tch'); }); }, [d, etat, cle, sel]);
   useEffect(() => { const L: { id: string; b: Boite; x: number; y: number }[] = []; for (const id of touche) { const E = [...(g.current?.querySelectorAll<SVGGraphicsElement>(`[data-p="${id}"]`) || [])]; if (!E.length) continue; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const e of E) { const b = e.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); } /* un câble ou un tuyau : le numéro se pose sur le trait, pas au milieu du vide */ const fil = E[0] instanceof SVGPathElement && E[0].classList.contains('sf') ? E[0].getPointAtLength(E[0].getTotalLength() * 0.4) : null; L.push({ id, b: [x0, y0, x1 - x0, y1 - y0], x: fil ? fil.x : x0 + (x1 - x0) / 2, y: fil ? fil.y : y0 + (y1 - y0) / 2 }); }
     setNum(L.map(({ id, x, y }) => ({ id, x, y }))); let but = T; if (zoom && L.length) { let x0 = Math.min(...L.map((q) => q.b[0])) - marge, y0 = Math.min(...L.map((q) => q.b[1])) - marge, x1 = Math.max(...L.map((q) => q.b[0] + q.b[2])) + marge, y1 = Math.max(...L.map((q) => q.b[1] + q.b[3])) + marge; const w = Math.max(x1 - x0, 110), h = Math.max(y1 - y0, 110), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; x0 = cx - w / 2; y0 = cy - h / 2; x1 = x0 + w; y1 = y0 + h; but = [x0, y0, w, h]; }

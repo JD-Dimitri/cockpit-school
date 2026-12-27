@@ -1,6 +1,7 @@
 // PLAN DE VOL DES COURS (auteur, 26/12/2026 15:50) : la table des matières suit un vol. Une seule table : l'introduction, les pages d'étape
 // et le bouton « Le faire en simulation » de chaque cours en sont tirés. tests/plan_vol.mjs refuse un cours qui n'y figure pas.
 import { ETAPES } from './etapesVol';
+import { pageSure, parmi } from '../../liens';
 
 /** Repères d'une étape dans la simulation : l'étape est cherchée par son sens (phase | titre), jamais par son numéro, qui change selon l'appareil. */
 export const REPERES: Record<string, { n: string; re: string; sinon?: string[] }> = {
@@ -31,6 +32,8 @@ export const PARCOURS: Record<string, [string, string][]> = {
   lj60: [['full-lj60-nce', 'Paris Le Bourget → Nice'], ['full-lj60-ele', 'Austin → North Eleuthera'], ['full-lj60-pbi', 'Austin → Palm Beach'], ['full-lj60-teb', 'New York Teterboro → Palm Beach']], c172: [['full-c172', 'Toussus-le-Noble, tour de piste']],
   h125: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], r44: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], s76: [['full-rw', 'Manhattan → JFK'], ['full-rw-ret', 'JFK → Manhattan']], rafale: [['rafale-lfrj-lfrj', 'Landivisiau, tour de piste']],
 };
+/** Choix valable seulement : les valeurs rendues viennent de la table, jamais du stockage ni de la page. */
+export const choixSur = (ac: unknown, mi: unknown): Choix => { const a = parmi(Object.keys(PARCOURS), ac, 'a320'), L = PARCOURS[a].map(([m]) => m); return { ac: a, mi: parmi(L, mi, L[0]) }; };
 export const adresseSim = (ac: string, mi: string, k: string) => `#/simulateur/${encodeURIComponent(`go:${ac}:${mi}:guide:@${k}`)}`;
 
 /* Table : = id | titre | où l'on est | ce qu'on y apprend | phases du poste (mots cherchés) · - sous-chapitre | repère | phrase | cours
@@ -115,7 +118,7 @@ const PLUS: Record<string, string[]> = { cockpit: ['apu'], depart: ['moteur', 'r
 export const reperesDe = (e: Etape) => [...new Set([...e.s.map((s) => s.k), ...(PLUS[e.id] || [])])];
 const PAGES: Record<string, string> = { phy: 'physique', mat: 'maths', med: 'medical', ana: 'anatomie', ext: 'extreme', geo: 'geologie', doc: 'documents', cal: 'calculs' };
 /** Adresse d'un cours ; pro : fonction qui donne la partie d'un chapitre 00/01/03. */
-export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return l.href; const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : p === 'atl' ? `#/cours/ateliers/${ac}/${q}` : `#/cours/${PAGES[p]}/${q}`; };
+export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return pageSure(l.href); ac = parmi(Object.keys(PARCOURS), ac, 'a320'); const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : p === 'atl' ? `#/cours/ateliers/${ac}/${q}` : (Object.hasOwn(PAGES, p) ? `#/cours/${PAGES[p]}/${q}` : '#/cours'); };
 /** Pour une page de cours ouverte : où ce cours sert dans le vol. */
 export function lieuDe(chemin: string[]): { e: Etape; s: Sous }[] {
   const [a, b, c] = chemin, inv = Object.entries(PAGES).find(([, v]) => v === a)?.[0], cles = a === 'aeronef' ? ['aer:' + (c || 'vues').split(':')[0]] : a === 'ateliers' ? ['atl:' + (c || 'avion').split(':')[0]] : inv && b ? [`${inv}:${b}`] : ['preparatoire', 'meteo', 'liaison'].includes(a) ? ['pro:' + b] : [`${a}/${b}`, `#/cours/${a}`], R: { e: Etape; s: Sous }[] = [];
@@ -127,5 +130,5 @@ export const phaseVers = (nom: string): { e: Etape; k: string } | null => { cons
 /* ---------- choix de l'élève : appareil et parcours, gardés sur le téléphone ---------- */
 export type Choix = { ac: string; mi: string };
 const CLE = 'cs-plan-choix';
-export const lireChoix = (): Choix => { try { const c = JSON.parse(localStorage.getItem(CLE) || 'null') as Choix | null; if (c && PARCOURS[c.ac]?.some(([m]) => m === c.mi)) return c; } catch { /* stockage indisponible */ } return { ac: 'a320', mi: 'full-fw' }; };
-export const garderChoix = (c: Choix) => { try { localStorage.setItem(CLE, JSON.stringify(c)); } catch { /* stockage indisponible */ } window.dispatchEvent(new Event('cs-choix')); };
+export const lireChoix = (): Choix => { try { const c = JSON.parse(localStorage.getItem(CLE) || 'null') as Choix | null; if (c) return choixSur(c.ac, c.mi); } catch { /* stockage indisponible */ } return { ac: 'a320', mi: 'full-fw' }; };
+export const garderChoix = (c: Choix) => { try { localStorage.setItem(CLE, JSON.stringify(choixSur(c.ac, c.mi))); } catch { /* stockage indisponible */ } window.dispatchEvent(new Event('cs-choix')); };

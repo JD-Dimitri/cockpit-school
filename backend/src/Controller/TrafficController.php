@@ -30,6 +30,7 @@ final class TrafficController
         #[AutowireIterator('app.traffic_source')] private readonly iterable $sources,
         private readonly ReceiverSource $receiver,
         #[Autowire('@cache.app')] private readonly CacheItemPoolInterface $cache,
+        private readonly \Psr\Log\LoggerInterface $logger,
     ) {
     }
 
@@ -44,7 +45,8 @@ final class TrafficController
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['erreur' => $e->getMessage()], 400);
         }
-        $wanted = array_filter(explode(',', (string) $request->query->get('sources', implode(',', Target::SOURCES))));
+        // valeurs de la liste seulement, dans un ordre fixe : elles servent aussi de clé de cache
+        $wanted = array_values(array_intersect(Target::SOURCES, explode(',', (string) $request->query->get('sources', implode(',', Target::SOURCES)))));
 
         $item = $this->cache->getItem('trafic.zone.'.$bbox->key().'.'.implode('-', $wanted));
         if ($item->isHit()) {
@@ -67,7 +69,8 @@ final class TrafficController
                 $all = array_merge($all, $got);
                 $state[$n] = ['etat' => 'ok', 'appareils' => \count($got)];
             } catch (\Throwable $e) {
-                $state[$n] = ['etat' => 'erreur', 'message' => $e->getMessage()];
+                $this->logger->warning('Source de trafic indisponible', ['source' => $n, 'exception' => $e]);
+                $state[$n] = ['etat' => 'erreur', 'message' => 'Source momentanément indisponible.'];   // le détail reste dans le journal du serveur
             }
         }
         $now = microtime(true);
@@ -101,7 +104,7 @@ final class TrafficController
             return new JsonResponse(['erreur' => 'Envoi trop volumineux.'], 413);
         }
         if ('gzip' === $request->headers->get('Content-Encoding')) {
-            $raw = (string) @gzdecode($raw);
+            $raw = (string) @gzdecode($raw, self::MAX_BODY);   // un petit envoi compressé ne peut pas remplir la mémoire
         }
         $json = json_decode($raw, true);
         if (!\is_array($json) || !isset($json['aircraft']) || !\is_array($json['aircraft'])) {

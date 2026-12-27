@@ -1,7 +1,8 @@
 // Parcours documentaire (auteur, 26/12/2026 16:55) : un vol entier en texte, document par document, images uniquement, aucun renvoi au simulateur.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../data';
 import { expliquer } from '../cours/documentaire/lignes';
+import { htmlPropre } from '../securite';
 import { BoutonsCompris } from '../components/Compris';
 
 type Quiz = [string, string[], number, string];
@@ -14,8 +15,13 @@ const B = '#/cours/documentaire/';
 const gras = (t: string) => t.split(/(\*\*.+?\*\*)/).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x));
 
 function Figures({ k, I }: { k: string; I: Images | null }) { const L = I?.[k]; return L?.length ? <div className="dc-figs">{L.map((f) => <figure key={f.alt}><img src={f.src} alt={f.alt} loading="lazy" /><figcaption>{f.alt}</figcaption></figure>)}</div> : null; }
-/** Dessin (carte) ou fiche mise en page du document : contenu produit par le projet, sans script. */
-const Carte = ({ html }: { html?: string }) => (html ? <div className="dc-carte" dangerouslySetInnerHTML={{ __html: html.replace(/<script[\s\S]*?<\/script>/gi, '') }} /> : null);
+/** Dessin (carte) ou fiche mise en page du document, nettoyé par la porte commune (securite.ts). */
+function Carte({ html }: { html?: string }) {
+  const d = useRef<HTMLDivElement>(null), h = useMemo(() => (html ? htmlPropre(html) : null), [html]);
+  /* image introuvable (hors ligne) : masquée. L'attribut onerror du document est retiré par le nettoyage. */
+  useEffect(() => { const e = d.current; if (!e) return; const f = (x: Event) => { if (x.target instanceof HTMLImageElement) x.target.style.display = 'none'; }; e.addEventListener('error', f, true); return () => e.removeEventListener('error', f, true); }, [h]);
+  return h ? <div ref={d} className="dc-carte" dangerouslySetInnerHTML={h} /> : null;
+}
 
 /** Le document, ligne par ligne. « ouvert » : toutes les explications sont visibles ; sinon, on touche une ligne. */
 function Lignes({ doc, texte, ouvert, court }: { doc: string; texte: string; ouvert?: boolean; court?: boolean }) {

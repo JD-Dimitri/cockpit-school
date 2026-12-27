@@ -19,6 +19,7 @@ import { installMeteoExt } from '../legacy-ext/meteo';
 import { installTourExt } from '../legacy-ext/tourAvion';
 import { installEquipageExt } from '../legacy-ext/equipage';
 import { ficheScript, startEarly } from '../legacy-ext/fiche';
+import { PONT_EXT, type Pont } from '../legacy-ext/pont';
 import { NARRATION_EXT } from '../legacy-ext/narration';
 import { PLEINECRAN_EXT } from '../legacy-ext/pleinecran';
 import { VUESOL_EXT } from '../legacy-ext/vuesol';
@@ -212,8 +213,10 @@ const HELLO_OLD = "if(AL()) setTimeout(()=>say('pnc','Bonjour commandant.";
 const HELLO_NEW = "if(AL()&&window.__PS_ONCE__('pnc-bonjour',1800000)) setTimeout(()=>say('pnc','Bonjour commandant.";
 const PA_OLD = 'function paEvent(ph,prev){ ';
 const PA_NEW = "function paEvent(ph,prev){ if(window.__PS_ONCE__&&!window.__PS_ONCE__('pa-'+ph,180000)) return; ";
+/** Le moteur d'origine charge three.js depuis un CDN (empreinte vérifiée) ; dans le site, c'est la copie locale, identique. */
+const THREE_CDN = /<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"[^>]*><\/script>/;
 const prepare = (html: string, start = false) =>
-  osmPatch(trajPatch(annoncesPatch(regardPatch(solPatch(patchNiveau(html)))))).replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
+  osmPatch(trajPatch(annoncesPatch(regardPatch(solPatch(patchNiveau(html)))))).replace(THREE_CDN, '<script src="vendor/three/three.min.js"></script>').replace('</head>', () => osmCore((window as unknown as { __PT_OSM__?: OsmData }).__PT_OSM__ || OSM_DATA) + '</head>').replace(ONCE_OLD, ONCE_NEW).replace(HELLO_OLD, HELLO_NEW).replace(PA_OLD, PA_NEW).replace('</head>', UI_STYLE + '</head>').replace(CSN_OLD, CSN_NEW).replace(SND_OLD, SND_NEW).replace(WXH_OLD1, WXH_NEW1).replace(WXH_OLD2, WXH_NEW2).replace(BEEP_OLD, '').replace(DOCS_OLD, DOCS_NEW).replace(RHO_OLD, RHO_NEW)
     // Nom du projet (décision de l'auteur du 20/11 18:46) et bouton Introduction au-dessus d'« Académie » (19:03), dès le chargement
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     /* bouton « Démarrer » des scénarios (cartes sc-…) : repli par le NOM startMission, pour passer par toutes ses extensions (météo, Rafale…) */
@@ -225,7 +228,7 @@ const prepare = (html: string, start = false) =>
     .replace("  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); }", "  try{ detail(g,k,cx); }catch(e){ console.warn('poste détaillé',e); } try{ window.__PS_LOWER__&&__PS_LOWER__(g,k,cx,box,M); }catch(e){ console.warn('bas du poste',e); }")
     // Fin du parcours (demande de l'auteur du 20/11 23:21) : après les dernières procédures, tous les écrans se referment
     .replace("GD.on=false; renderGuide(); flash('Parcours terminé','am'); return;", "GD.on=false; renderGuide(); flash('Parcours terminé','am'); try{ window.__PS_ENDALL__&&__PS_ENDALL__(); }catch(e){} return;")
-    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => ficheScript(AIRCRAFT_IMAGES, start, AIRCRAFT_CREDITS) + '<script>' + NARRATION_EXT + '</script><script>' + COHERENCE_EXT + '</script><script>' + REACTIONS_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + QUI_EXT + '</script><script>' + SAUT_EXT + '</script><script>' + ESCALE_EXT + '</script><script>' + TOURC_EXT + '</script><script>' + A350_EXT + '</script><script>' + RAFALE3D_EXT + '</script><script>' + POSTERAFALE_EXT + '</script><script>' + RAFALE_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + PREPGUIDE_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + RAFALE_AT_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + ACCES_EXT + '</script><script>' + PAS_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + CONTACT_EXT + '</script><script>' + GEO_EXT + '</script><script>' + AMENAGEMENTS_EXT + '</script><script>' + APPEAR_EXT + '</script><script>' + CORPS_EXT + '</script><script>' + DIALOGUE_EXT + '</script><script>' + TENUE_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + AVATAR_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + ATMOS_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + COMPTEUR_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEVIVANT_EXT + '</script><script>' + POSTE777_EXT + '</script><script>' + POSTE320_EXT + '</script><script>' + POSTE350_EXT + '</script><script>' + POSTE330_EXT + '</script><script>' + ACCUEIL_EXT + '</script><script>' + OMBRES_EXT + '</script><script>' + THERMIQUE_EXT + '</script><script>' + PLACE_EXT + '</script><script>' + INTROV_EXT + '</script><script>' + AIGUILLE_EXT + '</script><script>' + URGENCES_EXT + '</script><script>' + CHRONO_EXT + '</script><script>' + TRAJECTOIRES_EXT + '</script><script>' + SORTIE_EXT + '</script><script>' + RECAP_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + DUREE_EXT + '</script><script>' + TETE_EXT + '</script><script>' + PHOTOS_EXT + '</script><script>' + INSPECT_EXT + '</script><script>' + COLL_EXT + '</script><script>' + OSMR_EXT + '</script><script>' + THEME_EXT + '</script><script>' + MICRO_EXT + '</script><script>' + DOCSMIS_EXT + '</script><script>' + ECOLE_EXT + '</script><script>' + INTERIEURS_EXT + '</script><script>' + CABEMBARQ_EXT + '</script><script>' + CONV_EXT + '</script><script>' + TRANSITION_EXT + '</script><script>' + VITRAGES_EXT + '</script><script>' + AXEPISTE_EXT + '</script><script>' + ROULAGE_EXT + '</script><script>' + VIEABORD_EXT + '</script><script>' + HANGARS_EXT + '</script><script>' + THEMES_EXT + '</script><script>' + MENUBAR_EXT + '</script><script>' + FENETRES_EXT + '</script><script>' + SOUSTITRES_EXT + '</script><script>' + SON_EXT + '</script><script>' + RELIEF_EXT + '</script><script>' + PHOTO3D_EXT + '</script><script>' + BATIMENTS_EXT + '</script><script>' + SOL_EXT + '</script><script>' + CHAMP_EXT + '</script><script>' + PROFIL_EXT + '</script><script>' + ENQUETE_EXT + '</script><script>' + MASQUES_EXT + '</script><script>' + PORTEAVIONS3D_EXT + '</script><script>' + PORTEAVIONS_EXT + '</script><script>' + SECURITE_EXT + '</script><script>' + ETUDES_EXT + '</script><script>' + LEARJET_EXT + '</script><script>' + INCIDENTS_EXT + '</script><script>' + MENUCOURS_EXT + '</script><script>' + AERONEFS_EXT + '</script><script>' + COMPRIS_EXT + '</script><script>' + POSTERELIEF_EXT + '</script><script>' + ECRANS777_EXT + '</script><script>' + PLANCHE2D_EXT + '</script><script>' + HELICOS_EXT + '</script><script>' + DESTABILISE_EXT + '</script><script>' + PILOTES_EXT + '</script><script>' + CONFORMITE_EXT + '</script></body>')
+    .replace(/<\/body>(?![\s\S]*<\/body>)/, () => '<script>' + PONT_EXT + '</script>' + ficheScript(AIRCRAFT_IMAGES, start, AIRCRAFT_CREDITS) + '<script>' + NARRATION_EXT + '</script><script>' + COHERENCE_EXT + '</script><script>' + REACTIONS_EXT + '</script><script>' + PLEINECRAN_EXT + '</script><script>' + VUESOL_EXT + '</script><script>' + MCP777_EXT + '</script><script>' + EXT_EXT + '</script><script>' + AUTOPILOTES_EXT + '</script><script>' + QUI_EXT + '</script><script>' + SAUT_EXT + '</script><script>' + ESCALE_EXT + '</script><script>' + TOURC_EXT + '</script><script>' + A350_EXT + '</script><script>' + RAFALE3D_EXT + '</script><script>' + POSTERAFALE_EXT + '</script><script>' + RAFALE_EXT + '</script><script>' + SYSTEMES_EXT + '</script><script>' + PREP_EXT + '</script><script>' + PREPGUIDE_EXT + '</script><script>' + ATELIERVOL_EXT + '</script><script>' + RAFALE_AT_EXT + '</script><script>' + CARTES_EXT + '</script><script>' + EMB_EXT + '</script><script>' + WAIT_EXT + '</script><script>' + ACCES_EXT + '</script><script>' + PAS_EXT + '</script><script>' + BRIDGE_EXT + '</script><script>' + STAB_EXT + '</script><script>' + AMB_EXT + '</script><script>' + CONTACT_EXT + '</script><script>' + GEO_EXT + '</script><script>' + AMENAGEMENTS_EXT + '</script><script>' + APPEAR_EXT + '</script><script>' + CORPS_EXT + '</script><script>' + DIALOGUE_EXT + '</script><script>' + TENUE_EXT + '</script><script>' + HUMAN_EXT + '</script><script>' + AVATAR_EXT + '</script><script>' + EXPORTS_EXT + '</script><script>' + SUP3D_EXT + '</script><script>' + MARCHE_EXT + '</script><script>' + SALLE3D_EXT + '</script><script>' + PHYSIQUE_EXT + '</script><script>' + EXTERIEUR3D_EXT + '</script><script>' + AEROPORT3D_EXT + '</script><script>' + POSTE3DRENDU_EXT + '</script><script>' + CABINELUM_EXT + '</script><script>' + METEO3D_EXT + '</script><script>' + ATMOS_EXT + '</script><script>' + CIEL3D_EXT + '</script><script>' + ALERTES3D_EXT + '</script><script>' + MOBILE_EXT + '</script><script>' + BULLES_EXT + '</script><script>' + RENDU2D_EXT + '</script><script>' + ETAPES_EXT + '</script><script>' + MCDU_EXT + '</script><script>' + EQUIPEMENTS_EXT + '</script><script>' + PLAFONNIER_EXT + '</script><script>' + INSTRUMENTS_EXT + '</script><script>' + COMPTEUR_EXT + '</script><script>' + SCANNER_EXT + '</script><script>' + RADIO_EXT + '</script><script>' + POSTEVIVANT_EXT + '</script><script>' + POSTE777_EXT + '</script><script>' + POSTE320_EXT + '</script><script>' + POSTE350_EXT + '</script><script>' + POSTE330_EXT + '</script><script>' + ACCUEIL_EXT + '</script><script>' + OMBRES_EXT + '</script><script>' + THERMIQUE_EXT + '</script><script>' + PLACE_EXT + '</script><script>' + INTROV_EXT + '</script><script>' + AIGUILLE_EXT + '</script><script>' + URGENCES_EXT + '</script><script>' + CHRONO_EXT + '</script><script>' + TRAJECTOIRES_EXT + '</script><script>' + SORTIE_EXT + '</script><script>' + RECAP_EXT + '</script><script>' + POSTEAT_EXT + '</script><script>' + DUREE_EXT + '</script><script>' + TETE_EXT + '</script><script>' + PHOTOS_EXT + '</script><script>' + INSPECT_EXT + '</script><script>' + COLL_EXT + '</script><script>' + OSMR_EXT + '</script><script>' + THEME_EXT + '</script><script>' + MICRO_EXT + '</script><script>' + DOCSMIS_EXT + '</script><script>' + ECOLE_EXT + '</script><script>' + INTERIEURS_EXT + '</script><script>' + CABEMBARQ_EXT + '</script><script>' + CONV_EXT + '</script><script>' + TRANSITION_EXT + '</script><script>' + VITRAGES_EXT + '</script><script>' + AXEPISTE_EXT + '</script><script>' + ROULAGE_EXT + '</script><script>' + VIEABORD_EXT + '</script><script>' + HANGARS_EXT + '</script><script>' + THEMES_EXT + '</script><script>' + MENUBAR_EXT + '</script><script>' + FENETRES_EXT + '</script><script>' + SOUSTITRES_EXT + '</script><script>' + SON_EXT + '</script><script>' + RELIEF_EXT + '</script><script>' + PHOTO3D_EXT + '</script><script>' + BATIMENTS_EXT + '</script><script>' + SOL_EXT + '</script><script>' + CHAMP_EXT + '</script><script>' + PROFIL_EXT + '</script><script>' + ENQUETE_EXT + '</script><script>' + MASQUES_EXT + '</script><script>' + PORTEAVIONS3D_EXT + '</script><script>' + PORTEAVIONS_EXT + '</script><script>' + SECURITE_EXT + '</script><script>' + ETUDES_EXT + '</script><script>' + LEARJET_EXT + '</script><script>' + INCIDENTS_EXT + '</script><script>' + MENUCOURS_EXT + '</script><script>' + AERONEFS_EXT + '</script><script>' + COMPRIS_EXT + '</script><script>' + POSTERELIEF_EXT + '</script><script>' + ECRANS777_EXT + '</script><script>' + PLANCHE2D_EXT + '</script><script>' + HELICOS_EXT + '</script><script>' + DESTABILISE_EXT + '</script><script>' + PILOTES_EXT + '</script><script>' + CONFORMITE_EXT + '</script></body>')
     .replace('<body>', () => '<body>' + (start ? startEarly() : ''))
     // « Calculs du vol » renommé « Formulaires de calculs du vol » (demande de l'auteur du 24/11/2026 17:53)
     .replaceAll('Calculs du vol', 'Formulaires de calculs du vol')
@@ -326,19 +329,17 @@ const prepare = (html: string, start = false) =>
 // intro, niveau, acad, qcm, sys : ouverts depuis COURS (22/12/2026)
 const ACTION = /^(scn:[a-z]+(:[a-z0-9-]+)?|auto|guide|exam|brief|intro|niveau|acad|qcm|sys|sys:[a-z0-9]+(:[a-z0-9]+)?|doc:[a-z0-9-]+|go:[a-z0-9]+:[a-z0-9-]+:(guide|auto|free)(:@[a-z]+)?|ac:[a-z0-9]+)$/;
 
+/** Le pont typé posé dans le moteur (legacy-ext/pont.ts), ou null tant que le document n'est pas prêt. */
+const pont = (w: { __PS_PONT__?: Pont } | null | undefined): Pont | null => w?.__PS_PONT__ ?? null;
+
 /** Scénario météo d'un cours : « scn:<scénario>:<chapitre> ». Ouvre un vol pédagogique neuf (aucun vol en cours n'est modifié : quitter le
  *  simulateur l'a déjà fermé), attend qu'il soit prêt, applique toujours les mêmes choix météo, puis affiche la consigne et le retour au cours. */
 function lancerScenario(w: any, k: string): boolean {
   const [, id, ch] = k.split(':'), sc = SCENARIOS[id]; if (!sc) return true;
   const croisiere = /genres|frontchaud|orage|tempete|givrage|relief/.test(id);
   if (!w.__PS_SCN__) { if (!runAction(w, croisiere ? 'go:a320:jfk-cdg:guide' : 'go:c172:c172-local:guide')) return false; w.__PS_SCN__ = id; }
-  const ready = w.eval("typeof MI!=='undefined' && !!MI && !!window.__PS_WXMOD__ && !!window.__PS_ATM__ && document.getElementById('menu').hidden"); if (!ready) return false;
-  // point de départ fixe, en vol stabilisé au pilote automatique, à midi heure locale : mêmes choix, donc même situation à chaque fois
-  w.eval(`(function(set, haut){ [0,700,1500].forEach(function(t){ setTimeout(function(){ try { scnOpen(false); } catch (e) {} }, t); }); ['brief','guide'].forEach(function(i){ var e=document.getElementById(i); if(e) e.hidden=true; });
-    var Z=APTS[MI.dest], d=new Date(simMs); simMs=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12); S.lat=Z.lat+(haut?0.2:0.06); S.lon=Z.lon-(haut?0.3:0.1); var ft=haut||2500;
-    S.alt=elevAt(S.lat,S.lon)+ft*FT; S.onGround=false; S.V=haut?150:52; S.gam=0; S.ph=0; S.th=0.04; S.psi=haut?1.2:0.8; S.gear=A.kind==='fw'&&!haut; S.flap=0; S.brake=false; S.thr=0.6; S.eng=[true,true]; crashed=null;
-    AP.on=true; AP.ath=true; AP.lat='HDG'; AP.hdg=Math.round(S.psi*R2D); AP.alt=Math.round(S.alt/FT/100)*100; AP.althold=true; AP.spd=haut?250:100; AP.hold=null; paused=false;
-    __PS_WXMOD__.user(); __PS_WXMOD__.setLoc(null); __PS_WXMOD__.applySet(set); try { __PS_CIEL3D__.rebuild(); } catch (e) {} })(${JSON.stringify(sc.set)}, ${croisiere ? (id === 'genres' ? 9000 : id === 'frontchaud' ? 8000 : 5000) : 0})`);
+  const P = pont(w); if (!P?.meteoPrete()) return false;
+  P.meteo(sc.set, croisiere ? (id === 'genres' ? 9000 : id === 'frontchaud' ? 8000 : 5000) : 0);
   const d: Document = w.document; d.getElementById('ps-scn')?.remove();
   const b = d.createElement('div'); b.id = 'ps-scn'; b.setAttribute('role', 'note');
   b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:max(8px,env(safe-area-inset-top));z-index:4800;max-width:min(560px,calc(100vw - 20px));background:#101c28f2;color:#eef4f8;border:2px solid #38bdf8;border-radius:12px;padding:10px 14px;font:15px/1.45 Inter,system-ui,sans-serif';
@@ -346,49 +347,30 @@ function lancerScenario(w: any, k: string): boolean {
   p('b', sc.t); p('p', sc.obs).style.margin = '4px 0 8px';
   const bt = (x: string, f: () => void) => { const e = p('button', x) as HTMLButtonElement; e.type = 'button'; e.onclick = f; e.style.cssText = 'font:600 14px Inter,sans-serif;background:#1c3346;color:#fff;border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-inline-end:8px;min-height:40px;cursor:pointer'; };
   bt(t('u.retourcours'), () => { const c = ch && /^[plm][a-z0-9-]+$/.test(ch) ? ch : sc.ch; location.hash = `#/cours/${c[0] === 'm' ? 'meteo' : c[0] === 'l' ? 'liaison' : 'preparatoire'}/${c}`; });
-  bt('EXPLORER EN 3D', () => { const q = w.eval('[S.lat,S.lon]'); w.__PS_ATM__.explore(q[0], q[1]); }); bt(t('u.fermer'), () => b.remove());
+  bt('EXPLORER EN 3D', () => { const q = P.position(); w.__PS_ATM__.explore(q[0], q[1]); }); bt(t('u.fermer'), () => b.remove());
   d.body.appendChild(b); return true;
 }
 
 const FONCTIONS_TOUR = { __PS_FICHES__: FICHES, __PS_LIGNE__: expliquer, __PS_SCENES__: (v: Vol) => scenesVol(v), __PS_JOUER__: (l: Ligne[], f: (i: number) => void) => { void jouer(l, { en: true, vite: 0.95, bruit: true }, f); }, __PS_STOP__: taire };
 /** Depuis un cours : « …:@repère » mène à l'étape qui porte ce sens dans ce parcours (saut direct du moteur : gestes précédents faits, appareil placé). */
 function allerEtape(w: any, ac: string, k: string) {
-  const suite = (c: string, vu: string[] = []): string[] => (!REPERES[c] || vu.includes(c) ? [] : [c, ...(REPERES[c].sinon || []).flatMap((x) => suite(x, [...vu, c]))]), R = [...new Set(suite(k))].map((c) => REPERES[c].re); let n = 0;
+  const P = pont(w); let n = 0;
   const it = setInterval(() => { if (++n > 240) { clearInterval(it); return; }
-    try { const i = w.eval(`(function(R){ if (typeof GD==='undefined' || !GD.on || GD.steps.length<3 || ACK!==${JSON.stringify(ac)} || !window.JUMP || !document.getElementById('menu').hidden) return -2; for (var j=0;j<R.length;j++){ var r=new RegExp(R[j],'i'), q=GD.steps.findIndex(function(s){ return r.test(s.ph+' | '+s.t); }); if (q>=0) return q; } return -1; })(${JSON.stringify(R)})`);
+    try { const i = (P ?? pont(w))?.chercherEtape(ac, k) ?? -2;
       if (i === -2) return; clearInterval(it); w.__PS_REPERE__ = { k, i }; if (i < 0) return;
-      w.eval(`(function(i,s){ setTimeout(function(){ var b=document.getElementById('brief'); if (i>0) { try { BR.close ? BR.close() : (b&&(b.hidden=true)); } catch (e) { if (b) b.hidden=true; } } if (i>0) JUMP(i,'guide'); __PS_REPERE__.fait=true;
-        if (s) { var n=0, t=setInterval(function(){ if (++n>120) return clearInterval(t); try { if (GD.i!==i) return; setView('cab'); if (window.__PS_SECU__ && __PS_SECU__.lancer()) { clearInterval(t); try { closePanels(); var m=document.getElementById('g-min'); if (m && !document.getElementById('guide').classList.contains('min')) m.click(); } catch (e2) {} } } catch (e) {} }, 700); } }, 1200); })(${i},${k === 'securite'})`);
+      pont(w)!.allerEtape(i, k === 'securite');
     } catch { /* moteur encore en chargement */ } }, 500);
 }
 /** Reprend act() de l'Académie d'origine avec les fonctions publiques du moteur. */
 function runAction(w: any, k: string): boolean {
   if (k.startsWith('scn:')) return lancerScenario(w, k);
   if (k.startsWith('ac:')) {
-    if (typeof w.renderMenu !== 'function' || !w.eval(`typeof AC==='object' && !!AC[${JSON.stringify(k.slice(3))}]`)) return false;
-    return !!w.eval(
-      `(function(ac){ var i=document.getElementById('intro'); if(i) i.hidden=true; try{ localStorage.setItem('sim-intro','1'); }catch(e){}` +
-        ` selAC=ac; renderMenu(); var m=document.getElementById('menu'); if(m){ m.hidden=false; m.scrollTop=0; }` +
-        // Choix direct (demande de l'auteur, 19/11 21:59) : la liste des aéronefs s'ouvre sur celui qui est demandé (aeronefs.ts, 26/12/2026)
-        ` var pick=function(){ if(window.__PS_AERO__) __PS_AERO__.ouvrir(ac); }; pick(); setTimeout(pick, 400);` +
-        ` [500,1200,2500].forEach(function(t){ setTimeout(function(){ var j=document.getElementById('intro'); if(j) j.hidden=true; }, t); }); return true; })(${JSON.stringify(k.slice(3))})`,
-    );
+    const P = pont(w), ac = k.slice(3); return !!P?.connait(ac) && P.ouvrirAppareil(ac);
   }
   if (k.startsWith('go:')) {
-    if (!w.BR?.launchMode || typeof w.renderMenu !== 'function') return false;
+    const P = pont(w); if (!P || !w.BR?.launchMode || typeof w.renderMenu !== 'function') return false;
     const [, ac, mi, mode] = k.split(':');
-    // Mêmes gestes que dans le menu d'origine : mode coché, puis clic sur l'appareil (parcours complet)
-    // ou sur le bouton « ▶ appareil » de la mission ; l'appareil et la mission sont vérifiés par le moteur.
-    return !!w.eval(
-      `(function(ac,mi,mode){ if(!AC[ac]||!MISSIONS[mi]) throw new Error('Parcours ou appareil inconnu : '+mi+' / '+ac);` +
-        ` var p=document.getElementById('m-peda'), a=document.getElementById('m-auto'); if(p) p.checked=mode==='guide'; if(a) a.checked=mode==='auto';` +
-        ` var i=document.getElementById('intro'); if(i) i.hidden=true; try{ localStorage.setItem('sim-intro','1'); }catch(e){} selAC=ac; renderMenu();` +
-        ` var full=(window.FULLOF?FULLOF(ac):null)===mi;` +
-        ` var b=full?document.querySelector('#c-ac [data-ac="'+ac+'"]'):document.querySelector('.m2-mis [data-mi="'+mi+'"][data-k="'+ac+'"]');` +
-        // 25/12/2026 : trajets retour sans bouton dans le menu (A320, A330, A350, hélicoptères) : le lien restait sans effet
-        ` if(!b){ if(!MISSIONS[mi].full||mode==='free') return false; BR.fromSim=true; renderMenu(); selAC=ac; selMI=mi; BR.launchMode(mode); return true; }` +
-        ` window.__PS_BYP__=1; try{ b.click(); } finally { window.__PS_BYP__=0; } return true; })(${JSON.stringify(ac)},${JSON.stringify(mi)},${JSON.stringify(mode)})`,
-    );
+    return P.lancer(ac, mi, mode);   // appareil, mission et mode vérifiés par le pont
   }
   if (k.startsWith('doc:')) {
     if (!w.DOCS?.open) return false;
@@ -407,13 +389,8 @@ function runAction(w: any, k: string): boolean {
     w.SYSAT.open(q[1], q[2]);
     return true;
   }
-  if (!w.BR?.launchMode) return false;
-  // selAC / selMI sont des variables du script d'origine : on les règle comme act() le fait.
-  w.eval(
-    `(function(k){ if(!selAC) selAC='a320'; if(!selMI||!MISSIONS[selMI]) selMI=(AC[selAC].kind==='fw')?'full-fw':'full-rw';` +
-      ` try{ renderMenu(); }catch(e){} if(k==='brief'){ if(window.BR&&BR.show) BR.show(false,0); return; } BR.launchMode(k); })(${JSON.stringify(k)})`,
-  );
-  return true;
+  const P = pont(w); if (!P || !w.BR?.launchMode) return false;
+  return P.action(k);
 }
 
 export function Simulator({ action }: { action?: string }) {

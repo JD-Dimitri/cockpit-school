@@ -28,6 +28,7 @@ export const HUMAN_EXT = String.raw`(function(){
 if (window.__PS_HUMAN__) return;
 var H = { st: 0, tpl: {}, clips: {}, mix: [], cb: [] };
 function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+/* bibliothèque livrée avec le site (GLTFLoader, SkeletonUtils) : balise script ordinaire, sans eval */ function SCR(t){ var e = document.createElement('script'); e.textContent = t; document.head.appendChild(e); e.remove(); }
 /* modèle 3D : adresse d'un fichier (site découpé) ou contenu en base64 (version autonome) */ function OCT(s){ return /\.glb$/.test(s) ? fetch(s).then(function(r){ if (!r.ok) throw new Error('modèle 3D ' + r.status); return r.arrayBuffer(); }) : Promise.resolve(b64(s)); }
 /* 15/12/2026 (« en mode mobile je n'ai rien vu, pas de passagers ») : sur certains processeurs graphiques de téléphone, le shader des
    personnages articulés (peau à ~70 os, couleurs par zone, drapé) ne se compile pas ; ils devenaient alors invisibles et remplaçaient
@@ -44,7 +45,7 @@ function gpuOK(){ try { if (window.__PS_FORCE_GPU_FAIL__) return gpuFail('essai 
 function gpuFail(why){ H.st = -1; H.gpuFail = why; console.warn('R3DI personnages 3D désactivés :', why); try { flash('Personnages 3D non pris en charge par cet appareil : silhouettes simplifiées affichées', 'am'); } catch (e) {} H.cb.splice(0); return false; }
 function load(){ if (H.st) return; H.st = 1; try {
     var DD = null; try { DD = window.__PS_HUMAN_DATA__ || (window.parent && window.parent.__PS_HUMAN_DATA__); } catch (e) {} if (!DD) { H.st = -1; return; }
-    if (!THREE.GLTFLoader) (0, eval)(DD.gltf); if (!THREE.SkeletonUtils) (0, eval)(DD.sku);
+    if (!THREE.GLTFLoader) SCR(DD.gltf); if (!THREE.SkeletonUtils) SCR(DD.sku);
     var L = new THREE.GLTFLoader(), G = DD.glb, HK = Object.keys(G.hair || {}), left = 4 + HK.length, done = function(){ if (--left) return; H.st = 2; if (!gpuOK()) return; H.cb.splice(0).forEach(function(f){ try { f(); } catch (e) {} }); }, fail = function(e){ H.st = -1; console.warn('R3DI', e); };
     H.hair = {};
     var LIRE = function(q, ok, ko){ OCT(q).then(function(b){ L.parse(b, '', ok, ko); }, ko); };

@@ -11,7 +11,7 @@ function label(){ var b = document.getElementById('b-fs'); if (b) { b.textConten
 function own(){ try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); } catch (e) {} }
 function toggle(){ if (window.parent && window.parent !== window) { try { window.parent.postMessage({ type: 'ps-fs' }, '*'); } catch (e) { own(); } } else own(); }
 document.addEventListener('fullscreenchange', function(){ window.__PS_FS__.on = !!document.fullscreenElement; label(); });
-window.addEventListener('message', function(e){ if (e.data && e.data.type === 'ps-fs-state') { window.__PS_FS__.on = !!e.data.on; label(); } if (e.data && e.data.type === 'ps-fs-own') own(); });
+window.addEventListener('message', function(e){ if (e.source !== window.parent) return; if (e.data && e.data.type === 'ps-fs-state') { window.__PS_FS__.on = !!e.data.on; label(); } if (e.data && e.data.type === 'ps-fs-own') own(); });
 (function add(){ var ref = document.getElementById('b-dn') || document.getElementById('b-pause'); if (!ref) return setTimeout(add, 500); if (document.getElementById('b-fs')) return;
   var b = document.createElement('button'); b.type = 'button'; b.id = 'b-fs'; b.title = 'Plein écran (Échap pour sortir)'; b.onclick = toggle; ref.parentNode.insertBefore(b, ref); label(); })();
 })();`;

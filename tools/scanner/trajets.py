@@ -119,7 +119,8 @@ BLOCS = {
  'cp_tr': ("Calculer une tranche", 'frontend/src/cours/aeronef/coupesDonnees.ts', 'export const tranche', 'a.y - b.y); };', 'tranche', "On garde toutes les zones qui contiennent la position du curseur, puis on les range du haut vers le bas."),
  'pv_ici': ("Où sert ce cours ?", 'frontend/src/cours/plan/plan.ts', 'export function lieuDe(chemin', '  return R; }', 'lieuDe', "On cherche ce cours dans la table du plan de vol, et on lit l'étape où il est rangé."),
  'pv_no': ("Trouver le numéro de l'étape", 'frontend/src/cours/plan/plan.ts', 'export function etape(ac: string', '  return f(k, true);', 'etape', "L'étape est cherchée par son sens. Si l'appareil ne l'a pas, on prend la plus proche."),
- 'pv_saut': ("Aller à l'étape", 'frontend/src/pages/Simulator.tsx', 'function allerEtape(w: any', '}, 500);', 'JUMP', "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil."),
+ 'pv_pont': ("Le pont vers le moteur", 'frontend/src/legacy-ext/pont.ts', '  chercherEtape: function(ac, repere){', 'return -1; },', 'chercherEtape', "La page n'envoie jamais de code au simulateur : seulement des mots connus, vérifiés ici."),
+ 'pv_saut': ("Aller à l'étape", 'frontend/src/pages/Simulator.tsx', 'function allerEtape(w: any', '}, 500);', 'allerEtape', "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil."),
  'ae_inv': ("Retrouver les commandes d'une pièce", 'frontend/src/cours/aeronef/donnees.ts', 'export const parPiece', 'i.pieces.includes(p));', 'includes', "On garde les équipements dont la liste de pièces contient la pièce touchée. Même table dans les deux sens."),
  'at_etat': ("L'état de l'avion à une étape", 'frontend/src/cours/ateliers/PlanAtelier.tsx', 'export const etatA', 'return p; };', 'etatA', "On part de la première étape et on ajoute les changements un par un, comme un film."),
  'at_clic': ("La pièce sous le doigt", 'frontend/src/cours/ateliers/monde3d.ts', "  const viser = (x: number, y: number)", "return ''; };", 'viser', "Un rayon part de l'œil, passe par le doigt et s'arrête sur la première pièce."),
@@ -166,7 +167,7 @@ BLOCS = {
  'ct_ok': ("Afficher le merci", P + 'Contact.tsx', "{etat === 'ok' &&", '</p>}', 'Contact', "L'état vaut « ok » : le message apparaît."),
  # --- admin
  'ad_tab': ("Le tableau des inscrits", P + 'Admin.tsx', '{seen.map((e) => <tr', '</tr>)}', 'Admin', "Trois colonnes par élève : e-mail, prénom, date. Rien sur leur travail."),
- 'ad_role': ("La porte est gardée", 'backend/config/packages/security.yaml', '        - { path: ^/api/admin, roles: ROLE_ADMIN }', 'ROLE_ADMIN }', 'access_control', "Sans le rôle administrateur, la réponse est 403. Cacher un bouton ne suffirait pas."),
+ 'ad_role': ("La porte est gardée", 'backend/config/packages/security.yaml', '        - { path: ^/api/admin(/|$), roles: ROLE_ADMIN }', 'ROLE_ADMIN }', 'access_control', "Sans le rôle administrateur, la réponse est 403. Cacher un bouton ne suffirait pas."),
  # --- trafic
  'tr_tab': ("Le tableau du trafic", P + 'Traffic.tsx', '                  {list.map((t) => (\n                    <tr key={t.id}>', '</td>', 'Traffic', "Une ligne par appareil observé."),
  'tr_5s': ("Redemander toutes les 5 s", P + 'Traffic.tsx', '    const load = () => fetchTraffic(', '5000);', 'Traffic', "setInterval répète la demande : la page reste à jour."),
@@ -546,14 +547,15 @@ TRAJETS = [
   (F, B, 'tc_inf', "la position de l'avion", "On cherche le terrain le plus proche.", None),
   (B, F, 'tc_inf', 'nom, distance, vent', "Le message est écrit avec ces valeurs.", None),
   (F, E, 'tc_vei', 'le message', "Il s'affiche et entre dans la fiche du vol.", None)]),
- ('planvol', 'page', "Plan de vol : du cours à la même étape en simulation", {'F': 'Page du site', 'B': 'Calcul', 'D': 'Simulateur'}, 'liste', '▶ Le faire en simulation', "L'appareil, prêt à cette étape", ['cours/plan'], [],
+ ('planvol', 'page', "Plan de vol : du cours à la même étape en simulation", {'F': 'Page du site', 'B': 'Calcul', 'D': 'Simulateur'}, 'liste', '▶ Le faire en simulation', "L'appareil, prêt à cette étape", ['cours/plan'], ['pont'],
   "Chercher par le sens, pas par le numéro : il change selon l'appareil.", [
   ('P', E, 'pv_ici', 'un cours', "La page demande à quel moment du vol il sert.", None),
   (E, F, 'pv_ici', "l'étape du plan", "Le bandeau affiche l'étape et son bouton.", None),
   (F, B, 'pv_no', "l'appareil choisi", "On cherche le numéro de cette étape sur cet appareil.", None),
   (B, F, 'pv_no', 'étape 16 sur 28', "Le bouton annonce où il va mener.", None),
   (F, D, 'pv_saut', 'le repère', "Le simulateur s'ouvre sur le parcours et cherche le même repère.", None),
-  (D, E, 'pv_saut', "l'appareil en place", "Les gestes d'avant sont faits. À toi.", None)]),
+  (D, D, 'pv_pont', 'un nom de repère, jamais du code', "Le pont vérifie la demande, puis cherche l'étape dans le moteur.", 'chercherEtape'),
+  (D, E, 'pv_pont', "l'appareil en place", "Les gestes d'avant sont faits. À toi.", None)]),
  ('aeronef', 'page', "Présentation de l'aéronef : du bouton à la pièce", LOC, 'liste', 'Levier de train', 'Le train rentre sur le dessin', ['cours/aeronef'], [],
   "Une seule table relie boutons et pièces : on la lit dans un sens, puis dans l'autre.", [
   ('P', E, 'ae_lire', 'le poste', "Les équipements sont rangés par zone, de 1 à 5.", None),

@@ -201,7 +201,7 @@ tav | Train avant rentrant | 120 205 45 50 | Des roues, pas des patins.
 tpr | Train principal rentrant | 390 205 55 50 | Il se replie dans le fuselage.
 flot | Flotteurs de secours | 165 200 60 20 | Gonflés avant un amerrissage forcé, selon l'équipement.
 soute | Soute à bagages | 445 150 90 55 | Derrière la cabine.`, larg: LH('Train principal | 370 212 260 45 | Roues rentrantes de chaque côté.', 'Trois rangées de sièges ou salon.') });
-for (const k of ['a320', 'a330', 'a350', 'b777']) T[k] = { milieu: M_LIGNE[k], roues: R_LIGNE.replace(k === 'a330' ? /$^/ : /$^/, ''), largeur: LARG_JET, queue: Q_JET };
+for (const k of ['a320', 'a330', 'a350', 'b777']) T[k] = { milieu: M_LIGNE[k], roues: R_LIGNE, largeur: LARG_JET, queue: Q_JET };
 T.a330.roues += `
 rpnc | Repos de l'équipage de cabine (option) | 600 176 70 36 | Module à couchettes posé dans la soute, accessible par un escalier. Selon la compagnie.`;
 T.a320.largeur = T.a320.largeur.replace('Sorti sous l\'aile et le fuselage', 'Deux roues par jambe');

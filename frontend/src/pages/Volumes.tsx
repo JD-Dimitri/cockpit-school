@@ -1,7 +1,7 @@
 // Volumes imprimables ajoutés au lecteur PDF (auteur, 27/12/2026 08:35 : « il faut ajouter tous les autres cours »).
 // Même contenu que l'écran ; page source de tools/cours_pro/pdf.py, adresse #/cours/volume/<id>.
 import { useEffect, type ReactNode } from 'react';
-import DOMPurify from 'dompurify';
+import { htmlPropre } from '../securite';
 import { enrichHtml } from '../cours-plus';
 import { withFormules } from '../formules';
 import { useCourses } from '../courses';
@@ -14,7 +14,7 @@ import { EVTS, FICHE, THEMES, dateFr, nomVol, synthese, type Theme } from '../co
 
 type Chap = { id: string; t: string; c: ReactNode };
 type Vol = { t: string; s: string; ch: Chap[] };
-const safe = (h: string) => ({ __html: DOMPurify.sanitize(h.replace(/<details(?![^>]*\bopen)/g, '<details open')) });
+const safe = (h: string) => htmlPropre(h.replace(/<details(?![^>]*\bopen)/g, '<details open'));
 const gras = (t: string) => t.split(/(\*\*.+?\*\*)/).map((x, i) => (x.startsWith('**') ? <b key={i}>{x.slice(2, -2)}</b> : x));
 const Questions = ({ q }: { q: [string, string[], number, string][] }) => (q.length ? <><h3>Questions</h3><ol>{q.map(([t, o]) => <li key={t}>{t}<ul className="pv-q">{o.map((x, k) => <li key={k}>{'ABCDEF'[k]}. {x}</li>)}</ul></li>)}</ol><div className="wp-cor"><h3>Corrigé</h3><ol>{q.map(([t, , k, w]) => <li key={t}><b>{'ABCDEF'[k]}.</b> <span dangerouslySetInnerHTML={safe(withFormules(t, w || ''))} /></li>)}</ol></div></> : null);
 

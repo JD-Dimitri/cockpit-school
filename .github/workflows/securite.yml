@@ -16,11 +16,6 @@ jobs:
       - uses: github/codeql-action/init@v3
         with: { languages: javascript-typescript }
       - uses: github/codeql-action/analyze@v3
-        with: { output: rapport-codeql }
-      # rapport complet (toutes les alertes, pas seulement celles des lignes modifiées), pour l'audit : docs/security/
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: rapport-codeql, path: rapport-codeql, retention-days: 14 }
   secrets:
     runs-on: ubuntu-latest
     steps:

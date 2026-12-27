@@ -14,7 +14,7 @@ if (window.__PS_ATLVOL__) return;
 var AV = window.__PS_ATLVOL__ = { n: 0, last: null };
 function gdFor(k){ var keep; try { keep = ACK; } catch (e) { keep = null; } var L = null;
   try { if (keep !== k) ACK = k; L = stepsFor(); } catch (e) { L = null; } finally { try { if (keep != null && ACK !== keep) ACK = keep; } catch (e) {} }
-  return (L || []).map(function(s){ return { t: s.t, ph: s.ph, txt: String(s.txt || '').replace(/<[^>]+>/g, '') }; }); }
+  return (L || []).map(function(s){ return { t: s.t, ph: s.ph, txt: TXT(s.txt || '') }; }); }
 function lab(G){ var seen = {}, prev = ''; return G.map(function(g){ var p = g.ph; if (p !== prev && seen[p]) p = p === 'Roulage' ? 'Roulage (arrivée)' : p + ' (suite)'; seen[g.ph] = 1; prev = g.ph; return p; }); }
 function find(G, re, from){ for (var i = from || 0; i < G.length; i++) if (re.test(G[i].t) || re.test(G[i].ph)) return i; return -1; }
 /* place d'une étape de l'atelier dans le vol guidé : d'après sa phase d'origine et son intitulé */
