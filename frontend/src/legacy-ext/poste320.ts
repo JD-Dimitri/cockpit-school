@@ -7,7 +7,7 @@ export const POSTE320_EXT = String.raw`(function(){
 if (window.__PS_A320__ || typeof THREE === 'undefined' || !window.P3D) return;
 var T = THREE, Q = window.__PS_A320__ = { err: '', n: 0, ctl: [], vue: 0, vues: [] }, PI = Math.PI, petit = Math.min(innerWidth, innerHeight) < 700;
 /* teintes mesurées sur les photos : panneaux gris-bleu, plafond et parois hautes sombres, boutons blancs */
-var AK = 'a320', PLA = [0x3f4954, 0x2f3740], FOND = 0x14181d, BR = 0x55616d, BR2 = 0x414b55, POI = 0xc3c6c4, NOIR = 0x15171a, CASQ = 0x1b1f25, SOMB = 0x101215, LEDGE = 0x62707c, mats = {};
+var AK = 'a320', PLA = [0x566370, 0x4a5662], FOND = 0x14181d, BR = 0x55616d, BR2 = 0x414b55, POI = 0xc3c6c4, NOIR = 0x15171a, CASQ = 0x1b1f25, SOMB = 0x101215, LEDGE = 0x62707c, mats = {};
 ${KIT_OUTILS}
 /* ---------- aides propres à l'Airbus ---------- */
 /* commandes dont l'état n'est lu nulle part dans le simulateur : elles gardent leur position */
