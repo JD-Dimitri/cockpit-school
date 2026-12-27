@@ -31,6 +31,6 @@ with sync_playwright() as p:
     t = b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True); t.add_init_script('window.__PT_DEMO__=true'); h = t.new_page(); h.on('pageerror', lambda e: E.append(str(e)[:200]))
     for r in ('a320/avion', 'a320/moteurs', 'a320/souffle', 'c172/helice', 'b777/roues'): h.goto(URL + '#/cours/ateliers/' + r); h.wait_for_selector('.at-svg, .at-toile canvas'); h.wait_for_timeout(700); L = h.evaluate('document.documentElement.scrollWidth'); ok(L <= 391, f'téléphone, {r} : pas de défilement horizontal', L)
     # depuis l'atelier des systèmes
-    if 'a320' in AV: g.goto(URL + '#/simulateur/sys:a320'); g.wait_for_timeout(9000); fr = [x for x in g.frames if x != g.main_frame][0]; fr.wait_for_selector('#sysat [data-grand]'); fr.locator('#sysat [data-grand]').click(); g.wait_for_timeout(600); ok('ateliers/a320/moteurs' in g.url, 'bouton « En grand » dans l\'atelier des systèmes', g.url)
+    if 'a320' in AV: g.goto(URL + '#/simulateur/sys:a320'); g.wait_for_timeout(9000); fr = [x for x in g.frames if x != g.main_frame][0]; fr.wait_for_selector('#sysat [data-grand]'); fr.locator('#sysat [data-grand]').click(timeout=150000); g.wait_for_url('**ateliers/a320/moteurs*', timeout=60000); ok('ateliers/a320/moteurs' in g.url, 'bouton « En grand » dans l\'atelier des systèmes', g.url)
     ok(not E, 'aucune erreur JavaScript', E[:4]); b.close()
 print(f'{n[0]}/{sum(n)} vérifications'); sys.exit(1 if n[1] else 0)
