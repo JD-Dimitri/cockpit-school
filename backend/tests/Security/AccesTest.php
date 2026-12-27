@@ -10,11 +10,11 @@ final class AccesTest extends WebTestCase
 {
     use LoggedInTrait;
 
-    /** Une adresse qui commence comme une adresse publique (« /api/me… ») n'est pas publique pour autant. */
+    /** Sans compte : 401 partout, sauf sur les adresses publiques. (Les adresses voisines comme « /api/meteo » n'ont pas de route : la forme bornée des règles est contrôlée par tests/securite.mjs.) */
     public function testAdressesPubliquesExactes(): void
     {
         $client = static::createClient();
-        foreach (['/api/meteo', '/api/healthy', '/api/loginx', '/api/registre', '/api/password/autre', '/api/data', '/api/data/academy', '/api/moteur', '/api/v1/flights', '/api/admin/eleves', '/api/developpeur/doc'] as $u) {
+        foreach (['/api/data', '/api/data/academy', '/api/moteur', '/api/trafic', '/api/v1/flights', '/api/v1/notes', '/api/v1/progress', '/api/admin/eleves', '/api/developpeur/doc'] as $u) {
             $client->request('GET', $u);
             self::assertResponseStatusCodeSame(401, $u);
         }
