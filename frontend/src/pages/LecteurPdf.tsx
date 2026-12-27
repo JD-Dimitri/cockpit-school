@@ -49,6 +49,8 @@ function Page({ doc, n, z, go, cle }: { doc: any; n: number; z: number; go: (des
 
 export function LecteurPdf({ vol, code }: { vol?: string; code?: string }) {
   const [L, setL] = useState<Vol[] | null>(null), [err, setErr] = useState(''), [doc, setDoc] = useState<any>(null), [T, setT] = useState<any[]>([]), [z, setZ] = useState(() => Math.min(1.35, Math.max(0.55, (innerWidth - 24 - (innerWidth > 1000 ? 320 : 0)) / 595))), [pg, setPg] = useState(1), [q, setQ] = useState(''), [hits, setHits] = useState<number[] | null>(null);
+  const [nuit, setNuit] = useState(() => { try { const v = localStorage.getItem('cs-pdf-nuit'); if (v) return v === '1'; } catch { /* lecture privée */ } return document.documentElement.dataset.ui !== 'clair'; });
+  const papier = () => { setNuit(!nuit); try { localStorage.setItem('cs-pdf-nuit', nuit ? '0' : '1'); } catch { /* lecture privée */ } };
   const zone = useRef<HTMLDivElement>(null), brut = useRef<Blob | null>(null), V = L?.find((x) => x.id === vol);
   useEffect(() => { document.title = 'PDF — Cockpit School'; if (window.__PT_PDF__) { setL(window.__PT_PDF__.index); return; } adresse('index.json').then((u) => fetch(u, { credentials: 'same-origin' })).then((r) => { if (!r.ok) throw new Error('PDF indisponibles (' + r.status + ')'); return r.json(); }).then(setL, (e) => setErr(e.message)); }, []);
   const aller = (n: number) => { document.getElementById('pdf-p' + n)?.scrollIntoView({ block: 'start' }); setPg(n); };
@@ -72,12 +74,12 @@ export function LecteurPdf({ vol, code }: { vol?: string; code?: string }) {
   if (!L) return <p className="page">Chargement…</p>;
   if (!V) return <section className="page pc-home"><p className="crumb"><a href="#/cours">← <span>{t('u.cours')}</span></a></p><h1>{t('u.pdf')}</h1><ul className="pc-ks">{L.map((x) => <li className="pc-k" key={x.id}><a href={'#/cours/pdf/' + x.id}><b>{x.title}</b><span className="notr">PDF · {x.pages} p. · {x.ko} Ko</span></a></li>)}</ul></section>;
   return (
-    <div className="pdf">
+    <div className={nuit ? 'pdf nuit' : 'pdf'}>
       <div className="pdf-b"><a href="#/cours/pdf">← <span>{t('u.pdf')}</span></a><b className="pdf-t">{V.title}</b>
         <span className="notr"><input type="number" aria-label={t('u.page')} min={1} max={doc?.numPages || 1} value={pg} onChange={(e) => aller(Math.max(1, Math.min(doc?.numPages || 1, +e.target.value || 1)))} /> / {doc?.numPages ?? V.pages}</span>
         <button type="button" aria-label={t('u.reduire')} onClick={() => setZ(Math.max(0.5, z / 1.2))}>−</button><button type="button" aria-label={t('u.agrandir')} onClick={() => setZ(Math.min(3, z * 1.2))}>+</button>
         <form onSubmit={chercher}><input type="search" value={q} placeholder={t('u.chercher')} aria-label={t('u.chercher')} onChange={(e) => setQ(e.target.value)} /></form>{hits && <span className="pdf-h notr" role="status">{hits.length ? hits.slice(0, 12).map((h) => <button type="button" key={h} onClick={() => aller(h)}>p. {h}</button>) : '0'}</span>}
-        <button type="button" disabled={!doc} onClick={prendre}>{t('u.telecharger')}</button></div>
+        <button type="button" onClick={papier}>{nuit ? 'Papier blanc' : 'Papier sombre'}</button><button type="button" disabled={!doc} onClick={prendre}>{t('u.telecharger')}</button></div>
       <div className="pdf-c">
         <nav className="pdf-s notr" aria-label={t('u.sommaire')}><details open={innerWidth > 1000}><summary>{t('u.sommaire')}</summary>{arbre(T)}{ici.length > 0 && <p>{ici.map((a) => { const k = Object.values(CHAP).find((x) => x.ch.code === a.title.slice(0, 3)); return k ? <a key={a.title} className="pc-tag" href={`#/cours/${k.c.id}/${k.ch.id}`}>{k.ch.code} ↗</a> : null; })}</p>}</details></nav>
         <div className="pdf-d" ref={zone}>{doc ? Array.from({ length: doc.numPages }, (_, i) => <Page key={V.id + i} doc={doc} n={i + 1} z={z} go={go} cle={hits ? plat(q.trim()) : ''} />) : <p>Chargement…</p>}</div>

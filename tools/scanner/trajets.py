@@ -402,7 +402,7 @@ TRAJETS = [
   "L'adresse de la page sert de mémoire : elle contient le parcours et l'appareil.",
   pd(('pa_carte', "Chaque carte est un lien."), 'pa_data', 'missions', "La page demande les missions et les appareils.", ('pa_go', 'nouvelle adresse', "Après validation, l'adresse change et le simulateur s'ouvre."),
      ('pa_regle', 'missions + appareils', "Le code applique la règle : quel avion peut faire quel vol."))),
- ('cours', 'page', 'Cours : lire un module', FIC, 'texte', 'Chargement…', 'Le cours, prêt à lire', ['cours', 'cours/*'], ['cours-ext', 'formules-ext', 'niveau', 'menucours'],
+ ('cours', 'page', 'Cours : lire un module', FIC, 'texte', 'Chargement…', 'Le cours, prêt à lire', ['cours', 'cours/*', 'cours/officier'], ['cours-ext', 'formules-ext', 'niveau', 'menucours'],
   "Le contenu est séparé de la présentation : on corrige un cours sans toucher au code.",
   pd(('co_html', "La page prévoit la place du cours."), 'co_load', 'academy', "Six fichiers, un par cycle, sont demandés en même temps.", ('co_html', 'du HTML propre', "Le cours s'affiche."),
      ('co_safe', 'le HTML du cours', "Le contenu est nettoyé avant d'entrer dans la page."))),
@@ -447,7 +447,7 @@ TRAJETS = [
   (D, B, 'le_srv', 'le PDF', "Il est envoyé, réservé à ce compte (cache privé).", None),
   (B, F, 'le_vu', 'le PDF', "La page devient visible : on peut la dessiner.", None),
   (F, E, 'le_cv', 'un dessin', "pdf.js peint la page.", None)]),
- ('imprimer', 'page', 'Version imprimable', {'F': 'Frontend', 'D': 'Imprimante ou PDF'}, 'texte', 'La page sans menu', "La fenêtre d'impression s'ouvre", ['imprimer'], [],
+ ('imprimer', 'page', 'Version imprimable', {'F': 'Frontend', 'D': 'Imprimante ou PDF'}, 'texte', 'La page sans menu', "La fenêtre d'impression s'ouvre", ['imprimer', 'cours/volume'], [],
   "La solution de secours quand le serveur n'est pas joignable.", [
   ('P', E, 'im_mod', 'les modules à la suite', "Une mise en page faite pour le papier.", None),
   (E, F, 'im_data', 'la partie demandée', "La page retrouve le cours grâce à l'adresse.", None),

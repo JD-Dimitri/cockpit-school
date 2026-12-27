@@ -50,25 +50,25 @@ const T = `
 - La météo du jour | dossier | De l'air qu'on respire au bulletin qu'on décode. | pro:p-air pro:p-vent pro:p-meteo p1/meteo p6/p050 q1/q1-meteo pro:m01 pro:m02 pro:m03 pro:m04 pro:m05 pro:m06 pro:m07 pro:m08 pro:m13 pro:m14 pro:m15 v-b/doc-metar v-b/doc-atis v-b/doc-temsi v-b/doc-wintem doc:metar doc:taf doc:temsi pro:l-humidite pro:l-couche pro:l-incertitude p5-phys/m5-atmo
 - Masse et centrage | masse | Trop lourd ou mal chargé, l'avion ne vole pas comme prévu. | v-b/doc-loadsheet v-b/doc-notoc doc:masse q2/q2-masse p7/c6 p9/L7 p9/L8 cal:g-masse
 - Le carburant | carburant | Trajet, dégagement, réserve : jamais moins. | v-b/doc-fuel p7/c5 p9/L6 pro:l-conso cal:g-carburant p8/s_carb
-- Les calculs de préparation | dossier | La méthode, puis les outils. | p7/c9 p2/sim2 cal:ph-preparation p5-maths/m5-analyse p5-maths/m5-edo p5-maths/m5-algebre p5-maths/m5-proba #/cours/entrainement=Entraînement_au_calcul_mental
+- Les calculs de préparation | dossier | La méthode, puis les outils. | p7/c9 p2/sim2 cal:ph-preparation p5-maths/m5-analyse p5-maths/m5-edo p5-maths/m5-algebre p5-maths/m5-proba p5-intro/m5-mesure p5-maths/m5-logique p5-maths/m5-complexes p5-maths/m5-suites p5-maths/m5-asympto p5-maths/m5-integ p5-maths/m5-fonctions p5-maths/m5-ev p5-maths/m5-reduc p5-maths/m5-calcdiff p5-maths/m5-topo p5-maths/m5-va #/cours/entrainement=Entraînement_au_calcul_mental
 = visite | Visite extérieure | Sur le parking, à pied | Faire le tour de l'appareil et savoir ce qu'on regarde. |
 - Reconnaître l'appareil | parking | Ses formes, ses côtés, ses zones dangereuses. | aer:vues p5/ca1 p6/p020 q1/q1-cellule
-- De quoi il est fait | tour | Matériaux, modèle éclaté, accidents liés aux matériaux. | aer:structures aer:coupes p5/ca2 p8/s_str p8/s_mnt p5-chimie/m5-chimie
-- Les moteurs, vus de près | tour | Entrée d'air, pales, fuites, bouchons. | atl:moteurs p1/moteur p5/ca3 q1/q1-propulsion phy:propulsion p5-phys/m5-thermo
+- De quoi il est fait | tour | Matériaux, modèle éclaté, accidents liés aux matériaux. | aer:structures aer:coupes p5/ca2 p8/s_str p8/s_mnt p5-chimie/m5-chimie p5-chimie/m5-atomes p5-chimie/m5-solutions p5-chimie/m5-orga
+- Les moteurs, vus de près | tour | Entrée d'air, pales, fuites, bouchons. | atl:moteurs p1/moteur p5/ca3 q1/q1-propulsion phy:propulsion p5-phys/m5-thermo p5-phys/m5-thermo2 p5-phys/m5-diffusion p5-chimie/m5-cinetique p5-chimie/m5-thermochim
 - L'hélicoptère et l'avion d'affaires | tour | Ce qui change dans la visite. | p5/ca6 p5/ca7 p5/ca8 p2/simLJ p2/simH125 p2/simR44 p2/simS76
 - Pneus, freins et train | tour | Ce qui touche le sol. | atl:roues v-c/eq-gear geo:pression
 = cockpit | Préparation du cockpit | Assis au poste, moteurs arrêtés | Trouver chaque bouton, puis réveiller l'appareil dans l'ordre. | Préparation du poste · Calculateur de vol · Avant le démarrage
 - Découvrir le poste | poste | D'abord où sont les choses, ensuite à quoi elles servent. | aer:equipements aer:inverse v-c/eq-pfd v-c/eq-nd v-c/eq-ecam v-c/eq-isis v-c/eq-stick v-c/eq-efb #/simulateur/sys=Atelier_des_systèmes atl:avion p5/ca0
-- L'électricité | elec | Batteries, groupe auxiliaire, générateurs. | v-c/eq-elec v-c/eq-apu p0/m0-elec phy:elec p5-phys/m5-elec p5/ca4 q2/q2-systemes
-- Savoir où l'on est | irs | Centrales, gyroscopes, compas. | v-c/eq-adirs phy:instruments p5/ca5 p1/instr q1/q1-instruments p5-si/m5-si
+- L'électricité | elec | Batteries, groupe auxiliaire, générateurs. | v-c/eq-elec v-c/eq-apu p0/m0-elec phy:elec p5-phys/m5-elec p5/ca4 p5-phys/m5-filtre p5-phys/m5-electro p5-phys/m5-maxwell p5-phys/m5-puissance p5-chimie/m5-electrochim q2/q2-systemes
+- Savoir où l'on est | irs | Centrales, gyroscopes, compas. | v-c/eq-adirs phy:instruments p5/ca5 p1/instr q1/q1-instruments p5-si/m5-si p5-si/m5-systeme p5-si/m5-torseurs p5-si/m5-dyn p5-phys/m5-solide
 - Feux, carburant, hydraulique, air | feux | Les panneaux du plafond. | v-c/eq-lights v-c/eq-fuelp v-c/eq-hyd v-c/eq-air v-c/eq-fire
-- Programmer le vol | fms | Route, masses, vitesses de décollage. | v-c/eq-mcdu v-c/eq-fcu v-b/doc-perf p7/c7 p9/L10 q2/q2-performances cal:g-perfo p5-info/m5-info
+- Programmer le vol | fms | Route, masses, vitesses de décollage. | v-c/eq-mcdu v-c/eq-fcu v-b/doc-perf p7/c7 p9/L10 q2/q2-performances cal:g-perfo p5-info/m5-info p5-info/m5-algo p5-info/m5-graphes p5-info/m5-bdd p5-info/m5-dyna
 = embarquement | Équipage et passagers | À la porte, puis en cabine | Accueillir, compter, attacher, expliquer. |
 - L'équipage | equipage | Qui fait quoi, et comment on se parle. | p8/s_crm q2/q2-procedures
 - L'embarquement | pax | Manifeste, places, bagages. | aer:cabine v-b/doc-manifest p8/s_sur
 - Le message de sécurité | securite | Ceinture, issues, masque, gilet : la démonstration se joue pendant le roulage. | med:pression p8/s_feu
 = depart | Mise en route et repoussage | Porte fermée | Autorisation, check-list, puis les moteurs un par un. | Démarrage · Mise en route · Radio et réglages
-- Parler au contrôleur | avantdem | Les mots exacts, répétés sans faute. | #/cours/tour=Tour_de_contrôle #/cours/ecoute=Entraînement_aux_communications pro:p-son p6/p090 q2/q2-communications p1/nav v-c/eq-radios phy:ondes p5-phys/m5-ondes p8/s_phr e1/e4-anglais
+- Parler au contrôleur | avantdem | Les mots exacts, répétés sans faute. | #/cours/tour=Tour_de_contrôle #/cours/ecoute=Entraînement_aux_communications pro:p-son p6/p090 q2/q2-communications p1/nav v-c/eq-radios phy:ondes p5-phys/m5-ondes p5-phys/m5-ondesem p5-phys/m5-interf p8/s_phr e1/e4-anglais
 - La check-list | avantdem | Une ligne lue, une ligne vérifiée. | v-b/doc-checklist doc:ckl
 - Démarrer les moteurs | demarrage | Ce qui tourne, ce qu'on surveille. | v-c/eq-engstart
 - Zone dégagée ? Le souffle des moteurs | avantdem | Comment la poussée fait avancer l'appareil, et pourquoi une voiture derrière serait projetée. | atl:souffle
@@ -77,7 +77,7 @@ const T = `
 - L'état de la piste | roulage | Sec, mouillé, neige : la distance change. | geo:adherence geo:chaussees geo:herbe geo:gravier geo:neige pro:m11 p8/s_met
 - Dernières vérifications | avantdec | Essais, volets, compensateur, transpondeur. | v-c/eq-flaps doc:bord
 = decollage | Décollage et montée | En bout de piste | Accélérer, décider à V1, tirer à VR, monter. | Décollage · Montée$ · Montée et croisière
-- Pourquoi un avion vole | decollage | Les quatre forces, la portance. | pro:p-forces phy:forces phy:portance p6/p080 q1/q1-aero p0/m0-fluides p5-phys/m5-fluides p0/m0-meca p5-phys/m5-meca
+- Pourquoi un avion vole | decollage | Les quatre forces, la portance. | pro:p-forces phy:forces phy:portance p6/p080 q1/q1-aero p0/m0-fluides p5-phys/m5-fluides p0/m0-meca p5-phys/m5-meca p5-phys/m5-cinem p5-phys/m5-visco
 - Le vent sur la piste | decollage | De face il aide, de travers il pousse. | pro:l-vecteurs pro:l-travers mat:trigo mat:vect p9/L9 p0/m0-trigo mat:pyth
 - La poussée et les vitesses de décollage | decollage | V1, VR, V2. | atl:helice v-c/eq-thrust cal:ph-decollage p2/sim1
 - Monter | montee | Pente, taux, altimètre. | p9/L11 p7/c8 cal:g-montee cal:ph-montee pro:p-altitude phy:pression pro:l-pression p7/c2 p9/L2 cal:g-atmo phy:isa pro:l-profil
@@ -86,7 +86,7 @@ const T = `
 - Vitesse, distance, temps | croisiere | Cinq vitesses pour un seul avion. | pro:p-mouvements phy:vitesses p7/c3 p9/L3 cal:g-vitesses pro:l-duree p9/L5
 - Naviguer | croisiere | Cap, route, dérive. | p6/p060 q1/q1-navigation p7/c4 p9/L4 p9/L13 cal:g-nav cal:ph-croisiere mat:angles
 - Le mauvais temps en route | croisiere | Orages, givre, turbulence, radar. | pro:m09 pro:m10 pro:m12 pro:m16 pro:m17 pro:m18 pro:l-cisaillement v-c/eq-wxr phy:givre geo:volcans geo:sable-vol
-- Le corps en altitude | croisiere | Manque d'oxygène, pression, illusions. | med:hypoxie med:desorientation ext:extreme3d ext:atmosphere-corps ext:trajet ext:vitre ext:projectile ext:g-rafale ext:catapulte ext:froid-bulles ext:synthese-extreme ext:sources-extreme p5-phys/m5-nucl
+- Le corps en altitude | croisiere | Manque d'oxygène, pression, illusions. | med:hypoxie med:desorientation ext:extreme3d ext:atmosphere-corps ext:trajet ext:vitre ext:projectile ext:g-rafale ext:catapulte ext:froid-bulles ext:synthese-extreme ext:sources-extreme p5-phys/m5-nucl p5-phys/m5-quantique p5-phys/m5-central
 = imprevu | Quand le plan change | À tout moment du vol | Piloter d'abord, comprendre ensuite, parler après. |
 - Panne, feu, fumée | croisiere | Les gestes à savoir avant d'en avoir besoin. | p8/s0 p8/s_rel v-c/eq-gpws
 - Se poser hors d'une piste | croisiere | Planer, puis choisir le terrain. | phy:trainee geo:choisir geo:sable geo:argile geo:marais geo:sel geo:synthese

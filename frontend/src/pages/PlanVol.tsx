@@ -19,8 +19,8 @@ export function ChoixVol({ court }: { court?: boolean }) {
     <label>Parcours<select value={c.mi} onChange={(e) => garderChoix({ ...c, mi: e.target.value })}>{PARCOURS[c.ac].map(([m, n]) => <option key={m} value={m}>{n}</option>)}</select></label></div>;
 }
 /** Le bouton : ouvre le parcours choisi, directement à l'étape. */
-export function EnSimulation({ k, petit }: { k: string; petit?: boolean }) {
-  const c = useChoix(), s = etape(c.ac, k); if (!s) return null;
+export function EnSimulation({ k, petit, ac }: { k: string; petit?: boolean; ac?: string }) {
+  const h = useChoix(), c = ac && ac !== h.ac && PARCOURS[ac] ? { ac, mi: PARCOURS[ac][0][0] } : h, s = etape(c.ac, k); if (!s) return null;
   return <a className={'pv-sim' + (petit ? ' petit' : '')} href={adresseSim(c.ac, c.mi, k)}><b>▶ Le faire en simulation</b><small>{AC[c.ac].n}, étape {s.i} sur {s.n} : {k === 'securite' && s.exact ? 'message de sécurité, pendant le roulage' : s.t}{!s.exact && ' (la plus proche sur cet appareil)'}</small></a>;
 }
 const TIT: Record<string, string> = {}; for (const [p, c] of Object.entries({ phy: PHYSIQUE, mat: MATHS, med: MEDICAL, ana: ANATOMIE, ext: EXTREME, geo: GEOLOGIE, doc: DOCS_PILOTE })) c.parts.forEach((x) => x.chapters.forEach((h) => { TIT[`${p}:${h.id}`] = h.title; }));
@@ -66,11 +66,13 @@ function PageEtape({ i }: { i: number }) {
       <h2>3. Les toucher dans l'ordre</h2><p>Les mêmes boutons, dans l'ordre d'un vol sur {a.n}.</p>{P.map(({ p, i: n }) => <div key={n} className="pv-ph"><h3>{p.n}</h3><ol start={g + 1}>{p.etapes.map((x, q) => { g++; return <li key={q}><small>{x.qui}</small> {x.geste}</li>; })}</ol><p><a href={`#/cours/aeronef/${a.id}/ordre:${n}`}>Voir ces gestes avec l'écran et le document</a></p></div>)}</>}
     <h2>{P.length ? 4 : 2}. Le faire</h2><p>{S.length > 1 ? 'Chaque bouton ouvre la simulation directement à cette étape. Les gestes d\'avant sont déjà faits.' : 'Ce bouton ouvre la simulation directement à cette étape. Les gestes d\'avant sont déjà faits.'}</p><div className="pv-sims">{S.map((q) => <EnSimulation key={q.k} k={q.k} />)}</div>{pager}</section>;
 }
+/** Une page qui parle d'un appareil précis (présentation, atelier) mène à la simulation de cet appareil, pas à celle du dernier choix. */
+const appareilDe = (chemin: string[]) => chemin.map((x) => x.split(':')[0]).find((x) => Object.prototype.hasOwnProperty.call(PARCOURS, x));
 /** Bandeau posé sur chaque page de cours : où ce cours sert, et le bouton vers l'étape. */
 export function DansLeVol({ chemin }: { chemin: string[] }) {
   const L = lieuDe(chemin), x = L[0]; if (!x) return null; const n = PLAN.indexOf(x.e);
-  return <aside className="pv-band" aria-label="Dans le vol"><p><small>Ce cours sert à l'étape {n} du vol</small><a href={`#/cours/plan/${x.e.id}`}><b>{x.e.n}</b></a> › {x.s.n}</p><EnSimulation k={x.s.k} petit /></aside>;
+  return <aside className="pv-band" aria-label="Dans le vol"><p><small>Ce cours sert à l'étape {n} du vol</small><a href={`#/cours/plan/${x.e.id}`}><b>{x.e.n}</b></a> › {x.s.n}</p><EnSimulation k={x.s.k} petit ac={appareilDe(chemin)} /></aside>;
 }
 /** Le même bouton sous un chapitre d'un cours en pages blanches ou sous une phase du poste. */
-export const SimChapitre = ({ chemin }: { chemin: string[] }) => { const x = lieuDe(chemin)[0]; return x ? <EnSimulation k={x.s.k} petit /> : null; };
+export const SimChapitre = ({ chemin }: { chemin: string[] }) => { const x = lieuDe(chemin)[0]; return x ? <EnSimulation k={x.s.k} petit ac={appareilDe(chemin)} /> : null; };
 export const SimPhase = ({ nom }: { nom: string }) => { const x = phaseVers(nom); return x ? <EnSimulation k={x.k} petit /> : null; };

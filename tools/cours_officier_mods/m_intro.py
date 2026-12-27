@@ -1,4 +1,5 @@
 from _aide import ex, vv, defn, fig, T, fl, q
+from _texte import SRC
 
 S1 = fig(
     '<rect x="20" y="30" width="140" height="50" rx="8"/>' + T(90, 52, 'Baccalauréat', 'middle') + T(90, 70, 'spécialités scientifiques', 'middle', 12) +
@@ -13,7 +14,7 @@ S1 = fig(
 H = f'''
 <p>Ce cours rassemble les sciences attendues d'un futur officier navigant : celles de la classe préparatoire scientifique
 (voie des concours de l'École de l'air et de l'espace) et celles qui fondent la compréhension d'un avion d'arme. Chaque module contient un cours détaillé,
-des schémas, des cas concrets tirés de l'aéronautique, <b>cinq exercices de difficulté croissante avec correction</b> (de ★ découverte à ★★★★★ défi) et un QCM de dix questions.</p>
+des schémas, des cas concrets tirés de l'aéronautique, <b>cinq exercices de difficulté croissante avec correction</b> (de ★ découverte à ★★★★★ défi) et un QCM corrigé.</p>
 
 <h3>1. Le niveau requis</h3>
 {S1}
@@ -31,12 +32,22 @@ Les épreuves portent principalement sur les mathématiques et la physique, avec
 <li>Faire le QCM : la correction s'affiche après chaque réponse.</li>
 <li>Relier chaque notion au vol : le simulateur permet de vérifier plusieurs résultats (taux de virage, phugoïde, vitesse vraie en altitude, ciel à 50 000 ft).</li></ul>
 
-<h3>3. Plan</h3>
-<table><tr><th>Partie</th><th>Modules</th></tr>
-<tr><td>Mathématiques</td><td>Analyse ; intégration et équations différentielles ; algèbre linéaire, géométrie et navigation ; probabilités et statistiques</td></tr>
-<tr><td>Physique</td><td>Mécanique ; fluides et aérodynamique ; thermodynamique ; électricité et électromagnétisme ; ondes et optique</td></tr>
-<tr><td>Chimie</td><td>Combustion, énergie, oxydoréduction</td></tr>
-<tr><td>Informatique</td><td>Python, complexité, méthodes numériques</td></tr></table>
+<h3>3. Ce que demande le concours</h3>
+<ul><li>Les épreuves écrites sont celles du Concours commun INP. Leur programme est celui des <b>deux années</b> de classe préparatoire.</li>
+<li>Une note de 4 sur 20 ou moins à une épreuve écrite obligatoire est éliminatoire [notice 2026].</li>
+<li>À l'oral : épreuves scientifiques, anglais, sport, et un entretien de 30 minutes sur la motivation et la culture générale [notice 2026].</li>
+<li>Les règles changent chaque année : lis toujours la dernière notice.</li></ul>
+<h3>4. Plan</h3>
+<table><tr><th>Partie</th><th>Chapitres</th></tr>
+<tr><td>Mathématiques</td><td>Raisonnement ; complexes et polynômes ; analyse ; suites et fonctions ; séries ; équations différentielles ; intégration ; séries de fonctions ; algèbre linéaire ; réduction ; plusieurs variables ; topologie ; probabilités</td></tr>
+<tr><td>Physique</td><td>Cinématique ; mécanique ; satellites ; solides ; vol ; fluides ; thermodynamique ; diffusion ; atmosphère ; électricité ; filtrage ; électronique ; Maxwell ; puissance ; ondes ; optique ; quantique ; noyau</td></tr>
+<tr><td>Chimie</td><td>Atomes et matériaux ; combustion ; cinétique ; solutions ; équilibres ; électrochimie ; chimie organique</td></tr>
+<tr><td>Sciences de l'ingénieur</td><td>Analyse des systèmes ; mécanismes ; dynamique ; asservissements</td></tr>
+<tr><td>Informatique</td><td>Python ; preuve et coût ; graphes ; bases de données ; programmation dynamique et apprentissage</td></tr></table>
+<h3>5. Compris ou pas compris ?</h3>
+<p>Au bas de chaque chapitre, deux boutons. « Pas compris » envoie le chapitre dans ton rapport « À revoir ». La page d'accueil du module montre où tu en es, matière par matière. Aucune note n'est donnée.</p>
+<h3>Sources officielles</h3>
+<ul>{''.join(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{n}</a></li>' for n, u in SRC.values())}</ul>
 
 <h3>Exercice de positionnement</h3>
 {ex(1, 1, '<p>Sans calculatrice : un avion vole à 480 kt. Combien de nautiques parcourt-il en 1 min 30 s ? Combien de kilomètres (1 NM = 1,852 km) ?</p>',

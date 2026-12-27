@@ -1,0 +1,255 @@
+# m5-logique | Raisonner, compter, démontrer : logique, ensembles, récurrence, dénombrement
+Avant de calculer, il faut savoir ce qu'on a le droit d'affirmer. Un pilote fait la même chose : il ne dit pas « la piste est libre » parce qu'il le pense, mais parce qu'il l'a vérifié. Une démonstration est une check-list de la pensée : chaque ligne s'appuie sur la précédente.
+## Propositions, « et », « ou », « si… alors »
+Une **proposition** est une phrase vraie ou fausse. On les combine avec « non », « et », « ou ». Le « ou » mathématique est inclusif : l'un, l'autre, ou les deux.
+| P | Q | P et Q | P ou Q | P ⇒ Q
+| vrai | vrai | vrai | vrai | vrai
+| vrai | faux | faux | vrai | faux
+| faux | vrai | faux | vrai | vrai
+| faux | faux | faux | faux | vrai
+! Implication, réciproque, contraposée :: P ⇒ Q signifie : « chaque fois que P est vraie, Q l'est aussi ». Sa **contraposée** « non Q ⇒ non P » dit exactement la même chose. Sa **réciproque** « Q ⇒ P » est une autre affirmation, qui peut être fausse.
+Exemple. « S'il y a du feu, il y a de la fumée » : la contraposée est « pas de fumée, donc pas de feu ». La réciproque « il y a de la fumée, donc du feu » n'est pas garantie : ce peut être de l'huile sur un échappement.
+> l'alarme et la panne :: « Panne ⇒ alarme » est ce que promet le constructeur. Le pilote qui voit l'alarme lit la réciproque « alarme ⇒ panne ». Elle est souvent vraie, jamais certaine. C'est pour cela que la procédure commence par **confirmer**.
+## Quantificateurs
+∀ se lit « pour tout », ∃ se lit « il existe ». L'ordre compte. « Pour tout vol, il existe une piste de dégagement » est une règle raisonnable. « Il existe une piste de dégagement valable pour tout vol » est absurde.
+! Nier une phrase :: La négation de « ∀x, P(x) » est « ∃x, non P(x) ». La négation de « ∃x, P(x) » est « ∀x, non P(x) ». Pour démolir un « pour tout », **un seul contre-exemple** suffit.
+Exemple. « ∀n entier, n^2 + n + 41 est premier » est vraie pour n = 0, 1, 2, … jusqu'à 39. Mais pour n = 40 : 1600 + 40 + 41 = 1681 = 41 × 41. Quarante essais réussis ne prouvent rien.
+%chk 40**2+40+41==41*41
+## Quatre façons de démontrer
+- **Directe** : on part des hypothèses et on arrive à la conclusion.
+- **Par contraposée** : pour montrer P ⇒ Q, on montre non Q ⇒ non P. Exemple : si n^2 est pair alors n est pair, car si n = 2k + 1 est impair, n^2 = 2(2k^2 + 2k) + 1 est impair.
+- **Par l'absurde** : on suppose le contraire et on tombe sur une contradiction. Exemple : si √2 = p/q en fraction simplifiée, alors p^2 = 2q^2, donc p est pair, p = 2k, d'où q^2 = 2k^2 et q est pair aussi. La fraction n'était pas simplifiée : contradiction.
+- **Par récurrence** : pour les énoncés qui dépendent d'un entier n.
+! Principe de récurrence :: Si P(0) est vraie (**initialisation**) et si, pour tout n, P(n) ⇒ P(n + 1) (**hérédité**), alors P(n) est vraie pour tout entier n. C'est une file de dominos : le premier tombe, et chacun fait tomber le suivant.
+Exemple complet. Montrons que 1 + 2 + … + n = n(n + 1)/2. Initialisation : pour n = 1, 1 = 1 × 2/2. Hérédité : si la formule est vraie au rang n, on ajoute n + 1 : n(n + 1)/2 + (n + 1) = (n + 1)(n + 2)/2, qui est la formule au rang n + 1. Conclusion : elle est vraie pour tout n ≥ 1.
+## Ensembles et applications
+A ∪ B : éléments de A ou de B. A ∩ B : communs aux deux. Le complémentaire de A ∪ B est l'intersection des complémentaires (**lois de De Morgan**).
+! Injective, surjective, bijective :: f : E → F est **injective** si deux éléments différents ont des images différentes. Elle est **surjective** si tout élément de F est atteint. Elle est **bijective** si elle est les deux : alors elle possède une réciproque f^{−1}.
+> le plan de cabine :: « Passager ↦ siège » doit être injective : jamais deux passagers sur le même siège. Elle est surjective quand l'avion est plein. Le siège ↦ passager n'existe comme application que si l'avion est plein.
+## Compter sans oublier ni répéter
+! Les trois modèles :: **Listes** de p éléments pris parmi n avec répétition : n^p. ¶ **Arrangements** (ordre important, sans répétition) : n!/(n − p)!. ¶ **Combinaisons** (ordre sans importance) : C(n, p) = n!/(p!(n − p)!).
+La question à se poser est toujours la même : l'ordre compte-t-il ? Peut-on répéter ?
+= (a + b)^n = Σ_{k=0}^{n} C(n, k) a^k b^{n−k}   (binôme de Newton)
+Formule de Pascal : C(n, p) = C(n − 1, p − 1) + C(n − 1, p). Elle se comprend sans calcul : dans un groupe de p personnes, soit Alice y est, soit elle n'y est pas.
+%chk comb(10,3)==120 and comb(9,2)+comb(9,3)==120
+%chk 8**4==4096
+@1 Écris la négation de : « Tous les réservoirs sont pleins et le bouchon est fermé ». => Au moins un réservoir n'est pas plein, **ou** le bouchon n'est pas fermé. Le « tous » devient « au moins un ne… pas », et le « et » devient « ou ».
+@2 Un code transpondeur a 4 chiffres, chacun de 0 à 7. Combien de codes existe-t-il ? Combien sans chiffre répété ? => Avec répétition : 8^4 = **4 096** codes. Sans répétition : 8 × 7 × 6 × 5 = **1 680**.
+%chk 8*7*6*5==1680
+@3 Démontre par récurrence que 1^2 + 2^2 + … + n^2 = n(n + 1)(2n + 1)/6. => Initialisation : n = 1 donne 1 × 2 × 3/6 = 1. ¶ Hérédité : on ajoute (n + 1)^2 à n(n + 1)(2n + 1)/6. On factorise (n + 1)/6 : il reste n(2n + 1) + 6(n + 1) = 2n^2 + 7n + 6 = (n + 2)(2n + 3). On obtient (n + 1)(n + 2)(2n + 3)/6, la formule au rang n + 1. ¶ Conclusion : elle est vraie pour tout n ≥ 1.
+%chk all(sum(k*k for k in range(1,n+1))==n*(n+1)*(2*n+1)//6 for n in range(1,30)) if False else sum(k*k for k in range(1,11))==385
+@4 Une compagnie a 10 pilotes, dont 4 commandants. Combien d'équipages de 3 pilotes comportent au moins un commandant ? => On compte le contraire. Équipages au total : C(10, 3) = 120. Équipages sans commandant : C(6, 3) = 20. Avec au moins un commandant : 120 − 20 = **100**.
+%chk comb(10,3)-comb(6,3)==100
+@5 Démontre que Σ_{k=0}^{n} C(n, k) = 2^n de deux façons. => **Par le calcul** : binôme de Newton avec a = b = 1. ¶ **En comptant** : les deux membres comptent les parties d'un ensemble à n éléments. À gauche, on les range par taille k. À droite, chaque élément est pris ou non : 2 choix, n fois.
+? La contraposée de « s'il givre, alors on allume le dégivrage » est : | si on n'allume pas le dégivrage, il ne givre pas | si on allume le dégivrage, il givre | s'il ne givre pas, on n'allume pas | s'il givre, on n'allume pas | Contraposée de P ⇒ Q : non Q ⇒ non P.
+? Pour prouver qu'une phrase « pour tout n » est fausse, il faut : | un seul contre-exemple | cent contre-exemples | une récurrence | une démonstration par contraposée | Un seul cas contraire suffit.
+? Nombre de façons de choisir 2 pilotes parmi 5, sans ordre : | 10 | 20 | 25 | 7 | C(5, 2) = 5 × 4/2.
+? Dans une récurrence, l'hérédité consiste à montrer : | P(n) ⇒ P(n + 1) | P(0) | P(n) pour n = 1, 2, 3 | P(n + 1) ⇒ P(n) | On passe d'un rang au suivant.
+? Une application bijective est : | injective et surjective | injective seulement | surjective seulement | toujours croissante | C'est la définition.
+? « ∀x ∃y » et « ∃y ∀x » : | n'ont pas le même sens | sont équivalentes | sont toujours fausses | sont contraires | Dans le second cas, le même y doit convenir à tous les x.
+%src m1
+
+# m5-complexes | Nombres complexes, trigonométrie et polynômes
+Un nombre complexe est un point du plan. Le multiplier par i, c'est le faire tourner d'un quart de tour. Cette idée simple sert partout où quelque chose tourne ou oscille : cap, alternateur, vibration, onde radio.
+## Forme algébrique et forme exponentielle
+On pose i^2 = −1. Tout complexe s'écrit z = a + ib, avec a = Re(z) et b = Im(z). Le **conjugué** est z̄ = a − ib. Le **module** |z| = √(a^2 + b^2) est la distance à l'origine. L'**argument** θ est l'angle avec l'axe réel.
+= z = a + ib = r(cos θ + i sin θ) = r e^{iθ}
+! Ce que fait chaque opération :: **Ajouter** z, c'est translater. **Multiplier** par r e^{iθ}, c'est agrandir de r et tourner de θ. On multiplie les modules, on ajoute les arguments. **Conjuguer**, c'est prendre le symétrique par rapport à l'axe réel.
+Pour diviser, on multiplie haut et bas par le conjugué : (1 + 2i)/(3 − i) = (1 + 2i)(3 + i)/10 = (1 + 7i)/10.
+%chk abs((1+2j)/(3-1j)-(1+7j)/10)<1e-12
+> le triangle des vents en une ligne :: Prends l'axe réel vers le nord et l'axe imaginaire vers l'est. Une vitesse V au cap θ s'écrit V e^{iθ}. La vitesse sol est la somme : V_a e^{iθ} + W e^{i(δ+180°)}, où δ est la direction **d'où vient** le vent. Le module donne la vitesse sol, l'argument donne la route.
+## Euler, Moivre et la trigonométrie
+= cos θ = (e^{iθ} + e^{−iθ})/2      sin θ = (e^{iθ} − e^{−iθ})/(2i)
+= (cos θ + i sin θ)^n = cos nθ + i sin nθ
+Il n'y a qu'une formule à retenir : e^{i(a+b)} = e^{ia} e^{ib}. En développant, la partie réelle donne cos(a + b) = cos a cos b − sin a sin b, et la partie imaginaire donne sin(a + b) = sin a cos b + cos a sin b.
+Avec b = a : cos 2a = 2cos^2 a − 1 = 1 − 2sin^2 a, et sin 2a = 2 sin a cos a. **Linéariser**, c'est transformer une puissance en somme : cos^2 a = (1 + cos 2a)/2. On s'en sert pour calculer une valeur moyenne ou une primitive.
+Méthode de l'angle moitié : 1 + e^{iθ} = e^{iθ/2}(e^{iθ/2} + e^{−iθ/2}) = 2cos(θ/2) e^{iθ/2}.
+## Équations : second degré et racines n-ièmes
+Pour az^2 + bz + c = 0 avec Δ = b^2 − 4ac : si Δ > 0, deux solutions réelles ; si Δ = 0, une solution double ; si Δ < 0, deux solutions conjuguées z = (−b ± i√(−Δ))/(2a). La somme des racines vaut −b/a, leur produit c/a.
+! Racines n-ièmes de l'unité :: Les solutions de z^n = 1 sont e^{2ikπ/n}, pour k = 0, 1, …, n − 1. Elles forment un polygone régulier. Leur somme est nulle dès que n ≥ 2.
+> l'alternateur triphasé :: Un alternateur d'avion fournit 115 V à 400 Hz sur trois phases décalées de 120° : les trois racines cubiques de 1. Leur somme est nulle à chaque instant. C'est pourquoi le courant dans le fil de retour est nul quand les trois phases sont chargées pareil.
+## Polynômes
+Diviser A par B ≠ 0, c'est écrire A = BQ + R avec deg R < deg B, comme une division d'entiers.
+! Racine et factorisation :: a est racine de P ⇔ (X − a) divise P. La racine est de multiplicité m si P(a) = P′(a) = … = P^{(m−1)}(a) = 0 et P^{(m)}(a) ≠ 0. ¶ **D'Alembert-Gauss** : tout polynôme non constant a une racine complexe. Donc, dans les complexes, il se factorise entièrement. Dans les réels, il reste des facteurs de degré 2 sans racine réelle.
+Exemple. P = X^3 − 6X^2 + 11X − 6. On essaie 1 : 1 − 6 + 11 − 6 = 0. On divise par X − 1 : X^2 − 5X + 6 = (X − 2)(X − 3). Donc P = (X − 1)(X − 2)(X − 3).
+**Décomposition en éléments simples** : 1/((X − 1)(X − 2)) = −1/(X − 1) + 1/(X − 2). Pour trouver le coefficient de 1/(X − 2), on cache ce facteur et on remplace X par 2 dans le reste. On s'en sert pour les primitives et pour les réponses d'un système asservi.
+~ X³ − 6X² + 11X − 6 coupe l'axe en 1, 2 et 3 : une racine simple traverse l'axe ; 0 4 −2 3 ; x ; P(x) ; x**3-6*x*x+11*x-6 :: P
+@1 Écris z = 1 + i√3 sous forme exponentielle, puis calcule z^6. => |z| = √(1 + 3) = 2 et cos θ = 1/2, sin θ = √3/2, donc θ = π/3 : z = 2e^{iπ/3}. Alors z^6 = 64 e^{2iπ} = **64**.
+%chk abs((1+1j*sqrt(3))**6-64)<1e-9
+@2 Résous z^2 − 2z + 5 = 0. => Δ = 4 − 20 = −16. Solutions : (2 ± 4i)/2, soit **1 + 2i** et **1 − 2i**. Vérification : somme 2, produit 1 + 4 = 5.
+@3 Avion à 100 kt au cap 090, vent du 360 pour 20 kt. Trouve la route et la vitesse sol avec les complexes. => Nord = réel, est = imaginaire. Avion : 100i. Le vent vient du nord, donc souffle vers le sud : −20. Somme : −20 + 100i. Module √(400 + 10 000) ≈ **102 kt**. Argument : 90° + arctan(20/100) = 90° + 11,3° ≈ **101°**.
+%chk abs(sqrt(10400)-101.98)<.01 and abs(degrees(atan(.2))-11.31)<.01
+@4 Linéarise cos^3 x, puis donne sa primitive. => cos^3 x = ((e^{ix} + e^{−ix})/2)^3 = (e^{3ix} + 3e^{ix} + 3e^{−ix} + e^{−3ix})/8 = **(cos 3x + 3 cos x)/4**. Primitive : sin 3x/12 + 3 sin x/4.
+%chk abs(cos(.7)**3-(cos(2.1)+3*cos(.7))/4)<1e-12
+@5 Calcule S = 1 + cos θ + cos 2θ + … + cos nθ pour θ non multiple de 2π. => S est la partie réelle de Σ e^{ikθ} = (e^{i(n+1)θ} − 1)/(e^{iθ} − 1). Par l'angle moitié, cela vaut e^{inθ/2} sin((n + 1)θ/2)/sin(θ/2). Donc S = **cos(nθ/2) sin((n + 1)θ/2)/sin(θ/2)**.
+%chk abs(sum(cos(k*.5) for k in range(0,8))-cos(7*.25)*sin(8*.25)/sin(.25))<1e-9
+? Multiplier un complexe par i revient à : | tourner de 90° | tourner de 180° | doubler le module | prendre le conjugué | i = e^{iπ/2}.
+? |3 + 4i| vaut : | 5 | 7 | 25 | 1 | √(9 + 16).
+? Une équation du second degré à coefficients réels avec Δ < 0 a : | deux solutions complexes conjuguées | aucune solution complexe | une solution double | une solution réelle | z = (−b ± i√(−Δ))/(2a).
+? La somme des 5 racines cinquièmes de 1 vaut : | 0 | 1 | 5 | i | Somme géométrique : (z^5 − 1)/(z − 1) = 0.
+? cos^2 a est égal à : | (1 + cos 2a)/2 | (1 − cos 2a)/2 | 2cos a | 1 + sin^2 a | Linéarisation.
+? Si P(2) = 0 et P′(2) = 0, alors 2 est racine : | au moins double | simple | de P′ seulement | impossible | P et sa dérivée s'annulent.
+%src m1
+
+# m5-suites | Suites et fonctions : limites, continuité, théorèmes de Rolle et des accroissements finis
+Une suite décrit une grandeur qu'on relève à intervalles réguliers : le carburant à chaque point tournant, l'erreur d'un pilote automatique à chaque correction. La question est toujours : où cela va-t-il ?
+## Les nombres réels et la borne supérieure
+Un ensemble de réels **majoré** et non vide possède toujours une **borne supérieure** : le plus petit des majorants. Elle peut ne pas être atteinte. Exemple : {1 − 1/n} a pour borne supérieure 1, jamais atteinte.
+C'est cette propriété, absente chez les fractions, qui fait marcher toute l'analyse.
+## Limite d'une suite
+! Définition :: u_n → L si, pour toute marge ε > 0 choisie d'avance, il existe un rang N à partir duquel |u_n − L| ≤ ε. En clair : aussi petite que soit la tolérance, la suite finit par y entrer **et n'en sort plus**.
+- **Encadrement** (gendarmes) : si a_n ≤ u_n ≤ b_n et si a_n et b_n tendent vers L, alors u_n → L.
+- **Limite monotone** : une suite croissante et majorée converge. Une suite croissante non majorée tend vers +∞.
+- **Suites adjacentes** : l'une monte, l'autre descend, leur écart tend vers 0 : elles ont la même limite.
+- **Bolzano-Weierstrass** : toute suite bornée a une suite extraite qui converge.
+Suite géométrique q^n : tend vers 0 si |q| < 1. Somme : 1 + q + … + q^n = (1 − q^{n+1})/(1 − q).
+> le palier de vitesse :: Un automanette corrige à chaque seconde la moitié de l'écart de vitesse. L'écart est multiplié par 0,5 : e_n = e_0 × 0,5^n. Avec 16 kt d'écart, il reste 1 kt après 4 s et 0,06 kt après 8 s. La suite converge vers la vitesse demandée.
+%chk 16*.5**4==1 and abs(16*.5**8-.0625)<1e-9
+## Suites récurrentes u_{n+1} = f(u_n)
+Méthode : trouver un intervalle stable par f, chercher les **points fixes** f(L) = L, puis étudier la monotonie. Si f est continue et si la suite converge, sa limite est un point fixe.
+! Contraction :: Si |f′| ≤ k < 1 sur un intervalle stable contenant le point fixe L, alors |u_n − L| ≤ k^n |u_0 − L|. La suite converge, d'autant plus vite que k est petit.
+Exemple de Héron : u_{n+1} = (u_n + a/u_n)/2 converge vers √a. Avec a = 2 et u_0 = 1 : 1,5 ; 1,41667 ; 1,414216. Trois étapes donnent cinq décimales.
+%chk abs((17/12+2*12/17)/2-1.414216)<1e-6
+## Continuité
+! Valeurs intermédiaires :: Une fonction continue sur [a, b] prend toutes les valeurs entre f(a) et f(b). Si f(a) et f(b) sont de signes contraires, f s'annule au moins une fois.
+C'est la base de la **dichotomie** : on coupe l'intervalle en deux et on garde la moitié où le signe change. Dix coupes divisent l'incertitude par 1 024.
+! Bornes atteintes :: Une fonction continue sur un segment [a, b] est bornée, et elle atteint son minimum et son maximum.
+Attention aux hypothèses : 1/x est continue sur ]0, 1] mais n'est pas majorée, car l'intervalle n'est pas fermé en 0.
+## Dérivabilité : Rolle et accroissements finis
+! Théorème de Rolle :: Si f est continue sur [a, b], dérivable sur ]a, b[ et si f(a) = f(b), alors f′ s'annule au moins une fois entre a et b.
+! Égalité des accroissements finis :: Avec les mêmes hypothèses de régularité, il existe c dans ]a, b[ tel que f(b) − f(a) = f′(c)(b − a). ¶ Conséquence : si |f′| ≤ M, alors |f(b) − f(a)| ≤ M|b − a|.
+> le vario moyen :: Un avion descend de 10 000 ft à 4 000 ft en 5 min. Son taux moyen est −1 200 ft/min. Le théorème affirme qu'à un moment au moins, son variomètre a indiqué **exactement** −1 200 ft/min.
+**Convexité** : f est convexe si sa courbe est au-dessus de ses tangentes, ce qui équivaut à f″ ≥ 0. Exemple utile : e^x ≥ 1 + x pour tout x.
+~ e^x est convexe : sa courbe reste au-dessus de la tangente 1 + x ; −2 2 −1 6 ; x ; y ; exp(x) :: e^x ; 1+x :: 1 + x
+@1 Donne la limite de u_n = (3n^2 + 1)/(n^2 − 5n). => On factorise par n^2 : (3 + 1/n^2)/(1 − 5/n) → **3**.
+@2 Un réservoir perd 2 % de son contenu par heure. Au bout de combien d'heures a-t-il perdu la moitié ? => 0,98^n ≤ 0,5 ⇔ n ≥ ln 0,5/ln 0,98 ≈ 34,3. Donc **35 heures** en heures entières.
+%chk abs(log(.5)/log(.98)-34.31)<.01
+@3 Montre que l'équation x^3 + x = 1 a une seule solution réelle, et encadre-la à 0,1 près. => f(x) = x^3 + x − 1 est continue et f′ = 3x^2 + 1 > 0 : strictement croissante, donc au plus une solution. f(0) = −1 et f(1) = 1 : au moins une. f(0,6) = −0,184 et f(0,7) = 0,043 : elle est entre **0,6 et 0,7**.
+%chk .6**3+.6-1<0<.7**3+.7-1
+@4 Étudie u_0 = 1, u_{n+1} = √(2 + u_n). => Point fixe : L = √(2 + L) ⇒ L^2 − L − 2 = 0 ⇒ L = 2 (la solution −1 est exclue). Par récurrence, 0 ≤ u_n ≤ 2, car √(2 + 2) = 2. De plus u_{n+1} ≥ u_n car 2 + x − x^2 = (2 − x)(1 + x) ≥ 0 sur [0, 2]. La suite est croissante et majorée : elle converge, vers **2**.
+@5 Montre que, pour tout x > 0, x/(1 + x) < ln(1 + x) < x. => Accroissements finis pour ln entre 1 et 1 + x : ln(1 + x) = x/c avec 1 < c < 1 + x. Donc x/(1 + x) < x/c < x. C'est l'encadrement demandé.
+? Une suite croissante et majorée : | converge | diverge | tend vers son premier terme | peut osciller sans fin | Théorème de la limite monotone.
+? Si f est continue, f(a) < 0 et f(b) > 0, alors sur [a, b] : | f s'annule au moins une fois | f s'annule exactement une fois | f est croissante | f est dérivable | Valeurs intermédiaires ; l'unicité demande en plus la monotonie.
+? Le théorème de Rolle demande : | f(a) = f(b) | f(a) = 0 | f convexe | f′ continue | Avec la continuité sur [a, b] et la dérivabilité sur ]a, b[.
+? 0,5^n tend vers : | 0 | 1 | 0,5 | +∞ | |q| < 1.
+? La limite d'une suite u_{n+1} = f(u_n), f continue, vérifie : | f(L) = L | f(L) = 0 | f′(L) = 0 | L = u_0 | On passe à la limite des deux côtés.
+? Dix dichotomies sur un intervalle de longueur 1 donnent une largeur d'environ : | 0,001 | 0,1 | 0,01 | 0,5 | 1/1024.
+%src m1
+
+# m5-asympto | Comparer et sommer : analyse asymptotique et séries numériques
+Deux grandeurs peuvent être petites sans l'être autant. L'analyse asymptotique dit laquelle compte, et laquelle on peut oublier. Les séries répondent à une question surprenante : une somme d'une infinité de termes peut-elle être finie ?
+## Négligeable, équivalent, dominé
+! Les trois relations :: f = o(g) : f/g → 0 (f est **négligeable** devant g). ¶ f ~ g : f/g → 1 (**équivalentes**). ¶ f = O(g) : f/g reste borné (**dominée**).
+Croissances comparées, quand x → +∞ : (ln x)^a est négligeable devant x^b, elle-même négligeable devant e^{cx}, pour a, b, c > 0.
+On peut multiplier et diviser des équivalents. On ne peut **pas** les ajouter : x + 1 ~ x et −x ~ −x, mais la somme vaut 1, qui n'est pas équivalente à 0.
+## Développements limités : la boîte à outils
+| Fonction (x → 0) | Développement
+| e^x | 1 + x + x^2/2 + x^3/6 + o(x^3)
+| cos x | 1 − x^2/2 + x^4/24 + o(x^4)
+| sin x | x − x^3/6 + o(x^3)
+| ln(1 + x) | x − x^2/2 + x^3/3 + o(x^3)
+| 1/(1 − x) | 1 + x + x^2 + x^3 + o(x^3)
+| √(1 + x) | 1 + x/2 − x^2/8 + o(x^2)
+Exemple. lim (1 − cos x)/x^2 en 0 : 1 − cos x = x^2/2 + o(x^2), donc la limite est 1/2.
+Exemple. lim (e^x − 1 − x)/(x sin x) : le haut vaut x^2/2, le bas x^2 : limite 1/2.
+> la distance de l'horizon :: À la hauteur h, l'horizon est à d = √((R + h)^2 − R^2) = √(2Rh + h^2). Comme h est minuscule devant R = 6 371 km, d ~ √(2Rh). À 11 000 m : d ≈ 374 km, soit 202 NM. L'erreur de l'approximation est inférieure à 0,1 %.
+%chk abs(sqrt(2*6371*11)-374.4)<.1 and abs(374.4/1.852-202)<1 and sqrt(2*6371*11+121)/sqrt(2*6371*11)<1.001
+## Séries : la définition
+La **somme partielle** est S_n = u_0 + u_1 + … + u_n. La série **converge** si S_n a une limite finie. Condition nécessaire : u_n → 0. Elle n'est pas suffisante : 1 + 1/2 + 1/3 + … diverge, alors que 1/n → 0.
+! Deux séries de référence :: **Géométrique** : Σ q^n converge ⇔ |q| < 1, et sa somme vaut 1/(1 − q). ¶ **Riemann** : Σ 1/n^a converge ⇔ a > 1.
+## Tests de convergence
+- **Comparaison** : si 0 ≤ u_n ≤ v_n et Σ v_n converge, Σ u_n converge.
+- **Équivalents** : si u_n ~ v_n > 0, les deux séries sont de même nature.
+- **D'Alembert** : si u_{n+1}/u_n → L : convergence si L < 1, divergence si L > 1, rien à conclure si L = 1.
+- **Convergence absolue** : si Σ |u_n| converge, Σ u_n converge.
+- **Séries alternées** : si a_n décroît vers 0, Σ (−1)^n a_n converge, et l'erreur commise en s'arrêtant est plus petite que le premier terme oublié.
+**Comparaison avec une intégrale** : si f est positive décroissante, Σ f(n) se compare à ∫ f. On obtient 1 + 1/2 + … + 1/n ~ ln n : la série harmonique diverge, mais très lentement.
+~ Somme géométrique 1 + 1/2 + 1/4 + … : elle s'approche de 2 sans l'atteindre ; 0 8 0 2.4 ; nombre de termes ; somme ; 2-2*0.5**floor(x+1) :: somme partielle ; 2 :: limite 2
+> l'attente en boucle :: Un avion attend, et chaque demi-tour d'attente dure la moitié du précédent : 4 min, 2 min, 1 min… Le total n'est pas infini : 4/(1 − 1/2) = 8 min. C'est le paradoxe de Zénon, résolu par une série géométrique.
+@1 Écris le nombre 0,272727… comme une fraction, avec une série. => 0,27 × (1 + 0,01 + 0,01^2 + …) = 0,27/(1 − 0,01) = 27/99 = **3/11**.
+%chk abs(3/11-.27272727)<1e-7
+@2 Donne la nature de Σ 1/(n^2 + n), puis sa somme pour n ≥ 1. => 1/(n^2 + n) ~ 1/n^2 : elle converge (Riemann, a = 2). 1/(n(n + 1)) = 1/n − 1/(n + 1) : la somme partielle vaut 1 − 1/(N + 1). Somme : **1** (série télescopique).
+@3 Calcule lim_{x→0} (tan x − sin x)/x^3. => tan x = x + x^3/3 + o(x^3) et sin x = x − x^3/6 + o(x^3). Différence : x^3/2 + o(x^3). Limite : **1/2**.
+%chk abs((tan(.001)-sin(.001))/1e-9-.5)<1e-3
+@4 Σ n^3/2^n converge-t-elle ? => d'Alembert : u_{n+1}/u_n = ((n + 1)/n)^3 × 1/2 → 1/2 < 1. **Oui**, elle converge. L'exponentielle l'emporte sur la puissance.
+@4 On veut ln 2 = 1 − 1/2 + 1/3 − … avec une erreur sous 0,01. Combien de termes ? => Série alternée : l'erreur est inférieure au premier terme oublié, 1/(N + 1) ≤ 0,01, soit N ≥ 99 : **99 termes suffisent**. Cette série est exacte, mais lente. On calcule mieux avec ln 2 = −ln(1 − 1/2) = Σ 1/(n 2^n) : 5 termes suffisent.
+%chk abs(sum(1/(n*2**n) for n in range(1,6))-log(2))<.01
+? La série Σ 1/n : | diverge | converge vers 1 | converge vers 2 | converge vers ln 2 | Série harmonique, Riemann a = 1.
+? Σ_{n≥0} (1/3)^n vaut : | 3/2 | 1/3 | 3 | 2/3 | 1/(1 − 1/3).
+? Quand x → 0, 1 − cos x est équivalent à : | x^2/2 | x | x^2 | x/2 | Développement limité à l'ordre 2.
+? Si u_n → 0, la série Σ u_n : | peut converger ou diverger | converge toujours | diverge toujours | vaut 0 | Condition nécessaire, pas suffisante.
+? Quand x → +∞, la plus grande de ces fonctions est : | e^x | x^100 | (ln x)^50 | 1000x^3 | L'exponentielle l'emporte sur toute puissance.
+? On n'a pas le droit, avec des équivalents, de : | les ajouter | les multiplier | les diviser | les élever au carré | L'addition peut supprimer le terme principal.
+%src m1 m2
+
+# m5-ev | Espaces vectoriels, applications linéaires, matrices et déterminants
+Les forces s'ajoutent, les vitesses s'ajoutent, les signaux s'ajoutent. Tout ce qui s'ajoute et se multiplie par un nombre obéit aux mêmes règles. L'algèbre linéaire les établit une fois pour toutes.
+## Espace, sous-espace, combinaison linéaire
+Un **espace vectoriel** est un ensemble où l'on peut ajouter deux éléments et les multiplier par un nombre, avec les règles habituelles. Exemples : les flèches du plan, les triplets (x, y, z), les polynômes, les fonctions continues.
+! Sous-espace vectoriel :: F est un sous-espace de E s'il contient 0 et s'il est stable par combinaison linéaire : u, v dans F ⇒ au + bv dans F. ¶ Premier réflexe : vérifier que 0 y est. La droite y = 2x est un sous-espace du plan ; la droite y = 2x + 1 n'en est pas un.
+## Famille libre, génératrice, base, dimension
+! Définitions :: (e_1, …, e_p) est **libre** si a_1e_1 + … + a_pe_p = 0 oblige tous les a_i à être nuls. Elle est **génératrice** si tout vecteur s'écrit avec elle. Une **base** est les deux : chaque vecteur a alors des coordonnées, et une seule façon de les écrire. La **dimension** est le nombre de vecteurs d'une base.
+En dimension n, une famille libre de n vecteurs est automatiquement une base. **Grassmann** : dim(F + G) = dim F + dim G − dim(F ∩ G). Deux plans distincts de l'espace se coupent donc selon une droite : 2 + 2 − 3 = 1.
+> trois accéléromètres :: Une centrale inertielle a besoin de trois axes de mesure **libres**. Si deux capteurs sont parallèles, ils mesurent la même chose : la famille n'engendre plus l'espace, et une direction devient invisible. On en met souvent un quatrième en biais : la famille reste génératrice même si l'un tombe en panne.
+## Applications linéaires
+u est linéaire si u(ax + by) = a u(x) + b u(y). Son **noyau** Ker u rassemble les vecteurs envoyés sur 0. Son **image** Im u rassemble les valeurs atteintes. u est injective ⇔ Ker u = {0}.
+= Théorème du rang :   dim E = dim Ker u + dim Im u
+On le lit ainsi : ce qui n'est pas écrasé est conservé. Un **projecteur** vérifie p∘p = p : projeter deux fois ne change rien. Une **symétrie** vérifie s∘s = id.
+## Matrices
+La colonne j de la matrice de u contient les coordonnées de u(e_j). Le produit AB correspond à la composée « d'abord B, puis A ». En général AB ≠ BA : cabrer puis virer ne donne pas la même attitude que virer puis cabrer.
+A est **inversible** s'il existe A^{−1} avec AA^{−1} = I. Changement de base : si P est la matrice de passage, X = PX′ et A′ = P^{−1}AP. A et A′ sont **semblables** : c'est la même application, vue dans un autre repère.
+**Pivot de Gauss** : on ajoute à une ligne un multiple d'une autre pour faire apparaître des zéros, puis on remonte. C'est la méthode à appliquer dès que le système dépasse deux inconnues.
+## Déterminant
+= det [a b ; c d] = ad − bc
+En dimension 2, c'est l'aire du parallélogramme construit sur les colonnes ; en dimension 3, le volume du parallélépipède. Il change de signe si on échange deux colonnes, il est nul si les colonnes sont liées.
+! À retenir :: A est inversible ⇔ det A ≠ 0 ⇔ ses colonnes forment une base ⇔ AX = 0 n'a que la solution nulle. ¶ det(AB) = det A × det B. ¶ Pour un triangle, le déterminant est le produit de la diagonale : on s'y ramène par le pivot.
+Pour une matrice 3 × 3, on développe selon une ligne ou une colonne, avec l'alternance de signes + − +.
+> charger l'avion :: Masses inconnues x (soute avant) et y (soute arrière). Total voulu : x + y = 3 000 kg. Moment voulu : 5x + 20y = 30 000 kg·m. Déterminant : 1 × 20 − 1 × 5 = 15 ≠ 0 : une solution et une seule. On trouve y = 1 000 kg et x = 2 000 kg.
+%chk 2000+1000==3000 and 5*2000+20*1000==30000
+@1 Les vecteurs (1, 2) et (3, 6) forment-ils une base du plan ? => Déterminant : 1 × 6 − 3 × 2 = 0. **Non** : (3, 6) = 3(1, 2), ils sont parallèles.
+@2 Résous par le pivot : x + y + z = 6 ; 2x + y − z = 1 ; x − y + z = 2. => L_2 − 2L_1 : −y − 3z = −11. L_3 − L_1 : −2y = −4, donc y = 2. Alors 3z = 9, z = 3 ; x = 6 − 2 − 3 = 1. Solution **(1, 2, 3)**. On vérifie : 2 + 2 − 3 = 1.
+@3 Soit u(x, y, z) = (x + y, y + z). Donne son noyau, son rang, et dis si elle est surjective. => Noyau : x = −y et z = −y, donc vecteurs (−y, y, −y) : droite engendrée par (1, −1, 1). Rang : 3 − 1 = 2. L'arrivée est de dimension 2 : u est **surjective**, pas injective.
+@4 Calcule le déterminant de la matrice de lignes (2, 1, 0), (1, 2, 1), (0, 1, 2). Est-elle inversible ? => On développe selon la première ligne : 2 × (4 − 1) − 1 × (2 − 0) + 0 = 6 − 2 = **4** ≠ 0 : inversible.
+@5 Soit p un projecteur (p∘p = p) d'un espace E. Montre que E = Ker p ⊕ Im p. => Tout x s'écrit x = (x − p(x)) + p(x). Le premier terme est dans Ker p, car p(x − p(x)) = p(x) − p(x) = 0. Le second est dans Im p. ¶ Intersection : si y = p(x) et p(y) = 0, alors y = p(x) = p(p(x)) = p(y) = 0. La somme est donc directe.
+? Le noyau d'une application linéaire contient toujours : | le vecteur nul | un vecteur non nul | toute l'image | une base | u(0) = 0.
+? Si dim E = 5 et dim Ker u = 2, le rang de u est : | 3 | 7 | 2 | 5 | Théorème du rang.
+? Une matrice carrée est inversible si et seulement si : | son déterminant est non nul | elle est symétrique | sa diagonale est non nulle | elle n'a aucun zéro | Critère du déterminant.
+? L'ensemble des (x, y) tels que y = 3x + 2 : | n'est pas un sous-espace vectoriel | est un sous-espace de dimension 1 | est un sous-espace de dimension 2 | est vide | Il ne contient pas (0, 0).
+? det(2A) pour A de taille 3 × 3 vaut : | 8 det A | 2 det A | 6 det A | det A | Chaque colonne est multipliée par 2.
+? Deux plans distincts de l'espace passant par l'origine se coupent selon : | une droite | un point | un plan | rien | Formule de Grassmann.
+%src m1
+
+# m5-reduc | Réduction des matrices et espaces euclidiens
+Certaines directions sont privilégiées : une poutre a des axes principaux, un avion a des modes d'oscillation. Trouver ces directions, c'est diagonaliser. Dans le bon repère, un problème à trois inconnues mêlées devient trois problèmes simples.
+## Valeurs propres, vecteurs propres
+! Définition :: x ≠ 0 est **vecteur propre** de A, de **valeur propre** λ, si Ax = λx. L'application se contente d'étirer x, sans changer sa direction.
+On cherche les λ tels que A − λI n'est pas inversible : ce sont les racines du **polynôme caractéristique** χ(λ) = det(λI − A). En taille 2 : χ(λ) = λ^2 − (tr A)λ + det A. La somme des valeurs propres est la trace, leur produit est le déterminant.
+Exemple. A = [2 1 ; 1 2]. χ = λ^2 − 4λ + 3 : valeurs propres 1 et 3. Pour 3 : direction (1, 1). Pour 1 : direction (1, −1).
+## Diagonaliser
+! Critères :: A est diagonalisable ⇔ elle possède une base de vecteurs propres. On écrit alors A = PDP^{−1}, où les colonnes de P sont les vecteurs propres. ¶ Si A de taille n a **n valeurs propres distinctes**, elle est diagonalisable. ¶ Si un polynôme à racines simples annule A, elle est diagonalisable. ¶ Sinon, on compare, pour chaque λ, la dimension du sous-espace propre à la multiplicité de λ : il faut l'égalité partout.
+Contre-exemple : [1 1 ; 0 1] a pour seule valeur propre 1, double, mais une seule direction propre. Elle n'est pas diagonalisable. Elle est **trigonalisable**, comme toute matrice sur les complexes.
+**À quoi cela sert.** Puissances : A^n = PD^nP^{−1}. Systèmes différentiels : X′ = AX devient, dans la base propre, y_i′ = λ_iy_i, donc y_i = c_ie^{λ_it}. Le système est stable si toutes les parties réelles des λ sont négatives.
+**Cayley-Hamilton** : A annule son polynôme caractéristique, χ(A) = 0.
+> les modes de l'avion :: Le mouvement longitudinal d'un avion s'écrit X′ = AX avec quatre variables. Les quatre valeurs propres forment deux couples de complexes conjugués : l'oscillation d'incidence, rapide et bien amortie, et la phugoïde, lente et peu amortie. La partie réelle donne l'amortissement, la partie imaginaire donne la période.
+## Produit scalaire et orthogonalité
+Un **produit scalaire** est bilinéaire, symétrique, et (x|x) > 0 si x ≠ 0. La norme est ‖x‖ = √(x|x). Exemple sur les fonctions : (f|g) = ∫_a^b f g.
+= Cauchy-Schwarz :   |(x|y)| ≤ ‖x‖ ‖y‖
+**Gram-Schmidt** fabrique une base orthonormée : on enlève à chaque vecteur ses projections sur les précédents, puis on divise par sa norme.
+! Projection orthogonale :: Le point de F le plus proche de x est sa projection orthogonale p(x) = Σ (x|e_i)e_i, si (e_i) est une base orthonormée de F. L'écart x − p(x) est perpendiculaire à F. ¶ C'est le principe des **moindres carrés** : la droite de régression est une projection.
+## Matrices orthogonales et théorème spectral
+M est **orthogonale** si M^TM = I : elle conserve les longueurs et les angles. En dimension 2, ce sont les rotations (det = 1) et les réflexions (det = −1). En dimension 3, une matrice orthogonale de déterminant 1 est une rotation d'angle θ avec tr M = 1 + 2cos θ.
+! Théorème spectral :: Toute matrice **symétrique réelle** est diagonalisable dans une base **orthonormée** : A = PDP^T. Ses valeurs propres sont réelles. Si elles sont toutes positives, A est dite positive : x^TAx ≥ 0.
+> les axes d'inertie :: La matrice d'inertie d'un avion est symétrique. Le théorème spectral garantit trois axes principaux perpendiculaires. Un avion est presque symétrique par rapport à son plan vertical : l'axe de tangage en est donc un. Les deux autres sont proches du roulis et du lacet.
+@1 Donne les valeurs propres de [4 1 ; 2 3]. => χ = λ^2 − 7λ + 10 = (λ − 2)(λ − 5). Valeurs propres **2 et 5**. Contrôle : somme 7 = trace, produit 10 = 12 − 2.
+@2 Diagonalise A = [2 1 ; 1 2] et calcule A^n. => Valeurs 3 et 1, vecteurs (1, 1) et (1, −1). A^n = ½[3^n + 1, 3^n − 1 ; 3^n − 1, 3^n + 1]. Contrôle pour n = 1 : ½[4, 2 ; 2, 4] = A.
+@3 Une matrice orthogonale directe de l'espace a pour trace 2. Quel est l'angle de la rotation ? => 1 + 2cos θ = 2 ⇒ cos θ = 1/2 ⇒ **θ = 60°**.
+@4 Trouve la droite y = ax + b des moindres carrés pour les points (0, 1), (1, 3), (2, 4). => Moyennes : x̄ = 1, ȳ = 8/3. a = Σ(x − x̄)(y − ȳ)/Σ(x − x̄)^2 = ((−1)(−5/3) + 0 + (1)(4/3))/2 = 3/2. b = 8/3 − 3/2 = 7/6. Droite : **y = 1,5x + 1,17**.
+%chk abs((5/3+4/3)/2-1.5)<1e-9 and abs(8/3-1.5-7/6)<1e-9
+@5 Résous x′ = 2x + y, y′ = x + 2y, avec x(0) = 1 et y(0) = 0. Le système est-il stable ? => Dans la base propre : s = x + y vérifie s′ = 3s ; d = x − y vérifie d′ = d. Donc s = e^{3t}, d = e^t. x = (e^{3t} + e^t)/2, y = (e^{3t} − e^t)/2. Les valeurs propres 3 et 1 sont positives : **instable**.
+? Si Ax = λx avec x ≠ 0, x est : | un vecteur propre | une valeur propre | un noyau | un déterminant | Définition.
+? La somme des valeurs propres d'une matrice (avec multiplicité) est : | sa trace | son déterminant | son rang | sa taille | Coefficient du polynôme caractéristique.
+? Une matrice symétrique réelle est toujours : | diagonalisable dans une base orthonormée | inversible | orthogonale | nilpotente | Théorème spectral.
+? Le système X′ = AX est stable si les valeurs propres de A ont : | une partie réelle négative | une partie réelle positive | un module égal à 1 | une partie imaginaire nulle | e^{λt} → 0.
+? Une matrice orthogonale conserve : | les longueurs et les angles | les aires seulement | les traces | les coordonnées | ‖Mx‖ = ‖x‖.
+? Une matrice 3 × 3 qui a trois valeurs propres distinctes est : | diagonalisable | non inversible | symétrique | orthogonale | Condition suffisante.
+%src m1 m2

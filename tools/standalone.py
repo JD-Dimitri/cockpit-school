@@ -58,7 +58,7 @@ def main():
     # études : originaux (frontend/etudes) et versions construites (dist/etudes, ex. LEARJET_ETUDE_PRO.html)
     etudes = {'etudes/' + f.name: etude(f) for f in sorted(list((ROOT / 'frontend/etudes').glob('*.html')) + list((ROOT / 'frontend/dist/etudes').glob('LEARJET_*.html')))}
     profil = arg('--profil').rsplit(':', 1) if arg('--profil') else None
-    vols = [v for v in json.loads((ROOT / 'data/pdf/index.json').read_text(encoding='utf-8')) if v['id'] in ('preparatoire', 'meteo', 'liaison', 'annexes')]
+    vols = json.loads((ROOT / 'data/pdf/index.json').read_text(encoding='utf-8'))   # tous les cours (27/12/2026)
     pdf = {'index': vols, 'files': {v['id']: base64.b64encode((ROOT / f"data/pdf/{v['id']}.pdf").read_bytes()).decode() for v in vols},
            'lib': (DIST / 'vendor/pdfjs/pdf.min.js').read_text(encoding='utf-8'), 'worker': (DIST / 'vendor/pdfjs/pdf.worker.min.js').read_text(encoding='utf-8')}
     html = html.replace('<link rel="stylesheet" href="app.css">', '<style>\n' + css + '\n</style>')
@@ -67,7 +67,7 @@ def main():
             'window.__PT_GZ__=' + json.dumps(gz) + ';'
             'window.__PT_LEGACY__=' + js_string(legacy) + ';'
             # pas de serveur, donc pas de connexion possible : version de démonstration (bandeau), pour les essais de l'auteur
-            # lecteur PDF hors ligne : quatre volumes des cours PRO et pdf.js (les autres volumes restent sur le site)
+            # lecteur PDF hors ligne : tous les volumes des cours et pdf.js
             'window.__PT_PDF__=JSON.parse(' + js_string(json.dumps(pdf, ensure_ascii=False)) + ');'
             # --profil "Nom:m" ou "Nom:f" : profil pilote proposé au premier lancement de ce fichier (choix explicite de l'auteur, jamais déduit)
             + ("try{if(!localStorage.getItem('ps-pref-profil'))localStorage.setItem('ps-pref-profil'," + js_string(json.dumps({'nom': profil[0], 'avatar': profil[1], 'role': 'cdb', 'niveau': 'debut'}, ensure_ascii=False)) + ')}catch(e){};' if profil else '') +

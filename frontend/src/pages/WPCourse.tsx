@@ -56,7 +56,7 @@ export function WPCourse({ c, ch: cible }: { c: Course; ch?: string }) {
           <p className="wp-sub">{c.sub}</p>
           <p className="wp-small">{c.small}</p>
         </header>
-        <nav className="wp-toc">
+        <nav className="wp-toc" id="sommaire">
           <h2>Sommaire</h2>
           {(() => { let k = 0; return c.parts.map((p, i) => (
             <div key={i}>
@@ -71,6 +71,7 @@ export function WPCourse({ c, ch: cible }: { c: Course; ch?: string }) {
             {p.chapters.map((ch) => { n++; return (
               <section className="wp-ch" id={'c-' + ch.id} key={ch.id}>
                 <h2><span className="wp-n">Chapitre {n}</span> {ch.title}</h2>
+                <p className="wp-ret"><a href="#sommaire">Retour au sommaire</a></p>
                 {ch.intro ? <p className="wp-intro"><H s={ch.intro} /></p> : null}
                 {ch.blocks.map((b, j) => <B b={b} key={j} />)}
                 <SimChapitre chemin={[c.id, ch.id]} />

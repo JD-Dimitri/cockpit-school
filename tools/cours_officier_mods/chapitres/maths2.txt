@@ -1,0 +1,199 @@
+# m5-integ | Intégration : segment, intégrales généralisées, intégrales à paramètre
+Intégrer, c'est additionner une infinité de petites contributions : la distance à partir de la vitesse, la masse brûlée à partir du débit, la portance à partir de la pression. Ce chapitre complète « Intégration et équations différentielles » avec le programme de deuxième année.
+## L'intégrale comme limite de sommes
+! Somme de Riemann :: Si f est continue sur [a, b] : (b − a)/n × Σ_{k=1}^{n} f(a + k(b − a)/n) → ∫_a^b f. ¶ On découpe l'aire en rectangles de plus en plus fins.
+Exemple. Σ_{k=1}^{n} n/(n^2 + k^2) = (1/n) Σ 1/(1 + (k/n)^2) → ∫_0^1 dx/(1 + x^2) = π/4.
+%chk abs(sum(20000/(20000**2+k*k) for k in range(1,20001))-pi/4)<1e-4
+**Théorème fondamental** : si f est continue, F(x) = ∫_a^x f(t) dt est dérivable et F′ = f. Dériver défait ce que l'intégrale a fait.
+## Trois méthodes de calcul
+- **Primitive reconnue** : u′u^n, u′/u, u′e^u, u′cos u.
+- **Par parties** : ∫ u v′ = [uv] − ∫ u′v. Elle sert quand l'un des facteurs se simplifie en dérivant : ∫_0^1 x e^x dx = [xe^x] − ∫ e^x = e − (e − 1) = 1.
+- **Changement de variable** x = φ(t), dx = φ′(t) dt, sans oublier de changer les bornes : ∫_0^1 √(1 − x^2) dx avec x = sin t donne ∫_0^{π/2} cos^2 t dt = π/4, le quart de l'aire d'un disque.
+Pour une fraction, on décompose en éléments simples : ∫ dx/(x^2 − 1) = ½ ln|(x − 1)/(x + 1)|.
+## Formules de Taylor
+! Taylor avec reste intégral :: f(b) = Σ_{k=0}^{n} f^{(k)}(a)(b − a)^k/k! + ∫_a^b (b − t)^n/n! × f^{(n+1)}(t) dt. ¶ **Inégalité de Taylor-Lagrange** : l'erreur est au plus M(b − a)^{n+1}/(n + 1)!, si |f^{(n+1)}| ≤ M.
+La formule de Taylor-Young décrit ce qui se passe **près** de a. Celle avec reste donne une majoration **chiffrée** sur tout l'intervalle.
+## Intégrales généralisées
+Que vaut l'aire sous une courbe qui ne s'arrête jamais ? On coupe à X, puis on fait tendre X vers l'infini.
+! Référence de Riemann :: ∫_1^{+∞} dx/x^a converge ⇔ a > 1. ¶ ∫_0^1 dx/x^a converge ⇔ a < 1. ¶ ∫_0^{+∞} e^{−cx} dx = 1/c pour c > 0.
+On compare ensuite, comme pour les séries : majoration, équivalent, petit o. f est dite **intégrable** si ∫ |f| converge.
+~ Deux courbes qui se ressemblent : l'aire sous 1/x² est finie, celle sous 1/x ne l'est pas ; 1 8 0 1.1 ; x ; y ; 1/x :: 1/x ; 1/x**2 :: 1/x²
+> l'énergie pour quitter la Terre :: Le travail pour monter une masse m de la surface à l'infini est ∫_R^{+∞} GMm/r^2 dr = GMm/R. Il est **fini**, car 1/r^2 est intégrable. D'où une vitesse de libération finie : √(2GM/R) ≈ 11,2 km/s.
+%chk abs(sqrt(2*3.986e14/6.371e6)-11186)<5
+## Échanger limite, somme et intégrale
+! Convergence dominée :: Si f_n(x) → f(x) pour tout x, et si |f_n| ≤ g avec g intégrable et **indépendante de n**, alors ∫ f_n → ∫ f. ¶ C'est l'hypothèse de domination qui compte : il faut un couvercle fixe.
+! Intégrale à paramètre :: G(x) = ∫ f(x, t) dt. Si ∂f/∂x existe, est continue et est dominée par une fonction intégrable de t, alors G′(x) = ∫ ∂f/∂x(x, t) dt : on dérive sous le signe somme.
+Exemple célèbre : ∫_{−∞}^{+∞} e^{−x^2} dx = √π (intégrale de Gauss). Elle normalise la loi normale.
+%chk abs(sum(exp(-(k*.01)**2)*.01 for k in range(-1000,1001))-sqrt(pi))<1e-6
+@1 Calcule ∫_0^{π/2} sin x cos x dx. => Forme u′u avec u = sin x : [sin^2 x/2] = **1/2**.
+@2 Un débit carburant décroît selon q(t) = 6000 e^{−t/10} kg/h (t en heures). Quelle masse est brûlée en 5 h ? => ∫_0^5 6000 e^{−t/10} dt = 60 000 (1 − e^{−0,5}) ≈ **23 600 kg**.
+%chk abs(60000*(1-exp(-.5))-23608)<1
+@3 ∫_1^{+∞} (sin x)/x^2 dx converge-t-elle ? => |sin x/x^2| ≤ 1/x^2, intégrable sur [1, +∞[. **Oui**, absolument.
+@4 Montre que Γ(n + 1) = ∫_0^{+∞} t^n e^{−t} dt = n!. => Par parties : Γ(n + 1) = [−t^ne^{−t}] + n∫ t^{n−1}e^{−t} dt = nΓ(n). Le crochet est nul en 0 et à l'infini. Comme Γ(1) = 1, une récurrence donne **n!**.
+@5 Calcule lim_{n→∞} ∫_0^1 x^n/(1 + x) dx par domination, puis par encadrement. => Domination : x^n/(1 + x) → 0 pour x < 1, et |f_n| ≤ 1, intégrable sur [0, 1]. La limite est **0**. ¶ Encadrement : 0 ≤ I_n ≤ ∫_0^1 x^n dx = 1/(n + 1) → 0. Le second argument donne en plus la vitesse.
+? ∫_1^{+∞} dx/x^3 : | converge et vaut 1/2 | diverge | vaut 1 | vaut 3 | [−1/(2x^2)] entre 1 et l'infini.
+? ∫_0^1 dx/√x : | converge | diverge | n'a pas de sens | vaut 0 | Riemann en 0 : a = 1/2 < 1. Elle vaut 2.
+? L'intégration par parties est utile quand : | un facteur se simplifie en dérivant | les bornes sont infinies | f est constante | f est un polynôme de degré 1 | C'est le cas de x e^x ou de ln x.
+? Dans la convergence dominée, la fonction g doit être : | intégrable et indépendante de n | continue seulement | plus petite que f_n | constante | C'est le couvercle commun.
+? La dérivée de F(x) = ∫_0^x e^{−t^2} dt est : | e^{−x^2} | −2x e^{−x^2} | 1 − e^{−x^2} | F(x) | Théorème fondamental.
+? Une somme de Riemann approche : | une intégrale | une dérivée | une série divergente | une valeur propre | On découpe l'aire en rectangles.
+%src m1 m2
+
+# m5-fonctions | Suites et séries de fonctions, séries entières
+Une calculatrice ne connaît que l'addition et la multiplication. Pour donner sin 0,3, elle additionne quelques termes d'une série. Encore faut-il savoir quand cela marche, et avec quelle erreur.
+## Convergence simple, uniforme, normale
+! Trois niveaux :: **Simple** : pour chaque x, f_n(x) → f(x). Le rang dépend de x. ¶ **Uniforme** : le plus grand écart sup|f_n − f| → 0. Le même rang vaut pour tous les x. ¶ **Normale** (séries) : Σ sup|u_n| converge. Elle entraîne l'uniforme.
+Exemple. x^n sur [0, 1] tend vers 0 si x < 1 et vers 1 si x = 1. Chaque f_n est continue, mais pas la limite : la convergence n'est pas uniforme.
+~ x^n : plus n grandit, plus la courbe colle à l'axe puis remonte brusquement ; 0 1 0 1 ; x ; y ; x :: n = 1 ; x**4 :: n = 4 ; x**20 :: n = 20
+## Ce que l'uniforme permet
+- Limite uniforme de fonctions continues : **continue**.
+- Sur un segment : ∫ lim f_n = lim ∫ f_n. On intègre terme à terme.
+- Pour dériver terme à terme : il faut la convergence uniforme de la série **des dérivées**, et la convergence simple de la série.
+## Séries entières
+Une série entière est Σ a_nz^n : un polynôme de degré infini.
+! Rayon de convergence :: Il existe R (éventuellement infini) tel que la série converge absolument si |z| < R et diverge si |z| > R. Sur le cercle |z| = R, tout peut arriver. ¶ **Calcul** : si |a_{n+1}/a_n| → L, alors R = 1/L.
+Dans l'intervalle ]−R, R[, on peut dériver et intégrer terme à terme **sans changer R**. C'est ce qui rend ces séries si commodes.
+| Fonction | Série | Rayon
+| 1/(1 − x) | Σ x^n | 1
+| e^x | Σ x^n/n! | ∞
+| cos x | Σ (−1)^nx^{2n}/(2n)! | ∞
+| sin x | Σ (−1)^nx^{2n+1}/(2n + 1)! | ∞
+| ln(1 + x) | Σ (−1)^{n+1}x^n/n | 1
+| arctan x | Σ (−1)^nx^{2n+1}/(2n + 1) | 1
+> calculer un sinus à bord :: Pour sin 0,3 : 0,3 − 0,027/6 + 0,00243/120 = 0,2955203. L'erreur est inférieure au terme suivant, 0,3^7/5040 ≈ 4 × 10^{−8}. Trois termes suffisent à un calculateur de navigation pour cet angle.
+%chk abs(.3-.3**3/6+.3**5/120-sin(.3))<5e-8
+## Résoudre une équation différentielle par une série
+On cherche y = Σ a_nx^n et on identifie. Exemple : y′ = y avec y(0) = 1. On trouve (n + 1)a_{n+1} = a_n, donc a_n = 1/n!, et y = e^x. La méthode marche aussi quand aucune fonction usuelle ne convient.
+## Aperçu : séries de Fourier
+Un signal périodique de fréquence f est une somme de sinus de fréquences f, 2f, 3f… : les **harmoniques**. Pour un créneau ±1 : (4/π)(sin ωt + sin 3ωt/3 + sin 5ωt/5 + …). Cette idée relie ce chapitre à l'électronique et à l'acoustique.
+~ Un créneau reconstruit avec 1 puis 4 harmoniques ; 0 6.28 −1.5 1.9 ; ωt (rad) ; signal ; 4/pi*sin(x) :: 1 terme ; 4/pi*(sin(x)+sin(3*x)/3+sin(5*x)/5+sin(7*x)/7) :: 4 termes
+@1 Donne le rayon de convergence de Σ n x^n/3^n. => a_{n+1}/a_n = (n + 1)/(3n) → 1/3 : **R = 3**.
+@2 Calcule Σ_{n≥1} n x^{n−1} pour |x| < 1, puis Σ n/2^n. => Dérivée de 1/(1 − x) : **1/(1 − x)^2**. Avec x = 1/2 : Σ n/2^{n−1} = 4, donc Σ n/2^n = **2**.
+%chk abs(sum(n/2**n for n in range(1,60))-2)<1e-12
+@3 Montre que Σ sin(nx)/n^2 est une fonction continue sur les réels. => |sin(nx)/n^2| ≤ 1/n^2, dont la série converge : convergence normale, donc uniforme. Chaque terme est continu : la somme est **continue**.
+@4 Donne une valeur approchée de ∫_0^1 e^{−x^2} dx avec 5 termes de série, et une majoration de l'erreur. => Σ (−1)^n/(n!(2n + 1)) : 1 − 1/3 + 1/10 − 1/42 + 1/216 = **0,7475**. Série alternée : erreur < 1/(120 × 11) = 0,0008. La valeur exacte est 0,7468.
+%chk abs(1-1/3+1/10-1/42+1/216-.74749)<1e-5 and abs(erf(1)*sqrt(pi)/2-.7468)<1e-4
+@5 Cherche les séries entières solutions de y″ + y = 0, y(0) = 1, y′(0) = 0. => (n + 2)(n + 1)a_{n+2} + a_n = 0, avec a_0 = 1 et a_1 = 0. Les termes impairs sont nuls ; a_{2p} = (−1)^p/(2p)!. On reconnaît **cos x**, de rayon infini.
+? La convergence uniforme de fonctions continues donne une limite : | continue | dérivable | nulle | polynomiale | Théorème de base.
+? Le rayon de convergence de Σ x^n/n! est : | infini | 1 | 0 | e | Le rapport 1/(n + 1) tend vers 0.
+? Convergence normale : | entraîne convergence uniforme | est entraînée par la simple | est plus faible que la simple | n'existe que pour les polynômes | Σ sup|u_n| converge.
+? Dans ]−R, R[, dériver une série entière terme à terme : | est permis et garde R | est interdit | double R | divise R par 2 | Propriété fondamentale.
+? La série de ln(1 + x) a pour rayon : | 1 | ∞ | e | 0 | ln n'est pas définie en x = −1.
+? Un signal créneau contient : | des harmoniques impaires | un seul sinus | des harmoniques paires seulement | aucune harmonique | (4/π) Σ sin((2k + 1)ωt)/(2k + 1).
+%src m2
+
+# m5-calcdiff | Fonctions de plusieurs variables : gradient, extremums, optimisation
+La consommation dépend de l'altitude, de la vitesse **et** de la masse. Dès que plusieurs variables agissent ensemble, une seule dérivée ne suffit plus.
+## Dérivées partielles et différentielle
+La **dérivée partielle** ∂f/∂x mesure la variation quand x bouge seul, les autres variables étant bloquées.
+Exemple. f(x, y) = x^2y + 3y : ∂f/∂x = 2xy et ∂f/∂y = x^2 + 3.
+= df = (∂f/∂x) dx + (∂f/∂y) dy
+La **différentielle** additionne les petits effets de chaque variable. Elle donne aussi les incertitudes.
+! Théorème de Schwarz :: Si f est de classe C^2, l'ordre des dérivations ne compte pas : ∂^2f/∂x∂y = ∂^2f/∂y∂x.
+**Règle de la chaîne** : si x et y dépendent de t, d/dt f(x(t), y(t)) = (∂f/∂x) x′ + (∂f/∂y) y′.
+## Gradient
+! Sens du gradient :: ∇f = (∂f/∂x, ∂f/∂y) pointe vers la **plus forte montée**, et sa longueur est la pente dans cette direction. Il est perpendiculaire aux lignes de niveau. La dérivée dans la direction unitaire u est ∇f · u.
+> la carte des isobares :: Sur une carte météo, les isobares sont les lignes de niveau de la pression. Le gradient de pression leur est perpendiculaire. Des isobares serrées veulent dire un gradient fort, donc un vent fort. Mais le vent, dévié par la rotation de la Terre, souffle à peu près **le long** des isobares, et non du haut vers le bas.
+## Extremums
+! Condition nécessaire :: En un extremum local à l'intérieur du domaine, ∇f = 0 (**point critique**). La réciproque est fausse : un col de montagne est aussi un point critique.
+! Condition suffisante (deux variables) :: Au point critique, on note r = ∂^2f/∂x^2, s = ∂^2f/∂x∂y, t = ∂^2f/∂y^2. ¶ rt − s^2 > 0 et r > 0 : **minimum**. ¶ rt − s^2 > 0 et r < 0 : **maximum**. ¶ rt − s^2 < 0 : **point col**. ¶ rt − s^2 = 0 : il faut regarder autrement. ¶ En dimension n : on regarde les signes des valeurs propres de la matrice hessienne.
+Exemple. f = x^2 + y^2 − 2x : ∇f = (2x − 2, 2y) = 0 en (1, 0). r = t = 2, s = 0 : minimum, qui vaut −1.
+## Extremum sous contrainte
+On optimise souvent **sous condition** : consommation minimale à distance fixée, volume maximal à surface donnée.
+! Multiplicateur de Lagrange :: Si f a un extremum sur la contrainte g(x, y) = 0, et si ∇g ≠ 0 en ce point, alors ∇f = λ∇g : les deux gradients sont parallèles.
+Exemple. Aire maximale d'un rectangle de périmètre 40 : f = xy, contrainte x + y = 20. ∇f = (y, x) = λ(1, 1) : x = y = 10. L'aire vaut 100.
+## Équations aux dérivées partielles
+Trois équations reviennent dans toute la physique. **Diffusion** : ∂T/∂t = D ∂^2T/∂x^2. **Ondes** : ∂^2u/∂t^2 = c^2 ∂^2u/∂x^2. **Laplace** : ∂^2V/∂x^2 + ∂^2V/∂y^2 = 0. Les chapitres de physique les démontrent et les utilisent.
+@1 Donne les dérivées partielles de f(x, y) = x^3 − 2xy^2. => ∂f/∂x = **3x^2 − 2y^2** ; ∂f/∂y = **−4xy**.
+@2 La portance suit L = ½ρSV^2C_z. De combien de pour cent change-t-elle si V augmente de 1 % et ρ baisse de 2 % ? => dL/L = dρ/ρ + 2dV/V = −2 % + 2 % = **0 %** au premier ordre. Les deux effets se compensent.
+%chk abs(.98*1.01**2-1)<.001
+@3 Trouve et classe les points critiques de f = x^3 − 3x + y^2. => ∇f = (3x^2 − 3, 2y) = 0 : (1, 0) et (−1, 0). r = 6x, s = 0, t = 2. En (1, 0) : rt = 12 > 0, r > 0 : **minimum** (−2). En (−1, 0) : rt = −12 < 0 : **col**.
+@4 Un réservoir cylindrique fermé doit contenir 1 m³. Quelles dimensions utilisent le moins de tôle ? => Surface S = 2πr^2 + 2πrh avec πr^2h = 1. Donc S(r) = 2πr^2 + 2/r. S′ = 4πr − 2/r^2 = 0 ⇒ r = (1/(2π))^{1/3} ≈ **0,542 m**, h = 1/(πr^2) ≈ **1,084 m** = 2r. S″ > 0 : c'est un minimum. La hauteur égale le diamètre.
+%chk abs((1/(2*pi))**(1/3)-.5419)<1e-4 and abs(1/(pi*.5419**2)-1.084)<1e-3
+@5 Minimise x^2 + y^2 + z^2 sous la contrainte x + 2y + 2z = 9. Interprète. => Lagrange : (2x, 2y, 2z) = λ(1, 2, 2) ⇒ y = z = 2x. Contrainte : 9x = 9, x = 1. Point (1, 2, 2), distance **3**. C'est la distance de l'origine au plan : |−9|/√(1 + 4 + 4) = 3.
+? Le gradient est : | perpendiculaire aux lignes de niveau | tangent aux lignes de niveau | toujours nul | un nombre | Il pointe vers la plus forte montée.
+? ∂/∂y de x^2y^3 vaut : | 3x^2y^2 | 2xy^3 | 6xy^2 | x^2y^3 | x est bloqué.
+? En un point critique, rt − s^2 < 0 indique : | un col | un minimum | un maximum | une erreur | Les courbures sont de signes opposés.
+? Un point où ∇f = 0 est : | peut-être un extremum | toujours un maximum | toujours un minimum | hors du domaine | Condition nécessaire, pas suffisante.
+? La méthode de Lagrange sert à : | optimiser sous contrainte | intégrer | calculer un rang | résoudre z^n = 1 | ∇f = λ∇g.
+? L'équation ∂T/∂t = D ∂^2T/∂x^2 décrit : | une diffusion | une onde | un équilibre | une rotation | Équation de la chaleur.
+%src m1 m2
+
+# m5-va | Variables aléatoires discrètes : lois, espérance, convergence
+Combien de pannes en 1 000 heures ? Combien de passagers absents ? On ne connaît pas le résultat d'avance, mais on connaît la loi. Ce chapitre complète « Probabilités et statistiques » avec le programme de deuxième année.
+## Espace probabilisé, conditionnement
+P(A|B) = P(A ∩ B)/P(B). Les **probabilités totales** : P(A) = Σ P(A|B_i)P(B_i). **Bayes** : P(B_i|A) = P(A|B_i)P(B_i)/P(A).
+A et B sont **indépendants** si P(A ∩ B) = P(A)P(B). Attention : incompatible ne veut pas dire indépendant. Deux événements incompatibles sont même très dépendants.
+> les causes communes :: Deux moteurs ont chacun une probabilité de panne de 10^{−5} par heure. Si les pannes sont indépendantes, la double panne est à 10^{−10}. Mais un carburant pollué ou un vol d'oiseaux touche les deux à la fois. L'indépendance est une **hypothèse**, à justifier : c'est le rôle des circuits séparés.
+## Les lois à connaître
+| Loi | Situation | P(X = k) | E(X) | V(X)
+| Bernoulli B(p) | succès ou échec | p si k = 1 | p | p(1 − p)
+| Binomiale B(n, p) | succès parmi n essais | C(n, k)p^k(1 − p)^{n−k} | np | np(1 − p)
+| Géométrique G(p) | rang du 1er succès | (1 − p)^{k−1}p | 1/p | (1 − p)/p^2
+| Poisson P(λ) | événements rares | e^{−λ}λ^k/k! | λ | λ
+| Uniforme sur 1…n | dé équilibré | 1/n | (n + 1)/2 | (n^2 − 1)/12
+! Binomiale vers Poisson :: Quand n est grand, p petit et np = λ, la loi binomiale B(n, p) se rapproche de la loi de Poisson P(λ).
+La loi géométrique est **sans mémoire** : après 10 échecs, la probabilité de réussir au suivant est toujours p.
+## Espérance, variance, covariance
+E(aX + bY) = aE(X) + bE(Y), **toujours**. V(X) = E(X^2) − E(X)^2. V(aX + b) = a^2V(X). V(X + Y) = V(X) + V(Y) + 2Cov(X, Y) ; la covariance est nulle si X et Y sont indépendantes.
+**Transfert** : E(f(X)) = Σ f(k)P(X = k), sans chercher la loi de f(X).
+## Inégalités et loi des grands nombres
+! Markov, Bienaymé-Tchebychev :: Si X ≥ 0 : P(X ≥ a) ≤ E(X)/a. ¶ Pour toute X de variance finie : P(|X − E(X)| ≥ ε) ≤ V(X)/ε^2.
+! Loi faible des grands nombres :: La moyenne de n variables indépendantes de même loi s'approche de l'espérance : P(|X̄_n − m| ≥ ε) ≤ σ^2/(nε^2) → 0. ¶ L'écart type de la moyenne est σ/√n : pour diviser l'incertitude par 2, il faut **4 fois** plus de mesures.
+## Fonctions génératrices
+G_X(t) = E(t^X) = Σ P(X = k)t^k est une série entière. Elle contient toute la loi. G(1) = 1, G′(1) = E(X), G″(1) = E(X(X − 1)). Si X et Y sont indépendantes, G_{X+Y} = G_XG_Y.
+Exemple. Poisson : G(t) = e^{λ(t−1)}. Le produit de deux telles fonctions montre que la somme de deux lois de Poisson indépendantes est une loi de Poisson, de paramètre λ + μ.
+@1 On lance un dé équilibré. Calcule E(X) et V(X). => E = 3,5. V = (36 − 1)/12 = **2,92**.
+@2 Un système tombe en panne en moyenne 2 fois par 1 000 h. Quelle est la probabilité de n'avoir aucune panne en 1 000 h (loi de Poisson) ? => e^{−2} ≈ **13,5 %**.
+%chk abs(exp(-2)-.1353)<1e-4
+@3 Un avion a 180 places. 185 billets sont vendus ; chaque passager vient avec la probabilité 0,95, indépendamment. Quelle est la probabilité que tous ceux qui viennent aient une place ? => Absents Y ~ B(185 ; 0,05). Il faut Y ≥ 5. P(Y ≤ 4) = Σ_{k=0}^{4} C(185, k)0,05^k0,95^{185−k} ≈ 0,043. Donc P ≈ **96 %**.
+%chk abs(sum(comb(185,k)*.05**k*.95**(185-k) for k in range(0,5))-.0433)<.0002
+@4 Un test détecte un défaut réel dans 99 % des cas, et se trompe dans 2 % des cas sains. 1 pièce sur 500 est défectueuse. Le test est positif : quelle est la probabilité que la pièce soit défectueuse ? => Bayes : 0,99 × 0,002/(0,99 × 0,002 + 0,02 × 0,998) = 0,00198/0,02194 ≈ **9 %**. La plupart des alarmes sont fausses, car le défaut est rare. On refait un contrôle indépendant.
+%chk abs(.99*.002/(.99*.002+.02*.998)-.0902)<1e-3
+@5 Retrouve l'espérance et la variance de la loi géométrique par la fonction génératrice. => G(t) = pt/(1 − (1 − p)t). G′(t) = p/(1 − (1 − p)t)^2, donc E = p/p^2 = **1/p**. G″(1) = 2(1 − p)/p^2. V = G″(1) + E − E^2 = 2(1 − p)/p^2 + 1/p − 1/p^2 = **(1 − p)/p^2**.
+? L'espérance d'une somme est la somme des espérances : | toujours | si les variables sont indépendantes | jamais | si elles ont même loi | L'espérance est linéaire sans condition.
+? L'espérance d'une loi binomiale B(100 ; 0,03) est : | 3 | 0,03 | 97 | 30 | np.
+? Deux événements incompatibles de probabilité non nulle sont : | dépendants | indépendants | certains | égaux | Si l'un se produit, l'autre est impossible.
+? Pour diviser par 3 l'écart type d'une moyenne, il faut : | 9 fois plus de mesures | 3 fois plus de mesures | 6 fois plus de mesures | la même quantité | σ/√n.
+? La loi du nombre d'événements rares dans une durée est modélisée par : | Poisson | l'uniforme | Bernoulli | la géométrique | P(X = k) = e^{−λ}λ^k/k!.
+? G_X(1), pour une fonction génératrice, vaut : | 1 | E(X) | 0 | V(X) | Somme des probabilités.
+%src m1 m2
+
+# m5-topo | Normes, topologie et équations différentielles linéaires
+Comment dire que deux trajectoires sont proches ? Qu'un point est au bord d'un domaine de vol ? Qu'une solution existe et qu'il n'y en a qu'une ? Ce chapitre donne le vocabulaire de deuxième année, puis l'applique aux systèmes différentiels.
+## Normes et distances
+! Norme :: ‖x‖ ≥ 0, nulle seulement si x = 0 ; ‖ax‖ = |a| ‖x‖ ; ‖x + y‖ ≤ ‖x‖ + ‖y‖ (**inégalité triangulaire**). ¶ Trois normes usuelles : ‖x‖_1 = Σ|x_i|, ‖x‖_2 = √(Σx_i^2), ‖x‖_∞ = max|x_i|.
+En **dimension finie**, toutes les normes sont équivalentes : une suite qui converge pour l'une converge pour toutes. En dimension infinie, c'est faux.
+> deux façons de mesurer un écart :: À New York, un taxi suit les rues : c'est la norme 1. Un hélicoptère va tout droit : c'est la norme 2. Un pilote automatique surveille souvent le plus grand des écarts : c'est la norme infinie.
+## Ouvert, fermé, compact
+- **Ouvert** : autour de chaque point, une petite boule reste dedans. Exemple : x^2 + y^2 < 1.
+- **Fermé** : toute limite de points de l'ensemble y reste. Exemple : x^2 + y^2 ≤ 1.
+- **Compact** (dimension finie) : fermé **et** borné.
+! Bornes atteintes :: Une fonction continue sur un compact non vide atteint son minimum et son maximum. ¶ C'est ce théorème qui garantit qu'un problème d'optimisation sur un domaine de vol fermé et borné **a** une solution, avant même de la chercher.
+**Connexe par arcs** : on peut relier deux points sans sortir. Une fonction réelle continue sur un tel ensemble prend toutes les valeurs intermédiaires.
+## Équations linéaires : la structure
+! Théorème de Cauchy linéaire :: Pour X′ = A(t)X + B(t), avec A et B continues, il existe **une et une seule** solution passant par une condition initiale donnée. ¶ Les solutions de X′ = AX, avec A de taille n, forment un espace de dimension n.
+Solution générale = une solution particulière + toutes les solutions de l'équation sans second membre. C'est la **superposition**.
+Conséquence frappante : deux trajectoires d'un même système linéaire dans l'espace des états ne se croisent jamais au même instant.
+## Exponentielle de matrice
+= e^{A} = I + A + A^2/2! + A^3/3! + …
+La solution de X′ = AX, X(0) = X_0, avec A constante, est X(t) = e^{tA}X_0. Si A = PDP^{−1}, alors e^{tA} = Pe^{tD}P^{−1}, avec les e^{λ_it} sur la diagonale.
+Exemple. A = [0 −1 ; 1 0] : A^2 = −I, donc e^{tA} = cos t I + sin t A. C'est la rotation d'angle t.
+## Variation des constantes et wronskien
+Pour y″ + a(t)y′ + b(t)y = c(t), avec y_1, y_2 deux solutions sans second membre, le **wronskien** W = y_1y_2′ − y_1′y_2 ne s'annule jamais si elles sont indépendantes. On cherche y = λ(t)y_1 + μ(t)y_2, avec λ′y_1 + μ′y_2 = 0 et λ′y_1′ + μ′y_2′ = c.
+~ Portrait en temps : une valeur propre à partie réelle négative donne un retour à l'équilibre ; 0 12 −1 1.4 ; t (s) ; écart ; exp(-.3*x)*cos(1.5*x) :: stable ; .15*exp(.18*x)*cos(1.5*x) :: instable
+## Quelques structures algébriques
+Un **groupe** est un ensemble muni d'une opération associative, avec un élément neutre et un inverse pour chacun. Les rotations de l'espace forment un groupe, non commutatif. Dans Z/nZ, on calcule « modulo n » : c'est l'horloge, où 10 h + 5 h = 3 h. **Bézout** : a et n sont premiers entre eux ⇔ a a un inverse modulo n. Le chiffrement des communications repose sur ces calculs.
+@1 Calcule les trois normes usuelles de (3, −4). => ‖·‖_1 = **7**, ‖·‖_2 = **5**, ‖·‖_∞ = **4**.
+@2 L'ensemble des (x, y) tels que x ≥ 0, y ≥ 0, x + y ≤ 1 est-il compact ? Que peut-on dire de f = xy dessus ? => Il est défini par des inégalités larges de fonctions continues : fermé. Il est borné. Donc **compact**. f atteint son maximum : en (½, ½), il vaut **1/4**.
+@3 Résous X′ = AX avec A = [−1 0 ; 0 −3] et X(0) = (2, 1). => e^{tA} est diagonale : X(t) = (**2e^{−t}, e^{−3t}**). Le système est stable.
+@4 Calcule e^{tN} pour N = [0 1 ; 0 0]. À quel mouvement cela correspond-il ? => N^2 = 0, donc e^{tN} = I + tN = [1 t ; 0 1]. Avec X = (position, vitesse) : x = x_0 + v_0t, v = v_0. C'est le **mouvement rectiligne uniforme**.
+@5 Résous y″ + y = 1/cos t sur ]−π/2, π/2[ par variation des constantes. => y_1 = cos t, y_2 = sin t, W = 1. λ′ = −sin t/cos t et μ′ = 1. Donc λ = ln(cos t), μ = t. Solution générale : **y = A cos t + B sin t + cos t ln(cos t) + t sin t**.
+%chk (lambda f,t,h:abs((f(t+h)-2*f(t)+f(t-h))/h**2+f(t)-1/cos(t))<1e-4)(lambda t:cos(t)*log(cos(t))+t*sin(t),.5,1e-3)
+? En dimension finie, un compact est un ensemble : | fermé et borné | ouvert et borné | fini | fermé seulement | Caractérisation à connaître.
+? La norme infinie de (−7, 2, 5) est : | 7 | 14 | 2 | 8,8 | Le plus grand module.
+? Les solutions de X′ = AX, A de taille 4, forment un espace de dimension : | 4 | 1 | 2 | 16 | Une par condition initiale indépendante.
+? La solution de X′ = AX est : | e^{tA}X_0 | AtX_0 | X_0 + A | A^tX_0 | Exponentielle de matrice.
+? Sur une horloge de 12 h, 10 + 5 vaut : | 3 | 15 | 5 | 2 | Calcul modulo 12.
+? Le théorème de Cauchy garantit : | existence et unicité | seulement l'existence | la stabilité | une solution périodique | Pour une condition initiale donnée.
+%src m2

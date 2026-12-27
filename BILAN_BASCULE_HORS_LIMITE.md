@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Programme du 27/12/2026, 08:25 → 10:23 (auteur)
+
+Directives complètes : `docs/pro/directives/` (GO_GLOBAL_AVIATION_UNIVERSE, GO_REALISTIC_FLEET_EXTENDED — texte reçu coupé à « Ne pas reproduire », § 09 —, GO_CABIN_LIFE_TOTAL).
+
+- **Fait, testé** : lisibilité (`tools/visual_qa/contraste.py`, 220 pages : 0 texte sous 4,5 en clair et en « sombre 2 » ; « sombre 1 » à relancer) ; 25 volumes PDF, tous les cours (`tests/pdf_volumes.py`) ; module « Préparation scientifique officier », 56 chapitres (`tests/e2e_officier.py`, 15/15), rattachés au plan de vol (`tests/plan_vol.mjs`, 16/16).
+- **En cours, pas encore poussé** : cabines (`legacy-ext/sieges.ts`) : sièges par classe, dossiers inclinés, lits à plat, écrans avec carte à la position exacte, casques, passagers adossés, tout le monde à sa place. Reste : mains dans les petites cabines (H125), largeur de banquette, tests.
+- **Ordre** : 1. inventaire mondial des aéronefs (page, filtres, jauges) ; 2. parcours en deux blocs, modernes et historiques (vol automatique à observer, lié au cours d'histoire) ; 3. cabines, puis liste manuscrite de 13 défauts ; 4. A320 au niveau du 777, puis les 8 autres ; 5. Concorde et U-2 (**aussi dans la file de l'autre session : se coordonner avant de commencer**) ; 6. vie à bord (repas planifiés selon le vol, appels, stocks), avec Paris → La Réunion de nuit en 11 h comme cas de test.
+- **Règle** : recensé, modélisé et fonctionnel sont trois états différents ; ne jamais les confondre.
+
 ## Découpage du site et suite (auteur, 27/12/2026, 08:00 → 08:18)
 
 - **Fait** : site découpé (`frontend/build.mjs`, `src/paresse.tsx`) ; accueil 19,8 Mo → 0,43 Mo de code ; une seule langue à la fois ; modèles 3D et images en fichiers ; version autonome gardée (`dist-seul/` → `tools/standalone.py`) ; ZIP (`tools/paquet.py`) ; dépôt des deux dans GitHub Actions ; test `tests/e2e_decoupage.py` ; `.devcontainer/`, `.vscode/`.

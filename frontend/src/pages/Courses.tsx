@@ -109,9 +109,11 @@ const LecteurPdf = paresse(() => import('./LecteurPdf'), 'LecteurPdf');
 const CoursHistory = paresse(() => import('./CoursHistory'), 'CoursHistory');
 const Labo = paresse(() => import('./Labo'), 'Labo');
 const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef');
+const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
+const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
 const Notions = paresse(() => import('./Notions'), 'Notions');
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
-const SANS_MARQUE = new Set(['notes', 'glossaire', 'notions', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
+const SANS_MARQUE = new Set(['notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
 const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
@@ -119,7 +121,7 @@ export function Courses(q: { part?: string; mod?: string; sec?: string }) {
   if (q.part === 'documentaire') { etat.voir(); return <Documentaire sub={q.mod} />; }   // strictement documentaire : aucun bouton vers la simulation
   if (q.part === 'tour') { etat.voir(); return <><DansLeVol chemin={['tour', q.mod || '']} /><Tour sub={q.mod} /></>; }
   if (q.part === 'ecoute') { etat.voir(); return <><DansLeVol chemin={['ecoute', q.mod || '']} /><Ecoute sub={q.mod} vol={q.sec} /></>; }
-  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || 'Cours'} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
+  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || (q.part.startsWith('p5-') ? 'Préparation scientifique officier' : 'Cours')} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
 }
 function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
   // première ouverture de COURS : le parcours documentaire, premier de tous les blocs (auteur, 26/12/2026 16:55) ; ensuite l'accueil et la reprise
@@ -131,6 +133,8 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (premiere) return <p className="page">Chargement…</p>;
   if (dev) return <p className="page">Chargement…</p>;
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
+  if (part === 'officier') return <Officier />;
+  if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
@@ -153,7 +157,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
     const i = P.mods.indexOf(M), prev = P.mods[i - 1], next = P.mods[i + 1];
     return (
       <article className="page course" ref={gref}>
-        <p className="crumb"><a href="#/cours">Cours</a> › <a href={'#/cours/' + P.id}>{P.n}</a></p>
+        <p className="crumb"><a href="#/cours">Cours</a> › {P.id.startsWith('p5-') && <><a href="#/cours/officier">Préparation officier</a> › </>}<a href={'#/cours/' + P.id}>{P.n}</a></p>
         <div className="titlebar">
           <h1>{M.t}</h1>
           <PdfButton part={P.id} mod={M.id} label="PDF du module" />
@@ -210,6 +214,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
             <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(m.id, m.h))} />
             {m.quiz && m.quiz.length > 0 && <QuizBlock key={m.id} quiz={m.quiz} />}
             <p className="mod-dev-l"><a href={`#/cours/${P.id}/${m.id}`}>Ouvrir ce module seul →</a></p>
+            <BoutonsCompris cle={`${P.id}/${m.id}`} titre={m.t} groupe={P.id.startsWith('p5-') ? 'Préparation scientifique officier' : 'Cours'} href={`#/cours/${P.id}/${m.id}`} />
           </details>
         ))}
       </section>

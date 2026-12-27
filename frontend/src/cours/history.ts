@@ -14,7 +14,7 @@ export type Theme = 'structure' | 'feu' | 'meteo' | 'cfit' | 'collision' | 'huma
 export const EVTS: Evt[] = (DATA as any).evenements;
 export const THEMES: Record<Theme, { n: string; c: string }> = {
   structure: { n: 'Structure et fatigue', c: '#8fa3b8' },
-  feu: { n: 'Feu, fumée et matières dangereuses', c: '#e8322a' },
+  feu: { n: 'Feu, fumée et matières dangereuses', c: '#ff5a4e' },
   meteo: { n: 'Météo et givrage', c: '#3fb6e8' },
   cfit: { n: 'Impact sans perte de contrôle (CFIT)', c: '#b07a3c' },
   collision: { n: 'Collisions et pistes', c: '#f0b429' },

@@ -499,8 +499,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 161,
-   "a": 161,
+   "de": 165,
+   "a": 165,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -576,8 +576,8 @@
    "titre": "Quel cours afficher ?",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 113,
-   "a": 113,
+   "de": 115,
+   "a": 115,
    "fonction": "Courses",
    "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
    "partiel": false,
@@ -587,8 +587,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 141,
-   "a": 141,
+   "de": 145,
+   "a": 145,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -4248,7 +4248,8 @@
    "apres": "Le cours, prêt à lire",
    "adresses": [
     "cours",
-    "cours/*"
+    "cours/*",
+    "cours/officier"
    ],
    "modules": [
     "cours-ext",
@@ -4689,7 +4690,8 @@
    "avant": "La page sans menu",
    "apres": "La fenêtre d'impression s'ouvre",
    "adresses": [
-    "imprimer"
+    "imprimer",
+    "cours/volume"
    ],
    "modules": [],
    "intro": "La solution de secours quand le serveur n'est pas joignable.",

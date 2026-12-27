@@ -1,0 +1,242 @@
+# m5-atomes | Atomes, liaisons et solides : de la structure aux matériaux
+Pourquoi l'aluminium se plie et le verre se casse ? Pourquoi l'eau bout à 100 °C et l'oxygène à −183 °C ? La réponse est dans la façon dont les atomes se tiennent.
+## L'atome et le tableau périodique
+Z protons fixent l'élément. Les électrons se rangent par couches, en remplissant d'abord les énergies les plus basses : 1s, 2s, 2p, 3s, 3p, 4s, 3d… Au plus 2 électrons par orbitale (**Pauli**).
+Les **électrons de valence**, les plus externes, font la chimie. Deux éléments d'une même colonne se ressemblent.
+! Électronégativité :: Capacité d'un atome à attirer les électrons d'une liaison. Elle augmente vers la droite et vers le haut du tableau. Le fluor est le champion, l'oxygène le suit.
+## Schéma de Lewis et géométrie
+On place les doublets pour que chaque atome ait 8 électrons autour de lui (2 pour l'hydrogène) : **règle de l'octet**. Les doublets se repoussent et s'éloignent au maximum (**VSEPR**).
+| Molécule | Type | Géométrie | Angle
+| CO_2 | AX_2 | linéaire | 180°
+| BF_3 | AX_3 | triangle plan | 120°
+| CH_4 | AX_4 | tétraèdre | 109,5°
+| NH_3 | AX_3E | pyramide | 107°
+| H_2O | AX_2E_2 | coudée | 104,5°
+## Forces entre molécules
+**Van der Waals** : toujours présentes, plus fortes si la molécule est grosse. **Liaison hydrogène** : entre un H lié à N, O ou F et un doublet voisin ; dix fois plus forte. Elle explique la température d'ébullition élevée de l'eau, et le fait que la glace flotte.
+Règle de solubilité : les semblables se dissolvent. L'eau, polaire, ne se mélange pas au kérosène, apolaire.
+> l'eau dans les réservoirs :: Un peu d'eau reste dissoute dans le kérosène. En altitude, il refroidit, l'eau ressort et gèle en petits cristaux. En 2008, sur le vol British Airways 38, de la glace a restreint l'arrivée de carburant aux deux moteurs d'un Boeing 777 en courte finale. On purge donc les réservoirs, et l'échangeur carburant-huile a été modifié.
+## Cristaux
+Dans un cristal, un motif se répète. Structure **cubique à faces centrées** (cfc) : 4 atomes par maille, rayon r avec a√2 = 4r, **compacité** 74 %, le maximum possible. L'aluminium et le cuivre sont cfc.
+! Masse volumique d'un cristal :: ρ = Z M/(N_A a^3), avec Z le nombre d'atomes par maille et a le côté.
+| Type | Ce qui tient | Propriétés
+| métallique | électrons partagés | conducteur, se déforme
+| ionique | charges opposées | dur, cassant, fond haut
+| covalent | liaisons directionnelles | très dur (diamant, carbure)
+| moléculaire | forces faibles | mou, fond bas
+## Alliages et composites
+Ajouter quelques atomes étrangers bloque le glissement des plans : l'**alliage** est plus dur que le métal pur. L'aluminium des avions contient du cuivre (série 2000) ou du zinc (série 7000), et on le fait vieillir pour former de fins précipités.
+**Composite** : fibres de carbone très raides noyées dans une résine. Il est solide dans le sens des fibres ; on croise donc les couches.
+@1 Donne la configuration électronique de l'aluminium (Z = 13). Combien a-t-il d'électrons de valence ? => 1s^2 2s^2 2p^6 3s^2 3p^1 : **3** électrons de valence. Il forme Al^{3+}.
+@2 Prévois la géométrie de CO_2 et de SO_2. => CO_2 : deux doubles liaisons, pas de doublet libre : **linéaire**, donc apolaire. SO_2 : un doublet libre sur le soufre : **coudée**, donc polaire.
+@3 L'aluminium est cfc avec a = 405 pm et M = 27,0 g/mol. Calcule sa masse volumique. => ρ = 4 × 0,0270/(6,022 × 10^{23} × (4,05 × 10^{−10})^3) ≈ **2 700 kg/m³**.
+%chk abs(4*.02698/(6.022e23*(4.05e-10)**3)-2698)<5
+@4 Démontre la compacité d'une structure cfc. => Les atomes se touchent sur la diagonale d'une face : a√2 = 4r. Compacité = 4 × (4/3)πr^3/a^3 = (16/3)πr^3/(4r/√2)^3 = π/(3√2) ≈ **0,74**.
+%chk abs(pi/(3*sqrt(2))-.7405)<1e-4
+@5 Pourquoi l'éthanol (46 g/mol) bout-il à 78 °C, alors que le propane (44 g/mol) bout à −42 °C ? Et pourquoi met-on de l'alcool ou du glycol dans les liquides de dégivrage ? => L'éthanol porte un groupe O–H : **liaisons hydrogène** entre molécules. Le propane n'a que des forces de van der Waals. L'alcool et le glycol se mêlent aux molécules d'eau par ces mêmes liaisons et gênent la formation du cristal de glace : la température de gel baisse.
+? L'eau est coudée à cause : | des deux doublets non liants de l'oxygène | de sa masse | de la gravité | des neutrons | AX2E2.
+? La compacité maximale d'un empilement de sphères identiques est : | 74 % | 100 % | 52 % | 68 % | Structures cfc et hexagonale compacte.
+? Un cristal métallique conduit bien car : | ses électrons de valence sont mobiles | ses noyaux bougent | il est lourd | il est transparent | Liaison métallique.
+? L'élément le plus électronégatif est : | le fluor | le sodium | le fer | l'hélium | En haut à droite, hors gaz nobles.
+? Un alliage est souvent plus dur que le métal pur car : | les atomes étrangers bloquent les glissements | il contient de l'air | il est plus froid | il est radioactif | Durcissement structural.
+? Le kérosène et l'eau ne se mélangent pas car : | l'un est apolaire, l'autre polaire | ils ont la même densité | ils réagissent | l'eau est trop légère | Règle de solubilité.
+%src p1
+
+# m5-cinetique | Cinétique chimique : la vitesse des réactions
+Le papier et l'air réagissent, et pourtant ce livre ne brûle pas. Une réaction peut être possible et rester infiniment lente. La cinétique dit **combien de temps** cela prend.
+## Vitesse et loi de vitesse
+Pour A → produits : v = −d[A]/dt. Souvent, v = k[A]^n. n est l'**ordre**, k la **constante de vitesse**.
+| Ordre | Loi | Demi-vie
+| 0 | [A] = [A]_0 − kt | [A]_0/(2k)
+| 1 | [A] = [A]_0 e^{−kt} | ln 2/k
+| 2 | 1/[A] = 1/[A]_0 + kt | 1/(k[A]_0)
+! Reconnaître un ordre 1 :: La demi-vie ne dépend pas de la quantité de départ. ln[A] en fonction de t est une droite. La radioactivité suit cette loi.
+~ Même vitesse au départ, trois ordres différents ; 0 4 0 1.05 ; kt ; [A]/[A]₀ ; 1-x if x<1 else 0 :: ordre 0 ; exp(-x) :: ordre 1 ; 1/(1+x) :: ordre 2
+## Température : la loi d'Arrhenius
+= k = A e^{−E_a/(RT)}
+E_a est l'**énergie d'activation** : la colline à franchir. Près de l'ambiante, avec E_a ≈ 50 kJ/mol, k double environ tous les 10 °C.
+%chk abs(exp(50000/8.314*(1/293-1/303))-1.97)<.01
+## Mécanismes
+Une réaction globale est une suite d'**actes élémentaires**. L'étape la plus lente commande la vitesse : c'est l'étape **cinétiquement déterminante**. Pour un intermédiaire très réactif, on admet qu'il disparaît aussi vite qu'il se forme : **état quasi stationnaire**, d[I]/dt ≈ 0.
+**Réaction en chaîne** : initiation, propagation, ramification, rupture. Quand les radicaux se multiplient plus vite qu'ils ne disparaissent, c'est l'explosion.
+> éteindre un feu de moteur :: Le halon n'étouffe pas la flamme : ses atomes de brome capturent les radicaux H• et cassent la **chaîne**. Un peu suffit. Comme il détruit l'ozone, on cherche des remplaçants. Les trois façons d'arrêter un feu : retirer le carburant, l'air ou la chaleur ; la chimie en ajoute une quatrième.
+## Catalyse
+Un **catalyseur** ouvre un autre chemin, avec une colline moins haute. Il accélère la réaction et se retrouve intact. Il **ne change pas** l'état d'équilibre. Dans les cabines, un convertisseur catalytique détruit l'ozone de la haute altitude avant qu'il n'arrive aux passagers.
+## Réacteurs
+Réacteur fermé : on attend. Réacteur parfaitement agité continu : tout y a la composition de sortie. Réacteur piston : le mélange avance en se transformant. Une chambre de combustion est entre les deux : zone primaire agitée, puis dilution.
+@1 Une réaction d'ordre 1 a k = 0,02 min^{−1}. Quelle est sa demi-vie ? => ln 2/0,02 ≈ **35 min**.
+@2 Il reste 12,5 % d'un réactif d'ordre 1. Combien de demi-vies se sont écoulées ? => 0,125 = (1/2)^3 : **3**.
+@3 k vaut 1,0 × 10^{−3} à 300 K et 8,0 × 10^{−3} à 330 K. Calcule E_a. => E_a = R ln 8/(1/300 − 1/330) = 8,314 × 2,079/(3,03 × 10^{−4}) ≈ **57 kJ/mol**.
+%chk abs(8.314*log(8)/(1/300-1/330)/1000-57.05)<.05
+@4 On chauffe un fluide hydraulique à 120 °C au lieu de 80 °C (E_a = 90 kJ/mol). Par combien sa vitesse de dégradation est-elle multipliée ? => k_2/k_1 = exp[(90 000/8,314)(1/353 − 1/393)] ≈ **23**. D'où les limites de température et les analyses de fluide.
+%chk abs(exp(90000/8.314*(1/353.15-1/393.15))-22.6)<.2
+@5 Mécanisme : A ⇌ I (k_1, k_{−1}), puis I → P (k_2). Avec l'état quasi stationnaire sur I, donne la vitesse de formation de P. => k_1[A] = (k_{−1} + k_2)[I]. Donc v = k_2[I] = **k₁k₂[A]/(k₋₁ + k₂)**. Si k_2 ≫ k_{−1}, v ≈ k_1[A] : la première étape commande. Si k_2 ≪ k_{−1}, la seconde commande.
+? Un catalyseur : | ne change pas l'équilibre | augmente le rendement final | est consommé | change ΔH | Il agit sur la vitesse seulement.
+? Une demi-vie indépendante de la concentration initiale signale l'ordre : | 1 | 0 | 2 | 3 | ln 2/k.
+? Quand la température augmente, k : | augmente | diminue | reste constante | s'annule | Arrhenius.
+? L'étape déterminante est : | la plus lente | la plus rapide | la première toujours | la dernière toujours | Elle fixe la vitesse globale.
+? Le halon éteint surtout en : | cassant la réaction en chaîne | refroidissant | créant du vent | absorbant le carburant | Capture des radicaux.
+? 1/[A] en fonction du temps est une droite pour l'ordre : | 2 | 0 | 1 | aucun | Loi intégrée.
+%src p1
+
+# m5-solutions | Solutions aqueuses : acides, précipités, oxydoréduction
+L'eau n'est jamais seule. Elle dissout, elle attaque, elle dépose. Ce chapitre explique l'acide d'une batterie, le tartre d'une conduite et la rouille d'un train.
+## L'équilibre chimique
+! Constante d'équilibre :: Pour aA + bB ⇌ cC + dD : K° = [C]^c[D]^d/([A]^a[B]^b), à l'équilibre. ¶ Le **quotient** Q s'écrit pareil, à tout instant. Q < K : la réaction avance. Q > K : elle recule. Q = K : équilibre. ¶ K ne dépend que de la température.
+## Acides et bases
+Un **acide** cède H^+, une **base** le capte. pH = −log[H_3O^+]. Dans l'eau à 25 °C : [H_3O^+][HO^−] = 10^{−14}.
+= pH = pK_a + log([base]/[acide])
+Si pH < pK_a, la forme acide domine. Un acide **fort** réagit totalement : pH = −log c. Un acide **faible** réagit peu : pH ≈ ½(pK_a − log c).
+**Solution tampon** : un mélange d'acide faible et de sa base ; son pH bouge très peu.
+~ Dosage d'un acide faible (pKa 4,8) : répartition des deux formes selon le pH ; 0 10 0 1.15 ; pH ; proportion ; 1/(1+10**(x-4.8)) :: forme acide ; 1/(1+10**(4.8-x)) :: forme basique
+> le sang du pilote :: Le sang est un tampon : CO_2 dissous et HCO_3^−, à pH 7,40. Respirer trop vite sous l'effet du stress chasse le CO_2 : le pH monte, les doigts fourmillent, la tête tourne. C'est l'**hyperventilation**. Ses signes ressemblent à ceux de l'hypoxie : la conduite prudente est de prendre d'abord l'oxygène, puis de ralentir la respiration.
+## Précipitation
+Un sel peu soluble a un produit de solubilité K_s = [cation]^a[anion]^b. Il précipite si le produit des concentrations dépasse K_s. **Effet d'ion commun** : si l'un des ions est déjà là, il se dissout moins.
+## Oxydoréduction
+**Oxydant** : capte des électrons. **Réducteur** : en cède. On équilibre avec O (par H_2O), puis H (par H^+), puis la charge (par e^−).
+! Formule de Nernst (25 °C) :: Pour a Ox + n e^− = b Red : E = E° + (0,059/n) log([Ox]^a/[Red]^b). ¶ L'oxydant du couple de **plus haut** E° réagit avec le réducteur du plus bas. ¶ Constante de la réaction : log K° = n(E°_1 − E°_2)/0,059.
+| Couple | E° (V)
+| O_2/H_2O | 1,23
+| Cu^{2+}/Cu | 0,34
+| H^+/H_2 | 0,00
+| Fe^{2+}/Fe | −0,44
+| Zn^{2+}/Zn | −0,76
+| Al^{3+}/Al | −1,66
+**Diagramme potentiel-pH** : une carte qui dit quelle forme d'un métal est stable. Trois domaines : **immunité** (le métal est stable), **corrosion** (il se dissout), **passivation** (un oxyde solide le protège).
+> l'aluminium qui ne rouille pas :: Avec −1,66 V, l'aluminium devrait disparaître dans l'eau. Mais il se couvre aussitôt d'une couche d'alumine de quelques nanomètres, étanche : il est **passivé** entre pH 4 et 9 environ. Un produit très acide, très basique ou riche en chlorures perce cette couche. C'est pour cela qu'on ne nettoie pas un avion avec n'importe quoi.
+@1 Quel est le pH d'un acide fort à 0,01 mol/L ? => −log 10^{−2} = **2**.
+@2 Quel est le pH d'un tampon contenant autant d'acide que de base, de pK_a 4,8 ? Et s'il y a 10 fois plus de base ? => **4,8** ; puis 4,8 + 1 = **5,8**.
+@3 Équilibre la réduction de MnO_4^− en Mn^{2+} en milieu acide. => MnO_4^− + 8 H^+ + 5 e^− = Mn^{2+} + 4 H_2O. Charges : −1 + 8 − 5 = +2. C'est bon.
+%chk -1+8-5==2
+@4 Le fer est-il attaqué par une solution de Cu^{2+} ? Calcule K°. => E°(Cu) = 0,34 > E°(Fe) = −0,44 : **oui**, Fe + Cu^{2+} → Fe^{2+} + Cu. log K° = 2 × 0,78/0,059 ≈ 26 : K° ≈ **10²⁶**, réaction totale.
+%chk abs(2*.78/.059-26.4)<.1
+@5 AgCl a K_s = 1,8 × 10^{−10}. Donne sa solubilité dans l'eau pure, puis dans de l'eau contenant 0,1 mol/L de Cl^−. => Eau pure : s = √K_s = **1,3 × 10⁻⁵ mol/L**. Avec l'ion commun : s ≈ K_s/0,1 = **1,8 × 10⁻⁹ mol/L**, 7 000 fois moins.
+%chk abs(sqrt(1.8e-10)-1.342e-5)<1e-8
+? Si Q < K, la réaction : | avance vers les produits | recule | est à l'équilibre | est impossible | Q doit augmenter jusqu'à K.
+? Quand pH = pK_a : | acide et base sont en quantités égales | l'acide est seul | la base est seule | la solution est neutre | Relation de Henderson.
+? Un oxydant : | capte des électrons | cède des électrons | cède H^+ | est toujours un gaz | Définition.
+? La passivation est : | la protection par un oxyde | une dissolution | une fusion | un dépôt de peinture | Cas de l'aluminium.
+? Respirer trop vite rend le sang : | plus basique | plus acide | neutre | sans effet | Perte de CO₂.
+? Un sel précipite quand : | le produit ionique dépasse K_s | la solution est diluée | le pH vaut 7 | on ajoute de l'eau | Q > K_s.
+%src p1
+
+# m5-thermochim | Thermodynamique chimique : prévoir le sens et l'équilibre
+Une réaction dégage-t-elle de la chaleur ? Peut-elle se faire ? Jusqu'où ira-t-elle ? Trois questions, trois grandeurs : ΔH, ΔG, K.
+## Enthalpie de réaction
+! Loi de Hess :: Δ_rH° = Σ ν_i Δ_fH°_i : produits moins réactifs, avec les enthalpies de **formation**. Celle d'un corps simple dans son état standard est nulle. ¶ Δ_rH° < 0 : **exothermique**. Δ_rH° > 0 : **endothermique**.
+Exemple. CH_4 + 2 O_2 → CO_2 + 2 H_2O(g) : Δ_rH° = −393,5 + 2 × (−241,8) − (−74,6) = −802,5 kJ/mol.
+%chk abs(-393.5-2*241.8+74.6+802.5)<.01
+**Température de flamme adiabatique** : toute l'énergie dégagée sert à chauffer les gaz produits. L'azote de l'air, qui ne réagit pas, en prend l'essentiel.
+## Entropie et enthalpie libre
+Δ_rS° dit si le désordre augmente. Un indice simple : si le nombre de moles de gaz augmente, Δ_rS° > 0.
+= Δ_rG° = Δ_rH° − TΔ_rS°      Δ_rG = Δ_rG° + RT ln Q
+! Critère d'évolution :: À T et p fixées, la réaction avance si Δ_rG < 0. À l'équilibre, Δ_rG = 0, d'où
+= Δ_rG° = −RT ln K°
+Le **potentiel chimique** μ_i = μ_i° + RT ln a_i est la contribution d'une mole de chaque espèce. L'activité a_i vaut p_i/p° pour un gaz, c_i/c° pour un soluté, 1 pour un solide seul ou pour l'eau solvant.
+## Déplacer un équilibre
+! Loi de Van 't Hoff :: d(ln K°)/dT = Δ_rH°/(RT^2). ¶ Chauffer favorise le sens **endothermique**. Comprimer favorise le sens qui fait **moins de moles de gaz**. Retirer un produit fait avancer la réaction.
+> les oxydes d'azote d'un réacteur :: N_2 + O_2 ⇌ 2 NO est endothermique (+180 kJ/mol) : elle n'avance qu'à très haute température. Plus la chambre est chaude, meilleur est le rendement du moteur… et plus il fait de NO. C'est le dilemme des motoristes. Leur solution : une combustion pauvre ou étagée, avec un passage très bref aux températures extrêmes.
+~ N₂ + O₂ ⇌ 2 NO : la constante d'équilibre grimpe avec la température ; 800 2600 −14 0 ; T (K) ; log₁₀ K° ; (-180600/(8.314*x)+24.8/8.314)/log(10) :: log K°
+## Bilan d'un procédé
+On compte ce qui entre, ce qui sort, ce qui réagit. **Taux de conversion** X = (entré − sorti)/entré. Pour un réacteur en régime permanent, l'énergie dégagée chauffe le mélange ou part vers l'extérieur.
+@1 H_2 + ½ O_2 → H_2O(g) : Δ_rH° = −241,8 kJ/mol. Quelle énergie libère 1 kg d'hydrogène ? => 1 000/2,016 = 496 mol. 496 × 241,8 ≈ **120 MJ**. C'est 2,8 fois plus que le kérosène par kilogramme, mais l'hydrogène liquide occupe environ 4 fois plus de volume.
+%chk abs(1000/2.016*241.8/1000-119.9)<.1 and abs(120/43-2.8)<.02 and abs((43*800)/(120*71)-4.04)<.02
+@2 Quel est le signe de Δ_rS° pour CaCO_3(s) → CaO(s) + CO_2(g) ? À basse ou à haute température ? => Un gaz apparaît : **positif**. La réaction est endothermique ; elle n'est favorable qu'à **haute** température, quand TΔS l'emporte.
+@3 Pour cette réaction, Δ_rH° = 178 kJ/mol et Δ_rS° = 161 J/(mol·K). À partir de quelle température la pression de CO_2 atteint-elle 1 bar ? => Δ_rG° = 0 ⇒ T = 178 000/161 ≈ **1 106 K** (833 °C).
+%chk abs(178000/161-1105.6)<.1
+@4 Calcule K° à 298 K pour Δ_rG° = −30 kJ/mol. => K° = e^{30 000/(8,314 × 298)} = e^{12,1} ≈ **1,8 × 10⁵**.
+%chk abs(exp(30000/(8.314*298))/1e5-1.81)<.02
+@5 Température de flamme de H_2 dans l'air (stœchiométrique, départ 298 K, réaction totale, eau vapeur). Prends C_p(H_2O) = 45 et C_p(N_2) = 33 J/(mol·K). => Pour 1 mol de H_2 : 0,5 O_2 et 1,88 N_2. 241 800 = (45 + 1,88 × 33)ΔT ⇒ ΔT ≈ 2 260 K : T ≈ **2 560 K**. La valeur mesurée est plus proche de 2 400 K : à cette température, l'eau commence à se dissocier, ce qui absorbe de l'énergie.
+%chk abs(241800/(45+1.88*33)-2259)<2
+? Une réaction avec Δ_rG < 0 : | peut avancer spontanément | est toujours rapide | est à l'équilibre | est impossible | La vitesse est une autre question.
+? Δ_rG° et K° sont liés par : | Δ_rG° = −RT ln K° | Δ_rG° = K°T | K° = Δ_rG°/R | aucune relation | À l'équilibre, Δ_rG = 0.
+? Chauffer un équilibre exothermique le déplace vers : | les réactifs | les produits | nulle part | les catalyseurs | Van 't Hoff.
+? L'enthalpie de formation de O_2(g) est : | nulle | négative | positive | infinie | Corps simple de référence.
+? Augmenter la pression favorise le côté qui a : | moins de moles de gaz | plus de moles de gaz | les solides seulement | les ions | Principe de modération.
+? Le NO se forme surtout : | à très haute température | à froid | sans oxygène | dans le réservoir | Réaction endothermique.
+%src psi p1
+
+# m5-electrochim | Électrochimie : piles, batteries, corrosion
+Une batterie lithium peut démarrer un avion. Elle peut aussi prendre feu. Une vis en acier dans une tôle d'aluminium peut la ronger en silence. C'est la même science : des électrons qui changent de main.
+## La pile
+Deux demi-piles séparées, un fil pour les électrons, un électrolyte pour les ions. **Anode** : oxydation (elle cède des électrons ; borne − d'une pile). **Cathode** : réduction (borne +).
+! Force électromotrice :: e = E_{cathode} − E_{anode}. Lien avec la thermodynamique : Δ_rG = −nFe, avec F = 96 485 C/mol. Une pile qui débite avance vers l'équilibre ; quand elle l'atteint, e = 0 : elle est vide.
+Pile Zn-Cu : 0,34 − (−0,76) = 1,10 V.
+**Capacité** : Q = nF moles d'électrons, en ampères-heures (1 A·h = 3 600 C). Faraday : la masse transformée est m = (It/(nF)) M.
+## Les accumulateurs d'un avion
+| Type | Tension par élément | Énergie massique | Remarque
+| plomb-acide | 2,1 V | 30 à 40 W·h/kg | petits avions
+| nickel-cadmium | 1,2 V | 40 à 60 W·h/kg | robuste au froid
+| lithium-ion | 3,6 V | 150 à 250 W·h/kg | surveillance électronique obligatoire
+> l'emballement thermique :: Au-dessus d'un seuil de température, un élément lithium se décompose en dégageant de la chaleur, qui chauffe le voisin. L'incendie se nourrit lui-même. En 2013, deux incidents de batterie ont fait clouer au sol la flotte mondiale de Boeing 787. La solution retenue : séparer les éléments et enfermer la batterie dans un caisson ventilé vers l'extérieur. En cabine, on refroidit à l'**eau** un téléphone qui brûle.
+## Courbes intensité-potentiel
+Le potentiel d'équilibre dit **si** une réaction est possible. La courbe i(E) dit **à quelle vitesse** elle va.
+- Système **rapide** : le courant part dès qu'on s'écarte de l'équilibre.
+- Système **lent** : il faut une **surtension** pour que le courant démarre. L'hydrogène sur le plomb en est l'exemple : c'est ce qui permet de recharger une batterie au plomb.
+- **Palier de diffusion** : les ions n'arrivent pas assez vite, le courant plafonne.
+Quand la pile débite, sa tension baisse : résistance interne et surtensions. e = E_c − E_a − |η_a| − |η_c| − ri.
+~ Tension d'un élément lithium selon le courant (modèle simple) ; 0 10 0 4.2 ; courant (A) ; tension (V) ; 3.7-.06*x-.12*log(1+4*x) :: en charge utile
+## Corrosion
+Deux métaux différents, en contact, dans l'humidité : c'est une pile en court-circuit. Le moins noble se dissout (**corrosion galvanique**). Même un métal seul se corrode si l'oxygène est mal réparti : la zone pauvre en oxygène, sous une goutte ou sous un joint, devient l'anode.
+Protections : peinture, isolant entre les métaux, oxydation anodique, **anode sacrificielle** (un métal moins noble qui se sacrifie), passivation.
+> carbone et aluminium :: Le carbone est très noble. En contact avec l'aluminium et un peu d'eau, il le ronge vite. Sur les avions composites, on met donc une couche de fibre de verre entre les deux, et des vis en titane.
+@1 Calcule la f.é.m. standard d'une pile zinc-argent (E°(Ag^+/Ag) = 0,80 V). => 0,80 + 0,76 = **1,56 V**.
+@2 Une batterie de 28 V et 40 A·h alimente 600 W. Combien de temps, en théorie ? => Énergie 1 120 W·h ; 1 120/600 = 1,87 h ≈ **1 h 52**. En réalité moins : froid, vieillissement, et forte intensité.
+%chk abs(28*40/600-1.867)<.001
+@3 Quelle masse d'aluminium est rongée par un courant de corrosion de 1 mA pendant un an ? => m = It M/(3F) = 10^{−3} × 3,156 × 10^7 × 27/(3 × 96 485) ≈ **2,9 g**. Localisé en un point, c'est un trou.
+%chk abs(1e-3*3.156e7*26.98/(3*96485)-2.94)<.01
+@4 Une pile Zn-Cu a [Zn^{2+}] = 1 mol/L et [Cu^{2+}] = 0,001 mol/L. Donne e à 25 °C. => e = 1,10 + (0,059/2) log(0,001/1) = 1,10 − 0,089 = **1,01 V**. La tension baisse peu pendant la décharge, puis s'effondre à la fin.
+%chk abs(1.10+.0295*log10(.001)-1.0115)<1e-6
+@5 Pile à combustible H_2/O_2 : Δ_rG° = −237 kJ/mol et Δ_rH° = −286 kJ/mol (eau liquide). Donne la tension maximale et le rendement maximal. => e = 237 000/(2 × 96 485) = **1,23 V**. Rendement : 237/286 = **83 %**. Il n'est pas limité par Carnot, car la pile ne passe pas par la chaleur. En pratique : environ 50 %.
+%chk abs(237000/(2*96485)-1.228)<.001 and abs(237/286-.829)<.001
+? À l'anode, il se produit toujours : | une oxydation | une réduction | une fusion | un dépôt | Vrai en pile comme en électrolyse.
+? Une pile est vide quand : | l'équilibre est atteint | elle n'a plus d'eau | elle est froide | K = 1 | Δ_rG = 0 donc e = 0.
+? Dans un couple aluminium-carbone humide, ce qui se corrode est : | l'aluminium | le carbone | les deux | aucun | Le moins noble.
+? Un téléphone qui brûle en cabine se refroidit avec : | de l'eau | de l'huile | du carburant | rien, on attend | Il faut arrêter la propagation de chaleur.
+? Un palier de diffusion signifie que : | l'arrivée des ions limite le courant | la pile est vide | le fil est coupé | la tension est nulle | Transport trop lent.
+? 1 A·h correspond à : | 3 600 C | 60 C | 96 485 C | 1 C | 1 A pendant 3 600 s.
+%src psi p1
+
+# m5-orga | Chimie organique et polymères : carburants, résines, joints
+Kérosène, peinture, pneus, vernis, colle, masque à oxygène : presque tout ce qui n'est pas métal dans un avion est une molécule à base de carbone.
+## Lire une molécule
+Le carbone fait **quatre liaisons**. La formule topologique ne dessine que les liaisons entre carbones : chaque sommet est un C.
+| Famille | Groupe | Exemple
+| alcane | C–C | octane
+| alcène | C=C | éthène
+| alcool | –OH | éthanol, glycol
+| aldéhyde, cétone | C=O | acétone
+| acide carboxylique | –COOH | acide acétique
+| ester | –COO– | huiles de moteur
+| amine | –NH_2 | durcisseur d'époxy
+**Isomères** : même formule, assemblage différent. **Énantiomères** : images l'une de l'autre dans un miroir, comme les mains. Carbone asymétrique : quatre groupes différents.
+## Comment les molécules réagissent
+! Nucléophile et électrophile :: Un **nucléophile** est riche en électrons (doublet, charge −). Un **électrophile** en manque. La flèche courbe part du doublet et va vers le site pauvre. ¶ Presque toute la chimie organique tient dans cette phrase.
+- **Substitution** : un groupe en remplace un autre. S_N2 : en une étape, par l'arrière, avec inversion. S_N1 : en deux étapes, par un carbocation.
+- **Élimination** : un petit morceau part, une double liaison se forme.
+- **Addition** : une double liaison s'ouvre.
+- **Oxydation** : alcool primaire → aldéhyde → acide.
+## Le carburant
+Le kérosène Jet A-1 est un mélange d'hydrocarbures de 8 à 16 carbones environ. Compromis : assez lourd pour ne pas s'enflammer trop facilement (point d'éclair au-dessus de 38 °C), assez léger pour ne pas geler (en dessous de −47 °C).
+Les **carburants durables** (SAF) reproduisent ces mêmes molécules à partir de graisses usagées, de déchets ou de CO_2 capté. Ils se mélangent au kérosène sans changer l'avion.
+## Polymères
+Un **polymère** est une très longue molécule : un motif répété des milliers de fois.
+| Type | Comportement | Exemple dans l'avion
+| thermoplastique | ramollit à la chaleur, se remoule | hublots en acrylique, garnitures
+| thermodurcissable | réseau définitif, ne refond pas | résine époxy des composites
+| élastomère | très déformable, revient en place | pneus, joints
+! Transition vitreuse :: En dessous de T_g, un polymère est dur et cassant. Au-dessus, il est souple. Un joint doit rester **au-dessus** de sa T_g à la température la plus froide du vol.
+> le joint de Challenger :: En janvier 1986, un joint torique en élastomère, trop froid, n'a pas repris sa forme assez vite. Les gaz chauds sont passés, et la navette spatiale a été détruite. Le matériau n'était pas défectueux : il était utilisé hors de son domaine de température.
+@1 Donne la formule brute de l'alcane à 12 carbones et l'équation de sa combustion complète. => C_{12}H_{26}. 2 C_{12}H_{26} + 37 O_2 → 24 CO_2 + 26 H_2O.
+%chk 24*2+26==37*2
+@2 Combien y a-t-il d'isomères de formule C_4H_{10}O qui sont des alcools ? => **4** formules développées : butan-1-ol, butan-2-ol, 2-méthylpropan-1-ol, 2-méthylpropan-2-ol. Le butan-2-ol existe en plus sous deux formes miroir.
+@3 Un polyéthylène a une masse molaire de 140 000 g/mol. Combien de motifs C_2H_4 (28 g/mol) ? => **5 000**.
+@4 Une résine époxy durcit par réaction entre un époxyde et une amine. Lequel est le nucléophile ? Pourquoi la résine ne refond-elle pas ? => L'**amine** : son azote a un doublet libre. Il attaque un carbone de l'époxyde, pauvre en électrons, et le petit cycle tendu s'ouvre. Chaque molécule réagit plusieurs fois : un **réseau** à trois dimensions se forme, sans chaînes séparées qui puissent glisser.
+@5 Pourquoi le traitement d'un (R)-2-bromobutane par HO^− en S_N2 donne-t-il l'alcool de configuration opposée ? Que donnerait S_N1 ? => En S_N2, HO^− arrive à l'**opposé** du brome, qui part en même temps : la molécule se retourne comme un parapluie. Ici l'ordre des priorités ne change pas de façon gênante : on obtient le (S)-butan-2-ol. En S_N1, le carbocation intermédiaire est plan : l'attaque se fait des deux côtés, et on obtient un mélange des deux formes.
+? Le carbone forme : | 4 liaisons | 2 liaisons | 3 liaisons | 6 liaisons | Tétravalence.
+? Un nucléophile est : | riche en électrons | pauvre en électrons | toujours positif | un métal | Il donne un doublet.
+? Une résine époxy durcie est : | thermodurcissable | thermoplastique | un élastomère | un métal | Réseau définitif.
+? Sous sa température de transition vitreuse, un joint devient : | dur et cassant | plus souple | liquide | conducteur | Les chaînes ne bougent plus.
+? Le Jet A-1 gèle en dessous de : | −47 °C | 0 °C | −10 °C | −183 °C | Spécification : point de congélation maximal −47 °C.
+? L'oxydation complète d'un alcool primaire donne : | un acide carboxylique | un alcane | une amine | un alcène | En passant par l'aldéhyde.
+%src p1

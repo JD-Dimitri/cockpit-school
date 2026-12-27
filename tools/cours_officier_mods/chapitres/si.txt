@@ -1,0 +1,108 @@
+# m5-systeme | Analyser un système : exigences, chaînes fonctionnelles, logique et séquences
+Un train d'atterrissage n'est pas « un vérin et des roues ». C'est un besoin (se poser), des exigences (tenir 3 m/s de chute verticale), une chaîne qui commande et une chaîne qui agit.
+## Du besoin aux exigences
+**Ingénierie système** : on part de l'utilisateur. Que doit faire le système, pour qui, dans quelles conditions, avec quelle performance ? Le langage **SysML** en donne des dessins normalisés : cas d'utilisation, exigences, blocs, séquences, états.
+! Une bonne exigence :: Elle est **mesurable** : « sortir le train en moins de 15 s à 250 kt », pas « sortir le train vite ». ¶ Chaque exigence doit être vérifiée par un essai, un calcul ou une inspection. ¶ On compare trois systèmes : le **souhaité**, le **réel** mesuré, le **modèle** simulé. Le travail de l'ingénieur est d'expliquer leurs écarts.
+## Chaîne d'information, chaîne de puissance
+| Fonction | Information | Puissance
+| 1 | acquérir (capteur) | alimenter (batterie, pompe)
+| 2 | traiter (calculateur) | distribuer (distributeur, variateur)
+| 3 | communiquer (voyant, bus) | convertir (vérin, moteur)
+| 4 | | transmettre (réducteur, bielle), puis agir
+Le calculateur commande le distributeur ; les capteurs observent l'action. C'est une boucle.
+> le train d'un avion :: Le levier est acquis par un contact. Le calculateur vérifie la vitesse et l'état de chaque jambe. Il ouvre un distributeur hydraulique. Le vérin pousse la contrefiche. Un capteur de proximité confirme « sorti et verrouillé » : trois voyants verts. En secours, on supprime la chaîne d'information : le train descend par gravité.
+## Logique combinatoire
+Variables 0 ou 1. ET (·), OU (+), NON (barre). **De Morgan** : non(a + b) = ā·b̄ ; non(a·b) = ā + b̄. On part de la table de vérité, on écrit la sortie comme somme des lignes qui valent 1, on simplifie.
+Exemple. Alarme si le train n'est pas sorti (t̄) **et** (volets d'atterrissage v **ou** gaz réduits près du sol g) : A = t̄·(v + g).
+**Vote deux sur trois** : S = ab + bc + ca. Une seule voie fausse ne trompe pas le système.
+## Systèmes à événements : les états
+Quand la sortie dépend du **passé**, il faut des états. Diagramme d'états : des états, des transitions, un **événement** [une **garde**] / une **action**.
+Exemple de porte de train : FERMÉE → (ordre et vitesse < 250 kt) → OUVERTURE → (capteur ouvert) → OUVERTE → … Si un capteur ne répond pas après 20 s, l'état DÉFAUT est atteint. **Toujours prévoir ce cas.**
+@1 Réécris de façon mesurable : « Le siège éjectable doit fonctionner vite et à basse altitude ». => Par exemple : « Le système doit amener le pilote sous voile gonflée depuis l'altitude zéro et la vitesse zéro, en moins de x secondes ». La grandeur, le seuil et les conditions sont donnés.
+@2 Donne la table de vérité de S = a·b + ā·c pour a = 1, b = 0, c = 1, puis a = 0, b = 0, c = 1. => Premier cas : 1·0 + 0·1 = **0**. Second cas : 0·0 + 1·1 = **1**. C'est un aiguillage : a choisit entre b et c.
+@3 Simplifie S = a·b·c + a·b·c̄ + a·b̄·c. => a·b(c + c̄) = a·b. S = a·b + a·b̄·c = a·(b + b̄·c) = **a·(b + c)**.
+%chk all((bool(a and b and c) or bool(a and b and not c) or bool(a and not b and c))==bool(a and (b or c)) for a in (0,1) for b in (0,1) for c in (0,1))
+@4 Chaque voie d'un vote deux sur trois est fausse avec la probabilité p = 10^{−3}. Quelle est la probabilité que le vote soit faux ? => 3p^2(1 − p) + p^3 ≈ 3p^2 = **3 × 10⁻⁶**, si les pannes sont indépendantes.
+%chk abs((3*1e-6*.999+1e-9)/1e-6-2.998)<.001
+@5 Dessine en mots le diagramme d'états d'un inverseur de poussée sûr. => États : REPLIÉ, DÉVERROUILLÉ, DÉPLOYÉ, DÉFAUT. REPLIÉ → DÉVERROUILLÉ si [levier tiré **et** avion au sol **et** gaz au ralenti]. DÉVERROUILLÉ → DÉPLOYÉ si [capteur déployé]. Tout état → DÉFAUT si [déverrouillé en vol] / gaz réduits automatiquement et voyant. La condition « au sol » vient de deux capteurs indépendants.
+? Une exigence doit être : | mesurable | vague | secrète | esthétique | Sinon on ne peut pas la vérifier.
+? Le vérin appartient à la chaîne : | de puissance | d'information | des exigences | de documents | Fonction convertir.
+? non(a + b) est égal à : | ā·b̄ | ā + b̄ | a·b | a + b | De Morgan.
+? Un vote deux sur trois donne 1 si : | au moins deux entrées valent 1 | une seule entrée vaut 1 | aucune entrée ne vaut 1 | toutes les entrées valent 0 | ab + bc + ca.
+? Un système est séquentiel si sa sortie dépend : | du passé | de la couleur | de l'entrée seule | de rien | Il a des états.
+? Le capteur réalise la fonction : | acquérir | agir | distribuer | alimenter | Début de la chaîne d'information.
+%src p1
+
+# m5-torseurs | Mécanismes : liaisons, cinématique et statique
+Une gouverne pivote, un vérin coulisse, une bielle fait les deux. Pour dimensionner, il faut savoir quels mouvements sont permis et quels efforts passent.
+## Les liaisons
+Un solide libre a **6 degrés de liberté** : 3 translations, 3 rotations. Une liaison en supprime.
+| Liaison | Degrés de liberté | Exemple
+| encastrement | 0 | rivets
+| pivot | 1 rotation | charnière de gouverne
+| glissière | 1 translation | rail de volet
+| hélicoïdale | 1 (couplé) | vis de plan horizontal réglable
+| pivot glissant | 2 | tige de vérin
+| rotule | 3 rotations | embout de bielle
+| appui plan | 3 | patin
+| ponctuelle | 5 | bille sur un plan
+## Vitesses dans un solide
+! Formule de changement de point :: v(B) = v(A) + BA ∧ Ω. ¶ Le couple (Ω, v(A)) s'appelle le **torseur cinématique** : deux vecteurs suffisent à connaître la vitesse de **tous** les points.
+**Équiprojectivité** : v(A)·AB = v(B)·AB. Normal : la distance AB ne change pas.
+**Loi entrée-sortie** : on écrit que la chaîne se referme (OA + AB + BC + CO = 0), et on projette. Engrenages : ω_2/ω_1 = ±Z_1/Z_2.
+## Actions mécaniques
+! Torseur statique et principe fondamental :: Une action est une force **R** et un moment **M**. M(B) = M(A) + BA ∧ R. ¶ Équilibre : somme des forces nulle **et** somme des moments nulle, en un point au choix. ¶ On choisit le point où passent le plus de forces inconnues : elles disparaissent du calcul.
+Solide soumis à **deux** forces : elles sont opposées, sur la même droite (bielle, vérin). Soumis à **trois** forces non parallèles : elles se coupent en un point.
+**Frottement de Coulomb** : tant qu'il n'y a pas glissement, T ≤ fN. S'il y a glissement, T = fN, opposé à la vitesse. Angle limite : tan φ = f.
+> tenir au frein, moteurs en marche :: Pneu sur piste sèche : f ≈ 0,8 ; mouillée : 0,4 ; verglacée : 0,05 à 0,1. Un avion de 60 t avec 50 kN de poussée demande T/N = 50/(60 × 9,81 × 0,9) ≈ 0,09 (90 % du poids sur le train principal). Il tient sur piste sèche, mais **glisse sur la glace**.
+%chk abs(50/(60*9.81*.9)-.0944)<.001
+## Hyperstatisme
+Mobilité et liaisons surabondantes : h = m + 6μ − Σ (degrés de liberté), avec μ le nombre de boucles. h = 0 : **isostatique**, montage facile, efforts calculables. h > 0 : plus rigide, mais il faut des pièces précises. Dans les avions, l'hyperstatisme est souvent voulu : si une attache casse, une autre prend l'effort (**fail-safe**).
+@1 Combien de degrés de liberté supprime une rotule ? => 6 − 3 = **3** : les trois translations.
+@2 Une roue de 0,6 m de rayon roule sans glisser à 70 m/s. Donne ω, et la vitesse du point le plus haut. => ω = 70/0,6 = **117 rad/s**. Le point de contact est immobile ; le haut va à 2v = **140 m/s**.
+@3 Une gouverne reçoit un effort aérodynamique de 8 kN à 0,30 m de sa charnière. Le vérin agit à 0,08 m, perpendiculairement. Quelle force doit-il fournir ? => Moments à la charnière : 8 × 0,30 = F × 0,08 ⇒ F = **30 kN**. La réaction de la charnière ne compte pas : son moment y est nul.
+@4 À 206 bar (3 000 psi), quel diamètre de piston faut-il pour ces 30 kN ? => S = 30 000/20,6 × 10^6 = 1,46 × 10^{−3} m^2 ; d = √(4S/π) ≈ **43 mm**. D'où l'intérêt des hautes pressions : à 345 bar, 33 mm suffisent.
+%chk abs(sqrt(4*30000/20.6e6/pi)*1000-43.1)<.1 and abs(sqrt(4*30000/34.5e6/pi)*1000-33.3)<.1
+@5 Système bielle-manivelle : manivelle r, bielle ℓ, le piston glisse sur l'axe Ox. Établis x(θ), puis la vitesse pour ℓ ≫ r. => Fermeture : x = r cos θ + ℓ cos β et r sin θ = ℓ sin β. Donc **x = r cos θ + √(ℓ² − r² sin²θ)**. Si ℓ ≫ r : x ≈ r cos θ + ℓ, v ≈ **−rω sin θ** : presque sinusoïdale.
+? Une liaison pivot laisse : | une rotation | une translation | trois rotations | aucun mouvement | 1 degré de liberté.
+? Un solide soumis à deux forces en équilibre a des forces : | opposées sur la même droite | parallèles et de même sens | nulles | perpendiculaires | C'est le cas d'une bielle.
+? Au point de contact d'une roue qui roule sans glisser, la vitesse est : | nulle | v | 2v | ωR/2 | Condition de roulement.
+? S'il n'y a pas glissement, la force de frottement vérifie : | T ≤ fN | T = fN toujours | T > fN | T = 0 | Loi de Coulomb.
+? Un mécanisme hyperstatique est : | plus rigide mais exigeant en précision | impossible | sans frottement | toujours mobile | Liaisons surabondantes.
+? Pour simplifier les moments, on les écrit au point où : | passent le plus d'inconnues | il fait froid | la masse est nulle | la vitesse est maximale | Leurs moments s'annulent.
+%src p1
+
+# m5-dyn | Dynamique, énergie et choix d'un actionneur
+La statique dit si une pièce tient. La dynamique dit si elle arrivera à l'heure. C'est elle qui choisit la taille du moteur.
+## Principe fondamental de la dynamique
+= ΣF = m a(G)      ΣM(G) = d L(G)/dt
+Pour un solide qui tourne autour d'un axe fixe : ΣC = J ω′. Pour un solide quelconque, l'inertie est une **matrice** ; dans ses axes principaux, elle est diagonale : A, B, C.
+! Équilibrage :: Un rotor est équilibré **statiquement** si son centre de masse est sur l'axe, et **dynamiquement** si l'axe est en plus axe principal d'inertie. ¶ Sinon, les paliers reçoivent une force tournante meω^2.
+> le moteur qui vibre :: Une aube de soufflante perdue déséquilibre le rotor. Avec 5 kg à 1 m et 3 000 tr/min, la force tournante vaut 5 × 1 × 314^2 ≈ 490 kN, soit le poids de 50 t. Le moteur est conçu pour y résister le temps de l'arrêter, et ses attaches pour ne pas céder.
+%chk abs(5*(3000*2*pi/60)**2/1000-493)<1
+## Théorème de l'énergie cinétique
+= dE_c/dt = P_{extérieures} + P_{intérieures}
+Puissance d'une force : F·v. D'un couple : C·ω. Les liaisons parfaites ne dissipent rien. Rendement : η = P_{sortie}/P_{entrée} ; en série, les rendements se **multiplient**.
+! Inertie équivalente :: On ramène tout à l'arbre moteur. Avec un réducteur de rapport r = ω_s/ω_m : J_{eq} = J_m + J_c r^2. Une masse m entraînée par une vis de pas p : J_{eq} = J_m + m(p/2π)^2. ¶ Le carré rend la charge presque invisible pour le moteur quand on réduit beaucoup.
+## Choisir un moteur
+1. Écrire la loi de vitesse voulue (souvent un **trapèze** : accélérer, tenir, freiner). 2. Calculer le couple dans chaque phase : C_m = J_{eq}ω′_m + C_{résistant}·r/η. 3. Vérifier la vitesse maximale, le couple maximal et le couple **thermique** (moyenne quadratique).
+~ Loi en trapèze : vitesse, et couple moteur correspondant (unités réduites) ; 0 10 −1.2 1.7 ; t (s) ; valeur ; min(x/2,1,(10-x)/2) :: vitesse ; (1.4 if x<2 else (.4 if x<8 else -.6)) :: couple
+| Actionneur | Points forts | Limites
+| hydraulique | énorme force, compact | fuites, circuit complet
+| électro-hydrostatique (EHA) | autonome, branché sur l'électricité | échauffement
+| électromécanique (EMA) | propre, précis | risque de blocage de la vis
+@1 Un moteur de rendement 0,85 entraîne un réducteur de rendement 0,9 puis une vis de rendement 0,8. Rendement total ? => 0,85 × 0,9 × 0,8 = **0,61**.
+@2 Un volet de 80 kg avance de 0,5 m en 10 s contre 12 kN. Quelle est la puissance mécanique moyenne ? => 12 000 × 0,05 = **600 W**. L'inertie du volet est négligeable ici.
+@3 Un moteur (J_m = 2 × 10^{−4} kg·m²) entraîne une charge J_c = 0,5 kg·m² par un réducteur 1/100. Donne l'inertie équivalente. => 2 × 10^{−4} + 0,5/10^4 = **2,5 × 10⁻⁴ kg·m²**. La charge ne compte que pour un cinquième.
+%chk abs(2e-4+.5/1e4-2.5e-4)<1e-12
+@4 Ce moteur doit atteindre 3 000 tr/min en 0,2 s avec un couple résistant ramené de 0,1 N·m. Quel couple faut-il ? => ω′ = 314/0,2 = 1 571 rad/s². C = 2,5 × 10^{−4} × 1 571 + 0,1 = **0,49 N·m**.
+%chk abs(2.5e-4*314.16/.2+.1-.4927)<.001
+@5 Trouve le rapport de réduction qui donne l'accélération maximale de la charge pour un couple moteur donné, sans couple résistant. => ω′_c = r C_m/(J_m + J_c r^2). On dérive par rapport à r : J_m + J_cr^2 − 2J_cr^2 = 0 ⇒ **r = √(J_m/J_c)**. La charge ramenée au moteur a alors la même inertie que lui : c'est l'**adaptation d'inertie**.
+%chk abs(sqrt(2e-4/.5)-.02)<1e-12
+? Des rendements en série : | se multiplient | s'ajoutent | se soustraient | se compensent | η = η₁η₂η₃.
+? Un réducteur 1/50 divise l'inertie vue par le moteur par : | 2 500 | 50 | 25 | 100 | r².
+? Un rotor mal équilibré crée une force proportionnelle à : | ω^2 | ω | 1/ω | √ω | meω².
+? Une loi de vitesse en trapèze comporte : | accélération, palier, freinage | un arrêt brutal | une oscillation | une vitesse constante seulement | Trois phases.
+? Un actionneur électro-hydrostatique est alimenté par : | l'électricité | l'air comprimé | un câble | la gravité | Il fabrique sa propre pression.
+? Une liaison parfaite dissipe : | aucune puissance | toute la puissance | la moitié | une puissance négative | Pas de frottement.
+%src p1
