@@ -216,4 +216,15 @@ Objectifs pédagogiques :
 - Navigation pédagogique.
 - Descente et retour au sol.
 
-Ne pas reproduire
+Ne pas reproduire de missions militaires opérationnelles sensibles.
+
+(Suite reçue le 27/12/2026 à 10:27.)
+
+- **U-2S** : parcours fictif de vol scientifique à très haute altitude : aérodynamique, pression, température, pressurisation, physiologie, hypoxie, navigation, couches de l'atmosphère. Cockpit, verrière, consoles, commandes, combinaison pressurisée, casque et géométrie extérieure fidèles.
+- **Tous les aéronefs** : méthode validée sur le Boeing 777-300ER. Rechercher soi-même les données et les photos autorisées, sans attendre l'auteur.
+- **Intérieurs** : GO_CABIN_LIFE_TOTAL, seulement les équipements qui existent réellement.
+- **Vols historiques** : Blériot, Wright, Lindbergh, Mermoz, Aéropostale, Première et Seconde Guerres mondiales, aviation civile historique, supersonique, expérimentale. Configurations, vêtements et environnements d'époque ; faits, reconstitutions et fictions distingués.
+- **Flotte** : GO_GLOBAL_AVIATION_UNIVERSE ; modèles originaux, aucune ressource propriétaire copiée.
+- **Validation par appareil** : 12 vues extérieures, 9 vues intérieures, captures de cabine et d'équipements, comparaison photographique avant / après, rapport de tests, registre des écarts, évaluation visuelle, fonctionnelle et scientifique. Captures du simulateur réellement exécuté.
+- **Ordre** : aéronef par aéronef ; ne pas interrompre le travail engagé ; conserver toutes les fonctionnalités.
+- **Synchronisation** : commits et pushes incrémentaux sur la branche autorisée ; aucune fusion dans `main`, aucun déploiement sans autorisation.

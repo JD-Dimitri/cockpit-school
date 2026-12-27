@@ -499,8 +499,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 165,
-   "a": 165,
+   "de": 167,
+   "a": 167,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -576,8 +576,8 @@
    "titre": "Quel cours afficher ?",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 115,
-   "a": 115,
+   "de": 116,
+   "a": 116,
    "fonction": "Courses",
    "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
    "partiel": false,
@@ -587,8 +587,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 145,
-   "a": 145,
+   "de": 147,
+   "a": 147,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -4249,7 +4249,8 @@
    "adresses": [
     "cours",
     "cours/*",
-    "cours/officier"
+    "cours/officier",
+    "cours/aeronefs"
    ],
    "modules": [
     "cours-ext",

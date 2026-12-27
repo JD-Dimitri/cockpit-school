@@ -243,6 +243,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <Lien h="#/cours/aeronef" b="✈ Présentation générale de l'aéronef" d="Vues de l'appareil, chaque bouton et chaque écran, la pièce qui bouge, puis tout dans l'ordre réel d'un vol. Avions de ligne, petits avions, hélicoptères." />
         <Lien h="#/cours/preparation" b={t('u.preparation')} d={t('u.preparationd')} />
         <Lien h="#/cours/officier" b={t('u.officier')} d={t('u.officierd')} />
+        <Lien h="#/cours/aeronefs" b={t('u.registre')} d={t('u.registred')} />
         <Lien h="#/simulateur/niveau" b="🎯 Test de niveau" d="60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note." />
         <Lien h="#/simulateur/acad" b="🎓 Académie : commencer par le cours" d="Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle." />
         <Lien h="#/simulateur/intro" b="📘 Introduction au projet" d="La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE)." />
