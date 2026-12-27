@@ -9,9 +9,10 @@ Le pourcentage de développement et le pourcentage de validation ne sont jamais 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Boeing 777-300ER | 60 % | 40 % | 80 % | 55 % | 55 % | 60 % | 65 % | 70 % | 85 % | 100 % (visuel, 26/12) | VALIDÉ (visuel) |
 | Airbus A320-200 | 60 % | 35 % | 80 % | 50 % | 55 % | 60 % | 65 % | 80 % | 85 % | 0 % | VALIDATION VISUELLE EN ATTENTE |
-| Airbus A350-900 | 20 % | 20 % | 15 % | 30 % | 50 % | 20 % | 30 % | 30 % | 20 % | 0 % | EN COURS |
+| Airbus A350-900 | 45 % | 40 % | 70 % | 50 % | 50 % | 55 % | 60 % | 75 % | 80 % | 0 % | VALIDATION VISUELLE EN ATTENTE |
 | Rafale M (biplace simulé) | 45 % | 60 % | 55 % | 65 % | non applicable | 50 % | 35 % | 25 % | 45 % | 0 % | VALIDATION VISUELLE EN ATTENTE |
-| A330-900neo, Learjet 60, C172P, R44, H125, S-76B | 15 % | 15 % | 15 % | 30 % | 40 % | 20 % | 30 % | 30 % | 20 % | 0 % | NON COMMENCÉ |
+| Airbus A330-900neo | 40 % | 40 % | 65 % | 45 % | 50 % | 50 % | 60 % | 75 % | 80 % | 0 % | VALIDATION VISUELLE EN ATTENTE |
+| Learjet 60, C172P, R44, H125, S-76B | 15 % | 15 % | 15 % | 30 % | 40 % | 20 % | 30 % | 30 % | 20 % | 0 % | NON COMMENCÉ |
 
 Écarts connus de l'A320 : cotes [ESTIMÉ] ; extérieur repris seulement pour les vitres du poste et les sondes ; panneau plafond arrière simplifié ; la photo de référence n° 2 (OE-LMC) porte des instruments de secours à aiguilles, la variante retenue est celle à ISIS (photo n° 1) ; 153 commandes gardent leur position sans effet simulé ou sont visuelles.
 

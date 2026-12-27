@@ -1,5 +1,5 @@
 """Série de captures d'un appareil (777 par défaut) : poste, cabine, espaces de vie, extérieur sous toutes les faces. Rendu brut du simulateur, sans retouche ; seule la légende est ajoutée sous l'image.
-Servir frontend/dist sur 8766, puis : python3 tests/capture_flotte.py DOSSIER [b777|a320]"""
+Servir frontend/dist sur 8766, puis : python3 tests/capture_flotte.py DOSSIER [b777|a320|a350|a330]"""
 import base64, os, sys
 from playwright.sync_api import sync_playwright
 from PIL import Image, ImageDraw, ImageFont
@@ -7,7 +7,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); T3 = open(R + '
 HEURE = "h=>{const d=new Date(simMs);d.setUTCHours(0,0,0,0);simMs=+d+(((h-S.lon/15)%24+24)%24)*36e5;for(const k in WXS.met)WXS.met[k].clouds=[];try{document.querySelector('#ps-prep [data-close]').click()}catch(e){}}"
 EXT = """([q,c,f])=>{const w=renderer.domElement.width,h=renderer.domElement.height,k=new THREE.PerspectiveCamera(f||38,%d/%d,.5,3e7),v=a=>new THREE.Vector3(...a).applyQuaternion(qAtt).add(MODEL.position);k.position.copy(v(q));k.up.copy(Math.abs(q[1])>Math.abs(q[0])+Math.abs(q[2])?new THREE.Vector3(0,0,-1).applyQuaternion(qAtt):new THREE.Vector3(0,1,0));k.lookAt(v(c));k.updateMatrixWorld();const G=GD&&GD.markers,gv=G&&G.visible;if(G)G.visible=false;const SP=[];scene.traverse(o=>{if(o.isSprite&&o.visible&&o.material.blending!==2&&o.position.length()<90){SP.push(o);o.visible=false}});MODEL.visible=true;try{__PS_OMBRE__.net()}catch(e){}const ac=renderer.autoClear,pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(%d,%d,false);renderer.autoClear=false;renderer.clear();SKY.mesh.position.copy(k.position);renderer.render(skyScene,k);renderer.clearDepth();renderer.render(scene,k);const u=renderer.domElement.toDataURL('image/png');renderer.autoClear=ac;renderer.setPixelRatio(pr);if(G)G.visible=gv;SP.forEach(o=>o.visible=true);resize();return u}""" % (W, H, W, H)
 VUE = "()=>{placeCamera(.016);placeCamera(.016);const ac=renderer.autoClear;renderer.autoClear=false;renderer.clear();SKY.mesh.position.copy(camera.position);renderer.render(skyScene,camera);renderer.clearDepth();renderer.render(scene,camera);const u=renderer.domElement.toDataURL('image/png');renderer.autoClear=ac;return u}"
-AC = sys.argv[2] if len(sys.argv) > 2 else 'b777'; NOM = {'b777': '777', 'a320': 'A320'}[AC]; EK = {'b777': 1, 'a320': 0.52}[AC]
+AC = sys.argv[2] if len(sys.argv) > 2 else 'b777'; NOM = {'b777': '777', 'a320': 'A320', 'a350': 'A350', 'a330': 'A330neo'}[AC]; EK = {'b777': 1, 'a320': 0.52, 'a350': 0.92, 'a330': 0.88}[AC]
 L = []
 def garde(n, t, u):
     open(f'{O}/{n}.png', 'wb').write(base64.b64decode(u.split(',')[1])); L.append((n, t)); print(n, flush=True)

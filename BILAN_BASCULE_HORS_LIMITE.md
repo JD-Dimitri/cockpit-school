@@ -11,7 +11,12 @@
 - **Porte-avions** : îlot, pont, équipements, éclairage de nuit (`porteavions3d.ts`) ; coque numérotée, écume, vagues d'étrave et sillage calculés ; piste ramenée dans le pont. Cause de la coque cachée : `relief.ts` lisait l'altitude du pont et soulevait la mer de 13 m. Sources et estimations : `docs/pro/SOURCES_NAVIRE.md`. Contrôle : `e2e_rafale3d.py`.
 - **Cours « Le pilote et l'anatomie humaine »** (`#/cours/anatomie`) : 10 chapitres, corps 3D animé de 35 pièces, 10 étapes.
 - **Cours « Corps humain et conditions en milieu extrême »** (`#/cours/extreme`) : 10 chapitres, 8 étapes 3D, deux calculateurs (vitre brisée ; facteur de charge), cas 20 000 m, Rafale, vol de ligne, liens vers la météo. Physique dans `cours/ateliers/atmosphereCorps.ts`, contrôlée par `tests/corps_humain.mjs` ; interface par `tests/e2e_corps_humain.py`. Sources en fin de cours. **À faire relire par un médecin aéronautique.**
-- **Suite** : A350, A330neo, Learjet 60, C172P, R44, H125, S-76B ; mode scientifique ; traduction des ateliers.
+- **A350-900** (`poste350.ts`) : six dalles larges, dalles extérieures tournées, auvent à épaules, claviers KCCU, radios à écran, instrument de secours. 395 commandes dont 213 actives. Plafonnier repris de l'A320 : À REPRENDRE avec une source A350.
+- **A330-900neo** (`poste330.ts`) : même architecture que l'A320 (vrai aussi sur l'avion réel), troisième MCDU, frein de parc et train de secours déplacés. 373 commandes dont 220 actives.
+- **Pare-brise** A350 et A330 : six vitres et bande noire (`VITRES` dans `hublots.ts`) ; essuie-glaces reposés sur la peau (l'un flottait devant le nez) sur les quatre avions de ligne.
+- **Défaut trouvé par la CI** : temps négatif à la première image d'un atelier 3D ; corrigé dans `monde3d.ts`.
+- **Test ancien en échec, antérieur à ce lot** : `e2e_a350poste.py` (« buildA320 is not defined », même erreur sur la version précédente, absent de la CI) : à réécrire.
+- **Suite** : Learjet 60, C172P, R44, H125, S-76B ; mode scientifique ; traduction des ateliers.
 
 ## Bilan du 27/12/2026, 00:01 → 01:20 (Europe/Paris) — RAFALE, PERSONNAGES, PISTES NETTES, PILOTES VISIBLES
 

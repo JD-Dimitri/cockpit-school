@@ -9,7 +9,7 @@ with sync_playwright() as p:
     T3 = pathlib.Path(__file__).resolve().parents[1] / 'frontend/node_modules/three/build/three.min.js'   # même version r128 que le CDN du simulateur, servie en local
     if T3.exists(): c.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=T3.read_text(encoding='utf-8'), content_type='text/javascript'))
     va = lambda r: g.goto(URL + '#/cours/ateliers/' + r)
-    def prete(): g.wait_for_selector('.at-toile canvas'); g.wait_for_function('()=>window.__AT3D__ && __AT3D__.etat().images > 2')
+    def prete(): g.wait_for_selector('.at-toile canvas'); g.evaluate("()=>document.querySelector('.at-toile').scrollIntoView({block:'nearest'})"); g.wait_for_function('()=>window.__AT3D__ && __AT3D__.etat().images > 2')
     # une image vraiment dessinée : assez de teintes différentes au centre du modèle
     teintes = lambda: g.evaluate("""()=>{const s=document.querySelector('.at-toile canvas'),c=document.createElement('canvas');c.width=60;c.height=45;const x=c.getContext('2d');x.drawImage(s,0,0,60,45);const d=x.getImageData(0,0,60,45).data,S=new Set();for(let i=0;i<d.length;i+=4)if(d[i+3]>128)S.add((d[i]>>4)+','+(d[i+1]>>4)+','+(d[i+2]>>4));return S.size}""")
     va(''); g.wait_for_selector('.ae-cartes a'); ok(g.locator('.ae-cartes a').count() == 10, 'accueil : 10 appareils')

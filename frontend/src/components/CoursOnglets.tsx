@@ -14,8 +14,8 @@ const MATIERES: [string, string][] = [
   ['#/cours/meteo', '☁ Météorologie'],
   ['#/cours/geologie', '🪨 Géologie'],
   ['#/cours/medical', '🩺 Médecine aéronautique'],
-  ['#/cours/anatomie', '🫀 Pilote et anatomie'],
-  ['#/cours/extreme', '🧊 Corps en milieu extrême'],
+  ['#/cours/anatomie', '🫀 Anatomie'],
+  ['#/cours/extreme', '🧊 Milieu extrême'],
   ['#/cours/documents', '📄 Documents du pilote'],
   ['#/cours/histoire', '🕰 History'],
 ];
