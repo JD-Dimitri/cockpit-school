@@ -227,16 +227,18 @@ const EXT = String.raw`(function(){
       var sn = wx.snow || 0; if (sn > 0.05) bad = Math.max(bad, 0.62 + Math.min(0.15, sn * 0.15)); if ((wx.rain || 0) > 0.15) bad = Math.max(bad, 0.45 + Math.min(0.2, wx.rain * 0.15)); if (wx.ts) bad = Math.max(bad, 0.6);
       bad = Math.min(0.85, bad);
       /* 21/12 : au-dessus des sommets des nuages (au-delà de 9 km, plus de voile à 12 km), le ciel est dégagé, même si le temps est couvert au sol */
-      try { bad *= Math.max(0, Math.min(1, (12000 - S.alt) / 3000)); } catch (e) {}
+      try { bad *= Math.max(0, Math.min(1, (10500 - S.alt) / 3000)); } catch (e) {}
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
       /* 21/12/2026 : sous un plafond (BKN, OVC ou ciel invisible au-dessus de l'avion), la brume lointaine est grise et plus dense : le sol
          lointain et la base des nuages se fondent dans le même gris à l'horizon (avant : brume bleutée, sol net, limite droite) */
       var plaf = false; try { var AL = window.__PS_ATM__ ? __PS_ATM__.layers(S.lat, S.lon) : [], aFt = S.alt / FT; plaf = AL.some(function(l){ return /BKN|OVC|VV/.test(l.cov) && l.base > aFt; }); } catch (e) {}
+      /* 27/12/2026 : la brume assombrie était relue comme couleur de départ à l'image suivante ; l'effet s'accumulait jusqu'au noir (bande sombre à l'horizon, nuages d'orage noirs en plein jour). On repart toujours de la couleur du moteur. */
+      if (scene.fog && typeof earthU !== 'undefined') { var FE = earthU.fogC.value, FB = window.__PS_FOGB__ || (window.__PS_FOGB__ = { c: new T.Color(), w: null, d: 0, wd: 0 }); if (FB.w && FE.equals(FB.w)) { FE.copy(FB.c); scene.fog.color.copy(FB.c); if (earthU.fogD.value === FB.wd) { earthU.fogD.value = FB.d; scene.fog.near = FB.d * 0.2; scene.fog.far = FB.d * 1.6; } } FB.c.copy(FE); FB.d = earthU.fogD.value; FB.w = null; if (S.alt > 2500) { /* le lointain se fond plus tôt dans la brume claire : il restait une bande de terre sombre sous l'horizon [ESTIMÉ] */ earthU.fogD.value = FB.d * (1 - 0.45 * Math.min(1, (S.alt - 2500) / 4000)); FB.wd = earthU.fogD.value; FB.w = FE.clone(); } }
       if (scene.fog && (bad > 0 || plaf)) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : plaf ? 0x9aa1a8 : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, Math.max(plaf ? 0.85 : 0, bad * 1.1)));
         scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000, plaf ? 15000 : 1e9); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
       /* 21/12/2026 : le sol (globe) prend la même brume que les nuages et les objets : sinon, par temps couvert, le sol restait net jusqu'à
          l'horizon sous des nuages fondus dans le gris, et l'on voyait une limite droite entre les deux. */
-      if (scene.fog && (bad > 0 || plaf) && typeof earthU !== 'undefined') { earthU.fogC.value.copy(scene.fog.color); earthU.fogD.value = Math.min(earthU.fogD.value, plaf ? 6000 : scene.fog.far / 1.6); }   /* sous plafond : visibilité ≈ 15 km [ESTIMÉ] ; loi de Koschmieder, contraste ≈ 2 % à la visibilité */
+      if (scene.fog && (bad > 0 || plaf) && typeof earthU !== 'undefined') { earthU.fogC.value.copy(scene.fog.color); earthU.fogD.value = Math.min(earthU.fogD.value, plaf ? 6000 : scene.fog.far / 1.6); if (window.__PS_FOGB__) { __PS_FOGB__.w = earthU.fogC.value.clone(); __PS_FOGB__.wd = earthU.fogD.value; } }   /* sous plafond : visibilité ≈ 15 km [ESTIMÉ] ; loi de Koschmieder, contraste ≈ 2 % à la visibilité */
       var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
       sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
       scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });

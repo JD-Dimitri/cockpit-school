@@ -90,15 +90,18 @@ export const METEO3D_EXT = String.raw`(function(){
     for (var i = 0; i < 190; i++) { var t = i / 190, y = 470 - t * 330, w = 205 - 95 * Math.sin(Math.min(1, t * 1.25) * 1.57) + 40 * Math.max(0, t - 0.7) * 3; puff(256 + (R() - 0.5) * 2 * w * (0.55 + 0.45 * R()), y + (R() - 0.5) * 26, 30 + (1 - t) * 14 + R() * 20, 0.95); }
     for (var j = 0; j < 90; j++) { var u = (R() + R() + R()) / 1.5 - 1, x = 256 + u * 225; puff(x, 132 + (R() - 0.5) * 46 * (1 - Math.abs(u) * 0.7), (30 + R() * 14) * (1 - Math.abs(u) * 0.55), 0.8); }
     for (var k = 0; k < 60; k++) puff(256 + (R() - 0.5) * 430, 466 + R() * 24, 24 + R() * 18, 0.75);
-    var gb = q.createLinearGradient(0, 300, 0, 512); gb.addColorStop(0, 'rgba(40,46,56,0)'); gb.addColorStop(1, 'rgba(40,46,56,.55)'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = gb; q.fillRect(0, 0, 512, 512);
+    var gb = q.createLinearGradient(0, 300, 0, 512); gb.addColorStop(0, 'rgba(40,46,56,0)'); gb.addColorStop(1, 'rgba(58,66,80,.42)'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = gb; q.fillRect(0, 0, 512, 512);
+    /* base fondue : plus de coupe droite sous le nuage */ q.globalCompositeOperation = 'destination-out'; var gf = q.createLinearGradient(0, 440, 0, 508); gf.addColorStop(0, 'rgba(0,0,0,0)'); gf.addColorStop(1, 'rgba(0,0,0,1)'); q.fillStyle = gf; q.fillRect(0, 440, 512, 72); q.globalCompositeOperation = 'source-over';
     return new T.CanvasTexture(c); })();
   if (typeof cbModel === 'function') {
     cbModel = function(c){ var gp = new T.Group(), R = c.r * 1000, Tp = c.top * FT, mat = new T.MeshLambertMaterial({ color: 0xffffff });
       var sp = new T.Sprite(new T.SpriteMaterial({ map: cbTex, transparent: true, depthWrite: false, fog: true })); sp.scale.set(R * 2.8, Tp * 1.15, 1); sp.position.y = Tp * 0.55; gp.add(sp);
-      gp.userData.mat = mat; gp.userData.sp = sp; scene.add(gp); W.cb++; return gp; };
+      gp.userData.mat = mat; gp.userData.sp = sp; scene.add(gp); W.cb++; GCB.push([gp, c]); return gp; };
   }
-  function cbTick(night){ try { (WXR.cells || []).forEach(function(c){ if (!c.m || !c.m.userData.sp) return; var m = c.m.userData.mat, s = c.m.userData.sp.material;
-      s.color.copy(m.color); if (!night && s.color.r < 0.62) s.color.lerp(new T.Color(0.72, 0.75, 0.80), 0.7); if (m.emissive && m.emissive.r > 0.1) s.color.setRGB(0.95, 0.95, 1.0); s.opacity = 0.96; }); } catch (e) {} }
+  /* 27/12/2026 : cause du « nuage noir » de l'auteur : une cellule retirée de la liste laissait son nuage dans le ciel, figé dans la couleur de la nuit où il était né. Tout nuage sans cellule est retiré. */
+  var GCB = W.GCB = W.GCB || [];
+  function cbTick(night){ try { for (var ig = GCB.length - 1; ig >= 0; ig--) if ((WXR.cells || []).indexOf(GCB[ig][1]) < 0) { var og = GCB[ig][0]; if (og.parent) og.parent.remove(og); if (og.userData.sp) og.userData.sp.material.dispose(); GCB.splice(ig, 1); } (WXR.cells || []).forEach(function(c){ if (!c.m || !c.m.userData.sp) return; var m = c.m.userData.mat, s = c.m.userData.sp.material;
+      s.color.copy(m.color); { var jr = 1 - Math.min(1, Math.max(0, SKY && SKY.u && SKY.u.night ? SKY.u.night.value : +night || 0)); if (jr > 0.2 && s.color.r < 0.75) s.color.lerp(new T.Color(0.86, 0.88, 0.92), 0.85 * jr); } if (m.emissive && m.emissive.r > 0.1) s.color.setRGB(0.95, 0.95, 1.0); s.opacity = 0.96; }); } catch (e) {} }
   /* ---------- S2.6 : gouttes sur les hublots ---------- */
   var rainyWin = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var q = c.getContext('2d');
     q.save(); q.beginPath(); q.ellipse(32, 48, 27, 41, 0, 0, 7); q.clip(); q.fillStyle = 'rgba(190,210,230,.12)'; q.fillRect(0, 0, 64, 96);
