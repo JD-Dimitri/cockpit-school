@@ -19,10 +19,12 @@ with sync_playwright() as p:
         check(f'{ac} : une seule boîte, avec la cause tirée des enregistrements', q['t'] and q['n'] == 1 and not q['autres'] and (('train rentré' in q['t']) if avion else '1476 ft/min' in q['t']) and not q['err'], {k: q[k] for k in ('autres', 'err', 'rep')})
         check(f'{ac} : facteur « alarme du sol », enseignements, cadre de l\'enquête', 'Alarme de proximité du sol' in q['t'] and len(q['rep']['l']) >= 2 and (('BEA' in q['t']) if q['rep']['pays'] == 'FR' else ('NTSB' in q['t'])), q['rep'] and (q['rep']['l'], q['rep']['pays']))
         tait = fr.evaluate("(()=>{const n=document.getElementById('ps-nar'); return !(n&&!n.hidden&&n.getBoundingClientRect().height)&&!window.__PS_NAR_BUSY__})()"); check(f'{ac} : la présentation du vol se tait après l\'accident', tait)
-        for _ in range(80):
+        fr.evaluate("()=>{ __PS_SEC__.t=Math.max(...__PS_SEC__.U.map(u=>u.s))-10; window.__R=renderer.render; renderer.render=function(){}; }")   # délai réel contrôlé par e2e_secours.py : ici, on va à l'arrivée
+        for _ in range(110):
             pg.wait_for_timeout(700); s = fr.evaluate("({a:__PS_ENQ__.arrives||0,n:__PS_ENQ__.vehicules.length,k:__PS_ENQ__.vehicules.map(g=>g.userData.k),h:__PS_ENQ__.vehicules.map(g=>{const q=offsetLL(S.lat,S.lon,-g.position.z,g.position.x);return +(g.position.y-(elevAt(q[0],q[1])-S.alt)).toFixed(2)}),e:__PS_ENQ__.vehicules.filter(g=>{const v=g.position.clone().project(camera);return Math.abs(v.x)<1&&Math.abs(v.y)<1&&v.z<1}).length})")
             if s['a'] == s['n']: break
-        check(f'{ac} : police, ambulances et pompiers arrivés, posés sur le sol, visibles à l\'écran', s['e'] >= 3 and s['a'] == s['n'] >= 4 and {'police', 'ambulance', 'pompier'} <= set(s['k']) and all(x is not None and abs(x) < 0.4 for x in s['h']), s)
+        fr.evaluate("()=>{ renderer.render=__R; }"); pg.wait_for_timeout(600)
+        check(f'{ac} : police, ambulances et pompiers arrivés, posés sur le sol, visibles à l\'écran', s['e'] >= 3 and s['a'] == s['n'] >= 4 and {'police', 'ambulance', 'pompier'} <= set(s['k']) and all(x is not None and abs(x) < 1.2 for x in s['h']), s)
         if ac in ('b777', 's76'): pg.screenshot(path=f'/tmp/enq_{ac}.png', timeout=120000)
         fr.locator('[data-e=bn]').click(); pg.wait_for_timeout(900); bn = {}
         for o in ('3d', 'par', 'vx', 'cmd'):

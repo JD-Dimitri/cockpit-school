@@ -176,7 +176,7 @@ function voice(who, en){
     var v = speechSynthesis.getVoices().filter(function(x){ return /^en/i.test(x.lang); }); if (v.length > 2) u.voice = v[who === 'OPL' ? 2 : 1];
     u.__cat = 'pil'; speechSynthesis.speak(u); return u; } catch (e) {}
 }
-function head(title){
+function head(title){ EQ.titre = title;
   box.style.display = 'block';
   box.innerHTML = '<button type="button" aria-label="Fermer" data-eqx>×</button><b>Équipage · ' + title + '</b><small> — ' + (audible() ? 'voix de synthèse' : 'son coupé : sous-titres') + '</small>';
 }
@@ -192,10 +192,11 @@ function place(){
 }
 function fade(){ clearTimeout(EQ.fd); box.style.opacity = '1'; EQ.fd = setTimeout(function(){ if (!busy && !Q.length) { box.style.opacity = '0'; setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 450); } else fade(); }, 8000); }
 setInterval(function(){ if (box.style.display === 'block') place(); }, 500);
-function line(L){ var old = box.querySelectorAll('p'); for (var i = 0; i < old.length - 1; i++) old[i].remove();
+function line(L){ var u = voice(L[0], L[1]), SO = window.__PS_SON__, montrer = function(){ ecrire(L); }; if (u && u.__parle !== undefined && SO && SO.quand && !u.__tour) SO.quand(u, montrer); else montrer(); return u; }   /* le texte apparaît quand la voix le dit */
+function ecrire(L){ var old = box.querySelectorAll('p'); for (var i = 0; i < old.length - 1; i++) old[i].remove(); if (EQ.neuf || box.style.display !== 'block') { EQ.neuf = 0; head(EQ.titre || 'annonces'); }
   place(); fade(); var p = document.createElement('p');
   p.innerHTML = '<span class="w">' + (L[0] === 'CDB' ? (twoCrew() ? 'Commandant (vous)' : 'Pilote (vous)') : 'Copilote') + ' :</span> « ' + L[1] + ' » <small>' + L[2] + '</small>';
-  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); return voice(L[0], L[1]); }
+  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); }
 var Q = [], busy = false;
 function hush(){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 /* annonce en direct (V1, rotation, minima…) : prioritaire, elle remplace ce qui restait à dire */
@@ -204,7 +205,7 @@ function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(), 
 EQ.finir = function(){ Q = []; };   /* étape changée : la phrase en cours se termine, la suite n'est plus dite */
 window.__PS_EQ_BUSY__ = function(){ return busy || Q.length > 0; };
 /* conversation lancée (panneau Radio ou étape du parcours) : elle remplace ce qui était en cours */
-function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { head(ph.t); Q = []; if (window.__PS_SON__ && __PS_SON__.finir) __PS_SON__.finir('pil'); else hush(); /* ne coupe plus la phrase en cours de l'instructeur ou d'un dialogue */ busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
+function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { EQ.titre = ph.t; EQ.neuf = 1; /* le bloc se vide quand la première réplique commence : la phrase en train d'être dite reste écrite */ Q = []; if (window.__PS_SON__ && __PS_SON__.finir) __PS_SON__.finir('pil'); else hush(); /* ne coupe plus la phrase en cours de l'instructeur ou d'un dialogue */ busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
 window.__PS_EQ_PLAY__ = function(k){ var ph = P().filter(function(x){ return x.k === k; })[0]; if (ph) play(ph); };
 
 /* déclenchement par l'étape du parcours guidé */

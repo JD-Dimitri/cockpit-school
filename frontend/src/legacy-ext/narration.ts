@@ -30,10 +30,10 @@ function place(){ if (window.__PS_SOUS__) { setTimeout(__PS_SOUS__.placer, 0); r
 function audible(){ try { return !!(window.SND && SND.on); } catch (e) { return false; } }
 function who(w){ return w === 'NAR' ? 'Instructeur' : w === 'OPL' ? 'Copilote' : (twoCrew() ? 'Commandant' : 'Pilote'); }
 function twoCrew(){ try { return ['a320','a350','a330','b777','lj60','s76'].indexOf(ACK) >= 0; } catch (e) { return true; } }
-function show(L, title){ place(); box.style.display = 'block'; box.style.opacity = '1';
+function show(L, title){ place(); clearTimeout(hide.t); box.style.display = 'block'; box.style.opacity = '1';
   box.innerHTML = '<div class="hd"><span>' + title + ' · ' + (audible() ? 'voix de synthèse' : 'son coupé : sous-titres') + '</span><button type="button" data-skip>Passer ⏭</button></div>'
    + '<p><span class="w">' + who(L[0]) + ' :</span>' + L[1] + '</p>' + (L[2] ? '<small>' + L[2] + '</small>' : ''); }
-function hide(){ box.style.opacity = '0'; setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 400); }
+function hide(){ box.style.opacity = '0'; hide.t = setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 400); }
 /* ---------- voix : instructeur masculin grave, commandant, copilote ---------- */
 var MALE = /thomas|paul|henri|claude|nicolas|mathieu|guillaume|antoine|daniel|male|homme|fr-fr-x-(frd|vlf|frb)/i, FEM = /amelie|amélie|audrey|aurelie|julie|marie|hortense|denise|celine|female|femme|fr-fr-x-(fra|frc)/i;
 function frVoices(){ try { return speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); }); } catch (e) { return []; } }
@@ -42,19 +42,21 @@ function pick(w){ var v = frVoices(); if (!v.length) return null;
   if (w === 'NAR') return m[0] || v.filter(function(x){ return f.indexOf(x) < 0; })[0] || v[0];
   if (w === 'OPL') return m[1] || m[0] || v[1] || v[0];
   return m[0] || v[0]; }
-function speak(L, done){ var t = L[3] || L[1], fin = false; function end(){ if (fin) return; fin = true; done(); }
+/* montrer() : appelé quand la voix commence cette phrase (ou tout de suite sans synthèse vocale) */
+function speak(L, done, montrer){ var t = L[3] || L[1], fin = false, vu = 0; function mo(){ if (!vu && montrer) { vu = 1; montrer(); } } function end(){ if (fin) return; fin = true; mo(); done(); }
   var SO = window.__PS_SON__, guard = 0, min = Math.max(2600, t.length * 80 + 900);   /* 20/12 : la réplique suivante attend la fin réelle de la voix */
-  try { if (!window.speechSynthesis) { setTimeout(end, min); return; }
+  try { if (!window.speechSynthesis) { mo(); setTimeout(end, min); return; }
     var u = new SpeechSynthesisUtterance(t.replace(/\bV1\b/g, 'V 1').replace(/\bQNH\b/g, 'Q N H').replace(/\bOFP\b/g, 'O F P').replace(/\bMEL\b/g, 'M E L'));
     u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = L[0] === 'NAR' ? 0.72 : L[0] === 'OPL' ? 0.98 : 0.85; u.volume = audible() ? 1 : 0;
     var v = pick(L[0]); if (v) u.voice = v;
     u.__cat = 'peda'; u.onend = function(){ clearTimeout(guard); setTimeout(end, 350); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1500, t.length * 55)); };
-    speechSynthesis.speak(u); if (SO && SO.veille) SO.veille(u, min, end); else guard = setTimeout(end, min); } catch (e) { setTimeout(end, min); } }
+    if (SO && SO.quand) SO.quand(u, mo); else mo(); speechSynthesis.speak(u); if (u.__parle === undefined) mo(); /* voix remplacée : hors de la file */ if (SO && SO.veille) SO.veille(u, min, end); else guard = setTimeout(end, min); } catch (e) { setTimeout(end, min); } }
 /* file de répliques : [qui, texte affiché, sous-titre explicatif, texte prononcé (facultatif)] */
 var Q = [], TITLE = '', onEmpty = null;
 function run(lines, title, then){ NA.tok++; Q = lines.slice(); TITLE = title; onEmpty = then || null; window.__PS_NAR_BUSY__ = true; next(NA.tok); }
 function next(tk){ if (tk !== NA.tok) return; if (!Q.length) { window.__PS_NAR_BUSY__ = false; hide(); var f = onEmpty; onEmpty = null; if (f) f(); return; }
-  var L = Q.shift(); NA.cur = L; show(L, TITLE); speak(L, function(){ next(tk); }); }
+  var L = Q.shift(), ti = TITLE, ca = setTimeout(function(){ if (tk === NA.tok && NA.cur !== L) hide(); }, 900);   /* une autre voix passe avant : l'ancienne phrase ne reste pas affichée */
+  speak(L, function(){ next(tk); }, function(){ clearTimeout(ca); if (tk !== NA.tok) return; NA.cur = L; show(L, ti); }); }
 function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); } NA.stop = stop;
 window.__PS_NAR_STOP__ = stop;
 NA.finir = function(){ if (TITLE === 'Document') return; Q = []; onEmpty = null; };   /* l'élève a changé d'étape : la phrase en cours se termine, la suite (qui parle de l'étape d'avant) n'est plus dite */
@@ -116,7 +118,7 @@ var DOCX = {
   plan: ['Le plan de vol complet, mis à jour en direct pendant le vol.', 'À suivre : l\'étape en cours et la suivante.'] };
 function docTalk(id){ var d = DOCX[id]; if (!d) return;
   /* l'explication du document passe d'abord ; la présentation ou le briefing interrompu reprend ensuite à la réplique coupée */
-  var rest = null; if (window.__PS_NAR_BUSY__ && TITLE !== 'Document') rest = { q: [NA.cur].concat(Q), t: TITLE, f: onEmpty };
+  var rest = null; if (window.__PS_NAR_BUSY__ && TITLE !== 'Document') rest = { q: (NA.cur ? [NA.cur] : []).concat(Q), t: TITLE, f: onEmpty };
   run([['NAR', d[0], d[1]]], 'Document', rest ? function(){ run(rest.q, rest.t, rest.f); } : null); }
 (function wrapDocs(){ if (!window.DOCS || !DOCS.open) return setTimeout(wrapDocs, 600); if (DOCS.__nar) return; DOCS.__nar = 1;
   var o = DOCS.open; DOCS.open = function(id, opt){ var k = id; setTimeout(function(){ var c = null; try { c = DOCS.cur && DOCS.cur(); } catch (e) {} docTalk(c || k || 'plan'); }, 250); return o.apply(this, arguments); };
