@@ -14,6 +14,7 @@
 - **Doublons retirés** : les cartes sc-… lançaient les mêmes scénarios que la liste avec bilan ; un seul bouton par scénario et par aéronef.
 - **Corrigé** : les raccourcis sc-… ne démarraient plus (`introduction.ts` écrasait leur lancement, « MI.start is not a function »).
 - **Test** : `tests/e2e_aeronefs.py` (CI). `e2e_pied`, `e2e_parcours`, `e2e_fiche_lancement` adaptés à la nouvelle liste.
+- **CI** : échec de 28d777f au dernier test seulement (`e2e_avatar`, bibliothèque Pillow absente de la machine de contrôle) ; ajoutée dans `ci.yml`. Résultat à lire avec `gh run list`.
 - **Pas fait** : les nouveaux textes ne sont pas traduits dans les autres langues.
 
 ## Bilan du 26/12/2026, 20:57 → nuit (Europe/Paris) — PRÉPARATION GUIDÉE et AVATAR DE L'ÉLÈVE

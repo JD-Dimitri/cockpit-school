@@ -48,7 +48,7 @@ jobs:
         run: node tests/ateliers_donnees.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.* pypdf==6.* pillow && python -m playwright install --with-deps chromium
       - name: Parcours du bloc COURS dans un navigateur
         run: |
           python3 -m http.server 8766 --directory frontend/dist &
