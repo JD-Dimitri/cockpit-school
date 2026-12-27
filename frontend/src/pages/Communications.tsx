@@ -21,7 +21,7 @@ function useVol(force?: string) {
 function Choix({ D, v, choisir }: { D: Doc; v: Vol; choisir: (k: string) => void }) {
   const AC = [...new Set(D.parcours.map((p) => p.ac))];
   return <div className="pv-choix"><label>Appareil<select value={v.ac} onChange={(e) => { const p = D.parcours.find((x) => x.ac === e.target.value)!; choisir(`${p.ac}:${p.mi}`); }}>{AC.map((a) => <option key={a} value={a}>{D.noms[a]}</option>)}</select></label>
-    <label>Parcours<select value={v.mi} onChange={(e) => choisir(`${v.ac}:${e.target.value}`)}>{D.parcours.filter((p) => p.ac === v.ac).map((p) => <option key={p.mi} value={p.mi}>{p.n}</option>)}</select></label></div>;
+    <label>Vol<select value={v.mi} onChange={(e) => choisir(`${v.ac}:${e.target.value}`)}>{D.parcours.filter((p) => p.ac === v.ac).map((p) => <option key={p.mi} value={p.mi}>{p.n}</option>)}</select></label></div>;
 }
 const FAM: [Scene['fam'], string, string][] = [['atc', 'Le contrôle et l\'équipage', 'La plus grosse partie : du parking au parking, puis les imprévus et les incidents.'], ['poste', 'Dans le poste de pilotage', 'Ce que les pilotes se disent entre eux.'], ['cabine', 'La cabine et le poste', 'Ce que l\'équipage de cabine, les pilotes et les passagers se disent.']];
 
@@ -58,7 +58,7 @@ export function Ecoute({ sub, vol }: { sub?: string; vol?: string }) {
   const faits = S.filter((s) => R[`ecoute/${v.ac}:${v.mi}/${s.id}`]).length;
   return <section className="page pv dc cm"><p className="crumb"><a href="#/cours">Tous les cours</a></p><h1>Entraînement aux communications</h1><p className="lead">Tu écoutes un message. Tu réponds. Tu écris ce que tu as compris. Puis tu vérifies.</p>
     {sub && <p className="dc-image">Cet exercice n'existe pas pour ce vol. Choisis-en un autre dans la liste.</p>}
-    <h2>Choisis ton vol</h2><p>Les pistes, les fréquences, les niveaux et les noms changent avec chaque parcours.</p><Choix D={D} v={v} choisir={choisir} /><p>{S.length} exercices pour ce vol, {faits} déjà fait{faits > 1 ? 's' : ''}. Jamais entendu parler de radio ? Commence par le chapitre <a href="#/cours/tour">Tour de contrôle</a>.</p>
+    <h2>Choisis ton vol</h2><p>Les pistes, les fréquences, les niveaux et les noms changent avec chaque vol.</p><Choix D={D} v={v} choisir={choisir} /><p>{S.length} exercices pour ce vol, {faits} déjà fait{faits > 1 ? 's' : ''}. Jamais entendu parler de radio ? Commence par le chapitre <a href="#/cours/tour">Tour de contrôle</a>.</p>
     {FAM.map(([f, t, d]) => { const L = S.filter((s) => s.fam === f); let ph = ''; return L.length > 0 && <section key={f}><h2>{t} <small className="cm-nb">{L.length}</small></h2><p>{d}</p><ul className="cm-list">{L.map((s) => { const x = R[`ecoute/${v.ac}:${v.mi}/${s.id}`], h = s.ph !== ph; ph = s.ph; return <li key={s.id}>{h && <h3>{s.ph}</h3>}<a href={'#/cours/ecoute/' + s.id}><b>{s.t}</b><small>{x ? `Fait : ${x.ok} sur ${x.sur}` : `${s.l.length} message${s.l.length > 1 ? 's' : ''}`}</small></a></li>; })}</ul></section>; })}
     <h2>L'alphabet de la radio</h2><ul className="cm-alpha">{ALPHA.map((a) => <li key={a}><b>{a[0]}</b> {a}</li>)}</ul><Sources /></section>;
 }

@@ -110,6 +110,7 @@ const CoursHistory = paresse(() => import('./CoursHistory'), 'CoursHistory');
 const Labo = paresse(() => import('./Labo'), 'Labo');
 const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef');
 const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
+const HierAujourdhui = paresse(() => import('./HierAujourdhui'), 'HierAujourdhui');
 const Registre = paresse(() => import('./Registre'), 'Registre');
 const VolsHistoriques = paresse(() => import('./VolsHistoriques'), 'VolsHistoriques');
 const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
@@ -123,20 +124,18 @@ export function Courses(q: { part?: string; mod?: string; sec?: string }) {
   if (q.part === 'documentaire') { etat.voir(); return <Documentaire sub={q.mod} />; }   // strictement documentaire : aucun bouton vers la simulation
   if (q.part === 'tour') { etat.voir(); return <><DansLeVol chemin={['tour', q.mod || '']} /><Tour sub={q.mod} /></>; }
   if (q.part === 'ecoute') { etat.voir(); return <><DansLeVol chemin={['ecoute', q.mod || '']} /><Ecoute sub={q.mod} vol={q.sec} /></>; }
-  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || (q.part.startsWith('p5-') ? 'Préparation scientifique officier' : 'Cours')} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
+  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris sansNotes={PRO_PARTS.has(q.part)} cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || (q.part.startsWith('p5-') ? 'Préparation supérieure' : 'Cours')} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
 }
 function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
-  // première ouverture de COURS : le parcours documentaire, premier de tous les blocs (auteur, 26/12/2026 16:55) ; ensuite l'accueil et la reprise
-  const premiere = !part && !etat.seen();
-  useEffect(() => { if (premiere) { etat.voir(); location.replace('#/cours/documentaire'); } }, [premiere]);
+  // 27/12/2026 : COURS s'ouvre toujours sur son accueil (nouvel ordre validé) ; plus de détour par une autre page à la première visite
   // 24/12/2026 : le cours développeur est dans Admin → Documentation ; l'ancienne adresse y renvoie
   const dev = part === 'developpeur';
   useEffect(() => { if (dev) location.replace('#/admin/documentation/cours' + (mod ? '/' + encodeURIComponent([mod, sec].filter(Boolean).join('/')) : '')); }, [dev, mod, sec]);
-  if (premiere) return <p className="page">Chargement…</p>;
   if (dev) return <p className="page">Chargement…</p>;
   if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
   if (part === 'officier') return <Officier />;
   if (part === 'vols') return <VolsHistoriques id={mod} />;
+  if (part === 'hier-aujourdhui') return <HierAujourdhui />;
   if (part === 'aeronefs') return <Registre id={mod} />;
   if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
@@ -161,7 +160,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
     const i = P.mods.indexOf(M), prev = P.mods[i - 1], next = P.mods[i + 1];
     return (
       <article className="page course" ref={gref}>
-        <p className="crumb"><a href="#/cours">Cours</a> › {P.id.startsWith('p5-') && <><a href="#/cours/officier">Préparation officier</a> › </>}<a href={'#/cours/' + P.id}>{P.n}</a></p>
+        <p className="crumb"><a href="#/cours">Cours</a> › {P.id.startsWith('p5-') && <><a href="#/cours/officier">Préparation supérieure</a> › </>}<a href={'#/cours/' + P.id}>{P.n}</a></p>
         <div className="titlebar">
           <h1>{M.t}</h1>
           <PdfButton part={P.id} mod={M.id} label="PDF du module" />
@@ -175,36 +174,6 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
       </article>
     );
   }
-  const partBlock = (p: (typeof data)[number]) => (
-    <div key={p.id}>
-      <div className="titlebar">
-        <h3><a href={'#/cours/' + p.id}>{p.n}</a></h3>
-        <PdfButton part={p.id} label="PDF de la partie" />
-      </div>
-      <p className="sub" dangerouslySetInnerHTML={safe(p.d)} />
-      <ol className="mods">
-        {p.mods.map((m) => (
-          <li key={m.id}>
-            <a href={`#/cours/${p.id}/${m.id}`}>{m.t}</a>
-            {m.quiz?.length ? <small> · {m.quiz.length} exercices</small> : null}
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-  const autres = (
-    <div className="pc-autres">
-      <p className="lead">Six cycles, du plus simple au plus exigeant, jusqu'aux concours les plus sélectifs. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
-      {/* 24/12/2026 11:53 (auteur) : plus de boutons rouges dans les parties ; les matières sont en onglets en tête du COURS */}
-      {P ? partBlock(P) : cycles.map((c) => (
-        <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>
-          <h2 id={'cycle-' + c.id}>{c.title}</h2>
-          <p className="sub">{c.d}</p>
-          {c.parts.length ? c.parts.map(partBlock) : <p className="note">En cours de rédaction.</p>}
-        </section>
-      ))}
-    </div>
-  );
   if (P) {
     /* partie « développée » (auteur, 24/12/2026) : le contenu de chaque module est affiché dans la page, le premier ouvert */
     return (
@@ -218,11 +187,11 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
             <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(m.id, m.h))} />
             {m.quiz && m.quiz.length > 0 && <QuizBlock key={m.id} quiz={m.quiz} />}
             <p className="mod-dev-l"><a href={`#/cours/${P.id}/${m.id}`}>Ouvrir ce module seul →</a></p>
-            <BoutonsCompris cle={`${P.id}/${m.id}`} titre={m.t} groupe={P.id.startsWith('p5-') ? 'Préparation scientifique officier' : 'Cours'} href={`#/cours/${P.id}/${m.id}`} />
+            <BoutonsCompris cle={`${P.id}/${m.id}`} titre={m.t} groupe={P.id.startsWith('p5-') ? 'Préparation supérieure' : 'Cours'} href={`#/cours/${P.id}/${m.id}`} />
           </details>
         ))}
       </section>
     );
   }
-  return <Accueil autres={autres} />;
+  return <Accueil parties={Object.fromEntries(cycles.map((c) => [c.id, c.parts]))} />;
 }

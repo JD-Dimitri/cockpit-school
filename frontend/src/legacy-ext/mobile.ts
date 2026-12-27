@@ -72,7 +72,9 @@ export const MOBILE_EXT = String.raw`(function(){
     /* pile du haut (téléphone ET ordinateur) : fiche du vol, barre d'arrivée, guide — jamais l'un sur l'autre */
     var y = 6;
     if (vis(hud)) y = hud.getBoundingClientRect().bottom + 4;
-    if (vis(eta)) { setPx(eta, 'top', y); y = eta.getBoundingClientRect().bottom + 4; }
+    /* 27/12/2026 20:00 (capture de l'auteur) : sur téléphone, la barre d'arrivée passait sous la liste à vérifier, « OFF » et le drapeau. Elle se place sous la rangée de boutons du haut. */
+    if (on && !vis(hud)) { [].forEach.call(document.body.children, function(e){ if (e === eta || e.tagName !== 'BUTTON' || e === wxb || !vis(e)) return; var r = e.getBoundingClientRect(); if (r.top < 40 && r.height < 60) y = Math.max(y, r.bottom + 4); }); y = Math.max(y, 36); }
+    if (vis(eta)) { setPx(eta, 'top', y); var wr = on && vis(wxb) ? wxb.getBoundingClientRect() : null, er = eta.getBoundingClientRect(); if (wr && wr.left > innerWidth / 2 && wr.top < er.bottom && wr.bottom > er.top) setPx(eta, 'right', innerWidth - wr.left + 6); else clear(eta, 'right'); y = eta.getBoundingClientRect().bottom + 4; }
     if (gd && vis(gd) && gd.getBoundingClientRect().top < y - 1) { setPx(gd, 'top', y); }   // seulement s'il chevauche : le guide reste déplaçable vers le bas
     if (!on) { [nar, sl, sr].forEach(function(e){ if (e) clear(e, 'bottom'); }); return; }
     /* pile du bas */

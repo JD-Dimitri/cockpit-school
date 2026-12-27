@@ -1,6 +1,7 @@
 // Parcours documentaire (auteur, 26/12/2026 16:55) : un vol entier en texte, document par document, images uniquement, aucun renvoi au simulateur.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useData } from '../data';
+import { OngletsDoc } from './PlanVol';
 import { expliquer } from '../cours/documentaire/lignes';
 import { htmlPropre } from '../securite';
 import { BoutonsCompris } from '../components/Compris';
@@ -39,9 +40,9 @@ function Questions({ q }: { q: Quiz[] }) {
 }
 function Accueil({ D, I }: { D: Doc; I: Images | null }) {
   const R = D.parcours.find((p) => `${p.ac}:${p.mi}` === D.ref)!, nom = (k: string) => D.fiches.find((f) => f.id === k)!.n; let ph = '';
-  return <><p className="crumb"><a href="#/cours">Tous les cours</a></p><h1>Le parcours documentaire</h1><p className="lead">Un vol entier, raconté par ses papiers. Tu lis, tu regardes, tu apprends à comprendre chaque document. Pas besoin du simulateur.</p>
+  return <><p className="crumb"><a href="#/cours">Tous les cours</a></p><h1>Documentation de vol</h1><OngletsDoc ici="documentaire" /><p className="lead">Un vol entier, raconté par ses papiers. Tu lis, tu regardes, tu apprends à comprendre chaque document. Pas besoin du simulateur.</p>
     <Figures k="accueil" I={I} />
-    <h2>Trois façons d'étudier, dans cet ordre</h2><ol className="dc-trois"><li><b>Le parcours documentaire.</b> Tu y es. Tu comprends ce que le pilote lit, et pourquoi.</li><li><b>Le <a href="#/cours/plan">plan de vol</a>.</b> Tu découvres l'appareil, ses pièces et ses boutons, étape par étape.</li><li><b>Le simulateur.</b> Tu fais le vol toi-même.</li></ol>
+    <h2>Trois façons d'étudier, dans cet ordre</h2><ol className="dc-trois"><li><b>Les documents.</b> Tu y es. Tu comprends ce que le pilote lit, et pourquoi.</li><li><b><a href="#/cours/plan">Les 14 étapes</a>.</b> Tu découvres l'appareil, ses pièces et ses boutons, étape par étape.</li><li><b>Le simulateur.</b> Tu fais le vol toi-même.</li></ol>
     <h2>Le vol, étape par étape</h2><p>Vol d'exemple : {D.noms[R.ac]}, de Paris-Orly à La Réunion. Les images viennent toutes de ce vol.</p>
     <ol className="dc-etapes">{D.etapes.map((e, i) => { const t = e.ph !== ph; ph = e.ph; return <li key={e.id}>{t && <h3>{e.ph}</h3>}<a href={B + 'etape-' + e.id}><span className="pv-no">{i + 1}</span><span><b>{e.n}</b><small>{e.docs.map(([k]) => nom(k)).join(' · ')}</small></span></a></li>; })}</ol>
     <h2>Les {D.fiches.length} documents</h2><p>Chaque chapitre explique un document ligne par ligne, puis le montre pour les {D.parcours.length} vols du projet, sur {new Set(D.parcours.map((p) => p.ac)).size} appareils.</p>
@@ -49,23 +50,23 @@ function Accueil({ D, I }: { D: Doc; I: Images | null }) {
     <p className="note">Tous les documents sont fabriqués pour apprendre [SIMULÉ]. Noms, compagnie et numéros de vol sont inventés. Ils ne servent pas à un vrai vol.</p></>;
 }
 function PageEtape({ D, I, id }: { D: Doc; I: Images | null; id: string }) {
-  const i = D.etapes.findIndex((e) => e.id === id), e = D.etapes[i]; if (!e) return <p>Étape inconnue. <a href="#/cours/documentaire">Revenir au parcours</a></p>;
+  const i = D.etapes.findIndex((e) => e.id === id), e = D.etapes[i]; if (!e) return <p>Étape inconnue. <a href="#/cours/documentaire">Revenir aux documents</a></p>;
   const av = D.etapes[i - 1], ap = D.etapes[i + 1], R = D.parcours.find((p) => `${p.ac}:${p.mi}` === D.ref)!, f = (k: string) => D.fiches.find((x) => x.id === k)!;
-  return <><p className="crumb"><a href="#/cours/documentaire">Parcours documentaire</a> › Étape {i + 1} sur {D.etapes.length}</p><h1><span className="pv-no">{i + 1}</span> {e.n}</h1><p className="lead">{e.ou}.</p>
+  return <><p className="crumb"><a href="#/cours/documentaire">Documentation de vol</a> › Étape {i + 1} sur {D.etapes.length}</p><h1><span className="pv-no">{i + 1}</span> {e.n}</h1><p className="lead">{e.ou}.</p>
     {e.texte.map((t, j) => <p key={j}>{t}</p>)}<Figures k={'e-' + e.id} I={I} />
     <h2>{e.docs.length > 1 ? 'Les documents de cette étape' : 'Le document de cette étape'}</h2>
     {e.docs.map(([k, t]) => <section key={k} className="dc-usage"><h3>{f(k).n}</h3><p><b>À ce moment :</b> {t}</p><p>{f(k).quoi}</p>{R.d[k] != null && D.docs[k].textes[R.d[k]] && <details><summary>Ouvrir le document de ce vol</summary><Lignes doc={k} texte={D.docs[k].textes[R.d[k]]} /></details>}<p><a className="pv-ouvrir" href={B + k}>Étudier ce document en détail</a></p></section>)}
-    <BoutonsCompris cle={'documentaire/etape-' + e.id} titre={e.n} groupe="Parcours documentaire" href={B + 'etape-' + e.id} />
-    <nav className="pager" aria-label="Étapes">{av ? <a href={B + 'etape-' + av.id}>← {i}. {av.n}</a> : <a href="#/cours/documentaire">← Le parcours</a>}{ap ? <a href={B + 'etape-' + ap.id}>{i + 2}. {ap.n} →</a> : <a href="#/cours/plan">Suite : le plan de vol →</a>}</nav></>;
+    <BoutonsCompris cle={'documentaire/etape-' + e.id} titre={e.n} groupe="Documentation de vol" href={B + 'etape-' + e.id} />
+    <nav className="pager" aria-label="Étapes">{av ? <a href={B + 'etape-' + av.id}>← {i}. {av.n}</a> : <a href="#/cours/documentaire">← Les documents</a>}{ap ? <a href={B + 'etape-' + ap.id}>{i + 2}. {ap.n} →</a> : <a href="#/cours/plan">Suite : les 14 étapes →</a>}</nav></>;
 }
 function UnParcours({ D, C, k, p }: { D: Doc; C: Record<string, string[]> | null; k: string; p: Parc }) {
   const [o, setO] = useState(false), t = p.d[k] != null ? D.docs[k].textes[p.d[k]] : '';
   return <details className="dc-vol" onToggle={(e) => setO((e.target as HTMLDetailsElement).open)}><summary><b>{p.n}</b><small>{p.dep} → {p.dest}{p.absent[k] ? ' · pas de document' : ''}</small></summary>{o && (p.absent[k] ? <p>{p.absent[k]}</p> : <>{t && <Lignes doc={k} texte={t} />}{p.c[k] != null && <Carte html={C?.[k]?.[p.c[k]]} />}</>)}</details>;
 }
 function PageDoc({ D, I, id }: { D: Doc; I: Images | null; id: string }) {
-  const i = D.fiches.findIndex((f) => f.id === id), f = D.fiches[i], { data: C } = useData<Record<string, string[]>>('parcours-doc-cartes'); if (!f) return <p>Document inconnu. <a href="#/cours/documentaire">Revenir au parcours</a></p>;
+  const i = D.fiches.findIndex((f) => f.id === id), f = D.fiches[i], { data: C } = useData<Record<string, string[]>>('parcours-doc-cartes'); if (!f) return <p>Document inconnu. <a href="#/cours/documentaire">Revenir aux documents</a></p>;
   const R = D.parcours.find((p) => `${p.ac}:${p.mi}` === D.ref)!, t = R.d[f.id] != null ? D.docs[f.id].textes[R.d[f.id]] : '', E = D.etapes.map((e, n) => ({ e, n })).filter(({ e }) => e.docs.some(([k]) => k === f.id)), av = D.fiches[i - 1], ap = D.fiches[i + 1], AC = [...new Set(D.parcours.map((p) => p.ac))];
-  return <><p className="crumb"><a href="#/cours/documentaire">Parcours documentaire</a> › Document {i + 1} sur {D.fiches.length}</p><h1>{f.n}</h1><p className="lead">{f.quoi}</p>
+  return <><p className="crumb"><a href="#/cours/documentaire">Documentation de vol</a> › Document {i + 1} sur {D.fiches.length}</p><h1>{f.n}</h1><p className="lead">{f.quoi}</p>
     <h2>Pourquoi ce document existe</h2><p>{f.pourquoi}</p><p><b>Quand on s'en sert :</b> {f.quand}</p>
     <p><b>Dans le vol :</b> {E.map(({ e, n }, j) => <span key={e.id}>{j ? ', ' : ''}<a href={B + 'etape-' + e.id}>étape {n + 1}, {e.n.toLowerCase()}</a></span>)}.</p>
     <Figures k={'d-' + f.id} I={I} />
@@ -78,8 +79,8 @@ function PageDoc({ D, I, id }: { D: Doc; I: Images | null; id: string }) {
     <Questions key={'q' + f.id} q={f.quiz} />
     <h2 className="dc-tous">{f.pl}</h2><p>Les {D.parcours.length} vols du projet. Ouvre un vol, puis touche une ligne pour la comprendre.</p>
     {AC.map((a) => { const L = D.parcours.filter((p) => p.ac === a); return <section key={a} className="dc-ac"><h3>{D.noms[a]}</h3>{L.map((p) => <UnParcours key={p.mi + f.id} D={D} C={C} k={f.id} p={p} />)}</section>; })}
-    <BoutonsCompris cle={'documentaire/' + f.id} titre={f.n} groupe="Parcours documentaire" href={B + f.id} />
-    <nav className="pager" aria-label="Documents">{av ? <a href={B + av.id}>← {av.n}</a> : <a href="#/cours/documentaire">← Le parcours</a>}{ap ? <a href={B + ap.id}>{ap.n} →</a> : <a href="#/cours/documentaire">Revenir au parcours →</a>}</nav></>;
+    <BoutonsCompris cle={'documentaire/' + f.id} titre={f.n} groupe="Documentation de vol" href={B + f.id} />
+    <nav className="pager" aria-label="Documents">{av ? <a href={B + av.id}>← {av.n}</a> : <a href="#/cours/documentaire">← Les documents</a>}{ap ? <a href={B + ap.id}>{ap.n} →</a> : <a href="#/cours/documentaire">Revenir aux documents →</a>}</nav></>;
 }
 export function Documentaire({ sub }: { sub?: string }) {
   const { data: D, error } = useData<Doc>('parcours-doc'), { data: I } = useData<Images>('parcours-doc-images');

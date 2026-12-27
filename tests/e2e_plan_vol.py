@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def choix(g, a, m=None): g.evaluate("([a,m])=>{ const L={a330:'full-330',a350:'full-350',b777:'full-777-af',lj60:'full-lj60-nce',c172:'full-c172',h125:'full-rw',r44:'full-rw',s76:'full-rw',rafale:'rafale-lfrj-lfrj',a320:'full-fw'}; localStorage.setItem('cs-plan-choix',JSON.stringify({ac:a,mi:m||L[a]})); dispatchEvent(new Event('cs-choix')); }", [a, m])
     if 'site' in Q:
         for w in (1200, 360):
-            c = ctx(w); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours'); g.wait_for_function("()=>location.hash.startsWith('#/cours/documentaire')"); t(True, f'{w} px : la première ouverture des cours mène au parcours documentaire (auteur, 26/12/2026 16:55)'); g.evaluate("()=>{location.hash='#/cours/plan'}"); g.wait_for_selector('.pv-table')
+            c = ctx(w); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours'); g.wait_for_selector('.pc-home'); t(True, f'{w} px : COURS s\'ouvre sur son accueil (ordre validé le 27/12/2026)'); g.evaluate("()=>{location.hash='#/cours/plan'}"); g.wait_for_selector('.pv-table')
             t(g.locator('.pv-table > li').count() == 14 and g.locator('.pv-traj circle').count() == 14, f'{w} px : 14 étapes dans la table et sur le trajet'); mal = []; ids = g.locator('.pv-traj a').evaluate_all("L=>L.map(a=>a.getAttribute('href'))")
             for a in AC:
                 choix(g, a)

@@ -22,7 +22,7 @@ function Fiche({ a, d }: { a: A; d: R }) {
       <h1>{a.n}</h1><p className={'reg-e ' + etat(a)}>{NOM[etat(a)]}</p>
       {im && <figure><img src={im} alt={a.n} /><figcaption>{imageCredit(a.ac!)}</figcaption></figure>}
       <table className="kv"><tbody>{([['Constructeur', a.f], ['Variante', a.v], ['Pays', a.p], ['Catégorie', cat], ['Premier vol', a.a ? `${a.a} [À CONFIRMER]` : 'Non relevé'], ['Motorisation', moteur(a) + (a.m[0] === 0 ? '' : ' [À CONFIRMER]')]] as [string, string][]).map(([x, y]) => <tr key={x}><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table>
-      {a.ac && <p><a className="btn" href={'#/simulateur/' + a.ac}>Ouvrir dans le simulateur</a> <a className="btn ghost" href={'#/cours/aeronef/' + a.ac}>Sa présentation complète</a></p>}
+      {a.ac && <p><a className="btn" href={'#/simulateur/ac:' + a.ac}>Ouvrir dans le simulateur</a> <a className="btn ghost" href={'#/cours/aeronef/' + a.ac}>Sa présentation complète</a></p>}
       {V.map((v) => <p key={v.id}><a className="btn" href={'#/cours/vols/' + v.id}>Vivre le vol : {v.titre}</a></p>)}
       <h2>Avancement dans Cockpit School</h2>
       <ul className="reg-av">{etapes.map(([x, y]) => <li key={x} className={/^fait/.test(y) ? 'o' : ''}><b>{x}</b><span>{y}</span></li>)}</ul>

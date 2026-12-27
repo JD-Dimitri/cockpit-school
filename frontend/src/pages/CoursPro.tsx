@@ -2,10 +2,12 @@
  * Bloc COURS (GO_PRO_METEO, 19/12/2026) : 00 préparatoire, 01 météo, 02 mathématiques et calculs, 03 lien maths et météo,
  * 04 autres cours, annexes, glossaire, notes, lecteur PDF. Les cours existants gardent leurs adresses et leur contenu.
  */
-import { CalcPanel } from '../components/CalcPanel';
 import { MatieresOnglets } from '../components/CoursOnglets';
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { PHASES, type Carte } from '../cours/organisation';
+import type { Part } from '../data';
 import { propre } from '../securite';
+import { pageSure } from '../liens';
 import { useUser } from '../auth';
 import type { ProBlock, ProChapter, ProCourse } from '../cours/pro/types';
 import { PREPARATOIRE } from '../cours/pro/preparatoire';
@@ -73,6 +75,7 @@ function UneNote({ n, voir }: { n: Note; voir?: boolean }) {
   const [conf, setConf] = useState(false), c = CHAP[n.chapter];
   return (
     <li className="nt" data-note={n.id}>
+      {voir && !c && n.anchor && <p className="nt-o"><a href={pageSure('#/cours/' + n.anchor.replace(/:/g, '/'), '#/cours')}><b>{n.anchor.replace(/:/g, ' › ')}</b></a></p>}
       {voir && c && <p className="nt-o"><a href={lien(n.chapter)}><b>{c.ch.code}</b> <span>{titre(c.ch)}</span></a></p>}
       {n.concept && has(`n.${n.concept}.t`) && <p className="nt-o">{t(`n.${n.concept}.t`)}</p>}
       <textarea className="notr" defaultValue={n.text} placeholder={t('u.ecrire')} aria-label={t('u.notes')} rows={4} maxLength={10000} onChange={(e) => etat.ecrire(n.id, e.target.value)} />
@@ -205,85 +208,43 @@ const MATHS_PLAN: [string, [string, string][]][] = [
   ['3. Angles, trigonométrie, vecteurs', [['#/cours/p0/m0-trigo', 'Géométrie et trigonométrie du vol'], ['#/cours/p9/L4', 'Formule 4 : triangle des vitesses'], ['#/cours/p9/L9', 'Formule 9 : vent sur la piste']]],
   ['4. Atmosphère, altitude, vitesses', [['#/cours/physique', 'Physique du vol (cours complet)'], ['#/cours/p7/c2', 'Atmosphère, pression et altimétrie'], ['#/cours/p7/c3', 'Les vitesses : IAS, CAS, TAS, Mach, sol'], ['#/cours/p9/L2', 'Formule 2 : ISA et altimétrie'], ['#/cours/p9/L3', 'Formule 3 : vitesses']]],
   ['5. Distance, temps, carburant', [['#/cours/p7/c4', 'Navigation : temps, distance, vent'], ['#/cours/p7/c5', 'Carburant : bilan et réserves'], ['#/cours/p9/L5', 'Formule 5 : temps, distance, consommation'], ['#/cours/p9/L13', 'Formule 13 : PET et PNR']]],
-  ['6. Masse, performances, trajectoires', [['#/cours/p7/c6', 'Masse et centrage'], ['#/cours/p7/c7', 'Performances'], ['#/cours/p7/c8', 'Montée, descente et virage'], ['#/cours/p9', 'Partie 9 : calculs du pilote de ligne']]],
-  ['7. Tout le recueil de calculs', [['#/cours/calculs', 'Cours complet des calculs et calculatrice'], ['#/cours/p7', 'Partie 7 : calculs pour remplir les documents']]],
+  ['6. Masse, performances, trajectoires', [['#/cours/p7/c6', 'Masse et centrage'], ['#/cours/p7/c7', 'Performances'], ['#/cours/p7/c8', 'Montée, descente et virage'], ['#/cours/p9', 'Calculs du pilote de ligne']]],
+  ['7. Tout le recueil de calculs', [['#/cours/calculs', 'Cours complet des calculs et calculatrice'], ['#/cours/p7', 'Les calculs aéronautiques, pour remplir les documents']]],
 ];
 function Maths() {
   return <div className="pc"><Barre /><article className="pc-a solo"><p className="wp-kicker">02</p><h1>{t('u.c02')}</h1><p className="wp-sub">{t('u.c02d')}</p>{MATHS_PLAN.map(([h, l]) => <section key={h}><h2>{h}</h2><ul>{l.map(([u, x]) => <li key={u}><a href={u}>{x}</a></li>)}</ul></section>)}<p><a className="pc-b" href="#/cours/liaison">{t('u.c03')}</a></p></article></div>;
 }
 
-/* ---------- accueil du bloc COURS ---------- */
-function Rubrique({ id, t: titre, children }: { id: string; t: string; children: ReactNode }) {
-  return <section className="pc-rub" aria-labelledby={id}><h2 id={id}>{titre}</h2><ul className="pc-ks">{children}</ul></section>;
+/* ---------- accueil du bloc COURS : l'ordre vient de cours/organisation.ts (validé par l'auteur, 27/12/2026) ---------- */
+function Rubrique({ id, t: titre, n, note, children }: { id: string; t: string; n: number; note?: string; children: ReactNode }) {
+  return <section className="pc-rub" aria-labelledby={id}><h2 id={id}><span className="pc-num">{n}</span> {titre}</h2>{note && <p className="sub">{note}</p>}<ul className="pc-ks">{children}</ul></section>;
 }
 function Lien({ h, b, d }: { h: string; b: string; d: string }) {
   return <li className="pc-k"><a href={h}><b>{b}</b><span>{d}</span></a></li>;
 }
-
-export function Accueil({ autres }: { autres: ReactNode }) {
+/** La piste et la montée : cinq phases, chacune mène à sa partie de la page. */
+function Trajectoire() {
+  const X = [70, 250, 450, 660, 890], Y = [150, 150, 128, 78, 42];
+  return <svg className="pc-traj" viewBox="0 -30 980 220" role="img" aria-label="Du parking à la croisière : cinq phases"><path className="sol" d="M10 168H520" /><path className="route" d="M70 150H300C420 150 470 125 540 105S760 42 960 40" />
+    {PHASES.slice(0, 5).map((p, i) => <a key={p.id} href={'#ph-' + p.id} aria-label={p.n} onClick={(e) => { e.preventDefault(); document.getElementById('ph-' + p.id)?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}><circle cx={X[i]} cy={Y[i]} r="20" /><text x={X[i]} y={Y[i] + 7} textAnchor="middle">{i + 1}</text><text className="nom" x={X[i]} y={Y[i] - 32} textAnchor="middle">{p.n}</text></a>)}</svg>;
+}
+export function Accueil({ parties }: { parties: Record<string, Part[]> }) {
   const s = useEtat(), last = s.last(), user = useUser();
-  const [calc, setCalc] = useState(false);
   useEffect(() => { void ouvrir(); }, [user?.email]);
   const fait = (c: ProCourse) => c.chapters.filter((x) => s.prog(x.id)?.read).length;
-  const carte = (n: string, href: string, c?: ProCourse) => <li className={'pc-k k' + n}><a href={href}><span className="pc-num">{n}</span><b>{t('u.c' + n)}</b><span>{t(`u.c${n}d`)}</span>{c && <span className="pc-pr"><progress max={c.chapters.length} value={fait(c)} aria-label={t('u.c' + n)} /><small className="notr">{fait(c)} / {c.chapters.length}</small></span>}</a></li>;
+  const pro = (c: ProCourse) => <li key={c.id} className="pc-k"><a href={'#/cours/' + c.id}><b>{t('u.c' + c.num)}</b><span>{t(`u.c${c.num}d`)}</span><span className="pc-pr"><progress max={c.chapters.length} value={fait(c)} aria-label={t('u.c' + c.num)} /><small className="notr">{fait(c)} / {c.chapters.length}</small></span></a></li>;
+  const carte = (c: Carte): ReactNode => 'pro' in c ? pro(PRO[c.pro]) : 'cycle' in c ? (parties[c.cycle] || []).map((p) => <li key={p.id} className="pc-k" data-partie={p.id}><a href={'#/cours/' + p.id}><b>{p.n}</b><span>{new DOMParser().parseFromString(p.d, 'text/html').body.textContent}</span><small>{p.mods.length} module{p.mods.length > 1 ? 's' : ''}</small></a></li>) : <Lien key={c.h} {...c} />;
+  let n = 0;
   return (
     <section className="page pc-home">
       <MatieresOnglets />
-      {/* 25/12/2026 11:50 : « Réinitialiser » à côté du titre. On clique : la lecture revient à zéro et « Reprendre ma lecture » disparaît. On ne clique pas : on reprend où l'on s'est arrêté.
-          Demande confirmation ; les notes et favoris restent. */}
+      {/* 25/12/2026 11:50 : « Réinitialiser » : la lecture revient à zéro après confirmation ; les notes et favoris restent. */}
       <div className="pc-tete"><h1>{t('u.cours')}</h1>{last && CHAP[last] && <button type="button" className="pc-raz"
         onClick={() => { if (confirm('Remettre la progression des cours à zéro ?\n\nLa lecture en cours, les chapitres lus, les exercices et les statuts seront effacés. Vos notes et favoris sont gardés.')) etat.remiseAZero(); }}><span aria-hidden="true">↻</span> <span>Réinitialiser</span></button>}</div>
-      <p className="lead">{t('u.lead')}</p>
-      <p className="dc-voies"><a className="pv-sim" href="#/cours/documentaire"><b>1. 📑 Le parcours documentaire</b><small>Un vol entier en texte et en images, document par document</small></a><a className="pv-sim" href="#/cours/plan"><b>2. 🛫 Ton plan de vol</b><small>Tous les cours, rangés dans l'ordre d'un vol</small></a><a className="pv-sim" href="#/simulateur"><b>3. ✈ Le simulateur</b><small>Faire le vol soi-même</small></a></p>
+      <p className="lead">Tu avances comme un avion : tu te prépares au parking, tu roules, tu décolles, puis tu montes. Suis l'ordre, ou va directement où tu veux.</p>
       <p className="pc-reprise">{last && CHAP[last] ? <a className="pc-b" href={lien(last)}><span>{t('u.reprendre')}</span> · <span>{CHAP[last].ch.code}</span> <span>{titre(CHAP[last].ch)}</span></a> : <a className="pc-b" href="#/cours/preparatoire">{t('u.commencer')}</a>}</p>
-      {/* Classement des cours (demande de l'auteur, 22/12/2026 21:54) : préparatoire, météorologie, géologie, mathématiques,
-          histoire de l'aviation, médecine aéronautique, aéronautique, outils, documents annexes ; puis les autres cours. */}
-      <Rubrique id="r-prep" t="Préparatoire">
-        {carte('00', '#/cours/preparatoire', PREPARATOIRE)}
-        <Lien h="#/cours/aeronef" b="✈ Présentation générale de l'aéronef" d="Vues de l'appareil, chaque bouton et chaque écran, la pièce qui bouge, puis tout dans l'ordre réel d'un vol. Avions de ligne, petits avions, hélicoptères." />
-        <Lien h="#/cours/preparation" b={t('u.preparation')} d={t('u.preparationd')} />
-        <Lien h="#/cours/officier" b={t('u.officier')} d={t('u.officierd')} />
-        <Lien h="#/cours/aeronefs" b={t('u.registre')} d={t('u.registred')} />
-        <Lien h="#/simulateur/niveau" b="🎯 Test de niveau" d="60 questions, du facile au difficile (≈ 25 min) : indique par quoi commencer. Facultatif, ne bloque rien, aucune note." />
-        <Lien h="#/simulateur/acad" b="🎓 Académie : commencer par le cours" d="Débutant ? L'avion, le vol, le pilote, puis le cours du simulateur, le brevet et la reconversion professionnelle." />
-        <Lien h="#/simulateur/intro" b="📘 Introduction au projet" d="La présentation complète du simulateur et de la méthode d'étude (aussi dans ENTRÉE)." />
-      </Rubrique>
-      <Rubrique id="r-comm" t="Communications">
-        <Lien h="#/cours/tour" b="🗼 Tour de contrôle" d="Qui parle à l'avion, quand et avec quels mots. Tous les échanges de chaque vol, et ce que fait le contrôle en cas d'incident." />
-        <Lien h="#/cours/ecoute" b="🎧 Entraînement aux communications" d="Écoute un message, réponds, écris ce que tu as compris, puis vérifie. Contrôle, poste de pilotage et cabine, pour chaque appareil et chaque parcours." />
-      </Rubrique>
-      <Rubrique id="r-meteo" t="Météorologie">{carte('01', '#/cours/meteo', METEO)}</Rubrique>
-      <Rubrique id="r-geo" t="Géologie"><Lien h="#/cours/geologie" b="🪨 Géologie pour l'aéronautique" d="Les terrains et leur physique : herbe, sable, argile, marécage, neige, lac salé, gravier ; pistes et portance ; volcans, relief, sols sous les aéroports." /></Rubrique>
-      <Rubrique id="r-maths" t="Mathématiques">
-        {carte('02', '#/cours/mathematiques')}
-        <Lien h="#/cours/calculs" b="📘 Cours complet des calculs" d="Toutes les formules du pilote, exemples et exercices corrigés, avec la calculatrice." />
-        {carte('03', '#/cours/liaison', LIAISON)}
-        <Lien h="#/cours/maths" b="📐 Mathématiques du pilote" d="Proportions, pourcentages, angles, trigonométrie, vecteurs : le cours complet." />
-        <Lien h="#/cours/entrainement" b={t('u.entrainement')} d="S'entraîner aux calculs sans calculatrice." />
-      </Rubrique>
-      <Rubrique id="r-hist" t="Histoire de l'aviation"><Lien h="#/cours/histoire" b="🕰 Histoire de l'aviation" d="Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse." /></Rubrique>
-      <Rubrique id="r-med" t="Médecine aéronautique"><Lien h="#/cours/medical" b="🩺 Médecine aéronautique" d="Hypoxie, pression, désorientation, fatigue, vision, aptitude." /><Lien h="#/cours/anatomie" b="🫀 Le pilote et l'anatomie humaine" d="Squelette, cerveau, nerfs, sang, organes, sens, membres : le corps entier en 3D." /><Lien h="#/cours/extreme" b="🧊 Corps humain en milieu extrême" d="Altitude, vitre brisée à 20 000 m, plusieurs g en Rafale : 3D et calculateurs." /></Rubrique>
-      <Rubrique id="r-aero" t="Aéronautique">
-        <Lien h="#/cours/documents" b="📄 Les documents du pilote" d="Dossier de vol, devis de masse, carburant, log de navigation, manifeste." />
-        <Lien h="#/cours/physique" b="⚛ Physique du vol" d="L'air, les forces, les vitesses, les moteurs, l'électricité et les ondes." />
-        <Lien h="#/cours/ateliers" b="🔍 Ateliers en grand : moteurs, hélices, roues" d="L'avion de l'atelier agrandi, étape par étape. Moteurs, hélices et trains en 3D animée, et la voiture projetée par le souffle." />
-        <Lien h="#/simulateur/sys" b="⚙ Atelier des systèmes" d="Un bouton → la pièce qu'il actionne : électricité, carburant, hydraulique, air, gouvernes, appareil par appareil." />
-        <Lien h="#/simulateur/qcm" b="✔ QCM : séries de questions" d="Procédures, masse et centrage, carburant, navigation, roulage, appareil ; correction expliquée." />
-      </Rubrique>
-      <Rubrique id="r-labo" t="Laboratoire"><Lien h="#/cours/labo" b="🎧 AUDIO VISUAL TESTS LAB" d="Exercices visuels, auditifs (casque) et de réaction ; calibration ; résultats pour vous seul. Pas un examen médical." /></Rubrique>
-      <Rubrique id="r-outils" t="Outils">
-        <li className="pc-k"><a href="#/cours" onClick={(e) => { e.preventDefault(); setCalc(true); }}><b>🧮 Calculatrice et formules</b><span>La calculatrice du pilote, avec ses formules et mini-cours.</span></a></li>
-        <Lien h="#/cours/notes" b={'🗒 ' + t('u.notes')} d="Bloc-notes persistant : vos notes et favoris sont gardés sur cet appareil (et sur votre compte en ligne)." />
-        <Lien h="#/cours/pdf" b={t('u.pdf')} d="Lire les volumes en PDF." />
-        <Lien h="#/cours/notions" b="✗ Mes notions à revoir" d="Tout ce que tu as marqué « pas compris », dans les cours et dans les parcours. Le rapport s'imprime." />
-      </Rubrique>
-      <Rubrique id="r-annexes" t="Documents annexes">
-        <Lien h="#/cours/annexes" b={t('u.annexes')} d="Tables, unités et compléments communs à tous les cours." />
-        <Lien h="#/cours/glossaire" b={t('u.glossaire')} d="Les définitions de tous les termes." />
-      </Rubrique>
-      {calc && <CalcPanel variant="cours" onClose={() => setCalc(false)} />}
-      <h2 id="autres"><span className="pc-num">04</span> <span>{t('u.c04')}</span></h2><p className="sub">{t('u.c04d')}</p>
-      {autres}
+      <Trajectoire />
+      {PHASES.map((p) => <div key={p.id} id={'ph-' + p.id} className="pc-ph"><p className="pc-phn"><b>{p.n}</b> <span>{p.d}</span></p>{p.s.map((x) => <Rubrique key={x.id} id={x.id} n={++n} t={x.n} note={x.note}>{x.l.map(carte)}</Rubrique>)}</div>)}
     </section>
   );
 }

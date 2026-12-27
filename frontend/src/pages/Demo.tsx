@@ -35,7 +35,7 @@ export function Demo({ vue }: { vue?: string }) {
       <h1>COCKPIT SCHOOL — Découvrir l'aviation autrement</h1>
       <p className="lead">
         Comprendre comment vole un avion, de la préparation au sol jusqu'au parking d'arrivée : un simulateur pédagogique
-        dans le navigateur, des cours et des parcours guidés étape par étape. Cette démonstration est ouverte sans compte.
+        dans le navigateur, des cours et des vols guidés étape par étape. Cette démonstration est ouverte sans compte.
       </p>
       <p className="demo-avert" role="note"><b>⚠</b> {AVERTISSEMENT}</p>
       <p className="demo-cta">
@@ -75,7 +75,7 @@ export function Demo({ vue }: { vue?: string }) {
       <h2>Ce qui vous attend avec un compte</h2>
       <ul className="en-ol">
         <li>Les cours complets (matières du brevet, calculs, physique, médecine aéronautique), les QCM et le test de niveau.</li>
-        <li>Tous les appareils et parcours, les scénarios de pannes et d'urgences.</li>
+        <li>Tous les appareils et tous les vols, les scénarios de pannes et d'urgences.</li>
         <li>Votre profil pilote et votre espace suggestions. Aucune note : les exercices sont corrigés pour vous seul.</li>
       </ul>
       <p className="demo-note">

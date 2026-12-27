@@ -72,7 +72,7 @@ export function VolsHistoriques({ id }: { id?: string }) {
       {id && <p>Ce vol n'existe pas. Choisis-en un dans la liste.</p>}
       <p className="lead">Assieds-toi à côté des pionniers. Le vol se déroule tout seul : tu regardes, tu écoutes, tu changes de point de vue. Aucune procédure à connaître.</p>
       <ul className="vh-l">{VOLS.map((q) => <li key={q.id}><a href={'#/cours/vols/' + q.id}><b>{q.genre === 'fiction' ? 'Vol imaginaire' : q.an}</b><span>{q.titre}</span><small>{q.court}</small></a></li>)}</ul>
-      <p className="note">Chaque étape est marquée : fait documenté, reconstitution ou fiction. Les sources sont en bas de chaque vol. Pour piloter toi-même : <a href="#/simulateur">les parcours modernes</a>.</p>
+      <p className="note">Chaque étape est marquée : fait documenté, reconstitution ou fiction. Les sources sont en bas de chaque vol. Pour piloter toi-même : <a href="#/simulateur">les vols modernes</a>.</p>
     </section>
   );
 }

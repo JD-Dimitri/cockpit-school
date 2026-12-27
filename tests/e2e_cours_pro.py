@@ -12,10 +12,10 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: E.append(str(e)[:200]))
     cx.add_init_script("window.__PT_DEMO__=true; window.__dit=[]; window.SpeechSynthesisUtterance=function(t){ this.text=t; }; if(window.speechSynthesis){ speechSynthesis.getVoices=()=>['fr-FR','en-GB','ja-JP','ar-SA'].map(l=>({lang:l,name:l})); speechSynthesis.speak=u=>{ __dit.push([u.lang,u.text]); setTimeout(()=>u.onend&&u.onend(),5); }; }")
     pg.goto(URL + '#/cours'); pg.wait_for_timeout(900)
-    ok('cours/documentaire' in pg.url and pg.locator('.dc').count() > 0, 'première visite : COURS ouvre le parcours documentaire (demande du 26/12/2026 16:55)', pg.url)
+    ok(pg.url.endswith('#/cours') and pg.locator('.pc-home').count() == 1, 'première visite : COURS ouvre son accueil (ordre validé le 27/12/2026)', pg.url)
     va(pg, '#/cours/preparatoire/p-aeronef', 900)   # une première lecture, pour vérifier ensuite sa reprise
     va(pg, '#/cours', 1200); ok(pg.locator('.pc-home .pc-k').count() >= 9, 'ensuite : accueil du bloc COURS'); ok('P01' in pg.inner_text('.pc-home .pc-b'), 'reprise de la lecture proposée')
-    ok(pg.locator('.pc-num').all_inner_texts()[:4] == ['00', '01', '02', '03'] and pg.locator('#autres').count() == 1, 'ordre 00, 01, 02, 03, 04'); ok(pg.locator('.cycle').count() >= 5 and 'COURS V' in pg.inner_text('#autres ~ div, .pc-autres').upper(), 'les cinq cycles existants restent accessibles (et le Cours V, ajouté depuis : 6 cycles)', pg.locator('.cycle').count())
+    ok(pg.locator('.pc-phn b').all_inner_texts() == ['Au parking', 'Au roulage', 'Au décollage', 'En montée', 'En croisière', 'À portée de main'], 'phases du parking à la croisière'); ok([x.split('\n')[-1].strip() for x in pg.locator('.pc-rub>h2 .pc-num').all_inner_texts()] == [str(i) for i in range(1, 17)], 'seize parties numérotées'); ok(pg.locator('[data-partie]').count() == 24, 'les 24 parties des cours 0 à III, du vol de A à Z et de la préparation supérieure', pg.locator('[data-partie]').count()); ok(pg.locator('[data-partie]').evaluate_all("L=>L.map(x=>x.dataset.partie).filter(x=>/^p\\d$/.test(x)&&x!=='p0').join()") == 'p3,p4,p1,p2,p5,p6,p7,p9,p8', 'Cours I : brevet et reconversion en tête')
     pg.screenshot(path=str(OUT / 'cours_accueil.png'))
     va(pg, '#/cours/meteo/m03', 900); g = pg.locator('.gl', has_text='point de rosée').first; ok(g.count() == 1, 'notion soulignée dans le texte')
     g.scroll_into_view_if_needed(); y = pg.evaluate('scrollY'); g.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
