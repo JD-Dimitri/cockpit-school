@@ -6,6 +6,7 @@ import { DOCS_PILOTE } from '../cours/docsPilote';
 import { PHYSIQUE } from '../cours/physique';
 import { MATHS } from '../cours/maths';
 import { MEDICAL } from '../cours/medical';
+import { ANATOMIE, EXTREME } from '../cours/corpsHumain';
 import { GEOLOGIE } from '../cours/geologie';
 import { GROUPS, PHASES } from '../modules/calc-convert/lib/aviation';
 import { CHAP, lien as lienPro, titre } from './CoursPro';
@@ -22,7 +23,7 @@ export function EnSimulation({ k, petit }: { k: string; petit?: boolean }) {
   const c = useChoix(), s = etape(c.ac, k); if (!s) return null;
   return <a className={'pv-sim' + (petit ? ' petit' : '')} href={adresseSim(c.ac, c.mi, k)}><b>▶ Le faire en simulation</b><small>{AC[c.ac].n}, étape {s.i} sur {s.n} : {k === 'securite' && s.exact ? 'message de sécurité, pendant le roulage' : s.t}{!s.exact && ' (la plus proche sur cet appareil)'}</small></a>;
 }
-const TIT: Record<string, string> = {}; for (const [p, c] of Object.entries({ phy: PHYSIQUE, mat: MATHS, med: MEDICAL, geo: GEOLOGIE, doc: DOCS_PILOTE })) c.parts.forEach((x) => x.chapters.forEach((h) => { TIT[`${p}:${h.id}`] = h.title; }));
+const TIT: Record<string, string> = {}; for (const [p, c] of Object.entries({ phy: PHYSIQUE, mat: MATHS, med: MEDICAL, ana: ANATOMIE, ext: EXTREME, geo: GEOLOGIE, doc: DOCS_PILOTE })) c.parts.forEach((x) => x.chapters.forEach((h) => { TIT[`${p}:${h.id}`] = h.title; }));
 (GROUPS as { id: string; label: string }[]).forEach((g) => { TIT['cal:g-' + g.id] = 'Formules : ' + g.label; }); (PHASES as { id: string; title: string }[]).forEach((g) => { TIT['cal:ph-' + g.id] = 'Calculs : ' + g.title; });
 Object.assign(TIT, { 'atl:avion': 'Atelier en grand : l\'avion entier, étape par étape', 'atl:moteurs': 'Atelier en grand : les moteurs en 3D animée', 'atl:souffle': 'Atelier en grand : poussée et souffle, la voiture projetée', 'atl:helice': 'Atelier en grand : hélice ou rotor', 'atl:roues': 'Atelier en grand : les roues et le train', 'aer:vues': 'Les vues de l\'appareil', 'aer:equipements': 'Chaque bouton et chaque écran du poste', 'aer:inverse': 'De la pièce au bouton', 'aer:cabine': 'La cabine', 'aer:coupes': 'Coupes, couches et scanner', 'aer:structures': 'Structures : matériaux, modèle éclaté, accidents', 'aer:ordre': 'Tous les gestes, dans l\'ordre réel' });
 function useTitres() { const { cycles } = useCourses(); return useMemo(() => { const M: Record<string, string> = { ...TIT }; if (cycles) allParts(cycles).forEach((p) => p.mods.forEach((m) => { M[`${p.id}/${m.id}`] = m.t; })); return (l: Lien) => l.titre || M[l.cle] || (l.cle.startsWith('pro:') && CHAP[l.cle.slice(4)] ? titre(CHAP[l.cle.slice(4)].ch) : cycles ? l.cle : '…'); }, [cycles]); }

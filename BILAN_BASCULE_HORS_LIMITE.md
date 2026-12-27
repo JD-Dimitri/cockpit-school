@@ -6,6 +6,13 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## Bilan de la nuit du 27/12/2026 (auteur endormi, « Toi, continue ») — PORTE-AVIONS, CORPS HUMAIN
+
+- **Porte-avions** : îlot, pont, équipements, éclairage de nuit (`porteavions3d.ts`) ; coque numérotée, écume, vagues d'étrave et sillage calculés ; piste ramenée dans le pont. Cause de la coque cachée : `relief.ts` lisait l'altitude du pont et soulevait la mer de 13 m. Sources et estimations : `docs/pro/SOURCES_NAVIRE.md`. Contrôle : `e2e_rafale3d.py`.
+- **Cours « Le pilote et l'anatomie humaine »** (`#/cours/anatomie`) : 10 chapitres, corps 3D animé de 35 pièces, 10 étapes.
+- **Cours « Corps humain et conditions en milieu extrême »** (`#/cours/extreme`) : 10 chapitres, 8 étapes 3D, deux calculateurs (vitre brisée ; facteur de charge), cas 20 000 m, Rafale, vol de ligne, liens vers la météo. Physique dans `cours/ateliers/atmosphereCorps.ts`, contrôlée par `tests/corps_humain.mjs` ; interface par `tests/e2e_corps_humain.py`. Sources en fin de cours. **À faire relire par un médecin aéronautique.**
+- **Suite** : A350, A330neo, Learjet 60, C172P, R44, H125, S-76B ; mode scientifique ; traduction des ateliers.
+
 ## Bilan du 27/12/2026, 00:01 → 01:20 (Europe/Paris) — RAFALE, PERSONNAGES, PISTES NETTES, PILOTES VISIBLES
 
 - **Rafale** (auteur : « Tu peux implémenter le rafale ») : cellule tendue entre des sections (`rafale3d.ts`), poste d'après deux photos (`posterafale.ts`, greffé sur les consoles de `helicos.ts`). Longueur 15,64 m (15,30 publiés), envergure 10,98 m (10,90), hauteur 5,29 m (5,30). L'ancien modèle reste en secours. Écrans, manche et manette suivent le simulateur ; petits afficheurs et sélecteurs : visuels.

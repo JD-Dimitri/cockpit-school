@@ -22,6 +22,7 @@ import { Labo } from './Labo';
 import { Aeronef } from './Aeronef';
 import { Notions } from './Notions';
 import { MEDICAL } from '../cours/medical';
+import { ANATOMIE, EXTREME } from '../cours/corpsHumain';
 import { GEOLOGIE } from '../cours/geologie';
 
 (window as any).__GLOSS_EXTRA__ = notionExtra;
@@ -108,9 +109,9 @@ function useGlossary(dep: string) {
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
 // HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
-const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, geologie: GEOLOGIE };
+const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
 const SANS_MARQUE = new Set(['notes', 'glossaire', 'notions', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
-const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
+const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
   if (q.part === 'plan') { etat.voir(); return <PlanVol id={q.mod} />; }

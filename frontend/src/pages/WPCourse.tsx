@@ -1,6 +1,7 @@
 // COURS EN PAGES BLANCHES (16/12/2026 07:13, demande de l'auteur) : « dans COURS, comme pour le cours des calculs, ajouter un chapitre
 // les documents du pilote, avec des explications détaillées ; ajouter les cours de physique, mathématiques, etc. ; les cours PDF sont
 // plus lisibles ». Même présentation que le cours des calculs (feuilles blanches, chapitres, exemples, exercices, corrigés, impression PDF).
+import { CorpsExplore, SousG, VitreBrisee } from '../cours/ateliers/Milieu';
 import { useEffect } from 'react';
 import { SimChapitre } from './PlanVol';
 import type React from 'react';
@@ -14,14 +15,16 @@ export type Block =
   | { tb: string[][]; head?: boolean }      // tableau (1re ligne en en-tête si head)
   | { ex: string; steps: string[] }        // exemple résolu
   | { note: string }
+  | { at: string }                         // atelier interactif (corps humain)
   | { code: string };                      // exemple de document (METAR, OFP…)
 export type Chapter = { id: string; title: string; intro?: string; blocks: Block[]; exercises?: { q: string; a: string[] }[] };
 export type Course = { id: string; kicker: string; title: string; sub: string; small: string; parts: { title: string; chapters: Chapter[] }[] };
 
-const md = (s: string) => DOMPurify.sanitize(s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>'));
+const md = (s: string) => DOMPurify.sanitize(s.replace(/\[([^\]]+)\]\(((?:https:\/\/|#\/)(?:[^\s()]|\([^\s()]*\))+)\)/g, (_m, t: string, u: string) => `<a href="${u.replace(/_/g, '%5F')}"${u[0] === '#' ? '' : ' rel="noreferrer"'}>${t}</a>`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>'));
 const H = ({ s }: { s: string }) => <span dangerouslySetInnerHTML={{ __html: md(s) }} />;
 
 function B({ b }: { b: Block }) {
+  if ('at' in b) return b.at === 'vitre' ? <VitreBrisee /> : b.at === 'g' ? <SousG /> : <CorpsExplore quoi={b.at === 'extreme' ? 'extreme' : 'anatomie'} />;
   if ('p' in b) return <p><H s={b.p} /></p>;
   if ('h' in b) return <h3>{b.h}</h3>;
   if ('f' in b) return <div className="wp-formula">{b.f.split('\n').map((l, i) => <div key={i}>{l}</div>)}</div>;

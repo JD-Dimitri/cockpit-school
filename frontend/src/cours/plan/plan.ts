@@ -44,7 +44,7 @@ const T = `
 = aeroport | Arrivée à l'aéroport | Dans l'aérogare | Les règles, les lieux, ta forme du jour. |
 - Se situer dans le monde | parking | Coordonnées, heure universelle, sol sous les pistes. | pro:p-monde p0/m0-geo p9/L14 geo:pourquoi geo:sous-aeroports geo:familles #/aeroports=Les_aéroports_du_projet
 - Les règles du ciel | dossier | Qui a le droit de voler, où et comment. | p6/p010 q2/q2-reglementation p6/p070 doc:cadre doc:pilote
-- Suis-je en état de voler ? | equipage | Fatigue, vision, aptitude : on vérifie le pilote avant l'avion. | p6/p040 q1/q1-humain med:aptitude med:fatigue med:vision p5-vivant/m5-physio #/cours/labo=Tests_visuels_et_auditifs
+- Suis-je en état de voler ? | equipage | Fatigue, vision, aptitude : on vérifie le pilote avant l'avion. | p6/p040 q1/q1-humain med:aptitude med:fatigue med:vision ana:corps3d ana:squelette ana:membres ana:cerveau ana:nerfs ana:sang ana:respiration ana:organes ana:sens ana:sources-anatomie p5-vivant/m5-physio #/cours/labo=Tests_visuels_et_auditifs
 = preparation | Salle de préparation | Devant le dossier de vol | Lire la météo, compter la masse et le carburant, décider si l'on part. |
 - Le dossier de vol | dossier | Chaque document répond à une question. | v-a/etapes v-b/doc-ofp v-b/doc-fpl v-b/doc-notam v-b/doc-route v-b/doc-sid v-b/doc-app v-b/doc-apt v-b/doc-plan doc:fpl doc:ofp doc:notam doc:cartes p6/p030 q2/q2-planification
 - La météo du jour | dossier | De l'air qu'on respire au bulletin qu'on décode. | pro:p-air pro:p-vent pro:p-meteo p1/meteo p6/p050 q1/q1-meteo pro:m01 pro:m02 pro:m03 pro:m04 pro:m05 pro:m06 pro:m07 pro:m08 pro:m13 pro:m14 pro:m15 v-b/doc-metar v-b/doc-atis v-b/doc-temsi v-b/doc-wintem doc:metar doc:taf doc:temsi pro:l-humidite pro:l-couche pro:l-incertitude p5-phys/m5-atmo
@@ -86,7 +86,7 @@ const T = `
 - Vitesse, distance, temps | croisiere | Cinq vitesses pour un seul avion. | pro:p-mouvements phy:vitesses p7/c3 p9/L3 cal:g-vitesses pro:l-duree p9/L5
 - Naviguer | croisiere | Cap, route, dérive. | p6/p060 q1/q1-navigation p7/c4 p9/L4 p9/L13 cal:g-nav cal:ph-croisiere mat:angles
 - Le mauvais temps en route | croisiere | Orages, givre, turbulence, radar. | pro:m09 pro:m10 pro:m12 pro:m16 pro:m17 pro:m18 pro:l-cisaillement v-c/eq-wxr phy:givre geo:volcans geo:sable-vol
-- Le corps en altitude | croisiere | Manque d'oxygène, pression, illusions. | med:hypoxie med:desorientation p5-phys/m5-nucl
+- Le corps en altitude | croisiere | Manque d'oxygène, pression, illusions. | med:hypoxie med:desorientation ext:extreme3d ext:atmosphere-corps ext:trajet ext:vitre ext:projectile ext:g-rafale ext:catapulte ext:froid-bulles ext:synthese-extreme ext:sources-extreme p5-phys/m5-nucl
 = imprevu | Quand le plan change | À tout moment du vol | Piloter d'abord, comprendre ensuite, parler après. |
 - Panne, feu, fumée | croisiere | Les gestes à savoir avant d'en avoir besoin. | p8/s0 p8/s_rel v-c/eq-gpws
 - Se poser hors d'une piste | croisiere | Planer, puis choisir le terrain. | phy:trainee geo:choisir geo:sable geo:argile geo:marais geo:sel geo:synthese
@@ -113,7 +113,7 @@ export const PLAN: Etape[] = []; { let e: Etape | undefined; for (const l0 of T.
 /** Repères utiles d'une étape du plan, dans l'ordre du vol, sans doublon. */
 const PLUS: Record<string, string[]> = { cockpit: ['apu'], depart: ['moteur', 'regime'], roulage: ['essais'], decollage: ['niveau'], securite: ['coupure'] };
 export const reperesDe = (e: Etape) => [...new Set([...e.s.map((s) => s.k), ...(PLUS[e.id] || [])])];
-const PAGES: Record<string, string> = { phy: 'physique', mat: 'maths', med: 'medical', geo: 'geologie', doc: 'documents', cal: 'calculs' };
+const PAGES: Record<string, string> = { phy: 'physique', mat: 'maths', med: 'medical', ana: 'anatomie', ext: 'extreme', geo: 'geologie', doc: 'documents', cal: 'calculs' };
 /** Adresse d'un cours ; pro : fonction qui donne la partie d'un chapitre 00/01/03. */
 export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return l.href; const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : p === 'atl' ? `#/cours/ateliers/${ac}/${q}` : `#/cours/${PAGES[p]}/${q}`; };
 /** Pour une page de cours ouverte : où ce cours sert dans le vol. */

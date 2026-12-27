@@ -412,7 +412,7 @@ TRAJETS = [
   (E, F, 'co_quiz', 'la réponse choisie', "setAns range la réponse dans l'état.", None),
   (F, F, 'co_score', 'toutes les réponses', "Le score est recalculé à partir de l'état.", 'ans'),
   (F, E, 'co_why', 'nouvel état', "L'explication s'ouvre sous la question.", 'ans')]),
- ('feuilles', 'page', 'Cours en pages blanches', {'F': 'Frontend', 'B': 'Contenu du projet'}, 'texte', 'Choix du cours', 'Exemple résolu, étape par étape', ['cours/documents', 'cours/physique', 'cours/maths', 'cours/medical', 'cours/geologie', 'cours/calculs'], [],
+ ('feuilles', 'page', 'Cours en pages blanches', {'F': 'Frontend', 'B': 'Contenu du projet'}, 'texte', 'Choix du cours', 'Exemple résolu, étape par étape', ['cours/documents', 'cours/physique', 'cours/maths', 'cours/medical', 'cours/anatomie', 'cours/extreme', 'cours/geologie', 'cours/calculs'], [],
   "Ici, le contenu est écrit dans le code lui-même : aucun appel au serveur.", [
   ('P', E, 'co_wp', 'la mise en page', "Un modèle par type de bloc.", None),
   (E, F, 'co_wpr', "l'adresse : cours/maths", "Le mot de l'adresse est lu par le code.", None),
