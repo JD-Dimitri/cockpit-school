@@ -89,7 +89,7 @@ function FicheGlobale() {
   const max = Math.max(...dec.values());
   return (
     <section className="page hi-global" id="fiche">
-      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">HISTORY</a> › Fiche de synthèse globale</p>
+      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">Histoire de l'aviation</a> › Fiche de synthèse globale</p>
       <div className="titlebar"><h1>Fiche de synthèse globale</h1><button type="button" className="btn ghost" onClick={() => window.print()}>🖨 Imprimer la fiche</button></div>
       <p className="lead">{EVTS.length} accidents de la bibliothèque FAA « Transport Airplane Lessons Learned », de {EVTS[0].date.slice(0, 4)} à {EVTS[EVTS.length - 1].date.slice(0, 4)}. Chaque accident a produit des règles, des consignes ou des formations qui protègent les vols d'aujourd'hui.</p>
       <h2>Répartition par décennie</h2>
@@ -145,7 +145,7 @@ export function CoursHistory({ sub }: { sub?: string }) {
     const i = EVTS.indexOf(un), prev = EVTS[i - 1], next = EVTS[i + 1];
     return (
       <section className="page hi">
-        <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">HISTORY</a> › {un.date.slice(0, 4)}</p>
+        <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">Histoire de l'aviation</a> › {un.date.slice(0, 4)}</p>
         <Fiche e={un} />
         <nav className="pager">{prev ? <a href={'#/cours/histoire/' + prev.id}>← {prev.date.slice(0, 4)} {nomVol(prev)}</a> : <span />}{next ? <a href={'#/cours/histoire/' + next.id}>{next.date.slice(0, 4)} {nomVol(next)} →</a> : <span />}</nav>
       </section>
@@ -155,8 +155,8 @@ export function CoursHistory({ sub }: { sub?: string }) {
   const a0 = +tous[0][0], a1 = +tous[tous.length - 1][0];
   return (
     <section className="page hi">
-      <p className="crumb"><a href="#/cours">Cours</a> › HISTORY</p>
-      <p className="wp-kicker">Cockpit School · HISTORY</p>
+      <p className="crumb"><a href="#/cours">Cours</a> › Histoire de l'aviation</p>
+      <p className="wp-kicker">Cockpit School · Histoire de l'aviation</p>
       <h1>Histoire de la sécurité aérienne</h1>
       <p className="lead">{EVTS.length} accidents d'avions de transport, de {a0} à {a1}, d'après la bibliothèque FAA « Lessons Learned ». Pour chacun : une synthèse, les leçons retenues et les mesures adoptées ensuite. <a className="btn" href="#/cours/histoire/fiche">📋 Fiche de synthèse globale</a></p>
       <div className="hi-frise" aria-label="Frise chronologique">

@@ -260,7 +260,7 @@ export function Accueil({ autres }: { autres: ReactNode }) {
         <Lien h="#/cours/maths" b="📐 Mathématiques du pilote" d="Proportions, pourcentages, angles, trigonométrie, vecteurs : le cours complet." />
         <Lien h="#/cours/entrainement" b={t('u.entrainement')} d="S'entraîner aux calculs sans calculatrice." />
       </Rubrique>
-      <Rubrique id="r-hist" t="Histoire de l'aviation"><Lien h="#/cours/histoire" b="🕰 HISTORY" d="Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse." /></Rubrique>
+      <Rubrique id="r-hist" t="Histoire de l'aviation"><Lien h="#/cours/histoire" b="🕰 Histoire de l'aviation" d="Histoire de la sécurité aérienne : 86 accidents FAA, année par année, leçons et fiche de synthèse." /></Rubrique>
       <Rubrique id="r-med" t="Médecine aéronautique"><Lien h="#/cours/medical" b="🩺 Médecine aéronautique" d="Hypoxie, pression, désorientation, fatigue, vision, aptitude." /><Lien h="#/cours/anatomie" b="🫀 Le pilote et l'anatomie humaine" d="Squelette, cerveau, nerfs, sang, organes, sens, membres : le corps entier en 3D." /><Lien h="#/cours/extreme" b="🧊 Corps humain en milieu extrême" d="Altitude, vitre brisée à 20 000 m, plusieurs g en Rafale : 3D et calculateurs." /></Rubrique>
       <Rubrique id="r-aero" t="Aéronautique">
         <Lien h="#/cours/documents" b="📄 Les documents du pilote" d="Dossier de vol, devis de masse, carburant, log de navigation, manifeste." />

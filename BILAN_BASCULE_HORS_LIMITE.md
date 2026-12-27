@@ -6,6 +6,15 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## File d'attente du 27/12/2026, 07:48 → 07:57 (demandes de l'auteur)
+
+1. **Anatomie** : schémas trop grossiers. Planches détaillées et vue éclatée d'après de vraies données. Ordre : squelette et crâne → cerveau et nerfs → cœur, vaisseaux, poumons → organes, œil, oreille. Source envisagée : BodyParts3D (CC BY 4.0, crédit obligatoire) — **accord de l'auteur sur le crédit EN ATTENTE**, domaines à autoriser par l'auteur.
+2. **Postes** : reprendre A350 et A330neo avec les images d'origine que l'auteur va envoyer ; puis Learjet 60, C172P, R44, H125, S-76B.
+3. **Concorde** (nouvel appareil) : extérieur, poste à trois, cabine, équipage ; chapitre d'historique dans « Histoire de l'aviation ».
+4. **U-2** (nouvel appareil) : vole plus haut que le Concorde ; pilote en combinaison pressurisée.
+5. **Porte-avions** : personnages au même niveau que dans les autres appareils.
+6. Fait : « History » devient « Histoire de l'aviation » dans tout le site et ses traductions.
+
 ## Bilan de la nuit du 27/12/2026 (auteur endormi, « Toi, continue ») — PORTE-AVIONS, CORPS HUMAIN
 
 - **Porte-avions** : îlot, pont, équipements, éclairage de nuit (`porteavions3d.ts`) ; coque numérotée, écume, vagues d'étrave et sillage calculés ; piste ramenée dans le pont. Cause de la coque cachée : `relief.ts` lisait l'altitude du pont et soulevait la mer de 13 m. Sources et estimations : `docs/pro/SOURCES_NAVIRE.md`. Contrôle : `e2e_rafale3d.py`.

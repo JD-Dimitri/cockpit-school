@@ -76,3 +76,9 @@ cd backend && composer install && php bin/phpunit     # serveur (exécuté aussi
 Mettre à jour `BILAN_BASCULE_HORS_LIMITE.md`, contrôler l'absence de secrets, committer, pousser, vérifier le commit distant et la CI. Sauvegarder tôt, avant toute limite de session (format `REINIT. = JJ/MM/AAAA à HH:mm`, Europe/Paris, jamais inventé).
 
 Terminer chaque intervention par **F → TF → RF → BIL → JP → JPGLOB**, sans pourcentage gonflé.
+
+## Références par appareil et équipages (auteur, 27/12/2026 07:57)
+- **Un poste se modèle uniquement d'après des images de l'appareil lui-même.** Ne jamais prendre un autre avion pour modèle. L'auteur fournit les images d'origine des autres postes : les attendre pour les éléments non sourcés.
+- À reprendre pour cette raison : plafonnier de l'A350 (`poste350.ts`), plafonnier et largeur du poste de l'A330neo (`poste330.ts`), dérivés de l'A320.
+- Équipages et personnages dans **tous** les appareils et bâtiments, avec la même qualité que ceux déjà faits : porte-avions, U-2 (combinaison pressurisée complète), Concorde (deux pilotes, mécanicien navigant, équipage de cabine).
+- Vocabulaire visible en français : « Histoire de l'aviation », jamais « History ».

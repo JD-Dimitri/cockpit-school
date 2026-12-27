@@ -95,7 +95,7 @@ export function Annee({ an }: { an: number }) {
   const faa = EVTS.filter((e) => +e.date.slice(0, 4) === an), s = ix?.annees.find((a) => a[0] === an);
   return (
     <section className="page hi ha">
-      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">HISTORY</a> › {an}</p>
+      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">Histoire de l'aviation</a> › {an}</p>
       <h1>{an} : accidents et incidents</h1>
       {s && <p className="lead">NTSB : {nf(s[1] - s[2])} accidents et {nf(s[2])} incidents, dont {nf(s[3])} mortels ({nf(s[4])} morts enregistrés). Transport commercial : {nf(s[5])}.</p>}
       <nav className="pager"><a href={'#/cours/histoire/annee-' + (an - 1)}>← {an - 1}</a><a href={'#/cours/histoire/annee-' + (an + 1)}>{an + 1} →</a></nav>
@@ -117,7 +117,7 @@ export function Recherche() {
     try { for (const a of [...ix.annees].reverse()) { setPas(`Lecture de ${a[0]}… ${nf(out.length)} trouvé(s)`); const R = await load<Ligne[]>('accidents-' + a[0]); for (let i = R.length - 1; i >= 0; i--) if (garde(R[i], f, ix, q)) out.push({ an: a[0], r: R[i] }); if (out.length >= MAX) break; } setPas(out.length >= MAX ? `Les plus récents d'abord ; recherche arrêtée après ${nf(out.length)} résultats. Ajoute un mot pour préciser.` : ''); setRes(out); } catch (e) { setPas('Recherche interrompue : ' + (e as Error).message); } };
   return (
     <section className="page hi ha">
-      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">HISTORY</a> › Recherche</p>
+      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">Histoire de l'aviation</a> › Recherche</p>
       <h1>Chercher dans toutes les années</h1>
       <form onSubmit={(e) => { e.preventDefault(); void go(); }}><Filtres f={f} set={setF} /><button className="btn" type="submit" disabled={!ix || !M}>Chercher</button></form>
       <p className="sub" role="status">{pas}</p>
@@ -129,7 +129,7 @@ export function Decisions() {
   const A = [...new Set(DECISIONS.map((d) => +d.o.an.slice(0, 4)))];
   return (
     <section className="page hi ha">
-      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">HISTORY</a> › Décisions et équipements</p>
+      <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/histoire">Histoire de l'aviation</a> › Décisions et équipements</p>
       <h1>Ce que chaque année a changé à bord</h1>
       <p className="lead">{DECISIONS.length} décisions officielles, classées par année de l'événement, avec les équipements concernés dans le cours « Présentation générale de l'aéronef ».</p>
       {A.map((a) => <div key={a} className="hi-an"><h2><span><a href={'#/cours/histoire/annee-' + a}>{a}</a></span></h2><DecisionsAnnee an={a} /></div>)}

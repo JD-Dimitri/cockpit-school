@@ -17,7 +17,7 @@ export function Entree() {
         <p className="lead">Comprendre comment vole réellement un avion, du dossier de vol préparé au sol jusqu'au parking d'arrivée, sans simulateur coûteux ni cockpit. Le projet est pédagogique : faire découvrir le métier de pilote, donner les bases théoriques, et pourquoi pas faire naître des vocations.</p>
         <p><a className="pv-sim" href="#/cours/plan"><b>🛫 Ouvrir ton plan de vol</b><small>Comprendre tout le projet en suivant un vol, étape par étape</small></a></p>
         <div className="en-grid">
-          <a className="card" href="#/cours"><b>📚 Cours</b><span>Test de niveau, Académie (commencer par le cours), Atelier des systèmes, QCM, HISTORY (leçons des accidents), médecine aéronautique, calculs, physique, mathématiques.</span></a>
+          <a className="card" href="#/cours"><b>📚 Cours</b><span>Test de niveau, Académie (commencer par le cours), Atelier des systèmes, QCM, Histoire de l'aviation (leçons des accidents), médecine aéronautique, calculs, physique, mathématiques.</span></a>
           <a className="card" href="#/simulateur"><b>✈ Simulateur</b><span>Dix appareils, parcours guidés étape par étape, mode automatique pour regarder un vol entier, scénarios de pannes et d'urgences, reconstitutions.</span></a>
           <a className="card" href="#/contact"><b>✉ Contact</b><span>Votre espace suggestions : ce qu'il faut améliorer, ajouter ou supprimer.</span></a>
         </div>
@@ -28,7 +28,7 @@ export function Entree() {
           <li><b>Les bases</b> : Académie, en commençant par le cours ; vocabulaire, forces du vol, instruments.</li>
           <li><b>Piloter guidé</b> : refaites le parcours en mode guidé, en réalisant vous-même chaque action (Cessna 172 pour commencer simplement, A320 pour le plus complet).</li>
           <li><b>La théorie et les calculs</b> : matières du brevet, Atelier des systèmes, cours de calculs.</li>
-          <li><b>Les urgences</b> : scénarios de pannes, puis HISTORY (ce que les accidents ont appris) et les QCM.</li>
+          <li><b>Les urgences</b> : scénarios de pannes, puis Histoire de l'aviation (ce que les accidents ont appris) et les QCM.</li>
         </ol>
         <h2>Ce que le projet n'est pas</h2>
         <p>Un simulateur certifié, un cours agréé ou un manuel de vol. Il ne remplace ni une école de pilotage, ni un instructeur, ni les documents officiels des avions. Les valeurs chiffrées sont des ordres de grandeur, avec leur statut ([RÉFÉRENCÉ], [CALCULÉ], [SIMULÉ]…).</p>

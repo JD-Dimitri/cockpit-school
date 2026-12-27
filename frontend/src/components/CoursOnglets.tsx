@@ -17,7 +17,7 @@ const MATIERES: [string, string][] = [
   ['#/cours/anatomie', '🫀 Anatomie'],
   ['#/cours/extreme', '🧊 Milieu extrême'],
   ['#/cours/documents', '📄 Documents du pilote'],
-  ['#/cours/histoire', '🕰 History'],
+  ['#/cours/histoire', '🕰 Histoire de l\'aviation'],
 ];
 export function MatieresOnglets() {
   const [calc, setCalc] = useState(false);
