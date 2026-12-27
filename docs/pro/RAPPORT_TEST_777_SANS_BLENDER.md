@@ -16,8 +16,10 @@ Moteur : three.js r128 dans le navigateur. Blender et bpy : absents de l'environ
 ## Passe 2 (18:35 → 19:40)
 Photo réelle fournie par l'auteur (JetPhotos, droits réservés) : servie de modèle pour les teintes et la disposition, **jamais copiée dans le dépôt ni dans le rendu**. Refaits : palette brune, casquette et panneau de pilotage automatique, tableau de bord, deux CDU, console, manches, coque. Planche 2D : le même modèle, vu de face et aplati (onglets Tableau, Pilote auto, Console, Plafond).
 
-## Commandes (286)
-91 agissent dans le simulateur ; les autres gardent leur position sans effet simulé, ou sont seulement visuelles. L'info-bulle de chaque commande le dit.
+## Commandes : état du 27/12/2026 au soir
+**325 commandes reliées et 8 voyants, sur 333 pièces à toucher ; aucune sans effet.** Les effets sont dans `frontend/src/legacy-ext/commandes777.ts` ; chaque commande est essayée sur son résultat par `tests/e2e_commandes777.py`.
+
+Avant ce lot (286) : 91 agissaient dans le simulateur ; les autres gardaient leur position sans effet simulé, ou étaient seulement visuelles. L'info-bulle de chaque commande le dit.
 
 ## Écarts qui restent
 - Sièges : forme simple, sans housse ni commandes de réglage. Montants et vitres latérales : formes droites.

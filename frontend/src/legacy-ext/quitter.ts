@@ -15,7 +15,7 @@ function etat(){ var mi = cleMi(); if (!mi || !Q.enVol() || fini()) return null;
 Q.garder = function(k){ var v = etat(); if (!v) return false; try { localStorage.setItem(k || G, JSON.stringify(v)); if ((k || G) === G) oublier(A0); return true; } catch (e) { return false; } };
 Q.nom = function(v){ var m = MISSIONS[v.mi], L = []; try { L = __PS_AERO__.vols(v.ac); L = L.guide.concat(L.free); } catch (e) {} var q = L.find && L.find(function(o){ return o.mi === v.mi; }); return AC[v.ac].name + ', ' + (q ? q.n : m.n); };
 Q.detail = function(v){ return v.mode === 'free' ? 'Vol libre, en l\'état où tu l\'as laissé.' : (v.mode === 'auto' ? 'Vol automatique' : 'Vol guidé') + ', étape ' + v.i + ' sur ' + v.n + (v.t ? ' : ' + v.t : '') + '.'; };
-Q.reinit = function(){ oublier(G); oublier(A0); ['sim-ac', 'sim-mi', 'sim-tm', 'pt-rt-save-v1'].forEach(oublier); };   /* notes, profil, progression et réglages ne sont pas touchés */
+Q.reinit = function(){ Q.mort = 1; oublier(G); oublier(A0); ['sim-ac', 'sim-mi', 'sim-tm', 'pt-rt-save-v1'].forEach(oublier); };   /* notes, profil, progression et réglages ne sont pas touchés */
 Q.reprendre = function(v){ oublier(G); oublier(A0); fermer(); __PS_PONT__.lancer(v.ac, v.mi, v.mode); var n = 0, t = setInterval(function(){ if (++n > 240) return clearInterval(t); try { if (!Q.enVol() || ACK !== v.ac) return;
     if (v.mode === 'free') { clearInterval(t); setTimeout(function(){ Object.assign(S, v.S); Object.assign(AP, v.AP); if (v.simMs) simMs = v.simMs; try { patchUpdate(S.lat, S.lon); } catch (e) {} }, 900); }
     else if (GD.on && GD.steps.length > v.i && window.JUMP) { clearInterval(t); if (v.i > 0) setTimeout(function(){ var b = D.getElementById('brief'); if (b) b.hidden = true; JUMP(v.i, v.mode); }, 1200); } } catch (e) { Q.err = String(e && e.message || e); } }, 250); };
@@ -40,6 +40,8 @@ Q.retour = function(){ var v = Q.garde(); if (!v) return false; boite('Tu voulai
     ['supprimer', 'Le supprimer et réinitialiser', 'Le vol gardé est effacé.', 0, function(){ Q.reinit(); try { parent.postMessage({ type: 'ps-reset' }, '*'); } catch (x) {} }],
     ['autre', 'Choisir un autre vol', 'Ce vol reste gardé.', 0, function(){}]], function(){}); return true; };
 function bandeau(){ var li = D.getElementById('ps-aero'), b = D.getElementById('ps-garde'), v = Q.garde(); if (!li || !v) { if (b) b.remove(); return; } var t = Q.nom(v), d = Q.detail(v); if (b && b.dataset.t === t + d) return; if (b) b.remove(); b = D.createElement('div'); b.id = 'ps-garde'; b.dataset.t = t + d; var s = D.createElement('span'), m = D.createElement('small'), r = D.createElement('button'); s.textContent = 'Vol gardé : ' + t; m.textContent = d; s.appendChild(m); r.type = 'button'; r.textContent = 'Reprendre'; r.onclick = function(){ Q.reprendre(v); }; b.appendChild(s); b.appendChild(r); li.before(b); }
+/* page quittée d'un coup (menu du site, onglet fermé) : on garde le vol à cet instant, sans attendre le prochain passage */
+addEventListener('pagehide', function(){ try { if (!Q.mort && Q.enVol() && !fini()) Q.garder(A0); } catch (e) {} });
 var tour = 0; setInterval(function(){ try { tour++; var m = D.getElementById('menu'), dir = window.__PS_DIRECT__ && __PS_DIRECT__.k;
   if (Q.enVol()) { if (tour % 8 === 0) { if (fini()) oublier(A0); else Q.garder(A0); } }
   else if (m && !m.hidden) { bandeau(); if (!Q.vu && !dir && !D.getElementById('ps-start') && m.classList.contains('ps-parac')) { Q.vu = 1; Q.retour(); } }

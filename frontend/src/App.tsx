@@ -192,6 +192,7 @@ export function App() {
             <a href="#/credits">Crédits et licences</a>
             {user?.admin && <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>}
           </nav>
+          <p>Rendu visuel optimal sur ordinateur. Sur téléphone, certaines fonctions ne sont pas proposées.</p>
           <p>{t('foot')}</p>
         </footer>
       )}

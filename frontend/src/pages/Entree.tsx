@@ -3,6 +3,7 @@
 import { useUser } from '../auth';
 import { Welcome } from './Welcome';
 import { IntroVideo } from '../components/IntroVideo';
+import { Ecran } from '../components/Ecran';
 
 export function Entree() {
   const user = useUser();
@@ -21,6 +22,7 @@ export function Entree() {
           <a className="card" href="#/simulateur/presentation"><b>✈ Simulateur</b><span>Dix appareils, vols guidés étape par étape, mode automatique pour regarder un vol entier, scénarios de pannes et d'urgences, reconstitutions.</span></a>
           <a className="card" href="#/contact"><b>✉ Contact</b><span>Votre espace suggestions : ce qu'il faut améliorer, ajouter ou supprimer.</span></a>
         </div>
+        <Ecran />
         <h2>Un avant-goût</h2>
         <div className="en-grid">
           <a className="card" href="#/demo/cockpit"><b>Le poste de pilotage d'un A320</b><span>Regarde autour de toi et touche les commandes.</span></a>

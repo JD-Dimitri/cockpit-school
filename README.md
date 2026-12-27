@@ -8,6 +8,9 @@ COCKPIT SCHOOL - PLANE SIMULATOR — école de pilotage et simulateur de vol | S
 Version Pro du simulateur [PLANE TRAJECTORIES](https://github.com/JD-Dimitri/plane-trajectories-simulator) : former un élève
 de zéro jusqu'à la licence de pilote, et au-delà. La version gratuite (fichier HTML unique) continue d'exister sans régression.
 
+> **Ordinateur ou téléphone** : le rendu visuel est optimal sur ordinateur. Le site s'adapte au téléphone, où certaines fonctions ne sont pas proposées
+> (fenêtres côte à côte, plafonnier et console ouverts ensemble) et où la 3D est allégée.
+
 ## État : étape 2 (comptes, connexion, PDF)
 
 | Partie | État |
