@@ -98,7 +98,7 @@ setInterval(function(){ try {
   var d = Math.hypot.apply(null, llRel(ANC.userData.lat, ANC.userData.lon)); G.visible = d < 3000;
   /* escalier : sorti au sol, moteurs arrêtés, à moins de 5 kt ; rentré sinon */
   if (!ESC) escalier(); if (ESC.g.parent !== MODEL) MODEL.add(ESC.g);
-  var veut = S.onGround && Math.abs(S.V || 0) < 2.5 && !(S.eng && S.eng.some(Boolean)) ? 1 : 0; ESC.o += (veut - ESC.o) * 0.12; LJ.escalier = +ESC.o.toFixed(2);
+  var veut = S.onGround && Math.abs(S.V || 0) < 2.5 && !(S.eng && S.eng.some(Boolean)) ? 1 : 0; if (!S.onGround) ESC.o = 0; else ESC.o += (veut - ESC.o) * 0.12;   /* 27/12/2026 : en arrivant directement en vol, l'escalier se repliait dehors pendant plusieurs secondes */ LJ.escalier = +ESC.o.toFixed(2);
   ESC.g.visible = ESC.o > 0.02; ESC.piv.rotation.z = (1 - ESC.o) * -1.75;   /* fermé : panneau relevé contre le fuselage */
 } catch (e) { LJ.err = String(e && e.message || e); } }, 60);
 try { renderMenu(); } catch (e) {}

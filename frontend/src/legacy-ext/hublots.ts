@@ -386,7 +386,7 @@ const EXT = String.raw`(function(){
       h.play('Sitting_Idle_Loop', 0); var CB = window.__PS_CAB2__; if (!CB.seatAnchor(h, {s:{x:s.x-s.side*0.55,z:s.z}}, {floor:s.y-1.05})) { HU.drop(h); return; }
       h.obj.userData.seat = p.id; h.obj.userData.nom = p.n; s.par.add(h.obj); cycle(h, now - seed * 6000);
       var bg = new T.Mesh(new T.PlaneGeometry(s.sz * 4.5, s.sz * 3.5), new T.MeshBasicMaterial({ map: LIVE.bgTex, side: T.DoubleSide, color: 0x7d848b }));
-      bg.rotation.y = s.side * Math.PI / 2; bg.position.set(s.x - s.side * 2.6, s.y - 0.1, s.z); s.par.add(bg);
+      bg.rotation.y = s.side * Math.PI / 2; bg.position.set(s.x - s.side * (Math.abs(s.x) < 1.5 ? Math.abs(s.x) : 2.6), s.y - 0.1, s.z);   /* 27/12/2026 : petits fuselages, le fond s'arrête à l'axe (il ressortait de l'autre côté) */ s.par.add(bg);
       s.cm.setMatrixAt(s.j, LIVE.zero); s.cm.instanceMatrix.needsUpdate = true;
       LIVE.on.push({ s: s, h: h, bg: bg }); });
   }

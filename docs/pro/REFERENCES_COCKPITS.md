@@ -17,3 +17,10 @@
 | U-2S | Trois écrans en portrait et un petit écran de secours ; clavier à touches claires en haut à gauche ; volant sur colonne ; verrière boulonnée, rétroviseur | écrans et volant repris dans les vols historiques |
 
 **Image mal nommée** : « Concorde_COCKPIT_03 » montre un quadriréacteur gros-porteur ancien (inscription « Main deck cargo »), très probablement un Boeing 747 classique. Ne pas l'utiliser pour Concorde.
+
+## Parcours historiques (auteur, 27/12/2026)
+
+- 14:10 : **modèles du parcours historique validés par l'auteur** (Wright, Blériot XI, Spirit of St. Louis, Laté 28, Spitfire, DC-3, Concorde, U-2).
+- 14:10 : étape suivante demandée : augmenter leur qualité graphique avec la même méthode que le 777, à partir de **sources publiques** (registre par appareil : adresse, titre, auteur, date, variante, information, fiabilité, licence, pièce concernée). À faire après la flotte moderne.
+- 14:10 : aucun appareil ne doit voler sans personnage aux commandes, quel que soit le parcours.
+- 14:06 : toute correction vaut pour tous les parcours et tous les aéronefs.
