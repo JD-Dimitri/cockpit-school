@@ -52,3 +52,9 @@ Source : page constructeur robinsonheli.com (R44 Raven II / Clipper II), consult
 | Contrôle du simulateur | rayon rotor R44 = 5,0 m dans le moteur (Ø 10,0 m) : cohérent avec 10,06 m à 0,6 % près |
 
 Étapes suivantes : obtenir les documents dimensionnels et des photographies du R44 Raven II (cockpit, console, commandes, portes, patins, rotors) sous licence compatible ; décomposition technique (Aéronef → Systèmes → Équipements → Composants) ; reconstruction.
+
+## Bâtiments
+
+| Bâtiment | Sources | Extérieur | Nuit | Tests | Statut |
+|---|---|---|---|---|---|
+| Porte-avions R91 | `SOURCES_NAVIRE.md` | îlot, pont, coque, mer (27/12/2026) | îlot éclairé, feux de piste | `e2e_rafale3d.py` | VALIDATION VISUELLE EN ATTENTE |
