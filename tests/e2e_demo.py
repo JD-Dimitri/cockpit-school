@@ -38,6 +38,7 @@ def image_3d(pg):
       for (let i = 0; i < px.length; i += 4) { const l = (px[i] + px[i+1] + px[i+2]) / 3; s += l; s2 += l * l; n++; }
       best = Math.max(best, Math.sqrt(s2 / n - (s / n) ** 2)); } catch (e) {} } return best; }""")
 
+# périmètre des fichiers livrés : tests/perimetre_demo.mjs
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'])
     for W, H, tag in ((1366, 800, 'pc'), (390, 844, 'tel')):
@@ -63,7 +64,7 @@ with sync_playwright() as p:
             try: pg.wait_for_function("location.hash === '#/demo'", timeout=8000)
             except Exception: pass
             check(f'{tag} : #/{r} → démonstration', pg.url.endswith('#/demo'), pg.url)
-        for f in ['data/academy.json', 'data/pdf/maths.pdf', 'etudes/LEARJET_ETUDE_PRO.html', 'app.js.map']:
+        for f in ['data/academy.json', 'data/qcm-themes.json', 'data/glossary.json', 'data/pdf/maths.pdf', 'etudes/LEARJET_ETUDE_PRO.html', 'app.js.map']:
             st = pg.request.get(DEMO + f).status
             check(f'{tag} : {f} non publié', st == 404, str(st))
         # vol guidé (visite) puis poste de pilotage

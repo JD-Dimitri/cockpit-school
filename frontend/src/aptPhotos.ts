@@ -7,7 +7,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/JFK_Terminal_7_aerial_view.jpg/960px-JFK_Terminal_7_aerial_view.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:JFK_Terminal_7_aerial_view.jpg",
    "by": "Quintin Soloviev, 16/11/2020",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY 4.0",
    "cap": "Vue aérienne du terminal 7",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/5/5f/JFK_Terminal_7_aerial_view.jpg"
   },
@@ -25,7 +25,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg/960px-Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg",
    "by": "Martin Abegglen (Flickr), 26/06/2010",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY-SA 2.0",
    "cap": "Vue aérienne de l'aéroport",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/c/c9/Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg"
   }
@@ -35,7 +35,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Aerial_view_of_Paris-Orly_Airport_1.jpg/960px-Aerial_view_of_Paris-Orly_Airport_1.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Paris-Orly_Airport_1.jpg",
    "by": "Don-vip, 01/09/2022",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY-SA 4.0",
    "cap": "Vue aérienne au décollage",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Aerial_view_of_Paris-Orly_Airport_1.jpg"
   },
@@ -53,7 +53,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/LaGuardia_Airport.JPG/960px-LaGuardia_Airport.JPG",
    "page": "https://commons.wikimedia.org/wiki/File:LaGuardia_Airport.JPG",
    "by": "Patrick Handrigan, 24/08/2014",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY-SA 4.0",
    "cap": "Vue aérienne de LaGuardia",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/9/9f/LaGuardia_Airport.JPG"
   },
@@ -81,7 +81,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Toussus-le-Noble.jpg/960px-Toussus-le-Noble.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:Toussus-le-Noble.jpg",
    "by": "Ash Crow, 15/06/2014",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY-SA 3.0",
    "cap": "Vue aérienne de Toussus-le-Noble",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/0/05/Toussus-le-Noble.jpg"
   },
@@ -109,7 +109,7 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/JFK_Terminal_7_aerial_view.jpg/960px-JFK_Terminal_7_aerial_view.jpg",
    "page": "https://commons.wikimedia.org/wiki/File:JFK_Terminal_7_aerial_view.jpg",
    "by": "Quintin Soloviev, 16/11/2020",
-   "lic": "licence libre (voir la page du fichier)",
+   "lic": "CC BY 4.0",
    "cap": "Vue aérienne du terminal 7",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/5/5f/JFK_Terminal_7_aerial_view.jpg"
   },
@@ -127,8 +127,8 @@ export const APT_PHOTOS: Record<string, AptPhoto[]> = {
    "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/2012-07-16_BANLandivisiau-Retired-Jets.JPG/960px-2012-07-16_BANLandivisiau-Retired-Jets.JPG",
    "orig": "https://upload.wikimedia.org/wikipedia/commons/0/0e/2012-07-16_BANLandivisiau-Retired-Jets.JPG",
    "page": "https://commons.wikimedia.org/wiki/File:2012-07-16_BANLandivisiau-Retired-Jets.JPG",
-   "by": "auteur indiqué sur la page du fichier, 16/07/2012",
-   "lic": "licence libre (voir la page du fichier)",
+   "by": "Redfive, 16/07/2012",
+   "lic": "CC BY-SA 3.0",
    "cap": "BAN Landivisiau : avions retirés du service exposés sur la base"
   }
  ]

@@ -46,6 +46,10 @@ jobs:
         run: node tests/documentaire.mjs && node tests/communications.mjs
       - name: Ateliers en grand (étapes, pièces, moteurs, trains, calcul du souffle)
         run: node tests/ateliers_donnees.mjs
+      - name: Crédits et licences (aucune ressource externe oubliée)
+        run: node tests/credits.mjs && python3 tools/credits.py --verifier
+      - name: Démonstration publique (aucun contenu réservé livré)
+        run: (cd frontend && node build.mjs --demo) && node tests/perimetre_demo.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install playwright==1.* pypdf==6.* pillow && python -m playwright install --with-deps chromium

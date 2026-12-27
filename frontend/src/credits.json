@@ -1,0 +1,984 @@
+{
+ "releve": "2026-12-27",
+ "ressources": [
+  {
+   "cat": "3d",
+   "nom": "BodyParts3D",
+   "auteur": "The Database Center for Life Science (Japon)",
+   "source": "https://dbarchive.biosciencedbc.jp/en/bodyparts3d/",
+   "licence": "CC BY 4.0",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Futurs modèles d'anatomie du cours « Le pilote et l'anatomie humaine »",
+   "commercial": "ok",
+   "condition": "Crédit exact à garder : « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International ». Signaler nos modifications.",
+   "ref": [],
+   "etat": "prepa"
+  },
+  {
+   "cat": "3d",
+   "nom": "Universal Base Characters, cheveux et barbe",
+   "auteur": "Quaternius",
+   "source": "https://quaternius.com",
+   "licence": "CC0 1.0",
+   "lien": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+   "usage": "Corps et visages des pilotes, équipages et passagers",
+   "commercial": "ok",
+   "condition": "Aucune ; le crédit est donné par choix.",
+   "ref": [
+    "frontend/assets/r3di/ubc_",
+    "frontend/assets/r3di/hair_",
+    "frontend/assets/avatars/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "3d",
+   "nom": "Universal Animation Library 1 et 2",
+   "auteur": "Quaternius",
+   "source": "https://quaternius.com",
+   "licence": "CC0 1.0",
+   "lien": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+   "usage": "Marche, assise et gestes des personnages",
+   "commercial": "ok",
+   "condition": "Aucune ; le crédit est donné par choix.",
+   "ref": [
+    "frontend/assets/r3di/anim_"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "3d",
+   "nom": "Postes de pilotage (Airbus, Boeing, Collins)",
+   "auteur": "COCKPIT SCHOOL",
+   "source": "",
+   "licence": "Création du projet",
+   "lien": "",
+   "usage": "Auvent et panneaux des postes",
+   "commercial": "ok",
+   "condition": "Dessinés pour le projet, sans fichier d'un constructeur.",
+   "ref": [
+    "frontend/assets/modeles/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "cartes",
+   "nom": "OpenStreetMap (données)",
+   "auteur": "Contributeurs OpenStreetMap",
+   "source": "https://www.openstreetmap.org/copyright",
+   "licence": "ODbL 1.0",
+   "lien": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "usage": "Aérogares, hangars et bâtiments des aéroports",
+   "commercial": "cond",
+   "condition": "Mention « © contributeurs OpenStreetMap » visible. Notre fichier dérivé (aeroports.json) doit rester disponible sous ODbL.",
+   "ref": [
+    "frontend/assets/osm/",
+    "host:www.openstreetmap.org"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "cartes",
+   "nom": "OpenStreetMap (serveur d'images)",
+   "auteur": "OpenStreetMap Foundation",
+   "source": "https://operations.osmfoundation.org/policies/tiles/",
+   "licence": "Règles d'usage du serveur",
+   "lien": "https://operations.osmfoundation.org/policies/tiles/",
+   "usage": "Fond « Plan » de la carte de vol",
+   "commercial": "cond",
+   "condition": "Service donné sans garantie et coupé en cas d'usage important : prendre un fournisseur ou nos propres images avant une mise en ligne commerciale.",
+   "ref": [
+    "host:tile.openstreetmap.org"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "OpenFreeMap et OpenMapTiles",
+   "auteur": "OpenFreeMap, OpenMapTiles, contributeurs OpenStreetMap",
+   "source": "https://openfreemap.org",
+   "licence": "ODbL (données), mention OpenMapTiles",
+   "lien": "https://opendatacommons.org/licenses/odbl/1-0/",
+   "usage": "Bâtiments hors de France",
+   "commercial": "cond",
+   "condition": "Mentions OpenFreeMap, OpenMapTiles et OpenStreetMap visibles.",
+   "ref": [
+    "host:tiles.openfreemap.org"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Orthophotographies et BD TOPO",
+   "auteur": "IGN (France)",
+   "source": "https://geoservices.ign.fr",
+   "licence": "Licence Ouverte 2.0",
+   "lien": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+   "usage": "Photos aériennes et bâtiments en France",
+   "commercial": "ok",
+   "condition": "Citer l'IGN et la date.",
+   "ref": [
+    "host:data.geopf.fr",
+    "host:geoservices.ign.fr"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "EOxCloudless (Sentinel-2) 2016",
+   "auteur": "EOX IT Services GmbH",
+   "source": "https://cloudless.eox.at",
+   "licence": "CC BY 4.0 (année 2016 seulement)",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Vue satellite du monde",
+   "commercial": "ok",
+   "condition": "Garder l'année 2016 : les années 2018 et suivantes sont réservées à un usage non commercial, sauf licence payante. Mention : « EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017) ».",
+   "ref": [
+    "host:tiles.maps.eox.at",
+    "host:s2maps.eu"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "The National Map",
+   "auteur": "USGS (États-Unis)",
+   "source": "https://www.usgs.gov/programs/national-geospatial-program/national-map",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Photos aériennes des États-Unis",
+   "commercial": "ok",
+   "condition": "Citer l'USGS.",
+   "ref": [
+    "host:basemap.nationalmap.gov"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "SWISSIMAGE",
+   "auteur": "swisstopo (Suisse)",
+   "source": "https://www.swisstopo.admin.ch",
+   "licence": "Données ouvertes fédérales, à relire",
+   "lien": "",
+   "usage": "Photos aériennes de la Suisse",
+   "commercial": "verif",
+   "condition": "Mention « © swisstopo ». Conditions à relire à la source avant une exploitation commerciale.",
+   "ref": [
+    "host:wmts.geo.admin.ch"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "basemap.at Orthofoto",
+   "auteur": "basemap.at (Autriche)",
+   "source": "https://basemap.at",
+   "licence": "CC BY 4.0",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Photos aériennes de l'Autriche",
+   "commercial": "ok",
+   "condition": "Mention « Datenquelle : basemap.at ».",
+   "ref": [
+    "host:mapsneu.wien.gv.at"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Luchtfoto",
+   "auteur": "Beeldmateriaal.nl, PDOK (Pays-Bas)",
+   "source": "https://www.pdok.nl",
+   "licence": "CC BY 4.0",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Photos aériennes des Pays-Bas",
+   "commercial": "ok",
+   "condition": "Mention « © Beeldmateriaal.nl / PDOK ».",
+   "ref": [
+    "host:service.pdok.nl"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "PNOA",
+   "auteur": "Instituto Geográfico Nacional (Espagne)",
+   "source": "https://pnoa.ign.es",
+   "licence": "CC BY 4.0",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Photos aériennes de l'Espagne",
+   "commercial": "ok",
+   "condition": "Mention « PNOA cedido por © Instituto Geográfico Nacional de España ».",
+   "ref": [
+    "host:www.ign.es"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "GSI Tiles",
+   "auteur": "Geospatial Information Authority of Japan",
+   "source": "https://maps.gsi.go.jp/development/ichiran.html",
+   "licence": "Conditions du GSI, à relire",
+   "lien": "",
+   "usage": "Photos aériennes du Japon",
+   "commercial": "verif",
+   "condition": "Mention « 地理院タイル ». Conditions à relire à la source avant une exploitation commerciale.",
+   "ref": [
+    "host:cyberjapandata.gsi.go.jp"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Terrain Tiles",
+   "auteur": "Mapzen, Tilezen ; SRTM, GMTED2010, ETOPO1 et autres organismes",
+   "source": "https://registry.opendata.aws/terrain-tiles/",
+   "licence": "Données ouvertes, crédits par organisme",
+   "lien": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+   "usage": "Relief régional",
+   "commercial": "cond",
+   "condition": "Garder le lien vers la liste complète des organismes.",
+   "ref": [
+    "host:elevation-tiles-prod.s3.amazonaws.com",
+    "host:registry.opendata.aws"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "cartes",
+   "nom": "ETOPO1, grille à 10 minutes",
+   "auteur": "NOAA ; mise en forme Fatiando a Terra",
+   "source": "https://doi.org/10.5281/zenodo.5882203",
+   "licence": "Domaine public (NOAA), CC BY 4.0 (grille)",
+   "lien": "https://creativecommons.org/licenses/by/4.0/deed.fr",
+   "usage": "Relief du monde embarqué",
+   "commercial": "ok",
+   "condition": "Citer la NOAA et Fatiando a Terra.",
+   "ref": [
+    "frontend/assets/relief/monde-10min"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Blue Marble",
+   "auteur": "NASA, Visible Earth",
+   "source": "https://visibleearth.nasa.gov",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Couleur du sol du globe",
+   "commercial": "ok",
+   "condition": "Citer la NASA ; ne pas laisser croire qu'elle soutient le projet.",
+   "ref": [
+    "frontend/assets/relief/sol-4096"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Natural Earth",
+   "auteur": "Natural Earth",
+   "source": "https://www.naturalearthdata.com",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Mers, côtes et textures du globe",
+   "commercial": "ok",
+   "condition": "Aucune ; le crédit est donné par choix.",
+   "ref": [
+    "legacy/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "cartes",
+   "nom": "Réseaux de roulage de New York-JFK et Paris-CDG",
+   "auteur": "Contributeurs FlightGear (dépôt mherweg/Airports)",
+   "source": "https://github.com/mherweg/Airports",
+   "licence": "GPL",
+   "lien": "https://www.gnu.org/licenses/gpl-3.0.fr.html",
+   "usage": "Voies de circulation au sol, dans le moteur d'origine",
+   "commercial": "cond",
+   "condition": "POINT À RÉGLER. La GPL permet la vente, mais elle peut obliger à publier le code distribué avec ces données. À remplacer par un relevé OpenStreetMap avant une exploitation commerciale en code fermé.",
+   "ref": [
+    "legacy/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "OurAirports",
+   "auteur": "OurAirports",
+   "source": "https://ourairports.com/data/",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Pistes et aérodromes",
+   "commercial": "ok",
+   "condition": "Aucune ; le crédit est donné par choix.",
+   "ref": [
+    "data/airports"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Accidents et incidents",
+   "auteur": "NTSB (États-Unis)",
+   "source": "https://www.ntsb.gov",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Base des accidents du cours d'histoire",
+   "commercial": "ok",
+   "condition": "Citer le NTSB. Aucun nom de personne n'est publié.",
+   "ref": [
+    "data/accidents-",
+    "data/accidentologie/",
+    "host:www.ntsb.gov"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Wikidata",
+   "auteur": "Contributeurs Wikidata",
+   "source": "https://www.wikidata.org",
+   "licence": "CC0 1.0",
+   "lien": "https://creativecommons.org/publicdomain/zero/1.0/deed.fr",
+   "usage": "Accidents dans le monde",
+   "commercial": "ok",
+   "condition": "Aucune.",
+   "ref": [
+    "data/accidents-",
+    "host:www.wikidata.org"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Lessons Learned from Civil Aviation Accidents",
+   "auteur": "FAA (États-Unis)",
+   "source": "https://www.faa.gov/lessons_learned",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Fiches « Histoire de la sécurité aérienne »",
+   "commercial": "ok",
+   "condition": "Citer la FAA. Synthèses rédigées pour le projet.",
+   "ref": [
+    "data/history/",
+    "host:www.faa.gov",
+    "host:drs.faa.gov"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Météo réelle (METAR, TAF)",
+   "auteur": "NOAA, Aviation Weather Center",
+   "source": "https://aviationweather.gov",
+   "licence": "Domaine public",
+   "lien": "",
+   "usage": "Météo des aéroports",
+   "commercial": "ok",
+   "condition": "Citer la NOAA.",
+   "ref": [
+    "host:aviationweather.gov"
+   ],
+   "etat": "ligne"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Trafic réel OpenSky",
+   "auteur": "OpenSky Network",
+   "source": "https://opensky-network.org",
+   "licence": "Usage non commercial",
+   "lien": "https://opensky-network.org/about/terms-of-use",
+   "usage": "Page « Trafic » : source coupée par défaut",
+   "commercial": "non",
+   "condition": "Garder coupé, ou demander un accord écrit à OpenSky.",
+   "ref": [
+    "host:opensky-network.org"
+   ],
+   "etat": "coupe"
+  },
+  {
+   "cat": "donnees",
+   "nom": "Trafic réel Flightradar24 (API)",
+   "auteur": "Flightradar24 AB",
+   "source": "https://fr24api.flightradar24.com",
+   "licence": "Abonnement payant",
+   "lien": "https://www.flightradar24.com/terms-and-conditions",
+   "usage": "Page « Trafic » : source coupée par défaut",
+   "commercial": "non",
+   "condition": "Garder coupé, sauf abonnement qui autorise l'affichage public.",
+   "ref": [
+    "host:fr24api.flightradar24.com"
+   ],
+   "etat": "coupe"
+  },
+  {
+   "cat": "images",
+   "nom": "Capture Flightradar24",
+   "auteur": "Flightradar24 AB",
+   "source": "https://www.flightradar24.com",
+   "licence": "Aucune autorisation retrouvée",
+   "lien": "https://www.flightradar24.com/terms-and-conditions",
+   "usage": "Fond de carte facultatif de l'étude Learjet N722BD",
+   "commercial": "non",
+   "condition": "POINT À RÉGLER. À retirer de l'étude, ou à autoriser par écrit. Le fond Natural Earth, déjà présent, la remplace.",
+   "ref": [
+    "frontend/etudes/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
+   "nom": "Illustrations des neuf appareils",
+   "auteur": "Fournies par l'auteur, créées avec app.atlas.design",
+   "source": "https://app.atlas.design",
+   "licence": "Conditions du service à vérifier",
+   "lien": "",
+   "usage": "Vignettes et fiches des appareils",
+   "commercial": "verif",
+   "condition": "Vérifier que le compte utilisé autorise la vente. Des logos de constructeurs déformés sont visibles : images à refaire sans logo.",
+   "ref": [
+    "frontend/assets/appareils/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
+   "nom": "Vidéos d'accueil (français, anglais, arabe)",
+   "auteur": "Fournies par l'auteur",
+   "source": "",
+   "licence": "Outil de création à confirmer",
+   "lien": "",
+   "usage": "Page d'accueil",
+   "commercial": "verif",
+   "condition": "Une petite étoile est visible en bas à droite : confirmer l'outil utilisé et ses droits de vente.",
+   "ref": [
+    "frontend/media/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
+   "nom": "Illustration « Micro-rafale »",
+   "auteur": "Fournie par l'auteur",
+   "source": "",
+   "licence": "Outil de création à confirmer",
+   "lien": "",
+   "usage": "Fiche sur le cisaillement de vent",
+   "commercial": "verif",
+   "condition": "Confirmer l'outil utilisé et ses droits de vente.",
+   "ref": [
+    "frontend/assets/incidents/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
+   "nom": "Nuages, salle de préparation, schémas, drapeaux",
+   "auteur": "COCKPIT SCHOOL",
+   "source": "",
+   "licence": "Créations du projet",
+   "lien": "",
+   "usage": "Cours et simulateur",
+   "commercial": "ok",
+   "condition": "Les drapeaux suivent les textes officiels de chaque pays ; ce ne sont pas des fichiers copiés.",
+   "ref": [
+    "frontend/assets/nuages/",
+    "frontend/assets/salle_preparation.jpg",
+    "frontend/assets/flags/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "three.js r128 (avec GLTFLoader, SkeletonUtils)",
+   "auteur": "Auteurs de three.js",
+   "source": "https://threejs.org",
+   "licence": "MIT",
+   "lien": "https://github.com/mrdoob/three.js/blob/dev/LICENSE",
+   "usage": "Affichage 3D",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence.",
+   "ref": [
+    "npm:three",
+    "npm:@types/three",
+    "frontend/src/vendor/GLTFLoader",
+    "frontend/src/vendor/SkeletonUtils",
+    "host:cdnjs.cloudflare.com",
+    "host:cdn.jsdelivr.net"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "React",
+   "auteur": "Meta et contributeurs",
+   "source": "https://react.dev",
+   "licence": "MIT",
+   "lien": "https://github.com/facebook/react/blob/main/LICENSE",
+   "usage": "Interface du site",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence.",
+   "ref": [
+    "npm:react",
+    "npm:react-dom",
+    "npm:@types/react",
+    "npm:@types/react-dom"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "Leaflet",
+   "auteur": "Volodymyr Agafonkin et contributeurs",
+   "source": "https://leafletjs.com",
+   "licence": "BSD 2 clauses",
+   "lien": "https://github.com/Leaflet/Leaflet/blob/main/LICENSE",
+   "usage": "Carte de vol",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence.",
+   "ref": [
+    "npm:leaflet",
+    "frontend/src/vendor/leaflet",
+    "frontend/src/vendor/LEAFLET",
+    "host:leafletjs.com"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "PDF.js",
+   "auteur": "Mozilla et contributeurs",
+   "source": "https://mozilla.github.io/pdf.js/",
+   "licence": "Apache 2.0",
+   "lien": "https://www.apache.org/licenses/LICENSE-2.0",
+   "usage": "Lecteur des cours en PDF",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence et les mentions.",
+   "ref": [
+    "npm:pdfjs-dist"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "face-api",
+   "auteur": "Vincent Mühler, Vladimir Mandic",
+   "source": "https://github.com/vladmandic/face-api",
+   "licence": "MIT",
+   "lien": "https://github.com/vladmandic/face-api/blob/master/LICENSE",
+   "usage": "Avatar de l'élève : repérage du visage, sur l'appareil seulement",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence. La photo n'est jamais envoyée.",
+   "ref": [
+    "npm:@vladmandic/face-api"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "DOMPurify",
+   "auteur": "Cure53 et contributeurs",
+   "source": "https://github.com/cure53/DOMPurify",
+   "licence": "Apache 2.0 ou MPL 2.0",
+   "lien": "https://github.com/cure53/DOMPurify/blob/main/LICENSE",
+   "usage": "Protection des pages de cours",
+   "commercial": "ok",
+   "condition": "Garder le texte de la licence.",
+   "ref": [
+    "npm:dompurify"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "esbuild et TypeScript",
+   "auteur": "Evan Wallace ; Microsoft",
+   "source": "https://esbuild.github.io",
+   "licence": "MIT ; Apache 2.0",
+   "lien": "",
+   "usage": "Fabrication du site (non distribués)",
+   "commercial": "ok",
+   "condition": "Outils de travail, absents du site.",
+   "ref": [
+    "npm:esbuild",
+    "npm:typescript"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "Symfony, Doctrine, Twig, SymfonyCasts",
+   "auteur": "Fabien Potencier, projet Doctrine et contributeurs",
+   "source": "https://symfony.com",
+   "licence": "MIT et BSD 3 clauses",
+   "lien": "https://symfony.com/license",
+   "usage": "Serveur, comptes, base de données",
+   "commercial": "ok",
+   "condition": "Garder les textes de licence dans le serveur.",
+   "ref": [
+    "php:symfony/",
+    "php:doctrine/",
+    "php:twig/",
+    "php:symfonycasts/",
+    "php:phpunit/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "Dompdf",
+   "auteur": "Auteurs de Dompdf",
+   "source": "https://github.com/dompdf/dompdf",
+   "licence": "LGPL 2.1",
+   "lien": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+   "usage": "Création des PDF sur le serveur",
+   "commercial": "ok",
+   "condition": "Bibliothèque utilisée sans modification.",
+   "ref": [
+    "php:dompdf/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "Compteur de vitesse",
+   "auteur": "COCKPIT SCHOOL, projet speedometer",
+   "source": "",
+   "licence": "Création du projet",
+   "lien": "",
+   "usage": "Compteur du poste de pilotage",
+   "commercial": "ok",
+   "condition": "",
+   "ref": [
+    "frontend/src/vendor/speedometer"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "code",
+   "nom": "Polices Inter, Barlow Condensed, JetBrains Mono",
+   "auteur": "The Inter Project Authors, Jeremy Tribby, JetBrains",
+   "source": "https://fonts.google.com",
+   "licence": "SIL Open Font License 1.1",
+   "lien": "https://openfontlicense.org",
+   "usage": "Textes du site",
+   "commercial": "ok",
+   "condition": "Servies par Google aujourd'hui : l'adresse du visiteur lui est transmise. À héberger nous-mêmes avant la mise en ligne.",
+   "ref": [
+    "host:fonts.googleapis.com",
+    "host:fonts.gstatic.com"
+   ],
+   "etat": "ligne"
+  }
+ ],
+ "photos": [
+  {
+   "titre": "100th MXS Airman innovates leak detection technology (6098703)",
+   "page": "https://commons.wikimedia.org/wiki/File:100th_MXS_Airman_innovates_leak_detection_technology_(6098703).jpg",
+   "auteur": "U.S. Air Force photo by Airman 1st Class Joseph Barron",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "100th MXS Airman innovates leak detection technology (6098711)",
+   "page": "https://commons.wikimedia.org/wiki/File:100th_MXS_Airman_innovates_leak_detection_technology_(6098711).jpg",
+   "auteur": "U.S. Air Force photo by Airman 1st Class Joseph Barron",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "13-08-06-Cockpit-d-alpa-a330-200",
+   "page": "https://commons.wikimedia.org/wiki/File:13-08-06-Cockpit-d-alpa-a330-200.jpg",
+   "auteur": "Ralf Roletschek",
+   "licence": "CC BY 3.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "2008 wing deicing 01",
+   "page": "https://commons.wikimedia.org/wiki/File:2008_wing_deicing_01.jpg",
+   "auteur": "Nicholas Hartmann",
+   "licence": "CC BY-SA 4.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "2012-07-16 BANLandivisiau-Retired-Jets",
+   "page": "https://commons.wikimedia.org/wiki/File:2012-07-16_BANLandivisiau-Retired-Jets.JPG",
+   "auteur": "Redfive",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "A350-900 full flight simulator cockpit VHHH",
+   "page": "https://commons.wikimedia.org/wiki/File:A350-900_full_flight_simulator_cockpit_VHHH.jpg",
+   "auteur": "Ilari Kousa",
+   "licence": "CC BY-SA 4.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Aerial view of Paris-Charles de Gaulle airport",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Paris-Charles_de_Gaulle_airport.jpg",
+   "auteur": "Martin Abegglen (Flickr)",
+   "licence": "CC BY-SA 2.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Aerial view of Paris-Orly Airport 1",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Paris-Orly_Airport_1.jpg",
+   "auteur": "Don-vip",
+   "licence": "CC BY-SA 4.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Airbus A320 Simulated Cockpit - www.joyofmuseums.com - National Air and Space Museum",
+   "page": "https://commons.wikimedia.org/wiki/File:Airbus_A320_Simulated_Cockpit_-_www.joyofmuseums.com_-_National_Air_and_Space_Museum.jpg",
+   "auteur": "Joyofmuseums",
+   "licence": "CC BY-SA 4.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Aérogare Ouest Orly",
+   "page": "https://commons.wikimedia.org/wiki/File:Aérogare_Ouest_Orly.JPG",
+   "auteur": "PierreAeroport (Wikipédia)",
+   "licence": "domaine public",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Aéroport de La Réunion-Roland-Garros 01",
+   "page": "https://commons.wikimedia.org/wiki/File:Aéroport_de_La_Réunion-Roland-Garros_01.jpg",
+   "auteur": "Rémih",
+   "licence": "à confirmer sur la page du fichier",
+   "ou": "fiches des aéroports",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Boeing 777-200ER cockpit",
+   "page": "https://commons.wikimedia.org/wiki/File:Boeing_777-200ER_cockpit.jpg",
+   "auteur": "Bill Abbott",
+   "licence": "CC BY-SA 2.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Cessna 172 D-EDRN cockpit",
+   "page": "https://commons.wikimedia.org/wiki/File:Cessna_172_D-EDRN_cockpit.jpg",
+   "auteur": "Jacek Rużyczka",
+   "licence": "CC BY-SA 4.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Cessna T-41 Mescalero (51674476003)",
+   "page": "https://commons.wikimedia.org/wiki/File:Cessna_T-41_Mescalero_(51674476003).jpg",
+   "auteur": "Eric Friedebach",
+   "licence": "CC BY 2.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Cockpit of DART Learjet 60 (UR-NAC)",
+   "page": "https://commons.wikimedia.org/wiki/File:Cockpit_of_DART_Learjet_60_(UR-NAC).jpg",
+   "auteur": "Oleg Belyakov",
+   "licence": "CC BY-SA 3.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Dassault Rafale M of Flottille 17F lands aboard USS George H.W. Bush (CVN-77) in the Atlantic Ocean on 10 May 2018 (180510-N-UV609-0540)",
+   "page": "https://commons.wikimedia.org/wiki/File:Dassault_Rafale_M_of_Flottille_17F_lands_aboard_USS_George_H.W._Bush_(CVN-77)_in_the_Atlantic_Ocean_on_10_May_2018_(180510-N-UV609-0540).JPG",
+   "auteur": "U.S. Navy / David Mora",
+   "licence": "domaine public",
+   "ou": "fiche du Rafale M",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Downtown Manhattan Heliport 2011-08-29",
+   "page": "https://commons.wikimedia.org/wiki/File:Downtown_Manhattan_Heliport_2011-08-29.JPG",
+   "auteur": "© Michael Pätzold",
+   "licence": "attribution obligatoire (texte exact à confirmer)",
+   "ou": "fiches des aéroports",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "F-15 Tail Hook",
+   "page": "https://commons.wikimedia.org/wiki/File:F-15_Tail_Hook.jpg",
+   "auteur": "Camera Operator: SSGT DAWN M. BOLEN, USAF",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "F-HGRU Airbus H125 helicopter cockpit Ardèche Fev 2024",
+   "page": "https://commons.wikimedia.org/wiki/File:F-HGRU_Airbus_H125_helicopter_cockpit_Ardèche_Fev_2024.jpg",
+   "auteur": "Kakoula10",
+   "licence": "CC BY-SA 4.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "ILA-Pitotrohr",
+   "page": "https://commons.wikimedia.org/wiki/File:ILA-Pitotrohr.jpg",
+   "auteur": "Kolossos",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Ice on an aircraft wing",
+   "page": "https://commons.wikimedia.org/wiki/File:Ice_on_an_aircraft_wing.jpg",
+   "auteur": "Cory W. Watts",
+   "licence": "CC BY-SA 2.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "JFK Airport - USGS 8 April 1994",
+   "page": "https://commons.wikimedia.org/wiki/File:JFK_Airport_-_USGS_8_April_1994.jpg",
+   "auteur": "USGS",
+   "licence": "domaine public",
+   "ou": "fiches des aéroports",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "JFK Terminal 7 aerial view",
+   "page": "https://commons.wikimedia.org/wiki/File:JFK_Terminal_7_aerial_view.jpg",
+   "auteur": "Quintin Soloviev",
+   "licence": "CC BY 4.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "JT8D Engine after Bird Strike",
+   "page": "https://commons.wikimedia.org/wiki/File:JT8D_Engine_after_Bird_Strike.jpg",
+   "auteur": "Plenumchamber",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "LaGuardia Airport (31059535714)",
+   "page": "https://commons.wikimedia.org/wiki/File:LaGuardia_Airport_(31059535714).jpg",
+   "auteur": "redlegsfan21 (Flickr)",
+   "licence": "CC BY-SA 2.0",
+   "ou": "fiches des aéroports",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "LaGuardia Airport",
+   "page": "https://commons.wikimedia.org/wiki/File:LaGuardia_Airport.JPG",
+   "auteur": "Patrick Handrigan",
+   "licence": "CC BY-SA 4.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Pitts Special propeller strike on fire extinguisher",
+   "page": "https://commons.wikimedia.org/wiki/File:Pitts_Special_propeller_strike_on_fire_extinguisher.jpg",
+   "auteur": "GloriaHiller",
+   "licence": "CC BY-SA 4.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Robinson R44 cockpit",
+   "page": "https://commons.wikimedia.org/wiki/File:Robinson_R44_cockpit.JPG",
+   "auteur": "Dtom",
+   "licence": "CC BY 3.0",
+   "ou": "cours « Présentation générale de l'aéronef »",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Static discharger with plastic guards",
+   "page": "https://commons.wikimedia.org/wiki/File:Static_discharger_with_plastic_guards.jpg",
+   "auteur": "CoolGuy on en.wikipedia",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "T-45 C Arresting Hook Close Up (4600970468)",
+   "page": "https://commons.wikimedia.org/wiki/File:T-45_C_Arresting_Hook_Close_Up_(4600970468).jpg",
+   "auteur": "Ōmono from Tuscaloosa, USA",
+   "licence": "CC BY 2.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "TACA 110 hail damage",
+   "page": "https://commons.wikimedia.org/wiki/File:TACA_110_hail_damage.jpg",
+   "auteur": "NTSB",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Toussus-le-Noble Aérodrome",
+   "page": "https://commons.wikimedia.org/wiki/File:Toussus-le-Noble_Aérodrome.jpg",
+   "auteur": "Henry Salomé",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "Toussus-le-Noble",
+   "page": "https://commons.wikimedia.org/wiki/File:Toussus-le-Noble.jpg",
+   "auteur": "Ash Crow",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches des aéroports",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "U.S. Air Force OA-1K Skyraider II and pilot at Hurlburt Field (250128-F-LD209-1132)",
+   "page": "https://commons.wikimedia.org/wiki/File:U.S._Air_Force_OA-1K_Skyraider_II_and_pilot_at_Hurlburt_Field_(250128-F-LD209-1132).jpg",
+   "auteur": "U.S. Air Force/Staff Sgt. Natalie Fiorilli",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur, parcours documentaire",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "US Navy 010816-N-0295M-003 An arresting wire falls away from an S-3B Viking's tail hook as it stops after landing aboard the aircraft carrier USS Constellation (CV 64)",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_010816-N-0295M-003_An_arresting_wire_falls_away_from_an_S-3B_Viking's_tail_hook_as_it_stops_after_landing_aboard_the_aircraft_carrier_USS_Constellation_(CV_64).jpg",
+   "auteur": "U.S. Navy photo by Photographer's Mate Airman Daniel J. McLain.",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "US Navy 021230-N-0382O-002 borescoping a jet engine",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_021230-N-0382O-002_borescoping_a_jet_engine.jpg",
+   "auteur": "U.S. Navy photo by Photographer's Mate Airman Justin S. Osborne.",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "page du fichier"
+  },
+  {
+   "titre": "US Navy 100622-N-6362C-017 Cpl. Nicolas Davis uses a borescope to look for foreign object debris in the engine of an F-A-18C Hornet",
+   "page": "https://commons.wikimedia.org/wiki/File:US_Navy_100622-N-6362C-017_Cpl._Nicolas_Davis_uses_a_borescope_to_look_for_foreign_object_debris_in_the_engine_of_an_F-A-18C_Hornet.jpg",
+   "auteur": "U.S. Navy photo by Mass Communication Specialist 3rd Class Nina Hughes",
+   "licence": "domaine public",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  },
+  {
+   "titre": "Winglet Airbus A319-132",
+   "page": "https://commons.wikimedia.org/wiki/File:Winglet_Airbus_A319-132.jpg",
+   "auteur": "Till Niermann",
+   "licence": "CC BY-SA 3.0",
+   "ou": "fiches d'inspection du simulateur",
+   "controle": "relevé du projet"
+  }
+ ]
+}

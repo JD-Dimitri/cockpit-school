@@ -297,6 +297,39 @@
    "partiel": false,
    "code": "const { data: idx } = useData<DataIndex>('index');"
   },
+  "cr_import": {
+   "titre": "Lire le registre des licences",
+   "fichier": "frontend/src/pages/Credits.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 3,
+   "a": 3,
+   "fonction": "module Credits.tsx",
+   "role": "Un seul fichier JSON sert à la page, au document et au test.",
+   "partiel": false,
+   "code": "import D from '../credits.json';"
+  },
+  "cr_liste": {
+   "titre": "Une fiche par ressource",
+   "fichier": "frontend/src/pages/Credits.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 23,
+   "a": 25,
+   "fonction": "Credits",
+   "role": "filter() garde les ressources de la rubrique, map() en fait des fiches.",
+   "partiel": false,
+   "code": "{D.ressources.filter((r) => r.cat === k).map((r) => (\n            <div className=\"cr-r\" key={r.nom}>\n              <h3><L href={r.source}>{r.nom}</L></h3>"
+  },
+  "cr_route": {
+   "titre": "Ouvrir la page",
+   "fichier": "frontend/src/App.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 28,
+   "a": 28,
+   "fonction": "App",
+   "role": "La page n'est téléchargée que lorsqu'on l'ouvre.",
+   "partiel": false,
+   "code": "const Credits = paresse(() => import('./pages/Credits'), 'Credits');"
+  },
   "h_meta": {
    "titre": "Afficher la date des données",
    "fichier": "frontend/src/pages/Home.tsx",
@@ -3938,6 +3971,58 @@
      "bloc": "h_meta",
      "quoi": "nouvel état : idx",
      "texte": "Les données sont là : la date s'affiche.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "credits",
+   "famille": "page",
+   "titre": "Crédits et licences",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "liste",
+   "avant": "Pied de page",
+   "apres": "Auteur · licence · conditions",
+   "adresses": [
+    "credits"
+   ],
+   "modules": [],
+   "intro": "Remercier les auteurs et respecter leurs licences, sans rien oublier.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "cr_route",
+     "quoi": "un clic sur « Crédits et licences »",
+     "texte": "Le pied de page mène à cette page, sans compte.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "D",
+     "bloc": "cr_import",
+     "quoi": "le registre demandé",
+     "texte": "Toutes les ressources sont dans un seul fichier.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "cr_liste",
+     "quoi": "la liste des ressources",
+     "texte": "La liste est triée par rubrique.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "cr_liste",
+     "quoi": "les fiches",
+     "texte": "Un test refuse toute ressource qui manquerait dans ce registre.",
      "preuve": null
     }
    ]

@@ -25,6 +25,7 @@ const Traffic = paresse(() => import('./pages/Traffic'), 'Traffic');
 const Parcours = paresse(() => import('./pages/Parcours'), 'Parcours');
 const Admin = paresse(() => import('./pages/Admin'), 'Admin');
 const Demo = paresse(() => import('./pages/Demo'), 'Demo');
+const Credits = paresse(() => import('./pages/Credits'), 'Credits');
 const Profil = paresse(() => import('./pages/Profil'), 'Profil');
 
 const ROUTES = [
@@ -37,7 +38,7 @@ const ROUTES = [
 
 /** Pages ouvertes sans compte (F41) : accueil public et pages du compte. Tout le reste demande une connexion. */
 // 'demo' : démonstration publique sans compte (GO_PUBLIC_DEMO, 23/12/2026) — seules ses propres vues y sont ouvertes
-const PUBLIC = new Set(['', 'demo', 'contact', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
+const PUBLIC = new Set(['', 'demo', 'contact', 'credits', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
 
 /** Pages hors menu principal. */
 const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
@@ -57,6 +58,8 @@ const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   // ancien accueil (cartes Simulateur, Cours, Aéroports) : gardé à son adresse
   demo: (p) => <Demo vue={p[0]} />,
   accueil: () => <Home />,
+  // crédits et licences : page publique, aussi dans la démonstration (obligation des licences)
+  credits: () => <Credits />,
   // anciennes adresses de la documentation (avant le 24/12/2026) : renvoyées vers Admin → Documentation
   developpeur: (p) => <Renvoi vers={'#/admin/documentation' + (p[0] === 'cours' ? '/cours' : '')} />,
   profil: () => <div className="wrap"><Profil /></div>,
@@ -94,7 +97,7 @@ export function App() {
   const user = useUser();
   // Build de démonstration publique : seule la démonstration est servie (pas d'API ni de compte dans ce build)
   const demoBuild = process.env.PS_DEMO_BUILD === '1';
-  useEffect(() => { if (demoBuild && head !== 'demo') location.replace('#/demo'); }, [demoBuild, head]);
+  useEffect(() => { if (demoBuild && head !== 'demo' && head !== 'credits') location.replace('#/demo'); }, [demoBuild, head]);
   const open = PUBLIC.has(head);
   const guest = user === null;
   // Page réservée demandée sans être connecté : on la retient, puis on passe par la connexion.
@@ -174,6 +177,7 @@ export function App() {
           <nav className="ft-liens" aria-label="Étudier">
             {user && PIED.map(([h, n]) => <a key={h} href={h}>{n}</a>)}
             <a href="#/profil">Mon profil pilote</a>
+            <a href="#/credits">Crédits et licences</a>
             {user?.admin && <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>}
           </nav>
           <p>{t('foot')}</p>

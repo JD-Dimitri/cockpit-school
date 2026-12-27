@@ -18,6 +18,9 @@ BLOCS = {
  'v_src': ("Une vidéo par langue", K + 'IntroVideo.tsx', 'const [src, poster] =', 'VIDEOS.fr;', 'IntroVideo', "La langue choisit la vidéo. Langue sans vidéo : on prend la version française."),
  'h_cartes': ("Les cartes de l'accueil", P + 'Home.tsx', '{CARDS.map((c) => (', '))}', 'Home', "Une liste de données, une seule carte décrite : map la répète autant de fois qu'il le faut."),
  'h_data': ("L'accueil demande son index", P + 'Home.tsx', "const { data: idx }", "('index');", 'Home', "useData est un outil maison : on lui donne un nom, il rend les données quand elles arrivent."),
+ 'cr_import': ("Lire le registre des licences", P + 'Credits.tsx', "import D from", ';', 'module Credits.tsx', "Un seul fichier JSON sert à la page, au document et au test."),
+ 'cr_liste': ("Une fiche par ressource", P + 'Credits.tsx', "{D.ressources.filter((r) => r.cat === k)", '</h3>', 'Credits', "filter() garde les ressources de la rubrique, map() en fait des fiches."),
+ 'cr_route': ("Ouvrir la page", 'frontend/src/App.tsx', "const Credits = paresse(", ');', 'App', "La page n'est téléchargée que lorsqu'on l'ouvre."),
  'h_meta': ("Afficher la date des données", P + 'Home.tsx', '{idx && (', '\n      )}', 'Home', "« idx && » veut dire : n'affiche ce texte que si les données sont là."),
  # --- données JSON
  'd_load': ("Le chargeur de données", 'frontend/src/data.ts', "? fetch('api/data/' + name", "then(json),\n    );", 'load', "En ligne, il appelle l'API. Sans serveur, il lit le fichier JSON posé à côté du site."),
@@ -390,6 +393,12 @@ TRAJETS = [
  ('accueil', 'page', 'Accueil : cartes et date', FIC, 'cartes', 'Chargement…', 'Cartes + date des données', ['accueil'], [],
   "Le modèle le plus simple d'une page alimentée par des données.",
   pd(('h_cartes', "Trois cartes, décrites une seule fois."), 'h_data', 'index', "La page demande le fichier « index ».", ('h_meta', 'nouvel état : idx', "Les données sont là : la date s'affiche."))),
+ ('credits', 'page', 'Crédits et licences', FIC, 'liste', 'Pied de page', 'Auteur · licence · conditions', ['credits'], [],
+  "Remercier les auteurs et respecter leurs licences, sans rien oublier.", [
+  ('P', E, 'cr_route', 'un clic sur « Crédits et licences »', "Le pied de page mène à cette page, sans compte.", None),
+  (E, D, 'cr_import', 'le registre demandé', "Toutes les ressources sont dans un seul fichier.", None),
+  (D, F, 'cr_liste', 'la liste des ressources', "La liste est triée par rubrique.", None),
+  (F, E, 'cr_liste', 'les fiches', "Un test refuse toute ressource qui manquerait dans ce registre.", None)]),
  ('appareils', 'page', 'Appareils : la fiche', FIC, 'liste', 'Chargement…', 'Masse · vitesses · décollage calculé', ['appareils'], [],
   "Des données lues, puis un résultat calculé à partir d'elles.",
   pd(('ap_tab', "Le tableau est vide tant que les données ne sont pas là."), 'ap_data', 'aircraft', "La page demande tous les appareils d'un coup.", ('ap_tab', 'les lignes du tableau', "Chaque caractéristique devient une ligne."),

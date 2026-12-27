@@ -35,7 +35,7 @@ if (demo) cpSync(resolve(here, 'public.htaccess'), resolve(out, '.htaccess'));
 // la démonstration ne publie pas les cours complets (réservés aux comptes, F41) : ni académie, ni PDF, ni études
 if (demo) {
   for (const f of readdirSync(resolve(out, 'data')).filter((x) => x.startsWith('accidents-') || x.startsWith('atelier-'))) rmSync(resolve(out, 'data', f));
-  for (const f of ['academy.json', 'academy-0.json', 'academy-2.json', 'academy-3.json', 'academy-4.json', 'academy-5.json', 'parcours-doc.json', 'parcours-doc-cartes.json', 'parcours-doc-images.json', 'pdf']) rmSync(resolve(out, 'data', f), { recursive: true, force: true });
+  for (const f of ['academy.json', 'academy-0.json', 'academy-2.json', 'academy-3.json', 'academy-4.json', 'academy-5.json', 'parcours-doc.json', 'parcours-doc-cartes.json', 'parcours-doc-images.json', 'pdf', 'history', 'accidentologie', 'aeronefs-monde.json', 'qcm-themes.json', 'glossary.json', 'scenarios-not-reproduced.json']) rmSync(resolve(out, 'data', f), { recursive: true, force: true });
 }
 // études publiées à part (N722BD, Learjet 60) : pages autonomes, servies telles quelles dans les deux modes
 if (!demo) cpSync(resolve(here, 'etudes'), resolve(out, 'etudes'), { recursive: true });
@@ -54,7 +54,16 @@ for (const f of ['tiny_face_detector_model', 'face_landmark_68_model']) { cpSync
 cpSync(resolve(here, 'media'), resolve(out, 'media'), { recursive: true });
 writeFileSync(resolve(out, 'index.html'), readFileSync(resolve(here, 'index.html'), 'utf8'));
 
+// Périmètre de la démonstration publique (auteur, 27/12/2026) : les pages réservées (cours, administration, profil…) ne sont pas seulement
+// fermées, leur code n'est pas livré. Liste blanche : une nouvelle page est donc absente de la démonstration tant qu'on ne l'y ajoute pas.
+const PAGES_DEMO = new Set(['Demo', 'Simulator', 'Credits']);
+const perimetreDemo = { name: 'perimetre-demo', setup(b) {
+  b.onResolve({ filter: /^\.\/pages\// }, (a) => a.kind === 'dynamic-import' && /[\\/]src[\\/]App\.tsx$/.test(a.importer) && !PAGES_DEMO.has(a.path.slice(8)) ? { path: a.path.slice(8), namespace: 'hors-demo' } : null);
+  b.onLoad({ filter: /.*/, namespace: 'hors-demo' }, (a) => ({ contents: a.path === 'Aircraft' ? 'export const AircraftPage = () => null;' : `export const ${a.path} = () => null;`, loader: 'js' }));
+} };
+
 const opts = {
+  plugins: demo ? [perimetreDemo] : [],
   bundle: true,
   format: 'esm',
   target: 'es2022',

@@ -1040,3 +1040,9 @@ html[data-ui="clair"] .wp-page .wp-at .at-outils button:not([aria-pressed=true])
 .vh-cadre:fullscreen { display: flex; flex-direction: column; border: 0; border-radius: 0; margin: 0; overflow: auto; } .vh-cadre:fullscreen .vh-3d { flex: 1 1 auto; aspect-ratio: auto; min-height: 45vh; } .vh-cadre:fullscreen .vh-recit { min-height: 0; }
 @media (orientation: landscape) and (max-height: 520px) { .vh-cadre:fullscreen { flex-direction: row; } .vh-cadre:fullscreen .vh-bord { flex: 0 0 38%; overflow: auto; } }
 @media (max-width: 560px) { .vh-3d { aspect-ratio: 1 / 1; } .vh-l a { grid-template-columns: 78px 1fr; gap: 2px 12px; } .vh-l b { font-size: 18px; } }
+/* crédits et licences (27/12/2026) */
+.cr-bilan { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 18px; } .cr-bilan b { font-size: 22px; margin-inline-end: 4px; }
+.cr-r { padding: 16px 0; border-top: 1px solid var(--line); } .cr-r h3 { margin: 0 0 2px; font-size: 19px; } .cr-r p { margin: 4px 0; max-width: 72ch; overflow-wrap: anywhere; } .cr-a { color: var(--mute); }
+.cr-v { font-weight: 700; margin-inline-end: 6px; } .cr-v::after { content: ' :'; } .cr-ok { color: #7fd6a0; } .cr-cond { color: #ffd27a; } .cr-verif { color: #ffb38a; } .cr-non { color: #ff9a92; }
+html[data-ui="clair"] .cr-ok { color: #1b6330; } html[data-ui="clair"] .cr-cond { color: #6b4a00; } html[data-ui="clair"] .cr-verif { color: #8a3b00; } html[data-ui="clair"] .cr-non { color: #a81d16; }
+.cr-ph { padding: 0; list-style: none; } .cr-ph li { padding: 10px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }

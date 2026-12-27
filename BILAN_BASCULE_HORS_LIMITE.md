@@ -83,7 +83,10 @@ Directives complètes : `docs/pro/directives/` (GO_GLOBAL_AVIATION_UNIVERSE, GO_
 - **Fait** : site découpé (`frontend/build.mjs`, `src/paresse.tsx`) ; accueil 19,8 Mo → 0,43 Mo de code ; une seule langue à la fois ; modèles 3D et images en fichiers ; version autonome gardée (`dist-seul/` → `tools/standalone.py`) ; ZIP (`tools/paquet.py`) ; dépôt des deux dans GitHub Actions ; test `tests/e2e_decoupage.py` ; `.devcontainer/`, `.vscode/`.
 - **Limite** : le code des postes de tous les appareils reste dans le morceau « Simulator » (1,3 Mo compressé) ; seuls les modèles `.glb` des postes sont pris un appareil à la fois.
 - **À faire, dans l'ordre** : 1. traduction totale (en, de, it, es, ja, ar ; titres, onglets, images, documents) ; 2. anatomie détaillée et vue éclatée (accord attendu sur le crédit BodyParts3D, CC BY 4.0) ; 3. postes d'après les images de l'auteur ; 4. Concorde, U-2, équipages ; 5. revue de code, audit de sécurité, SEO, connexion / élève / admin, bouton et page de maintenance.
-- **Décision prise (auteur, 27/12/2026 12:37)** : le dépôt GitHub **reste public** ; ne pas changer sa visibilité. Conséquence connue : cours et moteur y sont lisibles par tous.
+- **Décision (auteur, 27/12/2026 14:00)** : passer le dépôt en **privé** (remplace le « non » de 12:37). État réel : à lire dans GitHub.
+- **Constaté le 27/12** : 0 fork, 0 étoile, aucun déploiement, aucune version publiée, pas de licence. En privé : CodeQL s'arrête (offre gratuite), 2 000 minutes d'Actions par mois ; mesuré : 1 175 minutes en 9 jours. **Alléger la CI est donc prioritaire** (tests rapides à chaque envoi, ciblés selon les fichiers, complets aux jalons, lourds sur PC) ; plan à proposer à l'auteur avant de le mettre en place.
+- **Crédits** : registre unique `frontend/src/credits.json`, page `#/credits`, `tools/credits.py`, `tests/credits.mjs`. Crédit BodyParts3D **accepté** (27/12, 13:11). À régler avant une vente : données FlightGear (GPL) dans `legacy/`, capture Flightradar24 dans `etudes/N722BD.html`, origine des vidéos d'accueil et des illustrations.
+- **Démonstration publique** : liste blanche de pages dans `frontend/build.mjs`, contrôle `tests/perimetre_demo.mjs`.
 
 ## File d'attente du 27/12/2026, 07:48 → 07:57 (demandes de l'auteur)
 
