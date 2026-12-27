@@ -170,7 +170,7 @@ export const SALLE3D_EXT = String.raw`(function(){
     // le commandant de bord, assis face au dossier
     var HU = window.__PS_HUMAN__;
     if (HU && HU.ready()) { var cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(), f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : null; if (me && me.nom) { cn = me.nom; f = me.sexe === 'f'; }
-      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: me ? me.rang : 4 });
+      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: me ? me.rang : 4, eleve: !!(me && me.eleve) });
       if (h) { pg = new THREE.Group(); pg.add(h.obj); g.add(pg); SL.pilot = { name: cn, sex: f ? 'f' : 'm' }; placePilot(); SL.cle = me ? me.cle : ''; SL.copi = !!(me && me.role === 'opl'); } }
     else if (HU) HU.load();
     cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 60);
@@ -259,7 +259,7 @@ export const SALLE3D_EXT = String.raw`(function(){
     cx.fillText(SL.walk ? ({ salle: 'Salle de préparation', couloir: 'Couloir', hall: 'Hall d\'embarquement' }[SL.room] || '') + ' — vue extérieure réelle (heure, météo, piste) · scène simulée' : 'Bureau de préparation — ' + (SL.pilot ? (SL.copi ? 'copilote ' : 'cdt ') + SL.pilot.name + ' au travail sur le dossier de vol' : 'dossier de vol') + ' · scène simulée · toucher pour changer de vue', 8, H - 7);
     SL.frames++; if (SL.frames % 6 === 0) ui();
   }
-  setInterval(function(){ try { frame(); } catch (e) { SL.err = String(e); } }, 40);
+  setInterval(function(){ try { frame(); } catch (e) { SL.err = String(e); SL.pile = String(e && e.stack).slice(0, 600); } }, 40);
   /* origine de la vue extérieure : position de l'avion au début de chaque parcours ; bouton « 🏢 Aérogare » dans tous les parcours */
   if (typeof startMission === 'function' && !startMission.__psb) { var _sm = startMission; startMission = function(){ var r = _sm.apply(this, arguments); ORIG = null; SL.walk = false; SL.fp = false; SL.door = 0; SL.doorT = 0; SL.built = false; setTimeout(recordOrigin, 600); return r; }; startMission.__psb = 1; }
   setInterval(function(){ try { if (document.getElementById('b-bat')) return; var ref = document.getElementById('b-docs'); if (!ref) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'b-bat'; b.textContent = '🏢 Aérogare'; b.title = 'Entrer dans le bâtiment : salle de préparation, couloir, hall, fenêtres sur la piste'; b.onclick = function(){ openBat(!SL.full); }; ref.parentNode.insertBefore(b, ref.nextSibling); } catch (e) {} }, 1000);

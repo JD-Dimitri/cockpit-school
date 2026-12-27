@@ -27,7 +27,7 @@ function C(){ return typeof ACK !== 'undefined' && ACK === K; }
 AC.rafale = { kind: 'fw', name: 'Dassault Rafale M (tandem simulé)', sub: 'Configuration pédagogique biplace non réelle · Chasseur omnirôle embarqué · 2 Safran M88-2 avec post-combustion · commandes de vol électriques · Marine nationale', law: 'fbw', cockpit: 'rafale',
   m: 15500, S: 45.7, Tmax: 2 * 75000, CD0: 0.019, k: 0.17, CL0: 0.15, CLa: 4.4, CLmax: 1.8, gearCD: 0.02, Vr: 125, V2: 140, Vmo: 750, Mmo: 1.8, ceil: 50000, range: 1850,
   flaps: [{ n: '0', a: 0, b: 0, c: 0 }, { n: 'AUTO', a: 0, b: 0, c: 0 }], vsMax: 7.5, ownCk: true, ownMis: true,
-  eye: [0, 1.02, -3.55], yOff: 1.95, ap: 'fcu', ext: { len: 15.3, span: 10.9 }, fighter: true };
+  eye: [0, 2.97, -3.55], /* 27/12/2026 : hauteur au-dessus du sol, comme les autres appareils (1,02 m au-dessus de l'axe du fuselage + 1,95 m) ; l'œil était à 1 m du sol, plancher sous la piste */ yOff: 1.95, ap: 'fcu', ext: { len: 15.3, span: 10.9 }, fighter: true };
 var CD0 = AC.rafale.CD0;
 if (typeof WB !== 'undefined') WB.rafale = { unit: 'kg', dow: 10600, seats: 1, pax: 0, stdPax: 0, child: 0, bag: 0, cargo: 0, mzfw: 14000, mtow: 24500, mlw: 16500, fuelMax: 4700, burn: 3500, taxi: 150, alt: 1200, res30: 800, gs: 480,
   lemac: 8.0, mac: 5.0, dowArm: 9.0, zones: [], fuelArm: 9.0, cgLim: [20, 40], crewMass: 90 };
@@ -169,7 +169,8 @@ function tuyere(noz, blk){ var g = new THREE.Group(), i, ch = new THREE.MeshStan
   /* dernier étage de turbine et cône d'échappement : le fond du moteur */ var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'); x.fillStyle = '#0d0b0a'; x.fillRect(0, 0, 256, 256); x.translate(128, 128); for (i = 0; i < 64; i++) { x.rotate(2 * Math.PI / 64); x.fillStyle = i & 1 ? '#5c5048' : '#7b6c5f'; x.beginPath(); x.moveTo(-1.5, -38); x.lineTo(3.4, -122); x.lineTo(-2.6, -122); x.lineTo(-3.2, -38); x.fill(); } x.strokeStyle = '#2a2420'; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 124, 0, 7); x.stroke();
   var tu = new THREE.Mesh(new THREE.CircleGeometry(0.44, 40), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.7, metalness: 0.3 })); tu.position.z = 5.56; g.add(tu); var co = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.36, 24), so); co.rotation.x = Math.PI / 2; co.position.z = 5.74; g.add(co);
   /* chaleur : le fond rougeoie moteur en marche */ var lu = new THREE.Mesh(new THREE.CircleGeometry(0.43, 32), new THREE.MeshBasicMaterial({ color: 0xff5a1c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); lu.position.z = 5.60; g.add(lu); g.userData.lu = lu; g.userData.tu = tu; return g; }
-function rafaleModel(){ var g = new THREE.Group(), L = {}, U = {};
+function rafaleModel(){ if (window.__PS_RAF3D__) { try { return __PS_RAF3D__.model(tuyere); } catch (e) { __PS_RAF3D__.err = String(e && e.stack || e); } }   /* cellule détaillée : rafale3d.ts ; ce modèle simple reste en secours */
+  var g = new THREE.Group(), L = {}, U = {};
   var skin = mat(0x8d969f, { roughness: 0.6, metalness: 0.2 }), dark = mat(0x5f676f), rad = mat(0x6f767d, { roughness: 0.4 }), blk = mat(0x15171a, { roughness: 0.8 }), noz = mat(0x4a4038, { metalness: 0.8, roughness: 0.35 }),
     glass = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xc9a85a, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false }) : mat(0xc9a85a), tire = mat(0x1a1a1a, { roughness: 0.9 }), strut = mat(0xc9ccd0, { metalness: 0.7, roughness: 0.3 });
   /* fuselage : profil de révolution, aplati */
@@ -231,7 +232,7 @@ RF.model = rafaleModel;
 var _pc = placeCamera; placeCamera = function(){ var r = _pc.apply(this, arguments); try { if (C() && MODEL && MODEL.userData.raf) { var U = MODEL.userData.raf, th = S.thr || 0, run = S.eng && (S.eng[0] || S.eng[1]), pc = run && th > 0.7 ? (th - 0.7) / 0.3 : 0, t = performance.now() / 1000;
     U.ab.forEach(function(q, i){ var on = run && (i === 0 ? S.eng[0] : S.eng[1]); q[0].material.opacity = on ? pc * (0.55 + 0.1 * Math.sin(t * 40 + i)) : 0; q[0].scale.set(1, 0.6 + pc * 0.7, 1); q[1].material.opacity = on ? 0.15 + th * 0.25 + pc * 0.4 : 0; });
     (U.tuy || []).forEach(function(q, i){ var on = run && (i === 0 ? S.eng[0] : S.eng[1]), k = 1 + pc * 0.10 - (on ? th * 0.05 * (1 - pc) : 0); q.userData.pet.scale.set(k, k, 1); q.userData.lu.material.opacity = on ? 0.10 + th * 0.20 + pc * 0.55 : 0; if (on) q.userData.tu.rotation.z += 0.7; });
-    var pin = (typeof IN !== 'undefined' ? IN.pitch : 0) || 0, rin = (typeof IN !== 'undefined' ? IN.roll : 0) || 0; [-1, 1].forEach(function(s){ (U['el' + s] || []).forEach(function(e){ e.rotation.y = (pin * 0.2 + s * rin * 0.25); }); if (U['cd' + s]) U['cd' + s].rotation.x = Math.PI / 2 - pin * 0.25; });
+    var pin = (typeof IN !== 'undefined' ? IN.pitch : 0) || 0, rin = (typeof IN !== 'undefined' ? IN.roll : 0) || 0; [-1, 1].forEach(function(s){ (U['el' + s] || []).forEach(function(e){ e.rotation[e.userData.gond ? 'x' : 'y'] = (e.userData.gond ? -1 : 1) * (pin * 0.2 + s * rin * 0.25); }); if (U['cd' + s]) U['cd' + s].rotation.x = U['cd' + s].userData.gond ? pin * 0.25 : Math.PI / 2 - pin * 0.25; });
     U.hook.rotation.x = RF.hook ? 0.55 : 0; U.gear.visible = S.onGround || S.gear !== false; U.catBar.rotation.x = SYS.catBar === 'ABAISSÉE' ? 0.9 : 0.1;
     if (U.canopy) U.canopy.visible = view !== 'ck'; } } catch (e) { err(e); } return r; };
 
@@ -261,11 +262,11 @@ function shipModel(){ var g = new THREE.Group(), hull = mat(0x5c6670, { roughnes
   if (P3) { try { P3.complete(g, PA, { angAxis: angAxis, wires: PA.wires }); } catch (e) { err(e); } }
   /* sillage */ var wake = new THREE.Mesh(new THREE.PlaneGeometry(40, 600), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.25, 430); g.add(wake);
   return g; }
-function makeTextPlane(t, h){ var c = document.createElement('canvas'); c.width = 256; c.height = 256; var x = c.getContext('2d'); x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#fff'; x.lineWidth = 10; x.font = '900 200px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText(t, 128, 135);
+function makeTextPlane(t, h){ var c = document.createElement('canvas'); c.width = 1024; c.height = 1024; var x = c.getContext('2d'); x.scale(4, 4); x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#fff'; x.lineWidth = 10; x.font = '900 200px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText(t, 128, 135);
   var m = new THREE.Mesh(new THREE.PlaneGeometry(h * 1.6, h * 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); return m; }
 /* placement du navire dans la scène (comme l'ancrage au sol de la passerelle) + optique d'appontage : boule selon l'écart de pente */
 var _pc2 = placeCamera; placeCamera = function(){ var r = _pc2.apply(this, arguments); try {
-    if (paActive()) { if (!PA.mesh) { PA.mesh = shipModel(); scene.add(PA.mesh); } PA.mesh.visible = true; var p = llRel(PA.lat, PA.lon); PA.mesh.position.set(p[0], A.yOff + (0 - S.alt), -p[1]); PA.mesh.rotation.set(0, -PA.hdg * D2, 0);
+    if (paActive()) { if (PA.mesh && PA.simple && window.__PS_PA3D__) { scene.remove(PA.mesh); PA.mesh = null; }   /* 27/12/2026 : mission lancée avant le chargement de porteavions.ts : le navire en boîtes restait affiché */ if (!PA.mesh) { PA.simple = !window.__PS_PA3D__; PA.mesh = shipModel(); scene.add(PA.mesh); } PA.mesh.visible = true; var p = llRel(PA.lat, PA.lon); PA.mesh.position.set(p[0], -S.alt, -p[1]);   /* 27/12/2026 : le sol est à y = 0 et l'avion à y = yOff ; yOff était compté deux fois, l'avion s'enfonçait de 1,95 m dans le pont */ PA.mesh.rotation.set(0, -PA.hdg * D2, 0);
       if (RF.radar) RF.radar.rotation.y = performance.now() / 1000 * 1.5;
       var l = loc(S.lat, S.lon), s = sAlong(l), h = S.alt - PA.deck, dist = Math.max(1, 60 - s), ang = Math.atan2(h, dist) / D2, dev = ang - PA.gs; RF.dev = dev; RF.dist = dist;
       if (RF.ball) { RF.ball.position.y = Math.max(-0.9, Math.min(0.9, dev * 0.6)); RF.ball.material.color.setHex(dev < -0.9 ? 0xff2020 : 0xffb020); } }

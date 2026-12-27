@@ -210,13 +210,13 @@ const EXT = String.raw`(function(){
     if (CREW.k === key && CREW.g) return;
     if (CREW.g) { scene.remove(CREW.g); if (CREW.art && window.__PS_HUMAN__) ['cap','fo'].forEach(function(k){ if(CREW.art[k]) __PS_HUMAN__.drop(CREW.art[k]); }); }
     var e = A.eye, g = new T.Group(); g.visible = false; scene.add(g);
-    var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86, z = e[2] + 0.12;
+    var side = e[0] < 0 ? -1 : 1, seatY = e[1] - 0.86 - (ACK === 'rafale' ? A.yOff : 0), z = e[2] + 0.12;
     var rear = ACK === 'rafale' ? [0, seatY - 0.02, z + 1.5] : [-e[0], seatY, z];
     var mk = function(x, cl, k, hc, yy, zz){ return window.__PS_PERSON__([{ x: x, y: yy == null ? seatY : yy, z: zz == null ? z : zz, k: k, pose: 'assis', dir: -1, crew: true, pilot: true, cl: cl, hairc: hc }], g); };   // pilote : chemise blanche, cravate, épaulettes
     CREW.cap = mk(e[0], 0x1b2a49, sCap, sCap === 'f' ? 0x6b4a2b : 0x3a2a1e);                                       // commandant (siège de l'œil)
     CREW.fo = A.kind === 'rw' && /r44|h125/.test(ACK) ? null : mk(rear[0], 0x1b2a49, sFo, sFo === 'f' ? 0x6b4a2b : 0x2a2018, rear[1], rear[2]);   // variante Rafale biplace simulée : tandem, jamais côte à côte
     CREW.g = g; CREW.k = key; CREW.sex = { cdb: sCap, opl: sFo };
-    CREW.pos = { cap: [e[0], seatY, z], fo: CREW.fo ? rear : null }; CREW.art = null;
+    CREW.sol = FIT[ACK] && /^(r44|h125|s76|c172)$/.test(ACK) ? e[1] + FIT[ACK].floor : null; CREW.pos = { cap: [e[0], seatY, z], fo: CREW.fo ? rear : null }; CREW.art = null;
   }
 
   /* ---------- zoom de la vue extérieure ---------- */
@@ -250,7 +250,7 @@ const EXT = String.raw`(function(){
   /* point visé et direction de la caméra, dans le repère de l'avion (x à droite, y en haut, −z vers l'avant) */
   function focusPoint(){
     var e = A.eye, C = CABIN.cam && CABIN.cam(), side = e[0] < 0 ? -1 : 1;
-    if (FOCUS === 'ck') return [new T.Vector3(0, e[1] - 0.15, e[2] - 0.8), new T.Vector3(side * 0.7, 0.18, -1), 11];
+    if (FOCUS === 'ck') return [new T.Vector3(0, e[1] - 0.15 - (ACK === 'rafale' ? A.yOff : 0), e[2] - 0.8), new T.Vector3(side * 0.7, 0.18, -1), 11];
     if (FOCUS === 'win') { var zc = C ? (C.zmin + C.zmax) / 2 : e[2] + 8; return [new T.Vector3(side * ((C && C.w) ? C.w / 2 : 1.9), e[1] - 0.9, zc), new T.Vector3(side, 0.1, -0.15), 7]; }
     if (FOCUS === 'eng') { try { var F = MODEL.userData.fans; if (F && F.length) { var p = new T.Vector3(); F[0].o.getWorldPosition(p); p.applyQuaternion(qAtt.clone().invert()); return [p, new T.Vector3(Math.sign(p.x || 1) * 0.6, 0.05, -1), 8]; } } catch (er) {} return [new T.Vector3(side * 5.7, e[1] - 3.5, e[2] + 14), new T.Vector3(side * 0.5, 0.05, -1), 6]; }
     return null;
@@ -290,23 +290,23 @@ const EXT = String.raw`(function(){
   function anchorCrew(h,P){
     h.obj.rotation.y=Math.PI; h.obj.position.set(P[0], P[1]-.45, P[2]-.42);
     h.mixer.update(0); h.obj.updateMatrixWorld(true);
-    if(ACK==='rafale')return; // siège tandem dédié, cotes indépendantes du poste civil
     var pelvis=null;h.obj.traverse(function(o){if(!pelvis&&o.isBone&&/^(pelvis|hips)$/i.test(o.name))pelvis=o;});
     if(!pelvis)return; CREW.g.updateMatrixWorld(true);
     var at=CREW.g.worldToLocal(pelvis.getWorldPosition(new T.Vector3()));
-    var shift=new T.Vector3(P[0],P[1]+.10,P[2]).sub(at);
-    if(Number.isFinite(shift.length())&&shift.length()<.85){h.obj.position.add(shift);h.obj.updateMatrixWorld(true);h.obj.userData.psSeatAnchor=true;}
+    var shift=(ACK==='rafale'?new T.Vector3(0,P[2]<-3?.27:.33,P[2]<-3?-3.26:-1.76):new T.Vector3(P[0],P[1]+.10,P[2])).sub(at);   /* Rafale : au fond du siège éjectable (rafale3d.ts), et non devant */
+    if(Number.isFinite(shift.length())&&shift.length()<1.2){h.obj.position.add(shift);h.obj.updateMatrixWorld(true);h.obj.userData.psSeatAnchor=true;}
   }
   function crewArt(){
     var HU = window.__PS_HUMAN__; if (!HU || !CREW.g || !CREW.pos) return;
     if (!HU.ready()) { if (CREW.g.visible) HU.load(); return; }
+    var pv = window.__PS_PROFIL__ ? __PS_PROFIL__.v : 0; if (CREW.art && CREW.art.pv !== pv) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
     if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) crewMotion(h, now); }); return; }
-    var art = { k: CREW.k };
+    var art = { k: CREW.k, pv: pv };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
-      var h = HU.make({ sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3 }); if (!h) return;
+      var RA = ACK === 'rafale', opt = { sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3, eleve: !!(window.__PS_PROFIL__ && __PS_PROFIL__.est(r[0])) }; if (RA) Object.assign(opt, { crew: false, pilot: false, rank: 0, top: 0x4a5138, pants: 0x4a5138, shoes: 0x14120f, hairStyle: 'buzzed' });   /* combinaison de vol, pas la chemise de ligne */ var h = HU.make(opt); if (!h) return;
       CREW.g.add(h.obj); crewMotion(h, performance.now()); anchorCrew(h,P); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
-      try { kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
-    if (art.cap || art.fo) CREW.art = art;
+      try { RA ? chasse(h) : kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
+    if (art.cap || art.fo) { CREW.art = art; EX.parVit = null; if (EX.wins && EX.wins.length && view === 'ext') interieurParVitres(true); }   /* tout de suite : sinon les jambes se voyaient à travers le ventre des petits appareils pendant une demi-seconde */
   }
 
   /* casque-micro et galons (4 pour le commandant, 3 pour le copilote), accrochés aux os du personnage */
@@ -317,6 +317,13 @@ const EXT = String.raw`(function(){
   function bone(h, name){ var b = null; h.obj.traverse(function(o){ if (!b && o.isBone && o.name === name) b = o; }); return b; }
   function attach(b, mesh, off){ if (!b) return; b.updateMatrixWorld(true); var s = new T.Vector3(); b.getWorldScale(s); var k = 1 / (s.x || 1);
     var g = new T.Group(); g.scale.setScalar(k); g.add(mesh); if (off) mesh.position.copy(off); b.add(g); }
+  /* tenue de pilote de chasse : casque gris, visière relevable sombre, masque à oxygène et son tuyau, gilet et harnais. Formes génériques [ESTIMÉ]. */
+  function chasse(h){ var R = h.obj.userData.teteRepos, hd = bone(h, 'Head'), g = new T.Group(); if (!R || !hd) return; function S(c, o){ return new T.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.55, side: T.DoubleSide }, o || {})); } var cq = S(0x8b9296), nr = S(0x17191b, { roughness: 0.7 }), vi = S(0x1a1712, { metalness: 0.85, roughness: 0.08 });
+    function add(geo, m, x, y, z, sx, sy, sz, rx){ var o = new T.Mesh(geo, m); o.position.set(x, y, z); o.scale.set(sx || 1, sy || 1, sz || 1); o.rotation.x = rx || 0; g.add(o); return o; }
+    add(new T.SphereGeometry(0.142, 30, 18, 0, Math.PI * 2, 0, Math.PI * 0.60), cq, 0, 0.085, -0.012, 0.95, 1.03, 1.10, -0.16); add(new T.SphereGeometry(0.146, 28, 12, Math.PI * 0.12, Math.PI * 0.76, Math.PI * 0.30, Math.PI * 0.27), vi, 0, 0.080, 0.002, 0.96, 1.02, 1.12);
+    [-1, 1].forEach(function(s){ add(new T.SphereGeometry(0.052, 18, 12), cq, s * 0.108, 0.035, -0.012, 0.55, 1.1, 1.05); }); add(new T.SphereGeometry(0.052, 20, 14), nr, 0, -0.022, 0.108, 0.92, 1.0, 0.92); add(new T.CylinderGeometry(0.019, 0.019, 0.03, 14), nr, 0, -0.045, 0.155, 1, 1, 1, 1.2);
+    var tu = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, -0.055, 0.155], [0.02, -0.13, 0.165], [0.06, -0.22, 0.135], [0.09, -0.32, 0.12]].map(function(q){ return new T.Vector3(q[0], q[1], q[2]); })), 26, 0.0135, 10), nr); g.add(tu); g.position.copy(R.p); g.quaternion.copy(R.q); g.scale.setScalar(R.k); hd.add(g); (h.obj.userData.cheveux || []).forEach(function(o){ o.visible = false; });
+    var sp = bone(h, 'spine_03'); if (sp && window.__PS_APPEAR__ && h.obj.userData.bust === undefined) { h.obj.userData.chasse = 1; } if (h.mat && h.mat.userData.uCoat) h.mat.userData.uCoat.value = 0.25; }
   function kit(h, n){
     var hd = bone(h, 'Head'); if (hd) { var M = new T.MeshLambertMaterial({ color: 0x1b1d22 }), hs = new T.Group();
       var band = new T.Mesh(new T.TorusGeometry(0.105, 0.009, 6, 18, Math.PI), M); band.position.y = 0.11; hs.add(band);
@@ -383,7 +390,7 @@ const EXT = String.raw`(function(){
   var _pc = placeCamera;
   placeCamera = function(){ _pc.apply(this, arguments); hubTick(); };
   /* 25/12/2026 : vus de dehors, les pilotes n'étaient pas encore montés mais déjà assis au poste (en double avec ceux de la passerelle) */
-  function aBord(){ try { if (!GD.on || !GD.steps) return true; var ic = -1; GD.steps.forEach(function(s, i){ if (s.emb === 'crew') ic = i; }); if (ic < 0 || GD.i > ic) return true; return !!(window.__PS_EMB__ && __PS_EMB__.E.done.crew && !__PS_EMB__.E.run); } catch (e) { return true; } }
+  function aBord(){ try { if (!S.onGround || (S.eng && S.eng.some(Boolean))) return true;   /* en vol ou moteurs en marche : il y a forcément des pilotes */ if (!GD.on || !GD.steps) return true; var ic = -1; GD.steps.forEach(function(s, i){ if (s.emb === 'crew') ic = i; }); if (ic < 0 || GD.i > ic) return true; return !!(window.__PS_EMB__ && __PS_EMB__.E.done.crew && !__PS_EMB__.E.run); } catch (e) { return true; } }
   function hubTick(){
     try {
       if (typeof window.__PS_CAMHOOK__ === 'function') window.__PS_CAMHOOK__();   // captures et tests : caméra imposée (aucun effet sinon)
@@ -409,22 +416,22 @@ const EXT = String.raw`(function(){
       EX.planes.forEach(function(o){ o.visible = near; }); EX.wins.forEach(function(o){ o.visible = near; }); EX.glass.forEach(function(o){ o.visible = ext; });
       EX.dark.forEach(function(o){ o.visible = !near; }); EX.cards.forEach(function(o){ o.visible = near; });
       EX.fus.forEach(function(o){ tested(o.material, near); });
-      try { var pv = near && v !== 'ck' && v !== 'cab' && v !== 'walk'; if (pv !== EX.parVit || (pv && (++EX.pvT || (EX.pvT = 1)) % 30 === 0)) { EX.parVit = pv; interieurParVitres(pv); } } catch (er) {}
+      try { var pv = near && v !== 'ck' && v !== 'cab' && v !== 'walk' && EX.wins.length > 0;   /* 27/12/2026 (auteur : « on doit voir les personnages pilotant l'aéronef ») : CAUSE RACINE. L'intérieur n'est dessiné qu'à travers les vitres déclarées ; sans vitre déclarée (verrière du Rafale, bulles transparentes), les pilotes étaient effacés à chaque image */ if (pv !== EX.parVit || (pv && (++EX.pvT || (EX.pvT = 1)) % 30 === 0)) { EX.parVit = pv; interieurParVitres(pv); } } catch (er) {}
       if (EX.nearCol !== near) { EX.nearCol = near; (EX.cols || []).forEach(function(c){ c.g.setAttribute('color', near ? c.near : c.far); }); }
       /* équipage du poste */
-      if (CREW.g) { CREW.g.visible = ((near && aBord()) || (v === 'ck' && ACK !== 'rafale')) && !!inFlight && !(window.__PS_SORTIE__ && __PS_SORTIE__.equipage);
+      if (CREW.g) { var dehors = ext || v === 'walk'; CREW.g.visible = ((dehors && aBord()) || (v === 'ck' && ACK !== 'rafale')) && !!inFlight && !(window.__PS_SORTIE__ && __PS_SORTIE__.equipage);
         /* GRA-3D-02 / OBS-01 (20/12/2026) : après un accident, les pilotes restaient assis en l'air. Cause : le groupe de l'équipage, enfant de la scène,
            recopiait l'orientation de l'avion AVANT que l'épave soit couchée (alertes3d.ts, MODEL.rotateZ à chaque image) ; l'épave basculait, pas eux.
            Désormais, dès l'accident, l'équipage devient enfant de l'appareil (mêmes cotes que neutralOrigin, exprimées dans le repère de l'avion) :
            il suit l'épave, sur son siège, sans flotter ni sortir de la structure. Au redémarrage du vol, il revient dans la scène. */
         var failed = typeof crashed !== 'undefined' && !!crashed;
         if (failed && MODEL) { if (CREW.g.parent !== MODEL) MODEL.add(CREW.g); var sc = MODEL.scale.x || 1; CREW.g.quaternion.identity(); CREW.g.scale.setScalar(1 / sc);
-          CREW.g.position.set(0, ACK !== 'rafale' ? -A.yOff / sc : 0, 0); CREW.g.visible = near || v === 'ck'; }
-        else { if (CREW.g.parent !== scene) { scene.add(CREW.g); CREW.g.scale.setScalar(1); } neutralOrigin(CREW.g,near); }
+          CREW.g.position.set(0, ACK !== 'rafale' ? -A.yOff / sc : 0, 0); CREW.g.visible = dehors || v === 'ck'; }
+        else { if (CREW.g.parent !== scene) { scene.add(CREW.g); CREW.g.scale.setScalar(1); } neutralOrigin(CREW.g,dehors); }
         OCC.etat = failed ? { phase: 'après accident', lieu: 'dans l\'appareil, sur leur siège', ceinture: 'attachée', medical: 'indéterminé', evacuation: 'en attente des secours' } : { phase: S.onGround ? 'au sol' : 'en vol', lieu: 'poste de pilotage', ceinture: 'attachée', medical: 'non évalué' };
         crewArt(); var ca = CREW.art;
         if (CREW.cap) CREW.cap.visible = !(ca && ca.cap) && v !== 'ck' && !failed; if (CREW.fo) CREW.fo.visible = !(ca && ca.fo) && !failed;
-        if (ca) { if (ca.cap) ca.cap.obj.visible = true;   /* 26/12/2026 : plus de siège vide ; vu par ses yeux, seule la tête est repliée (place.ts) */ if (ca.fo) ca.fo.obj.visible = !(window.__PS_SORTIE__ && __PS_SORTIE__.fo); } }
+        if (ca) { if (ca.cap) ca.cap.obj.visible = v !== 'walk' || !S.onGround;   /* visite à pied : le commandant, c'est toi, dehors */   /* 26/12/2026 : plus de siège vide ; vu par ses yeux, seule la tête est repliée (place.ts) */ if (ca.fo) ca.fo.obj.visible = !(window.__PS_SORTIE__ && __PS_SORTIE__.fo); } }
       /* passagers vivants derrière les hublots les plus proches de la caméra */
       liveTick(near && !!inFlight, d);
     } catch (e) { if (!window.__PS_HUBERR__) { window.__PS_HUBERR__ = String(e); console.warn('hublots', e); } }

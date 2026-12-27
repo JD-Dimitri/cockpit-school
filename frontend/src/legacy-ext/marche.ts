@@ -24,10 +24,10 @@ export const MARCHE_EXT = String.raw`(function(){
   function ensure(){
     var HU = window.__PS_HUMAN__; if (!HU) return false;
     if (!HU.ready()) { HU.load(); return false; }
-    var sx = capSex();
-    if (MW.g && MW.sex === sx && MW.rg === (MW.rang || 4)) { if (!MW.g.parent) scene.add(MW.g); return true; }
+    var sx = capSex(), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : {};
+    if (MW.g && MW.sex === sx && MW.rg === (MW.rang || 4) && MW.cle === me.cle) { if (!MW.g.parent) scene.add(MW.g); return true; }
     drop();
-    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: MW.rg = MW.rang || 4 }); if (!h) return false;
+    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: MW.rg = MW.rang || 4, eleve: !!me.eleve }); if (!h) return false; MW.cle = me.cle;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
     h.obj.userData.dehors = 1; h.obj.userData.sol = 0.012; /* dessus du béton de l'aire */ MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }

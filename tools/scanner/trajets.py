@@ -89,6 +89,13 @@ BLOCS = {
  'es_bes': ("Calculer le plein du second vol", X + 'escale.ts', 'function besoin()', '}; }', 'besoin', "Distance, vitesse et consommation donnent la quantité à mettre dans les réservoirs."),
  'es_plein': ("Remplir les réservoirs", X + 'escale.ts', "if (s && s.escale === 1 && !paused", "'am'); } }", 'setInterval', "Environ une tonne par minute, tant que les conditions de sécurité sont remplies."),
  'es_suite': ("Lancer le second vol", X + 'escale.ts', 'function suite()', "'am'); }", 'suite', "Le second vol repart de Gander avec ses propres documents."),
+ 'pg_etapes': ("La liste des étapes", X + 'prepguide.ts', 'function etapes(){', 'return L; }', 'etapes', "Un document sans objet pour ce vol n'est pas dans la liste."),
+ 'pg_peut': ("Le droit d'avancer", X + 'prepguide.ts', 'function peut(q){', 'justes(tache(q.k)); }', 'peut', "Sans réponse « Compris » ou « Pas compris », le bouton Suivant reste bloqué."),
+ 'pg_marque': ("Garder la réponse", X + 'prepguide.ts', 'function marquer(q, v){', '} }', 'marquer', "La réponse part dans le rapport des points à revoir."),
+ 'av_ana': ("Analyser la photo", 'frontend/src/avatar/visage.ts', 'export async function analyser(', "return { erreur: 'Cette image ne peut pas être lue. Essaie une photo JPEG ou PNG.' }; }", 'analyser', "La photo est lue par le navigateur. Elle n'est envoyée à aucun serveur."),
+ 'av_rap': ("Mesurer les proportions", 'frontend/src/avatar/visage.ts', 'export function rapports(', 'oeil: D(og, od) }; }', 'rapports', "Des distances divisées entre elles : la taille de la photo ne compte plus."),
+ 'av_warp': ("Déformer le visage", X + 'avatar.ts', 'AV.warp = function(', 'return p; };', 'AV.warp', "Chaque point du visage est déplacé de quelques millimètres, en douceur."),
+ 'av_make': ("Fabriquer le personnage", X + 'avatar.ts', "HU.make = function(o){", 'return make0(o);', 'HU.make', "Le personnage de l'élève reçoit son apparence. Tous les autres sont fabriqués comme avant."),
  'tc_vei': ("Surveiller les événements", X + 'tourcontrole.ts', 'function veille()', "'🗼 Tour ●'; } }", 'veille', "Moins d'une seconde après un imprévu, le message est écrit dans la fiche du vol."),
  'sa_dem': ("Retenir l'étape demandée", X + 'saut.ts', 'var _j = window.JUMP;', 'return _j(k, then); };', 'JUMP', "On note l'étape visée, puis on laisse le moteur faire le saut."),
  'sa_part': ("Combien a déjà brûlé ?", X + 'saut.ts', 'function part(k)', 'Math.max(1, pos - dec); }', 'part', "À chaque phase du vol correspond une part du carburant prévu : 0 au départ, la moitié en croisière, tout à l'arrivée."),
@@ -488,6 +495,21 @@ TRAJETS = [
   (E, F, 'es_bes', 'la distance qui reste', "Le programme calcule la quantité à atteindre.", None),
   (F, F, 'es_plein', 'des kilos de carburant', "La jauge monte jusqu'à cette quantité.", None),
   (F, E, 'es_suite', 'le second vol', "Tu touches Continuer : de nouveaux documents arrivent.", None)]),
+ ('prepguide', '3d', "Préparer le vol avec un guide", GPU, '3d', 'Préparation guidée', 'Un document, puis le suivant', [], ['prepguide'],
+  "Un document à la fois, et on n'avance pas sans avoir répondu.", [
+  ('P', E, 'pg_etapes', 'les documents du vol', "Tu touches « Préparation guidée ».", None),
+  (E, F, 'pg_etapes', 'la liste dans l\'ordre', "Une étape par document réellement produit.", None),
+  (F, B, 'pg_marque', 'compris ou pas compris', "Ta réponse est enregistrée.", None),
+  (B, F, 'pg_peut', 'oui ou non', "Le programme regarde si tu peux avancer.", None),
+  (F, E, 'pg_peut', "l'étape suivante", "Le bouton Suivant s'ouvre.", None)]),
+ ('avatar', '3d', "Ton visage sur le personnage", GPU, '3d', 'Une photo ou une description', 'Un pilote qui te ressemble', [], ['avatar'],
+  "Des distances sur une photo deviennent des réglages sur un visage 3D.", [
+  ('P', E, 'av_ana', 'la photo', "Tu choisis une photo de toi.", None),
+  (E, F, 'av_ana', "l'image", "Elle est lue dans le navigateur.", None),
+  (F, F, 'av_rap', '68 points', "Les points donnent des proportions.", None),
+  (F, B, 'av_warp', 'des réglages de −1 à 1', "Le visage 3D est déformé en douceur.", None),
+  (B, F, 'av_make', 'le visage déformé', "Le personnage est fabriqué avec ton apparence.", None),
+  (F, E, 'av_make', 'ton avatar', "Il est à ta place dans le poste.", None)]),
  ('tourcontrole', '3d', "Un incident : la tour informe l'équipage", GPU, '3d', 'Un incident est ajouté', 'La tour répond avec le terrain le plus proche', [], ['tourcontrole'],
   "La tour parle à l'équipage, l'équipage parle aux passagers.", [
   ('P', E, 'tc_vei', 'un incident', "Tu l'ajoutes pendant le vol.", None),
@@ -552,7 +574,7 @@ TRAJETS = [
   (F, E, 'de_html', 'les schémas', "Les trajets s'affichent.", None)]),
 
  # ---------------- mécanismes : 3D, animations, son
- ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'poste3drendu', 'posterelief', 'rafale', 'salle3d', 'sup3d', 'vitrages', 'learjet', 'helicos'],
+ ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'poste3drendu', 'posterelief', 'rafale', 'rafale3d', 'posterafale', 'salle3d', 'sup3d', 'vitrages', 'learjet', 'helicos'],
   "Le cœur du simulateur. Une animation 3D est une suite d'images fixes, recalculées sans arrêt.", [
   ('P', E, 'm_rend', 'la scène', "La scène contient tous les objets 3D : avion, sol, ciel, bâtiments.", None),
   (E, F, 'm_loop', "l'écran est prêt", "Le navigateur appelle loop avant chaque nouvelle image.", None),

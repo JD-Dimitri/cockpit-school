@@ -27,6 +27,39 @@ Aucune photographie n'est dans le dépôt : droits réservés à leurs auteurs. 
 Pages citées pour l'A320 dans la directive : jetphotos.com/photo/11391384, flickr.com/photos/ivanconinx/33413715456, jetphotos.com/photo/11101899, Wikimedia Commons « Airbus A320-200 Air France F-HBNK MSN 5084 ». Elles n'ont pas été ouvertes à ce jour : l'extérieur de l'A320 (hors vitres) reste à comparer à ces vues.
 Manques : aucune vue extérieure, de cabine, de nuit ni de train dans le lot. Deux aperçus de 512 px (R44, C172).
 
+## Rafale Marine et porte-avions : 97 images différentes fournies par l'auteur (26/12/2026, 23:55, à 27/12/2026, 00:01)
+
+Captures d'écran d'une vidéo portant le texte « Pilotes de chasse Marine nationale / French Navy fighter pilots » ; auteur et adresse de la vidéo non fournis (à compléter). Droits non établis : images hors dépôt, observées seulement. Ce qui se voit et doit guider le lot Rafale :
+- **Cellule** : nez conique gris plus clair que le fuselage ; perche de ravitaillement fixe, coudée, à droite devant le pare-brise ; boule optique devant le pare-brise ; plans canard en arrière de la verrière, braqués vers le bas à l'arrêt ; entrées d'air semi-ventrales ; dérive à sommet équipé d'un boîtier ; deux tuyères rapprochées, intérieur orangé en postcombustion ; numéros 16, 20, 21 sur le fuselage ; cocarde à ancre.
+- **Verrière** : ouverture latérale, charnière à droite ; arceau noir, vérin, rétroviseurs ; collimateur à glace, lumière verte.
+- **Train** : jambe avant haute, deux roues, barre de catapultage ; une roue par jambe principale.
+- **Équipage** : casque gris clair, masque, gilet vert olive, gants.
+- **Pont** : revêtement anthracite usé, points d'amarrage en étoile dans des cuvettes rondes claires, bandes blanches de piste oblique, tirets rouges et blancs, zones hachurées jaunes et rouges et blanches, brins d'arrêt sur supports, déflecteur de jet relevé, rail et sabot de catapulte, vapeur.
+- **Personnel** : casques et gilets jaunes, verts, bleus, bruns, blancs ; pantalon bleu ; équipe incendie en tenue argentée ; tracteurs orange, barre de remorquage jaune.
+- **Navire** : îlot à tribord marqué R91, radômes blancs, mât, lettre G à l'arrière, arrondi arrière peint en jaune, ascenseurs, Rafale rangés en épi, E-2C Hawkeye ailes repliées (hélices à huit pales), hélicoptère à rotor arrière caréné en vol de sauvegarde.
+- **Appontage** : crosse longue et fine, sortie sous l'arrière du fuselage ; train sorti, attitude cabrée ; réservoirs sous voilure ; feux rouges visibles sur la voilure. Brins en câble toronné, tenus au-dessus du pont par des lames cintrées.
+- **Officiers d'appontage** : poste à l'abri d'un écran sombre à vitres teintées rouge orangé, casques antibruit, blousons « MARINE NATIONALE ». Image de la caméra d'axe : gris, réticule en croix, échelle verticale à gauche, trois compteurs en bas.
+- **Casque vu de face** : écran transparent sur écran sombre, fixation triangulaire au sommet, masque et tuyau annelé à gauche du pilote.
+- **Îlot vu de l'avant ou de l'arrière** : trois grands radômes, tour conique claire, mât étagé, deux rangées de vitres, cabine vitrée en saillie côté pont, engins de pont rangés au pied ; ligne jaune et rouge au sol ; déflecteur de jet à bandes claires et sombres.
+- **Dessus de l'appareil, vu depuis la dérive (n° 30)** : aile delta à bord d'attaque droit, apex adouci vers le fuselage ; plans canard courts à bout biseauté ; arête dorsale en tube, deux ouvertures noires derrière la verrière, deux petites antennes, grilles à lamelles et sortie d'air ronde à gauche du pied de dérive ; inscription MARINE sur chaque flanc du dos ; cocarde à gauche, numéro à droite près du saumon ; rails fins dépassant en bout d'aile ; élevons à charnières apparentes ; peinture grise satinée, reflets longs, trappes et rivets visibles.
+- **Ciel en altitude** : bleu presque noir en haut, liseré blanc bleuté à l'horizon, mer de nuages moutonnante à ombres bleues, soleil éblouissant avec traînées, reflet doré sur la mer, traînées de condensation épaisses et granuleuses. Le tout est filmé au grand angle : la courbure de l'horizon est en grande partie celle de l'objectif, à ne pas recopier.
+- **Profil en vol** : ligne de dos creuse entre la verrière et la dérive, sommet de dérive arrondi avec boîtier vers l'avant, réservoir pointu dépassant sous l'entrée d'air, verrière en deux parties, perche coudée vers l'avant.
+- **Feux de nuit** : feu blanc à l'arrière du sommet de dérive, éclat blanc bleuté sur le dos derrière la verrière, deux points verts superposés à l'avant du flanc droit, un point rouge vu sous l'aile opposée, bandes lumineuses pâles au nez, à la dérive et à l'arrière du fuselage.
+- **Poste vu de l'intérieur** : arceau noir épais, deux rétroviseurs allongés fixés dessus, montants noirs du collimateur à verre bleuté et reflet vert, casquette grise lisse et vissée, grille d'aération et plaque ajourée à droite et à gauche sur le rebord, reflets du poste dans la verrière, cordons de découpe au plafond de la verrière.
+- **Ombres** : l'ombre nette de la dérive et de son boîtier tourne sur le dos et sur l'aile gauche selon le soleil ; bon cas de contrôle pour `ombres.ts`.
+- Une image porte un décalage rouge et cyan : effet de montage de la vidéo, à ne pas reproduire.
+- **Ravitaillement en vol** : A330 ravitailleur clair, un tuyau à panier sous chaque aile, deux Rafale branchés, d'autres en attente à côté. Perche vue du poste : large à la base, fût gris clair, coude arrondi, embout sombre, point noir au sommet.
+- **Filets de vapeur** : partent du bout de chaque plan canard et passent au-dessus de l'aile, éclairés côté soleil, bleutés côté ombre ; à montrer seulement sous facteur de charge en air humide.
+- **Pilote filmé de face** : écran transparent relevé ou baissé, écran sombre dessous, masque gris à valve ronde, tuyau annelé noir vers son côté gauche, gilet vert, plans canard clairs visibles derrière les épaules, cordon de découpe à trois brins au-dessus de la tête.
+- **Autres appareils visibles** : E-2C de la Marine (nacelles, dérives multiples, radôme), bimoteur à hélices de la Sécurité civile n° 79.
+- **Trois quarts dessus au parking (n° 14 et 30)** : meilleure vue de cellule du lot. Verrière teintée ambre en deux parties, boule optique et second capteur carré devant le pare-brise, marche dépliée sous le poste, deux réservoirs pointus côte à côte, saumon à rail, élevons en deux panneaux, fuseau arrière prolongeant le pied de dérive, bandes lumineuses jaune pâle, MARINE et ancre sur le flanc.
+- **Catapultage et appontage** : vapeur épaisse au ras du pont, claire côté soleil, bleue à l'ombre ; jambe avant basse et barre engagée ; à l'appontage, élevons relevés, fumée des pneus, ombre dure.
+- **Collimateur vu du poste** : support noir triangulaire percé d'un trou ovale, cadre incliné, glace à reflet rosé ; casquette gris foncé à vis.
+- **Pilote de profil** : casque gris à bandes, écran transparent court relevé, écran sombre, micro sur tige, masque décroché, siège à dossier matelassé kaki, sangles olive, manches vertes à mailles.
+- **Couleurs de pont vues ensemble** : vert, bleu, jaune, rouge, brun, blanc ; tenue argentée ; dévidoir rouge, tracteur orange.
+- **Navire entier** : étrave, piste oblique et ses hachures, îlot avancé, rangées de radeaux blancs sur le flanc bâbord, Rafale en épi, hélicoptère lourd gris pales repliées ; pont mouillé et réfléchissant par temps couvert.
+- Une image montre le titre « CHILLOUT 10 » : nom probable de la vidéo, à confirmer par l'auteur.
+
 ## Méthode, reproductible
 1. **Regarder** : agrandir la photo, relever les pièces, mesurer les teintes (moyenne d'une zone éclairée), déduire les cotes de la largeur connue d'un écran.
 2. **Lire l'existant** : commandes et états déjà modélisés (`P320`, `PED`, `OVH`, `fcu320`…) : on relie des pièces réelles à des fonctions qui existent, on n'invente pas d'effet.

@@ -44,3 +44,5 @@ S = {'ref': REF, 'noms': NOMS, 'fiches': fiches, 'etapes': [dict(id=a, ph=p, n=n
 for nom, x in (('parcours-doc', S), ('parcours-doc-cartes', cartes)):
     f = ROOT / 'data' / (nom + '.json'); f.write_text(json.dumps(x, ensure_ascii=False, separators=(',', ':')) + '\n', encoding='utf-8'); print(f.name, round(f.stat().st_size / 1e6, 2), 'Mo')
 print(len(parcours), 'couples ;', {k: (len(v['textes']), len(cartes[k])) for k, v in docs.items()})
+# textes courts repris par la préparation guidée du simulateur
+f = ROOT / 'frontend/src/cours/documentaire/fiches.json'; f.write_text(json.dumps([{k: x[k] for k in ('id', 'n', 'quoi', 'pourquoi', 'analyser', 'comprendre', 'pieges')} for x in fiches], ensure_ascii=False, indent=1) + '\n', encoding='utf-8'); print(f.name)

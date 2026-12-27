@@ -67,7 +67,7 @@ function ilot(deckY){ var g = new THREE.Group(), x0 = 26, z0 = -24;
   var dome2 = dome.clone(); dome2.position.x = x0 - 2.6; g.add(dome2);
   g.userData.radars = [r1, r2]; return g; }
 /* ---------- lanceurs Sylver A43 (4) sur les encorbellements, emplacements ESTIMÉS ---------- */
-function sylver(deckY){ var g = new THREE.Group(); [[27, -112], [22, -118], [-27, 100], [-23, 106]].forEach(function(p){ var b = B(4.2, 0.8, 3.4, GRIS2); at(b, p[0], deckY - 0.6, p[1]); g.add(b); for (var i = 0; i < 2; i++) for (var j = 0; j < 4; j++) g.add(at(B(0.9, 0.06, 0.7, SOMBRE), p[0] - 1.3 + i * 2.6, deckY - 0.17, p[1] - 1.3 + j * 0.86)); }); return g; }
+function sylver(deckY){ var g = new THREE.Group(); [[13.6, -100], [15.2, -94], [-27, 100], [-23, 106]].forEach(function(p){ var b = B(4.2, 0.8, 3.4, GRIS2); at(b, p[0], deckY - 0.6, p[1]); g.add(b); for (var i = 0; i < 2; i++) for (var j = 0; j < 4; j++) g.add(at(B(0.9, 0.06, 0.7, SOMBRE), p[0] - 1.3 + i * 2.6, deckY - 0.17, p[1] - 1.3 + j * 0.86)); }); return g; }
 /* ---------- ascenseurs latéraux (2) derrière l'îlot ---------- */
 var ASC = [{ z: 10, w: 12.5, l: 20 }, { z: 42, w: 12.5, l: 20 }], XA = 32 - 6.25;
 function ascenseurs(deckY){ return ASC.map(function(a, i){ var p = new THREE.Group(), pl = B(a.w, 0.6, a.l, M(0x40454a, { roughness: 0.95 })); p.add(pl);
@@ -95,7 +95,7 @@ function marin(t, k){ var c = TENUES[t][0], g = new THREE.Group(), jer = M(c, { 
   g.userData = { bras: bras, t: t, ph: Math.random() * 6.28 }; return g; }
 /* répartition sur le pont : [tenue, x, z, cap en degrés, geste] — ESTIMÉ (positions de travail plausibles, hors des trajectoires des avions) */
 var POSTES = [
-  ['jaune', 0, -70, 180, 'signal'], ['vert', 4, -48, 90, 0], ['vert', 13, -50, -90, 0], ['vert', 5, -40, 0, 0], ['vert', 12, -38, 0, 0], ['blanc', 15, -62, -90, 0],
+  ['jaune', 0, -70, 180, 'signal'], ['vert', 0, -45, 90, 0], ['vert', 16.5, -46, -90, 0], ['vert', 5, -40, 0, 0], ['vert', 12, -38, 0, 0], ['blanc', 15, -62, -90, 0],
   ['jaune', -14, 10, 180, 'signal'], ['vert', -10, 28, 90, 0], ['vert', -1, 24, -90, 0],
   ['vert', -29, 72, 90, 0], ['vert', -29, 80, 90, 0], ['vert', -28, 88, 90, 0], ['vert', -27, 96, 90, 0],
   ['blanc', -30, 106, 60, 'lso'], ['blanc', -29, 108, 60, 'lso'],
@@ -105,7 +105,12 @@ var POSTES = [
   ['marron', 20, -116, 0, 0], ['marron', 26, -106, 0, 0], ['marron', 20, -84, 0, 0], ['marron', 18, 62, 0, 0], ['marron', 24, 84, 0, 0], ['marron', 18, 108, 0, 0],
   ['jaune', 24, -78, 180, 'signal'], ['jaune', 22, 112, 0, 'signal'], ['jaune', 20, 4, 180, 0], ['jaune', 18, -22, -90, 0], ['blanc', 17, -26, -90, 0]];
 /* Rafale parqués sur le pont (4) : à tribord avant et arrière, hors de la catapulte avant et de la piste oblique */
-var PARC = [[23, -118, -150], [23, -96, -150], [21, 74, 160], [21, 98, 160]];
+/* 27/12/2026 : deux avions et onze personnes étaient hors du pont, au-dessus de la mer (le pont n'a que 13 à 24 m de demi-largeur à l'avant). Avions entre la piste oblique et le bord droit ; équipe
+   ramenée vers l'arrière et gardée à 1,5 m au moins du bord. */
+var PARC = [[8, 50, 160], [6, 74, 160], [21, 74, 160], [21, 98, 160]], BORD = [[-131, 11], [-130, 12], [-90, 20], [-40, 32], [60, 32], [120, 24], [131, 14]];
+function bordD(z){ for (var i = 0; i < BORD.length - 1; i++) if (z <= BORD[i + 1][0]) { var a = BORD[i], b = BORD[i + 1]; return a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]); } return 14; }
+POSTES.forEach(function(p){ if (p[2] < -80 && p[1] >= 16) p[2] += 36; p[1] = Math.min(p[1], bordD(p[2]) - 1.5); });
+P3.surPont = function(){ return POSTES.concat(PARC.map(function(q){ return ['', q[0] + 5.6, q[1]]; })).filter(function(p){ return p[1] > bordD(p[2]) - 0.3; }).length; };
 /* ---------- hangar (138 × 29 × 6,1 m) ---------- */
 function hangar(deckY){ var g = new THREE.Group(), y0 = deckY - 2.5 - 6.1, H = 6.1, L = 138, W = 29, xc = 3.5, zc = 9;
   var sol = B(W, 0.2, L, M(0x4a4f54, { roughness: 0.95 })); at(sol, xc, y0 - 0.1, zc); g.add(sol);
@@ -176,9 +181,9 @@ function vivant(m, k){ var HU = window.__PS_HUMAN__, u = m.userData, t = u.t, f 
   if (assis) { o.userData.seatFloor = m.position.y; h.play('Sitting_Idle_Loop', 0); } else h.play(u.geste ? 'Idle_Loop' : POSES[k % POSES.length], 0);
   try { casque(h, t); } catch (e) { P3.err = 'casque : ' + (e && e.message || e); }
   var L = function(x, y, z){ return o.localToWorld(new THREE.Vector3(x, y, z)); }, ph = k * 1.7;
-  if (u.geste === 'signal') h.targets = { arm_l: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(0.42, 1.62 + 0.3 * a, 0.18); }, arm_r: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(-0.42, 1.62 - 0.3 * a, 0.18); } };
-  else if (u.geste === 'table') h.targets = { arm_l: function(){ return L(0.24, 0.84, 0.5 + 0.05 * Math.sin(performance.now() / 1700)); }, arm_r: function(){ return L(-0.22, 0.84, 0.55); } };
-  else if (u.geste === 'lso') h.targets = { arm_r: function(){ return L(-0.2, 1.38, 0.5); } };
+  if (u.geste === 'signal') h.targets = { arm_l: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(0.42, 1.62 + 0.3 * a, 0.18); }, arm_r: function(){ var a = Math.sin(performance.now() / 1000 * 2.2 + ph); return L(-0.42, 1.62 - 0.3 * a, 0.18); }, opt: { l: { dir: [0.15, 1, 0.1], paume: [0, 0, 1], coude: [1, -0.6, 0] }, r: { dir: [-0.15, 1, 0.1], paume: [0, 0, 1], coude: [-1, -0.6, 0] } } };
+  else if (u.geste === 'table') h.targets = { arm_l: function(){ return L(0.24, 0.84, 0.5 + 0.05 * Math.sin(performance.now() / 1700)); }, arm_r: function(){ return L(-0.22, 0.84, 0.55); }, opt: { l: { dir: [-0.1, -0.15, 1], paume: [0, -1, 0] }, r: { dir: [0.1, -0.15, 1], paume: [0, -1, 0] } } };
+  else if (u.geste === 'lso') h.targets = { arm_r: function(){ return L(-0.2, 1.38, 0.5); }, opt: { r: { dir: [0, 0.1, 1], paume: [1, 0, 0] } } };
   m.parent.add(o); m.visible = false; m.userData.h = h; return h; }
 function vivants(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { if (!P3.attente) { P3.attente = 1; HU.onReady(function(){ P3.attente = 0; vivants(); }); } return; }
   var max = HU.LOWMEM ? 24 : 999, n = 0, ord = P3.equipe.slice().sort(function(a, b){ return (b.userData.geste ? 1 : 0) - (a.userData.geste ? 1 : 0); });

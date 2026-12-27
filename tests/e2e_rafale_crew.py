@@ -9,7 +9,9 @@ with sync_playwright() as p:
     if os.environ.get('CHROMIUM_PATH'): opts['executable_path'] = os.environ['CHROMIUM_PATH']
     b = p.chromium.launch(**opts)
     pg = b.new_page(viewport={'width':1280,'height':800})
-    pg.add_init_script("try{localStorage.setItem('sim-intro','1')}catch(e){}")
+    pg.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}")
+    t3 = os.environ.get('THREE_PATH', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'frontend/node_modules/three/build/three.min.js'))
+    if os.path.exists(t3): pg.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=open(t3).read(), content_type='text/javascript'))
     pg.goto(url.split('#')[0] + '#/simulateur', wait_until='domcontentloaded')
     for _ in range(60):
         pg.wait_for_timeout(500)

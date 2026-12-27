@@ -65,7 +65,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
   }
   function build(M){
     X.panels.forEach(function(p){ if (p.parent) p.parent.remove(p); }); X.panels = []; X.wings = 0;
-    try { M.updateMatrixWorld(true); var W = wingsOf(M); X.wings = W.length;
+    try { M.updateMatrixWorld(true); var W = M.userData.raf3d ? [] : wingsOf(M);   /* 27/12/2026 : le Rafale n'a ni volets ni aérofreins d'avion de ligne ; ses élevons sont dans rafale3d.ts */ X.wings = W.length;
       W.forEach(function(wg){
         [[0.10, 0.40], [0.40, 0.72]].forEach(function(s){ X.panels.push(panel(M, wg, s[0], s[1], 'flap', 0.26, 1, 'yte')); });
         [[0.74, 0.95]].forEach(function(s){ X.panels.push(panel(M, wg, s[0], s[1], 'aileron', 0.24, 1, 'yte')); });

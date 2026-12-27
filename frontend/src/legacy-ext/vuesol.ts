@@ -55,7 +55,7 @@ function construire(){ var p = D.getElementById('ps-solp'); if (p) p.remove(); p
 function ecrire(){ var p = D.getElementById('ps-solp'); if (!p || !SO.o) return; var d = p.querySelector('dl'), h = S.alt - elevAt(S.lat, S.lon), R = [['Observateur', SO.o.nom + (SO.mode === 'lieu' ? ' · ' + SO.apt : '')], ['Appareil', A.name], ['Altitude', nf(S.alt / FT) + ' ft'], ['Hauteur au-dessus du sol', nf(Math.max(0, h) / FT) + ' ft'], ['Distance', SO.d < 1500 ? nf(SO.d) + ' m' : (SO.d / 1000).toFixed(1).replace('.', ',') + ' km'], ['Position', SO.o.lat.toFixed(3) + '° ' + SO.o.lon.toFixed(3) + '°']];
   d.textContent = ''; R.forEach(function(r){ var a = D.createElement('dt'), b = D.createElement('dd'); a.textContent = r[0]; b.textContent = r[1]; d.append(a, b); }); p.querySelector('.w').textContent = SO.cause ? 'Appareil ' + SO.cause : SO.d > 9000 && SO.zoom < 10 ? 'Appareil très loin : utilisez le zoom' : ''; }
 function panneau(on){ var p = D.getElementById('ps-solp'); if (!on) { if (p) p.remove(); return; } if (!p) construire(); else ecrire(); }
-setInterval(function(){ if (view !== 'sol') panneau(false); }, 500);
+setInterval(function(){ if (typeof view !== 'undefined' && view !== 'sol') panneau(false); }, 500);
 (function add(){ var ext = document.querySelector('#bar [data-v="ext"]'); if (!ext) return setTimeout(add, 500); if (document.getElementById('b-sol')) return;
   var b = document.createElement('button'); b.type = 'button'; b.id = 'b-sol'; b.dataset.v = 'sol'; b.textContent = 'Vue du sol'; b.title = 'Voir l\'appareil depuis le sol, à sa vraie distance';
   b.onclick = function(){ SO.o = null; setView('sol'); }; ext.parentNode.insertBefore(b, ext.nextSibling); })();
