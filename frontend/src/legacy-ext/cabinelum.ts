@@ -43,7 +43,7 @@ export const CABINELUM_EXT = String.raw`(function(){
       var rnd = 13; seats.forEach(function(st){ rnd = (rnd * 9301 + 49297) % 233280; if (rnd / 233280 > 0.2) return;
         var sp = new T.Sprite(new T.SpriteMaterial({ map: spotTex, transparent: true, depthWrite: false, blending: T.AdditiveBlending })); sp.scale.setScalar(0.18); var GE = window.__PS_GEO__, gp = GE && GE.P[ACK], ly = gp ? (gp.bins && Math.abs(st.x) > GE.binX(ACK, GE.H) ? GE.H - 0.62 : gp.mid && Math.abs(st.x) < 0.8 ? GE.H - 0.5 : GE.ceilingY(ACK, st.x) - 0.03) + floor : top - 0.05; sp.position.set(st.x, ly, st.z + 0.25);
         var cg = new T.ConeGeometry(0.28, 0.95, 16, 1, true); cg.translate(0, -0.475, 0);
-        var cone = new T.Mesh(cg, new T.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.09, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); cone.position.copy(sp.position);
+        var cone = new T.Mesh(cg, new T.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.028, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide })); cone.position.copy(sp.position);
         var grp = new T.Group(); grp.add(sp); grp.add(cone); grp.visible = false; G.add(grp); CL.reads.push(grp); }); }
   }
   var _pc = placeCamera;

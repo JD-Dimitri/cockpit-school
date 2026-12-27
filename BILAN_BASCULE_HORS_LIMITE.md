@@ -6,6 +6,53 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## PASSATION — 27/12/2026, 12:55 (Europe/Paris) — À LIRE EN PREMIER
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school (public). **Branche** : `pro/fondations-pedagogie`. **Dernier commit** : `git log -1` (celui de cette passation). **État Git** : tout est enregistré et poussé ; aucune fusion dans `main`, aucun déploiement.
+- **Compte** : Claude, proche de la limite d'utilisation (dit par l'auteur à 12:51). Statut à la reprise : À VÉRIFIER. REINIT. = non communiquée.
+- **CI** : « Sécurité » réussie sur `2097d0c`. « CI » sur `2097d0c` : encore en cours à la dernière lecture, **résultat à lire**. Échec connu et extérieur au code : la construction Docker (`apt-get`).
+
+### Réalisé dans ce dernier lot (A320, premier de la liste)
+- Planches en 1920 × 1080 : `python3 tests/capture_flotte.py DOSSIER a320` (9 vues extérieures, 3 au sol, 9 du poste, 8 de la cabine). L'outil attend maintenant le vrai départ du vol (avant : vues de nuit par erreur). Il accepte b777, a320, a350, a330 ; **à étendre** aux autres.
+- **Poste A320** (`poste320.ts`, fait le 26/12) : comparé aux deux photos de l'auteur, disposition fidèle. Écart restant : plafond trop sombre (gris-bleu plus clair sur les photos).
+- **Extérieur A320** (`exterieur3d.ts`) : nez arrondi (il finissait en cône), portes qui suivent le fuselage (planches plates avant).
+- **Train, avions de ligne et Learjet** (même code) : chaque jambe pivote autour de son attache ; avant, les roues dépassaient au-dessus des ailes. Vu à l'image sur A320 et 777, train rentré. **Non vu** : le mouvement lui-même, l'A330, l'A350, le Learjet.
+- **Nuage noir** (liste manuscrite) : cause trouvée (nuage d'une cellule disparue, resté dans le ciel avec sa couleur de nuit) ; corrigé dans `meteo3d.ts`, vérifié à l'image. Forme du cumulonimbus refaite : **pas encore vue de jour**.
+- **Brume** (`meteo-vis.ts`) : elle s'accumulait d'une image à l'autre ; lointain plus clair en altitude.
+- **Lampes de lecture** en cabine : cônes trois fois plus discrets (`cabinelum.ts`), **pas encore vus**.
+
+### Tests
+- Réussis avant ce dernier lot : `e2e_vols` 60/60, `e2e_assis` 23/23, `e2e_bras_passagers` 15/15, `e2e_cabine3d` 10/10, `e2e_habillage` 9/9, `e2e_aeronefs` 26/26, `e2e_registre` 17/17, `e2e_cours_pro` 76/76, `e2e_jambes` 5/5, `e2e_imbrication a320` : tout passe.
+- **Après** les changements de l'extérieur, du train et de la météo : seulement la vérification des types et les captures. **À relancer** : `e2e_meteo3d`, `e2e_pilotes_visibles`, `e2e_ombres`, `e2e_poste777`.
+- `e2e_imbrication a350` avait 2 mains dans un dossier avant la dernière correction : à relancer.
+
+### Reste à faire, dans l'ordre
+1. A320 : plafond plus clair, vue de la cloison avant, trappes de train, registre des sources (`GO_PUBLIC_SOURCES_TOTAL`), planches finales.
+2. A350, A330neo, Learjet 60, Cessna 172P, Rafale, R44, H125, S-76B : même méthode (`docs/pro/REFERENCES_COCKPITS.md`). Puis Concorde et U-2S **pilotables** (aujourd'hui : seulement à observer dans les vols historiques ; manquent la cabine et le poste du mécanicien de Concorde).
+3. Liste manuscrite : escalier du Learjet visible en vol, vitres noires du Cessna, bords droits des photos sur l'océan, pale d'hélice du Cessna (codée, à voir), pilotes vus de l'extérieur sur tous les appareils.
+4. `GO_CABIN_LIFE_TOTAL` : audit, puis repas, chariots, rôles, repos d'équipage ; cas d'essai Paris → La Réunion.
+5. Traductions des textes récents (vols historiques, encyclopédie, préparation officier).
+6. Code des postes découpé par appareil, mémoire libérée au changement d'appareil.
+
+### Sites ouverts par l'auteur
+Répondent : Airbus, Boeing, Dassault, Bombardier, Textron, Robinson, NASA, FAA, BEA, Smithsonian, Musée de l'Air, Museum of Flight, X-Plane, Wikimedia Commons (limite le nombre de requêtes : aller lentement). Refusent les robots d'eux-mêmes, ne pas contourner : JetPhotos, wiki FlightGear, Gallica, Imperial War Museum. Ces ouvertures valent pour le compte de l'auteur sur Claude ; un autre compte aura ses propres réglages.
+
+### Décisions attendues de l'auteur
+Validation à l'œil des vols historiques et de l'A320 ; dépôt public ou privé ; purge du fichier de 60 Mo dans l'historique (« on attend le moment opportun ») ; accord sur le crédit BodyParts3D.
+
+### Prochaine action concrète
+Lire la CI, relancer les quatre tests ci-dessus, éclaircir le plafond dans `poste320.ts` (fonction `plafond`, matière `SOMB`), refaire les planches de l'A320, les montrer à l'auteur, puis passer à l'A350.
+
+### JP (demande « onze aéronefs ») et JPGLOB [ESTIMÉ, sans mesure automatique]
+| Chantier | Barre | État |
+|---|---|---|
+| Vols historiques à observer | █████████░ 90 % | testé, validation de l'auteur attendue |
+| Cabines par classe | ████████░░ 80 % | testé sur les appareils cités |
+| A320 au niveau du 777 | ████████░░ 80 % | poste fait, extérieur repris, finitions |
+| Dix autres appareils | ██░░░░░░░░ 20 % | A350, A330, Rafale commencés les jours précédents |
+| **JP** | ████░░░░░░ **40 %** | |
+| **JPGLOB** (tout le projet) | ██████░░░░ **60 %** | non déployé, non fusionné |
+
 ## Lot du 27/12/2026, 10:38 → 12:30 — VOLS HISTORIQUES, CABINES
 
 - **Vols historiques** (`#/cours/vols`, `frontend/src/cours/vols/`, `pages/VolsHistoriques.tsx`) : 9 vols, 8 appareils dessinés par le code. Observation seule, aucune procédure. Wright 1903, Blériot 1909, Lindbergh 1927, Mermoz 1930, Spitfire K5054 1936, DC-3 1936, Concorde 1977 (Paris et Londres → New York), U-2S (vol imaginaire scientifique). Récit à lire et à écouter, cinq points de vue, carte, sources, marques fait / reconstitution / fiction. `tests/e2e_vols.py`.
