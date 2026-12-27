@@ -14,7 +14,7 @@ with sync_playwright() as p:
     def choix(g, a, m=None): g.evaluate("([a,m])=>{ const L={a330:'full-330',a350:'full-350',b777:'full-777-af',lj60:'full-lj60-nce',c172:'full-c172',h125:'full-rw',r44:'full-rw',s76:'full-rw',rafale:'rafale-lfrj-lfrj',a320:'full-fw'}; localStorage.setItem('cs-plan-choix',JSON.stringify({ac:a,mi:m||L[a]})); dispatchEvent(new Event('cs-choix')); }", [a, m])
     if 'site' in Q:
         for w in (1200, 360):
-            c = ctx(w); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours'); g.wait_for_selector('.pv'); t('#/cours/plan' in g.url, f'{w} px : la première ouverture des cours mène au plan de vol')
+            c = ctx(w); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours'); g.wait_for_function("()=>location.hash.startsWith('#/cours/documentaire')"); t(True, f'{w} px : la première ouverture des cours mène au parcours documentaire (auteur, 26/12/2026 16:55)'); g.evaluate("()=>{location.hash='#/cours/plan'}"); g.wait_for_selector('.pv-table')
             t(g.locator('.pv-table > li').count() == 14 and g.locator('.pv-traj circle').count() == 14, f'{w} px : 14 étapes dans la table et sur le trajet'); mal = []; ids = g.locator('.pv-traj a').evaluate_all("L=>L.map(a=>a.getAttribute('href'))")
             for a in AC:
                 choix(g, a)
@@ -29,9 +29,9 @@ with sync_playwright() as p:
             for _ in range(30):
                 if g.locator('h1').count() and not g.locator('p.page', has_text='Chargement').count(): break
                 g.wait_for_timeout(100)
-            if h.startswith('#/cours/') and not g.locator('.pv-band .pv-sim').count(): sans.append(h)
+            if h.startswith('#/cours/') and not h.startswith('#/cours/documentaire') and not g.locator('.pv-band .pv-sim').count(): sans.append(h)
             if not g.locator('h1').count() or g.locator('text=Données indisponibles').count(): vides.append(h)
-        t(not sans, f'chaque cours porte son bouton vers la simulation {sans[:5]}'); t(not vides, f'chaque adresse ouvre une page {vides[:5]}'); t(not er, f'aucune erreur {er[:1]}')
+        t(not sans, f'chaque cours porte son bouton vers la simulation (sauf le parcours documentaire, qui ne renvoie jamais au simulateur : auteur, 26/12/2026) {sans[:5]}'); t(not vides, f'chaque adresse ouvre une page {vides[:5]}'); t(not er, f'aucune erreur {er[:1]}')
         g.evaluate("location.hash='#/cours/physique/virage'"); g.wait_for_timeout(700); t(abs(g.evaluate("document.getElementById('c-virage').getBoundingClientRect().top")) < 200, "un lien vers un chapitre s'ouvre sur ce chapitre"); c.close()
     P = {'b777': ['full-777-af-ret', 'full-777-uu', 'full-777-uu-ret'], 'lj60': ['full-lj60-ele', 'full-lj60-pbi', 'full-lj60-teb'], 'a320': ['full-fw-ret'], 'a330': ['full-330-ret'], 'a350': ['full-350-ret'], 'h125': ['full-rw-ret'], 'r44': ['full-rw-ret'], 's76': ['full-rw-ret']}
     for a in [x for x in Q if x in AC]:
