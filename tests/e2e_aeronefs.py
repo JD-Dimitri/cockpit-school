@@ -13,7 +13,11 @@ def ouvrir(b, l, h):
         try:
             if f.evaluate("()=>!!document.querySelector('#ps-aero .av')&&!!(window.BR&&BR.launchMode)"): break
         except Exception: pass
-    f.evaluate("()=>{const b=document.querySelector('#ps-start [data-start]');if(b)b.click()}"); g.wait_for_timeout(1500); return c, g, f, er
+    f.evaluate("()=>{const b=document.querySelector('#ps-start [data-start]');if(b)b.click()}"); g.wait_for_timeout(1500)
+    # vols retour ajoutés par une extension, puis liste redessinée (≤ 0,7 s) : on attend au plus 30 s ; un vol vraiment perdu échoue toujours au contrôle
+    try: f.wait_for_function("()=>!!MISSIONS['full-rw-ret']&&!!document.querySelector('#ps-aero [data-mi=\"full-rw-ret\"]')", timeout=30000)
+    except Exception: pass
+    return c, g, f, er
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     for l, h in ((390, 844), (1280, 800)):
