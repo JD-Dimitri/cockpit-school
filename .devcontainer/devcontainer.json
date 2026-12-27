@@ -1,0 +1,8 @@
+{
+  "name": "COCKPIT SCHOOL",
+  "build": { "dockerfile": "Dockerfile" },
+  "features": { "ghcr.io/devcontainers/features/node:1": { "version": "22" } },
+  "postCreateCommand": "cd frontend && npm ci && node build.mjs && cd ../backend && composer install --no-interaction",
+  "forwardPorts": [8766, 8000],
+  "portsAttributes": { "8766": { "label": "Interface (site découpé)" }, "8000": { "label": "API Symfony" } }
+}

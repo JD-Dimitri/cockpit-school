@@ -20,7 +20,7 @@ def check(name, cond, detail=''):
 with sync_playwright() as p:
     b = p.chromium.launch()
     if not AUTONOME:
-        app = (ROOT / 'frontend/dist/app.js').read_text(encoding='utf-8')
+        app = ''.join(f.read_text(encoding='utf-8') for f in [ROOT / 'frontend/dist/app.js', *(ROOT / 'frontend/dist/m').glob('*.js')])
         check('le texte de la documentation n\'est pas dans le code de l\'interface (servi par l\'API seulement)', 'Le volet entrepreneurial' not in app)
         c = b.new_context(viewport={'width': 1280, 'height': 800}); serveur(c, admin=False); pg = c.new_page()
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.top nav a')

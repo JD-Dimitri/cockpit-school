@@ -120,7 +120,7 @@ const EXT = String.raw`(function(){
     M.INCS.forEach(function(x){
       var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]];
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + (ok ? '' : ' no') + '" data-inc="' + x[0] + '"' + (ok ? '' : ' aria-disabled="true"') + ' aria-pressed="' + isOn + '">'
-        + (x[0] === 'ws' && WS_IMG.indexOf('data:') === 0 ? '<img src="' + WS_IMG + '" alt="Micro-rafale : réalité ou bug ? (illustration)" data-zoom="1">' : '')
+        + (x[0] === 'ws' && WS_IMG.indexOf('__') !== 0 ? '<img src="' + WS_IMG + '" alt="Micro-rafale : réalité ou bug ? (illustration)" data-zoom="1">' : '')
         + '<span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span>'
         + (ok ? '' : '<small>Nécessite : ' + x[3].map(function(k){ return NEED[k] || k; }).join(', ') + '</small>') + '</span></button>';
     });

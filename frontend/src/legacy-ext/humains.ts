@@ -28,6 +28,7 @@ export const HUMAN_EXT = String.raw`(function(){
 if (window.__PS_HUMAN__) return;
 var H = { st: 0, tpl: {}, clips: {}, mix: [], cb: [] };
 function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+/* modèle 3D : adresse d'un fichier (site découpé) ou contenu en base64 (version autonome) */ function OCT(s){ return /\.glb$/.test(s) ? fetch(s).then(function(r){ if (!r.ok) throw new Error('modèle 3D ' + r.status); return r.arrayBuffer(); }) : Promise.resolve(b64(s)); }
 /* 15/12/2026 (« en mode mobile je n'ai rien vu, pas de passagers ») : sur certains processeurs graphiques de téléphone, le shader des
    personnages articulés (peau à ~70 os, couleurs par zone, drapé) ne se compile pas ; ils devenaient alors invisibles et remplaçaient
    les silhouettes simples. Essai de compilation dès le chargement : en cas d'échec, les personnages 3D sont désactivés et les
@@ -46,11 +47,12 @@ function load(){ if (H.st) return; H.st = 1; try {
     if (!THREE.GLTFLoader) (0, eval)(DD.gltf); if (!THREE.SkeletonUtils) (0, eval)(DD.sku);
     var L = new THREE.GLTFLoader(), G = DD.glb, HK = Object.keys(G.hair || {}), left = 4 + HK.length, done = function(){ if (--left) return; H.st = 2; if (!gpuOK()) return; H.cb.splice(0).forEach(function(f){ try { f(); } catch (e) {} }); }, fail = function(e){ H.st = -1; console.warn('R3DI', e); };
     H.hair = {};
-    L.parse(b64(G.m), '', function(g){ try { H.tpl.m = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
-    L.parse(b64(G.f), '', function(g){ try { H.tpl.f = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
-    L.parse(b64(G.a1), '', function(g){ g.animations.forEach(function(c){ H.clips[c.name] = c; }); done(); }, fail);
-    L.parse(b64(G.a2), '', function(g){ g.animations.forEach(function(c){ H.clips[c.name] = c; }); done(); }, fail);
-    HK.forEach(function(k){ L.parse(b64(G.hair[k]), '', function(g){ var sm = null; g.scene.traverse(function(o){ if (!sm && o.isSkinnedMesh) sm = o; }); if (sm && /buzzed/.test(k)) sm.userData.flat = 1; H.hair[k] = sm; done(); }, fail); });
+    var LIRE = function(q, ok, ko){ OCT(q).then(function(b){ L.parse(b, '', ok, ko); }, ko); };
+    LIRE(G.m, function(g){ try { H.tpl.m = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
+    LIRE(G.f, function(g){ try { H.tpl.f = g.scene; } catch (e) { console.warn('R3DI prep', e); } done(); }, fail);
+    LIRE(G.a1, function(g){ g.animations.forEach(function(c){ H.clips[c.name] = c; }); done(); }, fail);
+    LIRE(G.a2, function(g){ g.animations.forEach(function(c){ H.clips[c.name] = c; }); done(); }, fail);
+    HK.forEach(function(k){ LIRE(G.hair[k], function(g){ var sm = null; g.scene.traverse(function(o){ if (!sm && o.isSkinnedMesh) sm = o; }); if (sm && /buzzed/.test(k)) sm.userData.flat = 1; H.hair[k] = sm; done(); }, fail); });
   } catch (e) { H.st = -1; console.warn('R3DI', e); } }
 /* région de chaque sommet selon l'os dominant : 0 haut, 1 bas, 2 peau, 3 chaussures */
 function region(name){ var n = String(name).toLowerCase(); if (/head|neck|hand|finger|thumb|index|middle|ring|pinky/.test(n)) return 2; if (/foot|toe|ball/.test(n)) return 3; if (/thigh|calf|leg|knee|shin|pelvis|hip|upperleg|lowerleg/.test(n)) return 1; return 0; }

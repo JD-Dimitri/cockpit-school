@@ -14,6 +14,7 @@ import re, base64, gzip, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
+SEUL = ROOT / 'frontend/dist-seul'      # même code en un seul fichier (le site, lui, est découpé en morceaux)
 CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 
 if len(sys.argv) < 2 or sys.argv[1].startswith('-'):
@@ -30,8 +31,8 @@ def main():
     out = pathlib.Path(sys.argv[1])
     three = pathlib.Path(arg('--three', str(ROOT.parent / 'plane-trajectories-simulator/tests/node_modules/three/build/three.min.js')))
     html = (DIST / 'index.html').read_text(encoding='utf-8')
-    css = (DIST / 'app.css').read_text(encoding='utf-8')
-    app = (DIST / 'app.js').read_text(encoding='utf-8')
+    css = (SEUL / 'app.css').read_text(encoding='utf-8')
+    app = (SEUL / 'app.js').read_text(encoding='utf-8')
     app = app.split('\n//# sourceMappingURL=')[0]
     # vidéos d'entrée du hero (française, anglaise, arabe) : intégrées au fichier (pas de serveur pour les servir)
     for f, mime in (('entree.mp4', 'video/mp4'), ('entree-fin.jpg', 'image/jpeg'), ('entree-en.mp4', 'video/mp4'), ('entree-en-fin.jpg', 'image/jpeg'), ('entree-ar.mp4', 'video/mp4'), ('entree-ar-fin.jpg', 'image/jpeg')):

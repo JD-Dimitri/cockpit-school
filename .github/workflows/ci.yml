@@ -55,6 +55,15 @@ jobs:
           sleep 2 && python3 tests/e2e_cours_pro.py && python3 tests/e2e_aeronef.py && python3 tests/e2e_documentaire.py && python3 tests/e2e_ateliers.py a320 c172 && python3 tests/e2e_encre.py && python3 tests/e2e_pied.py && python3 tests/e2e_aeronefs.py && node tests/attitude.mjs && python3 tests/e2e_introduction.py urgence && python3 tests/e2e_jambes.py a320 c172 && python3 tests/e2e_thermique.py c172 && python3 tests/e2e_personnage.py && python3 tests/e2e_poste777.py && python3 tests/e2e_ombres.py && python3 tests/e2e_prepguide.py a320 && THREE_PATH=$PWD/frontend/node_modules/three/build/three.min.js python3 tests/e2e_avatar.py a320 && python3 tests/e2e_postes.py a320 a350 a330 && python3 tests/e2e_corps_humain.py && python3 tests/e2e_rafale3d.py && python3 tests/e2e_rafale_crew.py && python3 tests/e2e_pilotes_visibles.py rafale a320 a350 c172 && python3 tests/e2e_accueil.py a320 && DUREE=40 HORS=15 python3 tests/e2e_imbrication.py a320
       - name: PDF (signets, liens internes, pages vides)
         run: python3 tests/pdf_volumes.py
+      - name: Site découpé et version autonome (poids de l'accueil, langues, modèles 3D, ouverture hors ligne)
+        run: |
+          mkdir -p paquet
+          python3 tools/standalone.py paquet/COCKPIT_SCHOOL_AUTONOME.html --three frontend/node_modules/three/build/three.min.js
+          python3 tests/e2e_decoupage.py paquet/COCKPIT_SCHOOL_AUTONOME.html
+          python3 tools/paquet.py paquet/COCKPIT_SCHOOL_DECOUPE.zip
+      - name: Dépôt du ZIP et de la version autonome (à télécharger dans l'onglet Actions ; aucun déploiement)
+        uses: actions/upload-artifact@v4
+        with: { name: cockpit-school, path: paquet, retention-days: 14, compression-level: 0 }
   serveur:
     runs-on: ubuntu-latest
     steps:
@@ -70,6 +79,8 @@ jobs:
       - name: Verrou des dépendances (à récupérer une fois pour le versionner)
         uses: actions/upload-artifact@v4
         with: { name: composer-lock, path: backend/composer.lock, retention-days: 5 }
+      - name: Environnement VS Code / Codespaces (l'image se construit)
+        run: docker build -q .devcontainer
       - name: Tests PHP
         working-directory: backend
         # Flex réécrit des fichiers du dépôt à l'installation (.env, phpunit.xml.dist, config) : on teste le dépôt, donc on les rétablit

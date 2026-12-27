@@ -1,0 +1,9 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "1. Construire le site", "type": "shell", "command": "node build.mjs", "options": { "cwd": "${workspaceFolder}/frontend" }, "group": { "kind": "build", "isDefault": true }, "problemMatcher": [] },
+    { "label": "2. Ouvrir le site (port 8766)", "type": "shell", "command": "npx --yes serve -l 8766 frontend/dist", "isBackground": true, "problemMatcher": [] },
+    { "label": "3. Vérifier les types", "type": "shell", "command": "npx tsc --noEmit", "options": { "cwd": "${workspaceFolder}/frontend" }, "problemMatcher": "$tsc" },
+    { "label": "4. Fabriquer la version autonome (un seul fichier HTML)", "type": "shell", "command": "node frontend/build.mjs && python3 tools/standalone.py frontend/dist-seul/COCKPIT_SCHOOL_AUTONOME.html --three frontend/node_modules/three/build/three.min.js", "problemMatcher": [] }
+  ]
+}

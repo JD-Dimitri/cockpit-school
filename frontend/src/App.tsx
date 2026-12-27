@@ -2,27 +2,30 @@ import { ThemeToggle } from './components/ThemeToggle';
 import { DesignToggle } from './components/DesignToggle';
 import './prefs';
 import { useEffect, useState, type JSX } from 'react';
-import { Home } from './pages/Home';
-import { Simulator } from './pages/Simulator';
-import { AircraftPage } from './pages/Aircraft';
-import { Airports } from './pages/Airports';
-import { Missions } from './pages/Missions';
-import { Courses } from './pages/Courses';
-import { PrintCourse } from './pages/PrintCourse';
 import { Login, Register, Forgot, Reset } from './pages/Account';
-import { Traffic } from './pages/Traffic';
-import { Parcours } from './pages/Parcours';
 import { useUser, rememberNext } from './auth';
 import { Welcome } from './pages/Welcome';
 import { Entree } from './pages/Entree';
 import { Contact } from './pages/Contact';
-import { Admin } from './pages/Admin';
 import { CalcDock } from './components/CalcDock';
 import { BackButton } from './components/BackButton';
-import { Profil } from './pages/Profil';
-import { Demo } from './pages/Demo';
 import { dirOf, useLang } from './i18n';
+import { paresse } from './paresse';
 import { LangToggle } from './components/LangToggle';
+
+// pages téléchargées à l'ouverture seulement (découpage du 27/12/2026)
+const Home = paresse(() => import('./pages/Home'), 'Home');
+const Simulator = paresse(() => import('./pages/Simulator'), 'Simulator');
+const AircraftPage = paresse(() => import('./pages/Aircraft'), 'AircraftPage');
+const Airports = paresse(() => import('./pages/Airports'), 'Airports');
+const Missions = paresse(() => import('./pages/Missions'), 'Missions');
+const Courses = paresse(() => import('./pages/Courses'), 'Courses');
+const PrintCourse = paresse(() => import('./pages/PrintCourse'), 'PrintCourse');
+const Traffic = paresse(() => import('./pages/Traffic'), 'Traffic');
+const Parcours = paresse(() => import('./pages/Parcours'), 'Parcours');
+const Admin = paresse(() => import('./pages/Admin'), 'Admin');
+const Demo = paresse(() => import('./pages/Demo'), 'Demo');
+const Profil = paresse(() => import('./pages/Profil'), 'Profil');
 
 const ROUTES = [
   // Menu (demande de l'auteur, 22/12/2026 21:45) : ENTRÉE · COURS · SIMULATEUR · CONTACT · CONNEXION ; ADMIN en pied de page.

@@ -6,19 +6,22 @@
  */
 import { makeTranslator } from './core';
 import { onLang, getLang, type Lang } from '../i18n';
-import en from './en.json';
-import de from './de.json';
-import it from './it.json';
-import es from './es.json';
-import ja from './ja.json';
-import ar from './ar.json';
 
-const DICTS: Partial<Record<Lang, Record<string, string>>> = { en, de, it, es, ja, ar };
+type Dico = Record<string, string>;
+/** Une langue n'est téléchargée que lorsqu'elle est choisie (27/12/2026) ; en version autonome, toutes sont dans le fichier. */
+const CHARGE: Partial<Record<Lang, () => Promise<{ default: Dico }>>> = {
+  en: () => import('./en.json'), de: () => import('./de.json'), it: () => import('./it.json'), es: () => import('./es.json'), ja: () => import('./ja.json'), ar: () => import('./ar.json'),
+};
+const DICTS: Partial<Record<Lang, Dico>> = {};
+let voulue: Lang = 'fr';
 const frames = new Set<HTMLIFrameElement>();
 const done = new WeakSet<object>();   // fenêtres déjà traduites (l'installation est rappelée périodiquement)
 const CORE_SRC = '(' + makeTranslator.toString() + ')(window);';
 
 function apply(win: any, l: Lang) {
+  if (win === window) voulue = l;
+  const c = CHARGE[l];
+  if (c && !DICTS[l]) { c().then((m) => { DICTS[l] = m.default; if (voulue === l) apply(win, l); }, (e) => console.warn('dictionnaire', l, e)); return; }
   try { win.__TR__?.set(l, l === 'fr' ? null : DICTS[l] || null); } catch { /* cadre inaccessible */ }
 }
 /** À appeler une fois au démarrage du site. */

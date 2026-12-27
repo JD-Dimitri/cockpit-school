@@ -1,6 +1,7 @@
 node_modules/
 frontend/dist/
 frontend/dist-demo/
+frontend/dist-seul/
 tests/out/
 backend/vendor/
 backend/var/

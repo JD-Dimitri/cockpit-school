@@ -55,15 +55,16 @@ cpSync(resolve(here, 'media'), resolve(out, 'media'), { recursive: true });
 writeFileSync(resolve(out, 'index.html'), readFileSync(resolve(here, 'index.html'), 'utf8'));
 
 const opts = {
-  entryPoints: [resolve(here, 'src/main.tsx')],
   bundle: true,
   format: 'esm',
   target: 'es2022',
-  outfile: resolve(out, 'app.js'),
+  // DÉCOUPAGE (auteur, 27/12/2026) : une page, une langue ou un modèle 3D n'est téléchargé que s'il sert.
+  // dist/app.js (démarrage), dist/m/ (morceaux de code), dist/a/ (images et modèles 3D, nom = empreinte du contenu : cache long possible)
+  entryPoints: { app: resolve(here, 'src/main.tsx') }, outdir: out, splitting: true, chunkNames: 'm/[name]-[hash]', assetNames: 'a/[name]-[hash]',
   minify: !watch,
-  sourcemap: !demo,
+  sourcemap: !demo && !prod,
   jsx: 'automatic',
-  loader: { '.svg': 'text', '.webp': 'dataurl', '.jpg': 'dataurl', '.txt': 'text', '.glb': 'base64' },
+  loader: { '.svg': 'text', '.webp': 'file', '.jpg': 'file', '.txt': 'text', '.glb': 'file' },
   define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
   nodePaths: process.env.NODE_DIRS ? [process.env.NODE_DIRS] : [],
   alias: process.env.THREE_PATH ? { three: process.env.THREE_PATH } : {},
@@ -75,4 +76,9 @@ if (watch) {
   await ctx.watch();
 } else {
   await esbuild.build(opts);
+  // version « un seul fichier » : sert uniquement à tools/standalone.py (fichier HTML autonome, ouvert sans serveur)
+  if (!prod && !demo) {
+    const { splitting, chunkNames, assetNames, ...un } = opts;
+    await esbuild.build({ ...un, outdir: resolve(here, 'dist-seul'), sourcemap: false, logLevel: 'error', loader: { ...opts.loader, '.webp': 'dataurl', '.jpg': 'dataurl', '.glb': 'base64' } });
+  }
 }

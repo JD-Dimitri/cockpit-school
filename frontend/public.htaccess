@@ -19,3 +19,19 @@ Options -Indexes
   RewriteCond %{HTTPS} !=on
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
+# Site découpé (27/12/2026) : dans m/ et a/, le nom de chaque fichier contient l'empreinte de son contenu, il peut donc rester un an
+# dans le navigateur ; index.html et app.js, eux, sont toujours revérifiés pour prendre la dernière version.
+<IfModule mod_headers.c>
+  <If "%{REQUEST_URI} =~ m#/(m|a)/[^/]+-[A-Z0-9]{8}\.(js|webp|jpg|glb)$#">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </If>
+  <If "%{REQUEST_URI} =~ m#/(index\.html|app\.js|app\.css)?$#">
+    Header set Cache-Control "no-cache"
+  </If>
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json model/gltf-binary
+</IfModule>
+<IfModule mod_mime.c>
+  AddType model/gltf-binary .glb
+</IfModule>

@@ -1,8 +1,6 @@
 import { DansLeVol, PlanVol } from './PlanVol';
-import { Documentaire } from './Documentaire';
-import { Ecoute, Tour } from './Communications';
 import { BoutonsCompris } from '../components/Compris';
-import { Ateliers } from './Ateliers';
+import { paresse } from '../paresse';
 import { useEffect, useRef, useState } from 'react';
 import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
@@ -13,14 +11,8 @@ import { enrichHtml } from '../cours-plus';
 import { COURANTS, glossData, makeGlossary, notionExtra } from '../glossaire';
 import { withFormules } from '../formules';
 import { CalcPanel } from '../components/CalcPanel';
-import { CalcCourse } from './CalcCourse';
 import { Accueil, CoursPro, PRO_PARTS } from './CoursPro';
-import { LecteurPdf } from './LecteurPdf';
 import { etat } from '../cours/pro/etat';
-import { CoursHistory } from './CoursHistory';
-import { Labo } from './Labo';
-import { Aeronef } from './Aeronef';
-import { Notions } from './Notions';
 import { MEDICAL } from '../cours/medical';
 import { ANATOMIE, EXTREME } from '../cours/corpsHumain';
 import { GEOLOGIE } from '../cours/geologie';
@@ -109,6 +101,15 @@ function useGlossary(dep: string) {
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
 // HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
+const Ecoute = paresse(() => import('./Communications'), 'Ecoute'), Tour = paresse(() => import('./Communications'), 'Tour');
+const Documentaire = paresse(() => import('./Documentaire'), 'Documentaire');
+const Ateliers = paresse(() => import('./Ateliers'), 'Ateliers');
+const CalcCourse = paresse(() => import('./CalcCourse'), 'CalcCourse');
+const LecteurPdf = paresse(() => import('./LecteurPdf'), 'LecteurPdf');
+const CoursHistory = paresse(() => import('./CoursHistory'), 'CoursHistory');
+const Labo = paresse(() => import('./Labo'), 'Labo');
+const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef');
+const Notions = paresse(() => import('./Notions'), 'Notions');
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
 const SANS_MARQUE = new Set(['notes', 'glossaire', 'notions', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
 const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };

@@ -1,7 +1,8 @@
 // COURS EN PAGES BLANCHES (16/12/2026 07:13, demande de l'auteur) : « dans COURS, comme pour le cours des calculs, ajouter un chapitre
 // les documents du pilote, avec des explications détaillées ; ajouter les cours de physique, mathématiques, etc. ; les cours PDF sont
 // plus lisibles ». Même présentation que le cours des calculs (feuilles blanches, chapitres, exemples, exercices, corrigés, impression PDF).
-import { CorpsExplore, SousG, VitreBrisee } from '../cours/ateliers/Milieu';
+import { paresse } from '../paresse';
+const CorpsExplore = paresse(() => import('../cours/ateliers/Milieu'), 'CorpsExplore'), SousG = paresse(() => import('../cours/ateliers/Milieu'), 'SousG'), VitreBrisee = paresse(() => import('../cours/ateliers/Milieu'), 'VitreBrisee');
 import { useEffect } from 'react';
 import { SimChapitre } from './PlanVol';
 import type React from 'react';

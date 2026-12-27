@@ -237,7 +237,7 @@ BLOCS = {
  'w_eff': ("Effacer les gouttes", X + 'meteo3d.ts', '        var ang = Math.atan2(dx, dy)', 'return false; }', 'gouttes du pare-brise', "Une goutte située entre l'ancienne et la nouvelle position du balai disparaît."),
  'w_des': ("Dessiner les balais", X + 'meteo3d.ts', '      g.lineTo(px + Math.sin(a) * L', 'g.stroke();', 'pare-brise', "Le pare-brise est un canvas transparent posé dans la scène."),
  # --- personnages
- 'p_glb': ("Charger le personnage", X + 'humains.ts', "    L.parse(b64(G.m), ''", 'done(); }, fail);', 'load', "Un fichier .glb contient le corps, le squelette et les textures."),
+ 'p_glb': ("Charger le personnage", X + 'humains.ts', "    LIRE(G.m, ", 'done(); }, fail);', 'load', "Un fichier .glb contient le corps, le squelette et les textures."),
  'p_play': ("Choisir un mouvement", X + 'humains.ts', '  function play(n, fade){', 'if (!cl) return;', 'play', "« Marche », « assis », « discussion » : chaque nom désigne une animation."),
  'p_fade': ("Passer en douceur", X + 'humains.ts', 'if (cur) { if (fade === 0)', 'cur = a; }', 'play', "L'ancien mouvement s'efface pendant que le nouveau apparaît, en 0,3 seconde."),
  'p_upd': ("Bouger les os", X + 'humains.ts', 'h.mixer.update(dt); relax(h);', ';', 'tick', "À chaque image, l'AnimationMixer calcule l'angle de chaque os."),
