@@ -17,7 +17,7 @@ export interface Pont {
 }
 const TABLE = JSON.stringify(Object.fromEntries(Object.entries(REPERES).map(([k, r]) => [k, [r.re, r.sinon || []]]))).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 export const PONT_EXT = String.raw`(function(){ if (window.__PS_PONT__) return;
-var REP = __TABLE__, MODES = ['guide', 'auto', 'free'], ACTIONS = ['auto', 'guide', 'exam', 'brief'];
+var REP = __TABLE__, MODES = ['guide', 'auto', 'free'], ACTIONS = ['auto', 'guide', 'exam', 'brief', 'acad', 'qcm'];
 function a(o, k){ return typeof k === 'string' && /^[a-z0-9][a-z0-9-]{0,48}$/.test(k) && Object.prototype.hasOwnProperty.call(o, k); }
 function refus(q, v){ throw new Error(q + ' : ' + String(v).slice(0, 60)); }
 function intro(){ var i = document.getElementById('intro'); if (i) i.hidden = true; try { localStorage.setItem('sim-intro', '1'); } catch (e) {} }

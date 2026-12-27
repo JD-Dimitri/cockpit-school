@@ -49,7 +49,7 @@ Limite : le moteur d'origine reste affiché dans une page intégrée de même or
 | Contrôle | Où | Résultat |
 |---|---|---|
 | TypeScript, compilation du site et de la démo | local et CI | réussi |
-| `tests/securite.mjs` (règles statiques, une par type de faille) | local | 3793/3793 |
+| `tests/securite.mjs` (règles statiques, une par type de faille) | local et CI | 3801/3801 |
 | `tests/e2e_securite.py` (20 injections, 1 831 contenus comparés, liens, plan falsifié, pont, moteur) | local | 13/13 |
 | PHPUnit, dont `AccesTest` | CI | 58 tests, 311 assertions |
 | `npm audit`, `composer audit` | local / CI | 0 vulnérabilité connue |
@@ -66,6 +66,8 @@ Limite : le moteur d'origine reste affiché dans une page intégrée de même or
 - main d'un passager assis dans le dossier de devant (A320, 26E et 30B). Deux causes : au-delà de 9 m, les passagers assis gardaient la pose brute de l'animation ; un passager assis était pris pour quelqu'un qui tire une valise posée dans la cabine. Corrigé (`corps.ts`, `acces.ts`).
 - 777 : la main d'un passager qui marche effleure un dossier (2 cm, un instant, pas à chaque passage). **Non corrigé.**
 - `e2e_front.py` : test ancien, il attend une page d'accueil refaite depuis. Hors CI, à réécrire ou à retirer avec l'accord de l'auteur.
+
+**Régression causée par l'audit, trouvée par la CI et corrigée** : la liste d'actions du nouveau pont oubliait `acad` et `qcm`. L'Académie et le QCM ne s'ouvraient plus depuis les liens des cours (de `496fd86` à `0ad7506`, jamais en production). Liste complétée ; `tests/securite.mjs` compare désormais les actions admises par l'adresse et par le pont. Liens revérifiés dans le navigateur : 23/23.
 
 **CI de `b04c5d1`** : tout réussi sauf « interface », arrêtée au test des ateliers après 45 s d'attente. Même durée mesurée ici avant et après l'audit (43 s) et machines de CI 1,6 fois plus lentes ce jour-là que lors de la dernière réussite : l'attente est portée à 150 s, le contrôle reste identique.
 

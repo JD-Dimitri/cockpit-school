@@ -21,6 +21,9 @@ const M = await charge("export * from './src/cours/plan/plan'; export * from './
 for (const [a, m, x] of [['a350', 'full-350-ret', 'a350/full-350-ret'], ['a350', 'faux', 'a350/full-350'], ['constructor', 'x', 'a320/full-fw'], ['__proto__', null, 'a320/full-fw'], [null, null, 'a320/full-fw'], ['"><script>', '', 'a320/full-fw']]) { const c = M.choixSur(a, m); t(c.ac + '/' + c.mi === x, 'choix du plan', [a, m, c]); }
 for (const e of M.PLAN) for (const s of e.s) for (const q of s.l) for (const a of Object.keys(M.PARCOURS)) { const u = M.adresse(q, a, (id) => '#/cours/preparatoire/' + id); t(M.pageSure(u, '') === u, 'lien du plan vers une page du site', u); }
 for (const k of Object.keys(M.REPERES)) t(M.PONT_EXT.includes(`"${k}":[`), 'repère absent du pont', k); t(!/<\/?script/i.test(M.PONT_EXT), 'pont : balise dans le script'); new (Object.getPrototypeOf(function () {}).constructor)(M.PONT_EXT); t(true, 'pont : syntaxe');
+// toute action simple admise dans l'adresse doit être admise par le pont (27/12/2026 : « acad » et « qcm » oubliés, l'Académie et le QCM ne s'ouvraient plus depuis les cours)
+{ const mots = lire('frontend/src/pages/Simulator.tsx').match(/const ACTION = \/\^\((.*)\)\$\/;/)[1].split('|').filter((x) => /^[a-z]+$/.test(x) && !['intro', 'niveau', 'sys', 'auto)(:@[a-z]+)?'].includes(x)), pont = M.PONT_EXT.match(/ACTIONS = \[([^\]]*)\]/)[1];
+  t(mots.length >= 6, 'actions du simulateur introuvables', mots); for (const m of mots) t(pont.includes(`'${m}'`), 'action admise par l\'adresse, refusée par le pont', m); }
 // secrets dans les fichiers suivis
 l = git.filter((f) => /(^|\/)\.env\.(local|.*\.local)$|\.(pem|key|p12|sqlite)$/.test(f)); t(!l.length, 'fichier secret suivi par Git', l);
 console.log(`${ok}/${ok + ko} vérifications`); process.exit(ko ? 1 : 0);
