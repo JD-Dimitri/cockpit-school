@@ -53,6 +53,8 @@ var AP = null; elevAt = function(la, lo){ try { var RFX = window.__PS_RAFALE__; 
 function distPistes(a, la, lo, d0){ var R = a.rw, m = 99, kx = 111.32 * Math.cos(la * D2R); if (!R || !R.length) return d0; for (var i = 0; i < R.length; i++) { var r = R[i]; if (!isFinite(r[2]) || !isFinite(r[4])) continue; var ax = (r[3] - lo) * kx, ay = (r[2] - la) * 111.195, dx = (r[5] - r[3]) * kx, dy = (r[4] - r[2]) * 111.195, t = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(ax + dx * t, ay + dy * t)); } return m < 99 ? m : d0; }
 GEO.distPistes = distPistes;
 /* ---------- terrain 3D : pièce proche affinée, couronne régionale ---------- */
+var sgM = sphereGrid; /* 27/12/2026 : le maillage de la mer (points espacés de plusieurs centaines de mètres) lisait l'altitude du pont du porte-avions et soulevait la mer en cloche, jusqu'à cacher la coque */
+sphereGrid = function(){ var R = window.__PS_RAFALE__; if (R) R.mer = 1; try { return sgM.apply(this, arguments); } finally { if (R) R.mer = 0; } };
 var sg0 = sphereGrid; sphereGrid = function(a, b, c, d, n, m, f, o){ if (n === 120 && m === 120 && f) { n = m = JEU ? 200 : 140; var f0 = f, z = AIRE.a; AIRE.g = { a: a, b: b, c: c, d: d, n: n, f: f0, o: o }; if (z) f = function(la, lo){ var h = f0(la, lo); return dansAire(z, la, lo) ? h - 60 : h; }; } return sg0(a, b, c, d, n, m, f, o); };
 /* AIRE D'AÉRODROME (25/12/2026) : la pièce de terrain a des mailles d'environ 1,4 km. Entre deux sommets, ses facettes passaient sous les pistes, les voies et les
    bâtiments dès que l'altitude changeait à côté. Autour de l'aérodrome le plus proche (± 9,5 km), un terrain à mailles de 125 m suit exactement le sol physique

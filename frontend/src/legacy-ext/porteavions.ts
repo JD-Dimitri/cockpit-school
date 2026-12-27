@@ -107,10 +107,11 @@ var POSTES = [
 /* Rafale parqués sur le pont (4) : à tribord avant et arrière, hors de la catapulte avant et de la piste oblique */
 /* 27/12/2026 : deux avions et onze personnes étaient hors du pont, au-dessus de la mer (le pont n'a que 13 à 24 m de demi-largeur à l'avant). Avions entre la piste oblique et le bord droit ; équipe
    ramenée vers l'arrière et gardée à 1,5 m au moins du bord. */
-var PARC = [[8, 50, 160], [6, 74, 160], [21, 74, 160], [21, 98, 160]], BORD = [[-131, 11], [-130, 12], [-90, 20], [-40, 32], [60, 32], [120, 24], [131, 14]];
+var PARC = [[22.4, 61, 140], [20.6, 78, 140], [18.6, 95, 140]], BORD = [[-131, 11], [-130, 12], [-90, 20], [-40, 32], [60, 32], [120, 24], [131, 14]];
+var EPI = [];
 function bordD(z){ for (var i = 0; i < BORD.length - 1; i++) if (z <= BORD[i + 1][0]) { var a = BORD[i], b = BORD[i + 1]; return a[1] + (b[1] - a[1]) * (z - a[0]) / (b[0] - a[0]); } return 14; }
-POSTES.forEach(function(p){ if (p[2] < -80 && p[1] >= 16) p[2] += 36; p[1] = Math.min(p[1], bordD(p[2]) - 1.5); });
-P3.surPont = function(){ return POSTES.concat(PARC.map(function(q){ return ['', q[0] + 5.6, q[1]]; })).filter(function(p){ return p[1] > bordD(p[2]) - 0.3; }).length; };
+POSTES.forEach(function(p){ if (p[2] < -80 && p[1] >= 16) p[2] += 36; p[1] = Math.min(p[1], bordD(p[2]) - 1.5); /* personne dans une aile ni un fuselage parqué */ PARC.forEach(function(q){ var a = q[2] * D2, dx = p[1] - q[0], dz = p[2] - q[1], c = Math.cos(a), s = Math.sin(a), u = dx * c + dz * s, v = -dx * s + dz * c; if (Math.abs(u) < 6.3 && Math.abs(v) < 8.4) { u = (u < 0 ? -1 : 1) * 6.4; p[1] = q[0] + u * c - v * s; p[2] = q[1] + u * s + v * c; } }); p[1] = Math.min(p[1], bordD(p[2]) - 1.2); });
+P3.flot = demiFlot; P3.bordG = function(z){ var L = [[-130, -12], [-100, -20], [-60, -30], [-20, -33], [40, -33], [110, -26], [131, -18]]; for (var i = 0; i < 6; i++) if (z <= L[i + 1][0]) return L[i][1] + (L[i + 1][1] - L[i][1]) * (z - L[i][0]) / (L[i + 1][0] - L[i][0]); return -18; }; P3.surPont = function(){ return POSTES.concat(PARC.map(function(q){ return ['', q[0] + 9.1, q[1]]; })).filter(function(p){ return p[1] > bordD(p[2]) - 0.3; }).length; };
 /* ---------- hangar (138 × 29 × 6,1 m) ---------- */
 function hangar(deckY){ var g = new THREE.Group(), y0 = deckY - 2.5 - 6.1, H = 6.1, L = 138, W = 29, xc = 3.5, zc = 9;
   var sol = B(W, 0.2, L, M(0x4a4f54, { roughness: 0.95 })); at(sol, xc, y0 - 0.1, zc); g.add(sol);
@@ -143,13 +144,15 @@ P3.complete = function(g, PA, X){ var dY = PA.deck, DECK = window.__PS_RAFALE__ 
   var dk = g.children.find(function(o){ return o.geometry && o.geometry.type === 'ExtrudeGeometry'; });
   var DK = [[-12, -130], [12, -130], [20, -90], [32, -40], [32, 60], [24, 120], [14, 131], [-18, 131], [-26, 110], [-33, 40], [-33, -20], [-30, -60], [-20, -100]];
   if (dk) trous(dk, DK);
-  g.add(coque(dY)); g.add(encorbellement(DK, dY)); var il = ilot(dY); g.add(il); P3.radars = il.userData.radars; g.add(sylver(dY));
+  g.add(coque(dY)); g.add(encorbellement(DK, dY)); var X3 = window.__PS_PAX__, il = null; if (X3) try { il = X3.ilot(dY); } catch (e) { X3.err = String(e && e.stack || e); X3 = null; } if (!il) il = ilot(dY);   /* version détaillée : porteavions3d.ts ; boîtes gardées en secours */ g.add(il); P3.radars = il.userData.radars; g.add(sylver(dY));
   P3.asc = ascenseurs(dY); P3.asc.forEach(function(a){ g.add(a); });
-  [-1, 1].forEach(function(s){ var n = mkNum('91', 9); n.position.set(s * 13.8, 9, -112); n.rotation.y = s * Math.PI / 2 + (s < 0 ? Math.PI : 0); n.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(n); });
+  if (X3) X3.coque(g, function(z, y){ var w = demiFlot(z), u = demiHaut(z), m = (w + u) / 2; return y < 0.6 ? w : y < 6 ? w + (m - w) * (y - 0.6) / 5.4 : m + (u - m) * (y - 6) / (dY - 12.5); });
+  else [-1, 1].forEach(function(s){ var n = mkNum('91', 9); n.position.set(s * 13.8, 9, -112); n.rotation.y = s * Math.PI / 2 + (s < 0 ? Math.PI : 0); n.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2; g.add(n); });
+  if (X3) try { X3.pont(g, PA, X.angAxis(), DK); } catch (e) { X3.err = String(e && e.stack || e); }
   /* équipe de pont */ P3.equipe = []; POSTES.forEach(function(p, i){ var m = marin(p[0], i); at(m, p[1], dY, p[2]); m.rotation.y = -p[3] * D2; m.userData.geste = p[4]; g.add(m); P3.equipe.push(m); });
-  /* Rafale parqués */ try { var RF = window.__PS_RAFALE__; if (RF && RF.rafaleModel) PARC.forEach(function(p){ var r = RF.rafaleModel(); r.position.set(p[0], dY + 1.95, p[1]); r.rotation.y = -p[2] * D2; g.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
+  /* Rafale parqués */ try { var RF = window.__PS_RAFALE__; if (RF && RF.rafaleModel && X3) g.add(X3.parc(RF.rafaleModel(), PARC.concat(EPI).map(function(p){ return [p[0], dY + 1.95, p[1], -p[2] * D2]; }))); else if (RF && RF.rafaleModel) PARC.forEach(function(p){ var r = RF.rafaleModel(); r.position.set(p[0], dY + 1.95, p[1]); r.rotation.y = -p[2] * D2; g.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
   /* intérieurs (visibles seulement depuis l'intérieur) */ var hg = hangar(dY); g.add(hg); P3.hangar = hg; var av = avia(dY); g.add(av); P3.avia = av;
-  try { var RF2 = window.__PS_RAFALE__; if (RF2 && RF2.rafaleModel) [[-5, -48, 30], [9, -32, -30], [-5, -14, 30], [9, 24, -30], [-5, 40, 30], [9, 54, -30]].forEach(function(p){ var r = RF2.rafaleModel(); r.position.set(hg.userData.xc + p[0], hg.userData.y0 + 1.95, p[1]); r.rotation.y = p[2] * D2; hg.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
+  try { var RF2 = window.__PS_RAFALE__; var HG = [[-5, -48, 30], [9, -32, -30], [-5, -14, 30], [9, 24, -30], [-5, 40, 30], [9, 54, -30]]; if (RF2 && RF2.rafaleModel && X3) hg.add(X3.parc(RF2.rafaleModel(), HG.map(function(p){ return [hg.userData.xc + p[0], hg.userData.y0 + 1.95, p[1], p[2] * D2]; }))); else if (RF2 && RF2.rafaleModel) HG.forEach(function(p){ var r = RF2.rafaleModel(); r.position.set(hg.userData.xc + p[0], hg.userData.y0 + 1.95, p[1]); r.rotation.y = p[2] * D2; hg.add(r); }); } catch (e) { P3.err = String(e && e.message || e); }
   [['marron', -9, -38], ['bleu', -8, -20], ['marron', 13, -28], ['bleu', 6, 36], ['marron', -9, 60], ['jaune', 12, 10], ['bleu', 13, 44], ['marron', -2, 72]].forEach(function(p, i){ var m = marin(p[0], i + 3); at(m, hg.userData.xc + p[1], hg.userData.y0, p[2]); m.rotation.y = i; hg.add(m); P3.equipe.push(m); });
   [[-3.2, -9], [-3.2, -4.8], [-3.2, -0.6], [2.95, 6]].forEach(function(p, i){ var m = marin(i === 3 ? 'jaune' : 'blanc', i + 7); at(m, av.userData.x0 + p[0], av.userData.y0 + 0.1, av.userData.z0 + p[1] + (i < 3 ? 1.08 : 0)); m.rotation.y = i < 3 ? 0 : Math.PI / 2; if (i === 3) m.userData.geste = 'table';   /* handler debout au bord de la table du pont (et non au milieu), mains sur la maquette */ if (i < 3) { m.scale.y = 0.78; m.userData.assis = true; } av.add(m); P3.equipe.push(m); });
   P3.stats = compter(); P3.g = g; vivants(); };
@@ -193,7 +196,7 @@ P3.vivants = vivants;
 /* ---------- animation : gestes, radars, ascenseurs, intérieurs visibles seulement de l'intérieur ---------- */
 var t0 = performance.now();
 function anim(){ try { var R = window.__PS_RAFALE__, PA = R && R.PA; if (!PA || !PA.mesh || !PA.mesh.visible || !P3.g) return; var t = (performance.now() - t0) / 1000;
-  (P3.radars || []).forEach(function(r, i){ r.rotation.y = t * (i ? 2.4 : 1.1); });
+  (P3.radars || []).forEach(function(r, i){ r.rotation.y = t * [1.1, 0.8, 2.4][i]; }); if (window.__PS_PAX__) __PS_PAX__.tick(t);
   P3.equipe.forEach(function(m){ var u = m.userData, b = u.bras; if (!b || u.h) return; var ph = u.ph + t;
     if (u.geste === 'signal') { b[0].rotation.z = -1.2 - 0.6 * Math.sin(ph * 2.2); b[1].rotation.z = 1.2 + 0.6 * Math.sin(ph * 2.2); }
     else if (u.geste === 'lso') { b[1].rotation.x = -1.3; b[0].rotation.z = -0.15; }

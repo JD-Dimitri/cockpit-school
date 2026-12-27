@@ -70,13 +70,15 @@ var DECK = [[-12, -130], [12, -130], [20, -90], [32, -40], [32, 60], [24, 120], 
 function inPoly(x, z, P){ var c = false; for (var i = 0, j = P.length - 1; i < P.length; j = i++) { var a = P[i], b = P[j]; if (((a[1] > z) !== (b[1] > z)) && (x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0])) c = !c; } return c; }
 function loc(lat, lon){ var dn = (lat - PA.lat) * 111320, de = (lon - PA.lon) * 111320 * Math.cos(PA.lat * D2), p = PA.hdg * D2, fwd = de * Math.sin(p) + dn * Math.cos(p), rt = de * Math.cos(p) - dn * Math.sin(p); return { x: rt, z: -fwd }; }
 function fromLoc(x, z){ var p = PA.hdg * D2, fwd = -z, de = fwd * Math.sin(p) + x * Math.cos(p), dn = fwd * Math.cos(p) - x * Math.sin(p); return [PA.lat + dn / 111320, PA.lon + de / (111320 * Math.cos(PA.lat * D2))]; }
-/* axe de la piste oblique : du point arrière (−6, 131) vers l'avant à gauche, 8,3° */
-function angAxis(){ var a = PA.ang * D2; return { x0: -6, z0: 131, dx: -Math.sin(a), dz: -Math.cos(a) }; }
+/* 27/12/2026 : l'axe partait de −6 m : la piste oblique débordait du pont à bâbord avant ; il part de +4 m, comme sur les vues arrière */
+/* axe de la piste oblique : du point arrière (+4, 131) vers l'avant à gauche, 8,3° */
+RF.axe = function(){ return angAxis(); };
+function angAxis(){ var a = PA.ang * D2; return { x0: 4, z0: 131, dx: -Math.sin(a), dz: -Math.cos(a) }; }
 function sAlong(l){ var A = angAxis(); return (l.x - A.x0) * A.dx + (l.z - A.z0) * A.dz; }
 function onDeck(lat, lon){ var l = loc(lat, lon); return inPoly(l.x, l.z, DECK); }
 function paActive(){ return C() && typeof MI !== 'undefined' && MI && MI.pa; }
 /* altitude d'une surface du porte-avions, pour relief.ts : pont (16,5 m) ; mer (0 m) dans un rayon de 14 km autour du navire ; null ailleurs */
-RF.deckAt = function(lat, lon){ if (!paActive()) return null; if (onDeck(lat, lon)) return PA.deck; var dk = Math.hypot((lat - PA.lat) * 111.32, (lon - PA.lon) * 111.32 * Math.cos(lat * D2)); return dk < 14 ? Math.max(0, reliefAt(lat, lon)) : null; };
+RF.deckAt = function(lat, lon){ if (!paActive()) return null; if (!RF.mer && onDeck(lat, lon)) return PA.deck; var dk = Math.hypot((lat - PA.lat) * 111.32, (lon - PA.lon) * 111.32 * Math.cos(lat * D2)); return dk < 14 ? Math.max(0, reliefAt(lat, lon)) : null; };
 /* configuration du porte-avions choisie par l'élève (porteavions.ts) : position, cap, vitesse ; valeurs par défaut : mer d'Iroise, 250°, 15 kt */
 RF.config = function(){ try { var c = JSON.parse(localStorage.getItem('ps-pa-cfg') || 'null'); if (c && isFinite(c.lat) && isFinite(c.lon) && isFinite(c.hdg) && isFinite(c.kt)) return c; } catch (e) {} return { lat: 48.20, lon: -5.20, hdg: 250, kt: 15, zone: 'iroise' }; };
 RF.onDeck = onDeck; RF.loc = loc; RF.fromLoc = fromLoc; RF.sAlong = sAlong;
@@ -252,7 +254,7 @@ function shipModel(){ var g = new THREE.Group(), hull = mat(0x5c6670, { roughnes
   var num = makeTextPlane('91', 7); num.position.set(16, PA.deck + 2, -95); num.rotation.x = -Math.PI / 2; g.add(num);
   /* marquages : axe de la piste oblique, bords, zone des brins */ var A = angAxis(), ln = 200, ax = new THREE.Mesh(new THREE.PlaneGeometry(0.5, ln), wht); ax.rotation.x = -Math.PI / 2; ax.rotation.z = PA.ang * D2; ax.position.set(A.x0 + A.dx * ln / 2, PA.deck + 0.03, A.z0 + A.dz * ln / 2); g.add(ax);
   [-1, 1].forEach(function(s){ var e = new THREE.Mesh(new THREE.PlaneGeometry(0.35, ln), wht); e.rotation.x = -Math.PI / 2; e.rotation.z = PA.ang * D2; var ox = s * 13 * Math.cos(PA.ang * D2), oz = -s * 13 * Math.sin(PA.ang * D2); e.position.set(A.x0 + A.dx * ln / 2 + ox, PA.deck + 0.03, A.z0 + A.dz * ln / 2 + oz); g.add(e); });
-  PA.wires.forEach(function(s){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 30, 6), mat(0xb0b4b8, { metalness: 0.9 })); w.rotation.z = Math.PI / 2; w.rotation.y = -PA.ang * D2; w.position.set(A.x0 + A.dx * s, PA.deck + 0.12, A.z0 + A.dz * s); g.add(w); });
+  PA.wires.forEach(function(s){ var w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 24, 6), mat(0xb0b4b8, { metalness: 0.9 })); w.rotation.z = Math.PI / 2; w.rotation.y = -PA.ang * D2; w.position.set(A.x0 + A.dx * s, PA.deck + 0.12, A.z0 + A.dz * s); g.add(w); });
   /* catapultes : avant (x = 8) et latérale ; navette */ [[8, -55, -130], [-6, 20, -55]].forEach(function(c, i){ var len = c[1] - c[2], tr = new THREE.Mesh(new THREE.PlaneGeometry(0.5, len), mat(0x777b80, { metalness: 0.8 })); tr.rotation.x = -Math.PI / 2; if (i === 1) tr.rotation.z = PA.ang * D2 * 0.6; tr.position.set(c[0], PA.deck + 0.04, (c[1] + c[2]) / 2); g.add(tr);
     var jbd = new THREE.Mesh(new THREE.BoxGeometry(10, 0.15, 3.5), mat(0x55595e)); jbd.position.set(c[0], PA.deck + 0.1, c[1] + 6); jbd.rotation.x = i ? 0 : -0.15; g.add(jbd); });   /* déflecteur de jet */
   /* optique d'appontage (lentille de Fresnel) à bâbord */ var opt = new THREE.Group(), ob = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.2, 0.6), mat(0x2a2d30)); opt.add(ob);
@@ -260,7 +262,7 @@ function shipModel(){ var g = new THREE.Group(), hull = mat(0x5c6670, { roughnes
   [-1, 1].forEach(function(s){ var dat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.22, 0.2), new THREE.MeshBasicMaterial({ color: 0x20ff40 })); dat.position.set(s * 1.25, 0, -0.32); opt.add(dat); });
   var op = (function(){ var s = 80, x = A.x0 + A.dx * s - 20, z = A.z0 + A.dz * s; return [x, z]; })(); opt.position.set(op[0], PA.deck + 1.8, op[1]); g.add(opt); RF.opt = opt;
   if (P3) { try { P3.complete(g, PA, { angAxis: angAxis, wires: PA.wires }); } catch (e) { err(e); } }
-  /* sillage */ var wake = new THREE.Mesh(new THREE.PlaneGeometry(40, 600), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.25, 430); g.add(wake);
+  /* sillage */ if (window.__PS_PAX__ && P3 && P3.flot) { __PS_PAX__.mer(g, P3.flot, PA.kt); return g; } var wake = new THREE.Mesh(new THREE.PlaneGeometry(40, 600), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, depthWrite: false })); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.25, 430); g.add(wake);
   return g; }
 function makeTextPlane(t, h){ var c = document.createElement('canvas'); c.width = 1024; c.height = 1024; var x = c.getContext('2d'); x.scale(4, 4); x.fillStyle = 'rgba(0,0,0,0)'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#fff'; x.lineWidth = 10; x.font = '900 200px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.strokeText(t, 128, 135);
   var m = new THREE.Mesh(new THREE.PlaneGeometry(h * 1.6, h * 1.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); return m; }
