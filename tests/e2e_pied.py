@@ -19,12 +19,12 @@ with sync_playwright() as p:
         for _ in range(90):
             g.wait_for_timeout(700); f = next((x for x in g.frames if x != g.main_frame), None)
             try:
-                if f.evaluate("()=>!!document.querySelector('#menu .ps-vers-cours')&&!!document.querySelector('#c-ac .ac-box')"): break
+                if f.evaluate("()=>!!document.querySelector('#menu .ps-vers-cours')&&!!document.querySelector('#ps-aero .av')"): break
             except Exception: pass
         f.evaluate("()=>{const b=[...document.querySelectorAll('button')].find(x=>/^DÉMARRER/i.test(x.textContent.trim())&&x.offsetParent);if(b)b.click()}")
-        g.wait_for_timeout(1500); r = f.evaluate("()=>{const b=document.querySelector('#menu .box'),v=b.querySelectorAll('.ps-vers-cours');return [v.length,b.lastElementChild===v[0],[...v[0].querySelectorAll('button')].map(x=>x.textContent),b.scrollWidth<=b.clientWidth+1,(document.getElementById('c-ac').compareDocumentPosition(v[0])&4)>0]}")
+        g.wait_for_timeout(1500); r = f.evaluate("()=>{const b=document.querySelector('#menu .box'),v=b.querySelectorAll('.ps-vers-cours');return [v.length,b.lastElementChild===v[0],[...v[0].querySelectorAll('button')].map(x=>x.textContent),b.scrollWidth<=b.clientWidth+1,(document.getElementById('ps-aero').compareDocumentPosition(v[0])&4)>0]}")
         t(r[0] == 1 and r[1] and r[2] == NOMS and r[4], f'{l} : simulateur, liens tout en bas, après les aéronefs', str(r))
-        if CAP: f.evaluate("()=>document.getElementById('c-tm').scrollIntoView({block:'center'})"); g.wait_for_timeout(700); g.screenshot(path=f'{CAP}/liste_{l}.png'); f.evaluate("()=>document.querySelector('.ps-vers-cours').scrollIntoView({block:'end'})"); g.wait_for_timeout(700); g.screenshot(path=f'{CAP}/bas_{l}.png')
+        if CAP: f.evaluate("()=>document.getElementById('ps-aero').scrollIntoView()"); g.wait_for_timeout(700); g.screenshot(path=f'{CAP}/liste_{l}.png'); f.evaluate("()=>document.querySelector('.ps-vers-cours').scrollIntoView({block:'end'})"); g.wait_for_timeout(700); g.screenshot(path=f'{CAP}/bas_{l}.png')
         if l == 390:
             for k, s in (('intro', 'INTRO'), ('niveau', 'INTRO'), ('acad', 'ACAD'), ('sys', 'SYSAT'), ('qcm', 'QCM')):
                 g.goto('about:blank'); g.goto(U + '/#/contact'); g.wait_for_selector('.ft-liens'); av = 0; g.locator(f'.ft-liens a[href="#/simulateur/{k}"]').click(); vu = False

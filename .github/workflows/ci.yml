@@ -48,11 +48,11 @@ jobs:
         run: node tests/ateliers_donnees.mjs
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install playwright==1.* pypdf==6.* && python -m playwright install --with-deps chromium
+      - run: pip install playwright==1.* pypdf==6.* pillow && python -m playwright install --with-deps chromium
       - name: Parcours du bloc COURS dans un navigateur
         run: |
           python3 -m http.server 8766 --directory frontend/dist &
-          sleep 2 && python3 tests/e2e_cours_pro.py && python3 tests/e2e_aeronef.py && python3 tests/e2e_documentaire.py && python3 tests/e2e_ateliers.py a320 c172 && python3 tests/e2e_encre.py && python3 tests/e2e_pied.py && node tests/attitude.mjs && python3 tests/e2e_introduction.py urgence && python3 tests/e2e_jambes.py a320 c172 && python3 tests/e2e_thermique.py c172 && python3 tests/e2e_personnage.py && python3 tests/e2e_poste777.py && python3 tests/e2e_ombres.py && python3 tests/e2e_prepguide.py a320 && THREE_PATH=$PWD/frontend/node_modules/three/build/three.min.js python3 tests/e2e_avatar.py a320 && python3 tests/e2e_postes.py a320 && python3 tests/e2e_rafale3d.py && python3 tests/e2e_rafale_crew.py && python3 tests/e2e_pilotes_visibles.py rafale a320 c172 && python3 tests/e2e_accueil.py a320 && DUREE=40 HORS=15 python3 tests/e2e_imbrication.py a320
+          sleep 2 && python3 tests/e2e_cours_pro.py && python3 tests/e2e_aeronef.py && python3 tests/e2e_documentaire.py && python3 tests/e2e_ateliers.py a320 c172 && python3 tests/e2e_encre.py && python3 tests/e2e_pied.py && python3 tests/e2e_aeronefs.py && node tests/attitude.mjs && python3 tests/e2e_introduction.py urgence && python3 tests/e2e_jambes.py a320 c172 && python3 tests/e2e_thermique.py c172 && python3 tests/e2e_personnage.py && python3 tests/e2e_poste777.py && python3 tests/e2e_ombres.py && python3 tests/e2e_prepguide.py a320 && THREE_PATH=$PWD/frontend/node_modules/three/build/three.min.js python3 tests/e2e_avatar.py a320 && python3 tests/e2e_postes.py a320 && python3 tests/e2e_rafale3d.py && python3 tests/e2e_rafale_crew.py && python3 tests/e2e_pilotes_visibles.py rafale a320 c172 && python3 tests/e2e_accueil.py a320 && DUREE=40 HORS=15 python3 tests/e2e_imbrication.py a320
       - name: PDF (signets, liens internes, pages vides)
         run: python3 tests/pdf_volumes.py
   serveur:

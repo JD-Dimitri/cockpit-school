@@ -89,6 +89,9 @@ BLOCS = {
  'es_bes': ("Calculer le plein du second vol", X + 'escale.ts', 'function besoin()', '}; }', 'besoin', "Distance, vitesse et consommation donnent la quantité à mettre dans les réservoirs."),
  'es_plein': ("Remplir les réservoirs", X + 'escale.ts', "if (s && s.escale === 1 && !paused", "'am'); } }", 'setInterval', "Environ une tonne par minute, tant que les conditions de sécurité sont remplies."),
  'es_suite': ("Lancer le second vol", X + 'escale.ts', 'function suite()', "'am'); }", 'suite', "Le second vol repart de Gander avec ses propres documents."),
+ 'ae_vols': ("Ranger les vols d'un aéronef", X + 'aeronefs.ts', 'W.vols = function(k){', 'V.free.push(o); });', 'W.vols', "Un vol complet va dans deux listes : pédagogique et automatique. Les autres vont dans vol libre."),
+ 'ae_clic': ("Le clic sur un trajet", X + 'aeronefs.ts', "function ecoute(el){", 'b.dataset.mode); });', 'ecoute', "Un seul écouteur pour toute la liste. Il regarde quel bouton a été touché."),
+ 'ae_lance': ("Lancer le vol", X + 'aeronefs.ts', 'W.lancer = function(', 'window.__PS_BYP__ = 0; } };', 'W.lancer', "Il coche le mode, puis appuie à ta place sur le bouton d'origine."),
  'pg_etapes': ("La liste des étapes", X + 'prepguide.ts', 'function etapes(){', 'return L; }', 'etapes', "Un document sans objet pour ce vol n'est pas dans la liste."),
  'pg_peut': ("Le droit d'avancer", X + 'prepguide.ts', 'function peut(q){', 'justes(tache(q.k)); }', 'peut', "Sans réponse « Compris » ou « Pas compris », le bouton Suivant reste bloqué."),
  'pg_marque': ("Garder la réponse", X + 'prepguide.ts', 'function marquer(q, v){', '} }', 'marquer', "La réponse part dans le rapport des points à revoir."),
@@ -495,6 +498,12 @@ TRAJETS = [
   (E, F, 'es_bes', 'la distance qui reste', "Le programme calcule la quantité à atteindre.", None),
   (F, F, 'es_plein', 'des kilos de carburant', "La jauge monte jusqu'à cette quantité.", None),
   (F, E, 'es_suite', 'le second vol', "Tu touches Continuer : de nouveaux documents arrivent.", None)]),
+ ('aeronefs', '3d', "Choisir un aéronef, puis un vol", GPU, '3d', 'Une ligne par aéronef', 'Le vol démarre', [], ['aeronefs'],
+  "Tout ce qu'un aéronef peut voler est rangé sous son nom.", [
+  ('P', E, 'ae_vols', 'les vols, par aéronef', "Tu ouvres une ligne, puis une sorte de vol.", None),
+  (E, F, 'ae_clic', 'le trajet et le mode', "Tu touches un trajet.", None),
+  (F, B, 'ae_lance', "l'aéronef, le trajet, le mode", "Le moteur reçoit ton choix.", None),
+  (B, E, 'ae_lance', 'le vol choisi', "La liste se ferme et le vol commence.", None)]),
  ('prepguide', '3d', "Préparer le vol avec un guide", GPU, '3d', 'Préparation guidée', 'Un document, puis le suivant', [], ['prepguide'],
   "Un document à la fois, et on n'avance pas sans avoir répondu.", [
   ('P', E, 'pg_etapes', 'les documents du vol', "Tu touches « Préparation guidée ».", None),
