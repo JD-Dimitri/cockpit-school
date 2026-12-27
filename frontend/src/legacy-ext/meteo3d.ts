@@ -86,9 +86,10 @@ export const METEO3D_EXT = String.raw`(function(){
   var cbTex = (function(){ var c = document.createElement('canvas'); c.width = 512; c.height = 512; var q = c.getContext('2d'), rnd = 11; var R = function(){ rnd = (rnd * 9301 + 49297) % 233280; return rnd / 233280; };
     function puff(x, y, r, sh){ var gr = q.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,' + (0.95 * sh) + ')'); gr.addColorStop(0.7, 'rgba(205,210,220,' + (0.9 * sh) + ')'); gr.addColorStop(1, 'rgba(160,168,180,0)');
       q.fillStyle = gr; q.beginPath(); q.arc(x, y, r, 0, 7); q.fill(); }
-    for (var i = 0; i < 70; i++) { var t = R(), y = 480 - t * 330, w = 70 + t * 30; puff(256 + (R() - 0.5) * w * 1.6, y, 34 + R() * 30, 1); }       // tour
-    for (var j = 0; j < 46; j++) { var x = 40 + R() * 432; puff(x, 130 + (R() - 0.5) * 34 - Math.abs(x - 256) * 0.08, 26 + R() * 22, 0.95); }    // enclume
-    for (var k = 0; k < 40; k++) puff(256 + (R() - 0.5) * 300, 470 + R() * 30, 30 + R() * 20, 0.8);                                         // base
+    /* 27/12/2026 (auteur : « nuage noir en forme de I ») : large base, tour bourgeonnante, enclume étalée et effilée, au lieu d'une colonne étroite sous une barre */
+    for (var i = 0; i < 190; i++) { var t = i / 190, y = 470 - t * 330, w = 205 - 95 * Math.sin(Math.min(1, t * 1.25) * 1.57) + 40 * Math.max(0, t - 0.7) * 3; puff(256 + (R() - 0.5) * 2 * w * (0.55 + 0.45 * R()), y + (R() - 0.5) * 26, 30 + (1 - t) * 14 + R() * 20, 0.95); }
+    for (var j = 0; j < 90; j++) { var u = (R() + R() + R()) / 1.5 - 1, x = 256 + u * 225; puff(x, 132 + (R() - 0.5) * 46 * (1 - Math.abs(u) * 0.7), (30 + R() * 14) * (1 - Math.abs(u) * 0.55), 0.8); }
+    for (var k = 0; k < 60; k++) puff(256 + (R() - 0.5) * 430, 466 + R() * 24, 24 + R() * 18, 0.75);
     var gb = q.createLinearGradient(0, 300, 0, 512); gb.addColorStop(0, 'rgba(40,46,56,0)'); gb.addColorStop(1, 'rgba(40,46,56,.55)'); q.globalCompositeOperation = 'source-atop'; q.fillStyle = gb; q.fillRect(0, 0, 512, 512);
     return new T.CanvasTexture(c); })();
   if (typeof cbModel === 'function') {
@@ -97,7 +98,7 @@ export const METEO3D_EXT = String.raw`(function(){
       gp.userData.mat = mat; gp.userData.sp = sp; scene.add(gp); W.cb++; return gp; };
   }
   function cbTick(night){ try { (WXR.cells || []).forEach(function(c){ if (!c.m || !c.m.userData.sp) return; var m = c.m.userData.mat, s = c.m.userData.sp.material;
-      s.color.copy(m.color); if (m.emissive && m.emissive.r > 0.1) s.color.setRGB(0.95, 0.95, 1.0); s.opacity = 0.96; }); } catch (e) {} }
+      s.color.copy(m.color); if (!night && s.color.r < 0.62) s.color.lerp(new T.Color(0.72, 0.75, 0.80), 0.7); if (m.emissive && m.emissive.r > 0.1) s.color.setRGB(0.95, 0.95, 1.0); s.opacity = 0.96; }); } catch (e) {} }
   /* ---------- S2.6 : gouttes sur les hublots ---------- */
   var rainyWin = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var q = c.getContext('2d');
     q.save(); q.beginPath(); q.ellipse(32, 48, 27, 41, 0, 0, 7); q.clip(); q.fillStyle = 'rgba(190,210,230,.12)'; q.fillRect(0, 0, 64, 96);

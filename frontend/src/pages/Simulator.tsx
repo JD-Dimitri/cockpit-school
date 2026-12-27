@@ -160,6 +160,7 @@ import OSM_DATA from '../../assets/osm/aeroports.json';
 (window as unknown as { __PS_POSTE_DATA__: unknown }).__PS_POSTE_DATA__ = POSTE_DATA_OBJ;   // modèles GLB des postes (Blender, tools/blender)
 import { patchNiveau } from '../legacy-ext/niveau';
 import { installTempsExt } from '../legacy-ext/temps';
+import { installSiegesExt } from '../legacy-ext/sieges';
 import { installCabineExt } from '../legacy-ext/cabine';
 import { installFormulesExt } from '../legacy-ext/formules-ext';
 import { installTr } from '../tr';
@@ -519,7 +520,7 @@ export function Simulator({ action }: { action?: string }) {
             // 03/12/2026 (« je ne vois pas l'œil ») : chaque extension est installée séparément (une erreur dans l'une ne bloque
             // plus les suivantes) et la vérification continue après 30 s (téléphone lent, document du moteur remplacé) : toutes
             // les 2 s, une extension absente est réinstallée (chaque installation est sans effet si elle est déjà en place).
-            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt, installMeteoVisExt, installHublotsExt];
+            const EXTS = [installRadioExt, installMeteoExt, installTourExt, installEquipageExt, installTempsExt, installSiegesExt, installCabineExt, installCarteExt, installFormulesExt, installTr, installOeilExt, installCoursExt, installMeteoVisExt, installHublotsExt];
             const ext = () => {
               const f = frame.current;
               let all = true;

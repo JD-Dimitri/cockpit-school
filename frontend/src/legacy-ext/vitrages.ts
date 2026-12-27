@@ -146,4 +146,9 @@ setInterval(function(){ if (performance.now() - last > 400) tick(); }, 500);
 V.sync = function(){ return EXS.map.map(function(e){ var best = null, bd = 9; V.shades.forEach(function(s){ if (s.side === e.side && Math.abs(s.u - e.u) < bd) { bd = Math.abs(s.u - e.u); best = s; } }); return [best && best.key, +(best ? best.f : 0).toFixed(2), +e.f.toFixed(2)]; }); };
 V.set = function(key, f){ var w = CS.list.filter(function(x){ return x.key === key; })[0]; if (w) { w.tgt = f; w.at = 0; w.last = f; } };
 V.lockOpen = function(){ lastPol = performance.now() + 1e9; };
+/* Hélice du Cessna (auteur, 27/12/2026 09:17 : « pale d'hélice figée vue depuis la cabine ») : moteur en marche, l'œil voit un disque, pas deux pales */
+(function(){ var disque = null; setInterval(function(){ try { var F = typeof MODEL !== 'undefined' && MODEL && MODEL.userData.fans; if (typeof ACK === 'undefined' || ACK !== 'c172' || !F || !F[0]) return; var o = F[0].o, T = THREE;
+  if (!disque || disque.parent !== o) { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, 'rgba(30,32,36,.05)'); g.addColorStop(0.25, 'rgba(30,32,36,.20)'); g.addColorStop(0.88, 'rgba(30,32,36,.12)'); g.addColorStop(0.92, 'rgba(214,180,40,.30)'); g.addColorStop(0.985, 'rgba(214,180,40,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    disque = new T.Mesh(new T.CircleGeometry(0.97, 48), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, side: T.DoubleSide })); disque.name = 'ps-disque-helice'; disque.renderOrder = 6; o.add(disque); }
+  var tourne = !!(S.eng && S.eng[0] && ((S.n2 && S.n2[0]) || 0) > 0.12); disque.visible = tourne; o.children.forEach(function(q){ if (q !== disque && q.geometry && q.geometry.type === 'BoxGeometry') q.visible = !tourne; }); } catch (e) {} }, 200); })();
 })();`;

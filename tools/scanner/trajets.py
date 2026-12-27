@@ -70,6 +70,10 @@ BLOCS = {
  'no_li': ("Une ligne par notion", P + 'Notions.tsx', 'const lignes =', '})));', 'Notions', "On ne garde que les étapes « pas compris » (v vaut 0)."),
  'no_btn': ("Les boutons Compris / Pas compris", X + 'compris.ts', "b.querySelectorAll('[data-cp]')", '}; });', 'barre', "Chaque bouton porte sa valeur dans data-cp : 1 ou 0."),
  'no_mar': ("Noter la réponse", X + 'compris.ts', 'function marquer(i, v)', 'barre(); }', 'marquer', "On enregistre l'étape, sa phase et la date."),
+ 'vh_dep': ("Commencer ou mettre en pause", P + 'VolsHistoriques.tsx', 'const demarre = () =>', '};', 'demarre', "Le bouton ne pilote rien : il lance ou arrête le déroulé."),
+ 'vh_etat': ("Où en est le vol", 'frontend/src/cours/vols/scene3d.ts', 'const etatA = (j: number, s: number): E2 =>', 'return r; };', 'etatA', "Entre deux étapes connues, le programme calcule la hauteur, la vitesse et l'inclinaison."),
+ 'vh_pas': ("Un petit pas de temps", 'frontend/src/cours/vols/scene3d.ts', 'const pas = (dt: number) =>', "'YXZ');", 'pas', "À chaque image, l'appareil est placé et incliné."),
+ 'vh_txt': ("Le récit de l'étape", P + 'VolsHistoriques.tsx', '<div className="vh-recit"', '</div>', 'Vivre', "Le texte suit l'étape en cours et dit si c'est un fait ou une reconstitution."),
  'hi_li': ("Une fiche par accident", P + 'CoursHistory.tsx', '{l.map((e) => <Fiche key={e.id}', ')}', 'CoursHistory', "Le même composant Fiche, répété pour chaque accident."),
  'hi_btn': ("Le filtre par thème", P + 'CoursHistory.tsx', "{(Object.keys(THEMES) as Theme[]).map((t) => <button", '</button>)}', 'CoursHistory', "Toucher un thème appelle setTh."),
  'hi_f': ("Filtrer la liste", P + 'CoursHistory.tsx', 'const list = useMemo(', '[th, q]);', 'CoursHistory', "useMemo ne refait le calcul que si le thème ou la recherche change."),
@@ -468,6 +472,13 @@ TRAJETS = [
   (B, D, 'la_enr', 'la session', "Rangée sur l'appareil. Aucune note, aucun envoi.", 'enregistrer'),
   (D, F, 'la_enr', 'enregistré', "Les anciennes sessions restent lisibles.", None),
   (F, E, 'la_mot', 'essai suivant', "Le mot suivant s'affiche.", None)]),
+ ('volshisto', '3d', 'Vols historiques : regarder un vol', GPU, '3d', 'Commencer le vol', 'Le vol se déroule seul', ['cours/vols', 'cours/vols/concorde-af'], [],
+  "Le visiteur observe ; le programme suit les étapes du vol, avec leurs vraies dates et leurs vraies durées.", [
+  ('P', E, 'vh_txt', 'le récit', "La page montre la première étape.", None),
+  (E, F, 'vh_dep', 'départ', "Tu touches Commencer.", None),
+  (F, F, 'vh_etat', "l'étape et le temps", "Le programme cherche où en est le vol.", None),
+  (F, F, 'vh_pas', 'hauteur, vitesse, inclinaison', "L'appareil est dessiné à sa place.", None),
+  (F, E, 'vh_txt', "l'étape en cours", "Le récit change en même temps que l'image.", None)]),
  ('accidents', 'page', 'Histoire : 180 000 accidents, une année à la fois', {'F': 'Frontend', 'B': 'Calcul', 'D': "Fichiers par année"}, 'liste', 'Année 1996', 'Ses accidents et incidents', ['cours/histoire/annee-1996', 'cours/histoire/recherche', 'cours/histoire/decisions'], [],
   "Préparer une fois, puis ne charger que ce qu'on regarde.", [
   ('P', E, 'ha_load', "l'année touchée", "L'adresse de la page contient l'année.", None),
@@ -667,7 +678,7 @@ TRAJETS = [
   (F, E, 'qui_p', 'son nom et son siège', "Sa ligne est surlignée dans le document.", None),
   (E, F, 'qui_v', 'une place du plan', "Dans l'autre sens, on part de la place et on cherche la personne.", None),
   (F, E, 'qui_v', 'la caméra devant elle', "La vue se place face à la personne, où qu'elle soit.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'accueil', 'poste777', 'kitposte', 'poste320', 'poste350', 'poste330', 'derive', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'sieges', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'accueil', 'poste777', 'kitposte', 'poste320', 'poste350', 'poste330', 'derive', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),

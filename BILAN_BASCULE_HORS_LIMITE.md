@@ -1,10 +1,23 @@
-# BILAN_BASCULE_HORS_LIMITE — 26/12/2026 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 27/12/2026 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
 - **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## Lot du 27/12/2026, 10:38 → 12:30 — VOLS HISTORIQUES, CABINES
+
+- **Vols historiques** (`#/cours/vols`, `frontend/src/cours/vols/`, `pages/VolsHistoriques.tsx`) : 9 vols, 8 appareils dessinés par le code. Observation seule, aucune procédure. Wright 1903, Blériot 1909, Lindbergh 1927, Mermoz 1930, Spitfire K5054 1936, DC-3 1936, Concorde 1977 (Paris et Londres → New York), U-2S (vol imaginaire scientifique). Récit à lire et à écouter, cinq points de vue, carte, sources, marques fait / reconstitution / fiction. `tests/e2e_vols.py`.
+- **Deux blocs** au début du simulateur : « Parcours modernes » et « Parcours historiques » (`legacy-ext/aeronefs.ts`) ; le cours d'histoire et l'encyclopédie y mènent aussi.
+- **Limites** : décors calculés, pas les vrais lieux ; validation à l'œil de l'auteur attendue ; poste du mécanicien et cabine de Concorde non faits ; textes en français seulement.
+- **Piège trouvé** : les modèles de personnages rangent les positions sur 16 bits. Décaler un sommet sans relire en nombres réels fait déborder la valeur (bottes étirées de plusieurs mètres). Corrigé dans `gens.ts`.
+- **Cabines** (`legacy-ext/sieges.ts`) : sièges par classe, lits à plat, écrans (carte à la position exacte, film, destination), casques, passagers adossés. `e2e_assis` 23/23, `e2e_bras_passagers` 15/15, `e2e_cabine3d` 10/10, `e2e_habillage` 9/9, `e2e_jambes` (a320, a330, c172) 5/5, `e2e_aeronefs` 26/26.
+- **Tests modifiés, avec raison écrite dedans** : `assis_penetration.js` mesurait un dossier vertical alors que les dossiers s'inclinent maintenant ; `e2e_jambes.py` demandait la vue cabine avant le départ du vol sur une machine lente (échec déjà vu en CI sur 16dad62, avant ce lot).
+- **Cessna** : disque d'hélice quand le moteur tourne ; **cumulonimbus** : forme large au lieu d'un « I ». Codés, **pas encore vérifiés à l'image**.
+- **Directives reçues à 11:51** : `docs/pro/directives/GO_REALISTIC_FLEET_REFERENCES.md`, `GO_PUBLIC_SOURCES_TOTAL.md`. Ordre : A320, A350, A330neo, Learjet 60, C172P, Rafale, R44, H125, S-76B, Concorde, U-2S ; planches de 12 vues extérieures et 9 intérieures en 1920 × 1080. Images regardées : `docs/pro/REFERENCES_COCKPITS.md`. Sources : `docs/pro/SOURCES_CONSTRUCTEURS.md`.
+- **Reste de la liste manuscrite** : pilotes vus de l'extérieur partout, escalier du Learjet, vitres noires du Cessna, limites droites de l'océan.
+- **Prochaine action** : A320, planches de l'état actuel comparées aux images de l'auteur, puis corrections.
 
 ## Programme du 27/12/2026, 08:25 → 10:23 (auteur)
 

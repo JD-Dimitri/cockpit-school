@@ -11,7 +11,8 @@ with sync_playwright() as p:
         E = []; c = b.new_context(viewport={'width': 900, 'height': 640}); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}"); c.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=T3, content_type='text/javascript')); g = c.new_page(); g.set_default_timeout(120000); g.on('pageerror', lambda e: E.append(str(e)[:200])); g.goto(f'{URL}/#/simulateur/go:{ac}:{mi}:guide:@croisiere'); g.wait_for_timeout(15000); f = [x for x in g.frames if x != g.main_frame][0]
         f.evaluate("()=>{try{document.querySelector('#ps-prep [data-close]').click()}catch(e){} setView('cab')}"); M = []
         for _ in range(150):   # serveur de CI lent : on attend les passagers, le critère ne change pas
-            g.wait_for_timeout(1000); M = f.evaluate("()=>window.__PS_CAB2__&&__PS_CAB2__.seats&&Object.keys(__PS_CAB2__.art).length") or 0
+            g.wait_for_timeout(1000); f.evaluate("()=>{if(view!=='cab')setView('cab')}")   # sur une machine lente, le vol démarre après notre premier choix de vue et la remet au poste : on la redemande (27/12/2026)
+            M = f.evaluate("()=>window.__PS_CAB2__&&__PS_CAB2__.seats&&Object.keys(__PS_CAB2__.art).length") or 0
             if M: break
         g.wait_for_timeout(4000); M = f.evaluate(MES) if M else []
         for _ in range(20):

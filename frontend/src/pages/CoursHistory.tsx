@@ -2,6 +2,7 @@
 // synthèse, les leçons retenues, les mesures adoptées et une illustration par accident ; puis la fiche globale.
 import { useMemo, useState } from 'react';
 import { useLang } from '../i18n';
+import { VOLS } from '../cours/vols/vols';
 import { Annee, Annees, Decisions, DecisionsAnnee, Recherche } from './HistoireAccidents';
 import { EVTS, FICHE, THEMES, dateFr, forme, nomVol, parAnnee, synthese, type Evt, type Forme, type Theme } from '../cours/history';
 
@@ -132,6 +133,16 @@ function EnNote() {
   const [lang] = useLang();
   return lang === 'en' ? <p className="hi-en-note" lang="en">English: each accident links to its original FAA « Lessons Learned » page, which is the English version of the sheet. The summaries below are written in French.</p> : null;
 }
+/** Entrée vers les vols à observer (auteur, 27/12/2026 10:15 : le cours d'histoire mène aux parcours historiques). */
+function VivreVols() {
+  return (
+    <section className="vh-entree">
+      <h2>Vivre les grands vols</h2>
+      <p>Avant les leçons de sécurité, il y a eu des pionniers. Installe-toi à leur place : le vol se déroule tout seul, tu regardes et tu écoutes.</p>
+      <ul className="vh-l">{VOLS.map((v) => <li key={v.id}><a href={'#/cours/vols/' + v.id}><b>{v.genre === 'fiction' ? 'Vol imaginaire' : v.an}</b><span>{v.titre}</span><small>{v.court}</small></a></li>)}</ul>
+    </section>
+  );
+}
 export function CoursHistory({ sub }: { sub?: string }) {
   const [th, setTh] = useState<Theme | ''>('');
   const [q, setQ] = useState('');
@@ -159,6 +170,7 @@ export function CoursHistory({ sub }: { sub?: string }) {
       <p className="wp-kicker">Cockpit School · Histoire de l'aviation</p>
       <h1>Histoire de la sécurité aérienne</h1>
       <p className="lead">{EVTS.length} accidents d'avions de transport, de {a0} à {a1}, d'après la bibliothèque FAA « Lessons Learned ». Pour chacun : une synthèse, les leçons retenues et les mesures adoptées ensuite. <a className="btn" href="#/cours/histoire/fiche">📋 Fiche de synthèse globale</a></p>
+      <VivreVols />
       <div className="hi-frise" aria-label="Frise chronologique">
         <div className="hi-axe">{Array.from({ length: Math.floor(a1 / 10) - Math.floor(a0 / 10) + 1 }, (_, k) => (Math.floor(a0 / 10) + k) * 10).map((d) => <span key={d} style={{ left: Math.max(2, ((d - a0) / (a1 - a0 + 1)) * 100) + '%' }}>{d}</span>)}</div>
         {tous.map(([a, l]) => <a key={a} href={'#an-' + a} onClick={(ev) => { ev.preventDefault(); document.getElementById('an-' + a)?.scrollIntoView({ behavior: 'smooth' }); }} title={`${a} : ${l.length} accident(s)`} className="hi-pt" style={{ left: ((+a - a0) / (a1 - a0 + 1)) * 100 + '%', height: 10 + l.length * 8 + 'px', background: THEMES[l[0].theme].c }} />)}
