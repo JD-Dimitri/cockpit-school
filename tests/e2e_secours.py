@@ -36,7 +36,9 @@ with sync_playwright() as p:
         r = E("()=>__PS_SEC__.U.map(u=>({k:u.k,st:u.st,eq:(u.eq||[]).map(p=>[p.but,p.st,p.h.obj.visible,+(p.h.obj.position.y-__PS_SEC__.sol(p.h.obj.position.x,p.h.obj.position.z)).toFixed(2),+Math.hypot(p.h.obj.position.x-u.g.position.x,p.h.obj.position.z-u.g.position.z).toFixed(1)]),y:+(u.g.position.y-__PS_SEC__.sol(u.g.position.x,u.g.position.z)).toFixed(2)}))")
         P = [q2 for x in r for q2 in x['eq']]; ok(all(x['st'] == 'place' and abs(x['y']) < 0.4 for x in r), f'{ac} : tous les véhicules sont sur place, posés sur le sol', r); ok(len(P) >= 10 and all(x[1] == 2 and x[2] and abs(x[3]) < 0.05 and x[4] > 1.2 for x in P), f'{ac} : {len(P)} secouristes sont descendus et sont à leur poste', P); ok({'lance', 'soin', 'radio'} <= {x[0] for x in P}, f'{ac} : lances, poste médical, périmètre')
         d = E("()=>{ const F=CRASHFX.fx; return {big:F.parts.filter(p=>p.big&&!p.vide).map(p=>[p.z&&p.z.k,!!p.z,p.rest,+(p.o.position.y-__PS_SEC__.sol(p.o.position.x,p.o.position.z)).toFixed(1),+p.z.v.length().toFixed(1)]),n:F.parts.length,vol:F.parts.filter(p=>!p.rest).length,sol:!!F.sol,sc:F.scorch.visible,len:Math.max(A.ext.len,A.ext.span||0)} }")
-        ok(len(d['big']) >= 3 and all(x[1] and x[2] and 0 < x[3] < x[4] and x[4] < d['len'] * 1.3 for x in d['big']) and d['vol'] == 0, f'{ac} : {len(d["big"])} morceaux de l\'appareil, posés sur le sol', d); ok(d['sol'] and not d['sc'], f'{ac} : sol brûlé posé sur le relief, disque retiré')
+        # avion : nez, milieu, arrière, queue, ailes ; hélicoptère : la cabine et la poutre de queue, exactement
+        att = ({x[0] for x in d['big']} == {'cabine', 'queue'}) if ac in ('r44', 'h125', 's76') else len(d['big']) >= 3
+        ok(att and all(x[1] and x[2] and 0 < x[3] < x[4] and x[4] < d['len'] * 1.3 for x in d['big']) and d['vol'] == 0, f'{ac} : {len(d["big"])} morceaux de l\'appareil, posés sur le sol', d); ok(d['sol'] and not d['sc'], f'{ac} : sol brûlé posé sur le relief, disque retiré')
         for _ in range(60):
             if E("(__PS_SEC__.eteints||0)>1"): break
             g.wait_for_timeout(1000)
