@@ -30,7 +30,9 @@ with sync_playwright() as p:
             e = E("__EC"); ok(e and max(e.values()) < 0.035, f'{ac}, place {role} : les mains fermées tiennent leur commande {e}', E("[__PS_PLACE__.ecart,__PS_PLACE__.recul,__PS_PLACE__.err]"))
         if E("()=>{const k=(window.__PS_POSTES7__||{})[ACK];return !!(k&&k.voir)}"):
             for n in range(9):
-                E("n=>{ __VU={}; clearInterval(window.__R); __PS_POSTES7__[ACK].voir(n) }", n); g.wait_for_timeout(1300); v = {**E("__VU"), **E("__PS_POSTES7__[ACK].dansCorps||{}")}; ok(all(v.get(r) for r in roles), f'{ac}, vue du poste {n + 1} : pilote et copilote présents', v)
+                E("n=>{ clearInterval(window.__R); __PS_POSTES7__[ACK].voir(n) }", n); g.wait_for_timeout(1300)
+                # le changement de vue prend une image : on compte à partir de la vue posée, sur deux images complètes au moins (machine lente)
+                E("()=>{ window.__VU={} }"); f.wait_for_function("()=>Math.max(__VU.cap||0,__VU.fo||0)>1"); v = {**E("__VU"), **E("__PS_POSTES7__[ACK].dansCorps||{}")}; ok(all(v.get(r) for r in roles), f'{ac}, vue du poste {n + 1} : pilote et copilote présents', v)
         ok(not er and not E("__PS_PLACE__.err"), f'{ac} : aucune erreur', (er[:2], E("__PS_PLACE__.err"))); b.close()
 print('NON CONTRÔLÉ  rafale : bras et mains pas encore dessinés dans son poste')
 print('Tout passe.' if not ko else f'{len(ko)} échec(s)'); sys.exit(bool(ko))
