@@ -4,7 +4,9 @@
  * l'Académie du simulateur. Les bulles sont déplaçables (règle de l'auteur : « toutes les bulles doivent être déplaçables »).
  */
 import SIGLES from '../../data/glossary.json';
+import AEROPORTS from '../../data/airports.json';
 import { GLOSS_PLUS, type Gloss } from './cours-plus';
+import { SIGLES_PLUS } from './sigles-plus';
 import { NOTIONS, PAR_ID } from './cours/pro/notions';
 import { t } from './cours/pro/outils';
 
@@ -17,7 +19,8 @@ export const NOTION_DE = (k: string): string | undefined => DE[k];
 
 /** Glossaire complet : sigles du simulateur + termes, unités et nombres des cours (les seconds priment). */
 export function glossData(pro = false): Gloss {
-  const g: Gloss = {};
+  const g: Gloss = { ...SIGLES_PLUS };
+  for (const [k, v] of Object.entries(AEROPORTS as unknown as Record<string, { n: string }>)) g[k] = [k, `${v.n} : code de l'OACI, à quatre lettres, de cet aéroport.`];
   for (const [k, v] of Object.entries(SIGLES as unknown as Record<string, string[]>)) {
     if (typeof v?.[0] === 'string' && k.length >= 2) g[k] = [k, v[0]];
   }
@@ -54,7 +57,7 @@ export function makeGlossary(win: any, data: Record<string, [string, string, str
 .glb{position:fixed;z-index:3000;width:min(340px,calc(100vw - 16px));background:#0d1a26;color:#e8eef2;border:2px solid #38bdf8;border-radius:12px;padding:8px 12px 10px;font:14px/1.45 Inter,system-ui,sans-serif;box-shadow:0 10px 30px #000a;user-select:text}
 .glb .h{display:flex;align-items:center;gap:8px;cursor:move;touch-action:none;margin:-2px 0 4px;padding-bottom:4px;border-bottom:1px solid #1f3346}
 .glb .h b{flex:1;color:#7dd3fc;font-size:15px}.glb .x{background:none;border:0;color:#cbd5e1;font-size:18px;cursor:pointer;padding:2px 6px}
-.glb ol{margin:6px 0 0;padding-left:20px}.glb li{margin:2px 0}.gla{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gla button{font:600 13px Inter,system-ui,sans-serif;color:#e0f2fe;background:#12293d;border:1px solid #38bdf8;border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer}.glb .w{margin-top:6px;color:#fbbf24;font-weight:700;font-size:13px}`;
+.glb ol{margin:6px 0 0;padding-left:20px}.glb li{margin:2px 0}.gla{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gla button{font:600 13px Inter,system-ui,sans-serif;color:#e0f2fe;background:#12293d;border:1px solid #38bdf8;border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer;text-transform:none;letter-spacing:0}.glb .w{margin-top:6px;color:#fbbf24;font-weight:700;font-size:13px}`;
   doc.head.appendChild(css);
   /** once : un terme déjà souligné dans cet ensemble ne l'est plus (une seule fois par chapitre). */
   function mark(root: Element, o?: { once?: Set<string>; skip?: Set<string> }) {
@@ -91,8 +94,9 @@ export function makeGlossary(win: any, data: Record<string, [string, string, str
   let box: HTMLElement | null = null;
   let from: HTMLElement | null = null;
   function close(back?: boolean) { if (!box) return; box.remove(); box = null; if (back === true && from && from.isConnected) from.focus(); from = null; }
-  function open(el: HTMLElement) {
-    const k = el.dataset.g!, e = data[k];
+  function open(el: HTMLElement) { show(el.dataset.g!, el.getBoundingClientRect(), el); }
+  function show(k: string, r: { left: number; top: number; bottom: number }, el: HTMLElement | null) {
+    const e = data[k];
     if (!e) return;
     close(); from = el;
     box = doc.createElement('div');
@@ -112,7 +116,7 @@ export function makeGlossary(win: any, data: Record<string, [string, string, str
     }
     if (win.__GLOSS_EXTRA__) win.__GLOSS_EXTRA__(box, k, close);
     doc.body.appendChild(box); box.setAttribute('aria-label', e[0]); x.focus({ preventScroll: true });
-    const r = el.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, W = win.innerWidth, H = win.innerHeight;
+    const bw = box.offsetWidth, bh = box.offsetHeight, W = win.innerWidth, H = win.innerHeight;
     let left = Math.min(Math.max(8, r.left), W - bw - 8), top = r.bottom + 6;
     if (top + bh > H - 8) top = Math.max(8, r.top - bh - 6);
     box.style.left = left + 'px'; box.style.top = top + 'px';
@@ -136,7 +140,7 @@ export function makeGlossary(win: any, data: Record<string, [string, string, str
     const el = (ev.target as HTMLElement).closest?.('.gl') as HTMLElement | null;
     if (el && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); open(el); }
   });
-  const api = { mark, close };
+  const api = { mark, close, show, data };
   win.__GLOSS__ = api;
   return api;
 }

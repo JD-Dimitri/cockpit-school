@@ -60,6 +60,10 @@ Directives : `docs/pro/GO_PRA_TOTAL.md`, `docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.m
 ## DIRECTIVE J3DS — GEN (généralisation, permanente, 23/12/2026)
 Texte : `docs/pro/GO_GEN.md`. Un exemple illustre une exigence, il n'en limite pas le périmètre. Pour toute consigne : objectif général → catégories concernées → recensement de tous les éléments → application à 100 % des éléments concernés, adaptée à chacun → contrôle d'exhaustivité (tests, rendus, registres). Les exceptions et cas non applicables sont documentés ; une restriction explicite de l'auteur reste prioritaire. Une réussite sur un seul exemple ne valide pas l'exigence générale. S'applique aux demandes passées encore ouvertes, actuelles et futures, et aux autres projets J3DS (UPS).
 
+## SIGLES (demande de l'auteur, 28/12/2026 14:43)
+
+Tout sigle écrit dans une page ou dans le simulateur est souligné, cliquable et défini. En ajoutant un texte, ajouter la définition de chaque sigle nouveau dans `frontend/src/sigles-plus.ts` (une ligne : `SIGLE|nom complet|explication simple`) : le soulignement, la boîte, la liste de la page et le glossaire suivent seuls. Contrôle : `tests/sigles.mjs` et `tests/e2e_sigles.py`.
+
 ## RÈGLE « 10/1_proj_exc_chs_spec » (permanente, 28/12/2026)
 Une demande ou une modification faite à propos d'un appareil ou d'un vol s'applique à **tous** les vols, à **tous** les appareils et au projet lui-même, sauf les choses spécifiques à un aéronef ou à un vol.
 Pour chaque demande : recenser les appareils et les vols concernés (`__PS_AERO__.vols(ac)`, scénarios compris), appliquer partout, puis contrôler par un essai qui les énumère tous (exemple : `tests/e2e_retour_tous.py`). Un essai réussi sur un seul appareil ne suffit pas. Chaque exception est écrite dans le bilan avec sa raison.

@@ -13,6 +13,7 @@ import { BackButton } from './components/BackButton';
 import { dirOf, useLang } from './i18n';
 import { paresse } from './paresse';
 import { LangToggle } from './components/LangToggle';
+import { SiglesActifs, SiglesDeLaPage } from './components/Sigles';
 
 // pages téléchargées à l'ouverture seulement (découpage du 27/12/2026)
 const Simulator = paresse(() => import('./pages/Simulator'), 'Simulator');
@@ -179,6 +180,7 @@ export function App() {
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}
       <main id="contenu">{body}</main>
+      <SiglesActifs />
       {/* PDF partout (auteur, 27/12/2026 17:54) : toute page s'imprime ou s'enregistre en PDF */}
       {user && !full && !demoVol && head !== 'imprimer' && <p className="pdf-page noprint"><button type="button" className="btn ghost" onClick={imprimerPage}>Imprimer cette page ou l'enregistrer en PDF</button></p>}
       {calc && <CalcPanel variant="cours" onClose={() => setCalc(false)} />}
@@ -188,6 +190,7 @@ export function App() {
           <nav className="ft-liens" aria-label="Étudier">
             {user && PIED.map(([h, n]) => <a key={h} href={h}>{n}</a>)}
             {user && <button type="button" onClick={() => setCalc(true)}>Calculatrice et formules</button>}
+            <SiglesDeLaPage />
             <a href="#/profil">Mon profil pilote</a>
             <a href="#/credits">Crédits et licences</a>
             {user?.admin && <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>}
