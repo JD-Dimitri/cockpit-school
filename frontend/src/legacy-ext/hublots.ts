@@ -131,7 +131,7 @@ const EXT = String.raw`(function(){
              cachée derrière le nez, perçait donc aussi la peau du côté vu : intérieur et vitrages opposés visibles à travers la structure. Comme pour les hublots,
              seules les faces tournées vers l'observateur découpent désormais (triangles repris du fuselage, même sens d'enroulement que sa peau extérieure). */
           var w2 = new T.Mesh(geo, writer()); w2.material.side = T.FrontSide; var gl = new T.Mesh(geo, new T.MeshBasicMaterial({ color: 0x2c4a60, transparent: true, opacity: 0.28, depthWrite: false, side: T.DoubleSide }));
-          [w2, gl].forEach(function(x){ x.position.copy(o.position); x.rotation.copy(o.rotation); x.scale.copy(o.scale); x.__hub = true; x.visible = false; x.frustumCulled = false; });
+          [w2, gl].forEach(function(x){ x.position.copy(o.position); x.rotation.copy(o.rotation); x.scale.copy(o.scale); x.__hub = true; x.visible = false; x.frustumCulled = false; if (!six) { x.name = 'ps-decoupe'; x.userData.src = o.geometry; } });
           w2.renderOrder = -10; gl.renderOrder = 20; adds.push([o.parent, w2], [o.parent, gl]); EX.wins.push(w2); EX.glass.push(gl); }
       }
     });
