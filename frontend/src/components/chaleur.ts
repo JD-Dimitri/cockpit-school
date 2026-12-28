@@ -3,6 +3,7 @@
 // Principe : la vraie page est réfractée, pas recopiée. Un champ de tourbillons (rotationnel d'un bruit) est dessiné une fois dans deux images : rouge = décalage horizontal, vert = décalage vertical,
 // transparence = force. Elles glissent à deux vitesses sous un filtre de déplacement ; leur mélange fait naître et mourir les tourbillons.
 // Navigateurs : le filtre de fond par SVG n'existe que dans la famille Chromium (Chrome, Edge, Opera, Samsung). Ailleurs, le nuage passe seul, comme avant. Animations réduites : rien.
+import { jouerPassage, sonTheme, taire } from './reacteur';
 const NS = 'http://www.w3.org/2000/svg', LW = 420, LH = 200, DUREE = 4200, borne = (v: number) => Math.max(0, Math.min(1, v)), doux = (v: number) => { const x = borne(v); return x * x * (3 - 2 * x); };
 const permis = () => 'userAgentData' in navigator && CSS.supports('backdrop-filter', 'url(#a)') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Champ de tourbillons ; `fin` : grosseur, `graine` : tirage. La force monte derrière le front, tient, puis se dissipe. */
@@ -29,7 +30,7 @@ export function souffler(attente: number): void {
   const B = el('feComponentTransfer', { in: 'i1', result: 'j1' }, f); el('feFuncA', { type: 'linear', slope: 0.5 }, B); const M = el('feMerge', { result: 'c' }, f); for (const q of ['n', 'i0', 'j1']) el('feMergeNode', { in: q }, M);
   const D = el('feDisplacementMap', { in: 'SourceGraphic', in2: 'c', scale: 0, xChannelSelector: 'R', yChannelSelector: 'G' }, f);
   const v = document.createElement('div'); v.id = 'cs-air'; v.setAttribute('aria-hidden', 'true'); v.style.cssText = 'position:fixed;inset:0;z-index:2147483000;pointer-events:none;'; document.body.append(svg, v);
-  let r = 0; const t0 = performance.now() + attente, pas = (now: number) => { const t = (now - t0) / DUREE; if (t >= 1) return arreterChaleur(); r = requestAnimationFrame(pas); if (t < 0) return; if (!v.style.backdropFilter) v.style.setProperty('backdrop-filter', 'url(#cs-chaleur)');
+  let r = 0, bruite = false, sonne = false; const t0 = performance.now() + attente, pas = (now: number) => { const t = (now - t0) / DUREE; if (t >= 1) return arreterChaleur(); r = requestAnimationFrame(pas); if (t < 0) return; if (!bruite) { bruite = true; if (sonTheme()) { jouerPassage(DUREE / 1000); sonne = true; } } if (!v.style.backdropFilter) v.style.setProperty('backdrop-filter', 'url(#cs-chaleur)');
     A[0].setAttribute('x', String(W - (W + L) * t)); A[0].setAttribute('y', String(-H * 0.1 + H * 0.035 * Math.sin(t * 9))); A[1].setAttribute('x', String(W - (W + L) * 1.28 * t)); A[1].setAttribute('y', String(-H * 0.1 - H * 0.05 * Math.sin(t * 12 + 1))); D.setAttribute('scale', String(S * (1 - 0.35 * doux((t - 0.6) / 0.4)))); };
-  fin = () => { fin = null; cancelAnimationFrame(r); v.remove(); svg.remove(); }; r = requestAnimationFrame(pas);
+  fin = () => { fin = null; if (sonne) taire(); cancelAnimationFrame(r); v.remove(); svg.remove(); }; r = requestAnimationFrame(pas);
 }

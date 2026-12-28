@@ -111,12 +111,13 @@ const Labo = paresse(() => import('./Labo'), 'Labo');
 const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef'), Commandes = paresse(() => import('./Commandes'), 'Commandes');
 const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
 const HierAujourdhui = paresse(() => import('./HierAujourdhui'), 'HierAujourdhui');
+const Fiches = paresse(() => import('./Fiches'), 'Fiches');
 const Registre = paresse(() => import('./Registre'), 'Registre');
 const VolsHistoriques = paresse(() => import('./VolsHistoriques'), 'VolsHistoriques');
 const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
 const Notions = paresse(() => import('./Notions'), 'Notions');
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
-const SANS_MARQUE = new Set(['aeronefs', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
+const SANS_MARQUE = new Set(['aeronefs', 'fiches', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
 const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', commandes: 'Boutons, manettes et écrans', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
@@ -136,6 +137,7 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part === 'officier') return <Officier />;
   if (part === 'vols') return <VolsHistoriques id={mod} />;
   if (part === 'hier-aujourdhui') return <HierAujourdhui />;
+  if (part === 'fiches') return <Fiches id={mod} />;
   if (part === 'aeronefs') return <Registre id={mod} />;
   if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;

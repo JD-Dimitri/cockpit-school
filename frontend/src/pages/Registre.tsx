@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useData } from '../data';
 import { AIRCRAFT_IMAGES, imageCredit } from '../aircraftImages';
+import { BoutonFiche } from '../components/BoutonFiche';
 import { VOLS } from '../cours/vols/vols';
 type A = { id: string; n: string; f: string; v: string; p: string; c: string; a: number | null; m: [number | null, string]; s: string; ac?: string; val?: string | null; suite?: number };
 type R = { releve: string; categories: [string, string][]; sources: Record<string, [string, string, string]>; aeronefs: A[] };
@@ -22,6 +23,7 @@ function Fiche({ a, d }: { a: A; d: R }) {
       <h1>{a.n}</h1><p className={'reg-e ' + etat(a)}>{NOM[etat(a)]}</p>
       {im && <figure><img src={im} alt={a.n} /><figcaption>{imageCredit(a.ac!)}</figcaption></figure>}
       <table className="kv"><tbody>{([['Constructeur', a.f], ['Variante', a.v], ['Pays', a.p], ['Catégorie', cat], ['Premier vol', a.a ? `${a.a} [À CONFIRMER]` : 'Non relevé'], ['Motorisation', moteur(a) + (a.m[0] === 0 ? '' : ' [À CONFIRMER]')]] as [string, string][]).map(([x, y]) => <tr key={x}><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table>
+      <p><BoutonFiche a={a.id} /></p>
       {a.ac && <p><a className="btn" href={'#/simulateur/ac:' + a.ac}>Ouvrir dans le simulateur</a> <a className="btn ghost" href={'#/cours/aeronef/' + a.ac}>Sa présentation complète</a></p>}
       {V.map((v) => <p key={v.id}><a className="btn" href={'#/cours/vols/' + v.id}>Vivre le vol : {v.titre}</a></p>)}
       <h2>Avancement dans Cockpit School</h2>

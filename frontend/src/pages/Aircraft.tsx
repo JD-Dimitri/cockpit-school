@@ -1,5 +1,6 @@
 import { useData, type Aircraft } from '../data';
 import { AIRCRAFT_CREDITS, AIRCRAFT_IMAGES, IMAGE_CREDIT, imageCredit } from '../aircraftImages';
+import { BoutonFiche } from '../components/BoutonFiche';
 import { takeoffBench, type FixedWing } from '../engine';
 
 const n = (v: number | undefined, unit: string, d = 0) =>
@@ -53,7 +54,7 @@ export function AircraftPage({ id }: { id?: string }) {
           <h2>{ac.name}</h2>
           {/* Ouvre directement l'écran de départ du simulateur avec cet appareil choisi (demande de l'auteur, 19/11 18:29) */}
           <p className="actions">
-            <a className="btn" href={'#/simulateur/ac:' + k}>Simulateur ▸</a>
+            <a className="btn" href={'#/simulateur/ac:' + k}>Simulateur ▸</a> <BoutonFiche a={k} />
           </p>
           <p className="sub">{ac.sub}</p>
           <table className="kv">

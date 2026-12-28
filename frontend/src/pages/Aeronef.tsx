@@ -3,6 +3,7 @@
  *  Vues (générale, avant, milieu, arrière, gauche, droite, dessus, dessous) → Partie 1 : poste (cadre 1 équipements, cadre 2 visualisateur, cadre 3 sens inverse)
  *  → Partie 2 : cabine → Dernière partie : « Dans l'ordre réel », avec le document à côté de l'écran. Les zones 1 à 5 sont un ordre de présentation, pas un ordre d'action.
  */
+import { BoutonFiche } from '../components/BoutonFiche';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, TYPES, ZONES, item, items, lieu, parPiece, type Ac, type Item } from '../cours/aeronef/donnees';
 import { ORIGINES } from '../cours/aeronef/origines';
@@ -153,7 +154,7 @@ export function Aeronef({ ac, mode }: { ac?: string; mode?: string }) {
       {FAMILLES.map(([f, t, d]) => <section key={f} className="ae-fam"><h2>{t}</h2><p>{d}</p><div className="ae-cartes">{Object.values(AC).filter((x) => x.fam === f).map((x) => <a key={x.id} href={`#/cours/aeronef/${x.id}`}><img src={AIRCRAFT_IMAGES[x.id]} alt="" loading="lazy" /><b>{x.n}</b><small>{items(x).length} équipements · {x.ordre.reduce((s, p) => s + p.etapes.length, 0)} gestes dans l'ordre</small></a>)}</div></section>)}
     </section>);
   return (
-    <section className="page ae" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/aeronef">Présentation générale</a> › {a.n}</p><h1>{a.n}</h1>
+    <section className="page ae" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/aeronef">Présentation générale</a> › {a.n}</p><h1>{a.n}</h1><p><BoutonFiche a={a.id} /></p>
       <nav className="ae-m" aria-label="Parties du cours">{MODES.map(([k, t]) => <a key={k} href={`#/cours/aeronef/${a.id}/${k}`} aria-current={m === k ? 'page' : undefined}>{t}</a>)}</nav>
       {m === 'equipements' ? <Equipements key={'e' + dep} a={a} zones={[1, 2, 3, 4, 5].filter((z) => a.pans.some((p) => p.zone === z))} dep={dep} /> : m === 'inverse' ? <Inverse key={'i' + dep} a={a} dep={dep} /> : m === 'cabine' ? <Equipements key={'c' + dep} a={a} zones={[6]} dep={dep} /> : m === 'coupes' ? <Coupes key={'x' + dep + src} a={a} dep={dep} quoi={src} /> : m === 'structures' ? <Structures key={'s' + dep} a={a} dep={dep} /> : m === 'ordre' ? <Ordre key={'o' + src} a={a} dep={+(dep || 0)} dossier={src === 'dossier'} /> : <Vues a={a} />}
     </section>);

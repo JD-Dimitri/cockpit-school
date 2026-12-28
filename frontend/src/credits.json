@@ -676,6 +676,52 @@
     "host:fonts.gstatic.com"
    ],
    "etat": "ligne"
+  },
+  {
+   "cat": "code",
+   "nom": "Polices Old Standard TT et Abril Fatface",
+   "auteur": "Alexey Kryukov ; TypeTogether (paquets Fontsource)",
+   "source": "https://fontsource.org",
+   "licence": "SIL Open Font License 1.1",
+   "lien": "https://openfontlicense.org",
+   "usage": "Fiches des aéronefs historiques",
+   "commercial": "ok",
+   "condition": "Fichiers hébergés par nous : aucun service extérieur. Garder la licence OFL.",
+   "ref": [
+    "npm:@fontsource/abril-fatface",
+    "npm:@fontsource/old-standard-tt"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "donnees",
+   "nom": "OpenAP",
+   "auteur": "Junzi Sun, université de technologie de Delft",
+   "source": "https://github.com/TUDelft-CNS-ATM/openap",
+   "licence": "LGPL v3",
+   "lien": "https://www.gnu.org/licenses/lgpl-3.0.html",
+   "usage": "Mesures et performances de 27 avions de ligne et d'affaires, dans les fiches descriptives",
+   "commercial": "ok",
+   "condition": "Citer OpenAP et sa licence. Nombres repris tels quels dans data/fiches-openap.json.",
+   "ref": [
+    "data/fiches-openap.json"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
+   "nom": "Plans trois vues à l'encre",
+   "auteur": "Dessins du projet",
+   "source": "https://github.com/JD-Dimitri/cockpit-school",
+   "licence": "Projet",
+   "lien": "https://github.com/JD-Dimitri/cockpit-school",
+   "usage": "Fiches descriptives des aéronefs, tirés de nos modèles 3D",
+   "commercial": "ok",
+   "condition": "Aucune : créations du projet.",
+   "ref": [
+    "frontend/assets/plans/"
+   ],
+   "etat": "integre"
   }
  ],
  "photos": [

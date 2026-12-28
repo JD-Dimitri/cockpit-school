@@ -164,3 +164,5 @@ function u2(): Avion { const b = base(), { A, cel, toit, poste } = b, noir = mat
 
 const F: Record<Modele, (c?: string) => Avion> = { wright, bleriot, spirit, late28: late, spitfire, dc3, concorde, u2 };
 export const avion = (v: Vol): Avion => F[v.modele](v.livree);
+/** Outils de dessin partagés avec les plans des fiches (tools/fiches/anciens.ts). */
+export { Atelier, aile, deux, etoile, fil, fus, helice, jante, rayons, roue };

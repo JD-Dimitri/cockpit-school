@@ -22,6 +22,7 @@ export const PHASES: Phase[] = [
     { id: 'r-aero', n: 'Aéronautique', note: 'L\'aviation moderne.', l: [
       { h: '#/cours/plan', b: '🛫 Documentation de vol', d: 'Le vol de ton choix, étape par étape, et 23 documents expliqués ligne par ligne.' },
       { h: '#/cours/documents', b: '📄 Les documents du pilote', d: 'Dossier de vol, devis de masse, carburant, log de navigation, manifeste.' },
+      { h: '#/cours/fiches', b: '📐 Fiches descriptives des aéronefs', d: 'Mesures, masses, moteurs, performances et plan trois vues. Avec les aéronefs historiques, des Montgolfier au Spitfire.' },
       { h: '#/cours/commandes', b: '🎛 Boutons, manettes et écrans', d: 'Chaque commande des dix postes : quand s\'en servir, dans quel ordre, et quand ne pas y toucher.' },
       { h: '#/cours/tour', b: '🗼 Tour de contrôle', d: 'Qui parle à l\'avion, quand et avec quels mots.' },
       { h: '#/cours/ecoute', b: '🎧 Entraînement aux communications', d: 'Écoute un message, réponds, écris ce que tu as compris, puis vérifie.' },

@@ -3,6 +3,7 @@
  *  avion : toutes les étapes du vol, avion entier vu de dessus · moteurs : structure et fonctionnement · souffle : pourquoi l'avion avance, voiture projetée
  *  helice : hélice ou rotor · roues : train d'atterrissage (« gears »). Vaut pour les 10 appareils.
  */
+import { BoutonFiche } from '../components/BoutonFiche';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, type Ac } from '../cours/aeronef/donnees';
 import { AIRCRAFT_IMAGES } from '../aircraftImages';
@@ -113,7 +114,7 @@ function Roues({ a, dep }: { a: Ac; dep?: string }) {
 export function Ateliers({ ac, chap }: { ac?: string; chap?: string }) {
   const a = ac ? AC[ac] : undefined, [c, dep] = (chap ? decodeURIComponent(chap) : 'avion').split(':'), C = a ? CHAP(a) : []; useEffect(() => { document.title = (a ? a.n + ' — ' : '') + 'Ateliers en grand — Cockpit School'; }, [a]);
   if (!a) return <section className="page ae"><p className="crumb"><a href="#/cours">Cours</a> › Ateliers en grand</p><h1>Ateliers en grand</h1><p className="lead">L'avion de l'atelier, agrandi. Tu suis toutes les étapes du vol, puis tu entres dans les moteurs, l'hélice et les roues, en 3D animée.</p>{FAMILLES.map(([f, t]) => <section key={f} className="ae-fam"><h2>{t}</h2><div className="ae-cartes">{Object.values(AC).filter((x) => x.fam === f).map((x) => <a key={x.id} href={`#/cours/ateliers/${x.id}/moteurs`}><img src={AIRCRAFT_IMAGES[x.id]} alt="" loading="lazy" /><b>{x.n}</b><small>{MOTEURS[x.id].nb} × {MOTEURS[x.id].n}</small></a>)}</div></section>)}</section>;
-  return <section className="page ae at" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/ateliers">Ateliers en grand</a> › {a.n}</p><div className="at-tete"><h1>{a.n}</h1><label>Appareil <select value={a.id} onChange={(e) => { location.hash = `#/cours/ateliers/${e.target.value}/${c}`; }}>{Object.values(AC).map((x) => <option key={x.id} value={x.id}>{x.n}</option>)}</select></label></div>
+  return <section className="page ae at" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/ateliers">Ateliers en grand</a> › {a.n}</p><div className="at-tete"><h1>{a.n}</h1><label>Appareil <select value={a.id} onChange={(e) => { location.hash = `#/cours/ateliers/${e.target.value}/${c}`; }}>{Object.values(AC).map((x) => <option key={x.id} value={x.id}>{x.n}</option>)}</select></label></div><p><BoutonFiche a={a.id} /></p>
     <nav className="at-ch six" aria-label="Chapitres de l'atelier">{C.map(([k, t, s]) => <a key={k} href={`#/cours/ateliers/${a.id}/${k}`} aria-current={c === k ? 'page' : undefined}><b>{t}</b><small>{s}</small></a>)}</nav>
     {c === 'moteurs' ? <Moteurs key="m" a={a} dep={dep} /> : c === 'souffle' ? <Souffle key="s" a={a} /> : c === 'helice' ? <Helice key="h" a={a} dep={dep} /> : c === 'roues' ? <Roues key="r" a={a} dep={dep} /> : c === 'attitude' ? <><h2>Assiette, inclinaison, cap et pente</h2><Attitude key="t" ac={a.id} dep={dep} /><p><a className="ae-suite" href="#/cours/preparatoire/p-mouvements">La leçon : les mouvements de l'avion →</a></p></> : <Avion key="a" a={a} dep={dep} />}</section>;
 }

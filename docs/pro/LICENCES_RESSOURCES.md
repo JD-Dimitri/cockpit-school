@@ -47,6 +47,9 @@
 | Dompdf | Auteurs de Dompdf | LGPL 2.1 | **permis** | Bibliothèque utilisée sans modification. |
 | Compteur de vitesse | COCKPIT SCHOOL, projet speedometer | Création du projet | **permis** |  |
 | Polices Inter, Barlow Condensed, JetBrains Mono | The Inter Project Authors, Jeremy Tribby, JetBrains | SIL Open Font License 1.1 | **permis** | Servies par Google aujourd'hui : l'adresse du visiteur lui est transmise. À héberger nous-mêmes avant la mise en ligne. |
+| Polices Old Standard TT et Abril Fatface | Alexey Kryukov ; TypeTogether (paquets Fontsource) | SIL Open Font License 1.1 | **permis** | Fichiers hébergés par nous : aucun service extérieur. Garder la licence OFL. |
+| OpenAP | Junzi Sun, université de technologie de Delft | LGPL v3 | **permis** | Citer OpenAP et sa licence. Nombres repris tels quels dans data/fiches-openap.json. |
+| Plans trois vues à l'encre | Dessins du projet | Projet | **permis** | Aucune : créations du projet. |
 
 ## Photographies de Wikimedia Commons
 

@@ -77,7 +77,7 @@ const opts = {
   minify: !watch,
   sourcemap: !demo && !prod,
   jsx: 'automatic',
-  loader: { '.svg': 'text', '.webp': 'file', '.jpg': 'file', '.txt': 'text', '.glb': 'file' },
+  loader: { '.svg': 'text', '.webp': 'file', '.jpg': 'file', '.txt': 'text', '.glb': 'file', '.woff2': 'file' },
   define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
   nodePaths: process.env.NODE_DIRS ? [process.env.NODE_DIRS] : [],
   alias: process.env.THREE_PATH ? { three: process.env.THREE_PATH } : {},
@@ -92,6 +92,6 @@ if (watch) {
   // version « un seul fichier » : sert uniquement à tools/standalone.py (fichier HTML autonome, ouvert sans serveur)
   if (!prod && !demo) {
     const { splitting, chunkNames, assetNames, ...un } = opts;
-    await esbuild.build({ ...un, outdir: resolve(here, 'dist-seul'), sourcemap: false, logLevel: 'error', loader: { ...opts.loader, '.webp': 'dataurl', '.jpg': 'dataurl', '.glb': 'base64' } });
+    await esbuild.build({ ...un, outdir: resolve(here, 'dist-seul'), sourcemap: false, logLevel: 'error', loader: { ...opts.loader, '.webp': 'dataurl', '.jpg': 'dataurl', '.woff2': 'dataurl', '.glb': 'base64' } });
   }
 }

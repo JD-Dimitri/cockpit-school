@@ -3,6 +3,7 @@
  *  Ligne du vol → zone (1 plafonnier, 2 pylône, 3 côtés, 4 face, 5 pieds) → commande → fiche : encadré vert (quand et dans quel ordre), encadré rouge (ce qu'il ne faut pas faire), autres appareils.
  *  Puis « Check-list et documents », « Organigramme » et « Vol automatique ». Dix appareils, une seule source : cours/aeronef.
  */
+import { BoutonFiche } from '../components/BoutonFiche';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AC, FAMILLES, TYPES, item, lieu, type Ac, type Item } from '../cours/aeronef/donnees';
 import { ECRANS, VOLS, docs, type Doc } from '../cours/aeronef/ordre';
@@ -151,7 +152,7 @@ export function Commandes({ ac, mode }: { ac?: string; mode?: string }) {
     <p className="lead">Chaque commande du poste : à quoi elle sert, à quel moment on s'en sert, ce qu'on a touché avant, ce qu'on touchera après. Et surtout : quand il ne faut pas y toucher.</p>
     <section className="bm-porte"><h2>{PORTE.q}</h2><p className="b">{PORTE.bloc}</p><p className="r">{PORTE.mais}</p><p>{PORTE.vrai} <small>Sources : {PORTE.src.map(([t, u], k) => <span key={u}>{k > 0 && ', '}<a href={u} target="_blank" rel="noopener noreferrer">{t}</a></span>)}.</small></p><p>Dans ce chapitre, chaque commande a sa réponse à la même question : « et si je la touchais au mauvais moment ? »</p></section>
     {FAMILLES.map(([f, t, d]) => <section key={f} className="ae-fam"><h2>{t}</h2><p>{d}</p><div className="ae-cartes">{Object.values(AC).filter((x) => x.fam === f).map((x) => <a key={x.id} href={url(x.id)}><img src={planche(x, 4)?.src || AIRCRAFT_IMAGES[x.id]} alt="" loading="lazy" /><b>{x.n}</b><small>{toutes(x).length} commandes et écrans, {vol(x).length} gestes</small></a>)}</div></section>)}</section>;
-  return <section className="page ae bm" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/commandes">Boutons, manettes et écrans</a> › {a.n}</p><h1>{a.n} : boutons, manettes et écrans</h1>
+  return <section className="page ae bm" key={a.id}><p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/commandes">Boutons, manettes et écrans</a> › {a.n}</p><h1>{a.n} : boutons, manettes et écrans</h1><p><BoutonFiche a={a.id} /></p>
     <nav className="bm-ac" aria-label="Choisir l'appareil">{Object.values(AC).map((x) => <a key={x.id} href={url(x.id, m)} aria-current={x.id === a.id ? 'page' : undefined}>{x.n}</a>)}</nav>
     <nav className="ae-m" aria-label="Parties du chapitre">{MODES.map(([k, t]) => <a key={k} href={url(a.id, k)} aria-current={m === k ? 'page' : undefined}>{t}</a>)}</nav>
     {m === 'checklist' ? <Checklist key={'k' + dep} a={a} dep={+(dep || 0)} /> : m === 'organigramme' ? <Organigramme a={a} /> : m === 'auto' ? <Auto a={a} /> : <Zones key={'z' + dep} a={a} dep={dep} />}

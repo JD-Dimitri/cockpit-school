@@ -1,5 +1,6 @@
 /** Parcours historiques (demande de l'auteur, 27/12/2026 10:15 et 10:38) : observation seule, aucune procédure.
  *  #/cours/vols · #/cours/vols/<identifiant>. Faits et sources : cours/vols/vols.ts. */
+import { BoutonFiche } from '../components/BoutonFiche';
 import { useEffect, useRef, useState } from 'react';
 import { NOM_MARQUE, VOLS, point, volDe, type Vol, type Vue } from '../cours/vols/vols';
 import type { Etat, SceneVol } from '../cours/vols/scene3d';
@@ -58,7 +59,7 @@ function Vivre({ v }: { v: Vol }) {
       <h2>Le récit, étape par étape</h2><ol className="vh-et">{v.etapes.map((q, i) => <li key={i}><button type="button" onClick={() => { aller(i); cadre.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }}>{q.t}</button><p>{q.x} <em>({NOM_MARQUE[q.m].toLowerCase()})</em></p></li>)}</ol>
       <h2>Sources</h2><ul>{v.sources.map(([a, b]) => <li key={b}><a href={b} target="_blank" rel="noopener">{a}</a></li>)}</ul>
       <p className="note">Formes dessinées par le code d'après les dimensions publiées, à l'œil : modèle pas encore validé par une personne. Décor, nuages, gestes et valeurs entre deux instants connus : reconstitués.</p>
-      <p><a className="btn ghost" href={'#/cours/aeronefs/' + v.avion}>Fiche de l'aéronef</a> <a className="btn ghost" href="#/cours/histoire">Cours d'histoire</a></p>
+      <p><BoutonFiche a={v.avion} /> <a className="btn ghost" href="#/cours/histoire">Cours d'histoire</a></p>
       <nav className="pager" aria-label="Vols">{((i) => <>{VOLS[i - 1] ? <a href={'#/cours/vols/' + VOLS[i - 1].id}>← {VOLS[i - 1].titre}</a> : <span />}{VOLS[i + 1] ? <a href={'#/cours/vols/' + VOLS[i + 1].id}>{VOLS[i + 1].titre} →</a> : <span />}</>)(VOLS.indexOf(v))}</nav>
     </article>
   );
