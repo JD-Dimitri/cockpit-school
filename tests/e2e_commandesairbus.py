@@ -24,6 +24,8 @@ with sync_playwright() as p:
         r = E("""()=>{ const Q=__Q(), D=__PS_CAIR__.D, out=[]; paused=true; const lu=o=>{ try{ return o.r() }catch(e){ return 'ERREUR '+e } };
           for(const c of Q.ctl.filter(c=>c.lie&&c.lie.f)){ const n=c.lie.n, sol=/train avant|GND CTL|CVR ERASE|HYD LEAK|Appel MECH|FADEC/.test(n), g0=S.onGround, v0=S.V, e0=S.eng.slice();
             if(sol){ S.onGround=true; S.V=0; S.pbrake=true; if(/GND CTL|FADEC/.test(n)){ S.eng=[false,false]; S.n2=[0,0]; } } if(/émettre sur|RESET/.test(n)){ D.mic={1:'x',2:'x',3:'x'}; if(/RESET/.test(n)) D.appel={n:1,q:'x',t:simMs}; } const m=n.match(/^(?:RMP|Radio) (\\d) : (VHF1|VHF2|VHF3|HF1|HF2|VOR|ILS|MLS|ADF|SEL)$/); if(m){ D.rmp[m[1]].on=true; D.rmp[m[1]].nav=true; D.rmp[m[1]].r=m[2]==='HF1'?'HF2':'HF1'; } if(/KCCU/.test(n)){ S320.mcdu.sp=''; S320.mcdu.msg=null; if(/ : page /.test(n)) S320.mcdu.page=/INIT/.test(n)?'PERF':'INIT'; }
+            // la radio de vol peut avoir réglé la même fréquence des deux côtés : on tourne d'abord le bouton « en attente », comme un pilote
+            const e=n.match(/^((?:RMP|Radio) \\d) : échanger les fréquences$/); if(e){ const x=(lu(c.lie).match(/Active (.+), attente (.+)/)||[]); if(x[1]&&x[1]===x[2]){ const w=Q.ctl.find(o=>o.lie&&o.lie.n===e[1]+' : fréquence en attente'); if(w) w.m.userData.p3.f(); } }
             const a=lu(c.lie); let b=a; for(let k=0;k<3&&b===a;k++){ c.m.userData.p3.f(); if(!/RESET/.test(n)) __PAS(/^AFT$/.test(n)?60:3); b=lu(c.lie); }
             if(a===b||/ERREUR|undefined|NaN/.test(a+b)) out.push([n,a,b]); S.onGround=g0; S.V=v0; if(sol){ S.eng=e0; S.n2=[1,1]; S.pbrake=false; } } return out }"""); ok(not r, f"{ac} : chaque commande change le résultat lu dans l'avion", r)
         # conséquences
