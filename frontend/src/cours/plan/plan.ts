@@ -1,6 +1,6 @@
 // PLAN DE VOL DES COURS (auteur, 26/12/2026 15:50) : la table des matières suit un vol. Une seule table : l'introduction, les pages d'étape
 // et le bouton « Le faire en simulation » de chaque cours en sont tirés. tests/plan_vol.mjs refuse un cours qui n'y figure pas.
-import { ETAPES } from './etapesVol';
+import { ETAPES, ETAPES_VOL } from './etapesVol';
 import { pageSure, parmi } from '../../liens';
 
 /** Repères d'une étape dans la simulation : l'étape est cherchée par son sens (phase | titre), jamais par son numéro, qui change selon l'appareil. */
@@ -19,9 +19,11 @@ export const REPERES: Record<string, { n: string; re: string; sinon?: string[] }
   escale: { n: 'Escale et plein de carburant', re: 'Escale à', sinon: ['arret'] },
   apu: { n: 'APU ou groupe de parc', re: 'Alimentation sol ou APU', sinon: ['elec'] }, moteur: { n: 'Deuxième moteur', re: 'Démarrage du moteur 1|Démarrage du moteur gauche', sinon: ['demarrage'] }, regime: { n: 'Montée en régime', re: 'Après la mise en route$|Embrayage', sinon: ['demarrage'] }, niveau: { n: 'Montée vers le niveau de croisière', re: 'Montée vers le niveau', sinon: ['montee'] }, coupure: { n: 'Coupure du moteur', re: 'Arrêt \\(POH\\)|^Arrêt \\|', sinon: ['arret'] },
 };
+/** Les vraies étapes d'un vol : leur nombre change avec l'appareil et avec le trajet (auteur, 28/12/2026 18:58). */
+export const etapesDe = (ac: string, mi?: string): [string, string][] | undefined => (mi && Object.hasOwn(ETAPES_VOL, ac) && Object.hasOwn(ETAPES_VOL[ac], mi) ? ETAPES_VOL[ac][mi] : Object.hasOwn(ETAPES, ac) ? ETAPES[ac] : undefined);
 /** Numéro de l'étape sur cet appareil ; exact = false quand l'appareil n'a pas cette étape et qu'on ouvre la plus proche. */
-export function etape(ac: string, k: string): { i: number; n: number; t: string; exact: boolean } | null {
-  const L = ETAPES[ac]; if (!L) return null; const vu = new Set<string>();
+export function etape(ac: string, k: string, mi?: string): { i: number; n: number; t: string; exact: boolean } | null {
+  const L = etapesDe(ac, mi); if (!L) return null; const vu = new Set<string>();
   const f = (c: string, exact: boolean): ReturnType<typeof etape> => { if (vu.has(c)) return null; vu.add(c); const R = REPERES[c], i = L.findIndex((s) => new RegExp(R.re, 'i').test(s.join(' | '))); if (i >= 0) return { i, n: L.length - 1, t: L[i][1], exact }; for (const s of R.sinon || []) { const r = f(s, false); if (r) return r; } return null; };
   return f(k, true);
 }
@@ -113,9 +115,6 @@ export type Lien = { cle: string; titre?: string; href?: string };
 export type Sous = { id: string; n: string; k: string; d: string; l: Lien[] };
 export type Etape = { id: string; n: string; ou: string; d: string; ph: string[]; s: Sous[] };
 export const PLAN: Etape[] = []; { let e: Etape | undefined; for (const l0 of T.split('\n')) { const l = l0.trim(); if (!l) continue; const c = l.slice(1).split('|').map((x) => x.trim()); if (l[0] === '=') { e = { id: c[0], n: c[1], ou: c[2], d: c[3], ph: (c[4] || '').split('·').map((x) => x.trim()).filter(Boolean), s: [] }; PLAN.push(e); } else e!.s.push({ id: `${e!.id}-${e!.s.length + 1}`, n: c[0], k: c[1], d: c[2], l: (c[3] || '').split(/\s+/).filter(Boolean).map((x) => (x[0] === '#' ? { cle: x.split('=')[0], href: x.split('=')[0], titre: x.split('=')[1].replace(/_/g, ' ') } : { cle: x })) }); } }
-/** Repères utiles d'une étape du plan, dans l'ordre du vol, sans doublon. */
-const PLUS: Record<string, string[]> = { cockpit: ['apu'], depart: ['moteur', 'regime'], roulage: ['essais'], decollage: ['niveau'], securite: ['coupure'] };
-export const reperesDe = (e: Etape) => [...new Set([...e.s.map((s) => s.k), ...(PLUS[e.id] || [])])];
 const PAGES: Record<string, string> = { phy: 'physique', mat: 'maths', med: 'medical', ana: 'anatomie', ext: 'extreme', geo: 'geologie', doc: 'documents', cal: 'calculs' };
 /** Adresse d'un cours ; pro : fonction qui donne la partie d'un chapitre 00/01/03. */
 export const adresse = (l: Lien, ac: string, pro: (id: string) => string): string => { if (l.href) return pageSure(l.href); ac = parmi(Object.keys(PARCOURS), ac, 'a320'); const [p, q] = l.cle.split(':'); if (!q) return '#/cours/' + l.cle; return p === 'pro' ? pro(q) : p === 'aer' ? `#/cours/aeronef/${ac}/${q}` : p === 'atl' ? `#/cours/ateliers/${ac}/${q}` : (Object.hasOwn(PAGES, p) ? `#/cours/${PAGES[p]}/${q}` : '#/cours'); };
@@ -126,6 +125,28 @@ export function lieuDe(chemin: string[]): { e: Etape; s: Sous }[] {
   return R; }
 /** Étape du plan qui correspond à une phase de « Dans l'ordre réel » (nom de la phase). */
 export const phaseVers = (nom: string): { e: Etape; k: string } | null => { const e = PLAN.find((x) => x.ph.some((m) => new RegExp(m, 'i').test(nom))); if (!e) return null; const K: [RegExp, string][] = [[/calculateur/i, 'fms'], [/avant le démarrage/i, 'avantdem'], [/préparation du poste/i, 'poste'], [/démarrage|mise en route|radio et/i, 'demarrage'], [/essais/i, 'essais'], [/^roulage$/i, 'roulage'], [/décollage/i, 'decollage'], [/montée/i, 'montee'], [/croisière/i, 'croisiere'], [/préparation de l'arrivée|descente/i, 'descente'], [/approche/i, 'approche'], [/roulage d'arrivée|après l'atterrissage/i, 'retour'], [/mise en sécurité/i, 'securisation'], [/parking|arrêt/i, 'arret']]; return { e, k: K.find(([r]) => r.test(nom))![1] }; };
+
+/* ---------- le vol choisi, étape par étape ---------- */
+/** Ce qui n'est pas une étape du vol : avant, à tout moment, après. */
+export const HORS: Record<string, string> = { orientation: 'Avant le vol', aeroport: 'Avant le vol', imprevu: 'À tout moment', bilan: 'Après le vol' };
+/** Une phrase par étape : ce qui s'y passe. */
+const DIT: Record<string, string> = {
+  dossier: 'Le pilote lit la route, la météo et les avis du jour, puis décide si l\'on part.', masse: 'On additionne l\'appareil, les personnes, les bagages et le carburant : ni trop lourd, ni mal réparti.', carburant: 'On compte le trajet, l\'imprévu, le déroutement et la réserve. Jamais moins.',
+  parking: 'On rejoint l\'appareil à pied et on regarde ses alentours.', tour: 'On fait le tour de l\'appareil : pneus, moteurs, fuites, bouchons oubliés.', equipage: 'L\'équipage monte à bord et se répartit les tâches.', poste: 'On s\'installe et on vérifie la position des commandes avant de donner du courant.',
+  elec: 'On réveille l\'appareil : le courant arrive, les écrans ou les instruments s\'allument.', apu: 'Le groupe auxiliaire ou une prise au sol remplace les batteries.', irs: 'Les centrales cherchent le nord et la verticale. L\'appareil ne doit pas bouger.', feux: 'On règle les feux, les consignes de la cabine et les pompes de carburant.', fms: 'On calcule les vitesses de décollage et on entre la route.',
+  pax: 'Les passagers montent et s\'attachent.', avantdem: 'Une ligne lue, une ligne vérifiée. Le feu anticollision s\'allume.', demarrage: 'On vérifie que la zone est libre, puis le moteur tourne. On surveille la température et l\'huile.', moteur: 'Le second moteur démarre à son tour.', regime: 'Le moteur chauffe et monte en régime avant qu\'on lui demande un effort.',
+  securite: 'On suit les lignes jusqu\'à la piste, sans jamais y entrer sans autorisation.', roulage: 'On suit les lignes jusqu\'à la piste, sans jamais y entrer sans autorisation.', essais: 'Arrêté avant la piste, on pousse le moteur et on contrôle les deux allumages.', avantdec: 'Dernières vérifications : volets, compensateur, commandes libres.', decollage: 'On accélère, on lève le nez à la bonne vitesse, on quitte le sol.',
+  montee: 'On prend de la hauteur, on rentre ce qui freine, on règle la puissance.', niveau: 'On monte jusqu\'au niveau de croisière.', croisiere: 'On tient la route et la hauteur, et on compare le carburant à ce qui était prévu.', descente: 'On choisit le moment de descendre, puis on réduit.', approche: 'On s\'aligne sur la piste, à la bonne vitesse et sur la bonne pente. Sinon, on remet les gaz.', atterrissage: 'On pose l\'appareil en douceur, puis on ralentit.',
+  retour: 'On dégage la piste et on suit le sol jusqu\'au parking.', arret: 'Frein de parc, puis moteurs coupés, dans l\'ordre.', coupure: 'Le moteur refroidit au ralenti, puis on le coupe. Le rotor doit s\'arrêter avant de sortir.', securisation: 'On éteint tout, dans l\'ordre inverse du départ, et on note ce qui n\'allait pas.', escale: 'L\'avion ne peut pas aller plus loin sans carburant : on refait le plein, puis on repart.', debarquement: 'Portes ouvertes, les passagers descendent.', fin: 'Le vol est terminé. On revoit ce qu\'on a compris.' };
+const HAUTEUR: Record<string, number> = { decollage: 12, avantdec: 0, montee: 45, niveau: 72, croisiere: 90, descente: 62, approche: 32, atterrissage: 0 };
+export type EtapeVol = { i: number; k: string; ph: string; t: string; d: string; h: number; s: { e: Etape; s: Sous }[] };
+/** Le vol choisi : ses étapes réelles, et les cours qui servent à chacune. Un cours sans étape exacte va à la plus proche ; ce qui ne concerne pas l'appareil est retiré. */
+export function volEtapes(ac: string, mi: string): EtapeVol[] {
+  const L = etapesDe(ac, mi) || [], K = Object.keys(REPERES), helico = ['h125', 'r44', 's76'].includes(ac);
+  const V = L.map(([ph, t], i) => { const M = K.filter((k) => { const r = etape(ac, k, mi); return r && r.exact && r.i === i; }), k = M.find((x) => x !== 'securite' && x !== 'avantdec') || M[0] || 'fin'; return { i, k: M.includes('decollage') ? 'decollage' : k, ph, t: t.replace(/ \(calcul papier\)$/, ''), d: DIT[k] || '', h: /Vent arrière/.test(t) ? 60 : /^Circuit/.test(ph) ? 60 : 0, s: [] as { e: Etape; s: Sous }[] }; });
+  V.forEach((v) => { if (/^Check-list « Before Takeoff »/.test(v.t)) v.d = DIT.avantdec + ' Puis on accélère et on quitte le sol.'; if (!v.h) v.h = HAUTEUR[v.k] || 0; });
+  for (const e of PLAN) { if (HORS[e.id]) continue; for (const s of e.s) { const r = etape(ac, s.k, mi); if (!r || (s.k === 'escale' && !r.exact) || (/hélicoptère/.test(s.n) && !helico && !(ac === 'lj60' && /affaires/.test(s.n)))) continue; V[r.i].s.push({ e, s }); } }
+  return V; }
 
 /* ---------- choix de l'élève : appareil et parcours, gardés sur le téléphone ---------- */
 export type Choix = { ac: string; mi: string };

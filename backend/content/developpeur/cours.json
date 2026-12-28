@@ -1346,8 +1346,8 @@
    "titre": "Où sert ce cours ?",
    "fichier": "frontend/src/cours/plan/plan.ts",
    "langage": "TypeScript",
-   "de": 123,
-   "a": 126,
+   "de": 122,
+   "a": 125,
    "fonction": "lieuDe",
    "role": "On cherche ce cours dans la table du plan de vol, et on lit l'étape où il est rangé.",
    "partiel": false,
@@ -1357,12 +1357,12 @@
    "titre": "Trouver le numéro de l'étape",
    "fichier": "frontend/src/cours/plan/plan.ts",
    "langage": "TypeScript",
-   "de": 23,
-   "a": 26,
+   "de": 25,
+   "a": 28,
    "fonction": "etape",
    "role": "L'étape est cherchée par son sens. Si l'appareil ne l'a pas, on prend la plus proche.",
    "partiel": false,
-   "code": "export function etape(ac: string, k: string): { i: number; n: number; t: string; exact: boolean } | null {\n  const L = ETAPES[ac]; if (!L) return null; const vu = new Set<string>();\n  const f = (c: string, exact: boolean): ReturnType<typeof etape> => { if (vu.has(c)) return null; vu.add(c); const R = REPERES[c], i = L.findIndex((s) => new RegExp(R.re, 'i').test(s.join(' | '))); if (i >= 0) return { i, n: L.length - 1, t: L[i][1], exact }; for (const s of R.sinon || []) { const r = f(s, false); if (r) return r; } return null; };\n  return f(k, true);"
+   "code": "export function etape(ac: string, k: string, mi?: string): { i: number; n: number; t: string; exact: boolean } | null {\n  const L = etapesDe(ac, mi); if (!L) return null; const vu = new Set<string>();\n  const f = (c: string, exact: boolean): ReturnType<typeof etape> => { if (vu.has(c)) return null; vu.add(c); const R = REPERES[c], i = L.findIndex((s) => new RegExp(R.re, 'i').test(s.join(' | '))); if (i >= 0) return { i, n: L.length - 1, t: L[i][1], exact }; for (const s of R.sinon || []) { const r = f(s, false); if (r) return r; } return null; };\n  return f(k, true);"
   },
   "pv_pont": {
    "titre": "Le pont vers le moteur",
@@ -2688,12 +2688,12 @@
    "titre": "Le passage en encre",
    "fichier": "frontend/src/components/encre.ts",
    "langage": "TypeScript",
-   "de": 38,
-   "a": 47,
+   "de": 39,
+   "a": 48,
    "fonction": "encre",
    "role": "Le navigateur photographie l'ancien thème, puis le nouveau apparaît à travers un nuage qui traverse l'écran.",
    "partiel": false,
-   "code": "export function encre(cote: Cote, go: () => void): void {\n  const r = document.documentElement;\n  if (encours) { attente = { cote, go }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(4); return; }\n  const poser = () => flushSync(go);\n  if (calme()) return poser();\n  if (!doc().startViewTransition) { r.classList.add('encre-fondu'); clearTimeout(minuterie); minuterie = window.setTimeout(() => r.classList.remove('encre-fondu'), 1700); return poser(); }\n  const [a, b] = masques(cote); r.dataset.encre = cote; r.style.setProperty('--encre1', a); r.style.setProperty('--encre2', b);\n  const t = encours = doc().startViewTransition!(poser); t.ready.catch(() => { /* page cachée : le thème est tout de même posé */ });\n  const fin = () => { encours = null; delete r.dataset.encre; r.style.removeProperty('--encre1'); r.style.removeProperty('--encre2'); const s = attente; attente = null; if (s) encre(s.cote, s.go); }; t.finished.then(fin, fin);\n}"
+   "code": "export function encre(cote: Cote, go: () => void, air = false): void {\n  const r = document.documentElement;\n  if (encours) { attente = { cote, go, air }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(4); return; }\n  const poser = () => flushSync(go); arreterChaleur();\n  if (calme()) return poser();\n  if (!doc().startViewTransition) { r.classList.add('encre-fondu'); clearTimeout(minuterie); minuterie = window.setTimeout(() => r.classList.remove('encre-fondu'), 1700); return poser(); }\n  const [a, b] = masques(cote); r.dataset.encre = cote; r.style.setProperty('--encre1', a); r.style.setProperty('--encre2', b);\n  const t = encours = doc().startViewTransition!(poser); t.ready.then(() => { if (air) souffler(innerWidth <= 760 ? 1250 : 1400); }, () => { /* page cachée : le thème est tout de même posé */ });\n  const fin = () => { encours = null; delete r.dataset.encre; r.style.removeProperty('--encre1'); r.style.removeProperty('--encre2'); const s = attente; attente = null; if (s) encre(s.cote, s.go, s.air); }; t.finished.then(fin, fin);\n}"
   },
   "t_app": {
    "titre": "Appliquer au site",

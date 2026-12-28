@@ -3,6 +3,7 @@
 // Durée : 2,6 s, 2,4 s sur téléphone (auteur, 26/12/2026 19:23 : « diminuer la vitesse […] comme un mouvement de nuage en déplacement, rajouter du flou » ; 0,9 s auparavant). Taches larges, bords très doux, léger flou des deux images. Sur téléphone, un seul masque : moitié moins de dessin par image. Un appui pendant le passage l'accélère, puis le dernier choix est joué.
 // Animations réduites demandées par l'appareil : changement immédiat. Navigateur sans transition de vue : fondu des couleurs.
 import { flushSync } from 'react-dom';
+import { arreterChaleur, preparerChaleur, souffler } from './chaleur';
 /** Bouton qui répond dès que le doigt se pose, sans attendre qu'il se lève. Le clavier et les lecteurs d'écran passent par le clic. */
 export function toucher(f: () => void) {
   return {
@@ -33,19 +34,19 @@ function masques(cote: Cote): [string, string] {
   if (!m) { m = [tache(W, H, 7, cote === 'left'), tache(Math.round(W * 1.2), H, 23, cote === 'left')]; faits.set(k, m); for (const u of m) { const i = new Image(); i.src = u.slice(4, -1); images.push(i); } }   // images gardées : déjà décodées au premier appui
   return m;
 }
-let encours: VT | null = null, attente: { cote: Cote; go: () => void } | null = null, minuterie = 0;
-/** Joue le changement `go` sous l'encre ; `cote` : d'où elle arrive. */
-export function encre(cote: Cote, go: () => void): void {
+let encours: VT | null = null, attente: { cote: Cote; go: () => void; air: boolean } | null = null, minuterie = 0;
+/** Joue le changement `go` sous l'encre ; `cote` : d'où elle arrive ; `air` : souffle chaud derrière elle (sombre → clair). */
+export function encre(cote: Cote, go: () => void, air = false): void {
   const r = document.documentElement;
-  if (encours) { attente = { cote, go }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(4); return; }
-  const poser = () => flushSync(go);
+  if (encours) { attente = { cote, go, air }; for (const a of document.getAnimations()) if (((a.effect as KeyframeEffect | null)?.pseudoElement || '').startsWith('::view-transition')) a.updatePlaybackRate(4); return; }
+  const poser = () => flushSync(go); arreterChaleur();
   if (calme()) return poser();
   if (!doc().startViewTransition) { r.classList.add('encre-fondu'); clearTimeout(minuterie); minuterie = window.setTimeout(() => r.classList.remove('encre-fondu'), 1700); return poser(); }
   const [a, b] = masques(cote); r.dataset.encre = cote; r.style.setProperty('--encre1', a); r.style.setProperty('--encre2', b);
-  const t = encours = doc().startViewTransition!(poser); t.ready.catch(() => { /* page cachée : le thème est tout de même posé */ });
-  const fin = () => { encours = null; delete r.dataset.encre; r.style.removeProperty('--encre1'); r.style.removeProperty('--encre2'); const s = attente; attente = null; if (s) encre(s.cote, s.go); }; t.finished.then(fin, fin);
+  const t = encours = doc().startViewTransition!(poser); t.ready.then(() => { if (air) souffler(innerWidth <= 760 ? 1250 : 1400); }, () => { /* page cachée : le thème est tout de même posé */ });
+  const fin = () => { encours = null; delete r.dataset.encre; r.style.removeProperty('--encre1'); r.style.removeProperty('--encre2'); const s = attente; attente = null; if (s) encre(s.cote, s.go, s.air); }; t.finished.then(fin, fin);
 }
 /** Masques préparés à l'avance, pour que le premier appui réponde tout de suite. */
-export function preparerEncre(): void { const f = () => { if (!calme() && doc().startViewTransition) { masques('left'); masques('right'); } }; (window.requestIdleCallback || ((g: () => void) => setTimeout(g, 600)))(f); }
+export function preparerEncre(): void { const f = () => { if (!calme() && doc().startViewTransition) { masques('left'); masques('right'); preparerChaleur(); } }; (window.requestIdleCallback || ((g: () => void) => setTimeout(g, 600)))(f); }
 /* le menu 🎨 du simulateur (dans son cadre) utilise la même encre, sur toute la page */
 (window as unknown as Record<string, unknown>).__PS_ENCRE__ = encre;

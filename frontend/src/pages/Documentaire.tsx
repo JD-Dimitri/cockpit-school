@@ -42,7 +42,7 @@ function Accueil({ D, I }: { D: Doc; I: Images | null }) {
   const R = D.parcours.find((p) => `${p.ac}:${p.mi}` === D.ref)!, nom = (k: string) => D.fiches.find((f) => f.id === k)!.n; let ph = '';
   return <><p className="crumb"><a href="#/cours">Tous les cours</a></p><h1>Documentation de vol</h1><OngletsDoc ici="documentaire" /><p className="lead">Un vol entier, raconté par ses papiers. Tu lis, tu regardes, tu apprends à comprendre chaque document. Pas besoin du simulateur.</p>
     <Figures k="accueil" I={I} />
-    <h2>Trois façons d'étudier, dans cet ordre</h2><ol className="dc-trois"><li><b>Les documents.</b> Tu y es. Tu comprends ce que le pilote lit, et pourquoi.</li><li><b><a href="#/cours/plan">Les 14 étapes</a>.</b> Tu découvres l'appareil, ses pièces et ses boutons, étape par étape.</li><li><b>Le simulateur.</b> Tu fais le vol toi-même.</li></ol>
+    <h2>Trois façons d'étudier, dans cet ordre</h2><ol className="dc-trois"><li><b>Les documents.</b> Tu y es. Tu comprends ce que le pilote lit, et pourquoi.</li><li><b><a href="#/cours/plan">Les étapes du vol</a>.</b> Tu découvres l'appareil, ses pièces et ses boutons, étape par étape.</li><li><b>Le simulateur.</b> Tu fais le vol toi-même.</li></ol>
     <h2>Le vol, étape par étape</h2><p>Vol d'exemple : {D.noms[R.ac]}, de Paris-Orly à La Réunion. Les images viennent toutes de ce vol.</p>
     <ol className="dc-etapes">{D.etapes.map((e, i) => { const t = e.ph !== ph; ph = e.ph; return <li key={e.id}>{t && <h3>{e.ph}</h3>}<a href={B + 'etape-' + e.id}><span className="pv-no">{i + 1}</span><span><b>{e.n}</b><small>{e.docs.map(([k]) => nom(k)).join(' · ')}</small></span></a></li>; })}</ol>
     <h2>Les {D.fiches.length} documents</h2><p>Chaque chapitre explique un document ligne par ligne, puis le montre pour les {D.parcours.length} vols du projet, sur {new Set(D.parcours.map((p) => p.ac)).size} appareils.</p>
@@ -57,7 +57,7 @@ function PageEtape({ D, I, id }: { D: Doc; I: Images | null; id: string }) {
     <h2>{e.docs.length > 1 ? 'Les documents de cette étape' : 'Le document de cette étape'}</h2>
     {e.docs.map(([k, t]) => <section key={k} className="dc-usage"><h3>{f(k).n}</h3><p><b>À ce moment :</b> {t}</p><p>{f(k).quoi}</p>{R.d[k] != null && D.docs[k].textes[R.d[k]] && <details><summary>Ouvrir le document de ce vol</summary><Lignes doc={k} texte={D.docs[k].textes[R.d[k]]} /></details>}<p><a className="pv-ouvrir" href={B + k}>Étudier ce document en détail</a></p></section>)}
     <BoutonsCompris cle={'documentaire/etape-' + e.id} titre={e.n} groupe="Documentation de vol" href={B + 'etape-' + e.id} />
-    <nav className="pager" aria-label="Étapes">{av ? <a href={B + 'etape-' + av.id}>← {i}. {av.n}</a> : <a href="#/cours/documentaire">← Les documents</a>}{ap ? <a href={B + 'etape-' + ap.id}>{i + 2}. {ap.n} →</a> : <a href="#/cours/plan">Suite : les 14 étapes →</a>}</nav></>;
+    <nav className="pager" aria-label="Étapes">{av ? <a href={B + 'etape-' + av.id}>← {i}. {av.n}</a> : <a href="#/cours/documentaire">← Les documents</a>}{ap ? <a href={B + 'etape-' + ap.id}>{i + 2}. {ap.n} →</a> : <a href="#/cours/plan">Suite : les étapes du vol →</a>}</nav></>;
 }
 function UnParcours({ D, C, k, p }: { D: Doc; C: Record<string, string[]> | null; k: string; p: Parc }) {
   const [o, setO] = useState(false), t = p.d[k] != null ? D.docs[k].textes[p.d[k]] : '';

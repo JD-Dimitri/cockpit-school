@@ -5,7 +5,7 @@ const L: [string, string, string][] = [
   ['#/appareils', '✈ Aéronefs', 'Dix appareils : avions de ligne, avion d\'affaires, avion école, Rafale et hélicoptères. Chaque fiche donne ses chiffres et ses vues.'],
   ['#/aeroports', '🛬 Aéroports', 'Quinze aéroports et hélistations, avec leurs vraies pistes, leur vue aérienne et les vols qui y passent.'],
   ['#/trafic', '📡 Trafic réel', 'Les vrais avions qui volent en ce moment autour d\'un aéroport. Il faut une source branchée (récepteur ou service en ligne) : aucune ne l\'est par défaut.'],
-  ['#/cours/plan', '📑 Documentation de vol', 'Ce que le pilote lit et calcule avant de partir : 14 étapes, 23 documents.'],
+  ['#/cours/plan', '📑 Documentation de vol', 'Ce que le pilote lit et calcule avant de partir : les étapes de ton vol et 23 documents.'],
   ['#/cours/vols', '🛩 Vols historiques', 'Les vols des pionniers, à regarder depuis leur place.'],
 ];
 export function SimulateurIntro() {

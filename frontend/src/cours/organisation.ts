@@ -20,7 +20,7 @@ export const PHASES: Phase[] = [
       { h: '#/cours/vols', b: '🛩 Vols historiques', d: 'Assieds-toi à côté des pionniers : neuf vols à observer.' }] },
     { id: 'r-pont', n: 'D\'hier à aujourd\'hui', l: [{ h: '#/cours/hier-aujourdhui', b: '🔗 D\'hier à aujourd\'hui', d: 'Ce qu\'un vol ou un accident d\'autrefois a changé dans un cockpit d\'aujourd\'hui.' }] },
     { id: 'r-aero', n: 'Aéronautique', note: 'L\'aviation moderne.', l: [
-      { h: '#/cours/plan', b: '🛫 Documentation de vol', d: 'Un vol entier, en 14 étapes et 23 documents expliqués ligne par ligne.' },
+      { h: '#/cours/plan', b: '🛫 Documentation de vol', d: 'Le vol de ton choix, étape par étape, et 23 documents expliqués ligne par ligne.' },
       { h: '#/cours/documents', b: '📄 Les documents du pilote', d: 'Dossier de vol, devis de masse, carburant, log de navigation, manifeste.' },
       { h: '#/cours/commandes', b: '🎛 Boutons, manettes et écrans', d: 'Chaque commande des dix postes : quand s\'en servir, dans quel ordre, et quand ne pas y toucher.' },
       { h: '#/cours/tour', b: '🗼 Tour de contrôle', d: 'Qui parle à l\'avion, quand et avec quels mots.' },

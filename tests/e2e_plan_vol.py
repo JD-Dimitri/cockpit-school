@@ -1,4 +1,4 @@
-"""Plan de vol des cours : introduction, 14 étapes, tous les liens ouverts, et le bouton « Le faire en simulation » qui mène à la bonne étape.
+"""Plan de vol des cours : introduction, étapes propres à chaque appareil, tous les liens ouverts, et le bouton « Le faire en simulation » qui mène à la bonne étape.
 python3 tests/e2e_plan_vol.py [site|appareil…] (FRONT_URL, CAPTURES, THREE_PATH)"""
 import os, sys, re
 from playwright.sync_api import sync_playwright
@@ -15,13 +15,20 @@ with sync_playwright() as p:
     if 'site' in Q:
         for w in (1200, 360):
             c = ctx(w); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours'); g.wait_for_selector('.pc-home'); t(True, f'{w} px : COURS s\'ouvre sur son accueil (ordre validé le 27/12/2026)'); g.evaluate("()=>{location.hash='#/cours/plan'}"); g.wait_for_selector('.pv-table')
-            t(g.locator('.pv-table > li').count() == 14 and g.locator('.pv-traj circle').count() == 14, f'{w} px : 14 étapes dans la table et sur le trajet'); mal = []; ids = g.locator('.pv-traj a').evaluate_all("L=>L.map(a=>a.getAttribute('href'))")
+            mal = []; NB = {'a320': 28, 'a330': 29, 'a350': 29, 'b777': 29, 'lj60': 20, 'c172': 24, 'h125': 16, 'r44': 17, 's76': 16, 'rafale': 7}
+            for a in AC:   # le menu change, la table et le trajet changent (auteur, 28/12/2026 18:58)
+                g.locator('.pv-choix select').first.select_option(a); g.wait_for_timeout(250); n = [g.locator('ol.pv-table[start] > li').count(), g.locator('.pv-traj circle').count(), g.locator('.pv-traj text').last.inner_html()]
+                if n != [NB[a], NB[a], str(NB[a] - 1)] or f'le vol en {NB[a]} étapes' not in g.inner_text('.pv'): mal.append((a, n))
+            t(not mal, f"{w} px : nombre d'étapes propre à chaque appareil, table et trajet {mal[:3]}"); mal = []
+            if CAP: choix(g, 'c172'); g.wait_for_timeout(300); g.screenshot(path=f'{CAP}/plan_{w}.png', full_page=True)
             for a in AC:
-                choix(g, a)
-                for h in ids:
-                    g.evaluate('(h)=>{location.hash=h}', h); g.wait_for_function("(h)=>{const x=document.querySelector('.pv-traj circle.ici');return x&&x.closest('a').getAttribute('href')===h}", arg=h)
-                    if not g.locator('.pv-sims .pv-sim').count() or g.evaluate('document.documentElement.scrollWidth>innerWidth+1'): mal.append(a + h)
-            t(not mal, f'{w} px : 14 étapes × 10 appareils, bouton de simulation présent, pas de débordement {mal[:3]}'); t(not er, f'{w} px : aucune erreur {er[:1]}'); c.close()
+                g.evaluate("location.hash='#/cours/plan'"); g.wait_for_selector('.pv-table'); choix(g, a); g.wait_for_timeout(200); ids = g.locator('.pv-traj a').evaluate_all("L=>L.map(a=>a.getAttribute('href'))")
+                for h in ids + ['#/cours/plan/visite', '#/cours/plan/imprevu']:
+                    g.evaluate('(h)=>{location.hash=h}', h)
+                    if h in ids: g.wait_for_function("(h)=>{const x=document.querySelector('.pv-traj circle.ici');return x&&x.closest('a').getAttribute('href')===h}", arg=h)
+                    else: g.wait_for_timeout(200)
+                    if not g.locator('.pv .pv-sim').count() or g.evaluate('document.documentElement.scrollWidth>innerWidth+1'): mal.append(a + h)
+            t(not mal, f'{w} px : toutes les étapes des 10 appareils, bouton de simulation présent, pas de débordement {mal[:3]}'); t(not er, f'{w} px : aucune erreur {er[:1]}'); c.close()
         c = ctx(); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours/plan'); g.wait_for_selector('.pv-ss'); g.wait_for_timeout(1500); L = g.locator('.pv-ss ol a').evaluate_all("L=>[...new Map(L.map(a=>[a.getAttribute('href'),a.textContent]))]"); t(all(x[1] and x[1] != '…' and '/' not in x[1][:12] for x in L), f'{len(L)} cours listés, tous avec leur vrai titre {[x for x in L if "/" in x[1][:12]][:3]}'); sans = []; vides = []
         for h, n in L:
             if h.startswith('#/simulateur'): continue
@@ -38,7 +45,7 @@ with sync_playwright() as p:
         for m, ks in [(None, ['tour', 'demarrage', 'securite' if a in ('a320', 'a350') else 'decollage', 'croisiere', 'atterrissage'])] + [(x, ['croisiere']) for x in P.get(a, [])]:
             for k in ks:
                 c = ctx(1000); g = c.new_page(); g.set_default_timeout(90000); er = []; g.on('pageerror', lambda e: er.append(str(e))); g.goto(U + '/#/cours/plan'); g.wait_for_selector('.pv'); choix(g, a, m); g.wait_for_timeout(200)
-                et = {'tour': 'visite', 'demarrage': 'depart', 'securite': 'embarquement', 'decollage': 'decollage', 'croisiere': 'croisiere', 'atterrissage': 'arrivee'}[k]; g.evaluate("(e)=>{location.hash='#/cours/plan/'+e}", et); g.wait_for_selector('.pv-traj circle.ici')
+                g.evaluate("(e)=>{location.hash='#/cours/plan/etape-'+e}", k); g.wait_for_selector('.pv-traj circle.ici')
                 l = g.locator(f'.pv a.pv-sim[href*="%40{k}"]').first; dit = l.inner_text(); l.click(); f = None; r = None
                 for _ in range(140):
                     g.wait_for_timeout(500); f = next((x for x in g.frames if x != g.main_frame), None)

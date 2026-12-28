@@ -13,7 +13,12 @@ const oublies = [...tous].filter((x) => !cles.has(x)), morts = [...cles].filter(
 t(!oublies.length, `${tous.size} cours, chapitres et parties du poste, tous dans le plan ${oublies}`); t(!morts.length, `aucune adresse morte ${morts}`); t(!dbl.length, `aucun cours rangé deux fois ${dbl}`);
 t(M.PLAN.length === 14 && M.PLAN.every((e) => e.n && e.ou && e.d && e.s.length), `${M.PLAN.length} étapes, ${M.PLAN.reduce((n, e) => n + e.s.length, 0)} sous-chapitres`);
 t(M.PLAN.every((e) => e.s.every((s) => M.REPERES[s.k])), 'chaque sous-chapitre a son repère dans la simulation');
-const orphelins = Object.keys(M.REPERES).filter((k) => !M.PLAN.some((e) => M.reperesDe(e).includes(k))); t(!orphelins.length, `chaque repère est proposé dans une étape ${orphelins}`);
+const orphelins = Object.keys(M.REPERES).filter((k) => !Object.entries(M.PARCOURS).some(([a, L]) => L.some(([m]) => M.etape(a, k, m)?.exact))); t(!orphelins.length, `chaque repère trouve sa propre étape dans un vol au moins ${orphelins}`);
 for (const a of Object.values(M.AC)) { const S = Object.keys(M.REPERES).map((k) => [k, M.etape(a.id, k)]), rate = S.filter(([, s]) => !s).map(([k]) => k), pris = new Set(S.filter(([, s]) => s?.exact).map(([, s]) => s.i)), vides = M.ETAPES[a.id].map((_, i) => i).filter((i) => !pris.has(i)), ph = a.ordre.filter((p) => !M.phaseVers(p.n)).map((p) => p.n);
   t(!rate.length && !vides.length && !ph.length && M.PARCOURS[a.id]?.length, `${a.id} : ${M.ETAPES[a.id].length} étapes de simulation toutes atteintes depuis un cours, ${S.filter(([, s]) => s && !s.exact).length} repères renvoyés à l'étape la plus proche ${rate} ${vides.map((i) => M.ETAPES[a.id][i][1])} ${ph}`); }
+/* auteur, 28/12/2026 : « pour tous les choix on a le même nombre d'étapes, ce n'est pas cohérent » */
+const N = {}; for (const [a, L] of Object.entries(M.PARCOURS)) for (const [m] of L) { const V = M.volEtapes(a, m); N[a] = V.length; const S = V.flatMap((v) => v.s.map((x) => x.s)), H = ['h125', 'r44', 's76'].includes(a), K = V.map((v) => v.k);
+  t(V.length === M.etapesDe(a, m).length && V.every((v, i) => v.d && M.etape(a, v.k, m).i === i) && new Set(K).size === K.length, `${a} ${m} : ${V.length} étapes réelles, chacune avec sa phrase et son adresse`);
+  const attendus = M.PLAN.filter((e) => !M.HORS[e.id]).flatMap((e) => e.s).filter((s) => !(s.k === 'escale' && !M.etape(a, s.k, m).exact) && (H || !/hélicoptère/.test(s.n) || (a === 'lj60' && /affaires/.test(s.n)))); t(S.length === attendus.length && new Set(S).size === S.length, `${a} ${m} : ${S.length} sous-chapitres rangés une seule fois`); }
+t(new Set(Object.values(N)).size >= 6, `le nombre d'étapes change avec l'appareil ${JSON.stringify(N)}`);
 console.log(`\n${ok}/${ok + ko}`); process.exit(ko ? 1 : 0);
