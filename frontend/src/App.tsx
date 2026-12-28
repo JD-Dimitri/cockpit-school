@@ -98,6 +98,9 @@ function useRoute(): string[] {
   return r;
 }
 
+/** Version du site : à citer avec chaque erreur relevée. */
+declare const __VERSION__: { n: string; code: string; date: string; modifie: boolean };
+const versionTexte = () => { const v = __VERSION__; return `Version PRO${v.n ? ` n° ${v.n}${v.modifie ? '+' : ''}` : ''}${v.date ? ` du ${new Date(v.date).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'short', timeStyle: 'short' })}` : ''}${v.code ? `, repère ${v.code}` : ''}`; };
 /** Liens d'étude du pied de page. */
 const PIED: [string, string][] = [['#/simulateur/intro', 'Introduction au projet'], ['#/simulateur/niveau', 'Test de niveau'], ['#/simulateur/acad', 'Académie'], ['#/simulateur/sys', 'Atelier des systèmes'], ['#/simulateur/qcm', 'QCM'], ['#/cours', 'Tous les cours']];
 
@@ -197,6 +200,7 @@ export function App() {
           </nav>
           <p>Rendu visuel optimal sur ordinateur. Sur téléphone, certaines fonctions ne sont pas proposées.</p>
           <p>{t('foot')}</p>
+          <p className="ft-version">{versionTexte()}</p>
         </footer>
       )}
     </div>

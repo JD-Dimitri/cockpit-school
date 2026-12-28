@@ -651,7 +651,7 @@ TRAJETS = [
   (F, B, 'm_aff', "les données de l'avion (ad)", "airdata() lit l'état du vol : inclinaison, assiette, vitesse.", None),
   (B, D, 'm_pfd', 'inclinaison, assiette', "La feuille de dessin est tournée puis décalée.", None),
   (D, E, 'm_pfd2', 'ciel bleu, terre brune', "Deux rectangles suffisent à faire un horizon.", 'off')]),
- ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'relief', 'photo3d', 'batiments', 'carte'],
+ ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'hautciel', 'relief', 'photo3d', 'batiments', 'carte'],
   "On change l'heure, et toute la lumière suit.", [
   ('P', E, 'm_dn', 'le bouton Jour / Nuit', "Un bouton de la barre.", None),
   (E, F, 'm_dn', 'clic', "L'heure du simulateur est avancée.", None),
@@ -698,7 +698,7 @@ TRAJETS = [
   (F, E, 'qui_p', 'son nom et son siège', "Sa ligne est surlignée dans le document.", None),
   (E, F, 'qui_v', 'une place du plan', "Dans l'autre sens, on part de la place et on cherche la personne.", None),
   (F, E, 'qui_v', 'la caméra devant elle', "La vue se place face à la personne, où qu'elle soit.", None)]),
- ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'sieges', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'accueil', 'poste777', 'commandes777', 'commandesairbus', 'retouretape', 'secours', 'survol', 'decision', 'kitposte', 'poste320', 'poste350', 'poste330', 'derive', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
+ ('personnages', '3d', 'Animation : un personnage marche', GPU, '3d', 'Debout, immobile', 'Il marche vers la porte', [], ['humains', 'corps', 'sieges', 'pilotes', 'acces', 'pas', 'coherence', 'reactions', 'amenagements', 'contact', 'postevivant', 'introduction', 'place', 'thermique', 'ombres', 'accueil', 'poste777', 'commandes777', 'commandesairbus', 'retouretape', 'secours', 'survol', 'decision', 'kitposte', 'plafonds3d', 'poste320', 'poste350', 'poste330', 'derive', 'aiguille', 'urgences', 'recap', 'sortie', 'chrono', 'trajectoires', 'apparence', 'embarquement', 'cabembarq', 'marche', 'collisions', 'sol', 'tourAvion', 'vieabord', 'securite', 'dialogue'],
   "Un squelette bouge, et le corps suit.", [
   ('P', E, 'p_glb', 'un modèle 3D', "Le personnage est chargé une fois, puis copié.", None),
   (E, F, 'p_play', "l'ordre : « marche »", "On demande une animation par son nom.", None),

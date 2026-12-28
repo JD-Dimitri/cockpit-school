@@ -66,6 +66,10 @@ const perimetreDemo = { name: 'perimetre-demo', setup(b) {
   b.onLoad({ filter: /.*/, namespace: 'hors-demo' }, (a) => ({ contents: a.path === 'Aircraft' ? 'export const AircraftPage = () => null;' : `export const ${a.path} = () => null;`, loader: 'js' }));
 } };
 
+// Repère de version affiché en bas de page (auteur, 28/12/2026 20:02 : « quelle est cette version ? ») : numéro = nombre de changements enregistrés
+const git = (...a) => { try { return execFileSync('git', a, { cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+const VERSION = { n: git('rev-parse', '--is-shallow-repository') === 'true' ? '' : git('rev-list', '--count', 'HEAD'), code: git('rev-parse', '--short=7', 'HEAD'), date: git('log', '-1', '--format=%cI'), modifie: !!git('status', '--porcelain', '--untracked-files=no') };
+
 const opts = {
   plugins: demo ? [perimetreDemo] : [],
   bundle: true,
@@ -78,7 +82,7 @@ const opts = {
   sourcemap: !demo && !prod,
   jsx: 'automatic',
   loader: { '.svg': 'text', '.webp': 'file', '.jpg': 'file', '.txt': 'text', '.glb': 'file', '.woff2': 'file' },
-  define: { 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
+  define: { __VERSION__: JSON.stringify(VERSION), 'process.env.NODE_ENV': watch ? '"development"' : '"production"', 'process.env.PS_DEMO_BUILD': demo ? '"1"' : '""' },
   nodePaths: process.env.NODE_DIRS ? [process.env.NODE_DIRS] : [],
   alias: process.env.THREE_PATH ? { three: process.env.THREE_PATH } : {},
   logLevel: 'info',

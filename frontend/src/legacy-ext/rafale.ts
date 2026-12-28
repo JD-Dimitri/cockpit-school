@@ -139,7 +139,7 @@ var _rs = resetState; resetState = function(){ var r = _rs.apply(this, arguments
   } } catch (e) { err(e); } return r; };
 
 /* ---------- missions ---------- */
-function lfrj25(){ return rwStart('LFRJ', '25'); }
+function lfrj25(){ var r = rwStart('LFRJ', '25'), q = P25(45, 0); return Object.assign({}, r, { lat: q[0], lon: q[1] }); }   /* 45 m après le seuil : l'avion entier est sur la piste, plus à moitié dans l'herbe (vu le 28/12/2026) */
 function paCat(){ var p = fromLoc(8, -55); return { lat: p[0], lon: p[1], hdg: PA.hdg, elev: PA.deck }; }
 function approach(nm, ft){ /* sur l'axe de la piste oblique, à nm milles, pente 3,5° */ var A = angAxis(), d = nm * 1852, x = A.x0 - A.dx * d, z = A.z0 - A.dz * d, p = fromLoc(x, z), brgAx = PA.hdg - PA.ang;
   return { lat: p[0], lon: p[1], alt: PA.deck + (ft != null ? ft * 0.3048 : d * Math.tan(PA.gs * D2)), hdg: brgAx, v: 128, gear: true, hook: true, thr: 0.22, th: 12.5 * D2, gam: -PA.gs * D2 }; }
@@ -151,8 +151,10 @@ M('rafale-lfrj-pa', { n: 'Rafale M · Landivisiau → appontage sur le Charles-d
 M('rafale-pa-app', { n: 'Rafale M · appontage : finale à 1,5 NM (en vol)', d: 'En finale sur l\'axe de la piste oblique, 128 kt, train et crosse sortis, pente 3,5°. Suivre l\'optique d\'appontage, ne pas réduire au toucher (plein gaz au contact en cas de bolter).', pa: true, start: function(){ var a = approach(1.5); return { lat: a.lat, lon: a.lon, hdg: a.hdg, elev: 0 }; }, air: function(){ return approach(1.5); }, dest: 'PA91', destRw: null });
 M('rafale-lfrj-app', { n: 'Rafale M · Landivisiau : finale piste 25 (en vol)', d: 'Finale à 4 NM de la piste 25 de Landivisiau, 1 300 ft, 140 kt.', start: lfrj25, air: function(){ var r = rwStart('LFRJ', '25'), h = r.hdg * D2, d = 4 * 1852, p = offsetLL(r.lat, r.lon, -d * Math.cos(h), -d * Math.sin(h)); return { lat: p[0], lon: p[1], alt: r.elev + d * Math.tan(3 * D2), hdg: r.hdg, v: 140, gear: true, thr: 0.24, th: 10 * D2, gam: -3 * D2 }; }, dest: 'LFRJ', destRw: '25' });
 M('rafale-montee', { n: 'Rafale M · montée rapide à haute altitude, descente et atterrissage (Landivisiau)', d: 'Parcours pédagogique : décollage piste 25 de Landivisiau en post-combustion, montée rapide dans l\'enveloppe du simulateur jusqu\'au plafond opérationnel de 50 000 ft [RÉFÉRENCÉ ministère des Armées], palier avec accélération en post-combustion, puis descente et atterrissage. On observe la pression, la température, la densité, l\'écart entre vitesse indiquée et vitesse vraie, et la couleur du ciel. Profil simplifié de simulation, pas une procédure militaire ni un profil opérationnel.', start: lfrj25, dest: 'LFRJ', destRw: '25', montee: true });
+/* présentation en vol (auteur, 28/12/2026 : « ajouter Rafale RSD », Rafale Solo Display) : livrée de démonstration, figures simplifiées, ce n'est pas le programme réel de l'armée de l'Air et de l'Espace */
+M('rafale-rsd', { n: 'Rafale Solo Display · présentation en vol à Landivisiau', d: 'Le Rafale de démonstration, bleu nuit et tricolore : décollage en post-combustion, montée très cabrée, passage rapide, virage serré complet, passage lent train sorti, atterrissage. Figures simplifiées [SIMULÉ] : ce n\'est pas le programme réel d\'un Rafale Solo Display.', start: lfrj25, dest: 'LFRJ', destRw: '25', rsd: true });
 RF.approach = approach; RF.lfrj25 = lfrj25;
-RF.missions = ['rafale-montee', 'rafale-pa-pa', 'rafale-pa-lfrj', 'rafale-lfrj-lfrj', 'rafale-lfrj-pa', 'rafale-pa-app', 'rafale-lfrj-app'];
+RF.missions = ['rafale-rsd', 'rafale-montee', 'rafale-pa-pa', 'rafale-pa-lfrj', 'rafale-lfrj-lfrj', 'rafale-lfrj-pa', 'rafale-pa-app', 'rafale-lfrj-app'];
 try { var _fo = window.FULLOF; window.FULLOF = function(k){ return k === K ? 'rafale-lfrj-lfrj' : (_fo ? _fo(k) : 'full-fw'); }; } catch (e) {}
 
 /* ---------- modèle 3D extérieur ---------- */
@@ -171,7 +173,7 @@ function tuyere(noz, blk){ var g = new THREE.Group(), i, ch = new THREE.MeshStan
   /* dernier étage de turbine et cône d'échappement : le fond du moteur */ var c = document.createElement('canvas'); c.width = c.height = 256; var x = c.getContext('2d'); x.fillStyle = '#0d0b0a'; x.fillRect(0, 0, 256, 256); x.translate(128, 128); for (i = 0; i < 64; i++) { x.rotate(2 * Math.PI / 64); x.fillStyle = i & 1 ? '#5c5048' : '#7b6c5f'; x.beginPath(); x.moveTo(-1.5, -38); x.lineTo(3.4, -122); x.lineTo(-2.6, -122); x.lineTo(-3.2, -38); x.fill(); } x.strokeStyle = '#2a2420'; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 124, 0, 7); x.stroke();
   var tu = new THREE.Mesh(new THREE.CircleGeometry(0.44, 40), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.7, metalness: 0.3 })); tu.position.z = 5.56; g.add(tu); var co = new THREE.Mesh(new THREE.ConeGeometry(0.135, 0.36, 24), so); co.rotation.x = Math.PI / 2; co.position.z = 5.74; g.add(co);
   /* chaleur : le fond rougeoie moteur en marche */ var lu = new THREE.Mesh(new THREE.CircleGeometry(0.43, 32), new THREE.MeshBasicMaterial({ color: 0xff5a1c, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); lu.position.z = 5.60; g.add(lu); g.userData.lu = lu; g.userData.tu = tu; return g; }
-function rafaleModel(){ if (window.__PS_RAF3D__) { try { return __PS_RAF3D__.model(tuyere); } catch (e) { __PS_RAF3D__.err = String(e && e.stack || e); } }   /* cellule détaillée : rafale3d.ts ; ce modèle simple reste en secours */
+function rafaleModel(){ if (window.__PS_RAF3D__) { try { __PS_RAF3D__.demo = !!(typeof MI !== 'undefined' && MI && MI.rsd); return __PS_RAF3D__.model(tuyere); } catch (e) { __PS_RAF3D__.err = String(e && e.stack || e); } }   /* cellule détaillée : rafale3d.ts ; ce modèle simple reste en secours */
   var g = new THREE.Group(), L = {}, U = {};
   var skin = mat(0x8d969f, { roughness: 0.6, metalness: 0.2 }), dark = mat(0x5f676f), rad = mat(0x6f767d, { roughness: 0.4 }), blk = mat(0x15171a, { roughness: 0.8 }), noz = mat(0x4a4038, { metalness: 0.8, roughness: 0.35 }),
     glass = new THREE.MeshPhysicalMaterial ? new THREE.MeshStandardMaterial({ color: 0xc9a85a, metalness: 0.9, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false }) : mat(0xc9a85a), tire = mat(0x1a1a1a, { roughness: 0.9 }), strut = mat(0xc9ccd0, { metalness: 0.7, roughness: 0.3 });
@@ -409,7 +411,7 @@ function air(){ return !S.onGround; }
 function ps(){ try { pedSync(); } catch (e) {} }
 function destKm(m){ try { if (m.dest === 'PA91') return gcKm(S.lat, S.lon, PA.lat, PA.lon); var a = APTS[m.dest]; return gcKm(S.lat, S.lon, a.lat, a.lon); } catch (e) { return 999; } }
 function rafSteps(id){ var m = MISSIONS[id] || {}, onPA = m.dest === 'PA91', inAir = !!m.air, P = [];
-  if (m.montee) return monteeSteps(m);
+  if (m.montee) return monteeSteps(m); if (m.rsd) return rsdSteps();
   if (!inAir) {
     P.push({ ph: 'Poste', t: 'Vérifications avant ' + (m.cat ? 'catapultage' : 'décollage'), txt: 'Siège éjectable Martin-Baker Mk16F armé (goupilles de sécurité retirées), oxygène OBOGS en service, verrière fermée et verrouillée, commandes de vol électriques libres et dans le bon sens (gouvernes vues sur l\'écran latéral droit), crosse d\'appontage HAUTE, frein de parc serré jusqu\'à l\'alignement.',
       items: [['Siège ARMÉ', function(){ return SYS.seat === 'ARMÉ'; }, function(){ SYS.seat = 'ARMÉ'; }], ['OBOGS en service', function(){ return SYS.obogs !== false; }, function(){ SYS.obogs = true; }], ['Crosse HAUTE', function(){ return !RF.hook; }, function(){ RF.setHook(false); }]] });
@@ -473,6 +475,30 @@ function monteeSteps(m){ var P = [], A0 = function(){ return S.alt / FT; };
   Object.defineProperty(deb, 'txt', { enumerable: true, get: function(){ var r = RF.ap && RF.ap.rec || {}; return 'Plus haut atteint : ' + Math.round((r.hmax || 0) / FT).toLocaleString('fr-FR') + ' ft ; Mach maximal : ' + (r.mmax || 0).toFixed(2) + ' ; temps jusqu\'à 50 000 ft : ' + (r.t50 ? Math.floor(r.t50 / 60) + ' min ' + Math.round(r.t50 % 60) + ' s' : '—') + ' ; vario maximal : ' + Math.round((r.vsmax || 0) / FT * 60).toLocaleString('fr-FR') + ' ft/min [CALCULÉ par le simulateur, pas une performance certifiée]. À retenir : la densité de l\'air commande la portance, la poussée et l\'écart entre vitesse indiquée et vitesse vraie.'; } });
   P.push(deb);
   return P; }
+/* ---------- présentation en vol : étapes, suivi des figures, pilote automatique ---------- */
+function rsdSuivi(dt){ var R = RF.rsd || (RF.rsd = { tour: 0, psi: null }), h = agl(), v = S.V / KT, d = destKm(MISSIONS['rafale-rsd']); if (S.onGround) { R.psi = null; return; }
+  if (S.gam > 0.55 && h > 2500) R.cabre = true; if (R.cabre && v > 430 && h > 500 && h < 2200 && d < 5) R.rapide = true;
+  if (Math.abs(S.ph) > 0.9 && R.psi != null) R.tour += Math.abs(wrapD((S.psi - R.psi) / D2)); else if (Math.abs(S.ph) < 0.5 && R.tour < 330) R.tour = 0; R.psi = S.psi; if (R.rapide && R.tour > 330) R.vire = true;
+  if (R.vire && v < 170 && h > 250 && h < 1600 && S.gear && d < 4) R.lent = true; }
+function rsdSteps(){ var P = [], F = function(k){ return function(){ return !!(RF.rsd && RF.rsd[k]); }; };
+  P.push({ ph: 'Poste', t: 'Vérifications avant la présentation', txt: 'Avion léger, sans charge extérieure. Combinaison anti-g branchée, siège armé, oxygène en service. Le pilote a répété chaque figure au sol, à pied, avant de la voler. Le public est derrière une ligne : on ne la survole jamais.', items: [['Siège ARMÉ', function(){ return SYS.seat === 'ARMÉ'; }, function(){ SYS.seat = 'ARMÉ'; }], ['OBOGS en service', function(){ return SYS.obogs !== false; }, function(){ SYS.obogs = true; }]] });
+  P.push({ ph: 'Décollage', t: 'Décollage en post-combustion', txt: 'Frein de parc desserré, manette sur PC MAX, rotation vers ' + (A.Vr || 125) + ' kt [ESTIMÉ]. Train rentré dès que l\'avion monte.', items: [['Gaz : PC', latch('pc', function(){ return S.thr > 0.7 || !S.onGround; }), function(){ S.thr = 1; SYS.gaz = 'PC MAX'; ps(); }], ['En vol', latch('air', air), null], ['Train rentré', latch('gup', function(){ return !S.gear && !S.onGround; }), function(){ if (!S.onGround) { S.gear = false; ps(); } }]] });
+  P.push({ ph: 'Figure 1', t: 'Montée très cabrée', txt: 'Tirez franchement, plein gaz : plus de 30° de pente, au-dessus de 2 500 ft. La poussée du Rafale léger approche son poids : il monte presque sans ralentir.', items: [['Montée à plus de 30° de pente', F('cabre'), null]] });
+  P.push({ ph: 'Figure 2', t: 'Passage rapide', txt: 'Revenez dans l\'axe de la piste, entre 500 et 2 000 ft, à plus de 430 kt. On reste sous la vitesse du son : le « bang » est interdit au-dessus du public.', items: [['Plus de 430 kt au-dessus du terrain', F('rapide'), null]] });
+  P.push({ ph: 'Figure 3', t: 'Virage serré complet', txt: 'Un tour entier, incliné à plus de 50°. Plus on incline, plus on est écrasé dans le siège : à 60°, le corps pèse deux fois son poids ; à 80°, presque six fois [CALCULÉ]. La combinaison anti-g serre les jambes pour garder le sang dans la tête.', items: [['Tour complet, plus de 50° d\'inclinaison', F('vire'), null]] });
+  P.push({ ph: 'Figure 4', t: 'Passage lent, train sorti', txt: 'Moins de 170 kt, train sorti, nez haut, entre 250 et 1 500 ft. Les plans avant et les calculateurs tiennent l\'avion là où d\'autres décrocheraient. Beaucoup de poussée malgré la lenteur.', items: [['Train sorti', function(){ return S.gear; }, function(){ S.gear = true; ps(); }], ['Passage lent au-dessus du terrain', F('lent'), null]] });
+  P.push({ ph: 'Approche', t: 'Finale piste 25', txt: 'Retour dans le circuit, train sorti, ≈ 140 kt [ESTIMÉ], pente 3°.', items: [['Train sorti', function(){ return S.gear; }, function(){ S.gear = true; ps(); }]] });
+  P.push({ ph: 'Atterrissage', t: 'Atterrissage et arrêt', txt: 'Arrondi léger, réduction, freinage. Arrêt sur la piste, puis roulage devant le public.', items: [['Posé', latch('td', function(){ return S.onGround && RF.lt.air; }), null], ['Vitesse < 5 kt', latch('stop', function(){ return S.onGround && S.V < 5 * KT && RF.lt.air; }), null]] });
+  P.push({ ph: 'Fin', t: 'Présentation terminée', txt: 'Une vraie présentation dure une dizaine de minutes et se prépare pendant des mois. Ici, les figures sont simplifiées : pas de tonneau, pas de boucle, pas de vol sur le dos [SIMULÉ].', items: [] });
+  return P; }
+function rsdTick(R, dt){ var el = (APTS.LFRJ && APTS.LFRJ.elev) || 0; if (R.ph === 'nav' || R.ph === 'final' || R.ph === 'land' || R.ph === 'done') return false;
+  if (!R.F) R.F = [{ n: 'Montée très cabrée', cab: 1700 }, { p: P25(6000, 3500), a: 3200, v: 280 }, { p: P25(-6000, 3500), a: 2000, v: 300 }, { p: P25(-8500, 1000), a: 1400, v: 320 }, { p: P25(-4000, 0), a: 1100, v: 440 }, { n: 'Passage rapide', p: P25(2600, 0), a: 1000, v: 520, pc: 1 }, { n: 'Virage serré', tour: 1, a: 1500, v: 330 }, { p: P25(4500, 3000), a: 1500, v: 230 }, { p: P25(-5000, 3000), a: 1500, v: 200 }, { p: P25(-7500, 1000), a: 1100, v: 175 }, { p: P25(-3800, 0), a: 800, v: 150, tr: 1 }, { n: 'Passage lent', p: P25(2200, 0), a: 700, v: 145, tr: 1 }];
+  if (R.ph !== 'rsd') { R.ph = 'rsd'; R.k = 0; } var q = R.F[R.k]; if (!q) { R.ph = 'nav'; R.W = wpsFor('rafale-lfrj-lfrj'); R.i = 0; if (S.gear) { S.gear = false; ps(); } return false; }
+  if (q.n && R.dit !== R.k) { R.dit = R.k; flash(q.n, 'am'); } if (!!q.tr !== !!S.gear && S.alt - el > 60) { S.gear = !!q.tr; ps(); } var suivant = function(){ R.k++; R.gMin = null; R.grow2 = 0; };
+  if (q.cab) { S.thr = 1; SYS.gaz = 'PC MAX'; steer(rwStart('LFRJ', '25').hdg, dt, 20); AP.gamHold = Math.min(0.85, (AP.gamHold || 0.1) + 0.22 * dt); if (S.alt - el > q.cab) suivant(); return true; }
+  var z = (el + q.a * FT - S.alt) * 0.0011; AP.gamHold = Math.max(-0.16, Math.min(0.16, z)); var vk = S.V / KT; S.thr = Math.max(0.02, Math.min(q.pc || q.v > 400 ? 1 : 0.8, 0.35 + (q.v - vk) * 0.02)); SYS.gaz = S.thr > 0.7 ? 'PC' : 'PLEIN SEC';
+  if (q.tour) { R.deb = R.deb || R.t; S.ph += Math.max(-0.9 * dt, Math.min(0.9 * dt, 1.25 - S.ph)); if ((RF.rsd && RF.rsd.vire) || R.t - R.deb > 90) suivant(); return true; }
+  var d = gcKm(S.lat, S.lon, q.p[0], q.p[1]) * 1000; steer(brg(S.lat, S.lon, q.p[0], q.p[1]), dt, vk > 260 ? 65 : 45); if (R.gMin == null || d < R.gMin) { R.gMin = d; R.grow2 = 0; } else if (d < 5000) R.grow2 = (R.grow2 || 0) + dt; if (d < (q.n ? 250 : 900) || R.grow2 > 4) suivant(); return true; }
 function monteeTick(R, dt){ var h = S.alt, V = S.V, s = isa(h), M = V / s.a, r = R.rec || (R.rec = { hmax: 0, mmax: 0, vsmax: 0 }), vs = V * Math.sin(S.gam || 0); r.hmax = Math.max(r.hmax, h); r.mmax = Math.max(r.mmax, M); r.vsmax = Math.max(r.vsmax, vs);
   var tgt = FL_CIBLE * FT, hd = 250;
   if (R.ph === 'montee') { if (S.gear) { S.gear = false; ps(); } S.thr = 1; SYS.gaz = 'PC MAX'; steer(hd, dt, 30);
@@ -493,7 +519,7 @@ RF.steps = rafSteps;
 /* même liste pour la checklist de référence (vols sans parcours guidé) : sinon stepsFor() tombait dans la branche hélicoptère */
 if (typeof stepsFor === 'function') { var _sfR = stepsFor; stepsFor = function(){ if (!C()) return _sfR.apply(this, arguments);
   var id = 'rafale-lfrj-lfrj'; try { Object.keys(MISSIONS).forEach(function(k){ if (MISSIONS[k] === MI || (MI && MISSIONS[k].n === MI.n)) id = k; }); } catch (e) {} return rafSteps(id); }; }
-if (typeof startMission === 'function') { var _smR = startMission; startMission = function(){ var r = _smR.apply(this, arguments); try { if (C()) { RF.lt = {}; RF.done = false;
+if (typeof startMission === 'function') { var _smR = startMission; startMission = function(){ var r = _smR.apply(this, arguments); try { if (C()) { RF.lt = {}; RF.done = false; RF.rsd = null; if (typeof MODEL !== 'undefined' && MODEL && !!MODEL.userData.rsd !== !!MI.rsd) setModel();
       var au = !!(document.getElementById('m-auto') || {}).checked; RF.ap = null;
       if (GD.peda !== false || au) { GD.peda = true; GD.on = true; GD.i = 0; GD.seen = new Set(); GD.sig = ''; GD.steps = rafSteps(selMI); buildGuideUI(); goStep(0); }
       if (au) { RF.apStart(selMI); flash('Vol automatique : le simulateur pilote, vous regardez', 'am'); } } } catch (e) { err(e); } return r; };
@@ -520,13 +546,14 @@ function apTick(dt){ var R = RF.ap; if (!R || !R.on || (typeof crashed !== 'unde
     if (R.ph === 'land') { S.thr = 0; S.brake = true; if (S.V < 1) { R.ph = 'done'; S.pbrake = true; flash('Vol automatique terminé', 'am'); } return; }
     if (R.ph !== 'roll') return;
     if (m.cat) { if (R.t > 4 && !RF.cat && !R.sent) { S.thr = 0.667; SYS.gaz = 'PLEIN SEC'; if (RF.catapult()) R.sent = true; } return; }
-    if (R.t > 3) { S.pbrake = false; S.brake = false; S.thr = m.montee ? 1 : 0.667; SYS.gaz = m.montee ? 'PC MAX' : 'PLEIN SEC'; if (S.V > (A.Vr || 125) * KT * 0.95) S.th = Math.min(12 * D2, S.th + 4 * D2 * dt); } return; }
+    if (R.t > 3) { S.pbrake = false; S.brake = false; S.thr = m.montee || m.rsd ? 1 : 0.667; SYS.gaz = m.montee || m.rsd ? 'PC MAX' : 'PLEIN SEC'; if (S.V > (A.Vr || 125) * KT * 0.95) S.th = Math.min(12 * D2, S.th + 4 * D2 * dt); } return; }
+  if (m.rsd && rsdTick(R, dt)) return;
   if (R.ph === 'roll') { R.ph = m.montee ? 'montee' : 'nav'; R.i = 0; if (m.montee) AP.gamHold = 0.12; }
   if (m.montee && monteeTick(R, dt)) return;
   if (h > 60 && S.gear && R.ph === 'nav') { S.gear = false; ps(); }
   if (RF.bolter && performance.now() - RF.bolter < 1500 && R.ph === 'final') { R.ph = 'nav'; R.i = Math.max(0, R.W.length - 2); S.thr = 0.667; AP.gamHold = 0.12; flash('Remise des gaz automatique', 'am'); return; }
   if (R.ph === 'nav') { var w = R.W[R.i], p = w.f ? w.f() : w.p, at = w.alt.call ? w.alt() : w.alt, d = gcKm(S.lat, S.lon, p[0], p[1]) * 1000;
-    steer(brg(S.lat, S.lon, p[0], p[1]), dt, 45); AP.gamHold = Math.max(-0.09, Math.min(0.2, (at - S.alt) * 0.0015)); speed(w.fin ? (m.dest === 'PA91' ? 135 : 160) : (R.id === 'rafale-lfrj-lfrj' || R.id === 'rafale-pa-pa' ? (R.i === 0 ? 300 : 230) : 420), 0.35);
+    steer(brg(S.lat, S.lon, p[0], p[1]), dt, 45); AP.gamHold = Math.max(-0.09, Math.min(0.2, (at - S.alt) * 0.0015)); speed(w.fin ? (m.dest === 'PA91' ? 135 : 160) : (R.id === 'rafale-lfrj-lfrj' || m.rsd || R.id === 'rafale-pa-pa' ? (R.i === 0 ? 300 : 230) : 420), 0.35);
     if (R.dPrev != null && d > R.dPrev && d < 4000) R.grow = (R.grow || 0) + dt; else R.grow = 0; R.dPrev = d;   /* point manqué (rayon de virage) : on passe au suivant */
     if (w.fin && d < 6000) { if (!S.gear) { S.gear = true; ps(); } if (m.dest === 'PA91' && !RF.hook) RF.setHook(true); }
     if (d < (w.fin ? 900 : 2000) || (!w.fin && R.grow > 4)) { R.dPrev = null; R.grow = 0; if (w.fin) { R.ph = 'final'; flash('Finale : pilote automatique d\'approche', 'am'); } else R.i++; }
@@ -546,7 +573,7 @@ function apSteps(){ var R = RF.ap; if (!R || !R.on || !GD.on || !GD.steps.length
   var ok = true; try { ok = st.items.every(function(x){ return x[1](); }); } catch (e) { ok = false; }
   if (ok && GD.i < GD.steps.length - 1) { if (!R.okT) R.okT = R.t + 1e-6; else if (R.t - R.okT > 1.5) { R.okT = 0; goStep(GD.i + 1); } } else R.okT = 0;
   if (R.ph === 'done' && GD.i < GD.steps.length - 1 && ok) goStep(GD.steps.length - 1); }
-var _fwA = fwStep; fwStep = function(dt){ if (C() && RF.ap && RF.ap.on) { try { apTick(dt); } catch (e) { err(e); } } var r = _fwA.apply(this, arguments); if (C() && RF.ap && RF.ap.on) { try { apSteps(); } catch (e) {} } return r; };
+var _fwA = fwStep; fwStep = function(dt){ if (C() && MI && MI.rsd) { try { rsdSuivi(dt); } catch (e) { err(e); } } if (C() && RF.ap && RF.ap.on) { try { apTick(dt); } catch (e) { err(e); } } var r = _fwA.apply(this, arguments); if (C() && RF.ap && RF.ap.on) { try { apSteps(); } catch (e) {} } return r; };
 RF.apStart = function(id){ RF.ap = { on: true, id: id, t: 0, ph: MISSIONS[id] && MISSIONS[id].air ? 'final' : 'roll', W: wpsFor(id), i: 0 }; SYS.seat = 'ARMÉ'; SYS.obogs = true;
   if (RF.ap.ph === 'final') { var m = MISSIONS[id]; if (m.dest !== 'PA91') { RF.ap.ph = 'final'; } } };
 RF.K = K;

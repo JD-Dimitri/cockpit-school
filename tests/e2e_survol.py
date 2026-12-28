@@ -24,7 +24,10 @@ with sync_playwright() as p:
         E = f.evaluate; E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; }")
         # 1. l'aiguille : verticale, pointe sur le sol, coordonnées exactes
         E("()=>{ S.lat=45.62;S.lon=4.95;S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?50:140;S.alt=elevAt(S.lat,S.lon)+700; setView('ext'); paused=true; }"); g.wait_for_timeout(1800)
-        r = E("()=>{ const m=[]; scene.children.forEach(o=>{ if(o.name==='ps-aiguille-gps') m.push(o); }); const t=m[0]&&m[0].children[1].position, i=__PS_SURV__.info; return {v:m[0]&&m[0].visible,x:t&&t.x,z:t&&t.z,sol:t&&S.alt+t.y-Math.max(0,elevAt(S.lat,S.lon)),i,la:S.lat,lo:S.lon,txt:(document.getElementById('ps-gpsa')||{}).innerText,b:!!document.getElementById('b-aigps')} }")
+        for _ in range(20):   # le relief peut encore arriver du réseau entre deux images : l'aiguille le suit à l'image suivante
+            r = E("()=>{ const m=[]; scene.children.forEach(o=>{ if(o.name==='ps-aiguille-gps') m.push(o); }); const t=m[0]&&m[0].children[1].position, i=__PS_SURV__.info; return {v:m[0]&&m[0].visible,x:t&&t.x,z:t&&t.z,sol:t&&S.alt+t.y-Math.max(0,elevAt(S.lat,S.lon)),i,la:S.lat,lo:S.lon,txt:(document.getElementById('ps-gpsa')||{}).innerText,b:!!document.getElementById('b-aigps')} }")
+            if abs(r['sol'] or 0) < 0.01: break
+            g.wait_for_timeout(500)
         ok(r['v'] and r['x'] == 0 and r['z'] == 0 and abs(r['sol']) < 0.01 and r['i'] and r['i']['la'] == r['la'] and '45°' in r['txt'] and '′ N' in r['txt'].replace('\u00a0', ' ') and 'Lyon' in r['txt'] and r['b'], f'{ac} : l\'aiguille descend droit sous l\'appareil, sa pointe touche le sol et donne le point GPS', r)
         E("()=>{ S.onGround=true; }"); g.wait_for_timeout(500); ok(not E("()=>scene.children.some(o=>o.name==='ps-aiguille-gps'&&o.visible)"), f'{ac} : au sol, pas d\'aiguille')
         # 2. le lieu : pays, mer, île

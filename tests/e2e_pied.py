@@ -1,5 +1,5 @@
 """Pied de page : les liens d'étude y sont sur chaque page, et plus au milieu de la liste des aéronefs du simulateur. python3 tests/e2e_pied.py"""
-import os, pathlib, sys
+import os, pathlib, re, sys
 from playwright.sync_api import sync_playwright
 U = os.environ.get('FRONT_URL', 'http://localhost:8766').rstrip('/'); CAP = os.environ.get('CAPTURES'); T3 = pathlib.Path(__file__).resolve().parents[1] / 'frontend/node_modules/three/build/three.min.js'; ok = ko = 0
 NOMS = ['Introduction au projet', 'Test de niveau', 'Académie', 'Atelier des systèmes', 'QCM', 'Tous les cours']
@@ -35,6 +35,7 @@ with sync_playwright() as p:
                     except Exception: pass
                     if vu: break
                 t(vu, f'le lien « {k} » ouvre sa page', '' if vu else str(f.evaluate("()=>[...document.body.children].filter(e=>e.offsetHeight>300&&!e.hidden).map(e=>e.id+'.'+e.className)")))
+        g.goto('about:blank'); g.goto(U + '/#/contact'); g.wait_for_selector('.ft-version'); v = g.inner_text('.ft-version'); t(re.match(r'Version PRO( n° \d+\+?)? du \d\d/\d\d/\d{4} \d\d:\d\d, repère [0-9a-f]{7}', v) is not None, f'{l} : version, date et repère en bas de page', v)
         t(not er, f'{l} : aucune erreur', str(er[:3])); c.close()
     b.close()
 print(f'{ok}/{ok + ko} vérifications'); sys.exit(1 if ko else 0)

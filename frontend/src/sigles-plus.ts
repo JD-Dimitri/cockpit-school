@@ -510,6 +510,7 @@ DOF|Date Of Flight|Date du vol, dans le plan de vol.
 REG|Registration|Immatriculation de l'appareil.
 ORO|Organisation Requirements for air Operations|Partie des règles européennes sur l'organisation des compagnies.
 CTC|Contact|Contacter.
+RSD|Rafale Solo Display|Présentation en vol d'un Rafale seul, par un pilote de l'armée de l'Air et de l'Espace, devant le public des meetings aériens.
 `;
 /** Sigle → [titre de la boîte, définition]. Le premier rang gagne (une ligne répétée ne remplace pas la précédente). */
 export const SIGLES_PLUS: Record<string, [string, string]> = {};
