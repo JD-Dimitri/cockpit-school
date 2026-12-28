@@ -36,7 +36,7 @@ def main():
                 if n in VUES and ac not in ('rafale', 'rsd'): etape('Croisière|Vent arrière|Tour de piste|Transit'); g.wait_for_timeout(3000); E("()=>setView('cab')"); E("k=>{ LK.ty=LK.yaw=k; }", 0 if n == 'cabine' else 1.1); prend(n, 9000)
             etape('Croisière|Vent arrière|Tour de piste|Virage serré|Observation'); g.wait_for_timeout(3500)
             for n, y, q, z in (('poste', -.28, -.14, .72), ('plafond', -.5, .9, .75), ('place2', -.7, -.2, .8)):
-                if n in VUES: y = 0 if ac in ('rafale', 'rsd') and n == 'poste' else -y if ac in ('s76', 'h125', 'r44') else y; E("([y,q,z])=>{ window.__CAM=null; setView('ck'); paused=true; LK.ty=LK.yaw=y; LK.tp=LK.pitch=q; LK.tz=LK.zoom=z; }", [y, q, z]); prend(n, 5000)
+                if n in VUES: q = 1.3 if n == 'plafond' and ac in ('lj60', 's76', 'h125') else q; y = 0 if ac in ('rafale', 'rsd') and n == 'poste' else -y if ac in ('s76', 'h125', 'r44') else y; E("([y,q,z])=>{ window.__CAM=null; setView('ck'); paused=true; LK.ty=LK.yaw=y; LK.tp=LK.pitch=q; LK.tz=LK.zoom=z; }", [y, q, z]); prend(n, 5000)
             if 'vol' in VUES: tour(.75, .10, 1.0); prend('vol', 5000); tour(2.5, .22, 1.05); prend('vol2', 4000)
             if 'haut' in VUES:
                 E("()=>{ S.alt=15240; S.onGround=false; S.gear=false; S.V=290; S.gam=0; S.th=.05; S.ph=0; S.thr=1; S.eng=[true,true]; }"); tour(2.4, .03, 1.5); prend('haut', 6000); E("()=>{ window.__CAM=null; setView('ck'); paused=true; LK.ty=LK.yaw=0; LK.tp=LK.pitch=.02; LK.tz=LK.zoom=.8; }"); prend('hautposte', 5000)
