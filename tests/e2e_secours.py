@@ -2,7 +2,7 @@
 Servir frontend/dist (FRONT_URL), puis : python3 tests/e2e_secours.py [appareil…]   (la réponse d'OpenStreetMap est simulée)"""
 import json, os, sys
 from playwright.sync_api import sync_playwright
-U = os.environ.get('FRONT_URL', 'http://localhost:8766').rstrip('/'); ko = []; MI = {'b777': 'full-777-af', 'c172': 'full-c172', 'h125': 'full-rw', 'a320': 'full-fw'}
+U = os.environ.get('FRONT_URL', 'http://localhost:8766').rstrip('/'); ko = []; MI = {'a320': 'full-fw', 'a330': 'full-330', 'a350': 'full-350', 'b777': 'full-777-af', 'lj60': 'full-lj60-nce', 's76': 'full-rw', 'h125': 'full-rw', 'r44': 'full-rw', 'c172': 'full-c172', 'rafale': 'rafale-lfrj-lfrj'}
 OSM = {'elements': [{'type': 'node', 'lat': 48.80, 'lon': 2.13, 'tags': {'amenity': 'fire_station', 'name': 'Caserne A'}}, {'type': 'node', 'lat': 48.95, 'lon': 2.30, 'tags': {'amenity': 'fire_station', 'name': 'Caserne lointaine'}}, {'type': 'node', 'lat': 48.79, 'lon': 2.05, 'tags': {'amenity': 'police', 'name': 'Poste B'}}, {'type': 'way', 'center': {'lat': 48.83, 'lon': 2.12}, 'tags': {'amenity': 'hospital', 'emergency': 'yes', 'name': 'Hôpital C'}}]}
 def ok(c, m, d=''):
     print('OK   ' if c else 'ÉCHEC', m, '' if c else d, flush=True)

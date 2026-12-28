@@ -3,7 +3,7 @@ Servir frontend/dist (FRONT_URL, défaut http://localhost:8766), puis : python3 
 import os, sys
 from playwright.sync_api import sync_playwright
 U = os.environ.get('FRONT_URL', 'http://localhost:8766').rstrip('/'); ko = []
-MI = {'b777': 'full-777-af', 'c172': 'full-c172', 'h125': 'full-rw', 'a320': 'full-fw', 'lj60': 'full-fw', 's76': 'full-rw', 'r44': 'full-rw'}
+MI = {'a320': 'full-fw', 'a330': 'full-330', 'a350': 'full-350', 'b777': 'full-777-af', 'lj60': 'full-lj60-nce', 's76': 'full-rw', 'h125': 'full-rw', 'r44': 'full-rw', 'c172': 'full-c172', 'rafale': 'rafale-lfrj-lfrj'}
 def ok(c, m, d=''):
     print('OK   ' if c else 'ÉCHEC', m, '' if c else d, flush=True)
     if not c: ko.append(m)

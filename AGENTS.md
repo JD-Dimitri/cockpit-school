@@ -60,6 +60,10 @@ Directives : `docs/pro/GO_PRA_TOTAL.md`, `docs/pro/GO_COCKPIT_3D_REALISM_TOTAL.m
 ## DIRECTIVE J3DS — GEN (généralisation, permanente, 23/12/2026)
 Texte : `docs/pro/GO_GEN.md`. Un exemple illustre une exigence, il n'en limite pas le périmètre. Pour toute consigne : objectif général → catégories concernées → recensement de tous les éléments → application à 100 % des éléments concernés, adaptée à chacun → contrôle d'exhaustivité (tests, rendus, registres). Les exceptions et cas non applicables sont documentés ; une restriction explicite de l'auteur reste prioritaire. Une réussite sur un seul exemple ne valide pas l'exigence générale. S'applique aux demandes passées encore ouvertes, actuelles et futures, et aux autres projets J3DS (UPS).
 
+## RÈGLE « 10/1_proj_exc_chs_spec » (permanente, 28/12/2026)
+Une demande ou une modification faite à propos d'un appareil ou d'un vol s'applique à **tous** les vols, à **tous** les appareils et au projet lui-même, sauf les choses spécifiques à un aéronef ou à un vol.
+Pour chaque demande : recenser les appareils et les vols concernés (`__PS_AERO__.vols(ac)`, scénarios compris), appliquer partout, puis contrôler par un essai qui les énumère tous (exemple : `tests/e2e_retour_tous.py`). Un essai réussi sur un seul appareil ne suffit pas. Chaque exception est écrite dans le bilan avec sa raison.
+
 ## DIRECTIVE J3DS — ANTI-VOID (AV) (permanente, 23/12/2026)
 Texte : `docs/pro/GO_ANTI_VOID_TOTAL.md`. Aucun trou, jour, ouverture ou discontinuité qui ne corresponde pas à la réalité (planche/fuselage, pare-brise/planche, parois, sols, plafonds, faces manquantes, objets flottants, transparences involontaires, personnages). Corriger la cause géométrique, jamais masquer par une plaque générique ou une texture ; ne pas combler un vrai dégagement (allées, débattements, vitrages, jeux). Contrôles automatiques de continuité + revue humaine ; critère d'acceptation de toute nouvelle modélisation (GEN : toutes les scènes).
 

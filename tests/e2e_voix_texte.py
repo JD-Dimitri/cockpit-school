@@ -4,7 +4,7 @@ Servir frontend/dist (FRONT_URL), puis : python3 tests/e2e_voix_texte.py [appare
 import os, sys
 from playwright.sync_api import sync_playwright
 U = os.environ.get('FRONT_URL', 'http://localhost:8766').rstrip('/'); ko = []
-MI = {'b777': 'full-777-af', 'c172': 'full-c172', 'h125': 'full-rw', 'a320': 'full-fw', 'a330': None, 'a350': None, 'lj60': 'full-fw', 's76': 'full-rw', 'r44': 'full-rw', 'rafale': None}
+MI = {'a320': 'full-fw', 'a330': 'full-330', 'a350': 'full-350', 'b777': 'full-777-af', 'lj60': 'full-lj60-nce', 's76': 'full-rw', 'h125': 'full-rw', 'r44': 'full-rw', 'c172': 'full-c172', 'rafale': 'rafale-lfrj-lfrj'}
 FAUX = """window.__PT_DEMO__=true;(function(){ try{localStorage.removeItem('ps-son')}catch(e){}
  class U extends EventTarget{ constructor(t){ super(); this.text=t||''; this.lang='';this.pitch=this.rate=this.volume=1;this.voice=null; } }
  ['start','end','error','boundary'].forEach(k=>{ Object.defineProperty(U.prototype,'on'+k,{ configurable:true, get(){return this['_'+k]||null}, set(f){ if(this['_'+k]) this.removeEventListener(k,this['_'+k]); this['_'+k]=f; if(f) this.addEventListener(k,f); } }); });
@@ -16,12 +16,12 @@ FAUX = """window.__PT_DEMO__=true;(function(){ try{localStorage.removeItem('ps-s
 })();"""
 VEILLE = """()=>{ const N=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/flight level/g,'fl').replace(/\\b([a-z]) (?=[a-z]\\b)/g,'$1').replace(/[^a-z0-9]+/g,' ').trim();
   const vis=e=>{ if(!e||e.hidden) return false; const c=getComputedStyle(e), r=e.getBoundingClientRect(); return c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>0.15&&r.width>4; };
-  window.__AV=[]; let prev={};
+  window.__AV=[]; let prev={}, der={};
   setInterval(()=>{ const T={}; ['ps-nar','ps-eq','ps-conv','ps-st','atcsub','ps-introv'].forEach(i=>{ const e=document.getElementById(i); if(vis(e)) T[i]=N(e.textContent); });
     const o=window.__EC, now=performance.now();
     if(o&&o.vol>0&&now-o.a>350&&o.t.trim()&&!document.hidden){ const m=N(o.t).split(' ').filter(w=>w.length>3), tout=Object.values(T).join(' '), k=m.length?m.filter(w=>tout.indexOf(w)>=0).length/m.length:1; o.n++; if(k>=0.6) o.vu++; else if(!o.sans){ const q=document.getElementById('atcsub'); o.sans=[Math.round(now-o.a),q&&q.hidden,q&&q.textContent.slice(0,60),Object.keys(T).join()]; } }
     /* un texte de dialogue qui change doit être en train d'être dit */
-    ['ps-nar','ps-conv'].forEach(i=>{ const x=T[i]; if(x&&x!==prev[i]){ const t0=now, tx=x; setTimeout(()=>{ if(prev[i]!==tx) return;   /* étape changée : le texte a été retiré avec la voix */ const e=window.__EC, L=e?[e]:[]; const d=__DITS.filter(z=>z.a>=t0-1500&&z.a<=t0+900).concat(L); const m=tx.split(' ').filter(w=>w.length>4); const bon=d.some(z=>{ const s=N(z.t).split(' ').filter(w=>w.length>4); return !s.length||s.filter(w=>tx.indexOf(w)>=0).length/s.length>=0.5; }); if(!bon&&__AV.length<20) __AV.push([i,tx.slice(0,120)]); },900); } prev[i]=x; }); },60); }"""
+    ['ps-nar','ps-conv'].forEach(i=>{ const x=T[i], revu=x&&x===der[i]; /* même texte, masqué un instant par un panneau : il a déjà été contrôlé à son arrivée */ if(x) der[i]=x; if(x&&x!==prev[i]&&!revu){ const t0=now, tx=x; setTimeout(()=>{ if(prev[i]!==tx) return;   /* étape changée : le texte a été retiré avec la voix */ const e=window.__EC, L=e?[e]:[]; const d=__DITS.filter(z=>z.a>=t0-1500&&z.a<=t0+900).concat(L); const m=tx.split(' ').filter(w=>w.length>4); const bon=d.some(z=>{ const s=N(z.t).split(' ').filter(w=>w.length>4); return !s.length||s.filter(w=>tx.indexOf(w)>=0).length/s.length>=0.5; }); if(!bon&&__AV.length<20) __AV.push([i,tx.slice(0,120)]); },900); } prev[i]=x; }); },60); }"""
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'])
     for ac in sys.argv[1:] or ['a320', 'c172', 'h125']:

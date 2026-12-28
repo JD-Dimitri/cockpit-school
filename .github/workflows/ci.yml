@@ -70,6 +70,25 @@ jobs:
       - name: Dépôt du ZIP et de la version autonome (à télécharger dans l'onglet Actions ; aucun déploiement)
         uses: actions/upload-artifact@v4
         with: { name: cockpit-school, path: paquet, retention-days: 14, compression-level: 0 }
+  tous_les_vols:   # règle « 10/1_proj_exc_chs_spec » : ce qui est demandé pour un vol ou un appareil est contrôlé sur tous
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: ['a320 lj60 c172', 'b777 rafale r44', 'a350 a330 h125 s76']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci && node build.mjs
+        working-directory: frontend
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.* && python -m playwright install --with-deps chromium
+      - name: Retour à une étape, reprise après un accident, puis secours et épave
+        run: |
+          python3 -m http.server 8766 --directory frontend/dist &
+          sleep 2 && python3 tests/e2e_retour_tous.py ${{ matrix.lot }} && python3 tests/e2e_secours.py ${{ matrix.lot }}
   serveur:
     runs-on: ubuntu-latest
     steps:

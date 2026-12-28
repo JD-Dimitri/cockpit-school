@@ -232,6 +232,8 @@ const prepare = (html: string, start = false, action?: string) =>
     .replace('<h1>SIMULATEUR <b>PLANE TRAJECTORIES</b></h1>', '<h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1>')
     /* bouton « Démarrer » des scénarios (cartes sc-…) : repli par le NOM startMission, pour passer par toutes ses extensions (météo, Rafale…) */
     .replace('return _go&&_go.apply(this,arguments); }; }', 'return startMission(); }; }')
+    /* saut vers une étape sans mouvement propre (vérification en croisière, par exemple) : l'appareil est mis là où l'étape précédente le laisse, au lieu de rester au parking (28/12/2026, tous les vols) */
+    .replace("let where=null; try{ where=place(k); }catch(e)", "let where=null; try{ where=place(k); if(!where){ let j=k; while(--j>=0&&!GD.steps[j].fly); if(j>GD.i) where=place(j); } }catch(e)")
     .replace('<h1>✈ PLANE TRAJECTORIES · Introduction</h1>', '<h1>✈ COCKPIT SCHOOL · Introduction</h1>')
     .replace('b.onclick=home; box.prepend(b); } }', "b.onclick=home; const ac=box.querySelector('.acad-b'); if(ac) ac.before(b); else box.prepend(b); } }")
     // Bas du poste (demande de l'auteur du 20/11 20:53 : « vide sous les pieds ») : planche, pylône, plancher et parois basses
