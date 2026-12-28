@@ -108,7 +108,7 @@ const CalcCourse = paresse(() => import('./CalcCourse'), 'CalcCourse');
 const LecteurPdf = paresse(() => import('./LecteurPdf'), 'LecteurPdf');
 const CoursHistory = paresse(() => import('./CoursHistory'), 'CoursHistory');
 const Labo = paresse(() => import('./Labo'), 'Labo');
-const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef');
+const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef'), Commandes = paresse(() => import('./Commandes'), 'Commandes');
 const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
 const HierAujourdhui = paresse(() => import('./HierAujourdhui'), 'HierAujourdhui');
 const Registre = paresse(() => import('./Registre'), 'Registre');
@@ -117,7 +117,7 @@ const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
 const Notions = paresse(() => import('./Notions'), 'Notions');
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
 const SANS_MARQUE = new Set(['aeronefs', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
-const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
+const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', commandes: 'Boutons, manettes et écrans', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
   if (q.part === 'plan') { etat.voir(); return <PlanVol id={q.mod} />; }
@@ -141,6 +141,7 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
   if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
+  if (part === 'commandes') return <Commandes ac={mod} mode={sec} />;
   if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
   if (part === 'ateliers') return <Ateliers ac={mod} chap={sec} />;
   if (part === 'labo') return <Labo sub={mod} />;

@@ -477,7 +477,7 @@
   },
   {
    "cat": "images",
-   "nom": "Nuages, salle de préparation, schémas, drapeaux",
+   "nom": "Nuages, salle de préparation, images des postes, schémas, drapeaux",
    "auteur": "COCKPIT SCHOOL",
    "source": "",
    "licence": "Créations du projet",
@@ -487,6 +487,7 @@
    "condition": "Les drapeaux suivent les textes officiels de chaque pays ; ce ne sont pas des fichiers copiés.",
    "ref": [
     "frontend/assets/nuages/",
+    "frontend/assets/planches/",
     "frontend/assets/salle_preparation.jpg",
     "frontend/assets/flags/"
    ],

@@ -113,6 +113,8 @@ BLOCS = {
  'qui_p': ("Le document et le plan", X + 'qui.ts', 'function extrait(p)', "+ '</small>'; }", 'extrait', "On retrouve sa ligne dans le manifeste, avec deux lignes avant et deux après."),
  'qui_v': ("Suivre la personne", X + 'qui.ts', 'function trouve(p)', '} Q.trouve = trouve;', 'trouve', "On la cherche partout : passerelle, parking, allée, siège, poste de pilotage."),
  'ae_lire': ("Lire la table des équipements", 'frontend/src/cours/aeronef/donnees.ts', 'function lire(t: string): Pan[] {', '  return P;', '|', "Une ligne de texte devient une fiche : le code coupe la ligne à chaque barre verticale."),
+ 'cm2_pt': ("Poser les boutons sur l'image", 'frontend/src/pages/Commandes.tsx', '{P.pts.map((p, k) =>', '})}', 'map', "Chaque commande a sa place sur l'image, mesurée dans le poste en 3D."),
+ 'cm2_garde': ("Trouver la règle « ne pas toucher »", 'frontend/src/cours/aeronef/gardes.ts', 'export function garde(ac: string, id: string)', 'return g;', 'garde', "Une règle propre à l'appareil passe avant la règle commune."),
  'cp_tr': ("Calculer une tranche", 'frontend/src/cours/aeronef/coupesDonnees.ts', 'export const tranche', 'a.y - b.y); };', 'tranche', "On garde toutes les zones qui contiennent la position du curseur, puis on les range du haut vers le bas."),
  'pv_ici': ("Où sert ce cours ?", 'frontend/src/cours/plan/plan.ts', 'export function lieuDe(chemin', '  return R; }', 'lieuDe', "On cherche ce cours dans la table du plan de vol, et on lit l'étape où il est rangé."),
  'pv_no': ("Trouver le numéro de l'étape", 'frontend/src/cours/plan/plan.ts', 'export function etape(ac: string', '  return f(k, true);', 'etape', "L'étape est cherchée par son sens. Si l'appareil ne l'a pas, on prend la plus proche."),
@@ -558,6 +560,12 @@ TRAJETS = [
   (B, B, 'cp_tr', 'une tranche', "Le scanner fait pareil avec la position : il garde les zones traversées.", None),
   (B, F, 'ae_inv', 'les boutons', "Ils passent en rouge.", None),
   (F, E, 'ae_lire', 'fiche et dessin', "La pièce s'allume et bouge.", None)]),
+ ('commandes', 'page', "Boutons, manettes et écrans : quand y toucher", LOC, 'liste', 'Levier de train', 'Sa fiche : à quoi il sert, quand, et surtout quand ne pas y toucher', ['cours/commandes'], [],
+  "Une image du poste et trois tables : les commandes, l'ordre du vol, et les règles « ne pas toucher ».", [
+  ('P', E, 'cm2_pt', 'la commande', "Des boutons invisibles sont posés sur l'image, à la place des vrais.", None),
+  (E, F, 'ae_lire', 'son nom', "La table des équipements donne le nom et l'utilité.", None),
+  (F, B, 'cm2_garde', 'la règle', "On cherche la règle qui parle de cette commande, d'abord celle de cet appareil.", None),
+  (B, E, 'cm2_garde', 'encadrés vert et rouge', "Vert : le bon moment. Rouge : ce qui se passerait à un autre moment.", None)]),
  ('ateliers', 'page', "Ateliers en grand : une étape, un modèle 3D, une voiture", LOC, 'liste', '▶ Pleine poussée', 'La voiture se renverse', ['cours/ateliers'], [],
   "Une étape n'est qu'une petite liste de nombres. Le modèle 3D les suit.", [
   ('P', E, 'at_etat', "l'avion vu de dessus", "Les pièces en marche sont calculées en rejouant les étapes.", None),

@@ -38,12 +38,12 @@ oxy | b | CREW SUPPLY | Ouvrir l'oxygène des pilotes | ON → les masques du po
 callMech,callFwd,callAft | b | CALLS # (mécano, avant, arrière) | Appeler le mécanicien au sol ou un poste de la cabine | appui → sonnerie ou klaxon | cabine
 callEmer | b | EMER | Appel d'urgence de toute la cabine | ON → trois carillons et voyants dans la cabine | cabine
 = 1 | WIPER / RAIN RPLNT | | Voir la piste sous la pluie, au moment où l'on regarde dehors.
-wiperL,wiperR | r | WIPER gauche / droite | Essuie-glace de chaque pilote | SLOW ou FAST → l'essuie-glace bat | essuie
+wiperL,wiperR | r | WIPER # (gauche, droit) | Essuie-glace de chaque pilote | SLOW ou FAST → l'essuie-glace bat | essuie
 rainL,rainR | b | RAIN RPLNT | Produit qui fait glisser la pluie | appui → une dose sur le pare-brise | vitres
 = 1 | FIRE | | Une seule poignée arrête tout ce qui nourrit le feu : carburant, air, huile hydraulique, courant.
 fire1,fire2 | b | ENG # FIRE | Isoler le moteur # en feu | pousser → carburant, hydraulique, air et alternateur coupés, extincteurs armés | mot# vanne pompes
 ag11,ag12,ag21,ag22 | b | AGENT moteur # | Percuter une bouteille d'extincteur | appui → le gaz éteint le feu dans la nacelle | extmot
-fireT1,fireT2,fireTA | b | TEST # | Essayer la détection et les alarmes de feu | appui → voyants et sonnerie | extmot
+fireT1,fireT2,fireTA | b | TEST # (ENG 1, ENG 2, APU) | Essayer la détection et les alarmes de feu | appui → voyants et sonnerie | extmot
 fireA | b | APU FIRE | Isoler l'APU en feu | pousser → arrêt de l'APU | apu
 agA | b | AGENT APU | Percuter l'extincteur de l'APU | appui → gaz dans le compartiment APU | apu extmot
 = 1 | HYD | | Trois circuits indépendants (vert, bleu, jaune) : perdre un circuit laisse les gouvernes pilotables.
@@ -170,8 +170,8 @@ oxmask | e | MASQUE À OXYGÈNE | Respirer en 5 secondes, une seule main | pince
 efb | e | EFB / tablette | Cartes, performances, documents | toucher → la carte s'ouvre | ecrans
 handmic | b | MICRO À MAIN | Parler si le casque tombe en panne | appui → émission radio | antennes
 window | l | FENÊTRE COULISSANTE | Aérer au sol, évacuer | manivelle → la vitre recule | vitres
-sidelt,consL | r | CONSOLE LT / MAP LT (#) | Éclairage de la console et de la carte | tourner → intensité | eclairage
-xfrL,xfrR | b | PFD / ND XFR | Échanger les deux écrans | appui → le PFD passe sur l'autre écran | ecrans
+sidelt,consL | r | CONSOLE LT / MAP LT # (gauche, droite) | Éclairage de la console et de la carte | tourner → intensité | eclairage
+xfrL,xfrR | b | PFD / ND XFR # (gauche, droit) | Échanger les deux écrans | appui → le PFD passe sur l'autre écran | ecrans
 = 5 | MCDU | | Le clavier du calculateur de vol : on y entre la route, le poids et les vitesses avant le départ.
 mcdu1,mcdu2 | e | MCDU # | Écrire et lire le plan de vol et les performances | touches de ligne → envoient le texte tapé dans la case voisine | fms
 = 5 | SWITCHING | | Si une source tombe en panne, on branche l'écran sur une autre.

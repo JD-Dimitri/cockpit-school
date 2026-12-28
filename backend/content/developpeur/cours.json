@@ -499,8 +499,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 168,
-   "a": 168,
+   "de": 169,
+   "a": 169,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -587,8 +587,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 148,
-   "a": 148,
+   "de": 149,
+   "a": 149,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -1308,6 +1308,28 @@
    "role": "Une ligne de texte devient une fiche : le code coupe la ligne à chaque barre verticale.",
    "partiel": false,
    "code": "function lire(t: string): Pan[] {\n  const P: Pan[] = [];\n  for (const l0 of t.split('\\n')) { const l = l0.trim(); if (!l) continue; const c = l.replace(/^=\\s*/, '').split('|').map((x) => x.trim());\n    if (l.startsWith('=')) { P.push({ zone: +c[0], n: c[1], deux: c[2] === '*', pq: c[3] || '', items: [] }); continue; }\n    const pan = P[P.length - 1], ids = c[0].split(',').map((x) => x.trim());\n    for (const id of ids) { const k = indice(id, ids, c[2]), chif = (id.match(/(\\d)\\d?$/) || [])[1], f = (s: string) => s.replace(/#\\s*\\([^)]*\\)/, k).replace(/#/g, k), [act, ...eff] = f(c[4] || '').split('→');\n      pan.items.push({ id, zone: pan.zone, pan: pan.n, deux: pan.deux, type: c[1] as Type, n: nommer(c[2], id, ids, k, f), sert: f(c[3]), act: act.trim(), eff: eff.join('→').trim(), pieces: (c[5] || '').split(/\\s+/).filter(Boolean).map((p) => p.replace('#', ids.length > 1 ? chif || '1' : '1')), orig: c[6] || undefined, pq: c[7] || pan.pq }); } }\n  return P;"
+  },
+  "cm2_pt": {
+   "titre": "Poser les boutons sur l'image",
+   "fichier": "frontend/src/pages/Commandes.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 31,
+   "a": 31,
+   "fonction": "map",
+   "role": "Chaque commande a sa place sur l'image, mesurée dans le poste en 3D.",
+   "partiel": true,
+   "code": "{P.pts.map((p, k) => { const i = item(a, p.id); if (!i) return null; const on = sel?.includes(p.id); return <button key={k} type=\"button\" tabIndex={-1} className={'bm-pt' + (on ? ' sel' : '') + (faits?.has(p.id) ? ' fait' : '')} style={{ left: p.x * 100 + '%', top: p.y * 100 + '%', width: p.w * 100 + '%', height: p.h * 100 + '%' }} title={i.n} aria-label={i.n} onClick={() => choisir?.(p.id)} />; })}"
+  },
+  "cm2_garde": {
+   "titre": "Trouver la règle « ne pas toucher »",
+   "fichier": "frontend/src/cours/aeronef/gardes.ts",
+   "langage": "TypeScript",
+   "de": 138,
+   "a": 141,
+   "fonction": "garde",
+   "role": "Une règle propre à l'appareil passe avant la règle commune.",
+   "partiel": false,
+   "code": "export function garde(ac: string, id: string): Garde | undefined {\n  const k = ac + ':' + id; if (memo.has(k)) return memo.get(k);\n  const ok = (r: R) => r.ids.some((x) => (x.endsWith('*') ? id.startsWith(x.slice(0, -1)) : x === id)), M = L.filter(ok), g = M.find((r) => r.acs?.includes(ac)) || M.find((r) => !r.acs);\n  memo.set(k, g); return g;"
   },
   "cp_tr": {
    "titre": "Calculer une tranche",
@@ -5599,6 +5621,58 @@
      "bloc": "ae_lire",
      "quoi": "fiche et dessin",
      "texte": "La pièce s'allume et bouge.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "commandes",
+   "famille": "page",
+   "titre": "Boutons, manettes et écrans : quand y toucher",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "liste",
+   "avant": "Levier de train",
+   "apres": "Sa fiche : à quoi il sert, quand, et surtout quand ne pas y toucher",
+   "adresses": [
+    "cours/commandes"
+   ],
+   "modules": [],
+   "intro": "Une image du poste et trois tables : les commandes, l'ordre du vol, et les règles « ne pas toucher ».",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "cm2_pt",
+     "quoi": "la commande",
+     "texte": "Des boutons invisibles sont posés sur l'image, à la place des vrais.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "F",
+     "bloc": "ae_lire",
+     "quoi": "son nom",
+     "texte": "La table des équipements donne le nom et l'utilité.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "B",
+     "bloc": "cm2_garde",
+     "quoi": "la règle",
+     "texte": "On cherche la règle qui parle de cette commande, d'abord celle de cet appareil.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "cm2_garde",
+     "quoi": "encadrés vert et rouge",
+     "texte": "Vert : le bon moment. Rouge : ce qui se passerait à un autre moment.",
      "preuve": null
     }
    ]

@@ -130,9 +130,9 @@ function paume(h, s, dir, pau, max){ var B = h.rig.B, H = B['hand_' + s], M = B[
     var K = wp(H, V()).sub(wp(B['lowerarm_' + s], V())).normalize(), ax9 = V().crossVectors(K, monde(h, [0, 1, 0])); F.copy(K); if (ax9.length() > 0.05) F.applyAxisAngle(ax9.normalize(), max / 57.3); } N.addScaledVector(F, -N.dot(F)); if (N.length() < 0.05) return; N.normalize(); mA.makeBasis(f, n, V().crossVectors(f, n)); mB.makeBasis(F, N, V().crossVectors(F, N)); mB.multiply(mA.transpose());
   var q = new T.Quaternion().setFromRotationMatrix(mB), w = H.getWorldQuaternion(new T.Quaternion()).premultiply(q); H.parent.getWorldQuaternion(q0); H.quaternion.copy(q0.invert().multiply(w)); H.updateMatrixWorld(true); }
 function finir(h, s, o){ var g = s === 'l' ? 1 : -1; coude(h, s, o && o.coude || [g * 0.55, -1, -0.30]); if (o && o.dir) paume(h, s, o.dir, o.paume || [0, -1, 0], o.max); }
-C.coude = coude; C.paume = paume;
+C.coude = coude; C.paume = paume; C.serrer = function(h){ serrer(h); };
 /* doigts refermés sur une commande (h.prise = { l: 0…1, r: 0…1 }) */
-function serrer(h){ var R = h.rx; if (!h.prise || !R) return; R.fingers.forEach(function(f){ var k = h.prise[f.b.name.slice(-1)]; if (k && f.poing) f.b.quaternion.slerp(f.poing, k); }); h.obj.updateMatrixWorld(true); }
+function serrer(h){ var R = h.rx; if (!h.prise || !R) return; /* la main ne se ferme que sur quelque chose : ouverte tant qu'elle n'a pas rejoint la commande */ var pres = {}; ['l', 'r'].forEach(function(s){ var f = h.targets && h.targets['arm_' + s], t = typeof f === 'function' ? f(h) : null, d = t && h.rig ? h.rig.B['hand_' + s].getWorldPosition(V()).distanceTo(t) : 0; pres[s] = Math.max(0, Math.min(1, (0.12 - d) / 0.08)); }); R.fingers.forEach(function(f){ var s9 = f.b.name.slice(-1), k = h.prise[s9] * pres[s9]; if (k && f.poing) f.b.quaternion.slerp(f.poing, k); }); h.obj.updateMatrixWorld(true); }
 C.reach = function(h, limb, s, t){ if (!rig(h)) return false; return reach(h, limb, s, t); };
 /* cibles : h.targets = { arm_l, arm_r, leg_l, leg_r } ; valeur = fonction → point du monde (ou null), avec un poids facultatif (.w) */
 /* bras croisés : le geste d'origine enfonce les mains dans les biceps et l'avant-bras dans le buste (13 cm), sans solution propre avec ces

@@ -32,7 +32,12 @@ with sync_playwright() as p:
                     if m < pire[0]: pire = [round(m, 3), f'{k} {int(u * 100)} %']
             check(pire[0] >= 0.022, f'{a} : mains de la démonstration jamais l\'une dans l\'autre (écart minimal {pire[0]} m entre os, {pire[1]})')
         E("()=>{ S.onGround=false; S.alt=elevAt(S.lat,S.lon)+(A.kind==='rw'||ACK==='c172'?500:3000); S.V=A.kind==='rw'||ACK==='c172'?52:150; S.eng[0]=S.eng[1]=true; setView('ck'); window.__iv=setInterval(()=>{AP.on=false;S.ph=0;S.th=.03;S.alt=Math.max(S.alt,elevAt(S.lat,S.lon)+300)},50); paused=false; }"); pg.wait_for_timeout(9000)
-        M = E("""()=>{const V=()=>new THREE.Vector3(),h=(__PS_POSTE_CREW__.art||{}).fo||(__PS_POSTE_CREW__.art||{}).cap;if(!h||!h.rig||!h.targets)return null;h.obj.updateMatrixWorld(true);const B=h.rig.B,W=n=>B[n].getWorldPosition(V());return ['l','r'].filter(s=>h.prise&&h.prise[s]>0.5).map(s=>[s,Math.round(W('hand_'+s).sub(W('lowerarm_'+s)).angleTo(W('middle_01_'+s).sub(W('hand_'+s)))*57.3)])}""")
+        # le geste met quelques images à finir : on lit la pose une fois posée (deux lectures égales), au seuil inchangé
+        M = 0
+        for _ in range(20):
+            av, M = M, E("""()=>{const V=()=>new THREE.Vector3(),h=(__PS_POSTE_CREW__.art||{}).fo||(__PS_POSTE_CREW__.art||{}).cap;if(!h||!h.rig||!h.targets)return null;h.obj.updateMatrixWorld(true);const B=h.rig.B,W=n=>B[n].getWorldPosition(V());return ['l','r'].filter(s=>h.prise&&h.prise[s]>0.5).map(s=>[s,Math.round(W('hand_'+s).sub(W('lowerarm_'+s)).angleTo(W('middle_01_'+s).sub(W('hand_'+s)))*57.3)])}""")
+            if M is None or M == av: break
+            pg.wait_for_timeout(900)
         if M is None: print('     ', a, ': pas de second pilote articulé visible')
         else: check(all(x[1] <= 32 for x in M), f'{a} : poignets naturels sur les commandes {M}')
         b.close()
