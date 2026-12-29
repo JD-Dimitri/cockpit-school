@@ -1,10 +1,38 @@
-# BILAN_BASCULE_HORS_LIMITE — 28/12/2026 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 29/12/2026 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
-- **Environnement** : Claude, session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
+- **Environnement** : session dans le navigateur (dépôt cloné dans un espace de travail distant). Statut : ACTIF.
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
+
+## LOT DU 29/12/2026, 00:31 → 03:00 — VISAGES VIVANTS ET INTERACTION AUGMENTÉE (à lire en premier)
+
+Branche `pro/fondations-pedagogie`. Le dernier commit est celui qui contient ce paragraphe.
+
+### Réalisé
+- **Visages** (`legacy-ext/visages.ts`) : femmes et enfants adoucis ; tête d'enfant refaite ; paupières ; sourire, rire, peur, inquiétude, surprise, tristesse selon la situation (secousses, urgence, film, conversation, accueil, atterrissage).
+- **Une personne reste la même de loin et de près** : silhouette et teintes tirées d'une seule table (`humains.ts` : `formeDe`, `teintes`), couleurs par personne pour les modèles figés (`cabine.ts`).
+- **Mouvements** (`legacy-ext/vie.ts`, `__PS_MVT__`) : la pose assise effaçait tout mouvement. Tête, souffle, tenue des bras, gestes ; les personnes éloignées bougent aussi.
+- **Nuit** : dormeurs aux yeux fermés, plaid visible aussi de loin, une partie des adultes entièrement couverts.
+- **Interactions** (`legacy-ext/interactions.ts`, `__PS_INTER__`) : un pilote sort du poste, mange, revient ; vol long : repos allongé, pilote de renfort ; horaires ; plateaux servis passager par passager ; tablettes ; toucher : portes et robinets des toilettes, chasse d'eau, fours, cafetières, casiers, chariots, coffres, dossiers, tablettes, écrans ; soute ou coffre à bagages.
+- **Toilettes** : porte verrouillée, personne cachée ; seul le lavage des mains et du visage est montré. Choix volontaire : ni déshabillage ni scène intime (passagers enfants, site pédagogique).
+- **Corrigé au passage** : sur les gros porteurs, l'hôtesse du chariot n'apparaissait jamais (graine négative).
+
+### Repos des pilotes
+Croisière moins 1 h 30, partagée en trois : 3 h 18 sur Paris-Réunion. Minimum réglementaire [RÉFÉRENCÉ, EASA CS FTL.1.205(c)] : 90 minutes de suite, 2 heures pour les pilotes qui feront l'atterrissage. Emplacement du poste de repos et échelle : [ESTIMÉ].
+
+### Tests
+`e2e_visages` 9/9 ; `e2e_interactions` 16/17 puis essai corrigé (mesure trop tôt), à revoir en CI ; `e2e_poste777` 14/14 ; `e2e_humains` 5/5 ; `e2e_corps_humain`, `e2e_accueil`, `e2e_imbrication` a320 : tout passe ; `e2e_personnage` 10/10 ; `e2e_cabine3d` 10/10. `e2e_vie_abord` : une attente datait d'avant les vraies toilettes (deux cabines au lieu de trois) ; corrigée, non rejouée.
+
+### Reste à faire
+Hublots à volet, liseuses et boutons d'appel des sièges ; portes de cabine à la main ; lever des voisins ; repos de l'équipage de cabine ; portes et sièges interactifs dans les petites cabines ; repas du Learjet. Puis la liste du 28/12 (radios et pilotes automatiques en volume, Rafale, 777, préparation, historiques, traductions).
+
+### Prochaine action concrète
+Relire la CI, puis validation à l'œil par l'auteur : cabine Paris-Réunion de nuit, boutons « Repas pilote », « Repos pilote », « Couchettes », « Soute ».
+
+### JP et JPGLOB [ESTIMÉ]
+JP du lot : 80 %. JPGLOB : 68 %.
 
 ## LOT EN COURS — 27/12/2026, 19:27 à 19:50 (demandes de l'auteur)
 

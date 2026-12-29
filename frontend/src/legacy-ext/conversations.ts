@@ -183,6 +183,7 @@ var PILOT_VOL = [
   { ph: 'V', d: ['Tu as les terrains de déroutement pour cette partie de la route ?', 'Oui, je les ai sous les yeux, avec leur météo.', 'Bien. On les change au fur et à mesure.'] },
   { ph: 'V', d: ['Le vent est celui de la carte ?', 'Un peu plus fort que prévu. L\'heure d\'arrivée ne bouge presque pas.', 'Parfait, on garde le niveau.'] },
   { ph: 'V', d: ['Tu veux ton plateau maintenant ?', 'Vas-y d\'abord, je garde les instruments.', 'Merci. Tu as les commandes et la radio.'] },
+  { ph: 'V', d: ['Tu veux ton plateau maintenant ou après ?', 'Maintenant, je veux bien.', 'Vas-y, j\'ai les commandes et la radio.'] },
   { ph: 'V', d: ['Un peu de turbulence devant ?', 'Le radar ne montre rien. J\'allume les ceintures si ça commence.', 'D\'accord, préviens la cabine.'] },
   { ph: 'V', d: ['On prépare l\'arrivée à {dest} ?', 'Je sors les cartes et je prends la dernière météo.', 'On fera le briefing avant la descente.'] },
   { ph: 'V', d: ['Belle vue aujourd\'hui.', 'On ne s\'en lasse pas.', 'Et on garde un œil sur les instruments.'] },

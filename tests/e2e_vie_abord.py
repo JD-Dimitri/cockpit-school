@@ -27,7 +27,7 @@ with sync_playwright() as p:
     for _ in range(40):
         if E("__PS_HUMAN__.ready() && __PS_VIE__.lav.length>0"): break
         pg.wait_for_timeout(500)
-    check(E("!!window.__PS_VIE__ && __PS_VIE__.lav.length") == 2, f"toilettes avant et arrière posées dans la cabine A320 ({E('__PS_VIE__.lav.length')})")
+    check(E("!!window.__PS_VIE__ && __PS_VIE__.lav.length") == 3, f"toilettes : une à l'avant, deux à l'arrière (amenagements.ts, 25/12/2026), posées dans la cabine A320 ({E('__PS_VIE__.lav.length')})")
     ids = json.loads(E("""JSON.stringify((()=>{ const L=__PS_CAB2__.list; const a=L.filter(p=>__PS_VIE__.onAisle(p.id)).sort((x,y)=>y.s.z-x.s.z); const w=L.find(p=>!__PS_VIE__.onAisle(p.id));
       return {a1:a[0].id, a2:a[1].id, win:w&&w.id, nAisle:a.length, n:L.length}; })())"""))
     print('   ', ids)

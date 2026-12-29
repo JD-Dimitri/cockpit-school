@@ -270,6 +270,9 @@ const EXT = String.raw`(function(){
   function cycle(h, t0){ h.__next = (t0 || performance.now()) + 6000 + Math.random() * 9000; h.play(SIT[Math.floor(Math.random() * SIT.length)], 0.6); }
   /* Le Rafale utilise une variante visuelle biplace simulée. Les gestes de conversation d'un passager ne conviennent pas au pilotage.
      Le mouvement reste volontairement discret : posture assise et inclinaison limitée, pas de simulation médicale du choc. */
+  /* il détache sa ceinture, se lève, se tourne et sort par l'arrière du poste */
+  function partir(h, t){ var o = h.obj; if (!h.parti) { h.parti = 1; h.targets = null; h.pil = null; h.prise = null; h.apres = null; h.geste = 0; h.p0 = o.position.clone(); h.mixer.timeScale = 1; h.play('Sitting_Exit', 0.3); } t /= 1000; var P = h.p0, sx = P.x < 0 ? 1 : -1;
+    if (t < 1.3) { o.position.set(P.x + sx * 0.10 * t, P.y, P.z); return; } if (h.parti === 1) { h.parti = 2; h.play('Walk_Loop', 0.25); } var u = t - 1.3, z = Math.min(1.9, u * 0.62); o.rotation.y = Math.PI * Math.max(0, 1 - u / 0.7) * (sx > 0 ? 1 : -1); var xc = P.x + sx * Math.min(Math.abs(P.x), 0.13 + u * 0.55); o.position.set(xc, P.y, P.z + z); if (z >= 1.9) o.visible = false; }
   function crewMotion(h, now){
     var failed = typeof crashed !== 'undefined' && !!crashed;
     var mode = failed ? 'crash' : S.onGround ? 'ground' : 'flight';
@@ -304,10 +307,11 @@ const EXT = String.raw`(function(){
     var HU = window.__PS_HUMAN__; if (!HU || !CREW.g || !CREW.pos) return;
     if (!HU.ready()) { if (CREW.g.visible) HU.load(); return; }
     var pv = window.__PS_PROFIL__ ? __PS_PROFIL__.v : 0; if (CREW.art && CREW.art.pv !== pv) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
-    if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) crewMotion(h, now); }); return; }
-    var art = { k: CREW.k, pv: pv };
+    /* 29/12/2026 : pilote de renfort assis à la place de celui qui se repose (autre personne, même siège) */ var so = CREW.sorti || {}, ren = ['cap', 'fo'].filter(function(r){ return so[r] && so[r].renfort && performance.now() - so[r].t > 9000; }).join(); if (CREW.art && (CREW.art.ren || '') !== ren) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
+    if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h && so[r] && !(ren.indexOf(r) >= 0)) partir(h, now - so[r].t); else if (h) { if (h.parti) { h.parti = 0; h.obj.visible = true; h.__crewMode = null; crewMotion(h, now); anchorCrew(h, CREW.pos[r]); } crewMotion(h, now); } }); return; }
+    var art = { k: CREW.k, pv: pv, ren: ren };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
-      var RA = ACK === 'rafale', opt = { sex: r[1], crew: true, pilot: true, seed: r[2], rank: r[0] === 'cap' ? 4 : 3, eleve: !!(window.__PS_PROFIL__ && __PS_PROFIL__.est(r[0])) }; if (RA) Object.assign(opt, { crew: false, pilot: false, rank: 0, top: 0x4a5138, pants: 0x4a5138, shoes: 0x14120f, hairStyle: 'buzzed' });   /* combinaison de vol, pas la chemise de ligne */ var h = HU.make(opt); if (!h) return;
+      var RA = ACK === 'rafale', opt = { sex: r[1], crew: true, pilot: true, seed: ren.indexOf(r[0]) >= 0 ? 0.86 : r[2], rank: ren.indexOf(r[0]) >= 0 ? 3 : r[0] === 'cap' ? 4 : 3, eleve: !!(window.__PS_PROFIL__ && __PS_PROFIL__.est(r[0])) }; if (RA) Object.assign(opt, { crew: false, pilot: false, rank: 0, top: 0x4a5138, pants: 0x4a5138, shoes: 0x14120f, hairStyle: 'buzzed' });   /* combinaison de vol, pas la chemise de ligne */ var h = HU.make(opt); if (!h) return;
       CREW.g.add(h.obj); crewMotion(h, performance.now()); anchorCrew(h,P); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
       try { RA ? chasse(h) : kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
     if (art.cap || art.fo) { CREW.art = art; EX.parVit = null; if (EX.wins && EX.wins.length && view === 'ext') interieurParVitres(true); }   /* tout de suite : sinon les jambes se voyaient à travers le ventre des petits appareils pendant une demi-seconde */

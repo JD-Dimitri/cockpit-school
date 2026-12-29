@@ -24,7 +24,7 @@ var TX = {}; function tex(n){ if (TX[n]) return TX[n];
   if (n === 'mir') return TX[n] = toile(64, 96, function(g, w, h){ var q = g.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#dbe9f2'); q.addColorStop(0.5, '#9db4c2'); q.addColorStop(1, '#e8f1f6'); g.fillStyle = q; g.fillRect(0, 0, w, h); });
   return TX[n] = toile(256, 64, function(g, w, h){ g.fillStyle = '#24405c'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText(n, w / 2, 43); }); }
 function mt(n){ return new T.MeshBasicMaterial({ map: tex(n) }); }
-function pl(p, n, w, h, x, y, z, ry){ var m = new T.Mesh(new T.PlaneGeometry(w, h), mt(n)); m.position.set(x, y, z); m.rotation.y = ry; p.add(m); return m; }
+function pl(p, n, w, h, x, y, z, ry){ var m = new T.Mesh(new T.PlaneGeometry(w, h), mt(n)); m.position.set(x, y, z); m.rotation.y = ry; m.userData.typ = n; p.add(m); return m; }
 /* office : meuble adossé à la cloison z = zc (face vers s = +1 : l'arrière, −1 : l'avant), entre x0 et x1 */
 function office(p, fl, x0, x1, zc, s, H, hw){ var g = new T.Group(); g.name = 'office'; p.add(g); var w = x1 - x0, xm = (x0 + x1) / 2, P = 0.52, zf = zc + s * P, ry = s > 0 ? 0 : Math.PI, n = Math.max(1, Math.floor((w - 0.06) / 0.34)), i;
   bx(g, w, 0.86, P - 0.02, 0xb7bfc6, xm, fl + 0.47, zc + s * (P / 2 - 0.02)); bx(g, w, 0.035, P + 0.03, 0x4d565e, xm, fl + 0.93, zc + s * (P / 2));   /* bas et plan de travail */

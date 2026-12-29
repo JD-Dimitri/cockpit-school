@@ -651,7 +651,7 @@ TRAJETS = [
   (F, B, 'm_aff', "les données de l'avion (ad)", "airdata() lit l'état du vol : inclinaison, assiette, vitesse.", None),
   (B, D, 'm_pfd', 'inclinaison, assiette', "La feuille de dessin est tournée puis décalée.", None),
   (D, E, 'm_pfd2', 'ciel bleu, terre brune', "Deux rectangles suffisent à faire un horizon.", 'off')]),
- ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'hautciel', 'livrees', 'relief', 'photo3d', 'batiments', 'carte'],
+ ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'hautciel', 'livrees', 'visages', 'vie', 'interactions', 'relief', 'photo3d', 'batiments', 'carte'],
   "On change l'heure, et toute la lumière suit.", [
   ('P', E, 'm_dn', 'le bouton Jour / Nuit', "Un bouton de la barre.", None),
   (E, F, 'm_dn', 'clic', "L'heure du simulateur est avancée.", None),
