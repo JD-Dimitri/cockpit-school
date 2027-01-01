@@ -6,6 +6,14 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
+## REPRISE DU 01/01/2027 (à lire en premier)
+
+- **Version la plus avancée : pas sur GitHub.** `05d625e` (31/12) existe seulement dans la session qui l'a créée. Cherché dans les trois copies locales de l'auteur et sur GitHub : absent. L'auteur va fournir un `git bundle`. **Ne pas modifier l'en-tête du site ni les personnages avant de l'avoir fusionné.**
+- **CI, étape ATIS : cause corrigée.** L'ATIS change de lettre chaque heure. La lettre X se dit « X-ray », avec un tiret, et la règle d'explication (`cours/documentaire/lignes.ts`) n'acceptait pas le tiret : échec une heure sur 26. Le vent arrière de l'ATIS n'était pas expliqué non plus. `tests/documentaire.mjs` contrôle maintenant les 26 lettres.
+- **Consigne permanente des cours** : `docs/pro/CONSIGNE_STRUCTURE_DES_COURS.md` (six parties, correction protégée, rapport de l'élève).
+- **Ordre prévu** : fusion du bundle, en-tête et haut-parleur, chapitre du wronskien, corrections côté serveur, personnages du 777.
+- **Décisions attendues** : place de Démo et Inscription, contenu de L'Équipe, place du choix de design, expressions du visage, correction après le STOP.
+
 ## LOT DU 29/12/2026, 00:31 → 03:00 — VISAGES VIVANTS ET INTERACTION AUGMENTÉE (à lire en premier)
 
 Branche `pro/fondations-pedagogie`. Le dernier commit est celui qui contient ce paragraphe.
