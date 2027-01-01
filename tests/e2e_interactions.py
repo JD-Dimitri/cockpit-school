@@ -30,7 +30,8 @@ with sync_playwright() as p:
                 if r: return r
                 g.wait_for_timeout(dt)
             return None
-        E("()=>{JUMP(GD.steps.findIndex(s=>/Croisière|Vent arrière|Tour de piste|Transit/.test(s.ph+s.t)),'guide');setView('cab')}"); att("()=>!!(__PS_CAB2__.seats&&__PS_CAB2__.seats.k===ACK)"); g.wait_for_timeout(4000); E("()=>{SYS.belts=false;const d=new Date(simMs);simMs=Date.UTC(d.getUTCFullYear(),5,21,Math.round((12-S.lon/15+24)%24),0)}"); gros = ac in ('a320', 'a350', 'a330', 'b777')
+        # 31/12/2026 : debout dans l'allée, on arrête les gens qui marchent (moncorps.ts). Ici, caméra libre : personne n'attend l'observateur.
+        E("()=>{JUMP(GD.steps.findIndex(s=>/Croisière|Vent arrière|Tour de piste|Transit/.test(s.ph+s.t)),'guide');setView('cab');if(window.__PS_MOI__)__PS_MOI__.mode='libre'}"); att("()=>!!(__PS_CAB2__.seats&&__PS_CAB2__.seats.k===ACK)"); g.wait_for_timeout(4000); E("()=>{SYS.belts=false;const d=new Date(simMs);simMs=Date.UTC(d.getUTCFullYear(),5,21,Math.round((12-S.lon/15+24)%24),0)}"); gros = ac in ('a320', 'a350', 'a330', 'b777')
         if gros:
             att("()=>__PS_HUMAN__.ready()&&Object.keys(__PS_CAB2__.art).length>5"); fl = E("()=>__PS_CAB2__.seats.floor"); za = E("()=>__PS_AMEN__.zA"); ax = E("()=>__PS_AMEN__.aisles[0]")
             check('le copilote quitte le poste pour manger', E("()=>__PS_INTER__.sortir('fo','repas')") is True, E("()=>__PS_INTER__.log")); check('le commandant ne peut pas sortir en même temps', E("()=>__PS_INTER__.sortir('cap','repas')") is False)

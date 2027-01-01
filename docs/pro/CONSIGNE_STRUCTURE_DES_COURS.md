@@ -72,3 +72,17 @@ Avant l'ouverture [PROPOSÉ] : règles de conduite, bouton « Signaler », modé
 4. Extension matière par matière, sans rien supprimer des exercices existants.
 
 **Contrôles** : un essai automatique refuse tout chapitre sans ses six parties ou ses quatre niveaux ; il vérifie qu'aucune correction n'est lisible avant la fin du parcours ; chaque résultat numérique est recalculé ; aucune donnée personnelle dans le rapport anonyme. Aucun contenu n'est inventé : sources citées, relecture par un instructeur.
+
+## 6. Chapitre pilote : ce qui est réglé aujourd'hui (01/01/2027)
+
+Chapitre : `#/cours/wronskien`. Les choix [PROPOSÉ] se changent dans `backend/content/exercices/regles.json`, sans toucher au code.
+
+| Réglage | Valeur actuelle |
+|---|---|
+| Premier temps, rallonge, temps supplémentaire | 10 min, 10 min, 5 min |
+| Sans rallonge à 10 minutes | la correction reste fermée (`sans_prolongation` : `attendre`, ou `choix`) |
+| Bonne réponse | ouvre la correction |
+| Après le STOP | la correction peut être lue |
+| Indice | facultatif, après 5 minutes, noté dans le rapport |
+| Exercice ★ | même durée que les autres |
+| Publication | aucune : rien de ce que l'élève écrit ne sort de son espace |

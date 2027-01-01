@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 29/12/2026 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 01/01/2027 (Europe/Paris)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
@@ -8,11 +8,30 @@
 
 ## REPRISE DU 01/01/2027 (à lire en premier)
 
-- **Version la plus avancée : pas sur GitHub.** `05d625e` (31/12) existe seulement dans la session qui l'a créée. Cherché dans les trois copies locales de l'auteur et sur GitHub : absent. L'auteur va fournir un `git bundle`. **Ne pas modifier l'en-tête du site ni les personnages avant de l'avoir fusionné.**
-- **CI, étape ATIS : cause corrigée.** L'ATIS change de lettre chaque heure. La lettre X se dit « X-ray », avec un tiret, et la règle d'explication (`cours/documentaire/lignes.ts`) n'acceptait pas le tiret : échec une heure sur 26. Le vent arrière de l'ATIS n'était pas expliqué non plus. `tests/documentaire.mjs` contrôle maintenant les 26 lettres.
-- **Consigne permanente des cours** : `docs/pro/CONSIGNE_STRUCTURE_DES_COURS.md` (six parties, correction protégée, rapport de l'élève).
-- **Ordre prévu** : fusion du bundle, en-tête et haut-parleur, chapitre du wronskien, corrections côté serveur, personnages du 777.
-- **Décisions attendues** : place de Démo et Inscription, contenu de L'Équipe, place du choix de design, expressions du visage, correction après le STOP.
+Branche locale `recuperation/version-31122026`, issue de `pro/fondations-pedagogie` (`bbe69ac`, sur GitHub). **Pas encore poussée** : le dépôt est public, l'auteur doit donner son accord.
+
+### État Git
+- La version du 31/12 (`05d625e`) reste dans une session inaccessible (limite atteinte). Elle a été **reconstruite** à partir du fichier HTML autonome de l'auteur : 8 écarts sans importance sur 4 127 déclarations comparées. Il n'y a plus de `git bundle` à attendre.
+- Commits locaux : `6c23c22` (reconstruction), `9081b26` (en-tête), `566bd0b` (wronskien), puis visages et lumière de la cabine.
+
+### Fait
+- **En-tête** : logo avec un A320 (`components/Logo.tsx`), ENTRÉE, L'ÉQUIPE, COURS, SIMULATEUR, CONTACT, CONNEXION, puis thème, haut-parleur, drapeau. Démo et inscription sont en pied de page.
+- **Haut-parleur** (`components/SonToggle.tsx`) : un seul état pour le site, coupé à chaque arrivée, jamais mémorisé. Rouge barré, puis vert. La vidéo et le bruit du thème le suivent ; le simulateur garde ses réglages.
+- **Drapeaux** : une ligne horizontale.
+- **Wronskien** (`pages/Wronskien.tsx`, `cours/chapitres/`) : six parties, laboratoire, huit exercices. Modèle pour les autres chapitres, à valider par l'auteur avant de généraliser.
+- **Corrections protégées** : réponses, indices et corrections dans `backend/content/exercices/` ; l'heure est celle du serveur (`Learning/ParcoursExercice.php`, `Controller/ExerciseController.php`, table `exercise_attempt`). Durées et règles réglables dans `regles.json`. **Tant que le dépôt est public, ces fichiers sont lisibles sur GitHub.**
+- **Visages** : sourcils peints, contour des yeux sans cerne, lèvres naturelles, barbe rasée adoucie, peaux foncées plus lisibles (`visages.ts`, `humains.ts`).
+- **Lumière de la cabine** : le soleil traversait le fuselage et brûlait les vêtements clairs. Corrigé (`cabine.ts`, `CB.toit`).
+
+### Essais
+À lancer après toute retouche : `tests/wronskien.mjs`, `e2e_wronskien.py`, `e2e_entete.py`, `e2e_visages.py`, `tools/visual_qa/passagers.py` (planche du 777), `tools/visual_qa/visages.py` (planche de douze visages).
+**Non exécutés** : PHPUnit et la migration `Version20270101150000` (ni composer ni MySQL ici) ; ils tourneront en CI après l'envoi. `e2e_auth_pdf.py` s'arrête au même endroit qu'avant ce travail, il est périmé.
+
+### Reste à faire
+Mains dans le vide et contre les cuisses, cravates, cheveux dans les appuie-tête, sièges flottants rangée 58 du 777 ; gestes et longs vols ; page publique « Difficultés rencontrées » ; traduction du chapitre et de L'Équipe ; généralisation aux autres appareils ; Blender au signal `GO_BLENDER_IMPLEMENTATIONS`.
+
+### Décisions attendues
+Accord pour pousser (dépôt public ou privé) ; place de Démo et d'Inscription ; texte et membres de L'Équipe ; place du choix de design ; correction après le STOP ; durée des exercices ★ ; règles de publication des difficultés ; règle « Expressions faciales : développement arrêté » d'`AGENTS.md`.
 
 ## LOT DU 29/12/2026, 00:31 → 03:00 — VISAGES VIVANTS ET INTERACTION AUGMENTÉE (à lire en premier)
 
