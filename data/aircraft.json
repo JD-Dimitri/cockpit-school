@@ -461,5 +461,56 @@
    "len": 8.2,
    "span": 11
   }
+ },
+ "rafale": {
+  "kind": "fw",
+  "name": "Dassault Rafale M (tandem simulé)",
+  "sub": "Configuration pédagogique biplace non réelle · Chasseur omnirôle embarqué · 2 Safran M88-2 avec post-combustion · commandes de vol électriques · Marine nationale",
+  "law": "fbw",
+  "cockpit": "rafale",
+  "m": 15500,
+  "S": 45.7,
+  "Tmax": 150000,
+  "CD0": 0.019,
+  "k": 0.17,
+  "CL0": 0.15,
+  "CLa": 4.4,
+  "CLmax": 1.8,
+  "gearCD": 0.02,
+  "Vr": 125,
+  "V2": 140,
+  "Vmo": 750,
+  "Mmo": 1.8,
+  "ceil": 50000,
+  "range": 1850,
+  "flaps": [
+   {
+    "n": "0",
+    "a": 0,
+    "b": 0,
+    "c": 0
+   },
+   {
+    "n": "AUTO",
+    "a": 0,
+    "b": 0,
+    "c": 0
+   }
+  ],
+  "vsMax": 7.5,
+  "ownCk": true,
+  "ownMis": true,
+  "eye": [
+   0,
+   2.97,
+   -3.55
+  ],
+  "yOff": 1.95,
+  "ap": "fcu",
+  "ext": {
+   "len": 15.3,
+   "span": 10.9
+  },
+  "fighter": true
  }
 }

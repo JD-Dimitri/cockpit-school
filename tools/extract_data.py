@@ -110,6 +110,9 @@ def main():
             print(f'  {name}: ABSENT ({val["__error"][:80]})')
             continue
         path = OUT / f'{name}.json'
+        # le Rafale n'est pas dans le moteur d'origine (extension legacy-ext/rafale.ts) : ses entrées sont gardées
+        if name in ('aircraft', 'missions') and path.exists():
+            val.update({k: v for k, v in json.loads(path.read_text(encoding='utf-8')).items() if k.startswith('rafale') and k not in val})
         path.write_text(json.dumps(val, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
         n = len(val) if hasattr(val, '__len__') else 1
         index['files'][name] = n

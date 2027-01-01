@@ -1031,5 +1031,141 @@
    "gate": ""
   },
   "aircraft": "a330"
+ },
+ "rafale-pa-pa": {
+  "n": "Rafale M · catapultage et appontage sur le Charles-de-Gaulle",
+  "d": "Rafale M sur la catapulte avant du porte-avions Charles-de-Gaulle (mer d'Iroise, position [SIMULÉ]), cap 250, 15 kt. Plein sec ou PC, touche K (ou bouton CATAPULTE) : 75 m de catapulte. Tour de piste, crosse basse (touche H), appontage sur la piste oblique (3 brins).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "cat": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-pa-lfrj": {
+  "n": "Rafale M · catapultage, retour à terre à Landivisiau (LFRJ)",
+  "d": "Catapultage depuis le Charles-de-Gaulle, transit vers la base d'aéronautique navale de Landivisiau (≈ 80 km), atterrissage piste 25 (2 700 m, données AIP France).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "cat": true,
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-lfrj": {
+  "n": "Rafale M · Landivisiau : décollage et tour de piste (base aérienne réelle)",
+  "d": "Rafale M aligné piste 25 de Landivisiau (LFRJ). Décollage, tour de piste, atterrissage sur la même piste.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-pa": {
+  "n": "Rafale M · Landivisiau → appontage sur le Charles-de-Gaulle",
+  "d": "Décollage piste 25 de Landivisiau, rejoindre le porte-avions en mer d'Iroise (≈ 80 km au sud-ouest), crosse basse, appontage.",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-pa-app": {
+  "n": "Rafale M · appontage : finale à 1,5 NM (en vol)",
+  "d": "En finale sur l'axe de la piste oblique, 128 kt, train et crosse sortis, pente 3,5°. Suivre l'optique d'appontage, ne pas réduire au toucher (plein gaz au contact en cas de bolter).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-app": {
+  "n": "Rafale M · Landivisiau : finale piste 25 (en vol)",
+  "d": "Finale à 4 NM de la piste 25 de Landivisiau, 1 300 ft, 140 kt.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-montee": {
+  "n": "Rafale M · montée rapide à haute altitude, descente et atterrissage (Landivisiau)",
+  "d": "Parcours pédagogique : décollage piste 25 de Landivisiau en post-combustion, montée rapide dans l'enveloppe du simulateur jusqu'au plafond opérationnel de 50 000 ft [RÉFÉRENCÉ ministère des Armées], palier avec accélération en post-combustion, puis descente et atterrissage. On observe la pression, la température, la densité, l'écart entre vitesse indiquée et vitesse vraie, et la couleur du ciel. Profil simplifié de simulation, pas une procédure militaire ni un profil opérationnel.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "montee": true,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-rsd": {
+  "n": "Rafale Solo Display · présentation en vol à Landivisiau",
+  "d": "Le Rafale de démonstration, bleu nuit et tricolore : décollage en post-combustion, montée très cabrée, passage rapide, virage serré complet, passage lent train sorti, atterrissage. Figures simplifiées [SIMULÉ] : ce n'est pas le programme réel d'un Rafale Solo Display.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "rsd": true,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
  }
 }

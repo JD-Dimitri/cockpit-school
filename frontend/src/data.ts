@@ -29,6 +29,8 @@ export interface Aircraft {
   /** avion école (Cessna 172) : parcours propre, hors des vols de ligne */
   sep?: boolean;
   afcs?: boolean;
+  /** Rafale : vols propres à l'appareil, hors des vols de ligne */
+  ownMis?: boolean;
 }
 /** Piste : [QFU 1, QFU 2, lat1, lon1, lat2, lon2, largeur?] */
 export type Runway = [string, string, number, number, number, number, number?];

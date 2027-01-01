@@ -7,7 +7,7 @@
  */
 import type { Aircraft, Mission } from './data';
 
-const OWN_FULL: Record<string, string> = { a350: 'full-350', a330: 'full-330', b777: 'full-777-af', c172: 'full-c172', lj60: 'full-lj60-ele' };
+const OWN_FULL: Record<string, string> = { a350: 'full-350', a330: 'full-330', b777: 'full-777-af', c172: 'full-c172', lj60: 'full-lj60-ele', rafale: 'rafale-lfrj-lfrj' };
 
 /** Parcours pilote complet d'un appareil (FULLOF de l'original). */
 export const fullOf = (k: string, ac: Aircraft): string => OWN_FULL[k] ?? (ac.kind === 'fw' ? 'full-fw' : 'full-rw');
@@ -37,12 +37,13 @@ export function parcoursList(missions: Record<string, Mission>, aircraft: Record
   });
   const out: Parcours[] = [];
   fulls.forEach((acs, key) => out.push({ key, mission: missions[key], full: true, tag: 'Parcours pilote complet', aircraft: acs }));
-  const fwK = keys.filter((k) => aircraft[k].kind === 'fw' && !aircraft[k].sep), rwK = keys.filter((k) => aircraft[k].kind !== 'fw');
+  const fwK = keys.filter((k) => aircraft[k].kind === 'fw' && !aircraft[k].sep && !aircraft[k].ownMis), rwK = keys.filter((k) => aircraft[k].kind !== 'fw');
   for (const [key, m] of Object.entries(missions)) {
     if ((/^full|^parcours/.test(key) && !/^full-(777|lj60)/.test(key)) || fulls.has(key) || m.soon || m.link || (m as { retire?: boolean }).retire) continue;
     const ks = m.acs ? m.acs.filter((k) => aircraft[k]) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
     if (!ks.length) continue;
-    out.push({ key, mission: m, full: false, tag: /^sc-/.test(key) ? 'Scénario' : /^full-(777|lj60)/.test(key) ? 'Parcours pilote complet' : 'Vol libre', aircraft: ks });
+    const own = ks.length === 1 && !!aircraft[ks[0]]?.ownMis;   // Rafale : tous ses vols ont des étapes guidées et un mode automatique
+    out.push({ key, mission: m, full: own, tag: own ? 'Parcours pilote complet' : /^sc-/.test(key) ? 'Scénario' : /^full-(777|lj60)/.test(key) ? 'Parcours pilote complet' : 'Vol libre', aircraft: ks });
   }
   return out;
 }
