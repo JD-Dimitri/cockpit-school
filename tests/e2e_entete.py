@@ -3,20 +3,20 @@ Servir frontend/dist sur le port 8766 (ou FRONT_URL), puis : python3 tests/e2e_e
 import os, pathlib, sys
 from playwright.sync_api import sync_playwright
 URL = os.environ.get('FRONT_URL', 'http://localhost:8766/'); OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None; n = [0, 0]
-ORDRE = ['Entrée', "L'Équipe", 'Cours', 'Simulateur', 'Contact']
+ORDRE = ['Entrée', "L'Équipe", 'Cours', 'Simulateur', 'Contact', 'Connexion']
 def ok(c, m, d=''): n[0 if c else 1] += 1; print('OK   ' if c else 'ÉCHEC', m, '' if c else d, flush=True)
 ROUGE = "()=>{const [r,g]=getComputedStyle(document.querySelector('.son-site')).color.match(/\\d+/g).map(Number);return r>g*1.5?'rouge':g>r*1.5?'vert':'?'}"
 CHEV = """()=>{const v=[...document.querySelectorAll('header.top > *, header.top nav a, .top-outils > *, .lang-toggle .lang-cur')].filter(e=>e.offsetParent!==null||e.className==='lang-cur').map(e=>[e.className||e.textContent,e.getBoundingClientRect()]),o=[];
  for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){const a=v[i][1],b=v[j][1];if(!a.width||!b.width)continue;const ci=(x,y)=>x.left<=y.left+1&&x.right>=y.right-1;if(ci(a,b)||ci(b,a))continue;if(a.left<b.right-2&&b.left<a.right-2&&a.top<b.bottom-2&&b.top<a.bottom-2)o.push(v[i][0]+' / '+v[j][0])}return o}"""
 with sync_playwright() as p:
     b = p.chromium.launch()
-    for w, h, tag in ((1440, 900, 'pc'), (1280, 800, 'portable'), (820, 1180, 'tablette'), (390, 844, 'tel'), (360, 740, 'petit')):
+    for w, h, tag in ((1920, 900, 'large'), (1366, 768, 'pc'), (1280, 800, 'portable'), (820, 1180, 'tablette'), (390, 844, 'tel'), (360, 740, 'petit')):
         for ui in ('sombre', 'clair'):
             tel = w < 761; c = b.new_context(viewport={'width': w, 'height': h}, is_mobile=tel, has_touch=tel); c.add_init_script(f"window.__PT_DEMO__=true;try{{localStorage.getItem('cs-ui')||localStorage.setItem('cs-ui','{ui}')}}catch(e){{}}")
             c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css')); g = c.new_page(); er = []; g.on('pageerror', lambda e: er.append(str(e)[:200])); q = f'{tag} {ui}'
             cap = lambda k: OUT and (OUT.mkdir(parents=True, exist_ok=True), g.screenshot(path=str(OUT / f'entete_{tag}_{ui}_{k}.png')))
             g.goto(URL + '#/'); g.wait_for_selector('.intro-video video'); g.wait_for_timeout(700)
-            nav = [a.strip() for a in g.locator('#nav-main > a').all_text_contents()]; ok(nav[:5] == ORDRE and len(nav) == 6, f'{q} : menu dans l\'ordre', nav)
+            nav = [a.strip() for a in g.locator('#nav-main > a').all_text_contents()]; ok(nav[:6] == ORDRE and len(nav) == 7 and nav[6].startswith('●'), f'{q} : menu dans l\'ordre', nav)
             ok(g.locator('.brand svg.logo').is_visible(), f'{q} : logo visible'); ok(not g.evaluate(CHEV), f'{q} : rien ne se chevauche dans l\'en-tête', g.evaluate(CHEV)); ok(g.evaluate('document.documentElement.scrollWidth<=innerWidth'), f'{q} : rien ne dépasse à droite')
             if not tel: m = g.evaluate("()=>{const t=document.querySelector('.top-outils').getBoundingClientRect(),d=document.querySelector('.lang-cur').getBoundingClientRect(),y=[...document.querySelectorAll('#nav-main > a')].map(a=>Math.round(a.getBoundingClientRect().top));return [d.left-t.right,Math.abs((t.top+t.bottom)/2-(d.top+d.bottom)/2),new Set(y).size]}"); ok(0 <= m[0] < 40 and m[1] < 6 and m[2] == 1, f'{q} : outils à droite, alignés avec le drapeau, menu sur une ligne', m)
             s = g.locator('.son-site'); muet = lambda: g.evaluate("document.querySelector('.intro-video video').muted")
@@ -27,6 +27,9 @@ with sync_playwright() as p:
             ok(len(r) >= 6 and max(x[1] for x in r) - min(x[1] for x in r) < 2 and min(x[0] for x in r) >= 0 and max(x[2] for x in r) <= w and all(abs(x[3] - x[4]) < 1 for x in r), f'{q} : {len(r)} drapeaux ronds sur une ligne, entiers', r); cap('3_drapeaux')
             g.locator('.lang-list button[lang=en]').click(); g.wait_for_timeout(300); ok(g.evaluate("localStorage.getItem('cs-lang')") == 'en' and not g.locator('.lang-list').count(), f'{q} : langue choisie, liste refermée'); g.evaluate("localStorage.setItem('cs-lang','fr')"); g.reload(); g.wait_for_timeout(400)
             if tel: g.locator('.nav-burger').click(); g.wait_for_timeout(300); cap('4_menu')
-            g.locator('#nav-main > a', has_text="L'Équipe").click(); g.wait_for_selector('.eq h1'); ok('arrive bientôt' in g.inner_text('.eq') and g.locator('.brand svg.logo').is_visible(), f'{q} : page L\'Équipe ouverte, aucun membre inventé'); ok(not g.evaluate(CHEV), f'{q} : rien ne se chevauche avec le bouton Retour', g.evaluate(CHEV)); cap('5_equipe'); ok(not er, f'{q} : aucune erreur', er); c.close()
+            g.locator('#nav-main > a', has_text="L'Équipe").click(); g.wait_for_selector('.eq h1'); ok('arrive bientôt' in g.inner_text('.eq') and g.locator('.brand svg.logo').is_visible(), f'{q} : page L\'Équipe ouverte, aucun membre inventé'); ok(not g.evaluate(CHEV), f'{q} : rien ne se chevauche avec le bouton Retour', g.evaluate(CHEV)); d = g.evaluate("()=>{const s=document.querySelector('.son-site').getBoundingClientRect(),d=document.querySelector('.lang-cur').getBoundingClientRect(),h=document.querySelector('header.top').getBoundingClientRect().height,c=[...document.querySelectorAll('#nav-main > a')].filter(a=>a.offsetParent&&a.scrollWidth>a.clientWidth+1).map(a=>a.textContent);return [d.left-s.right,h,c]}"); ok(d[0] >= 0 and not d[2] and (w < 1240 or d[1] < 75), f'{q} : haut-parleur dégagé du drapeau, aucun onglet coupé' + (', une seule ligne' if w >= 1240 else ''), d); cap('5_equipe'); ok(not er, f'{q} : aucune erreur', er); c.close()
+    for d in '123':   # même haut-parleur dans les trois designs : rouge, puis vert, sans cadre ni fond
+        c = b.new_context(viewport={'width': 1366, 'height': 500}); c.add_init_script(f"window.__PT_DEMO__=true;localStorage.setItem('cs-design','{d}')"); c.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css')); g = c.new_page(); g.goto(URL + '#/'); g.wait_for_selector('.son-site'); g.wait_for_timeout(500)
+        nu = "()=>{const s=getComputedStyle(document.querySelector('.son-site'));return [s.borderTopWidth,s.boxShadow,s.backgroundColor,s.backgroundImage]}"; a1, n1 = g.evaluate(ROUGE), g.evaluate(nu); g.locator('.son-site').click(); g.wait_for_timeout(200); ok(a1 == 'rouge' and g.evaluate(ROUGE) == 'vert' and n1 == ['0px', 'none', 'rgba(0, 0, 0, 0)', 'none'] and g.evaluate(nu) == n1, f'design {d} : haut-parleur rouge puis vert, icône seule', (a1, n1)); OUT and g.screenshot(path=str(OUT / f'design_{d}.png')); c.close()
     b.close()
 print(f'{n[0]}/{sum(n)} vérifications'); sys.exit(1 if n[1] else 0)

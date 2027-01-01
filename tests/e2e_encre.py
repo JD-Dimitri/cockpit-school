@@ -21,7 +21,7 @@ with sync_playwright() as p:
         g = page(w, h, tel); q = 'téléphone' if tel else 'PC'; g.goto(URL + '#/cours/ateliers'); g.wait_for_selector('.ae-cartes'); g.wait_for_timeout(700)
         if tel:
             g.locator('.nav-burger').click(); m = g.evaluate("()=>{const n=document.querySelector('#nav-main').getBoundingClientRect(),v=getComputedStyle(document.querySelector('.nav-voile'));return [n.left,innerWidth-n.right,n.height,v.backdropFilter,Math.min(...[...document.querySelectorAll('#nav-main a,#nav-main .ui-toggle,#nav-main .design-toggle button')].map(x=>x.getBoundingClientRect().height))]}")
-            ok(abs(m[0] - m[1]) < 2 and 440 <= m[2] <= 485 and 'blur' in m[3] and m[4] >= 40, f'téléphone : panneau centré, {m[2]:.0f} px de haut (six entrées), page floue, boutons de {m[4]:.0f} px au moins', m)
+            ok(abs(m[0] - m[1]) < 2 and 490 <= m[2] <= 540 and 'blur' in m[3] and m[4] >= 40, f'téléphone : panneau centré, {m[2]:.0f} px de haut (sept entrées), page floue, boutons de {m[4]:.0f} px au moins', m)
         bt = lambda s: g.locator(s).locator('visible=true').first; avant = g.screenshot()
         bt('.design-toggle button:has-text("2")').click(); attend(g); a = g.evaluate(FIGE, 1200 if tel else 1300); g.wait_for_timeout(250); milieu = g.screenshot(); ok(a == [[x, 2400 if tel else 2600] for x in ('encre-left', 'encre-net')], f'{q} : 1 → 2, nuage lent et flou venant de la gauche', a); libre(g); g.wait_for_timeout(300); apres = g.screenshot()
         ok(milieu != avant and milieu != apres and avant != apres, f'{q} : au milieu, ni le thème 1 ni le thème 2 seul'); ok(g.evaluate(ETAT) == ['hud', 'sombre', '2', 'sombre'], f'{q} : thème 2 posé et gardé', g.evaluate(ETAT))

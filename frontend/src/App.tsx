@@ -161,9 +161,9 @@ export function App() {
           {demoBuild ? <a href="#/demo" aria-current="page">Démo</a> : MENU.map(([p, h, n]) => (
             <a key={p} href={h} aria-current={p === head ? 'page' : undefined}>{n ?? t(('nav.' + p) as 'nav.cours')}</a>
           ))}
-          {!demoBuild && <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
-            {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
-          </a>}
+          {/* header PC de l'auteur (01/01/2027 15:54) : CONNEXION est un onglet ; l'état du compte (élève, ou démonstration hors ligne) est affiché à part */}
+          {!demoBuild && (!user || user.demo) && <a href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>{t('nav.login')}</a>}
+          {!demoBuild && user && <a className="acct" href="#/connexion" aria-current={head === 'connexion' && !user.demo ? 'page' : undefined}>{'● ' + (user.demo ? t('demo.user') : user.name || user.email)}</a>}
         </nav>
         {/* outils à droite (auteur, 01/01/2027) : thème, design, haut-parleur, puis le drapeau (LangToggle, position fixe) */}
         <div className="top-outils"><ThemeToggle /><DesignToggle /><SonToggle /></div>

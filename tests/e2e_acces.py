@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.pcard')
         check('autonome : bandeau « démonstration hors ligne »', 'démonstration hors ligne' in pg.inner_text('.demo'))
         # menu du 22/12/2026 (décision de l'auteur, 21:45) : Entrée, Cours, Simulateur, Contact, compte
-        check('autonome : menu complet', pg.locator('header nav a').count() == 6)
+        check('autonome : menu complet', pg.locator('header nav a').count() == 7)
         b.close()
     else:
         for W, H, tag in ((1280, 800, 'pc'), (390, 844, 'tel')):
