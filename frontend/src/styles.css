@@ -1304,3 +1304,12 @@ html .lang-list { background: #0b131b; } html[data-ui='clair'] .lang-list { back
 @media (min-width: 1240px) { .top { flex-wrap: nowrap; gap: 8px; } .top nav, .top .nav-burger + nav { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; margin: 0; gap: 5px; } .top nav a { padding: 5px 9px; font-size: 13px; letter-spacing: .05em; } .top nav a.acct { max-width: 250px; overflow: hidden; text-overflow: ellipsis; } .top-outils { gap: 4px; } .top .back { flex: none; white-space: nowrap; } }
 @media (min-width: 1500px) { .top nav, .top .nav-burger + nav { justify-content: center; gap: 8px; } .top nav a { padding: 5px 13px; font-size: 14px; letter-spacing: .08em; } .top nav a.acct { max-width: 330px; } }
 @media (min-width: 1240px) and (max-width: 1345px) { .top .back { font-size: 0; padding: 6px 12px; } .top .back::before { content: '←'; font-size: 17px; } }   /* 1280 px : la flèche seule, pour que tout tienne sur une ligne */
+/* téléphone d'après l'image de l'auteur (01/01/2027 16:02) : épaulette de commandant à la place des trois barres (16:04), COCKPIT / SCHOOL seul au centre, drapeau à droite ; thème, couleurs et son dans le panneau */
+.son-panneau { display: none; } .epaulette { display: block; }
+@media (max-width: 760px) {
+  .top { grid-template-columns: 60px 1fr 60px; grid-template-areas: "burger title ." "back back back"; min-height: 62px; } .top .logo, .top > .top-outils { display: none; }
+  .top .brand-name, html[data-design] .top .brand-name { font-size: 18px; letter-spacing: .16em; line-height: 1.12; } .top .brand { padding: 0; }
+  html[data-design] .top .nav-burger.nav-burger { display: grid; place-items: center; width: 50px; height: 50px; min-height: 0; padding: 0; margin: 0 0 0 6px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.35); } html[data-design][data-ui='clair'] .top .nav-burger.nav-burger { box-shadow: 0 0 0 1.5px #a87020; }   /* 16:05 : écusson centré dans un cercle */
+  .top nav .son-panneau { display: block; position: absolute; top: 10px; inset-inline-end: 12px; } .top nav .son-site { width: 44px; height: 44px; }
+  .shell:not(.full) > .lang-toggle { top: 12px; right: 8px; }
+}

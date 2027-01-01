@@ -10,7 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     for ac in (sys.argv[1:] or ['a320', 'a330', 'a350', 'b777']):
         c = b.new_context(viewport={'width': 640, 'height': 420}); c.add_init_script("window.__PT_DEMO__=true;try{localStorage.setItem('sim-intro','1')}catch(e){}"); c.route('**/cdnjs.cloudflare.com/**/three.min.js', lambda r: r.fulfill(body=T3, content_type='text/javascript')); g = c.new_page(); E = []; g.set_default_timeout(150000); g.on('pageerror', lambda e: E.append(str(e)[:200])); g.goto(f'{URL}/#/simulateur/go:{ac}:full-fw:guide'); g.wait_for_timeout(15000); f = [x for x in g.frames if x != g.main_frame][0]
-        f.evaluate("()=>{try{document.querySelector('#ps-prep [data-close]').click()}catch(e){} __PS_HUMAN__.load();goStep(GD.steps.findIndex(s=>s.t.startsWith('Embarquement des passagers')))}"); g.wait_for_timeout(3000); f.evaluate("()=>{try{__PS_EMB__.open('pax')}catch(e){} setView('cab')}"); X = []
+        f.evaluate("()=>{try{document.querySelector('#ps-prep [data-close]').click()}catch(e){} __PS_HUMAN__.load();goStep(GD.steps.findIndex(s=>s.t.startsWith('Embarquement des passagers')))}"); g.wait_for_timeout(3000); f.evaluate("()=>{try{__PS_EMB__.open('pax')}catch(e){} setView('cab');if(window.__PS_MOI__)__PS_MOI__.mode='libre'}"); X = []
         for _ in range(50):
             g.wait_for_timeout(1500); f.evaluate("()=>{if(view!=='cab')setView('cab')}"); X += f.evaluate("()=>__PS_BOARDING__.W.filter(w=>w.kind==='pax').map(w=>[w.id,w.x-(__PS_ACCUEIL__.X||0)])"); n = f.evaluate("()=>__PS_ACCUEIL__.dits.length")
             if n >= 4: break
@@ -21,7 +21,7 @@ with sync_playwright() as p:
         ok(any(x < -0.8 for _, x in X), f'{ac} : les passagers arrivent à pied depuis la passerelle', X[:5])
         D = r['dits']; ok(len(D) >= 4 and all(d[0] in d[2] and str(int(''.join(ch for ch in d[0] if ch.isdigit()))) in d[3] for d in D), f'{ac} : {len(D)} passagers ont annoncé leur siège et ont été guidés vers le bon rang', D[:3])
         ok(all(d[1].split()[0].lower().replace('-', ' ').split()[0] in d[3].lower() or d[1].split()[-1].lower() in d[3].lower() for d in D), f'{ac} : réponse par le nom', D[:3])
-        f.evaluate("()=>{__PS_BOARDING__.W.length=0;paused=true;S.onGround=false;S.alt=elevAt(S.lat,S.lon)+3000;S.V=200}"); g.wait_for_timeout(6000); f.evaluate("()=>setView('cab')"); g.wait_for_timeout(4000); q = f.evaluate("()=>[S.onGround,__PS_ACCUEIL__.o,__PS_ACCUEIL__.tunnel.visible,__PS_ACCUEIL__.pnc.length,__PS_ACCUEIL__.porte.position.z]"); ok(q[0] is False and q[1] == 0 and not q[2] and q[3] == 0 and abs(q[4]) < .01, f'{ac} : en vol, porte fermée', q)
+        f.evaluate("()=>{__PS_BOARDING__.W.length=0;paused=true;setInterval(()=>{S.onGround=false;S.alt=elevAt(S.lat,S.lon)+3000;S.V=200},50)}"); g.wait_for_timeout(6000); f.evaluate("()=>setView('cab')"); g.wait_for_timeout(4000); q = f.evaluate("()=>[S.onGround,__PS_ACCUEIL__.o,__PS_ACCUEIL__.tunnel.visible,__PS_ACCUEIL__.pnc.length,__PS_ACCUEIL__.porte.position.z]"); ok(q[0] is False and q[1] == 0 and not q[2] and q[3] == 0 and abs(q[4]) < .01, f'{ac} : en vol, porte fermée', q)
         ok(not r['err'] and not E, f'{ac} : aucune erreur', (r['err'], E[:2])); c.close()
     b.close()
 print('Tout passe.' if not ko else f'{len(ko)} échecs'); sys.exit(bool(ko))

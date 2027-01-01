@@ -21,7 +21,10 @@ Branche locale `recuperation/version-31122026`, issue de `pro/fondations-pedagog
 - **Wronskien** (`pages/Wronskien.tsx`, `cours/chapitres/`) : six parties, laboratoire, huit exercices. Modèle pour les autres chapitres, à valider par l'auteur avant de généraliser.
 - **Corrections protégées** : réponses, indices et corrections dans `backend/content/exercices/` ; l'heure est celle du serveur (`Learning/ParcoursExercice.php`, `Controller/ExerciseController.php`, table `exercise_attempt`). Durées et règles réglables dans `regles.json`. **Tant que le dépôt est public, ces fichiers sont lisibles sur GitHub.**
 - **Visages** : sourcils peints, contour des yeux sans cerne, lèvres naturelles, barbe rasée adoucie, peaux foncées plus lisibles (`visages.ts`, `humains.ts`).
-- **Visages validés par l'auteur (15:17)** : seuls modèles autorisés pour les passagers ; règle et image dans `docs/pro/GO_REALISTIC_SHAPES.md`. Équipage et enfants : pas encore montrés à l'auteur.
+- **Visages validés par l'auteur (15:17)** : seuls modèles autorisés pour les passagers ; règle et image dans `docs/pro/GO_REALISTIC_SHAPES.md`. Enfants : pas encore montrés à l'auteur.
+- **Hôtesses et stewards (16:07)** : sept membres fixes tirés des visages validés (`humains.ts`, `PNC`) ; uniforme dessiné dans le tissu (`VESTE`). Commandant et copilote : l'auteur va donner sa photo et celle d'un ami. Décrire des traits généraux, ne jamais mettre les photos dans le dépôt.
+- **En-tête, images de l'auteur (15:54 et 16:05)** : PC sur une ligne, onglet CONNEXION séparé de l'état du compte ; téléphone : épaulette dans un cercle (`Epaulette.tsx`), nom, drapeau ; thème, couleurs et son dans le panneau.
+- **À ne pas oublier** : ne jamais exporter `THREE_PATH` avant `node build.mjs`, la construction échoue. Debout dans l'allée, l'observateur arrête les gens qui marchent (`moncorps.ts`) : dans les essais, mettre `__PS_MOI__.mode='libre'`.
 - **Lumière de la cabine** : le soleil traversait le fuselage et brûlait les vêtements clairs. Corrigé (`cabine.ts`, `CB.toit`).
 
 ### Essais

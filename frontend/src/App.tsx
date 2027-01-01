@@ -1,6 +1,7 @@
 import { ThemeToggle } from './components/ThemeToggle';
 import { SonToggle } from './components/SonToggle';
 import { Logo } from './components/Logo';
+import { Epaulette } from './components/Epaulette';
 import { DesignToggle } from './components/DesignToggle';
 import './prefs';
 import { useEffect, useState, type JSX } from 'react';
@@ -153,11 +154,12 @@ export function App() {
           {/* sous-titre affiché par le thème 2 seulement */}
           <span className="brand-sub" aria-hidden="true">PLANE SIMULATOR</span>
         </a>
-        <button type="button" className="nav-burger" aria-expanded={navOpen} aria-controls="nav-main" onClick={() => setNavOpen(!navOpen)}>{navOpen ? '✕' : '☰'} Menu</button>
+        <button type="button" className="nav-burger" aria-expanded={navOpen} aria-controls="nav-main" aria-label="Menu" onClick={() => setNavOpen(!navOpen)}><Epaulette ouvert={navOpen} /></button>
         <nav id="nav-main" className={navOpen ? 'open' : ''} aria-label={t('nav.aria')} onClick={() => setNavOpen(false)}>
-          {/* téléphone (auteur, 22/12/2026 22:13) : thème et design sont dans le panneau du menu ; le haut-parleur reste visible dans l'en-tête */}
+          {/* téléphone (auteur, 22/12/2026 22:13) : thème et design sont dans le panneau du menu ; le haut-parleur aussi depuis l'image de l'auteur du 01/01/2027 16:02 (barres, nom, drapeau) */}
           <ThemeToggle className="ui-in-nav" />
           <DesignToggle className="ui-in-nav" />
+          <span className="son-panneau" onClick={(e) => e.stopPropagation()}><SonToggle /></span>
           {demoBuild ? <a href="#/demo" aria-current="page">Démo</a> : MENU.map(([p, h, n]) => (
             <a key={p} href={h} aria-current={p === head ? 'page' : undefined}>{n ?? t(('nav.' + p) as 'nav.cours')}</a>
           ))}
