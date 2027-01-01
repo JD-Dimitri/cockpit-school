@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, 20:30 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, fin de soirée (Europe/Paris)
 
 ## BASCULE DU 01/01/2027, 18:16 (à lire en premier)
 
@@ -20,8 +20,13 @@
 7. **« Contexte graphique perdu » (18:03)**, `legacy-ext/contexte.ts` : le vol se met en pause, l'image revient seule en définition un peu réduite, le vol reprend. Après 8 s sans retour : bouton « Recharger ». La mémoire d'un vol quitté est rendue aussitôt.
 8. **Pilotes du Rafale emportés vers la mer (19:52)** : le navire avance à 15 kt et emportait l'avion, mais le repère des personnes à pied restait fixé à la mer (mesuré : 408 m derrière l'avion). Il suit désormais le navire (`passerelle.ts`). Les pilotes, en combinaison de vol, passent devant le nez et entrent par la porte arrière de l'îlot (`acces.ts`, `porteavions3d.ts`). Moteurs coupés avant la descente (`sortie.ts`). Deux officiers d'appontage étaient au-dessus de l'eau : bord gauche contrôlé aussi (`porteavions.ts`). Plus de message « sillage » sur une base navale, sur le porte-avions ou après l'atterrissage (`ecole.ts`). Essai : `tests/e2e_pont_rafale.py`, 8/8.
 
+9. **Engins de pont et îlot en détail (22:25)**, `legacy-ext/engins.ts` : tracteurs, véhicules d'incendie, chariots, barres, portes étanches, lances, prises d'air, coffrets, descentes d'eau, échelle à crinoline. Sources et estimations : `docs/pro/SOURCES_ENGINS.md`. Véhicule d'incendie français : aucune photo trouvée, estimé d'après le P-25 américain. Rien n'est dessiné au-delà de 600 m.
+10. **Casque de l'équipe de pont** : ajusté à la tête mesurée (l'ancien cachait les yeux). Un maillage partagé au lieu de 18 pièces par marin.
+11. **Visages de l'équipe de pont (22:49)**, `porteavions.ts` et `visages.ts` (`uMar`, `uIris`) : formes validées inchangées ; varient peau, iris, yeux bridés, lèvres, oreilles, cheveux ras ou crâne rasé. Un marin sur trois est une femme. 60 combinaisons différentes sur 60.
+
 ### Tests exécutés ce soir
-- Construction et types : réussis. Scanner du code : 173 modules couverts.
+- Après les points 9 à 11 : `e2e_engins.py` 13/13 (PC et format téléphone), `e2e_pont_rafale.py` 8/8 (durée d'attente portée de 90 à 150 relevés : rendu plus lent sans carte graphique), `e2e_rafale3d.py` tout passe, `e2e_visages.py` a320 9/9. Coût des engins : environ 12 % du temps d'image, mesuré en rendu logiciel, pas sur un téléphone.
+- Construction et types : réussis. Scanner du code : 174 modules couverts.
 - `e2e_entete.py` 201/201 ; `parity_flight.py` 22/22 ; `securite.mjs` 3801/3801 ; `organisation.mjs` 39/39.
 - Contrôle court, Cessna 172, vol libre, format téléphone : ligne touchée = faite, liste ouverte ; « Moi-même » puis case cochée seule ; perte d'image provoquée, retour en 6 à 8 s, vol repris ; 8 vols Rafale affichés ; aucune erreur JavaScript.
 
@@ -43,7 +48,7 @@ Sur `bbe69ac` : CI et Sécurité réussies (branche et Pull Request). Rien n'a t
 5. Commandant et copilote d'après les photos à venir.
 6. Lots 5 à 11 de la directive du jour : « Difficultés rencontrées », mains et collisions, comportements, longs vols, preuves visuelles, autres aéronefs.
 7. Traductions complètes, Concorde, U-2, référencement, comptes, maintenance. Blender seulement au signal `GO_BLENDER_IMPLEMENTATIONS`.
-8. À vérifier : vu de très près, un membre de l'équipe de pont paraît sans visage sous le casque. Ordinateur : les boutons CAMÉRA et PORTE-AVIONS couvrent le panneau du guide, CHECKLIST couvre la fiche du vol.
+8. Objets restant à détailler avec l'atelier `engins.ts` : objets du hangar du porte-avions, des hangars d'aéroport et des hélicoptères, passerelle d'embarquement, bagages. Aucun véhicule de service (citerne, tapis à bagages, camion-repas) n'existe encore autour des avions de ligne. Ordinateur : les boutons CAMÉRA et PORTE-AVIONS couvrent le panneau du guide, CHECKLIST couvre la fiche du vol.
 
 ### Blocages
 Envoi sur GitHub : dépôt public, accord de l'auteur attendu.

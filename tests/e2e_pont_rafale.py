@@ -21,7 +21,7 @@ with sync_playwright() as p:
     v("équipe de pont : personne au-dessus de la mer, des deux bords", f.evaluate("()=>__PS_PA3D__.surPont()") == 0)
     f.evaluate("""()=>{const R=__PS_RAFALE__,q=R.fromLoc(-10,40);S.lat=q[0];S.lon=q[1];S.alt=R.PA.deck;S.psi=(R.PA.hdg-8.3)*Math.PI/180;S.V=0;S.gam=S.th=S.ph=0;S.onGround=true;S.thr=0;S.eng=[true,true];S.pbrake=true;S.gear=true;R.done=true;GD.i=GD.steps.length-1;setView('ext')}""")
     T, vus, p0 = [], set(), f.evaluate("()=>__PS_RAFALE__.PA.lat")
-    for i in range(90):
+    for i in range(150):   # la marche suit le temps calculé : plus lente sur une machine sans carte graphique
         g.wait_for_timeout(3000); r = f.evaluate(GENS); T += r; vus |= {x[3] for x in r}
         if CAP and i % 8 == 5: g.screenshot(path=f'{CAP}/pont_{i:02d}.png')
         if len(vus) == 2 and not r: break
