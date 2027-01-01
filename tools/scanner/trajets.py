@@ -659,7 +659,7 @@ TRAJETS = [
   (F, E, 'de_html', 'les schémas', "Les trajets s'affichent.", None)]),
 
  # ---------------- mécanismes : 3D, animations, son
- ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'porteavions3d', 'poste3drendu', 'posterelief', 'rafale', 'rafale3d', 'posterafale', 'salle3d', 'sup3d', 'vitrages', 'learjet', 'helicos'],
+ ('boucle', '3d', '3D : une image, 60 fois par seconde', GPU, '3d', 'Image n', 'Image n + 1', [], ['a350poste', 'aeroport3d', 'aeroportreel', 'alertes3d', 'cabine', 'cabinelum', 'contexte', 'exterieur', 'exterieur3d', 'geometrie3d', 'hangars', 'hublots', 'interieurs', 'masques', 'micro', 'passerelle', 'porteavions', 'porteavions3d', 'poste3drendu', 'posterelief', 'rafale', 'rafale3d', 'posterafale', 'salle3d', 'sup3d', 'vitrages', 'learjet', 'helicos'],
   "Le cœur du simulateur. Une animation 3D est une suite d'images fixes, recalculées sans arrêt.", [
   ('P', E, 'm_rend', 'la scène', "La scène contient tous les objets 3D : avion, sol, ciel, bâtiments.", None),
   (E, F, 'm_loop', "l'écran est prêt", "Le navigateur appelle loop avant chaque nouvelle image.", None),
@@ -667,7 +667,7 @@ TRAJETS = [
   (B, B, 'm_pas', 'un pas de 0,02 s', "Tout le monde simulé avance d'un cran.", None),
   (B, D, 'm_world', 'positions et angles', "Les nombres deviennent une position dans la scène.", None),
   (D, E, 'm_rend', "les points de l'image", "La carte graphique peint l'image. Puis tout recommence.", None)]),
- ('vol', '3d', 'Vol : du clavier à la trajectoire', GPU, '3d', '↑ touche enfoncée', "L'avion pique, l'altitude baisse", [], ['axepiste', 'roulage', 'temps', 'autopilotes', 'mcp777', 'physique', 'attente', 'destabilise'],
+ ('vol', '3d', 'Vol : du clavier à la trajectoire', GPU, '3d', '↑ touche enfoncée', "L'avion pique, l'altitude baisse", [], ['axepiste', 'roulage', 'temps', 'autopilotes', 'mcp777', 'physique', 'attente', 'checklist', 'destabilise'],
   "Une touche ne déplace pas l'avion : elle change une commande, et la physique fait le reste.", [
   ('P', E, 'm_hud', 'le bandeau de vol', "Altitude, vitesse et cap sont affichés.", None),
   (E, F, 'm_key', 'une touche', "La touche est seulement notée.", None),

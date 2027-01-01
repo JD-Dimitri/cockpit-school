@@ -212,6 +212,7 @@ function envTex(){ if (ENV) return ENV; try { var c = document.createElement('ca
     var sg = g.createRadialGradient(380, 50, 0, 380, 50, 40); sg.addColorStop(0, 'rgba(255,250,235,1)'); sg.addColorStop(1, 'rgba(255,250,235,0)'); g.fillStyle = sg; g.fillRect(320, 0, 120, 110);   /* soleil */
     var t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.encoding = renderer.outputEncoding;
     var pm = new T.PMREMGenerator(renderer); ENV = pm.fromEquirectangular(t).texture; pm.dispose(); t.dispose(); } catch (e) { err(e); ENV = null; } return ENV; }
+window.__PS_MICRO_ENV__ = function(){ var v = ENV; if (!v) return; ENV = null; var n = envTex(); scene.traverse(function(o){ (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ if (m && m.envMap === v) m.envMap = n; }); }); };   /* reflets refaits après une perte de l'image (contexte.ts) */
 function pbr(m){ if (!m || DONE.has(m)) return m; var c = m.color || new T.Color(1, 1, 1), l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b, mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b), sat = mx > 0 ? (mx - mn) / mx : 0;
   var glass = (m.transparent && m.opacity < 0.95) || (c.b > c.r * 1.15 && l < 0.22 && sat > 0.2), met, rough;
   if (glass) { met = 0.9; rough = 0.06; } else if (l < 0.07) { met = 0; rough = 0.85; } else if (l > 0.68) { met = 0.12; rough = 0.3; } else if (sat < 0.12) { met = 0.6; rough = 0.36; } else { met = 0.15; rough = 0.34; }

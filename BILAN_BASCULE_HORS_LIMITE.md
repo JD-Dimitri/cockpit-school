@@ -1,4 +1,62 @@
-# BILAN_BASCULE_HORS_LIMITE — 01/01/2027 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, 18:16 (Europe/Paris)
+
+## BASCULE DU 01/01/2027, 18:16 (à lire en premier)
+
+- **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR.
+- **Dépôt** : JD-Dimitri/cockpit-school, **public** (vérifié ce soir).
+- **Branche GitHub** : `pro/fondations-pedagogie`, dernier commit distant `bbe69ac`. Pull Request n° 5 ouverte, non fusionnée.
+- **Branche locale** : `recuperation/version-31122026`. Dernier commit : `git log -1`. Les commits faits après `bbe69ac` **ne sont pas sur GitHub**.
+- **Pour reprendre ailleurs** : récupérer `COCKPIT_SCHOOL_COMPLEMENT_01012027.bundle`, puis, dans un clone à jour : `git fetch COCKPIT_SCHOOL_COMPLEMENT_01012027.bundle pro/fondations-pedagogie:reprise-01012027`. Ne pas repartir de `bbe69ac` seul : il manque tout le travail du 31/12 et du 01/01.
+- **État Git** : arbre propre, aucune divergence (GitHub n'a rien de plus).
+- **Environnement** : session distante, ACTIF. Autres comptes : À VÉRIFIER. REINIT. : date non connue.
+
+### Fonctionnalités réalisées (01/01)
+1. Version du 31/12 reconstruite ; en-tête PC et téléphone ; wronskien ; corrections protégées ; visages validés ; hôtesses et stewards (détails plus bas).
+2. Drapeaux du téléphone à la verticale, refermés seuls après 5 s sans choix (16:59).
+3. **Checklist (17:59)**, `legacy-ext/checklist.ts` : toucher une ligne fait l'action. « Moi-même » montre la commande et réduit la liste en bandeau ; elle se coche seule. Seule la croix ferme. Claire en thème clair. En vol libre, une étape qui déplacerait l'avion au sol est refusée en l'air.
+4. **« PLANE SIMULATOR » sous COCKPIT SCHOOL** sur téléphone (18:00) ; **écusson rond**, fond de la couleur du thème (18:04).
+5. **Rafale dans toutes les listes (18:02)** : `data/aircraft.json` (10 appareils), `data/missions.json` (8 vols), page Appareils, page Vols, atelier des angles. Cause : ces fichiers venaient du moteur d'origine, qui ne connaît pas le Rafale. `tools/extract_data.py` le garde désormais.
+6. **Chargement du simulateur clair en thème clair (18:03)**, `legacy-ext/direct.ts`.
+7. **« Contexte graphique perdu » (18:03)**, `legacy-ext/contexte.ts` : le vol se met en pause, l'image revient seule en définition un peu réduite, le vol reprend. Après 8 s sans retour : bouton « Recharger ». La mémoire d'un vol quitté est rendue aussitôt.
+
+### Tests exécutés ce soir
+- Construction et types : réussis. Scanner du code : 173 modules couverts.
+- `e2e_entete.py` 201/201 ; `parity_flight.py` 22/22 ; `securite.mjs` 3801/3801 ; `organisation.mjs` 39/39.
+- Contrôle court, Cessna 172, vol libre, format téléphone : ligne touchée = faite, liste ouverte ; « Moi-même » puis case cochée seule ; perte d'image provoquée, retour en 6 à 8 s, vol repris ; 8 vols Rafale affichés ; aucune erreur JavaScript.
+
+### Non testé, à ne pas annoncer comme validé
+- Checklist en parcours guidé, sur ordinateur et sur les neuf autres appareils ; anciens essais (`e2e_commandes_cours.py`, `e2e_mobile.py`, `e2e_tour.py`, `test_cours_vol.py`, `e2e_attente.py`) à relancer.
+- Chargement clair : code en place, pas encore vu en image.
+- Perte d'image : simulée, pas vérifiée sur le téléphone de l'auteur. La cause exacte sur son appareil n'est pas prouvée (vol mesuré ici : environ 92 Mo de textures et de formes).
+- PHPUnit (test passé à 10 appareils) et migration `Version20270101150000` : en CI, après l'envoi.
+- `e2e_accueil.py` a320 : un échec connu, « en vol, porte fermée » (`S.onGround` redevient vrai), cause à trouver.
+
+### Résultats CI
+Sur `bbe69ac` : CI et Sécurité réussies (branche et Pull Request). Rien n'a tourné sur les commits locaux.
+
+### Travaux restants, dans l'ordre
+1. Essai permanent `tests/e2e_checklist.py` : Cessna libre, A320 guidé, téléphone et ordinateur ; puis les anciens essais ci-dessus.
+2. Téléphone, capture de 18:03 : le bouton ☑ couvre la fiche du vol, et le message « Sillage » passe par-dessus elle et par-dessus le panneau ouvert (`mobile.ts`, `ecole.ts`).
+3. Checklist : « ouvrir l'étape » ne mène à rien en vol libre (`equipage.ts`).
+4. Traduire les nouveaux textes (Faire, Moi-même, Toute la liste, messages de l'image perdue).
+5. Commandant et copilote d'après les photos à venir.
+6. Lots 5 à 11 de la directive du jour : « Difficultés rencontrées », mains et collisions, comportements, longs vols, preuves visuelles, autres aéronefs.
+7. Traductions complètes, Concorde, U-2, référencement, comptes, maintenance. Blender seulement au signal `GO_BLENDER_IMPLEMENTATIONS`.
+
+### Blocages
+Envoi sur GitHub : dépôt public, accord de l'auteur attendu.
+
+### Décisions attendues
+Accord d'envoi, ou dépôt rendu privé ; photos du commandant et du copilote, avec l'accord de l'ami ; visages d'enfants ; place de Démo et d'Inscription ; correction après le STOP ; durée des exercices ★ ; L'Équipe ; règles de publication des difficultés ; règle « Expressions faciales : développement arrêté ».
+
+### Prochaine action concrète
+Écrire `tests/e2e_checklist.py`, le passer en parcours guidé sur l'A320, puis corriger la superposition du bouton ☑ et de la fiche du vol.
+
+### JP et JPGLOB
+JP des demandes de 17:59 à 18:04 : 75 % [ESTIMÉ] (écrites et vues sur un appareil ; généralisation non testée). JP de la directive du jour : environ 45 % [ESTIMÉ].
+JPGLOB : non recompté. Dernier chiffre écrit : 68 % [ESTIMÉ], le 29/12 ; ne pas le reprendre sans nouveau décompte.
+
+---
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR (PRO). **Dépôt** : JD-Dimitri/cockpit-school. **Branche** : `pro/fondations-pedagogie`. Aucune fusion dans main, aucun déploiement.
 - **Dernier commit** : voir `git log -1` (ce bilan). Commits de la soirée : 9bbc84e, f49dbe3, 2b30f1a, 568ebf1, 7a08dac, 8417643. **CI** : à vérifier dans GitHub Actions (l'API GitHub n'était pas accessible depuis l'environnement de travail).
@@ -6,7 +64,7 @@
 - **Demande** : lot correctif n°02 (`docs/pro/directives-20122026/08_LOT_CORRECTIF_02.md`, `08b_COMPLEMENT_3D_STRUCTURE.md`). Registre : `docs/pro/OBS_REGISTRE.md`.
 - **Version autonome remise** : COCKPIT_SCHOOL_PRO_20122026_v4.html (construite sur f49dbe3). La v3 de l'auteur était plus ancienne que le dépôt (5 modules en moins) : rien n'a été repris d'elle.
 
-## REPRISE DU 01/01/2027 (à lire en premier)
+## REPRISE DU 01/01/2027 (journée, détails)
 
 Branche locale `recuperation/version-31122026`, issue de `pro/fondations-pedagogie` (`bbe69ac`, sur GitHub). **Pas encore poussée** : le dépôt est public, l'auteur doit donner son accord.
 
@@ -17,7 +75,7 @@ Branche locale `recuperation/version-31122026`, issue de `pro/fondations-pedagog
 ### Fait
 - **En-tête** : logo avec un A320 (`components/Logo.tsx`), ENTRÉE, L'ÉQUIPE, COURS, SIMULATEUR, CONTACT, CONNEXION, puis thème, haut-parleur, drapeau. Démo et inscription sont en pied de page.
 - **Haut-parleur** (`components/SonToggle.tsx`) : un seul état pour le site, coupé à chaque arrivée, jamais mémorisé. Rouge barré, puis vert. La vidéo et le bruit du thème le suivent ; le simulateur garde ses réglages.
-- **Drapeaux** : une ligne horizontale.
+- **Drapeaux** : en ligne sur PC, à la verticale sur téléphone.
 - **Wronskien** (`pages/Wronskien.tsx`, `cours/chapitres/`) : six parties, laboratoire, huit exercices. Modèle pour les autres chapitres, à valider par l'auteur avant de généraliser.
 - **Corrections protégées** : réponses, indices et corrections dans `backend/content/exercices/` ; l'heure est celle du serveur (`Learning/ParcoursExercice.php`, `Controller/ExerciseController.php`, table `exercise_attempt`). Durées et règles réglables dans `regles.json`. **Tant que le dépôt est public, ces fichiers sont lisibles sur GitHub.**
 - **Visages** : sourcils peints, contour des yeux sans cerne, lèvres naturelles, barbe rasée adoucie, peaux foncées plus lisibles (`visages.ts`, `humains.ts`).

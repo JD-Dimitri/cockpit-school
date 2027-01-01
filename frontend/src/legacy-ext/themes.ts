@@ -97,6 +97,7 @@ css.textContent = [
 'body.th-clair #abub .ah{background:linear-gradient(90deg,#fff1ef,#f6f8fa)}body.th-clair #abub .at b,body.th-clair #abub .clk,body.th-clair #abub .crumb b{color:#13202b}body.th-clair #abub .at span{color:#0a5c8a}body.th-clair #abub .clk small,body.th-clair #abub .crumb{color:#4d5d6b}',
 'body.th-clair #abub .now{background:#fff4dc;color:#13202b}body.th-clair #abub .why{background:#e9f3f9;color:#13202b}body.th-clair #abub .row3 div{background:#f4f7f9;border-color:#cdd5dd;color:#13202b}body.th-clair #abub .bar{background:#d5dce3}',
 'body.th-clair #abub li.ok{color:#17663a}body.th-clair #abub li.cur{color:#8a4b00}body.th-clair #abub .subs li.cur{background:#ffecea;color:#13202b}body.th-clair #abub .subs li em{color:#8e1a14}',
+'body.th-clair #ps-aero,body.th-clair #ps-regl{color:#13202b}',
 'body.th-clair ::selection{background:rgba(200,38,31,.25);color:#000}',
 'body.th-clair [data-thbg]{background:linear-gradient(180deg,#ffffff,#f0f3f6)!important;border-color:#cdd5dd!important;box-shadow:0 2px 8px rgba(20,40,60,.1)!important}',
 'body.th-clair #ps-start{background:radial-gradient(ellipse at 50% 30%,#ffffff,#e3e9ef 70%)!important}body.th-clair #ps-start .w,body.th-clair #ps-start .w *{color:#13202b!important}body.th-clair #ps-start .w h1 b{color:#c8261f!important}body.th-clair #ps-start button{background:linear-gradient(180deg,#e0453b,#c8261f)!important;color:#fff!important;border-color:#8e1a14!important}',
