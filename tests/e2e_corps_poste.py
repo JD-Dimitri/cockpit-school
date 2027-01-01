@@ -17,7 +17,7 @@ with sync_playwright() as p:
                 if f and f.evaluate("()=>document.getElementById('menu').hidden&&GD.on&&!!window.__PS_PIL__&&!!window.__PS_HUMAN__&&!!window.__PS_PLACE__"): break
             except Exception: pass
         E = f.evaluate; E("()=>__PS_HUMAN__.load()"); f.wait_for_function("()=>__PS_HUMAN__.ready()")
-        E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; if(window.__PS_PREP__) __PS_PREP__.open=false; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+(A.kind==='rw'||ACK==='c172'?500:3000); S.V=A.kind==='rw'||ACK==='c172'?52:150; S.eng[0]=S.eng[1]=true; setView('ck'); window.__iv=setInterval(()=>{AP.on=false;S.ph=0;S.th=.03;S.alt=Math.max(S.alt,elevAt(S.lat,S.lon)+300)},50); paused=false; }")
+        E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; if(window.__PS_PREP__) __PS_PREP__.open=false; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+(A.kind==='rw'||ACK==='c172'?500:3000); S.V=A.kind==='rw'||ACK==='c172'?52:150; S.eng[0]=S.eng[1]=true; setView('ck'); window.__iv=setInterval(()=>{S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?52:150;AP.on=false;S.ph=0;S.th=.03;S.alt=Math.max(S.alt,elevAt(S.lat,S.lon)+300)},50); paused=false; }")
         f.wait_for_function("()=>__PS_POSTE_CREW__.art&&__PS_POSTE_CREW__.art.cap&&__PS_POSTE_CREW__.art.cap.prise"); g.wait_for_timeout(2500)
         # seule exception, dans les vues du poste : la personne à l'intérieur de laquelle l'œil se trouve (dansCorps)
         # à chaque dessin d'un corps, on note qu'il a été dessiné et où est sa main par rapport à la commande
@@ -27,6 +27,7 @@ with sync_playwright() as p:
             E("r=>{ __PS_PLACE__.choisir(r,true); }", role); g.wait_for_timeout(1500); E("__EC={}")
             for y, q in ((0, -.2), (.9, -.7), (-.9, -.7), (0, -1.1), (1.6, -.4), (-1.6, -.4)):
                 E("([y,q])=>{ __VU={}; clearInterval(window.__R); window.__R=setInterval(()=>{LK.ty=LK.yaw=y;LK.tp=LK.pitch=q},40) }", [y, q]); g.wait_for_timeout(1300); v = E("__VU"); ok(all(v.get(r) for r in roles), f'{ac}, place {role}, regard ({y} ; {q}) : tous les corps sont dessinés', v)
+            vol = E("()=>[!S.onGround,S.V>40,AP.on,__PS_PIL__.mode]"); ok(vol[:3] == [True, True, False], f'{ac}, place {role} : l\'appareil est bien en vol, pilote automatique coupé', vol)   # 01/01/2027 : au sol, mains libres, la mesure restait vide
             e = E("__EC"); ok(e and max(e.values()) < 0.035, f'{ac}, place {role} : les mains fermées tiennent leur commande {e}', E("[__PS_PLACE__.ecart,__PS_PLACE__.recul,__PS_PLACE__.err]"))
         if E("()=>{const k=(window.__PS_POSTES7__||{})[ACK];return !!(k&&k.voir)}"):
             for n in range(9):

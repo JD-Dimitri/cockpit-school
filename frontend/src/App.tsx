@@ -1,4 +1,6 @@
 import { ThemeToggle } from './components/ThemeToggle';
+import { SonToggle } from './components/SonToggle';
+import { Logo } from './components/Logo';
 import { DesignToggle } from './components/DesignToggle';
 import './prefs';
 import { useEffect, useState, type JSX } from 'react';
@@ -27,7 +29,12 @@ const Parcours = paresse(() => import('./pages/Parcours'), 'Parcours');
 const Admin = paresse(() => import('./pages/Admin'), 'Admin');
 const Demo = paresse(() => import('./pages/Demo'), 'Demo');
 const Credits = paresse(() => import('./pages/Credits'), 'Credits');
+const Equipe = paresse(() => import('./pages/Equipe'), 'Equipe');
 const Profil = paresse(() => import('./pages/Profil'), 'Profil');
+
+/** Menu (auteur, 01/01/2027) : LOGO · ENTRÉE · L'ÉQUIPE · COURS · SIMULATEUR · CONTACT · CONNEXION · thème. Le même pour tous : sans compte, COURS et SIMULATEUR mènent à la connexion, puis à la page voulue.
+ *  Démo et Inscription : pied de page, accueil et page Connexion, en attendant la décision de l'auteur. ADMIN : pied de page. */
+const MENU: [string, string, string?][] = [['', '#/', 'Entrée'], ['equipe', '#/equipe', "L'Équipe"], ['cours', '#/cours'], ['simulateur', '#/simulateur/presentation'], ['contact', '#/contact', 'Contact']];
 
 const ROUTES = [
   // Menu (demande de l'auteur, 22/12/2026 21:45) : ENTRÉE · COURS · SIMULATEUR · CONTACT · CONNEXION ; ADMIN en pied de page.
@@ -39,11 +46,12 @@ const ROUTES = [
 
 /** Pages ouvertes sans compte (F41) : accueil public et pages du compte. Tout le reste demande une connexion. */
 // 'demo' : démonstration publique sans compte (GO_PUBLIC_DEMO, 23/12/2026) — seules ses propres vues y sont ouvertes
-const PUBLIC = new Set(['', 'demo', 'contact', 'credits', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
+const PUBLIC = new Set(['', 'demo', 'equipe', 'contact', 'credits', 'connexion', 'inscription', 'mot-de-passe-oublie', 'reinitialiser']);
 
 /** Pages hors menu principal. */
 const HIDDEN: Record<string, (p: string[]) => JSX.Element> = {
   connexion: () => <Login />,
+  equipe: () => <Equipe />,
   inscription: () => <Register />,
   'mot-de-passe-oublie': () => <Forgot />,
   reinitialiser: (p) => <Reset token={p[0]} />,
@@ -140,39 +148,25 @@ export function App() {
       <header className={navOpen ? 'top menu-ouvert' : 'top'}>
         {head !== '' && <BackButton />}
         <a className="brand" href="#/">
-          <span className="mark" aria-hidden="true">✈</span>
+          <Logo />
           <span className="brand-name">COCKPIT <em>SCHOOL</em></span>
           {/* sous-titre affiché par le thème 2 seulement */}
           <span className="brand-sub" aria-hidden="true">PLANE SIMULATOR</span>
         </a>
-        {/* interrupteur de thème (auteur, 22/12/2026) : sur PC à gauche du menu ; sur téléphone dans le panneau du menu, « ☰ » à gauche, le nom au centre sur deux lignes, le drapeau à droite */}
-        <ThemeToggle />
-        <DesignToggle />
         <button type="button" className="nav-burger" aria-expanded={navOpen} aria-controls="nav-main" onClick={() => setNavOpen(!navOpen)}>{navOpen ? '✕' : '☰'} Menu</button>
         <nav id="nav-main" className={navOpen ? 'open' : ''} aria-label={t('nav.aria')} onClick={() => setNavOpen(false)}>
-          {/* téléphone (auteur, 22/12/2026 22:13) : l'interrupteur de thème est dans le panneau du menu */}
+          {/* téléphone (auteur, 22/12/2026 22:13) : thème et design sont dans le panneau du menu ; le haut-parleur reste visible dans l'en-tête */}
           <ThemeToggle className="ui-in-nav" />
           <DesignToggle className="ui-in-nav" />
-          {user
-            ? ROUTES.map((x) => (
-                <a key={x.path} href={'#/' + x.path + (x.path === 'simulateur' ? '/presentation' : '')} aria-current={x.path === route.path && !hidden ? 'page' : undefined}>
-                  {x.path === 'simulateur' ? t('nav.simulateur') : x.path === 'cours' ? t('nav.cours') : x.label}
-                </a>
-              ))
-            : user === null && demoBuild ? (
-                <a href="#/demo" aria-current="page">Démo</a>
-              ) : user === null && (
-                <>
-                  <a href="#/" aria-current={head === '' ? 'page' : undefined}>Entrée</a>
-                  <a href="#/demo" aria-current={head === 'demo' ? 'page' : undefined}>Démo</a>
-                  <a href="#/contact" aria-current={head === 'contact' ? 'page' : undefined}>Contact</a>
-                  <a href="#/inscription" aria-current={head === 'inscription' ? 'page' : undefined}>{t('nav.signup')}</a>
-                </>
-              )}
+          {demoBuild ? <a href="#/demo" aria-current="page">Démo</a> : MENU.map(([p, h, n]) => (
+            <a key={p} href={h} aria-current={p === head ? 'page' : undefined}>{n ?? t(('nav.' + p) as 'nav.cours')}</a>
+          ))}
           {!demoBuild && <a className="acct" href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>
             {user ? '● ' + (user.demo ? t('demo.user') : user.name || user.email) : t('nav.login')}
           </a>}
         </nav>
+        {/* outils à droite (auteur, 01/01/2027) : thème, design, haut-parleur, puis le drapeau (LangToggle, position fixe) */}
+        <div className="top-outils"><ThemeToggle /><DesignToggle /><SonToggle /></div>
       </header>
       {/* téléphone (auteur, 26/12/2026 18:05) : la page est floue tant que le panneau du menu est ouvert ; la toucher le ferme */}
       {navOpen && <div className="nav-voile" aria-hidden="true" onClick={() => setNavOpen(false)} />}
@@ -194,6 +188,7 @@ export function App() {
             {user && PIED.map(([h, n]) => <a key={h} href={h}>{n}</a>)}
             {user && <button type="button" onClick={() => setCalc(true)}>Calculatrice et formules</button>}
             <SiglesDeLaPage />
+            {user === null && !demoBuild && <><a href="#/demo">Démo</a><a href="#/inscription">{t('nav.signup')}</a></>}
             <a href="#/profil">Mon profil pilote</a>
             <a href="#/cours/sources">Sources</a>
             <a href="#/credits">Crédits et licences</a>

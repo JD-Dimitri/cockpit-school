@@ -246,8 +246,8 @@
    "titre": "La balise vidéo",
    "fichier": "frontend/src/components/IntroVideo.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 30,
-   "a": 30,
+   "de": 32,
+   "a": 32,
    "fonction": "IntroVideo",
    "role": "Le HTML dit quelle vidéo afficher et quelle image montrer avant.",
    "partiel": false,
@@ -257,8 +257,8 @@
    "titre": "Lancer la vidéo à l'arrivée",
    "fichier": "frontend/src/components/IntroVideo.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 21,
-   "a": 25,
+   "de": 22,
+   "a": 26,
    "fonction": "IntroVideo",
    "role": "useEffect s'exécute une fois la page affichée, puis à chaque changement de langue. Si l'appareil demande moins de mouvement, on ne lance rien.",
    "partiel": true,
@@ -268,8 +268,8 @@
    "titre": "Une vidéo par langue",
    "fichier": "frontend/src/components/IntroVideo.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 18,
-   "a": 18,
+   "de": 19,
+   "a": 19,
    "fonction": "IntroVideo",
    "role": "La langue choisit la vidéo. Langue sans vidéo : on prend la version française.",
    "partiel": false,
@@ -286,6 +286,28 @@
    "partiel": false,
    "code": "import D from '../credits.json';"
   },
+  "eq_page": {
+   "titre": "La page de l'équipe",
+   "fichier": "frontend/src/pages/Equipe.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 7,
+   "a": 8,
+   "fonction": "Equipe",
+   "role": "Le projet d'abord, puis ceux qui le font.",
+   "partiel": false,
+   "code": "<h1>L'Équipe</h1>\n      <p className=\"lead\">Cockpit School aide à comprendre comment vole vraiment un avion, du dossier de vol préparé au sol jusqu'au parking d'arrivée.</p>"
+  },
+  "eq_liste": {
+   "titre": "Un bloc par membre",
+   "fichier": "frontend/src/pages/Equipe.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 17,
+   "a": 18,
+   "fonction": "Equipe",
+   "role": "Tant que la liste est vide, la page le dit simplement.",
+   "partiel": false,
+   "code": "{MEMBRES.length ? MEMBRES.map((m) => <article key={m.nom}><h3>{m.nom}</h3><p><b>{m.role}</b></p><p>{m.texte}</p></article>)\n        : <p>La présentation de l'équipe arrive bientôt.</p>}"
+  },
   "cr_liste": {
    "titre": "Une fiche par ressource",
    "fichier": "frontend/src/pages/Credits.tsx",
@@ -301,8 +323,8 @@
    "titre": "Ouvrir la page",
    "fichier": "frontend/src/App.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 29,
-   "a": 29,
+   "de": 31,
+   "a": 31,
    "fonction": "App",
    "role": "La page n'est téléchargée que lorsqu'on l'ouvre.",
    "partiel": false,
@@ -4024,6 +4046,58 @@
      "bloc": "cr_liste",
      "quoi": "les fiches",
      "texte": "Un test refuse toute ressource qui manquerait dans ce registre.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "equipe",
+   "famille": "page",
+   "titre": "L'Équipe",
+   "zones": {
+    "F": "Frontend",
+    "B": "Backend",
+    "D": "Fichiers de données"
+   },
+   "ecran": "texte",
+   "avant": "Menu « L'Équipe »",
+   "apres": "Le projet, puis ses membres",
+   "adresses": [
+    "equipe"
+   ],
+   "modules": [],
+   "intro": "Dire qui fait le projet, sans inventer personne.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "eq_page",
+     "quoi": "un clic sur « L'Équipe »",
+     "texte": "La page est publique : aucun compte n'est demandé.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "D",
+     "bloc": "eq_liste",
+     "quoi": "la liste des membres",
+     "texte": "La liste est écrite dans le fichier de la page.",
+     "preuve": null
+    },
+    {
+     "de": "D",
+     "vers": "F",
+     "bloc": "eq_liste",
+     "quoi": "les membres, ou rien",
+     "texte": "Une liste vide donne une phrase d'attente.",
+     "preuve": null
+    },
+    {
+     "de": "F",
+     "vers": "E",
+     "bloc": "eq_page",
+     "quoi": "la page",
+     "texte": "Le lien Contact termine la page.",
      "preuve": null
     }
    ]

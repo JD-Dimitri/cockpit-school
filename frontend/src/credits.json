@@ -455,7 +455,7 @@
    "licence": "Création du projet",
    "lien": "",
    "usage": "Écrans des passagers",
-   "commercial": "oui",
+   "commercial": "ok",
    "condition": "Vues du simulateur lui-même, aucun droit de tiers.",
    "ref": [
     "frontend/assets/films/"

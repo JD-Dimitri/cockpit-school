@@ -28,7 +28,7 @@ with sync_playwright() as p:
         pg.goto(URL + '#/parcours'); pg.wait_for_selector('.pcard')
         check('autonome : bandeau « démonstration hors ligne »', 'démonstration hors ligne' in pg.inner_text('.demo'))
         # menu du 22/12/2026 (décision de l'auteur, 21:45) : Entrée, Cours, Simulateur, Contact, compte
-        check('autonome : menu complet', pg.locator('header nav a').count() == 5)
+        check('autonome : menu complet', pg.locator('header nav a').count() == 6)
         b.close()
     else:
         for W, H, tag in ((1280, 800, 'pc'), (390, 844, 'tel')):
@@ -45,7 +45,8 @@ with sync_playwright() as p:
             nav = [a.strip() for a in pg.locator('header nav a').all_text_contents()]
             # 22/12/2026 (auteur, 21:45) : l'Entrée (introduction) et Contact (suggestions) sont ouverts sans compte
             # 23/12/2026 (GO_PUBLIC_DEMO) : lien « Démo » ajouté au menu public — démonstration ouverte sans compte
-            check(f'[{tag}] hors connexion : menu réduit à Entrée, Démo, Contact, « Créer un compte » et « Connexion »', nav == ['Entrée', 'Démo', 'Contact', 'Créer un compte', 'Connexion'], str(nav))
+            check(f'[{tag}] hors connexion : menu de l\'auteur (01/01/2027), dans l\'ordre', nav == ['Entrée', "L'Équipe", 'Cours', 'Simulateur', 'Contact', 'Connexion'], str(nav))
+            check(f'[{tag}] hors connexion : Démo et inscription gardées en pied de page', pg.locator('.foot a[href="#/demo"]').count() == 1 and pg.locator('.foot a[href="#/inscription"]').count() == 1)
             pg.screenshot(path=str(OUT / f'pro_accueil_public_{tag}.png'), full_page=True)
             for r in RESERVE:
                 pg.goto(URL + '#/' + r); pg.wait_for_url('**#/connexion', timeout=5000)
@@ -62,7 +63,7 @@ with sync_playwright() as p:
             check(f'[{tag}] connexion → retour à la page demandée (cours p1)', "L'avion et ses parties" in pg.inner_text('main'))
             nav = [a.strip() for a in pg.locator('header nav a').all_text_contents()]
             # 22/12/2026 (auteur, 21:45) : ENTRÉE · COURS · SIMULATEUR · CONTACT · compte
-            check(f'[{tag}] connecté : menu complet et nom de l\'élève', nav[:4] == ['Entrée', 'Cours', 'Simulateur', 'Contact'] and len(nav) == 5 and nav[-1].endswith('Élève test'), str(nav))
+            check(f'[{tag}] connecté : menu complet et nom de l\'élève', nav[:5] == ['Entrée', "L'Équipe", 'Cours', 'Simulateur', 'Contact'] and len(nav) == 6 and nav[-1].endswith('Élève test'), str(nav))
             n_moteur = len([u for u in reqs if u.endswith('/api/moteur')])
             pg.goto(URL + '#/simulateur'); pg.wait_for_selector('.sim iframe')
             pg.wait_for_timeout(500)

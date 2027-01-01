@@ -17,6 +17,8 @@ BLOCS = {
  'v_play': ("Lancer la vidéo à l'arrivée", K + 'IntroVideo.tsx', '  useEffect(() => {\n    const e = v.current;', '}, [src]);', 'IntroVideo', "useEffect s'exécute une fois la page affichée, puis à chaque changement de langue. Si l'appareil demande moins de mouvement, on ne lance rien."),
  'v_src': ("Une vidéo par langue", K + 'IntroVideo.tsx', 'const [src, poster] =', 'VIDEOS.fr;', 'IntroVideo', "La langue choisit la vidéo. Langue sans vidéo : on prend la version française."),
  'cr_import': ("Lire le registre des licences", P + 'Credits.tsx', "import D from", ';', 'module Credits.tsx', "Un seul fichier JSON sert à la page, au document et au test."),
+ 'eq_page': ("La page de l'équipe", P + 'Equipe.tsx', "<h1>L'Équipe</h1>", '</p>', 'Equipe', "Le projet d'abord, puis ceux qui le font."),
+ 'eq_liste': ("Un bloc par membre", P + 'Equipe.tsx', "{MEMBRES.length ?", '</p>}', 'Equipe', "Tant que la liste est vide, la page le dit simplement."),
  'cr_liste': ("Une fiche par ressource", P + 'Credits.tsx', "{D.ressources.filter((r) => r.cat === k)", '</h3>', 'Credits', "filter() garde les ressources de la rubrique, map() en fait des fiches."),
  'cr_route': ("Ouvrir la page", 'frontend/src/App.tsx', "const Credits = paresse(", ');', 'App', "La page n'est téléchargée que lorsqu'on l'ouvre."),
  # --- réglementation, sources, métiers, club
@@ -404,6 +406,12 @@ TRAJETS = [
   (E, D, 'cr_import', 'le registre demandé', "Toutes les ressources sont dans un seul fichier.", None),
   (D, F, 'cr_liste', 'la liste des ressources', "La liste est triée par rubrique.", None),
   (F, E, 'cr_liste', 'les fiches', "Un test refuse toute ressource qui manquerait dans ce registre.", None)]),
+ ('equipe', 'page', "L'Équipe", FIC, 'texte', "Menu « L'Équipe »", 'Le projet, puis ses membres', ['equipe'], [],
+  "Dire qui fait le projet, sans inventer personne.", [
+  ('P', E, 'eq_page', "un clic sur « L'Équipe »", "La page est publique : aucun compte n'est demandé.", None),
+  (E, D, 'eq_liste', 'la liste des membres', "La liste est écrite dans le fichier de la page.", None),
+  (D, F, 'eq_liste', 'les membres, ou rien', "Une liste vide donne une phrase d'attente.", None),
+  (F, E, 'eq_page', 'la page', "Le lien Contact termine la page.", None)]),
  ('reglementation', 'page', 'Réglementation et compléments PPL et ATPL', {'F': 'Frontend', 'B': 'Calcul', 'D': "Mémoire de l'appareil"}, 'texte', 'Un chapitre', 'La règle, une question, la source officielle', ['cours/reglementation', 'cours/complements'], [],
   'Chaque règle est une petite carte : un texte, parfois un tableau, une question et la page officielle.', [
   ('P', 'E', 'rg_bloc', 'le chapitre choisi', "Les cartes du chapitre s'affichent à la suite.", None),

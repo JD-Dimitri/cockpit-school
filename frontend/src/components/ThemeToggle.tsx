@@ -5,7 +5,6 @@
 // En revenant au sombre, le simulateur reprend le thème sombre choisi avant (luxe, pilote gradé ou militaire).
 import { useEffect, useState } from 'react';
 import { encre, toucher } from './encre';
-import { reglerSonTheme, sonTheme } from './reacteur';
 
 export type Ui = 'sombre' | 'clair';
 const KEY = 'cs-ui', PREV = 'cs-ui-sim-prev';
@@ -27,19 +26,17 @@ export function applyUi(u: Ui) {
 }
 
 export function ThemeToggle({ className = '' }: { className?: string }) {
-  const [ui, setUi] = useState<Ui>(getUi), [son, setSon] = useState(sonTheme);
+  const [ui, setUi] = useState<Ui>(getUi);
   // deux interrupteurs possibles (en-tête sur PC, panneau du menu sur téléphone) : ils restent d'accord
   useEffect(() => { const on = (e: Event) => setUi((e as CustomEvent<Ui>).detail); addEventListener('cs-ui', on); return () => removeEventListener('cs-ui', on); }, []);
   useEffect(() => { applyUi(ui); try { localStorage.setItem(KEY, ui); } catch { /* mémoire seulement */ } dispatchEvent(new CustomEvent('cs-ui', { detail: ui })); }, [ui]);
   const clair = ui === 'clair';
-  return (<>
+  return (
     <button type="button" className={'ui-toggle' + (clair ? ' on' : '') + (className ? ' ' + className : '')} role="switch" aria-checked={clair}
       aria-label={clair ? 'Thème clair (passer au thème sombre)' : 'Thème sombre (passer au thème clair)'}
       title={clair ? 'Thème clair : toucher pour le thème sombre' : 'Thème sombre : toucher pour le thème clair'}
       {...toucher(() => { const u: Ui = clair ? 'sombre' : 'clair'; encre(u === 'clair' ? 'right' : 'left', () => { applyUi(u); setUi(u); }, u === 'clair'); })}>
       <span className="ui-ic" aria-hidden="true">☾</span><span className="ui-track" aria-hidden="true"><span className="ui-knob" /></span><span className="ui-ic" aria-hidden="true">☀</span>
     </button>
-    {/* 28/12/2026 : bruit de l'air chaud, au passage du sombre au clair */}
-    <button type="button" className={'ui-son' + (className ? ' ' + className : '')} aria-pressed={son} aria-label="Bruit du changement de thème" title={son ? 'Bruit de l\'air chaud : activé. Toucher pour le couper' : 'Bruit de l\'air chaud : coupé. Toucher pour l\'activer'} onClick={(e) => { e.stopPropagation(); reglerSonTheme(!son); setSon(!son); }}>{son ? '🔊' : '🔇'}</button>
-  </>);
+  );
 }

@@ -35,6 +35,7 @@
 | Wikidata | Contributeurs Wikidata | CC0 1.0 | **permis** | Aucune. |
 | Lessons Learned from Civil Aviation Accidents | FAA (États-Unis) | Domaine public | **permis** | Citer la FAA. Synthèses rédigées pour le projet. |
 | Météo réelle (METAR, TAF) | NOAA, Aviation Weather Center | Domaine public | **permis** | Citer la NOAA. |
+| Films des écrans de cabine | COCKPIT SCHOOL | Création du projet | **permis** | Vues du simulateur lui-même, aucun droit de tiers. |
 | Nuages, salle de préparation, images des postes, schémas, drapeaux | COCKPIT SCHOOL | Créations du projet | **permis** | Les drapeaux suivent les textes officiels de chaque pays ; ce ne sont pas des fichiers copiés. |
 | three.js r128 (avec GLTFLoader, SkeletonUtils) | Auteurs de three.js | MIT | **permis** | Garder le texte de la licence. |
 | React | Meta et contributeurs | MIT | **permis** | Garder le texte de la licence. |

@@ -38,7 +38,4 @@ const lancer = (f: (c: AudioContext) => GainNode, d: number) => { try { taire();
 export const jouerPassage = (d: number) => lancer((c) => passage(c, c.destination, c.currentTime + 0.02, d), d);
 export const jouerDemo = () => lancer((c) => demo(c, c.destination, c.currentTime + 0.05), DUREE_DEMO);
 export const enCours = () => !!(ctx && courant && ctx.currentTime < courant.fin);
-/* réglage gardé sur l'appareil : bruit de l'air chaud */
-const CLE = 'cs-son-theme';
-export const sonTheme = () => { try { return localStorage.getItem(CLE) !== '0'; } catch { return true; } };
-export const reglerSonTheme = (o: boolean) => { try { localStorage.setItem(CLE, o ? '1' : '0'); } catch { /* mémoire seulement */ } if (!o) taire(); };
+/* le son du site est commandé par un seul bouton : SonToggle.tsx */

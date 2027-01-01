@@ -1154,9 +1154,7 @@ html[data-design='hud'] :is(.pv, .pc-a) h1 { padding-bottom: 8px; border-bottom:
 .fa-btn { display: inline-block; padding: 11px 18px; border: 2px solid; text-decoration: none; font-weight: 700; } .fa-btn:hover { background: var(--enc); color: var(--pap) !important; } .fa-note { font-size: 16.5px; } .fa-pager { display: flex; justify-content: space-between; gap: 20px; border-top: 5px double; margin-top: 34px; padding-top: 14px; } .fa-pager a { padding: 8px 0; min-height: 44px; box-sizing: border-box; } .fa-pager a:last-child { text-align: right; } .fa .fi-ech select { background: #fbf3dc; color: var(--enc); border: 1px solid; } .fa :focus-visible { outline: 3px solid var(--rou); outline-offset: 3px; }
 .fa-porte { position: relative; display: grid; gap: 4px; margin: 34px 0; padding: 26px 30px; text-decoration: none; color: #2e1e10; background: linear-gradient(100deg, #f3e8cd, #ddc897); border: 1px solid #6b4c2a; outline: 4px double #6b4c2a; outline-offset: -11px; font: 18.5px/1.4 'Old Standard TT', serif; } .fa-porte b { font: 400 clamp(27px, 4.4vw, 44px)/1.08 'Abril Fatface', serif; } .fa-porte small { font-style: italic; font-size: 18px; color: #8f2414; } .fa-porte span { max-width: 31em; } .fa-porte i { position: absolute; right: 34px; bottom: 24px; width: min(31%, 330px); }
 @media (max-width: 760px) { .fa-cols { grid-template-columns: 1fr; } .fa-tete { display: block; } .fa-pl { padding: 12px 12px; } .fa-pl .fi-vues { --w: min(100vw - 84px, 640px); } .fa-porte i { position: static; width: 78%; margin-top: 10px; } }
-.ui-son { flex: none; width: 40px; height: 40px; padding: 0; margin-inline-start: 4px; border: 0; background: none; font-size: 17px; cursor: pointer; border-radius: 8px; } .ui-son:focus-visible { outline: 3px solid var(--acc); } .ui-son[aria-pressed='false'] { opacity: .75; }
 .fi-son ol { list-style: none; padding: 0; margin: 14px 0; display: flex; flex-wrap: wrap; gap: 8px 26px; } .fi-son li { padding: 4px 0; border-bottom: 3px solid transparent; color: var(--mute); } .fi-son li.ici { color: var(--text); font-weight: 700; border-bottom-color: var(--acc); }
-@media (max-width: 760px) { .top > .ui-son { display: none; } .top nav .ui-son.ui-in-nav { display: block; position: absolute; top: 12px; inset-inline-end: 14px; margin: 0; width: 44px; height: 44px; } }
 @media (max-width: 760px) { .top nav.open > a { max-width: 100%; white-space: normal; text-align: center; } }   /* 28/12/2026 : boutons coupés à droite du panneau quand un nom est long */
 
 /* Métiers, réglementation, club, sources, catégories du glossaire (récupéré le 01/01/2027 depuis la version autonome du 31/12/2026) */
@@ -1247,3 +1245,27 @@ html[data-design='hud'] :is(.pv, .pc-a) h1 { padding-bottom: 8px; border-bottom:
 .pc-ge button{font:600 15px Inter,sans-serif;min-height:40px;padding:6px 12px;border:1px solid var(--p-trait);border-radius:8px;background:var(--p-bg);color:var(--p-tx);cursor:pointer}
 .pc-ge button[aria-pressed=true]{background:var(--p-tx);color:var(--p-bg)}
 .pc-av1{font-weight:400;color:var(--p-tx2)}
+/* ---------- en-tête du 01/01/2027 : logo A320, sept entrées, outils à droite, drapeaux à l'horizontale ---------- */
+.logo { flex: none; display: block; }
+.top .brand-name, .top nav a { white-space: nowrap; }
+.top-outils { display: flex; align-items: center; gap: 6px; flex: none; }
+.top-outils .ui-toggle, .top-outils .design-toggle { margin: 0; }
+.son-site, html[data-design] .son-site.son-site { flex: none; display: grid; place-items: center; width: 40px; height: 40px; min-height: 0; padding: 0; margin: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; color: #ff5a4f; cursor: pointer; }
+html[data-design] .son-site.son-site.on { color: #35d07f; }
+html[data-ui='clair'] .son-site.son-site { color: #c3231a; } html[data-ui='clair'] .son-site.son-site.on { color: #0d7a43; }
+.son-site:focus-visible { outline: 3px solid var(--cy); outline-offset: -2px; }
+.lang-toggle { display: block; }
+.lang-list { position: absolute; top: calc(100% + 4px); right: 0; margin: 0; padding: 5px; flex-direction: row; gap: 6px; max-height: none; max-width: calc(100vw - 8px); overflow: auto hidden; border-radius: 999px; }
+html .lang-list { background: #0b131b; } html[data-ui='clair'] .lang-list { background: #fff; }
+.shell:not(.full) > .lang-toggle { top: 10px; right: 8px; } .shell:not(.full) > .lang-toggle button { width: 40px; height: 40px; } .shell:not(.full) > .lang-toggle img { width: 32px; height: 32px; }
+@media (min-width: 761px) { .top { padding-right: 56px; gap: 8px 12px; min-height: 60px; box-sizing: border-box; } .top .nav-burger + nav { margin-left: auto; } }
+@media (min-width: 761px) and (max-width: 1430px) { .top nav, .top .nav-burger + nav { order: 3; flex: 1 0 calc(100% + 40px); margin: 0 -40px 0 0; justify-content: center; } .top-outils { margin-left: auto; } }
+@media (min-width: 761px) and (max-width: 900px) { .top nav { flex-wrap: nowrap; } .top nav a { padding: 6px 7px; font-size: 12.5px; letter-spacing: .04em; } }
+@media (max-width: 760px) {
+  .top { grid-template-columns: 84px 1fr 88px; grid-template-areas: "burger title son" "back back back"; }
+  .top-outils { grid-area: son; justify-self: start; } .top-outils > :not(.son-site) { display: none; }
+  .top .brand { flex-direction: row !important; } .top .logo { width: 43px; height: 32px; }
+  .shell:not(.full) > .lang-toggle { top: 8px; right: 4px; }
+}
+@media (max-width: 400px) { .top .logo { width: 35px; height: 26px; } .top .brand { gap: 4px; } }
+@media print { .top-outils { display: none; } }
