@@ -18,12 +18,13 @@ if (window.__PS_APPEAR__ || typeof THREE === 'undefined') return;
 var PREFIX = 'Appearance_', own = function(o, k){ return Object.prototype.hasOwnProperty.call(o, k); };
 var N = ['FaceRefined', 'BodySlim', 'ShoulderNatural', 'MuscleNatural', 'GarmentFit'].map(function(n){ return PREFIX + n; });
 function ref(a){ var o = {}; N.forEach(function(n, i){ o[n] = a[i]; }); return Object.freeze(o); }
+/* 01/01/2027 : premier poids (FaceRefined) fixé à celui des visages validés par l'auteur ; seul le corps varie d'une silhouette à l'autre. */
 /* F01 à H03 : les six personnages de la planche, poids fournis par l'auteur. F04, F05, H04, H05 : silhouettes ajoutées pour la diversité
    des autres passagers (la demande exclut une morphologie unique par sexe). */
 var PROFILES = Object.freeze({
-  F01: ref([0.40, 0.70, 0.65, 0.80, 0.70]), H01: ref([0.10, 0.15, 0.40, 0.65, 0.15]), F02: ref([0.35, 0.65, 0.60, 0.80, 0.65]),
-  H02: ref([0.15, 0.12, 0.45, 0.70, 0.12]), F03: ref([0.45, 0.68, 0.60, 0.80, 0.68]), H03: ref([0.10, 0.18, 0.40, 0.65, 0.18]),
-  F04: ref([0.20, 0.25, 0.55, 0.70, 0.95]), F05: ref([0.40, 0.95, 0.75, 0.90, 0.55]), H04: ref([0.05, 0.02, 0.35, 0.52, 0.28]), H05: ref([0.35, 0.38, 0.55, 0.80, 0.14]),
+  F01: ref([0.40, 0.70, 0.65, 0.80, 0.70]), H01: ref([0.10, 0.15, 0.40, 0.65, 0.15]), F02: ref([0.40, 0.65, 0.60, 0.80, 0.65]),
+  H02: ref([0.10, 0.12, 0.45, 0.70, 0.12]), F03: ref([0.45, 0.68, 0.60, 0.80, 0.68]), H03: ref([0.10, 0.18, 0.40, 0.65, 0.18]),
+  F04: ref([0.42, 0.25, 0.55, 0.70, 0.95]), F05: ref([0.40, 0.95, 0.75, 0.90, 0.55]), H04: ref([0.10, 0.02, 0.35, 0.52, 0.28]), H05: ref([0.10, 0.38, 0.55, 0.80, 0.14]),
   E01: ref([0, 0.55, 0.75, 0.90, 0.16]) });   /* enfant, fille ou garçon : buste plat, épaules étroites (avant, une fille avait un corps de femme réduit) */
 /* identités visuelles de la planche */
 var REFS = {

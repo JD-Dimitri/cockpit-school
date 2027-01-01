@@ -832,3 +832,18 @@ Préserver tous les progrès déjà réalisés et poursuivre leur amélioration 
 GO_REALISTIC_SHAPES.
 
 FIN DE DIRECTIVE.
+
+## Visages validés par l'auteur (01/01/2027, 15:17 et 15:30)
+
+Référence : `visages_valides_01012027.png`. Ces visages ont les proportions, les formes et l'esthétique d'un visage humain. **Les autres sont éliminés.**
+
+Chaque passager adulte part d'un de ces visages, sans changer ses proportions. Seuls varient :
+
+- la couleur de peau ;
+- l'épaisseur des lèvres ;
+- les yeux, bridés ou non ;
+- les oreilles, collées ou un peu décollées, jamais à l'excès ;
+- les cheveux, ou le crâne rasé pour les hommes.
+
+Code : `visages.ts` (`X.IDENT`), `humains.ts` (`FORMES`), `apparence.ts` (premier poids `FaceRefined`). Planche de contrôle : `tools/visual_qa/visages.py`.
+
