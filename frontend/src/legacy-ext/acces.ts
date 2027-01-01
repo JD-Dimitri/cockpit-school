@@ -33,10 +33,22 @@ function spec(sd, rang){ var k = ACK + '|' + sd + '|' + (rang || 0); if (CACHE[k
   var m0 = q.m[0] || [-1.2, g], b = m0[0] - (q.echelle ? 0.12 : 0.36); q.base = b;
   q.pl = [[b, g]].concat(q.m, q.fin || []).map(function(p){ return [-sd * p[0], p[1], q.z]; });
   q.ap = [[sd * 23.2, g, q.z + 8.4], [sd * (Math.abs(b) + 5.2), g, q.z + 1.6], [sd * (Math.abs(b) + 0.75), g, q.z], [sd * Math.abs(b), g, q.z]];
-  q.La = 0; for (i = 0; i < 3; i++) q.La += Math.hypot(q.ap[i + 1][0] - q.ap[i][0], q.ap[i + 1][2] - q.ap[i][2]);
+  q.La = 0; for (i = 0; i < q.ap.length - 1; i++) q.La += Math.hypot(q.ap[i + 1][0] - q.ap[i][0], q.ap[i + 1][2] - q.ap[i][2]);
   q.N = q.pl.length - 1; q.pas = q.echelle ? ECH : PAS; q.Li = q.fin && !q.siege ? 1.9 : 0; q.Lp = q.La + q.N * q.pas + (q.siege ? ASSISE : q.Li);   /* Li : couloir de la cabine, après le seuil */ return CACHE[k] = q; }
 function cote(p, crew){ return typeof A !== 'undefined' && A.kind === 'rw' && crew && /Commandant/.test((p && p.s) || '') && ACK !== 's76' ? 1 : -1; }   /* hélicoptères légers : le commandant est assis à droite */
-AC2.pour = function(w){ return spec(cote(w.p, w.crew), ACK === 'rafale' && /Copilote/.test((w.p && w.p.s) || '') ? 1 : 0); };
+AC2.pour = function(w){ var q = spec0(w); return window.__PS_RAFALE__ ? surPont(q) : q; };
+function spec0(w){ return spec(cote(w.p, w.crew), ACK === 'rafale' && /Copilote/.test((w.p && w.p.s) || '') ? 1 : 0); }
+/* ---------- porte-avions (01/01/2027 19:52) : le chemin ordinaire (23 m sur le côté) sortait du pont et finissait au-dessus de la mer. À bord, les pilotes passent devant le nez,
+   longent l'îlot en évitant l'équipe, les véhicules et les avions parqués, et entrent par sa porte arrière (PORTE, repère du navire : x tribord, z arrière). ---------- */
+var PORTE = [23.7, -7.9], PC = { k: '' };
+function surPont(q){ var B = window.__PS_BRIDGE__, a = B && B.anc && B.anc(), n = a && a.userData.pont, R = window.__PS_RAFALE__, P3 = window.__PS_PA3D__; if (!n || !q.echelle) return q; var d = S.psi - R.PA.hdg * Math.PI / 180, k = [n.x.toFixed(1), n.z.toFixed(1), d.toFixed(2)].join('|'); if (PC.k !== k) PC = { k: k, q: {} }; var c = (q.dz ? 1 : 0); if (PC.q[c]) return PC.q[c];
+  var C = Math.cos(d), N = Math.sin(d), nav = function(x, z){ return [n.x + x * C - z * N, n.z + x * N + z * C]; }, av = function(p){ var x = p[0] - n.x, z = p[1] - n.z; return [x * C + z * N, -x * N + z * C]; };
+  var e = q.ap.length, L = [nav(q.ap[e - 2][0], q.ap[e - 2][2]), nav(q.ap[e - 2][0] * 1.25, -9.6), nav(0, -11.4), nav(5.5, -9.6)], f = L[L.length - 1], G = [[23.4, -2.6], PORTE], O = [], i, j;
+  (P3 && P3.equipe || []).forEach(function(m){ if (m.parent && m.parent === (P3.g || R.PA.mesh)) O.push([m.position.x, m.position.z, 1.1]); }); for (i = -40; i <= -6; i += 1.5) O.push([20, i, 2]); (P3 && P3.parc || []).forEach(function(p){ O.push([p[0], p[1], 9.5]); });
+  /* trajet vers l'arrière de l'îlot : points tous les 2 m, écartés des obstacles et de l'avion, puis lissés */ var g = G[0], D = Math.hypot(g[0] - f[0], g[1] - f[1]), m = Math.max(2, Math.round(D / 2)), T2 = []; for (i = 1; i < m; i++) T2.push([f[0] + (g[0] - f[0]) * i / m, f[1] + (g[1] - f[1]) * i / m]);
+  for (j = 0; j < 60; j++) { for (i = 0; i < T2.length; i++) { var p0 = T2[i - 1] || f, p1 = T2[i + 1] || g, p = T2[i]; p[0] += ((p0[0] + p1[0]) / 2 - p[0]) * 0.3; p[1] += ((p0[1] + p1[1]) / 2 - p[1]) * 0.3; }
+    T2.forEach(function(p){ O.forEach(function(o){ var x = p[0] - o[0], z = p[1] - o[1], l = Math.hypot(x, z) || 0.01; if (l < o[2]) { p[0] = o[0] + x / l * o[2]; p[1] = o[1] + z / l * o[2]; } }); var v = av(p); if (Math.abs(v[0]) < 7 && v[1] > -9 && v[1] < 9) { var s = nav(7, v[1]); p[0] = s[0]; p[1] = s[1]; } var b = P3 && P3.bordD ? P3.bordD(p[1]) - 2 : 1e9; p[0] = Math.min(p[0], b); }); }
+  var W = L.concat(T2, G).map(av).map(function(p){ return [p[0], q.g, p[1]]; }).reverse(); W.push(q.ap[e - 1]); var r = Object.assign({}, q, { ap: W, La: 0, pont: 1 }); for (i = 0; i < W.length - 1; i++) r.La += Math.hypot(W[i + 1][0] - W[i][0], W[i + 1][2] - W[i][2]); r.Lp = r.La + q.N * q.pas + ASSISE; AC2.chemin = L.concat(T2, G); return PC.q[c] = r; }
 function lp(){ return spec(-1).Lp; }
 
 /* ---------- position et pose d'une personne à la distance s ---------- */
@@ -44,7 +56,7 @@ function tourne(w, y, dt){ if (w.yaw == null) w.yaw = y; var d = y - w.yaw; whil
 function clip(w, n, f){ var h = w.g.userData.h; if (h && w.qa !== n) { h.play(n, f == null ? 0.25 : f); w.qa = n; } }
 function place(w, s, held){ var q = AC2.pour(w), h = w.g.userData.h, now = performance.now(), dt = Math.min(0.2, (now - (w.lt || now)) / 1000); w.lt = now; var x = w.inb ? s : q.Lp - s, dir = q.sd < 0 ? Math.PI / 2 : -Math.PI / 2, u = 0; x = Math.max(0, Math.min(q.Lp, x));
   if (h) { h.acc = null; h.penche = 0; } devant(w.g); dedans(w.g, !!(q.Li || (q.siege && !q.echelle)) && x >= q.La + q.N * q.pas && (x < q.Lp || !!q.siege)); w.phase = 'sol';
-  if (x < q.La) { var acc = 0, i = 0; for (; i < 2; i++) { var l = Math.hypot(q.ap[i + 1][0] - q.ap[i][0], q.ap[i + 1][2] - q.ap[i][2]); if (acc + l > x) break; acc += l; } var a = q.ap[i], b = q.ap[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), t = Math.min(1, (x - acc) / L);
+  if (x < q.La) { var acc = 0, i = 0; for (; i < q.ap.length - 2; i++) { var l = Math.hypot(q.ap[i + 1][0] - q.ap[i][0], q.ap[i + 1][2] - q.ap[i][2]); if (acc + l > x) break; acc += l; } var a = q.ap[i], b = q.ap[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]), t = Math.min(1, (x - acc) / L);
     w.g.position.set(mix(a[0], b[0], t), q.g, mix(a[2], b[2], t)); w.g.rotation.set(0, tourne(w, Math.atan2(b[0] - a[0], b[2] - a[2]) + (w.inb ? 0 : Math.PI), dt) + (h ? 0 : Math.PI), 0); clip(w, held ? 'Idle_Loop' : w.crew ? 'Walk_Formal_Loop' : 'Walk_Loop'); return; }
   u = (x - q.La) / q.pas;
   if (q.Li && u >= q.N) { var ri = racine(q, q.N - 1e-4), di = Math.min(q.Li, x - q.La - q.N * q.pas); w.g.position.set(ri[0], ri[1], ri[2] + di); w.phase = 'couloir'; if (h) h.penche = q.duck; clip(w, held ? 'Idle_Loop' : w.crew ? 'Walk_Formal_Loop' : 'Walk_Loop'); w.g.rotation.set(0, tourne(w, w.inb ? 0 : Math.PI, dt) + (h ? 0 : Math.PI), 0); return; }

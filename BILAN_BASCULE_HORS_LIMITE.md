@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, 18:16 (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, 20:30 (Europe/Paris)
 
 ## BASCULE DU 01/01/2027, 18:16 (à lire en premier)
 
@@ -18,6 +18,7 @@
 5. **Rafale dans toutes les listes (18:02)** : `data/aircraft.json` (10 appareils), `data/missions.json` (8 vols), page Appareils, page Vols, atelier des angles. Cause : ces fichiers venaient du moteur d'origine, qui ne connaît pas le Rafale. `tools/extract_data.py` le garde désormais.
 6. **Chargement du simulateur clair en thème clair (18:03)**, `legacy-ext/direct.ts`.
 7. **« Contexte graphique perdu » (18:03)**, `legacy-ext/contexte.ts` : le vol se met en pause, l'image revient seule en définition un peu réduite, le vol reprend. Après 8 s sans retour : bouton « Recharger ». La mémoire d'un vol quitté est rendue aussitôt.
+8. **Pilotes du Rafale emportés vers la mer (19:52)** : le navire avance à 15 kt et emportait l'avion, mais le repère des personnes à pied restait fixé à la mer (mesuré : 408 m derrière l'avion). Il suit désormais le navire (`passerelle.ts`). Les pilotes, en combinaison de vol, passent devant le nez et entrent par la porte arrière de l'îlot (`acces.ts`, `porteavions3d.ts`). Moteurs coupés avant la descente (`sortie.ts`). Deux officiers d'appontage étaient au-dessus de l'eau : bord gauche contrôlé aussi (`porteavions.ts`). Plus de message « sillage » sur une base navale, sur le porte-avions ou après l'atterrissage (`ecole.ts`). Essai : `tests/e2e_pont_rafale.py`, 8/8.
 
 ### Tests exécutés ce soir
 - Construction et types : réussis. Scanner du code : 173 modules couverts.
@@ -42,6 +43,7 @@ Sur `bbe69ac` : CI et Sécurité réussies (branche et Pull Request). Rien n'a t
 5. Commandant et copilote d'après les photos à venir.
 6. Lots 5 à 11 de la directive du jour : « Difficultés rencontrées », mains et collisions, comportements, longs vols, preuves visuelles, autres aéronefs.
 7. Traductions complètes, Concorde, U-2, référencement, comptes, maintenance. Blender seulement au signal `GO_BLENDER_IMPLEMENTATIONS`.
+8. À vérifier : vu de très près, un membre de l'équipe de pont paraît sans visage sous le casque. Ordinateur : les boutons CAMÉRA et PORTE-AVIONS couvrent le panneau du guide, CHECKLIST couvre la fiche du vol.
 
 ### Blocages
 Envoi sur GitHub : dépôt public, accord de l'auteur attendu.
