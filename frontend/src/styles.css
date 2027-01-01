@@ -1313,3 +1313,5 @@ html .lang-list { background: #0b131b; } html[data-ui='clair'] .lang-list { back
   .top nav .son-panneau { display: block; position: absolute; top: 10px; inset-inline-end: 12px; } .top nav .son-site { width: 44px; height: 44px; }
   .shell:not(.full) > .lang-toggle { top: 12px; right: 8px; }
 }
+/* téléphone : drapeaux à la verticale, sous le drapeau actif (auteur, 01/01/2027 16:59) */
+@media (max-width: 760px) { .lang-list { flex-direction: column; right: 50%; transform: translateX(50%); max-width: none; max-height: calc(100dvh - 80px); overflow: hidden auto; } .shell.full > .lang-toggle .lang-list { right: 0; transform: none; } }
