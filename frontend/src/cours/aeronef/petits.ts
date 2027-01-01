@@ -191,7 +191,6 @@ asi | e | ANÉMOMÈTRE | Vitesse | VNE selon l'altitude | sondes
 altim | e | ALTIMÈTRE | Altitude | calage QNH | sondes
 vsi | e | VARIOMÈTRE | Monter ou descendre | moins de 300 ft/min sous 30 kt | sondes
 eng6 | e | HUILE, CYLINDRE, CARBURANT, AMPÈRES | Moteur | arcs verts | moteur reservoir
-carbt | e | TEMP CARBURATEUR | Prévoir le givre | hors de l'arc jaune | carbu
 = 3 | COMMANDES DE VOL | * | 
 cyclic | c | CYCLIQUE EN T | Incliner le disque | la barre se partage entre les deux pilotes ; mouvements doux | plateau rotor tringles
 collective | c | COLLECTIF | Angle des pales | lever → on monte | plateau rotor tringles
@@ -202,14 +201,13 @@ fuelValve | l | ROBINET CARBURANT | Couper l'essence | OFF → moteur arrêté |
 door | l | PORTES | Fermer, évacuer | loquet et sécurité | portes
 elt | i | ELT | Balise | ARM 
 = 5 | CONSOLE CENTRALE | | 
-mag | r | CONTACT OFF R L BOTH START | Magnétos et démarreur | BOTH en vol | magnetos moteur
+mag | r | CONTACT OFF R L BOTH START PRIME | Magnétos, démarreur et amorçage | PRIME avant de lancer ; BOTH en vol | magnetos moteur
 bat1 | i | MASTER BATTERY | Batterie | ON → réseau | bat reseau
 alt1 | i | ALTERNATOR | Alternateur | ON | alt1p reseau
 clutch | i | CLUTCH | Tendre les courroies qui entraînent le rotor | ENGAGE → un vérin monte, voyant puis extinction | embrayage rotor
 gov | i | GOVERNOR (sur le collectif) | Tenir le régime | ON → 101 à 102 % automatiquement | moteur rotor | r44
 hyd | i | HYD (sur le cyclique) | Assistance hydraulique | ON → commandes légères | servos
 mixture | l | MÉLANGE | Riche en vol, coupé pour l'arrêt | tirer → arrêt | melange moteur
-carbH44 | l | RÉCHAUFFAGE CARBURATEUR | Contre le givre | tirer → air chaud | carbu | givre
 navLt,beacon | i | NAV / STROBE (#) | Feux | ON | nav beacon
 landL | i | LANDING | Phares | ON | phares
 avMaster | i | AVIONICS | Radio et transpondeur | ON | antennes

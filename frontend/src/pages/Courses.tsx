@@ -111,13 +111,17 @@ const Labo = paresse(() => import('./Labo'), 'Labo');
 const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef'), Commandes = paresse(() => import('./Commandes'), 'Commandes');
 const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
 const HierAujourdhui = paresse(() => import('./HierAujourdhui'), 'HierAujourdhui');
+const Metiers = paresse(() => import('./Metiers'), 'Metiers');
+const Reglement = paresse(() => import('./Reglement'), 'Reglement');
+const Sources = paresse(() => import('./Sources'), 'Sources');
+const Club = paresse(() => import('./Club'), 'Club');
 const Fiches = paresse(() => import('./Fiches'), 'Fiches');
 const Registre = paresse(() => import('./Registre'), 'Registre');
 const VolsHistoriques = paresse(() => import('./VolsHistoriques'), 'VolsHistoriques');
 const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
 const Notions = paresse(() => import('./Notions'), 'Notions');
 const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
-const SANS_MARQUE = new Set(['aeronefs', 'fiches', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
+const SANS_MARQUE = new Set(['aeronefs', 'fiches', 'metiers', 'reglementation', 'complements', 'sources', 'club', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
 const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', commandes: 'Boutons, manettes et écrans', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
 /** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
 export function Courses(q: { part?: string; mod?: string; sec?: string }) {
@@ -137,6 +141,11 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part === 'officier') return <Officier />;
   if (part === 'vols') return <VolsHistoriques id={mod} />;
   if (part === 'hier-aujourdhui') return <HierAujourdhui />;
+  if (part === 'reglementation') return <Reglement id={mod} key={mod} />;
+  if (part === 'complements') return <Reglement id={mod} comp key={mod} />;
+  if (part === 'sources') return <Sources id={mod} key={mod} />;
+  if (part === 'club') return <Club />;
+  if (part === 'metiers') return <Metiers id={mod} />;
   if (part === 'fiches') return <Fiches id={mod} />;
   if (part === 'aeronefs') return <Registre id={mod} />;
   if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;

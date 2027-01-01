@@ -308,6 +308,61 @@
    "partiel": false,
    "code": "const Credits = paresse(() => import('./pages/Credits'), 'Credits');"
   },
+  "so_liste": {
+   "titre": "La liste des sources",
+   "fichier": "frontend/src/pages/Sources.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 25,
+   "a": 28,
+   "fonction": "Sources",
+   "role": "Une source reste affichée si elle passe tous les filtres : le thème, le choix « officielles », et chaque mot tapé.",
+   "partiel": true,
+   "code": "s = useMemo(() => {\n  let u = simple(e).split(/\\s+/).filter(Boolean);\n  return S.filter((c) => (!r || c.k === r) && (!i || c.o) && u.every((p) => simple(c.t + ' ' + c.u + ' ' + c.e.join(' ')).includes(p)));\n}, [e, r, i])"
+  },
+  "rg_bloc": {
+   "titre": "Une règle et sa question",
+   "fichier": "frontend/src/pages/Reglement.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 8,
+   "a": 11,
+   "fonction": "FicheNotion",
+   "role": "Le texte, le tableau, puis une question. La réponse reste cachée tant qu'on n'a pas cherché.",
+   "partiel": false,
+   "code": "function FicheNotion({ n: t }: { n: Notion }) {\n  let [e, a] = useState(false);\n  return (\n    <article className=\"rg-n\">"
+  },
+  "rg_service": {
+   "titre": "Temps de service maximal",
+   "fichier": "frontend/src/cours/reglement.ts",
+   "langage": "TypeScript",
+   "de": 771,
+   "a": 774,
+   "fonction": "serviceMax",
+   "role": "On cherche la ligne du tableau qui contient l'heure, puis on enlève 30 minutes par étape en plus.",
+   "partiel": false,
+   "code": "export function serviceMax(t: string, e: number) {\n  let a = SERVICE.find(([r, n]) => (r <= n ? t >= r && t <= n : t >= r || t <= n)) ?? SERVICE[8];\n  return Math.max(540, a[2] - Math.max(0, e - 2) * 30);\n}"
+  },
+  "me_fiche": {
+   "titre": "La fiche d'un métier",
+   "fichier": "frontend/src/pages/Metiers.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 11,
+   "a": 15,
+   "fonction": "Fiche",
+   "role": "Une journée, comment y arriver, et la page officielle.",
+   "partiel": false,
+   "code": "function Fiche({ m: t }: { m: Metier }) {\n  return (\n    <article className=\"me-f\" id={'me-' + t.id}>\n      <p className=\"me-lieu\">{LIEUX[t.lieu]}</p>\n      <h2>{t.n}</h2>"
+  },
+  "cl_choix": {
+   "titre": "Retenir l'avion et l'instructeur",
+   "fichier": "frontend/src/pages/Club.tsx",
+   "langage": "TypeScript + JSX (React)",
+   "de": 59,
+   "a": 64,
+   "fonction": "Club",
+   "role": "Le choix reste dans ton navigateur, le simulateur le relit au départ.",
+   "partiel": false,
+   "code": "let i = (o: string, s: string, l: (v: string) => void) => {\n  l(s);\n  try {\n    localStorage.setItem(o, s);\n  } catch {}\n};"
+  },
   "d_load": {
    "titre": "Le chargeur de données",
    "fichier": "frontend/src/data.ts",
@@ -499,8 +554,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 171,
-   "a": 171,
+   "de": 180,
+   "a": 180,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -576,8 +631,8 @@
    "titre": "Quel cours afficher ?",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 119,
-   "a": 119,
+   "de": 123,
+   "a": 123,
    "fonction": "Courses",
    "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
    "partiel": false,
@@ -587,8 +642,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 151,
-   "a": 151,
+   "de": 160,
+   "a": 160,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -741,8 +796,8 @@
    "titre": "La zone de notes",
    "fichier": "frontend/src/pages/CoursPro.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 81,
-   "a": 81,
+   "de": 82,
+   "a": 82,
    "fonction": "notes",
    "role": "À chaque lettre tapée, etat.ecrire est appelé.",
    "partiel": true,
@@ -1192,12 +1247,12 @@
    "titre": "Fabriquer le personnage",
    "fichier": "frontend/src/legacy-ext/avatar.ts",
    "langage": "TypeScript",
-   "de": 55,
-   "a": 55,
+   "de": 57,
+   "a": 57,
    "fonction": "HU.make",
    "role": "Le personnage de l'élève reçoit son apparence. Tous les autres sont fabriqués comme avant.",
    "partiel": true,
-   "code": "HU.make = function(o){ o = o || {}; var a = o.av || (o.eleve ? AV.courant() : null); if (!a || typeof a !== 'object') return make0(o);"
+   "code": "HU.make = function(o){ o = o || {}; var a = o.av || (o.eleve ? AV.courant() : null) || (o.pilot && o.crew && o.sex === 'm' && o.seed === 0.37 ? AV.commandant : null); if (!a || typeof a !== 'object') return make0(o);"
   },
   "tc_vei": {
    "titre": "Surveiller les événements",
@@ -1401,8 +1456,8 @@
    "titre": "Aller à l'étape",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 388,
-   "a": 394,
+   "de": 403,
+   "a": 409,
    "fonction": "allerEtape",
    "role": "On attend que le parcours soit prêt, puis le moteur fait les gestes d'avant et place l'appareil.",
    "partiel": false,
@@ -2083,8 +2138,8 @@
    "titre": "Une page dans la page",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 525,
-   "a": 531,
+   "de": 540,
+   "a": 546,
    "fonction": "Simulator",
    "role": "Le simulateur vit dans une iframe : une page complète, isolée du reste du site.",
    "partiel": false,
@@ -2094,8 +2149,8 @@
    "titre": "Télécharger le moteur",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 470,
-   "a": 472,
+   "de": 485,
+   "a": 487,
    "fonction": "Simulator",
    "role": "Le moteur arrive sous forme de texte, puis setDoc le place dans l'iframe.",
    "partiel": false,
@@ -2116,8 +2171,8 @@
    "titre": "Ajouter les extensions",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 546,
-   "a": 546,
+   "de": 561,
+   "a": 561,
    "fonction": "Simulator",
    "role": "Chaque extension s'installe à part : si l'une échoue, les autres continuent.",
    "partiel": false,
@@ -2138,8 +2193,8 @@
    "titre": "Le site reçoit le message",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 451,
-   "a": 455,
+   "de": 466,
+   "a": 470,
    "fonction": "Simulator",
    "role": "On vérifie d'où vient le message avant d'obéir.",
    "partiel": false,
@@ -2149,8 +2204,8 @@
    "titre": "Le site répond",
    "fichier": "frontend/src/pages/Simulator.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 462,
-   "a": 462,
+   "de": 477,
+   "a": 477,
    "fonction": "Simulator",
    "role": "L'iframe apprend si le plein écran est actif.",
    "partiel": false,
@@ -2655,8 +2710,8 @@
    "titre": "Choisir un mouvement",
    "fichier": "frontend/src/legacy-ext/humains.ts",
    "langage": "TypeScript",
-   "de": 281,
-   "a": 281,
+   "de": 286,
+   "a": 286,
    "fonction": "play",
    "role": "« Marche », « assis », « discussion » : chaque nom désigne une animation.",
    "partiel": true,
@@ -2666,8 +2721,8 @@
    "titre": "Passer en douceur",
    "fichier": "frontend/src/legacy-ext/humains.ts",
    "langage": "TypeScript",
-   "de": 281,
-   "a": 281,
+   "de": 286,
+   "a": 286,
    "fonction": "play",
    "role": "L'ancien mouvement s'efface pendant que le nouveau apparaît, en 0,3 seconde.",
    "partiel": true,
@@ -2677,8 +2732,8 @@
    "titre": "Bouger les os",
    "fichier": "frontend/src/legacy-ext/humains.ts",
    "langage": "TypeScript",
-   "de": 346,
-   "a": 346,
+   "de": 360,
+   "a": 360,
    "fonction": "tick",
    "role": "À chaque image, l'AnimationMixer calcule l'angle de chaque os.",
    "partiel": true,
@@ -2688,8 +2743,8 @@
    "titre": "Corriger la pose",
    "fichier": "frontend/src/legacy-ext/humains.ts",
    "langage": "TypeScript",
-   "de": 346,
-   "a": 346,
+   "de": 360,
+   "a": 360,
    "fonction": "tick",
    "role": "Un second module empêche un coude à l'envers ou un bras dans un siège.",
    "partiel": true,
@@ -3969,6 +4024,183 @@
      "bloc": "cr_liste",
      "quoi": "les fiches",
      "texte": "Un test refuse toute ressource qui manquerait dans ce registre.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "reglementation",
+   "famille": "page",
+   "titre": "Réglementation et compléments PPL et ATPL",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "texte",
+   "avant": "Un chapitre",
+   "apres": "La règle, une question, la source officielle",
+   "adresses": [
+    "cours/reglementation",
+    "cours/complements"
+   ],
+   "modules": [],
+   "intro": "Chaque règle est une petite carte : un texte, parfois un tableau, une question et la page officielle.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "rg_bloc",
+     "quoi": "le chapitre choisi",
+     "texte": "Les cartes du chapitre s'affichent à la suite.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "rg_service",
+     "quoi": "une heure de début",
+     "texte": "Pour les temps de service, le tableau officiel donne la limite.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "rg_bloc",
+     "quoi": "la réponse",
+     "texte": "La réponse apparaît quand on la demande.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "sources",
+   "famille": "page",
+   "titre": "Les sources du projet",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "texte",
+   "avant": "Un mot ou un thème",
+   "apres": "Les sites et documents utilisés",
+   "adresses": [
+    "cours/sources"
+   ],
+   "modules": [],
+   "intro": "Un outil relève tous les liens du projet et les range par thème. La page les affiche et les filtre.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "so_liste",
+     "quoi": "un mot, un thème",
+     "texte": "La liste se réduit pendant que tu tapes.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "so_liste",
+     "quoi": "chaque lien du projet",
+     "texte": "Le mot tapé est cherché dans le titre, l'adresse et l'usage.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "so_liste",
+     "quoi": "les liens",
+     "texte": "Chaque titre ouvre la page d'origine.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "metiers",
+   "famille": "page",
+   "titre": "Les métiers de l'aviation",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "texte",
+   "avant": "Ce qui te plaît",
+   "apres": "Les métiers qui te ressemblent",
+   "adresses": [
+    "cours/metiers"
+   ],
+   "modules": [],
+   "intro": "Chaque métier porte des étiquettes. Choisir un goût garde les métiers qui l'ont.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "me_fiche",
+     "quoi": "un goût",
+     "texte": "On garde les métiers qui portent cette étiquette.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "me_fiche",
+     "quoi": "le métier",
+     "texte": "Sa fiche est lue dans la liste du projet.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "me_fiche",
+     "quoi": "la fiche",
+     "texte": "Une journée, les étapes pour y arriver et les sources.",
+     "preuve": null
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "famille": "page",
+   "titre": "Du premier vol à la ligne",
+   "zones": {
+    "F": "Frontend",
+    "B": "Calcul",
+    "D": "Mémoire de l'appareil"
+   },
+   "ecran": "texte",
+   "avant": "Un avion, un instructeur, une leçon",
+   "apres": "Un vol au départ d'Étrépagny",
+   "adresses": [
+    "cours/club"
+   ],
+   "modules": [],
+   "intro": "La page retient ton choix, puis ouvre le simulateur sur la leçon.",
+   "etapes": [
+    {
+     "de": "P",
+     "vers": "E",
+     "bloc": "cl_choix",
+     "quoi": "l'avion et l'instructeur",
+     "texte": "Ton choix est gardé dans ton navigateur.",
+     "preuve": null
+    },
+    {
+     "de": "E",
+     "vers": "B",
+     "bloc": "cl_choix",
+     "quoi": "la leçon",
+     "texte": "Le simulateur relit ton choix au départ.",
+     "preuve": null
+    },
+    {
+     "de": "B",
+     "vers": "E",
+     "bloc": "cl_choix",
+     "quoi": "le vol",
+     "texte": "Les couleurs de l'avion et le nom de l'instructeur suivent.",
      "preuve": null
     }
    ]
@@ -6457,6 +6689,16 @@
     "visages",
     "vie",
     "interactions",
+    "visites",
+    "vexin",
+    "regles",
+    "retrait777",
+    "avionique3d",
+    "arriereplan",
+    "definitions",
+    "cadrans3d",
+    "moncorps",
+    "cabinenuit",
     "relief",
     "photo3d",
     "batiments",

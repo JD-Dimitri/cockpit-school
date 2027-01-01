@@ -53,7 +53,7 @@ export const SUP3D_EXT = String.raw`(function(){
   S3.eclairage = eclairage;
   function teinter(m, n, L){
     if (m.userData.emis) { m.color.copy(m.userData.base).multiplyScalar(0.92 * (n > 0.5 ? L.ann : 1)).lerp(amber, 0.12 * n); return; }
-    var b = m.userData.base, kI = 0.22 * L.integ, kD = 0.5 * L.dome, kF = 0.3 * L.flood, base = 1 - 0.86 * n;
+    var b = m.userData.base, kI = 0.22 * L.integ, kD = 0.5 * L.dome, kF = 0.3 * L.flood, base = 1 - 0.76 * n; /* 29/12/2026 19:50 : œil habitué à la nuit, le poste n'est jamais entièrement noir */
     m.color.setRGB(b.r * (base + n * (kI * L.t[0] + kD * warm.r + kF)), b.g * (base + n * (kI * L.t[1] + kD * warm.g + kF * 0.95)), b.b * (base + n * (kI * L.t[2] + kD * warm.b + kF * 0.85)));
     m.color.r += cool.r * n; m.color.g += cool.g * n; m.color.b += cool.b * n; }
   S3.teinter = teinter;

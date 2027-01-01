@@ -62,4 +62,11 @@ var _g = goStep; goStep = function(i){ if (i === 0) { FROID = {}; CLES.forEach(f
 var _j = window.JUMP; window.JUMP = window.DIRECT = function(k, then){ if (GD.on && GD.steps.length && k !== GD.i) Q.k = Math.max(0, Math.min(GD.steps.length - 1, k)); return _j(k, then); };
 Q.part = part; Q.carburant = carburant; Q.dem = DEM.source; Q.arr = ARR.source;
 if (typeof GD !== 'undefined' && GD.on && GD.i === 0) CLES.forEach(function(c){ if (c in SYS) FROID[c] = SYS[c]; });
+/* L'ÉTAPE ET L'AVION TOUJOURS D'ACCORD (auteur, 29/12/2026 21:52, capture : étape 4 « Tour avion », à pied, avec l'avion à 35 000 ft).
+   CAUSE : plusieurs boutons (bandeau d'étapes, vérifications, reprise) changeaient le numéro d'étape sans déplacer l'avion. Désormais, une étape au sol ouverte en vol, ou une étape de vol ouverte au sol,
+   passe par le saut d'étape, qui replace l'avion, l'heure et le carburant. Contrôle permanent, quelle que soit l'origine du changement. */
+var SOL = /^(Préparation|Au sol, à pied|Cockpit|Cabine|Mise en route|Repoussage|Roulage|Point d'arrêt|Avant le vol|Dossier|Arrêt|Parking)/, VOL = /^(climb|cruise|descent|approach|hCruise)$/, mal = 0;
+Q.accord = function(){ try { if (!GD.on || !GD.steps[GD.i] || typeof MI === 'undefined' || !MI || typeof crashed !== 'undefined' && crashed || $('menu').hidden === false || window.EXAM && EXAM.on || window.SCNG && SCNG.on || ACK === 'rafale') return true; var s = GD.steps[GD.i], h = (S.alt - elevAt(S.lat, S.lon)) / FT; if (SOL.test(s.ph || '') && !S.onGround && h > 200) return false; if (VOL.test(s.fly || '') && S.onGround && (S.V || 0) < 5 && s.ph !== 'Décollage' && GD.i > 0 && !Q.vole) return false; return true; } catch (e) { return true; } };
+setInterval(function(){ if (Q.accord()) { mal = 0; return; } if (++mal < 3) return; mal = 0; Q.accords = (Q.accords || 0) + 1; try { if (window.RT) RT.jumpOK = true; J9(GD.i); flash('L\'avion est replacé pour l\'étape ' + (GD.i + 1) + ' : ' + GD.steps[GD.i].t, 'am'); } catch (e) { Q.err = String(e); } }, 400);
+function J9(k){ /* même numéro : le saut ne faisait rien ; on repart de l'étape voisine */ var bas = !S.onGround; GD.i = bas ? Math.min(GD.steps.length - 1, k + 1) : Math.max(0, k - 1); window.JUMP(k, 'guide'); }
 })();`;

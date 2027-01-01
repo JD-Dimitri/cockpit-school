@@ -234,7 +234,7 @@ FCC|Flight Control Computer|Calculateur des commandes de vol.
 PRIM|Primary flight control computer|Calculateur principal des commandes de vol.
 LGCIU|Landing Gear Control and Interface Unit|Calculateur du train d'atterrissage.
 BSCU|Braking and Steering Control Unit|Calculateur du freinage et de la direction au sol.
-ABS|Antiblockiersystem|Système qui empêche les roues de se bloquer.
+ABS|Anti-lock Braking System|Système qui empêche les roues de se bloquer.
 LAF|Load Alleviation Function|Fonction qui réduit l'effort sur l'aile dans la turbulence.
 F/CTL|Flight Controls|Les commandes de vol.
 FBW|Fly-By-Wire|Commandes de vol électriques : le manche envoie des signaux à des calculateurs.
@@ -258,7 +258,7 @@ NR|Vitesse de rotation du rotor|Elle doit rester dans l'arc vert : c'est elle qu
 AIL|Aileron|L'aileron, en abrégé.
 CARB|Carburetor|Le carburateur.
 MAP|Manifold Absolute Pressure|Pression d'admission d'un moteur à pistons.
-AFT|After|Vers l'arrière.
+AFT|Aft|Vers l'arrière.
 FWD|Forward|Vers l'avant.
 PACK|Pressurization and Air Conditioning Kit|Groupe qui refroidit l'air et alimente la cabine.
 ECS|Environmental Control System|Système de l'air de la cabine : pression, température.
@@ -511,6 +511,33 @@ REG|Registration|Immatriculation de l'appareil.
 ORO|Organisation Requirements for air Operations|Partie des règles européennes sur l'organisation des compagnies.
 CTC|Contact|Contacter.
 RSD|Rafale Solo Display|Présentation en vol d'un Rafale seul, par un pilote de l'armée de l'Air et de l'Espace, devant le public des meetings aériens.
+NCC|Non-Commercial operations with Complex aircraft|Règles européennes pour voler sans vendre de billets avec un avion complexe, comme un jet d'entreprise.
+SPO|Specialised Operations|Règles européennes du travail aérien : photo, levage, épandage, lutte contre le feu.
+SIV|Service d'information de vol|Un contrôleur à la radio te donne météo et trafic. Il informe, il ne te sépare pas des autres.
+RMZ|Radio Mandatory Zone|Zone où la radio est obligatoire.
+TMZ|Transponder Mandatory Zone|Zone où le transpondeur est obligatoire.
+INCERFA|Phase d'incertitude|Premier niveau d'alerte : on n'a plus de nouvelles d'un aéronef.
+ALERFA|Phase d'alerte|Deuxième niveau : on est inquiet pour un aéronef et ses occupants.
+DETRESFA|Phase de détresse|Troisième niveau : danger presque certain, les secours partent.
+NADP|Noise Abatement Departure Procedure|Procédure de départ qui réduit le bruit au sol. La 1 protège les maisons proches, la 2 les plus éloignées.
+RAIM|Receiver Autonomous Integrity Monitoring|Le récepteur GPS vérifie lui-même, avec des satellites en plus, que sa position est fiable.
+EGNOS|European Geostationary Navigation Overlay Service|Système européen qui corrige le GPS et prévient s'il se trompe.
+GAMET|Prévision de zone pour les basses altitudes|Message météo en langage abrégé, pour ceux qui volent bas.
+VOLMET|Météo pour aéronefs en vol|Émission radio qui lit en boucle la météo de plusieurs aérodromes.
+FORDEC|Facts, Options, Risks, Decision, Execution, Check|Aide pour décider à plusieurs : faits, options, risques, décision, exécution, contrôle.
+CCA|Cabin Crew Attestation|Certificat européen de membre d'équipage de cabine, pour devenir hôtesse de l'air ou steward.
+ICNA|Ingénieur du contrôle de la navigation aérienne|Le métier de contrôleur aérien dans les grands centres et aéroports français.
+TSEEAC|Technicien supérieur des études et de l'exploitation de l'aviation civile|Métier de la DGAC : contrôle sur des aérodromes moins chargés, sécurité, études.
+IESSA|Ingénieur électronicien des systèmes de la sécurité aérienne|Il installe et répare radars, radios et aides à l'atterrissage.
+OSAC|Organisme pour la sécurité de l'aviation civile|Il contrôle, pour l'État français, l'entretien des aéronefs et ses ateliers.
+UL91|Unleaded 91|Essence d'aviation sans plomb, pour les moteurs qui l'acceptent.
+CIDJ|Centre d'information et de documentation pour la jeunesse|Site et lieu d'information sur les métiers et les études.
+CAP|Certificat d'aptitude professionnelle|Diplôme qui apprend un métier, en deux ans après la troisième.
+BTS|Brevet de technicien supérieur|Diplôme professionnel en deux ans après le bac.
+BUT|Bachelor universitaire de technologie|Diplôme universitaire en trois ans après le bac.
+SMIC|Salaire minimum interprofessionnel de croissance|Le salaire le plus bas autorisé en France.
+SIB|Safety Information Bulletin|Bulletin de l'EASA qui signale un risque et recommande une façon de faire.
+FTL|Flight Time Limitations|Règles qui limitent le temps de travail des équipages et imposent leur repos.
 `;
 /** Sigle → [titre de la boîte, définition]. Le premier rang gagne (une ligne répétée ne remplace pas la précédente). */
 export const SIGLES_PLUS: Record<string, [string, string]> = {};

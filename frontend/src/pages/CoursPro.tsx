@@ -22,7 +22,8 @@ import { Activite } from '../cours/pro/Activites';
 import { Attitude } from '../cours/ateliers/Attitude';
 import { etat, ouvrir, useEtat, type Note } from '../cours/pro/etat';
 import { has, plat, t } from '../cours/pro/outils';
-import { glossData, makeGlossary, NOTION_DE } from '../glossaire';
+import { genreDe, GENRES, glossData, makeGlossary, NOTION_DE } from '../glossaire';
+import { PARAMETRES } from '../cours/parametres';
 import { Entrainement, Preparation, Statuts } from './Preparation';
 
 export const PRO: Record<string, ProCourse> = { preparatoire: PREPARATOIRE, meteo: METEO, liaison: LIAISON };
@@ -175,22 +176,26 @@ function Annexes({ id }: { id?: string }) {
   const a = ANNEXES.find((x) => x.id === id), ref = useNotions('ax' + id, { course: 'annexes', chapter: id || 'annexes' }, (n) => { if (a) etat.ajouter({ course: CHAP[a.ch[0]].c.id, chapter: a.ch[0], concept: n.concept, text: n.text }); });
   return <div className="pc"><Barre /><article className="pc-a solo" key={id} ref={ref as never}><h1>{t('u.annexes')}</h1>{a ? <><UneAnnexe a={a} /><p><a href="#/cours/annexes">← <span>{t('u.annexes')}</span></a></p></> : <ol className="pc-ch">{ANNEXES.map((x) => <li key={x.id}><a href={'#/cours/annexes/' + x.id}>{x.title}</a></li>)}</ol>}</article></div>;
 }
-interface Entree { k: string; t: string; d: string; n?: string; ch?: string; steps?: string[] }
+interface Entree { k: string; t: string; d: string; n?: string; ch?: string; steps?: string[]; g?: string; av?: string }
 function entrees(): Entree[] {
   const G = glossData(false), pris = new Set(NOTIONS.flatMap((n) => n.terms));
   const L: Entree[] = NOTIONS.map((n) => ({ k: n.id, t: t(`n.${n.id}.t`), d: t(`n.${n.id}.d`), n: n.id, ch: n.ch }));
-  for (const [k, v] of Object.entries(G)) if (!pris.has(k) && !/^[\d×]/.test(k)) L.push({ k, t: v[0], d: v[1], steps: v[2] });
-  return L.sort((a, b) => plat(a.t).localeCompare(plat(b.t)));
+  for (const [k, v] of Object.entries(G)) if (!pris.has(k) && !/^[\d×]/.test(k)) L.push({ k, t: v[0], d: v[1], steps: v[2], g: genreDe(k) });
+  for (const i of PARAMETRES) L.push({ k: 'param-' + i.k, t: i.t, d: i.d + (i.n ? ' Repère : ' + i.n : ''), g: 'param', av: i.av });
+  const vus = new Set<string>();
+  return L.filter((i) => { const c = plat(i.t) + '|' + i.d; return vus.has(c) ? false : (vus.add(c), true); }).sort((a, b) => plat(a.t).localeCompare(plat(b.t)));
 }
 function Glossaire({ id }: { id?: string }) {
-  const L = useMemo(entrees, []), [q, setQ] = useState(''), [f, setF] = useState('');
-  useEffect(() => { if (id) document.getElementById('g-' + id)?.scrollIntoView({ block: 'center' }); }, [id]);
-  const m = plat(q.trim()), R = L.filter((e) => (!m || plat(e.t + ' ' + e.d + ' ' + e.k).includes(m)) && (!f || (e.n && (PAR_ID[e.n].ch === f || CHAP[f].ch.gl.includes(e.n)))));
+  const L = useMemo(entrees, []), [q, setQ] = useState(''), [f, setF] = useState(''), [ge, setGe] = useState('');
+  useEffect(() => { if (!id) return; const d = glossData(false)[id]; (document.getElementById('g-' + id) || document.getElementById('g-' + L.find((x) => d && x.t === d[0])?.k))?.scrollIntoView({ block: 'center' }); }, [id]);
+  const nb = useMemo(() => { const d: Record<string, number> = {}; for (const e of L) d[e.g || 'def'] = (d[e.g || 'def'] || 0) + 1; return d; }, [L]);
+  const m = plat(q.trim()), R = L.filter((e) => (!ge || (e.g || 'def') === ge) && (!m || plat(e.t + ' ' + e.d + ' ' + e.k).includes(m)) && (!f || (e.n && (PAR_ID[e.n].ch === f || CHAP[f].ch.gl.includes(e.n)))));
   let l = '';
   return <div className="pc"><Barre /><article className="pc-a solo"><h1>{t('u.glossaire')}</h1>
     <p className="pc-f"><label><span>{t('u.chercher')}</span> <input type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label> <select className="pc-sel" aria-label={t('u.chapitres')} value={f} onChange={(e) => setF(e.target.value)}><option value="">{t('u.tous')}</option>{Object.values(CHAP).map(({ ch }) => <option key={ch.id} value={ch.id}>{ch.code} · {ch.title}</option>)}</select> <output className="notr">{R.length}</output></p>
+    <p className="pc-ge" role="group" aria-label="Catégories du glossaire"><button type="button" aria-pressed={!ge} onClick={() => setGe('')}><span>Tout</span> <small className="notr">{L.length}</small></button>{GENRES.map(([k, n]) => <button type="button" key={k} aria-pressed={ge === k} onClick={() => setGe(k)}><span>{n}</span> <small className="notr">{nb[k] || 0}</small></button>)}</p>
     <nav className="pc-az" aria-label="A–Z">{'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map((x) => { const e = R.find((y) => plat(y.t)[0]?.toUpperCase() === x); return e ? <button type="button" key={x} onClick={() => document.getElementById('g-' + e.k)?.scrollIntoView({ block: 'start' })}>{x}</button> : <span key={x}>{x}</span>; })}</nav>
-    <dl className="pc-gl">{R.map((e) => { const i = plat(e.t)[0]?.toUpperCase() ?? '', tete = i !== l && /[A-Z]/.test(i); if (tete) l = i; return <div key={e.k} id={'g-' + e.k} className={id === e.k ? 'ici' : ''}>{tete && <p className="pc-let" aria-hidden="true">{i}</p>}<dt>{e.t}</dt><dd><p>{e.d}</p>{e.steps && <ol>{e.steps.map((x) => <li key={x}>{x}</li>)}</ol>}{e.n && <p>{<a className="pc-tag" href={lien(PAR_ID[e.n].ch)}><span>{CHAP[PAR_ID[e.n].ch].ch.code}</span> <span>{t('u.voirchap')}</span></a>}{PAR_ID[e.n].ax && <a className="pc-tag" href={'#/cours/annexes/' + PAR_ID[e.n].ax}>{t('u.approfondir')}</a>}</p>}</dd></div>; })}</dl></article></div>;
+    <dl className="pc-gl">{R.map((e) => { const i = plat(e.t)[0]?.toUpperCase() ?? '', tete = i !== l && /[A-Z]/.test(i); if (tete) l = i; return <div key={e.k} id={'g-' + e.k} className={id === e.k ? 'ici' : ''}>{tete && <p className="pc-let" aria-hidden="true">{i}</p>}<dt>{e.t}{e.av && <small className="pc-av1"> · {[['A', 'avions'], ['C', 'Cessna'], ['H', 'hélicoptères']].filter(([g]) => e.av!.includes(g)).map(([, g]) => g).join(', ')}</small>}</dt><dd><p>{e.d}</p>{e.steps && <ol>{e.steps.map((x) => <li key={x}>{x}</li>)}</ol>}{e.n && <p>{<a className="pc-tag" href={lien(PAR_ID[e.n].ch)}><span>{CHAP[PAR_ID[e.n].ch].ch.code}</span> <span>{t('u.voirchap')}</span></a>}{PAR_ID[e.n].ax && <a className="pc-tag" href={'#/cours/annexes/' + PAR_ID[e.n].ax}>{t('u.approfondir')}</a>}</p>}</dd></div>; })}</dl></article></div>;
 }
 function Notes() {
   const s = useEtat(), [q, setQ] = useState(''), m = plat(q.trim()), L = s.notes().filter((n) => !m || plat(n.text + ' ' + (CHAP[n.chapter]?.ch.title ?? '') + ' ' + (n.concept ? t(`n.${n.concept}.t`) : '')).includes(m));

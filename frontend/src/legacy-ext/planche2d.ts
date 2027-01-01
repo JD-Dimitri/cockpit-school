@@ -185,14 +185,14 @@ export const PLANCHE2D_EXT = String.raw`(function(){
     screen(g, x, y, w, h); if (!sous()) return;
     try { var e = engData() || {}, C = '#f2f4f6', CY = '#3fd0ff', run = function(i){ return !!(S.eng && S.eng[i]); };
       T(g, 'ENGINE', x + w * 0.5, y + h * 0.06, C, h * 0.045, 'center', '700 ');
-      var lig = [['N2', function(i){ return run(i) ? (e.n2 || 0).toFixed(1) : '0.0'; }, '%'],
+      var DF = function(n, i, b, m){ return window.__PS_DEF__ ? __PS_DEF__.val(n, i, b, m) : b; }, lig = [['N2', function(i){ return run(i) ? (e.n2 || 0).toFixed(1) : '0.0'; }, '%'],
                  ['FF', function(i){ return run(i) ? ((e.ff || 0) / 1000).toFixed(1) : '0.0'; }, 'KG/H ×1000'],
-                 ['OIL PRESS', function(i){ return run(i) ? String(Math.round(40 + S.thr * 45)) : '0'; }, 'PSI'],
-                 ['OIL TEMP', function(i){ return run(i) ? String(Math.round(80 + S.thr * 45)) : String(Math.round(15)); }, '°C'],
-                 ['OIL QTY', function(i){ return '19'; }, 'QT'],
-                 ['VIB', function(i){ return run(i) ? (0.3 + S.thr * 0.6).toFixed(1) : '0.0'; }, 'N1']];
+                 ['OIL PRESS', function(i){ return run(i) ? String(Math.round(DF('oilP', i, 40 + S.thr * 45))) : '0'; }, 'PSI'],
+                 ['OIL TEMP', function(i){ return run(i) ? String(Math.round(DF('oilT', i, 80 + S.thr * 45, 172))) : String(Math.round(15)); }, '°C'],
+                 ['OIL QTY', function(i){ return String(Math.round(DF('oilQ', i, 19))); }, 'QT'],
+                 ['VIB', function(i){ return run(i) ? DF('vib', i, 0.3 + S.thr * 0.6).toFixed(1) : '0.0'; }, 'N1']];
       lig.forEach(function(l, k){ var yy = y + h * (0.17 + k * 0.135); T(g, l[0], x + w * 0.5, yy, CY, h * 0.038, 'center', '600 ');
-        [0, 1].forEach(function(i){ var bx = x + w * (i ? 0.66 : 0.08), bw = w * 0.26; g.strokeStyle = '#f2f4f6'; g.lineWidth = 1; g.strokeRect(bx, yy - h * 0.04, bw, h * 0.08); T(g, l[1](i), bx + bw - 4, yy, C, h * 0.05, 'right', '700 '); });
+        [0, 1].forEach(function(i){ var bx = x + w * (i ? 0.66 : 0.08), bw = w * 0.26; g.strokeStyle = '#f2f4f6'; g.lineWidth = 1; g.strokeRect(bx, yy - h * 0.04, bw, h * 0.08); T(g, l[1](i), bx + bw - 4, yy, window.__PS_DEF__ && { 'OIL PRESS': 1, 'OIL TEMP': 1, 'OIL QTY': 1, VIB: 1 }[l[0]] ? __PS_DEF__.col({ 'OIL PRESS': 'oilP', 'OIL TEMP': 'oilT', 'OIL QTY': 'oilQ', VIB: 'vib' }[l[0]], i, C) : C, h * 0.05, 'right', '700 '); });
         T(g, l[2], x + w * 0.5, yy + h * 0.045, '#8f979d', h * 0.026, 'center'); });
       T(g, '[SIMULÉ]', x + w * 0.5, y + h * 0.97, '#5b5f63', h * 0.028, 'center');
     } catch (e2) { R.err = String(e2); } }; }

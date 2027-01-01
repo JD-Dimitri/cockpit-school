@@ -23,7 +23,8 @@ var V = function(){ return new THREE.Vector3(); }, JAUNE = 0xf2c230, TUBE = 0xe9
 function ac(){ return typeof ACK !== 'undefined' ? ACK : ''; }
 function applicable(){ return /^(a320|a350|a330|b777|lj60)$/.test(ac()); }
 function cabAlt(){ try { if (ac() === 'lj60') return MK.lj != null ? MK.lj : window.LJCAB != null ? window.LJCAB : null;   /* 26/12/2026 : LJ désigne ici l'étude du Learjet (learjet.ts), pas sa pressurisation : l'altitude cabine n'était jamais lue, les masques ne tombaient jamais */ if (typeof E320 !== 'undefined' && E320.cab != null) return E320.cab; } catch (e) {} return null; }
-function manuel(){ try { return ac() === 'a320' && SYS.oxyMask === true; } catch (e) { return false; } }
+/* 29/12/2026 22:04 (auteur : « le bouton du cockpit n'a pas libéré les masques »). CAUSE : seul le bouton de l'A320 était écouté ; ceux du 777, de l'A330, de l'A350 (PASS OXYGEN, MASK MAN ON) et du Learjet (PAX OXY : DEPLOY) ne commandaient rien en cabine. */
+function manuel(){ try { return SYS.oxyMask === true || ac() === 'lj60' && SYS.paxOxy === 'DEPLOY'; } catch (e) { return false; } }
 function sol(){ try { return !!S.onGround; } catch (e) { return true; } }
 function heure(){ try { var d = new Date(simMs); return ('0' + d.getUTCHours()).slice(-2) + ':' + ('0' + d.getUTCMinutes()).slice(-2) + ':' + ('0' + d.getUTCSeconds()).slice(-2) + ' Z'; } catch (e) { return ''; } }
 function note(t){ MK.log.push({ h: heure(), sim: typeof simMs !== 'undefined' ? simMs : 0, t: t }); if (MK.log.length > 60) MK.log.shift(); }
@@ -44,7 +45,8 @@ function tick(){ try {
   if (!dep) MK.lj = null; if (dep && !MK.crew) { MK.crew = true; MK.tCrew = 0; note('Équipage : masques à oxygène du poste (dépressurisation)'); }
   var cab = cabAlt(); MK.cabine = cab;
   if (!MK.crew && !sol() && cab != null && cab > MK.SEUIL_POSTE) { MK.crew = true; MK.tCrew = 0; note('Équipage : masques à oxygène du poste (alarme altitude cabine, ' + Math.round(cab) + ' ft)'); }
-  if (!MK.on && !sol() && ((cab != null && cab > MK.SEUIL) || manuel())) {
+  if (MK.on && MK.cause === 'manuel' && sol() && !manuel()) { remettre(); note('Masques remis en place par un mécanicien'); }   /* au sol, le bouton largue aussi : en vrai, il n'y a pas de sécurité au sol */
+  if (!MK.on && ((!sol() && cab != null && cab > MK.SEUIL) || manuel())) {
     MK.on = true; MK.t = 0; MK.cause = cab != null && cab > MK.SEUIL ? 'automatique' : 'manuel'; MK.cab = cab;
     note('Masques passagers largués (' + MK.cause + ', altitude cabine ' + (cab == null ? '?' : Math.round(cab)) + ' ft)');
     try { if (typeof flash === 'function') flash('MASQUES PASSAGERS LARGUÉS', 'red'); } catch (e) {}

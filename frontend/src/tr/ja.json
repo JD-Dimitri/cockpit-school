@@ -2070,5 +2070,11 @@
 "Tous les détails.": "すべての細部を表示します。",
 "Moins de nuages et de détails, pour rester fluide.": "滑らかに動くよう、雲と細部を減らしています。",
 "Ordinateur": "パソコン",
-"Rendu visuel optimal sur ordinateur. Sur téléphone, certaines fonctions ne sont pas proposées.": "パソコンで最も美しく表示されます。スマートフォンでは一部の機能を利用できません。"
+"Rendu visuel optimal sur ordinateur. Sur téléphone, certaines fonctions ne sont pas proposées.": "パソコンで最も美しく表示されます。スマートフォンでは一部の機能を利用できません。",
+"Définitions": "定義",
+"Sigles des avions": "飛行機の略語",
+"Sigles des hélicoptères": "ヘリコプターの略語",
+"Sigles généraux": "一般的な略語",
+"Écrans et cadrans": "画面と計器",
+"Tout": "すべて"
 }

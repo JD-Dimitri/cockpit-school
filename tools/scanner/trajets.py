@@ -19,6 +19,12 @@ BLOCS = {
  'cr_import': ("Lire le registre des licences", P + 'Credits.tsx', "import D from", ';', 'module Credits.tsx', "Un seul fichier JSON sert à la page, au document et au test."),
  'cr_liste': ("Une fiche par ressource", P + 'Credits.tsx', "{D.ressources.filter((r) => r.cat === k)", '</h3>', 'Credits', "filter() garde les ressources de la rubrique, map() en fait des fiches."),
  'cr_route': ("Ouvrir la page", 'frontend/src/App.tsx', "const Credits = paresse(", ');', 'App', "La page n'est téléchargée que lorsqu'on l'ouvre."),
+ # --- réglementation, sources, métiers, club
+ 'so_liste': ('La liste des sources', P + 'Sources.tsx', '    s = useMemo(', '}, [e, r, i])', 'Sources', 'Une source reste affichée si elle passe tous les filtres : le thème, le choix « officielles », et chaque mot tapé.'),
+ 'rg_bloc': ('Une règle et sa question', P + 'Reglement.tsx', 'function FicheNotion(', '<article className="rg-n">', 'FicheNotion', "Le texte, le tableau, puis une question. La réponse reste cachée tant qu'on n'a pas cherché."),
+ 'rg_service': ('Temps de service maximal', 'frontend/src/cours/reglement.ts', 'export function serviceMax(', '\n}', 'serviceMax', "On cherche la ligne du tableau qui contient l'heure, puis on enlève 30 minutes par étape en plus."),
+ 'me_fiche': ("La fiche d'un métier", P + 'Metiers.tsx', 'function Fiche(', '</h2>', 'Fiche', 'Une journée, comment y arriver, et la page officielle.'),
+ 'cl_choix': ("Retenir l'avion et l'instructeur", P + 'Club.tsx', '  let i = (o: string', '\n  };', 'Club', 'Le choix reste dans ton navigateur, le simulateur le relit au départ.'),
  # --- données JSON
  'd_load': ("Le chargeur de données", 'frontend/src/data.ts', "? fetch('api/data/' + name", "then(json),\n    );", 'load', "En ligne, il appelle l'API. Sans serveur, il lit le fichier JSON posé à côté du site."),
  'd_use': ("Prévenir la page", 'frontend/src/data.ts', '    load<T>(name).then(', '    );', 'useData', "Quand la réponse arrive, setData change l'état : React redessine la page tout seul."),
@@ -398,6 +404,26 @@ TRAJETS = [
   (E, D, 'cr_import', 'le registre demandé', "Toutes les ressources sont dans un seul fichier.", None),
   (D, F, 'cr_liste', 'la liste des ressources', "La liste est triée par rubrique.", None),
   (F, E, 'cr_liste', 'les fiches', "Un test refuse toute ressource qui manquerait dans ce registre.", None)]),
+ ('reglementation', 'page', 'Réglementation et compléments PPL et ATPL', {'F': 'Frontend', 'B': 'Calcul', 'D': "Mémoire de l'appareil"}, 'texte', 'Un chapitre', 'La règle, une question, la source officielle', ['cours/reglementation', 'cours/complements'], [],
+  'Chaque règle est une petite carte : un texte, parfois un tableau, une question et la page officielle.', [
+  ('P', 'E', 'rg_bloc', 'le chapitre choisi', "Les cartes du chapitre s'affichent à la suite.", None),
+  ('E', 'B', 'rg_service', 'une heure de début', 'Pour les temps de service, le tableau officiel donne la limite.', None),
+  ('B', 'E', 'rg_bloc', 'la réponse', 'La réponse apparaît quand on la demande.', None)]),
+ ('sources', 'page', 'Les sources du projet', {'F': 'Frontend', 'B': 'Calcul', 'D': "Mémoire de l'appareil"}, 'texte', 'Un mot ou un thème', 'Les sites et documents utilisés', ['cours/sources'], [],
+  'Un outil relève tous les liens du projet et les range par thème. La page les affiche et les filtre.', [
+  ('P', 'E', 'so_liste', 'un mot, un thème', 'La liste se réduit pendant que tu tapes.', None),
+  ('E', 'B', 'so_liste', 'chaque lien du projet', "Le mot tapé est cherché dans le titre, l'adresse et l'usage.", None),
+  ('B', 'E', 'so_liste', 'les liens', "Chaque titre ouvre la page d'origine.", None)]),
+ ('metiers', 'page', "Les métiers de l'aviation", {'F': 'Frontend', 'B': 'Calcul', 'D': "Mémoire de l'appareil"}, 'texte', 'Ce qui te plaît', 'Les métiers qui te ressemblent', ['cours/metiers'], [],
+  "Chaque métier porte des étiquettes. Choisir un goût garde les métiers qui l'ont.", [
+  ('P', 'E', 'me_fiche', 'un goût', 'On garde les métiers qui portent cette étiquette.', None),
+  ('E', 'B', 'me_fiche', 'le métier', 'Sa fiche est lue dans la liste du projet.', None),
+  ('B', 'E', 'me_fiche', 'la fiche', 'Une journée, les étapes pour y arriver et les sources.', None)]),
+ ('club', 'page', 'Du premier vol à la ligne', {'F': 'Frontend', 'B': 'Calcul', 'D': "Mémoire de l'appareil"}, 'texte', 'Un avion, un instructeur, une leçon', "Un vol au départ d'Étrépagny", ['cours/club'], [],
+  'La page retient ton choix, puis ouvre le simulateur sur la leçon.', [
+  ('P', 'E', 'cl_choix', "l'avion et l'instructeur", 'Ton choix est gardé dans ton navigateur.', None),
+  ('E', 'B', 'cl_choix', 'la leçon', 'Le simulateur relit ton choix au départ.', None),
+  ('B', 'E', 'cl_choix', 'le vol', "Les couleurs de l'avion et le nom de l'instructeur suivent.", None)]),
  ('appareils', 'page', 'Appareils : la fiche', FIC, 'liste', 'Chargement…', 'Masse · vitesses · décollage calculé', ['appareils'], [],
   "Des données lues, puis un résultat calculé à partir d'elles.",
   pd(('ap_tab', "Le tableau est vide tant que les données ne sont pas là."), 'ap_data', 'aircraft', "La page demande tous les appareils d'un coup.", ('ap_tab', 'les lignes du tableau', "Chaque caractéristique devient une ligne."),
@@ -651,7 +677,7 @@ TRAJETS = [
   (F, B, 'm_aff', "les données de l'avion (ad)", "airdata() lit l'état du vol : inclinaison, assiette, vitesse.", None),
   (B, D, 'm_pfd', 'inclinaison, assiette', "La feuille de dessin est tournée puis décalée.", None),
   (D, E, 'm_pfd2', 'ciel bleu, terre brune', "Deux rectangles suffisent à faire un horizon.", 'off')]),
- ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'hautciel', 'livrees', 'visages', 'vie', 'interactions', 'relief', 'photo3d', 'batiments', 'carte'],
+ ('journuit', '3d', '3D : le jour et la nuit', GPU, '3d', '☀ Jour', '☾ Nuit, villes éclairées', [], ['ciel3d', 'hautciel', 'livrees', 'visages', 'vie', 'interactions', 'visites', 'vexin', 'regles', 'retrait777', 'avionique3d', 'arriereplan', 'definitions', 'cadrans3d', 'moncorps', 'cabinenuit', 'relief', 'photo3d', 'batiments', 'carte'],
   "On change l'heure, et toute la lumière suit.", [
   ('P', E, 'm_dn', 'le bouton Jour / Nuit', "Un bouton de la barre.", None),
   (E, F, 'm_dn', 'clic', "L'heure du simulateur est avancée.", None),

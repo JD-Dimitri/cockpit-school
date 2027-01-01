@@ -74,7 +74,7 @@ function tickCabin(dt, now){ var on = typeof view !== 'undefined' && view === 'c
   RT.forEach(function(t, i){ var s = i ? 1 : -1; t.rotation = s * ang; var v = 0.05 + Math.min(1.5, spd / 60); t.offset.y = (t.offset.y + dt * v) % 1; });
   RM.forEach(function(m){ m.opacity = rk * 0.9; }); FM.opacity = fk;
   var day = 1 - night();
-  SM.color.setScalar(0.62 + 0.38 * Math.max(day, 0.35));   /* de jour le store filtre la lumière, la nuit il reste éclairé par la cabine */
+  var cl9 = window.__PS_CABLUM__, lu9 = cl9 && cl9.lu != null ? cl9.lu : 1; SM.color.setScalar((0.62 + 0.38 * Math.max(day, 0.35)) * (0.30 + 0.70 * lu9)); /* cabine éteinte : le store ne luit presque plus */   /* de jour le store filtre la lumière, la nuit il reste éclairé par la cabine */
   CS.list.forEach(function(w){ var st = shadeOf(w.key); if (now >= w.at) { var d = w.tgt - w.f; if (Math.abs(d) > 0.002) w.f += Math.sign(d) * Math.min(Math.abs(d), dt * 0.6); }
     if (st) st.f = w.f;
     if (w.f > 0.01) { w.sh.visible = true; w.sh.scale.y = w.f; w.sh.position.y = w.h / 2 * (1 - w.f); } else w.sh.visible = false;

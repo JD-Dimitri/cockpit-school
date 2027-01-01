@@ -195,6 +195,7 @@ export function App() {
             {user && <button type="button" onClick={() => setCalc(true)}>Calculatrice et formules</button>}
             <SiglesDeLaPage />
             <a href="#/profil">Mon profil pilote</a>
+            <a href="#/cours/sources">Sources</a>
             <a href="#/credits">Crédits et licences</a>
             {user?.admin && <a className="ft-admin" href="#/admin" aria-current={head === 'admin' ? 'page' : undefined}>{t('nav.admin')}</a>}
           </nav>

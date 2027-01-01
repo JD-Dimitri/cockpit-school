@@ -28,6 +28,7 @@ function belts(){ try { return SYS.belts === true || SYS.belts === 'ON' || SYS.b
 function cruise(){ try { return !S.onGround && (S.alt - elevAt(S.lat, S.lon)) / FT > 10000; } catch (e) { return false; } }
 function boarding(){ return !!(window.__PS_BOARDING__ && __PS_BOARDING__.active); }
 function free(){ return big() && cruise() && !belts() && !boarding(); }
+/* même graine que le passager assis (cabine.ts) : avant, une autre personne se levait à sa place */ function graineP(t){ var x = 7; for (var i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) % 100003; return x / 100003; }
 function rng(a){ var x = Math.sin(a * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
 /* les passagers partis ne sont plus dessinés assis (silhouettes et personnages articulés) */
 (function hook(){ var BD = window.__PS_BOARDING__; if (!BD || !BD.hidden) return setTimeout(hook, 500);
@@ -54,12 +55,12 @@ function setSign(L){ L.sign.material.color.setHex(L.busy ? 0xcc2222 : 0x22aa44);
 function spawn(id, k){ try { k = k || K(); if (!k) return false; var HU = window.__PS_HUMAN__; if (!HU || !HU.ready()) return false; var S2 = k.S2;
     var p = (k.CB.list || []).find(function(q){ return norm(q.id) === norm(id); }); if (!p || VB.away[norm(p.id)] || !onAisle(S2, p.s)) return false;
     var xa = aisleOf(S2, p.s), AM = window.__PS_AMEN__, ia = AM && AM.k === ACK && AM.sec ? AM.alleesA(p.s.z).indexOf(xa) : null, L = lavs(k).filter(function(l){ return Math.abs(l.x - (ia == null ? xa : AM.xAllee(ia, l.z))) < 0.2; }).sort(function(a, b){ return Math.abs(a.z - p.s.z) - Math.abs(b.z - p.s.z); })[0]; if (!L) return false;
-    var h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: p.k.charAt(0) === 'c', seed: rng(p.s.z * 7 + p.s.x) }); if (!h) return false;
+    var h = HU.make({ sex: (p.k === 'f' || p.k === 'cf') ? 'f' : 'm', child: p.k.charAt(0) === 'c', seed: graineP(p.n + '|' + p.id) }); if (!h) return false;
     h.obj.userData.action = 'va aux toilettes'; h.obj.userData.nom = p.n; S2.g.add(h.obj);
     var W = { id: norm(p.id), p: p, h: h, x: p.s.x, z: p.s.z + 0.1, xa: xa, ia: ia, L: L, ph: 'leve', t: 0, yaw: 0, anim: '', stay: 45 + rng(p.s.z + p.s.x * 3) * 65 };
     VB.away[W.id] = 1; VB.W.push(W); VB.trips++; try { k.CB.rebuild(); } catch (e) {} return true; } catch (e) { VB.err = String(e && e.message || e); return false; } }
-function play(W, n){ if (W.anim !== n) { W.h.play(n, 0.25); W.anim = n; } }
-function mv(W, tx, tz, v, dt){ var dx = tx - W.x, dz = tz - W.z, d = Math.hypot(dx, dz); if (d < 0.03) { W.x = tx; W.z = tz; return true; } var s = Math.min(d, v * dt); W.x += dx / d * s; W.z += dz / d * s; W.yaw = Math.atan2(dx, dz); return false; }
+function play(W, n){ if (W.arret && /^Walk/.test(n)) n = 'Idle_Loop'; /* arrêté devant moi (moncorps.ts) */ if (W.anim !== n) { W.h.play(n, 0.25); W.anim = n; } }
+function mv(W, tx, tz, v, dt){ if (window.__PS_MOI__ && __PS_MOI__.devant(W, tx, tz)) return false; var dx = tx - W.x, dz = tz - W.z, d = Math.hypot(dx, dz); if (d < 0.03) { W.x = tx; W.z = tz; return true; } var s = Math.min(d, v * dt); W.x += dx / d * s; W.z += dz / d * s; W.yaw = Math.atan2(dx, dz); return false; }
 function qPos(W){ var L = W.L, i = L.q.indexOf(W); return L.z + L.d * (0.75 + 0.7 * Math.max(0, i)); }
 function walkTick(W, dt, k){ var L = W.L, home = belts() || !cruise(); W.t += dt;
   if (home && /^(allee|file)$/.test(W.ph)) { var i = L.q.indexOf(W); if (i >= 0) L.q.splice(i, 1); W.ph = 'retour'; }
@@ -124,10 +125,11 @@ function donner(c, V, k){ var I = window.__PS_INTER__, p = c.L && c.L[c.j], P = 
 function serveRow(z, kind, xa, k){ var AM = window.__PS_AMEN__; if (AM && AM.k === ACK && AM.sec) { var AZ = AM.alleesA(z), ii = k.S2.aisles.indexOf(xa); xa = AZ[Math.min(Math.max(0, ii), AZ.length - 1)]; } (k.CB.list || []).forEach(function(p){ if (Math.abs(p.s.z - z) < 0.3 && Math.abs(aisleOf(k.S2, p.s) - xa) < 0.05 && !VB.away[norm(p.id)]) { VB.served[norm(p.id)] = kind; VB.svc.served++; } }); }
 function svcTick(dt, k, clock){ var V = VB.svc; if (!V) { if (VB.clearAt && clock > VB.clearAt) VB.clearTrays(); return; }
   V.paused = belts() || !cruise(); var HU = window.__PS_HUMAN__, vis = view === 'cab';
-  V.carts.forEach(function(c){ if (c.done) return;
+  V.carts.forEach(function(c){ if (c.done) return; var z0 = c.z, MO = window.__PS_MOI__, pm = vis && MO && MO.pos();
     if (V.paused) { c.z = Math.max(k.C.zmin + 0.2, c.z - dt * 0.8); }   /* consigne ceinture : chariot ramené vers l'office avant */
     else if (c.i >= V.rows.length) { c.z = Math.max(k.C.zmin + 0.2, c.z - dt * 0.8); if (c.z <= k.C.zmin + 0.21) c.done = true; }
     else { var tz = V.rows[c.i] - 0.9; if (c.z < tz - 0.02) c.z = Math.min(tz, c.z + dt * 0.6); else { c.wait += dt; if (!c.L) { c.L = rangee(V.rows[c.i], c.xa, k); c.j = 0; c.u = 0; } var DU = V.kind === 'boissons' ? 3 : 4.2;   /* 29/12/2026 : chacun est servi en main propre, l'un après l'autre */ if (c.j >= c.L.length) { if (c.wait > 1.2) { if (c.tr) c.tr.visible = false; c.i++; c.wait = 0; c.L = null; } } else { c.u += dt / DU; if (c.u >= 1) { var pj = c.L[c.j]; if (!VB.away[norm(pj.id)]) { VB.served[norm(pj.id)] = V.kind; V.served++; } c.j++; c.u = 0; } } } }
+    if (pm && Math.abs(pm[0] - xa_(c)) < 0.35 && c.z !== z0 && Math.abs(pm[1] - c.z) < 1.05 && Math.abs(pm[1] - c.z) < Math.abs(pm[1] - z0)) { c.z = z0; MO.nAttend++; } /* le chariot s'arrête devant moi */
     if (vis) { if (!c.m || c.m.parent !== k.S2.g) c.m = cartMesh(k); c.m.position.set(xa_(c), k.S2.floor, c.z);
       if (HU && HU.ready() && c.pnc.length < 2) { [0, 1].forEach(function(j){ if (c.pnc[j]) return; var h = HU.make({ sex: j ? 'm' : 'f', crew: true, seed: (((0.21 + j * 0.37 + c.xa) % 1) + 1) % 1 }); if (h) { h.obj.userData.action = 'service à la place'; k.S2.g.add(h.obj); c.pnc[j] = { h: h, anim: '' }; } }); }
       var moving = V.paused || c.i >= V.rows.length || c.wait === 0;

@@ -521,7 +521,6 @@ map | Pilote | Rester sous la limite de la plaque | manuel.lim
 = Croisière | 
 altim | Pilote | Altitude | ofp.fl
 nr | Pilote | Tours rotor dans le vert, toujours
-carbt,carbH44 | Pilote | Hors de l'arc jaune
 = Approche et posé | 
 collective | Pilote | Baisser pour descendre
 asi | Pilote | Vitesse | perfa.vapp

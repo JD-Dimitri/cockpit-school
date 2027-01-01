@@ -42,7 +42,7 @@ DL.emotion = emotion; DL.gesture = gesture;
 
 /* ---------- personnage d'un participant (identifiant stable) ---------- */
 function norm(s){ return String(s || '').toUpperCase().replace(/\s/g, ''); }
-function handle(p){ if (!p) return null; try { if (p.role) { var H = window.__PS_HUB__ && __PS_HUB__.crew, a = H && H.art; return a ? a[p.role] || null : null; }
+function handle(p){ if (!p) return null; try { if (p.role === 'pnc') return window.__PS_VISITE__ && __PS_VISITE__.h || null; if (p.role) { var H = window.__PS_HUB__ && __PS_HUB__.crew, a = H && H.art; return a ? a[p.role] || null : null; }
     if (p.id) { var BD = window.__PS_BOARDING__, w = BD && BD.W.filter(function(W){ return W.id === norm(p.id); })[0]; if (w && w.h) return w.h; var A = window.__PS_CAB2__ && __PS_CAB2__.art, k = A && Object.keys(A).filter(function(i){ return norm(i) === norm(p.id); })[0]; return k ? A[k] : null; }
     if (p.w && p.w.g && p.w.g.parent) return (p.w.g.userData && p.w.g.userData.h) || null; } catch (e) {} return null; }
 DL.handle = handle;

@@ -24,17 +24,17 @@ const EXT = String.raw`(function(){
   function parVitres(m, on){ if (!m || m.__vitOn === on) return; m.__vitOn = on; m.stencilWrite = on; m.stencilRef = REF; m.stencilFunc = on ? T.EqualStencilFunc : T.AlwaysStencilFunc; m.stencilZPass = T.KeepStencilOp; m.stencilWriteMask = 0x00; m.needsUpdate = true; }
   function interieurParVitres(on){ [window.CK3D && CK3D.G, window.P3D && P3D.P, CREW && CREW.g].forEach(function(G){ if (G) G.traverse(function(o){ var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(function(m){ parVitres(m, on); }); }); }); }
   /* vitre : cadre clair, verre bleuté presque transparent, reflet en biais */
-  function glassTex(round, out){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
+  function glassTex(round, out){ var c = document.createElement('canvas'); /* 29/12/2026 20:52 (auteur : « les tours des hublots ne sont pas nets ») : image de 64 × 96 points agrandie ; quatre fois plus fine, et le cadre vu de la cabine est une pièce en volume (geometrie3d.ts) */ c.width = 256; c.height = 384; var g = c.getContext('2d'); g.scale(4, 4);
     g.clearRect(0, 0, 64, 96);
     g.save(); g.beginPath(); if (round) g.ellipse(32, 48, 27, 41, 0, 0, 7); else g.rect(0, 0, 64, 96); g.clip();
     var gr = g.createLinearGradient(0, 0, 64, 96); gr.addColorStop(0, 'rgba(190,215,235,.16)'); gr.addColorStop(0.45, 'rgba(255,255,255,.04)'); gr.addColorStop(0.55, 'rgba(255,255,255,.14)'); gr.addColorStop(1, 'rgba(150,180,205,.10)');
     g.fillStyle = gr; g.fillRect(0, 0, 64, 96); g.restore();
     if (round && out) { g.lineWidth = 3; g.strokeStyle = 'rgba(70,78,86,.85)'; g.beginPath(); g.ellipse(32, 48, 30, 46, 0, 0, 7); g.stroke(); }   // joint de hublot vu de dehors : fin et sombre
-    else if (round) { g.lineWidth = 6; g.strokeStyle = 'rgba(214,219,224,.95)'; g.beginPath(); g.ellipse(32, 48, 28, 42, 0, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,128,136,.8)'; g.beginPath(); g.ellipse(32, 48, 25, 39, 0, 0, 7); g.stroke(); }
-    var t = new T.CanvasTexture(c); return t; }
+    else if (round && false) { g.lineWidth = 6; g.strokeStyle = 'rgba(214,219,224,.95)'; g.beginPath(); g.ellipse(32, 48, 28, 42, 0, 0, 7); g.stroke(); g.lineWidth = 2; g.strokeStyle = 'rgba(120,128,136,.8)'; g.beginPath(); g.ellipse(32, 48, 25, 39, 0, 0, 7); g.stroke(); }
+    var t = new T.CanvasTexture(c); t.anisotropy = 8; return t; }
   var GT_RECT = glassTex(false), GT_IN = glassTex(true), GT_OUT = glassTex(true, true);
   // Masque de découpe ovale : le rectangle de la texture ne doit jamais ouvrir la paroi.
-  var CUT_IN = (function(){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 48, 27, 41, 0, 0, Math.PI * 2); g.fill(); return new T.CanvasTexture(c); })();
+  var CUT_IN = (function(){ var c = document.createElement('canvas'); c.width = 512; c.height = 768; var g = c.getContext('2d'); g.scale(8, 8); g.fillStyle = '#000'; g.fillRect(0, 0, 64, 96); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(32, 48, 27, 41, 0, 0, Math.PI * 2); g.fill(); return new T.CanvasTexture(c); })();
   /* vue d'un rang de cabine derrière un hublot, vue de dehors : appui-tête, passager (cheveux et peau variés) ou siège vide */
   function seatTex(v){ var c = document.createElement('canvas'); c.width = 64; c.height = 96; var g = c.getContext('2d');
     var bg = g.createLinearGradient(0, 0, 0, 96); bg.addColorStop(0, '#d9dde2'); bg.addColorStop(1, '#b9c0c7'); g.fillStyle = bg; g.fillRect(0, 0, 64, 96);   // plafond et paroi opposée
@@ -271,8 +271,12 @@ const EXT = String.raw`(function(){
   /* Le Rafale utilise une variante visuelle biplace simulée. Les gestes de conversation d'un passager ne conviennent pas au pilotage.
      Le mouvement reste volontairement discret : posture assise et inclinaison limitée, pas de simulation médicale du choc. */
   /* il détache sa ceinture, se lève, se tourne et sort par l'arrière du poste */
+  /* écart vers l'allée selon le recul : entre le siège et la console centrale, puis au milieu, sans traverser la console */ function cote2(r){ return 0.13 + 0.12 * Math.min(1, r / 0.25) + Math.max(0, r - 0.85) * 1.3; }
   function partir(h, t){ var o = h.obj; if (!h.parti) { h.parti = 1; h.targets = null; h.pil = null; h.prise = null; h.apres = null; h.geste = 0; h.p0 = o.position.clone(); h.mixer.timeScale = 1; h.play('Sitting_Exit', 0.3); } t /= 1000; var P = h.p0, sx = P.x < 0 ? 1 : -1;
-    if (t < 1.3) { o.position.set(P.x + sx * 0.10 * t, P.y, P.z); return; } if (h.parti === 1) { h.parti = 2; h.play('Walk_Loop', 0.25); } var u = t - 1.3, z = Math.min(1.9, u * 0.62); o.rotation.y = Math.PI * Math.max(0, 1 - u / 0.7) * (sx > 0 ? 1 : -1); var xc = P.x + sx * Math.min(Math.abs(P.x), 0.13 + u * 0.55); o.position.set(xc, P.y, P.z + z); if (z >= 1.9) o.visible = false; }
+    if (t < 1.3) { o.position.set(P.x + sx * 0.10 * t, P.y, P.z); return; } if (h.parti === 1) { h.parti = 2; h.play('Walk_Loop', 0.25); } var u = t - 1.3, z = Math.min(2.55, u * 0.62); o.rotation.y = Math.PI * Math.max(0, 1 - u / 0.7) * (sx > 0 ? 1 : -1); var xc = P.x + sx * Math.min(Math.abs(P.x), cote2(z)); o.position.set(xc, P.y, P.z + z); var PO = window.__PS_HELICO__ && __PS_HELICO__.porte; if (z >= 2.55 && (!PO || PO.o < 0.02)) o.visible = false; }
+  /* 29/12/2026 22:19 : retour par la porte (il réapparaissait assis) : il entre, rejoint son siège, se tourne et s'assoit */
+  function revenir(h, t){ var o = h.obj, P = h.p1, sx = P.x < 0 ? 1 : -1, D = 2.05; t /= 1000; if (h.rev === 1) { h.rev = 2; h.targets = null; h.pil = null; h.prise = null; h.geste = 0; h.mixer.timeScale = 1; h.play('Walk_Loop', 0); } var T1 = D / 0.62; o.visible = true; if (t < T1) { var r = D - t * 0.62, u = Math.max(0, r - 0.05); o.position.set(P.x + sx * Math.min(Math.abs(P.x), cote2(r)), P.y, P.z + r); o.rotation.set(0, Math.PI, 0); return false; }
+    if (h.rev === 2) { h.rev = 3; h.play('Sitting_Enter', 0.25); } var k = Math.min(1, (t - T1) / 1.3); o.position.set(P.x + sx * 0.13 * (1 - k), P.y, P.z); o.rotation.set(0, Math.PI, 0); if (k < 1) return false; h.rev = 0; h.parti = 0; h.__crewMode = null; return true; }
   function crewMotion(h, now){
     var failed = typeof crashed !== 'undefined' && !!crashed;
     var mode = failed ? 'crash' : S.onGround ? 'ground' : 'flight';
@@ -307,12 +311,13 @@ const EXT = String.raw`(function(){
     var HU = window.__PS_HUMAN__; if (!HU || !CREW.g || !CREW.pos) return;
     if (!HU.ready()) { if (CREW.g.visible) HU.load(); return; }
     var pv = window.__PS_PROFIL__ ? __PS_PROFIL__.v : 0; if (CREW.art && CREW.art.pv !== pv) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
-    /* 29/12/2026 : pilote de renfort assis à la place de celui qui se repose (autre personne, même siège) */ var so = CREW.sorti || {}, ren = ['cap', 'fo'].filter(function(r){ return so[r] && so[r].renfort && performance.now() - so[r].t > 9000; }).join(); if (CREW.art && (CREW.art.ren || '') !== ren) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
-    if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h && so[r] && !(ren.indexOf(r) >= 0)) partir(h, now - so[r].t); else if (h) { if (h.parti) { h.parti = 0; h.obj.visible = true; h.__crewMode = null; crewMotion(h, now); anchorCrew(h, CREW.pos[r]); } crewMotion(h, now); } }); return; }
+    /* 29/12/2026 : pilote de renfort assis à la place de celui qui se repose (autre personne, même siège) */ var so = CREW.sorti || {}, ren = ['cap', 'fo'].filter(function(r){ return so[r] && so[r].renfort && performance.now() - so[r].t > 9000 && !(so[r].retour && performance.now() - so[r].retour > 7500); }).join(), avant = CREW.art && (CREW.art.ren || '');
+    ['cap', 'fo'].forEach(function(r){ var q = so[r]; if (q && q.retour && performance.now() - q.retour > (q.renfort ? 8500 : 0)) delete so[r]; }); if (CREW.art && (CREW.art.ren || '') !== ren) { ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h) { if (h.obj.parent) h.obj.parent.remove(h.obj); HU.drop(h); } }); CREW.art = null; }
+    if (CREW.art && CREW.art.k === CREW.k) { var now = performance.now(); ['cap', 'fo'].forEach(function(r){ var h = CREW.art[r]; if (h && so[r] && so[r].retour && so[r].renfort && ren.indexOf(r) >= 0) partir(h, now - so[r].retour); else if (h && so[r] && !so[r].retour && !(ren.indexOf(r) >= 0)) partir(h, now - so[r].t); else if (h) { if (h.parti && !h.rev) { h.rev = 1; h.p1 = h.p0.clone(); h.revT = now; } if (h.rev) { if (!revenir(h, now - h.revT)) return; crewMotion(h, now); anchorCrew(h, CREW.pos[r]); } crewMotion(h, now); } }); return; }
     var art = { k: CREW.k, pv: pv, ren: ren };
     [['cap', CREW.sex.cdb, 0.37], ['fo', CREW.sex.opl, 0.61]].forEach(function(r){ var P = CREW.pos[r[0]]; if (!P) return;
       var RA = ACK === 'rafale', opt = { sex: r[1], crew: true, pilot: true, seed: ren.indexOf(r[0]) >= 0 ? 0.86 : r[2], rank: ren.indexOf(r[0]) >= 0 ? 3 : r[0] === 'cap' ? 4 : 3, eleve: !!(window.__PS_PROFIL__ && __PS_PROFIL__.est(r[0])) }; if (RA) Object.assign(opt, { crew: false, pilot: false, rank: 0, top: 0x4a5138, pants: 0x4a5138, shoes: 0x14120f, hairStyle: 'buzzed' });   /* combinaison de vol, pas la chemise de ligne */ var h = HU.make(opt); if (!h) return;
-      CREW.g.add(h.obj); crewMotion(h, performance.now()); anchorCrew(h,P); art[r[0]] = h;   // assis dans le siège (et non derrière le dossier)
+      CREW.g.add(h.obj); crewMotion(h, performance.now()); anchorCrew(h,P); art[r[0]] = h; if (avant != null && avant !== ren && (avant + ren).indexOf(r[0]) >= 0) { h.rev = 1; h.p1 = h.obj.position.clone(); h.revT = performance.now(); h.obj.visible = false; }   // assis dans le siège (et non derrière le dossier)
       try { RA ? chasse(h) : kit(h, r[0] === 'cap' ? 4 : 3); } catch (e) {} });
     if (art.cap || art.fo) { CREW.art = art; EX.parVit = null; if (EX.wins && EX.wins.length && view === 'ext') interieurParVitres(true); }   /* tout de suite : sinon les jambes se voyaient à travers le ventre des petits appareils pendant une demi-seconde */
   }

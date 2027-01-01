@@ -18,6 +18,11 @@ export const PHASES: Phase[] = [
     { id: 'r-hist', n: 'Histoire de l\'aviation', l: [
       { h: '#/cours/histoire', b: '🕰 Histoire et sécurité aérienne', d: 'La frise, 86 accidents détaillés, les leçons et les décisions prises ensuite.' },
       { h: '#/cours/vols', b: '🛩 Vols historiques', d: 'Assieds-toi à côté des pionniers : neuf vols à observer.' }] },
+    { id: 'r-regle', n: 'Réglementation', l: [
+      { h: '#/cours/reglementation', b: '⚖ Réglementation', d: 'Qui écrit les règles, et ce qu\'elles demandent pour chaque vol, du club à la ligne.' },
+      { h: '#/cours/complements', b: '➕ Compléments PPL et ATPL', d: 'Radio, radionavigation, performances, masse, météo, facteurs humains : ce qui manquait au programme.' },
+      { h: '#/cours/complements/ecrans-vol', b: '📟 Lire les écrans', d: 'Chaque mot des écrans de vol et des moteurs, avec sa valeur habituelle.' },
+      { h: '#/cours/complements/incidents-baisse', b: '⚠️ Incidents et procédures', d: 'Pression, température, vibrations, carburant : la cause, ce que tu vois, ce que tu fais.' }] },
     { id: 'r-pont', n: 'D\'hier à aujourd\'hui', l: [{ h: '#/cours/hier-aujourdhui', b: '🔗 D\'hier à aujourd\'hui', d: 'Ce qu\'un vol ou un accident d\'autrefois a changé dans un cockpit d\'aujourd\'hui.' }] },
     { id: 'r-aero', n: 'Aéronautique', note: 'L\'aviation moderne.', l: [
       { h: '#/cours/plan', b: '🛫 Documentation de vol', d: 'Le vol de ton choix, étape par étape, et 23 documents expliqués ligne par ligne.' },
@@ -46,14 +51,17 @@ export const PHASES: Phase[] = [
   { id: 'montee', n: 'En montée', d: 'Tu poses les bases et tu testes tes sens.', s: [
     { id: 'r-0', n: 'Cours 0 · Préparation scientifique', l: [{ cycle: '0' }] },
     { id: 'r-labo', n: 'Laboratoire', l: [{ h: '#/cours/labo', b: '🎧 Laboratoire visuel et auditif', d: 'Vue, audition (casque), réflexes, attention. Résultats pour toi seul. Pas un examen médical.' }] },
+    { id: 'r-club', n: 'Du premier vol à la ligne', l: [{ h: '#/cours/club', b: '🛩 Voler au club, à Étrépagny', d: 'Premier vol, initiation, brevet, lâcher seul, navigation, puis le chemin vers la ligne.' }] },
     { id: 'r-1', n: 'Cours I · Initiation', l: [{ cycle: 'I' }] }] },
   { id: 'croisiere', n: 'En croisière', d: 'Tu vises le métier de pilote.', s: [
     { id: 'r-2', n: 'Cours II · Confirmé', l: [{ cycle: 'II' }] },
-    { id: 'r-3', n: 'Cours III · Sélection ENAC', l: [{ cycle: 'III' }] }] },
+    { id: 'r-3', n: 'Cours III · Sélection ENAC', l: [{ cycle: 'III' }] },
+    { id: 'r-metiers', n: 'Les métiers de l\'aviation', note: 'Pilote, ce n\'est pas la seule façon de vivre avec les avions.', l: [{ h: '#/cours/metiers', b: '💎 Toucher le ciel autrement', d: 'Hôtesse de l\'air, steward, mécanicien, contrôleur, ingénieur… Trouve ta place près des avions.' }] }] },
   { id: 'portee', n: 'À portée de main', d: 'À consulter à tout moment.', s: [
     { id: 'r-annexes', n: 'Documents annexes', l: [
       { h: '#/cours/annexes', b: '📎 Annexes', d: 'Tables, unités et compléments communs à tous les cours.' },
-      { h: '#/cours/glossaire', b: '🔤 Glossaire', d: 'Les définitions de tous les termes.' }, ENCY] }] },
+      { h: '#/cours/glossaire', b: '🔤 Glossaire', d: 'Les définitions de tous les termes.' },
+      { h: '#/cours/sources', b: '🔗 Sources', d: 'Tous les sites et documents utilisés, par thème, avec les liens.' }, ENCY] }] },
 ];
 /** Outils toujours visibles en tête du COURS (la calculatrice est un bouton à part). */
 export const OUTILS: [string, string][] = [['#/cours/notes', '🗒 Mes notes'], ['#/cours/notions', '📋 Mon rapport'], ['#/cours/pdf', '📕 Lecteur PDF']];

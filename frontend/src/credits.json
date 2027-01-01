@@ -449,6 +449,21 @@
   },
   {
    "cat": "images",
+   "nom": "Films des écrans de cabine",
+   "auteur": "COCKPIT SCHOOL",
+   "source": "",
+   "licence": "Création du projet",
+   "lien": "",
+   "usage": "Écrans des passagers",
+   "commercial": "oui",
+   "condition": "Vues du simulateur lui-même, aucun droit de tiers.",
+   "ref": [
+    "frontend/assets/films/"
+   ],
+   "etat": "integre"
+  },
+  {
+   "cat": "images",
    "nom": "Vidéos d'accueil (français, anglais, arabe)",
    "auteur": "Fournies par l'auteur",
    "source": "",

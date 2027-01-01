@@ -24,3 +24,12 @@ declare module '*.jpg' {
   const src: string;
   export default src;
 }
+
+declare module '*.webm' {
+  const url: string;
+  export default url;
+}
+declare module '*.mp4' {
+  const url: string;
+  export default url;
+}
