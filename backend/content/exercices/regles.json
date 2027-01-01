@@ -1,0 +1,9 @@
+{
+  "essai": 600,
+  "prolongation": 600,
+  "suite": 300,
+  "indice_apres": 300,
+  "correction_apres_reussite": true,
+  "correction_apres_stop": true,
+  "sans_prolongation": "attendre"
+}

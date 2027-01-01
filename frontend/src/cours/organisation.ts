@@ -43,6 +43,7 @@ export const PHASES: Phase[] = [
     { id: 'r-maths', n: 'Mathématiques', l: [
       { h: '#/cours/mathematiques', b: '🗂 Mathématiques et calculs', d: 'Tous les cours et calculateurs, rangés du plus simple au plus avancé.' },
       { h: '#/cours/maths', b: '📐 Mathématiques du pilote', d: 'Proportions, pourcentages, angles, trigonométrie, vecteurs.' },
+      { h: '#/cours/wronskien', b: '〰 Le wronskien', d: 'Décrire l\'oscillation d\'un avion après une rafale : histoire, démonstration, laboratoire et exercices.' },
       { h: '#/cours/entrainement', b: '✍ Calculs sans aide', d: 'S\'entraîner aux calculs sans calculatrice.' }] },
     { id: 'r-med', n: 'Médecine aéronautique', l: [
       { h: '#/cours/medical', b: '🩺 Médecine aéronautique', d: 'Hypoxie, pression, désorientation, fatigue, vision, aptitude.' },

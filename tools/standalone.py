@@ -14,6 +14,7 @@ import re, base64, gzip, json, pathlib, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'frontend/dist'
+EXO = ROOT / 'backend/content/exercices'
 SEUL = ROOT / 'frontend/dist-seul'      # même code en un seul fichier (le site, lui, est découpé en morceaux)
 CDN_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous"></script>'
 TROIS, ORBITE = '<script src="../vendor/three/three.min.js"></script>', '<script src="../vendor/three/OrbitControls.js"></script>'      # études
@@ -76,6 +77,8 @@ def main():
             'window.__PT_VISAGE__=JSON.parse(' + js_string(json.dumps({'lib': re.sub(r'\n//# sourceMappingURL=.*', '', (DIST / 'vendor/visage/face-api.js').read_text(encoding='utf-8')), **{f: {'bin': base64.b64encode((DIST / f'vendor/visage/{f}.bin').read_bytes()).decode(), 'man': json.loads((DIST / f'vendor/visage/{f}.json').read_text(encoding='utf-8'))} for f in ('tiny_face_detector_model', 'face_landmark_68_model')}}, ensure_ascii=False)) + ');'
             'window.__PT_ETUDES__=' + js_string(json.dumps(etudes)) + ';window.__PT_ETUDES__=JSON.parse(window.__PT_ETUDES__);'
             'window.__PT_DEMO__=true;'
+            # exercices à correction protégée : ici sans serveur, le contenu est joint au fichier d'essai (en ligne, il ne quitte pas le serveur)
+            'window.__PT_EXO__=JSON.parse(' + js_string(json.dumps({'regles': json.loads((EXO / 'regles.json').read_text(encoding='utf-8')), 'exos': {k: v for f in sorted(EXO.glob('*.json')) if f.stem != 'regles' for k, v in json.loads(f.read_text(encoding='utf-8')).items()}}, ensure_ascii=False)) + ');'
             # espace Développeur : documentation intégrée au fichier (en ligne : /api/developpeur/doc, compte connecté)
             'window.__PT_DEV_DOC__=' + js_string(json.dumps({'title': 'Comment ce projet a été réalisé ?',
                 'html': (ROOT / 'backend/content/developpeur/realisation.html').read_text(encoding='utf-8')}, ensure_ascii=False)) + ';'

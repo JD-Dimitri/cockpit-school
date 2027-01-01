@@ -6,6 +6,7 @@ import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
 import { DOCS_PILOTE } from '../cours/docsPilote';
 import { PHYSIQUE } from '../cours/physique';
+import { Wronskien } from './Wronskien';
 import { MATHS } from '../cours/maths';
 import { enrichHtml } from '../cours-plus';
 import { COURANTS, glossData, makeGlossary, notionExtra } from '../glossaire';
@@ -150,6 +151,7 @@ function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: st
   if (part === 'aeronefs') return <Registre id={mod} />;
   if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;
   if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
+  if (part === 'wronskien') return <Wronskien />;
   if (part === 'calculs') return <CalcCourse ch={mod} />;
   if (part === 'histoire') return <CoursHistory sub={mod} />;
   if (part === 'commandes') return <Commandes ac={mod} mode={sec} />;
