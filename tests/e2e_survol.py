@@ -22,8 +22,12 @@ with sync_playwright() as p:
                 if f and f.evaluate("()=>document.getElementById('menu').hidden&&GD.on&&!!window.__PS_SURV__&&!!window.__PS_ENQ__"): break
             except Exception: pass
         E = f.evaluate; E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; }")
+        # guide coupé : son étape 0, au sol, y replacerait l'appareil (voir e2e_corps_poste.py)
         # 1. l'aiguille : verticale, pointe sur le sol, coordonnées exactes
-        E("()=>{ S.lat=45.62;S.lon=4.95;S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?50:140;S.alt=elevAt(S.lat,S.lon)+700; setView('ext'); paused=true; }"); g.wait_for_timeout(1800)
+        E("()=>{ GD.on=false; S.lat=45.62;S.lon=4.95;S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?50:140;S.alt=elevAt(S.lat,S.lon)+700; setView('ext'); paused=true; }"); g.wait_for_timeout(1800)
+        # 29/12/2026 (auteur) : la ligne n'est pas affichée en permanence ; cachée à l'ouverture, montrée par le bouton
+        ok(not E("()=>scene.children.some(o=>o.name==='ps-aiguille-gps'&&o.visible)"), f'{ac} : ligne GPS cachée à l\'ouverture')
+        f.wait_for_function("()=>document.getElementById('b-aigps')"); E("()=>document.getElementById('b-aigps').click()"); g.wait_for_timeout(600)
         for _ in range(20):   # le relief peut encore arriver du réseau entre deux images : l'aiguille le suit à l'image suivante
             r = E("()=>{ const m=[]; scene.children.forEach(o=>{ if(o.name==='ps-aiguille-gps') m.push(o); }); const t=m[0]&&m[0].children[1].position, i=__PS_SURV__.info; return {v:m[0]&&m[0].visible,x:t&&t.x,z:t&&t.z,sol:t&&S.alt+t.y-Math.max(0,elevAt(S.lat,S.lon)),i,la:S.lat,lo:S.lon,txt:(document.getElementById('ps-gpsa')||{}).innerText,b:!!document.getElementById('b-aigps')} }")
             if abs(r['sol'] or 0) < 0.01: break

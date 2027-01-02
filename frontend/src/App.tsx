@@ -140,6 +140,22 @@ export function App() {
   const full = !!user && !hidden && route.path === 'simulateur' && rest[0] !== 'presentation';
   // vol de la démonstration publique : plein écran comme le simulateur, sans compte
   const demoVol = head === 'demo' && !!rest[0];
+  const retour = head !== '' && head !== 'imprimer' && !full && !demoVol;
+  /* 02/01/2027 : sans la police étroite (Google bloqué, machine de contrôle), les onglets poussaient le haut-parleur sous le drapeau. L'en-tête ne se resserre que s'il déborde. */
+  useEffect(() => {
+    const h = document.querySelector<HTMLElement>('header.top');
+    if (!h) return;
+    const mesurer = () => {
+      h.classList.remove('serre');
+      const a = h.querySelector<HTMLElement>('nav a.acct'), d = document.querySelector('.lang-cur')?.getBoundingClientRect(), o = h.querySelector('.top-outils')?.getBoundingClientRect();
+      if (innerWidth > 760 && (document.documentElement.scrollWidth > innerWidth || (a && a.scrollWidth > a.clientWidth + 1) || (d && o && o.width > 0 && d.left < o.right + 2))) h.classList.add('serre');
+    };
+    mesurer();
+    addEventListener('resize', mesurer);
+    let vivant = true;
+    document.fonts?.ready.then(() => vivant && mesurer());
+    return () => { vivant = false; removeEventListener('resize', mesurer); };
+  });
   let body: JSX.Element;
   if (user === undefined) body = <p className="page">{t('loading')}</p>;
   else if (guest) body = head === '' ? <Entree /> : head === 'contact' ? <Contact /> : open && hidden ? hidden(rest) : <p className="page">{t('login.required')}</p>;
@@ -147,7 +163,6 @@ export function App() {
   return (
     <div className={full || demoVol ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
       <header className={navOpen ? 'top menu-ouvert' : 'top'}>
-        {head !== '' && <BackButton />}
         <a className="brand" href="#/">
           <Logo />
           <span className="brand-name">COCKPIT <em>SCHOOL</em></span>
@@ -165,7 +180,7 @@ export function App() {
           ))}
           {/* header PC de l'auteur (01/01/2027 15:54) : CONNEXION est un onglet ; l'état du compte (élève, ou démonstration hors ligne) est affiché à part */}
           {!demoBuild && (!user || user.demo) && <a href="#/connexion" aria-current={head === 'connexion' ? 'page' : undefined}>{t('nav.login')}</a>}
-          {!demoBuild && user && <a className="acct" href="#/connexion" aria-current={head === 'connexion' && !user.demo ? 'page' : undefined}>{'● ' + (user.demo ? t('demo.user') : user.name || user.email)}</a>}
+          {!demoBuild && user && <a className="acct" href="#/connexion" aria-current={head === 'connexion' && !user.demo ? 'page' : undefined}>{'●'}<span className="acct-nom">{' ' + (user.demo ? t('demo.user') : user.name || user.email)}</span></a>}
         </nav>
         {/* outils à droite (auteur, 01/01/2027) : thème, design, haut-parleur, puis le drapeau (LangToggle, position fixe) */}
         <div className="top-outils"><ThemeToggle /><DesignToggle /><SonToggle /></div>
@@ -178,11 +193,13 @@ export function App() {
       {user?.demo && !full && (
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}
+      {retour && <BackButton place="haut" />}
       <main id="contenu">{body}</main>
       <SiglesActifs />
       {/* PDF partout (auteur, 27/12/2026 17:54) : toute page s'imprime ou s'enregistre en PDF */}
       {user && !full && !demoVol && head !== 'imprimer' && <p className="pdf-page noprint"><button type="button" className="btn ghost" onClick={imprimerPage}>Imprimer cette page ou l'enregistrer en PDF</button></p>}
       {calc && <CalcPanel variant="cours" onClose={() => setCalc(false)} />}
+      {retour && <BackButton place="bas" />}
       {!full && !demoVol && (
         <footer className="foot" dir={dirOf(lang)}>
           {/* liens d'étude (auteur, 26/12/2026 20:50) : ils étaient au milieu de la liste des aéronefs du simulateur */}

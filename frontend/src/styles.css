@@ -1303,6 +1303,7 @@ html .lang-list { background: #0b131b; } html[data-ui='clair'] .lang-list { back
 }
 @media (min-width: 1240px) { .top { flex-wrap: nowrap; gap: 8px; } .top nav, .top .nav-burger + nav { flex: 1 1 auto; flex-wrap: nowrap; justify-content: flex-end; margin: 0; gap: 5px; } .top nav a { padding: 5px 9px; font-size: 13px; letter-spacing: .05em; } .top nav a.acct { max-width: 250px; overflow: hidden; text-overflow: ellipsis; } .top-outils { gap: 4px; } .top .back { flex: none; white-space: nowrap; } }
 @media (min-width: 1500px) { .top nav, .top .nav-burger + nav { justify-content: center; gap: 8px; } .top nav a { padding: 5px 13px; font-size: 14px; letter-spacing: .08em; } .top nav a.acct { max-width: 330px; } }
+@media (min-width: 761px) { .top.serre nav a { font-size: 12px; letter-spacing: .01em; padding: 5px 6px; } .top.serre nav { gap: 3px; } .acct-nom { margin-inline-start: 5px; } .top.serre .acct-nom { margin: 0; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }   /* police large : voir App.tsx */
 @media (min-width: 1240px) and (max-width: 1345px) { .top .back { font-size: 0; padding: 6px 12px; } .top .back::before { content: '←'; font-size: 17px; } }   /* 1280 px : la flèche seule, pour que tout tienne sur une ligne */
 /* téléphone d'après l'image de l'auteur (01/01/2027 16:02) : épaulette de commandant à la place des trois barres (16:04), COCKPIT / SCHOOL seul au centre, drapeau à droite ; thème, couleurs et son dans le panneau */
 .son-panneau { display: none; } .epaulette { display: block; }
@@ -1322,4 +1323,11 @@ html { --ec-f: #16130f; --ec-l: #e8322a; } html[data-design='hud'] { --ec-f: #15
   .top .brand .brand-sub.brand-sub, html[data-design] .top .brand .brand-sub.brand-sub { display: block; position: static; margin: 0; font: 700 9px/1 var(--cond); letter-spacing: .24em; text-indent: .24em; white-space: nowrap; color: var(--acc); }
   html[data-ui='clair'] .top .brand .brand-sub.brand-sub { color: #7a4d0c; } html[data-design='hud']:not([data-ui='clair']) .top .brand .brand-sub.brand-sub { color: var(--hud-o); } html[data-design='or']:not([data-ui='clair']) .top .brand .brand-sub.brand-sub { color: #d4af5a; }
   html[data-design] .top .nav-burger.nav-burger { border: 0 !important; border-radius: 50% !important; background: var(--ec-f) !important; box-shadow: 0 0 0 1.5px var(--ec-l) !important; clip-path: none !important; }   /* 18:04 : fond de la couleur du thème choisi */
+}
+/* 02/01/2027 (auteur) : Retour dans la page (en haut, ou en bas avant le pied de page) ; sur téléphone, l'en-tête reste visible quand on fait défiler */
+.retour-page { display: flex; width: 100%; gap: 8px; align-items: center; max-width: 1180px; margin: 14px auto 0; padding: 0 16px; box-sizing: border-box; } .retour-page .back { min-height: 44px; padding: 8px 14px; } .retour-page .retour-place { min-width: 44px; padding: 8px 10px; } .retour-page + footer { margin-top: 14px; }
+@media (max-width: 760px) {
+  html { --h-entete: 68px; } html:has(.shell:not(.full) > .top) { scroll-padding-top: calc(var(--h-entete) + 8px); }
+  .shell:not(.full) > .top.top { position: sticky; top: 0; z-index: 890; grid-template-areas: "burger title ."; } .shell:not(.full) > .top.menu-ouvert { z-index: 950; }
+  .shell:not(.full) :is(.wp-bar, .pc-az, .pdf-b, .hi-an > h2, .ae-geste) { top: var(--h-entete); } .shell:not(.full) :is(.lb-stop, .ae-dr, .at-plan) { top: calc(var(--h-entete) + 6px); }
 }

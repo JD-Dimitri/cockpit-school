@@ -17,14 +17,18 @@ with sync_playwright() as p:
                 if f and f.evaluate("()=>document.getElementById('menu').hidden&&GD.on&&!!window.__PS_PIL__&&!!window.__PS_HUMAN__&&!!window.__PS_PLACE__"): break
             except Exception: pass
         E = f.evaluate; E("()=>__PS_HUMAN__.load()"); f.wait_for_function("()=>__PS_HUMAN__.ready()")
-        E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; if(window.__PS_PREP__) __PS_PREP__.open=false; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+(A.kind==='rw'||ACK==='c172'?500:3000); S.V=A.kind==='rw'||ACK==='c172'?52:150; S.eng[0]=S.eng[1]=true; setView('ck'); window.__iv=setInterval(()=>{S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?52:150;AP.on=false;S.ph=0;S.th=.03;S.alt=Math.max(S.alt,elevAt(S.lat,S.lon)+300)},50); paused=false; }")
+        # 02/01/2027 : guide coupé. Son étape 0 est au sol et saut.ts y replace l'appareil toutes les 1,2 s quand on le force en vol : mesures au hasard
+        E("()=>{ const i=document.getElementById('ps-prep'); if(i) i.style.display='none'; if(window.__PS_PREP__) __PS_PREP__.open=false; GD.on=false; S.onGround=false; S.alt=elevAt(S.lat,S.lon)+(A.kind==='rw'||ACK==='c172'?500:3000); S.V=A.kind==='rw'||ACK==='c172'?52:150; S.eng[0]=S.eng[1]=true; setView('ck'); window.__iv=setInterval(()=>{S.onGround=false;S.V=A.kind==='rw'||ACK==='c172'?52:150;AP.on=false;S.ph=0;S.th=.03;S.alt=Math.max(S.alt,elevAt(S.lat,S.lon)+300)},50); paused=false; }")
         f.wait_for_function("()=>__PS_POSTE_CREW__.art&&__PS_POSTE_CREW__.art.cap&&__PS_POSTE_CREW__.art.cap.prise"); g.wait_for_timeout(2500)
         # seule exception, dans les vues du poste : la personne à l'intérieur de laquelle l'œil se trouve (dansCorps)
         # à chaque dessin d'un corps, on note qu'il a été dessiné et où est sa main par rapport à la commande
-        E("""()=>{ window.__VU={}; window.__EC={}; ['cap','fo'].forEach(r=>{ const h=__PS_POSTE_CREW__.art[r]; if(!h) return; let pose=0; h.obj.traverse(o=>{ if(!o.isSkinnedMesh||pose) return; pose=1; const o0=o.onBeforeRender; o.onBeforeRender=function(rn,sc,ca){ if(o0) o0.apply(this,arguments); if(ca!==camera) return; __VU[r]=(__VU[r]||0)+1; ['l','r'].forEach(s=>{ const f=h.targets&&h.targets['arm_'+s]; if(!f||!(h.prise&&h.prise[s]>0.4)) return; const t=f(h); if(t){ const d=h.rig.B['hand_'+s].getWorldPosition(new THREE.Vector3()).distanceTo(t); __EC[r+s]=Math.max(__EC[r+s]||0,+d.toFixed(3)); } }); }; }); }); }""")
+        # 02/01/2027 : on suit le maillage du CORPS ; le premier trouvé était un sourcil, masqué depuis les visages validés
+        E("""()=>{ window.__VU={}; window.__EC={}; ['cap','fo'].forEach(r=>{ const h=__PS_POSTE_CREW__.art[r]; if(!h) return; let pose=0; h.obj.traverse(o=>{ if(!o.isSkinnedMesh||pose||!/^superhero/i.test(o.name)) return; pose=1; const o0=o.onBeforeRender; o.onBeforeRender=function(rn,sc,ca){ if(o0) o0.apply(this,arguments); if(ca!==camera) return; __VU[r]=(__VU[r]||0)+1; ['l','r'].forEach(s=>{ const f=h.targets&&h.targets['arm_'+s]; if(!f||!(h.prise&&h.prise[s]>0.4)) return; const t=f(h); if(t){ const d=h.rig.B['hand_'+s].getWorldPosition(new THREE.Vector3()).distanceTo(t); __EC[r+s]=Math.max(__EC[r+s]||0,+d.toFixed(3)); } }); }; }); }); }""")
         roles = E("()=>['cap','fo'].filter(r=>__PS_POSTE_CREW__.art[r])")
         for role in (['cap', 'fo'] if E("__PS_PLACE__.deux()") else ['cap']):
-            E("r=>{ __PS_PLACE__.choisir(r,true); }", role); g.wait_for_timeout(1500); E("__EC={}")
+            E("r=>{ __PS_PLACE__.choisir(r,true); }", role)
+            g.wait_for_timeout(1500)
+            E("__EC={}")
             for y, q in ((0, -.2), (.9, -.7), (-.9, -.7), (0, -1.1), (1.6, -.4), (-1.6, -.4)):
                 E("([y,q])=>{ __VU={}; clearInterval(window.__R); window.__R=setInterval(()=>{LK.ty=LK.yaw=y;LK.tp=LK.pitch=q},40) }", [y, q]); g.wait_for_timeout(1300); v = E("__VU"); ok(all(v.get(r) for r in roles), f'{ac}, place {role}, regard ({y} ; {q}) : tous les corps sont dessinés', v)
             vol = E("()=>[!S.onGround,S.V>40,AP.on,__PS_PIL__.mode]"); ok(vol[:3] == [True, True, False], f'{ac}, place {role} : l\'appareil est bien en vol, pilote automatique coupé', vol)   # 01/01/2027 : au sol, mains libres, la mesure restait vide

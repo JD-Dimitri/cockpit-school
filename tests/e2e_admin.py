@@ -37,7 +37,7 @@ with sync_playwright() as p:
         c.close()
         c = b.new_context(); serveur(c, connecte=False); pg = c.new_page(); pg.goto(URL); pg.wait_for_selector('.foot')
         check('visiteur : pas de lien vers la documentation', pg.locator('.foot .ft-code, .foot .ft-admin').count() == 0)
-        pg.goto(URL + '#/inscription'); pg.wait_for_selector('.back'); pg.locator('.back').click(); pg.wait_for_timeout(400)
+        pg.goto(URL + '#/inscription'); pg.wait_for_selector('.back'); pg.locator('.back').first.click(); pg.wait_for_timeout(400)
         check('visiteur : Retour fonctionne aussi sur la page d\'inscription', pg.evaluate('location.hash') in ('', '#/'), pg.evaluate('location.hash')); c.close()
     for w, h in ((1280, 800), (390, 844)):
         c = b.new_context(viewport={'width': w, 'height': h})
@@ -65,20 +65,20 @@ with sync_playwright() as p:
         check(f'{tag} : le sommaire fait défiler jusqu\'à la partie, l\'adresse reste #/admin/documentation', pg.evaluate('scrollY') > y0 + 500 and pg.evaluate('location.hash') == '#/admin/documentation')
         pg.evaluate('scrollTo(0,0)'); pg.screenshot(path=str(OUT / f'developpeur_{w}.png'))
         # Retour : historique du site, dans l'ordre
-        pg.locator('.back').click(); pg.wait_for_timeout(400); a1 = pg.evaluate('location.hash')
-        pg.locator('.back').click(); pg.wait_for_timeout(400); a2 = pg.evaluate('location.hash')
+        pg.locator('.back').first.click(); pg.wait_for_timeout(400); a1 = pg.evaluate('location.hash')
+        pg.locator('.back').first.click(); pg.wait_for_timeout(400); a2 = pg.evaluate('location.hash')
         check(f'{tag} : Retour remonte page par page (Documentation → Admin → Parcours)', (a1, a2) == ('#/admin', '#/parcours'), str((a1, a2)))
         for r, v in (('developpeur', '#/admin/documentation'), ('cours/developpeur', '#/admin/documentation/cours'), ('cours/developpeur/contact', '#/admin/documentation/cours/contact')):
             pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); check(f'{tag} : ancienne adresse #/{r} → {v}', pg.evaluate('location.hash') == v, pg.evaluate('location.hash'))
         manque, large = [], []
         for r in ('simulateur', 'cours', 'cours/p1', 'parcours', 'missions', 'aeroports', 'appareils', 'trafic', 'connexion', 'admin', 'admin/documentation', 'profil'):
-            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); e = pg.locator('.top .back')
+            pg.goto(URL + '#/' + r); pg.wait_for_timeout(500); e = pg.locator('.retour-page .back').first
             if not (e.count() == 1 and e.is_visible()): manque.append(r)
             o = pg.evaluate('document.documentElement.scrollWidth - innerWidth')
             if o > 1: large.append((r, o))
         check(f'{tag} : Retour visible sur les 12 pages', not manque, str(manque)); check(f'{tag} : pas de défilement horizontal', not large, str(large))
         pg.goto(URL + '#/'); pg.wait_for_timeout(300); check(f'{tag} : pas de Retour sur l\'accueil', pg.locator('.back').count() == 0)
-        q = c.new_page(); q.goto(URL + '#/cours/p1'); q.wait_for_selector('.back'); q.wait_for_timeout(600); h0 = q.evaluate('location.hash'); q.locator('.back').click(); q.wait_for_timeout(500)
+        q = c.new_page(); q.goto(URL + '#/cours/p1'); q.wait_for_selector('.back'); q.wait_for_timeout(600); h0 = q.evaluate('location.hash'); q.locator('.back').first.click(); q.wait_for_timeout(500)
         check(f'{tag} : page ouverte directement → Retour remonte d\'un niveau sans quitter le site', q.evaluate('location.hash') == '#/cours', h0 + ' → ' + q.evaluate('location.hash'))
         check(f'{tag} : aucune erreur JavaScript', not errs, str(errs[:2])); c.close()
     b.close()

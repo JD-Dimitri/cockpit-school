@@ -23,6 +23,6 @@ with sync_playwright() as p:
         ok(not mauvais, f'{w} px : chaque X montre ses deux blocs, fichier, lignes, données et explication ; nom commun surligné si le lien est observé', mauvais)
         st = pg.evaluate("(()=>{const f=document.querySelector('.cd-fl'),s=getComputedStyle(f,'::before');return [s.borderTopStyle,s.borderLeftStyle,s.borderTopColor,s.borderLeftColor]})()"); ok('dashed' in st[:2] and 'rgb(255, 90, 78)' in st[2:], f'{w} px : flèche rouge et pointillée', st)
         o = pg.evaluate('document.documentElement.scrollWidth-innerWidth'); ok(o <= 1, f'{w} px : pas de défilement horizontal', o); pg.evaluate("document.querySelector('[data-chaine=react]').scrollIntoView()"); pg.screenshot(path=str(OUT / f'coursdev_{w}.png'))
-        pg.locator('.back').click(); pg.wait_for_timeout(300); ok(pg.evaluate('location.hash') == '#/admin', f'{w} px : Retour'); ok(not E, f'{w} px : aucune erreur', E[:2]); c.close()
+        pg.locator('.back').first.click(); pg.wait_for_timeout(300); ok(pg.evaluate('location.hash') == '#/admin', f'{w} px : Retour'); ok(not E, f'{w} px : aucune erreur', E[:2]); c.close()
     b.close()
 print(f'{N[1]}/{sum(N)} vérifications réussies'); sys.exit(N[0] > 0)

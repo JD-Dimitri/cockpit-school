@@ -1,14 +1,28 @@
-# BILAN_BASCULE_HORS_LIMITE — 02/01/2027, nuit (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 02/01/2027, midi (Europe/Paris)
 
 ## BASCULE DU 01/01/2027, 18:16 (à lire en premier)
 
 - **Projet** : COCKPIT SCHOOL – PLANE SIMULATOR.
 - **Dépôt** : JD-Dimitri/cockpit-school, **public** (vérifié ce soir).
-- **Branche GitHub** : `pro/fondations-pedagogie`, dernier commit distant `bbe69ac`. Pull Request n° 5 ouverte, non fusionnée.
-- **Branche locale** : `recuperation/version-31122026`. Dernier commit : `git log -1`. Les commits faits après `bbe69ac` **ne sont pas sur GitHub**.
+- **Branche GitHub** : `pro/fondations-pedagogie`, dernier commit distant `f7eee84` (envoyé le 02/01 à 10:00). Pull Request n° 5 ouverte, non fusionnée.
+- **Branche locale** : `recuperation/version-31122026`. Dernier commit : `git log -1`. Les commits faits après `f7eee84` **ne sont pas sur GitHub**.
 - **Pour reprendre ailleurs** : récupérer `COCKPIT_SCHOOL_COMPLEMENT_01012027.bundle`, puis, dans un clone à jour : `git fetch COCKPIT_SCHOOL_COMPLEMENT_01012027.bundle pro/fondations-pedagogie:reprise-01012027`. Ne pas repartir de `bbe69ac` seul : il manque tout le travail du 31/12 et du 01/01.
 - **État Git** : arbre propre, aucune divergence (GitHub n'a rien de plus).
 - **Environnement** : session distante, ACTIF. Autres comptes : À VÉRIFIER. REINIT. : date non connue.
+
+### 02/01/2027, matin : à lire en premier
+- **CI de `f7eee84` : ÉCHEC** (interface, trois groupes de vols, alerte CodeQL). Causes et corrections, **locales, pas encore contrôlées par la CI** :
+  - en-tête : sans la police étroite, les onglets passaient sous le drapeau. Vrai défaut ; l'en-tête se resserre s'il déborde (`App.tsx`) ; 229/229 ;
+  - CodeQL, `glossaire.ts` : un seul « | » remplacé. Corrigé ;
+  - `e2e_corps_poste.py` mesurait un sourcil masqué, et le guide replaçait l'avion au sol. Essai corrigé ; neuf appareils passent, Rafale toujours non contrôlé ;
+  - `e2e_survol.py` ignorait que la ligne GPS est cachée à l'ouverture. Corrigé ; passe sur a320, lj60, c172 ; les six autres sont à relancer ;
+  - `e2e_retour_tous.py` : leçons d'Étrépagny reconnues comme étapes en vol.
+- **Sources (10:26, 10:28)** : 39 références de plus (755), thème « Porte-avions et aéronavale » ; `docs/pro/RECHERCHE_02012027.md` (faits, désaccords, corrections à faire, licences). YouTube et ses commentaires n'ont pas pu être lus. Le dépôt n'a pas de licence.
+- **Pont d'envol** : tenues aux couleurs françaises (barres noires à dessiner) ; brins nommés Athéna, Aphrodite, Andromède.
+- **En-tête et Retour (11:55)** : en-tête fixe sur téléphone ; Retour dans la page, flèche ↓ pour le placer avant le pied de page, choix gardé.
+- **Commandant (11:55)** : traits généraux de l'auteur (crâne rasé, barbe poivre et sel, peau mate claire, sans lunettes), `avatar.ts`. Photos absentes du dépôt. **Copilote Abdeljalil : en attente de la confirmation de son accord.**
+- Pas relancés après ces changements : `e2e_bord`, `e2e_pont_rafale`, `e2e_aeronefs` et la suite des essais d'interface. `e2e_mobile.py` (hors CI) : un échec, « son relancé au toucher », cause non cherchée.
+- **Prochaine action** : accord pour envoyer les commits, puis lire la CI.
 
 ### Fonctionnalités réalisées (01/01)
 1. Version du 31/12 reconstruite ; en-tête PC et téléphone ; wronskien ; corrections protégées ; visages validés ; hôtesses et stewards (détails plus bas).
