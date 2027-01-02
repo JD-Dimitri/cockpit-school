@@ -84,7 +84,7 @@ var BREVETS = [
   { id: 'heli', n: 'Licence de pilote d\'hélicoptère', d: 'Un vol d\'hélicoptère noté 12/20 ou plus', ok: function(L){ return L.some(function(f){ return f.kind === 'rw' && f.note >= 12; }); } },
   { id: 'ir', n: 'Qualification de vol aux instruments', d: 'Un vol noté 12/20 ou plus avec pluie, brouillard, orage ou neige', ok: function(L){ return L.some(function(f){ return f.imc && f.note >= 12; }); } },
   { id: 'atpl', n: 'Pilote de ligne (qualification de type A320)', d: 'Un vol en A320 noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return f.ac === 'a320' && f.note >= 13; }); } },
-  { id: 'lc', n: 'Long-courrier (777 ou A350)', d: 'Un vol en Boeing 777 ou Airbus A350 noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return (f.ac === 'b777' || f.ac === 'a350') && f.note >= 13; }); } },
+  { id: 'lc', n: 'Long-courrier (777, A350 ou A330neo)', d: 'Un vol en Boeing 777, Airbus A350 ou A330neo noté 13/20 ou plus', ok: function(L){ return L.some(function(f){ return (f.ac === 'b777' || f.ac === 'a350' || f.ac === 'a330') && f.note >= 13; }); } },
   { id: 'chasse', n: 'Pilote de chasse embarquée', d: 'Un appontage en Rafale noté 14/20 ou plus', ok: function(L){ return L.some(function(f){ return f.ac === 'rafale' && f.dest === 'PA91' && f.note >= 14; }); } },
   { id: 'spec', n: 'Missions spéciales', d: 'Évacuation sanitaire, bombardier d\'eau et photographie aérienne réussies', ok: function(L){ return ['sp-evasan', 'sp-feu', 'sp-photo'].every(function(m){ return L.some(function(f){ return f.mi === m && f.note >= 12; }); }); } },
   { id: 'urg', n: 'Gestion des pannes', d: 'Trois vols terminés à 12/20 ou plus malgré une panne de l\'instructeur', ok: function(L){ return L.filter(function(f){ return f.fails > 0 && f.note >= 12; }).length >= 3; } }];
@@ -135,13 +135,13 @@ E.grade = grade; E.endFlight = endFlight; E.carnet = carnet; E.BREVETS = BREVETS
 
 /* ======================= 3. TURBULENCE DE SILLAGE ======================= */
 /* catégories OACI : L léger, M moyen, H lourd, J super (A380) ; espacement au départ (même piste) en minutes [RÉFÉRENCÉ : OACI Doc 4444 § 5.8.3] */
-var CAT = { c172: 'L', lj60: 'M', a320: 'M', rafale: 'M', b777: 'H', a350: 'H', h125: 'L', r44: 'L', s76: 'M' };
+var CAT = { c172: 'L', lj60: 'M', a320: 'M', rafale: 'M', b777: 'H', a350: 'H', a330: 'H', h125: 'L', r44: 'L', s76: 'M' };
 var SEP = { J: { H: 2, M: 3, L: 3 }, H: { H: 0, M: 2, L: 2 }, M: { L: 2 } };
 function lead(){ var me = CAT[ack()] || 'M'; return me === 'H' ? { t: 'Airbus A380', c: 'J', span: 80, m: 560000 } : { t: 'Boeing 777-300ER', c: 'H', span: 65, m: 340000 }; }
 function rwyOn(s){ var ic = nearestApt(s); if (!ic || !APTS[ic] || !APTS[ic].rw) return null; for (var i = 0; i < APTS[ic].rw.length; i++) { var r = APTS[ic].rw[i], a = [r[2], r[3]], b = [r[4], r[5]], cl = Math.cos(a[0] * R) * 111320,
     ux = (b[1] - a[1]) * cl, uy = (b[0] - a[0]) * 110570, L = Math.hypot(ux, uy), px = (s.lon - a[1]) * cl, py = (s.lat - a[0]) * 110570, along = (px * ux + py * uy) / L, cross = (px * uy - py * ux) / L;
     if (Math.abs(cross) < 35 && along > -50 && along < L + 50) { var fwd = Math.cos(Math.atan2(ux, uy) - (s.psi || 0)) > 0; return { ic: ic, r: r, a: fwd ? a : b, b: fwd ? b : a, L: L, hdg: (Math.atan2(fwd ? ux : -ux, fwd ? uy : -uy) / R + 360) % 360 }; } } return null; }
-function wakeArm(){ var s = st(), m = mi(); if (!E.ins.sillage || !s || !m || auto() || E.wake || !A || A.kind !== 'fw') return; if (!s.onGround || s.V > 15) return; var w = rwyOn(s); if (!w) return;
+function wakeArm(){ var s = st(), m = mi(); if (!E.ins.sillage || !s || !m || auto() || E.wake || !A || A.kind !== 'fw') return; if (!s.onGround || s.V > 15) return; var w = rwyOn(s); if (!w || APTS[w.ic].mil || m.pa) return;   /* 01/01/2027 : pas de gros porteur devant soi sur une base navale ni sur un porte-avions */
   var ld = lead(), me = CAT[ack()] || 'M', min = ((SEP[ld.c] || {})[me]) || 0; if (!min) return;
   E.wake = { t0: tsim(), ld: ld, min: min, rw: w, pts: [], warned: false, hit: 0, ok: null };
   fl(ld.t + ' décolle devant vous : attention turbulence de sillage, attendre ' + min + ' min', 'am'); journal('Sillage : ' + ld.t + ' au décollage piste ' + w.ic + ' — espacement ' + min + ' min (OACI)');
@@ -153,7 +153,7 @@ function wakeStep(){ var W = E.wake, s = st(); if (!W || !s) return; var t = tsi
   if (t < 240) { var d = t < 45 ? 1900 * Math.pow(t / 45, 2) : 1900 + (t - 45) * 80, hgt = t < 45 ? 0 : (t - 45) * 80 * 0.07; if (t >= 45) W.pts.push({ d: d, h: hgt, t: t }); }
   var me = CAT[ack()] || 'M', box = $('ps-wake'), left = W.min * 60 - t;
   if (!box) { box = document.createElement('div'); box.id = 'ps-wake'; document.body.appendChild(box); }
-  box.hidden = t > W.min * 60 + 150 || !s.onGround && t > W.min * 60;
+  if (!s.onGround) W.parti = true; box.hidden = t > W.min * 60 + 150 || !!W.parti;   /* 01/01/2027 : le message revenait après l'atterrissage */   /* 21/12 : en vol, « attendre avant de décoller » n'a plus de sens */
   box.innerHTML = '🌀 Sillage ' + W.ld.t + ' (cat. ' + W.ld.c + ' → ' + me + ')<br>' + (left > 0 ? 'Attendre encore ' + Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0') + ' avant de décoller' : 'Espacement respecté : décollage autorisé');
   /* décollage trop tôt : mise en garde et pénalité */
   if (left > 0 && s.onGround && s.V > 10 && s.thr > 0.5 && !W.warned) { W.warned = true; if (E.flight) E.flight.wakeBad = true; fl('Espacement de sillage non respecté (' + W.min + ' min requis)', 'red'); journal('Décollage commencé ' + Math.round(t) + ' s après le gros porteur : espacement de ' + W.min + ' min non respecté'); }

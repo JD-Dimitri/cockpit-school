@@ -141,7 +141,7 @@ export const MCDU_EXT = String.raw`(function(){
       ln([seg('ADF1/FREQ', 'l')], [seg('FREQ/ADF2', 'l')], 1), ln([seg('[ ]/[    . ]', 'c')], [seg('[    . ]/[ ]', 'c')]), ln([], [], 1), ln([], [])]; };
   PG.DATA = function(){ return [title('DATA INDEX', 'w'), ln([seg(' POSITION', 'l')], [seg('', 'l')], 1), ln([seg('<MONITOR', 'w')], [seg('WAYPOINTS>', 'w')]), ln([seg(' IRS', 'l')], [], 1), ln([seg('<MONITOR', 'w')], [seg('NAVAIDS>', 'w')]),
     ln([seg(' GPS', 'l')], [], 1), ln([seg('<MONITOR', 'w')], [seg('RUNWAYS>', 'w')]), ln([], [], 1), ln([seg('<A/C STATUS', 'w')], [seg('ROUTES>', 'w')]), ln([], [], 1), ln([], []), ln([], [], 1), ln([], [])]; };
-  PG.STATUS = function(){ return [title(A && A.n ? String(A.n).toUpperCase().slice(0, 20) : 'A/C STATUS', 'w'), ln([seg(' ENG', 'l')], [], 1), ln([seg(ACK === 'a320' ? 'CFM56-5B4' : ACK === 'a350' ? 'TRENT XWB-84' : ACK === 'b777' ? 'GE90-115B' : '----', 'g')], []),
+  PG.STATUS = function(){ return [title(A && A.n ? String(A.n).toUpperCase().slice(0, 20) : 'A/C STATUS', 'w'), ln([seg(' ENG', 'l')], [], 1), ln([seg(ACK === 'a320' ? 'CFM56-5B4' : ACK === 'a350' ? 'TRENT XWB-84' : ACK === 'a330' ? 'TRENT 7000-72' : ACK === 'b777' ? 'GE90-115B' : '----', 'g')], []),
     ln([seg(' ACTIVE DATA BASE', 'l')], [], 1), ln([seg('SIM DEC-JAN ', 'c')], [seg('[SIMULÉ]', 'g')]), ln([seg(' SECOND DATA BASE', 'l')], [], 1), ln([seg('NONE', 'c')], []),
     ln([], [], 1), ln([], []), ln([seg('CHG CODE', 'l')], [seg('IDLE/PERF', 'l')], 1), ln([seg('[ ]', 'c')], [seg('+0.0/+0.0', 'g')]), ln([], [], 1), ln([seg('<RETURN', 'w')], [])]; };
   PG.POS = function(){ var al = (SYS.irAl || 0) >= 1, p = fmtLat(S.lat, S.lon); return [title('POSITION MONITOR', 'w'), ln([seg(' FMGC1', 'l')], [], 1), ln([seg(p + '  ', 'g')], []), ln([seg(' FMGC2', 'l')], [], 1), ln([seg(p, 'g')], []),
@@ -224,7 +224,7 @@ export const MCDU_EXT = String.raw`(function(){
     else if (pg === 'SEC') { var Ac = active(); if (k === 'L1' && Ac) { m.sec = { pts: Ac.pts.map(function(p){ return p.slice(); }), i: Ac.i, dense: 1 }; flash('SEC F-PLN COPIÉ', 'am'); }
       else if (k === 'L2' && m.sec && Ac) { var tmp = m.sec; m.sec = { pts: Ac.pts.map(function(p){ return p.slice(); }), i: Ac.i, dense: 1 }; window.FPLN = tmp; flash('SEC F-PLN ACTIVÉ', 'am'); } else if (k === 'L3' && m.sec) m.sec = null; }
     else if (pg === 'ATC') { var a = m.atc = m.atc || {}; if (k === 'L5') { if (/^[A-Z]{4}$/.test(v)) { a.ctr = v; a.st = 'NOT CONNECTED'; done(); } else if (v) bad(); }
-      else if (k === 'R6') { if (!a.ctr) return msg('ENTER ATC CENTER', true); a.st = 'NOTIFYING'; setTimeout(function(){ a.st = 'CONNECTED'; flash('ATC : connexion CPDLC établie avec ' + a.ctr + ' [SIMULÉ]', 'am'); mcduDraw(); }, 4000); }
+      else if (k === 'R6') { if (!a.ctr) return msg('ENTER ATC CENTER', true); a.st = 'NOTIFYING'; setTimeout(function(){ var b = M().atc || a; b.st = a.st = 'CONNECTED'; /* l'état du MCDU peut avoir été recréé entre-temps */ flash('ATC : connexion CPDLC établie avec ' + a.ctr + ' [SIMULÉ]', 'am'); mcduDraw(); }, 4000); }
       else if (/^[LR][1-4]$/.test(k)) msg(a.st === 'CONNECTED' ? 'MESSAGE ENVOYÉ [SIMULÉ]' : 'NO ACTIVE ATC', a.st !== 'CONNECTED'); else if (k === 'L6') m.page = 'MENU'; }
     SYS.fmsInit = !!(f.zfw && f.block && f.v1 && f.vr && f.v2) || SYS.fmsInit;
   }

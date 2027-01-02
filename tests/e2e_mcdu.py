@@ -20,6 +20,7 @@ with sync_playwright() as p:
     pg = c.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto('http://localhost:8766/#/simulateur/go:a320:full-fw:guide'); pg.wait_for_timeout(15000)
     fr = [f for f in pg.frames if f != pg.main_frame][0]
+    fr.wait_for_function("typeof GD!=='undefined'&&GD.steps.length", timeout=120000); pg.wait_for_timeout(1500)   # le vol a vraiment démarré (avant : 15 s fixes, trop court sur une machine lente)
     fr.evaluate(PREP); pg.wait_for_timeout(2500)
     # route océanique de référence si le plan du jour n'en a pas (le plan généré dépend de l'heure) : KJFK → points → LFPG
     fr.evaluate("(()=>{ const F=window.FPLN; if(F&&F.pts&&F.pts.length>=6) return; const a=APTS.KJFK, d=APTS.LFPG; window.FPLN={pts:[[a.lat,a.lon,'KJFK'],[43,-69,'43N069W'],[46,-62,'46N062W'],[48,-55,'48N055W'],[50,-48,'50N048W'],[52,-39,'52N039W'],[52,-30,'52N030W'],[51,-4,'51N004W'],[d.lat,d.lon,'LFPG']],i:1,dense:1}; })()")

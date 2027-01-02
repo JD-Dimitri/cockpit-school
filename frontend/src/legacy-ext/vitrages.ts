@@ -74,7 +74,7 @@ function tickCabin(dt, now){ var on = typeof view !== 'undefined' && view === 'c
   RT.forEach(function(t, i){ var s = i ? 1 : -1; t.rotation = s * ang; var v = 0.05 + Math.min(1.5, spd / 60); t.offset.y = (t.offset.y + dt * v) % 1; });
   RM.forEach(function(m){ m.opacity = rk * 0.9; }); FM.opacity = fk;
   var day = 1 - night();
-  SM.color.setScalar(0.62 + 0.38 * Math.max(day, 0.35));   /* de jour le store filtre la lumière, la nuit il reste éclairé par la cabine */
+  var cl9 = window.__PS_CABLUM__, lu9 = cl9 && cl9.lu != null ? cl9.lu : 1; SM.color.setScalar((0.62 + 0.38 * Math.max(day, 0.35)) * (0.30 + 0.70 * lu9)); /* cabine éteinte : le store ne luit presque plus */   /* de jour le store filtre la lumière, la nuit il reste éclairé par la cabine */
   CS.list.forEach(function(w){ var st = shadeOf(w.key); if (now >= w.at) { var d = w.tgt - w.f; if (Math.abs(d) > 0.002) w.f += Math.sign(d) * Math.min(Math.abs(d), dt * 0.6); }
     if (st) st.f = w.f;
     if (w.f > 0.01) { w.sh.visible = true; w.sh.scale.y = w.f; w.sh.position.y = w.h / 2 * (1 - w.f); } else w.sh.visible = false;
@@ -115,8 +115,8 @@ function quad(par, P, front){ var geo = new T.BufferGeometry(), v = [], uv = [0,
   var k = front ? 1 : 1.6, d = new T.Mesh(geo, paneMat(GD, Math.min(1, 0.9 * k))), n = new T.Mesh(geo, paneMat(GN, 0)); d.renderOrder = n.renderOrder = 30; d.userData.vit = n.userData.vit = front ? 'avant' : 'cote'; par.add(d); par.add(n); V.panes++; return [d, n]; }
 var PANES = [];
 function buildPanes(g, k){ PANES = []; V.panes = 0; var e = A.eye, cx = -e[0], P = [];
-  var air = k === 'a320' || k === 'b777' || k === 'a350';
-  if (air || k === 'lj60' || k === 's76') { var W = k === 'b777' ? 1.45 : k === 'a350' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : 0.85, top = k === 'lj60' ? 0.28 : 0.34, gz = k === 'lj60' ? -0.78 : -0.95;
+  var air = k === 'a320' || k === 'b777' || k === 'a350' || k === 'a330';
+  if (air || k === 'lj60' || k === 's76') { var W = k === 'b777' ? 1.45 : k === 'a350' || k === 'a330' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : 0.85, top = k === 'lj60' ? 0.28 : 0.34, gz = k === 'lj60' ? -0.78 : -0.95;
     [-1, 1].forEach(function(s){
       P.push([[[cx + s * (W - 0.12), -0.25, gz + 0.05], [cx, -0.25, gz - 0.12], [cx, top, gz + 0.18], [cx + s * (W - 0.02), top - 0.02, gz + 0.32]], true]);   /* pare-brise */
       P.push([[[cx + s * (W - 0.12), -0.25, gz + 0.05], [cx + s * W, -0.24, gz + 0.55], [cx + s * W, top - 0.04, gz + 0.75], [cx + s * (W - 0.02), top - 0.02, gz + 0.32]], false]);   /* fenêtre latérale coulissante */
@@ -146,4 +146,9 @@ setInterval(function(){ if (performance.now() - last > 400) tick(); }, 500);
 V.sync = function(){ return EXS.map.map(function(e){ var best = null, bd = 9; V.shades.forEach(function(s){ if (s.side === e.side && Math.abs(s.u - e.u) < bd) { bd = Math.abs(s.u - e.u); best = s; } }); return [best && best.key, +(best ? best.f : 0).toFixed(2), +e.f.toFixed(2)]; }); };
 V.set = function(key, f){ var w = CS.list.filter(function(x){ return x.key === key; })[0]; if (w) { w.tgt = f; w.at = 0; w.last = f; } };
 V.lockOpen = function(){ lastPol = performance.now() + 1e9; };
+/* Hélice du Cessna (auteur, 27/12/2026 09:17 : « pale d'hélice figée vue depuis la cabine ») : moteur en marche, l'œil voit un disque, pas deux pales */
+(function(){ var disque = null; setInterval(function(){ try { var F = typeof MODEL !== 'undefined' && MODEL && MODEL.userData.fans; if (typeof ACK === 'undefined' || ACK !== 'c172' || !F || !F[0]) return; var o = F[0].o, T = THREE;
+  if (!disque || disque.parent !== o) { var c = document.createElement('canvas'); c.width = c.height = 128; var x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 63); g.addColorStop(0, 'rgba(30,32,36,.05)'); g.addColorStop(0.25, 'rgba(30,32,36,.20)'); g.addColorStop(0.88, 'rgba(30,32,36,.12)'); g.addColorStop(0.92, 'rgba(214,180,40,.30)'); g.addColorStop(0.985, 'rgba(214,180,40,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    disque = new T.Mesh(new T.CircleGeometry(0.97, 48), new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, depthWrite: false, side: T.DoubleSide })); disque.name = 'ps-disque-helice'; disque.renderOrder = 6; o.add(disque); }
+  var tourne = !!(S.eng && S.eng[0] && ((S.n2 && S.n2[0]) || 0) > 0.12); disque.visible = tourne; o.children.forEach(function(q){ if (q !== disque && q.geometry && q.geometry.type === 'BoxGeometry') q.visible = !tourne; }); } catch (e) {} }, 200); })();
 })();`;

@@ -1,0 +1,112 @@
+x.1|EXPLORER EN 3D|EXPLORE IN 3D|IN 3D ERKUNDEN|ESPLORA IN 3D|EXPLORAR EN 3D|3D で見る|استكشف ثلاثي الأبعاد
+x.2|Météo de ce point|Weather at this point|Wetter an diesem Punkt|Meteo di questo punto|Meteorología de este punto|この地点の気象|طقس هذه النقطة
+x.3|Position|Position|Position|Posizione|Posición|位置|الموقع
+x.4|Terrain|Terrain|Gelände|Terreno|Terreno|地形|التضاريس
+x.5|Altitude étudiée|Altitude studied|Untersuchte Höhe|Altitudine studiata|Altitud estudiada|調べる高度|الارتفاع المدروس
+x.6|Niveau de vol|Flight level|Flugfläche|Livello di volo|Nivel de vuelo|フライトレベル|مستوى الطيران
+x.7|Visibilité au sol|Visibility at the surface|Bodensicht|Visibilità al suolo|Visibilidad en el suelo|地上の視程|الرؤية السطحية
+x.8|Vent au sol|Surface wind|Bodenwind|Vento al suolo|Viento en el suelo|地上風|الرياح السطحية
+x.9|Précipitations|Precipitation|Niederschlag|Precipitazioni|Precipitaciones|降水|الهطول
+x.10|Phénomènes|Phenomena|Erscheinungen|Fenomeni|Fenómenos|現象|الظواهر
+x.11|Heure simulée|Simulated time|Simulierte Zeit|Ora simulata|Hora simulada|模擬時刻|الوقت المحاكى
+x.12|Source|Source|Quelle|Fonte|Fuente|出典|المصدر
+x.13|Station|Station|Station|Stazione|Estación|観測所|المحطة
+x.14|non disponible|not available|nicht verfügbar|non disponibile|no disponible|データなし|غير متاح
+x.15|aucune|none|keine|nessuna|ninguna|なし|لا يوجد
+x.16|aucun signalé|none reported|keine gemeldet|nessuna segnalata|ninguna notificada|報告なし|لم يُبلَّغ عن شيء
+x.17|aucune zone simulée à cette altitude|no simulated area at this altitude|kein simuliertes Gebiet in dieser Höhe|nessuna zona simulata a questa quota|ninguna zona simulada a esta altitud|この高度に模擬領域なし|لا منطقة محاكاة عند هذا الارتفاع
+x.18|non attendu|not expected|nicht erwartet|non previsto|no previsto|予想されない|غير متوقع
+x.19|possible|possible|möglich|possibile|posible|可能性あり|محتمل
+x.20|fort possible|severe possible|stark möglich|forte possibile|fuerte posible|強い着氷の可能性|شديد محتمل
+x.21|faible possible|light possible|leicht möglich|debole possibile|débil posible|弱い可能性|خفيف محتمل
+x.22|fort (précipitation verglaçante)|severe (freezing precipitation)|stark (gefrierender Niederschlag)|forte (precipitazione congelantesi)|fuerte (precipitación engelante)|強い（着氷性降水）|شديد (هطول متجمّد)
+x.23|Cliquez pour garder cette fiche et explorer en 3D.|Click to keep this card and explore in 3D.|Klicken, um die Karte zu behalten und in 3D zu erkunden.|Clicca per tenere la scheda ed esplorare in 3D.|Haga clic para conservar la ficha y explorar en 3D.|クリックで固定し、3D で見られます。|انقر لتثبيت البطاقة والاستكشاف ثلاثي الأبعاد.
+x.24|Aucune observation proche|No nearby observation|Keine Beobachtung in der Nähe|Nessuna osservazione vicina|Ninguna observación cercana|近くに観測なし|لا رصد قريب
+x.25|Météo choisie [SIMULÉ]|Chosen weather [SIMULATED]|Gewähltes Wetter [SIMULIERT]|Meteo scelto [SIMULATO]|Tiempo elegido [SIMULADO]|選択した気象 [模擬]|الطقس المختار [محاكى]
+x.26|METAR réel en direct|Live real METAR|Echter METAR, live|METAR reale in diretta|METAR real en directo|実際の METAR（ライブ）|METAR حقيقي مباشر
+x.27|METAR enregistré, pas l'heure actuelle|Recorded METAR, not current|Gespeicherter METAR, nicht aktuell|METAR registrato, non attuale|METAR registrado, no actual|保存された METAR（現在ではない）|METAR مسجّل وليس حاليًا
+x.28|Exploration de l'atmosphère|Exploring the atmosphere|Atmosphäre erkunden|Esplorazione dell'atmosfera|Exploración de la atmósfera|大気の探索|استكشاف الغلاف الجوي
+x.29|Vue 3D|3D view|3D-Ansicht|Vista 3D|Vista 3D|3D 表示|عرض ثلاثي الأبعاد
+x.30|Coupe verticale|Vertical section|Vertikalschnitt|Sezione verticale|Corte vertical|鉛直断面|مقطع عمودي
+x.31|Coupe suivant la route|Section along the route|Schnitt entlang der Route|Sezione lungo la rotta|Corte a lo largo de la ruta|経路断面|مقطع على طول المسار
+x.32|Vue par niveau|View by level|Ansicht nach Höhe|Vista per livello|Vista por nivel|高度別表示|عرض حسب المستوى
+x.33|Phénomènes invisibles|Invisible phenomena|Unsichtbare Erscheinungen|Fenomeni invisibili|Fenómenos invisibles|見えない現象|الظواهر غير المرئية
+x.34|Vue depuis ce niveau|View from this level|Sicht aus dieser Höhe|Vista da questo livello|Vista desde este nivel|この高度からの眺め|المنظر من هذا المستوى
+x.35|Givrage|Icing|Vereisung|Ghiaccio|Engelamiento|着氷|التجلّد
+x.36|Route et aérodromes|Route and aerodromes|Route und Flugplätze|Rotta e aerodromi|Ruta y aeródromos|経路と飛行場|المسار والمطارات
+x.37|Altitude|Altitude|Höhe|Altitudine|Altitud|高度|الارتفاع
+x.38|Revenir à l'avion|Back to the aircraft|Zurück zum Flugzeug|Torna all'aereo|Volver al avión|機体の位置へ戻る|العودة إلى الطائرة
+x.39|Représentation pédagogique : la hauteur est agrandie et des phénomènes invisibles sont dessinés. La consulter ne déplace pas votre avion. Épaisseur des couches simulée.|Teaching view: height is exaggerated and invisible phenomena are drawn. Looking at it does not move your aircraft. Layer thickness is simulated.|Lehrdarstellung: Die Höhe ist überhöht, Unsichtbares wird gezeichnet. Das Ansehen bewegt Ihr Flugzeug nicht. Schichtdicken sind simuliert.|Rappresentazione didattica: l'altezza è ingrandita e i fenomeni invisibili sono disegnati. Consultarla non sposta il tuo aereo. Spessore degli strati simulato.|Representación didáctica: la altura está ampliada y se dibujan fenómenos invisibles. Consultarla no mueve su avión. Espesor de las capas simulado.|教育用表示：高さを強調し、見えない現象も描いています。見ても機体は動きません。層の厚さは模擬値です。|عرض تعليمي: الارتفاع مكبّر والظواهر غير المرئية مرسومة. الاطلاع عليه لا يحرّك طائرتك. سماكة الطبقات محاكاة.
+x.40|Hauteur au-dessus du sol|Height above ground|Höhe über Grund|Altezza dal suolo|Altura sobre el suelo|対地高度|الارتفاع فوق السطح
+x.41|Dans le nuage|Inside cloud|In der Wolke|Dentro la nube|Dentro de la nube|雲の中|داخل السحابة
+x.42|non|no|nein|no|no|いいえ|لا
+x.43|Projection : zones déplacées avec le vent actuel. Ce n'est pas une prévision.|Projection: areas moved with the current wind. This is not a forecast.|Projektion: Gebiete mit dem aktuellen Wind verschoben. Keine Vorhersage.|Proiezione: zone spostate con il vento attuale. Non è una previsione.|Proyección: zonas desplazadas con el viento actual. No es un pronóstico.|投影：現在の風で移動させた領域。予報ではありません。|إسقاط: مناطق محرّكة بالرياح الحالية. ليس توقعًا.
+x.44|0 ft (mer)|0 ft (sea)|0 ft (Meer)|0 ft (mare)|0 ft (mar)|0 ft（海面）|0 قدم (البحر)
+x.45|Nuages moyens|Mid-level clouds|Mittelhohe Wolken|Nubi medie|Nubes medias|中層雲|سحب متوسطة
+x.46|calme|calm|Windstille|calma|calma|静穏|هادئة
+k.1|Altostratus|Altostratus|Altostratus|Altostrato|Altostrato|高層雲|طبقي متوسط
+k.2|Altocumulus|Altocumulus|Altocumulus|Altocumulo|Altocúmulo|高積雲|ركام متوسط
+k.3|Nimbostratus|Nimbostratus|Nimbostratus|Nembostrato|Nimbostrato|乱層雲|مزن طبقي
+k.4|Cirrocumulus|Cirrocumulus|Cirrocumulus|Cirrocumulo|Cirrocúmulo|巻積雲|سمحاق ركامي
+k.5|Cirrostratus|Cirrostratus|Cirrostratus|Cirrostrato|Cirrostrato|巻層雲|سمحاق طبقي
+k.6|Stratocumulus|Stratocumulus|Stratocumulus|Stratocumulo|Estratocúmulo|層積雲|ركام طبقي
+k.7|Cumulonimbus|Cumulonimbus|Cumulonimbus|Cumulonembo|Cumulonimbo|積乱雲|مزن ركامي
+k.8|Cumulus bourgeonnant (TCU)|Towering cumulus (TCU)|Aufgetürmter Cumulus (TCU)|Cumulo torreggiante (TCU)|Cúmulo en torre (TCU)|塔状積雲 (TCU)|ركام برجي (TCU)
+y.1|À vous d'essayer|Your turn|Jetzt sind Sie dran|Prova tu|Le toca a usted|やってみよう|حان دورك
+y.2|vent de face et vent de travers|headwind and crosswind|Gegenwind und Seitenwind|vento contrario e al traverso|viento en cara y cruzado|向かい風と横風|الرياح الأمامية والجانبية
+y.3|Axe de piste|Runway direction|Pistenrichtung|Asse pista|Eje de pista|滑走路方位|اتجاه المدرج
+y.4|Vent venant de|Wind from|Wind aus|Vento da|Viento de|風向|الرياح من
+y.5|Force du vent|Wind speed|Windstärke|Forza del vento|Fuerza del viento|風速|سرعة الرياح
+y.6|vitesse air + vent|airspeed + wind|Eigengeschwindigkeit + Wind|velocità all'aria + vento|velocidad aire + viento|対気速度＋風|السرعة الجوية + الرياح
+y.7|Vitesse air|Airspeed|Eigengeschwindigkeit|Velocità all'aria|Velocidad aire|対気速度|السرعة الجوية
+y.8|la base des cumulus|cumulus base|Untergrenze der Cumuli|la base dei cumuli|la base de los cúmulos|積雲の雲底|قاعدة الركام
+y.9|Température au sol|Surface temperature|Bodentemperatur|Temperatura al suolo|Temperatura en el suelo|地上気温|حرارة السطح
+y.10|aller contre le vent, retour avec le vent|out against the wind, back with it|hin gegen den Wind, zurück mit ihm|andata controvento, ritorno col vento|ida contra el viento, vuelta a favor|行きは向かい風、帰りは追い風|ذهاب عكس الرياح وعودة معها
+y.11|Distance|Distance|Entfernung|Distanza|Distancia|距離|المسافة
+y.12|Vent dans l'axe|Wind along track|Wind in Flugrichtung|Vento lungo la rotta|Viento en el eje|進行方向の風|الرياح على المسار
+y.13|retard et carburant (avion fictif)|delay and fuel (fictional aircraft)|Verspätung und Treibstoff (fiktives Flugzeug)|ritardo e carburante (aereo fittizio)|retraso y combustible (avión ficticio)|遅れと燃料（架空の機体）|التأخير والوقود (طائرة خيالية)
+y.14|Consommation|Fuel flow|Verbrauch|Consumo|Consumo|燃料消費|الاستهلاك
+y.15|Durée prévue|Planned time|Geplante Dauer|Durata prevista|Duración prevista|予定時間|المدة المتوقعة
+y.16|Retard dû au vent|Delay due to wind|Verspätung durch Wind|Ritardo dovuto al vento|Retraso por viento|風による遅れ|التأخير بسبب الرياح
+y.17|dessiner une inversion|draw an inversion|eine Inversion zeichnen|disegnare un'inversione|dibujar una inversión|逆転層を描く|ارسم انقلابًا حراريًا
+y.18|Écart en haut de la couche|Difference at top of layer|Unterschied an der Obergrenze|Differenza in cima allo strato|Diferencia en lo alto de la capa|層の上端での差|الفرق أعلى الطبقة
+y.19|Hauteur de la couche|Layer height|Schichthöhe|Altezza dello strato|Altura de la capa|層の高さ|ارتفاع الطبقة
+y.20|la densité de l'air|air density|die Luftdichte|la densità dell'aria|la densidad del aire|空気の密度|كثافة الهواء
+y.21|traverser une couche|crossing a layer|eine Schicht durchfliegen|attraversare uno strato|atravesar una capa|層を通過する|عبور طبقة
+y.22|Altitude du terrain|Field elevation|Platzhöhe|Quota del campo|Elevación del campo|飛行場標高|ارتفاع المطار
+y.23|Base au METAR (depuis le terrain)|METAR base (above field)|METAR-Untergrenze (über Platz)|Base nel METAR (dal campo)|Base en el METAR (desde el campo)|METAR の雲底（飛行場から）|القاعدة في METAR (فوق المطار)
+y.24|Sommet (AMSL)|Top (AMSL)|Obergrenze (AMSL)|Sommità (AMSL)|Tope (AMSL)|雲頂 (AMSL)|القمة (AMSL)
+y.25|Vitesse verticale|Vertical speed|Vertikalgeschwindigkeit|Velocità verticale|Velocidad vertical|昇降率|السرعة العمودية
+y.26|mesurer le changement de vent|measure the wind change|die Windänderung messen|misurare il cambio di vento|medir el cambio de viento|風の変化を測る|قياس تغيّر الرياح
+y.27|Vent de face en haut|Headwind at the top|Gegenwind oben|Vento contrario in alto|Viento en cara arriba|上の向かい風|الرياح الأمامية في الأعلى
+y.28|Vent de face en bas (négatif : arrière)|Headwind at the bottom (negative: tailwind)|Gegenwind unten (negativ: Rückenwind)|Vento contrario in basso (negativo: in coda)|Viento en cara abajo (negativo: cola)|下の向かい風（負：追い風）|الرياح الأمامية في الأسفل (سالب: خلفية)
+y.29|Différence de hauteur|Height difference|Höhenunterschied|Differenza di altezza|Diferencia de altura|高度差|فرق الارتفاع
+y.30|Vitesse de descente|Rate of descent|Sinkrate|Velocità di discesa|Velocidad de descenso|降下率|معدل الهبوط
+y.31|deux fourchettes qui se croisent|two overlapping ranges|zwei sich überschneidende Spannen|due intervalli che si incrociano|dos intervalos que se cruzan|重なる二つの範囲|مجالان متداخلان
+y.32|Incertitude|Uncertainty|Unsicherheit|Incertezza|Incertidumbre|不確かさ|عدم اليقين
+y.33|convertir|convert|umrechnen|convertire|convertir|換算する|حوّل
+y.34|Vitesse|Speed|Geschwindigkeit|Velocità|Velocidad|速度|السرعة
+y.35|Hauteur|Height|Höhe|Altezza|Altura|高さ|الارتفاع
+z.1|Cumulus de beau temps et ascendances|Fair-weather cumulus and updraughts|Schönwettercumuli und Aufwinde|Cumuli di bel tempo e correnti ascendenti|Cúmulos de buen tiempo y ascendencias|晴天積雲と上昇流|ركام الطقس الجيد وتيارات صاعدة
+z.2|Repérez les bases : elles sont presque toutes à la même hauteur.|Look at the bases: almost all are at the same height.|Achten Sie auf die Untergrenzen: Fast alle liegen gleich hoch.|Osserva le basi: sono quasi tutte alla stessa altezza.|Fíjese en las bases: casi todas están a la misma altura.|雲底に注目。ほとんど同じ高さです。|لاحظ القواعد: كلها تقريبًا على الارتفاع نفسه.
+z.3|Trois étages de nuages superposés|Three cloud levels on top of each other|Drei Wolkenstockwerke übereinander|Tre livelli di nubi sovrapposti|Tres niveles de nubes superpuestos|三つの層が重なる雲|ثلاث طبقات سحب متراكبة
+z.4|Montez : traversez les stratocumulus, puis passez les altocumulus, et regardez les cirrus rester au-dessus.|Climb: go through the stratocumulus, pass the altocumulus, and see the cirrus still above.|Steigen Sie durch die Stratocumuli, dann über die Altocumuli: Die Cirren bleiben darüber.|Sali: attraversa gli stratocumuli, supera gli altocumuli e guarda i cirri restare sopra.|Suba: atraviese los estratocúmulos, supere los altocúmulos y vea los cirros aún por encima.|上昇して層積雲を抜け、高積雲を越えても、巻雲はまだ上にあります。|اصعد: اعبر الركام الطبقي ثم الركام المتوسط وسترى السمحاق ما زال فوقك.
+z.5|Pluie sous nimbostratus|Rain below nimbostratus|Regen unter Nimbostratus|Pioggia sotto nembostrati|Lluvia bajo nimbostratos|乱層雲の下の雨|مطر تحت المزن الطبقي
+z.6|Comparez la visibilité vers la piste et vers l'horizon.|Compare visibility towards the runway and the horizon.|Vergleichen Sie die Sicht zur Piste und zum Horizont.|Confronta la visibilità verso la pista e verso l'orizzonte.|Compare la visibilidad hacia la pista y hacia el horizonte.|滑走路方向と水平線方向の視程を比べましょう。|قارن الرؤية نحو المدرج ونحو الأفق.
+z.7|Vent fort et régulier|Strong, steady wind|Starker, gleichmäßiger Wind|Vento forte e regolare|Viento fuerte y regular|強く安定した風|رياح قوية ومنتظمة
+z.8|Comparez le cap et la route sur l'écran de navigation.|Compare heading and track on the navigation display.|Vergleichen Sie Steuerkurs und Kurs auf der Navigationsanzeige.|Confronta prua e rotta sullo schermo di navigazione.|Compare el rumbo y la derrota en la pantalla de navegación.|航法画面で機首方位と航跡を比べましょう。|قارن الاتجاه والمسار على شاشة الملاحة.
+z.9|Vent de travers rafaleux|Gusty crosswind|Böiger Seitenwind|Vento al traverso con raffiche|Viento cruzado racheado|突風を伴う横風|رياح جانبية مع هبّات
+z.10|Lisez le vent, calculez le travers, puis vérifiez la dérive.|Read the wind, work out the crosswind, then check the drift.|Lesen Sie den Wind ab, berechnen Sie den Seitenwind, prüfen Sie die Abdrift.|Leggi il vento, calcola il traverso, poi verifica la deriva.|Lea el viento, calcule el cruzado y compruebe la deriva.|風を読み、横風を計算し、偏流を確かめましょう。|اقرأ الرياح واحسب الجانبية ثم تحقق من الانجراف.
+z.11|À l'avant d'un front chaud|Ahead of a warm front|Vor einer Warmfront|Davanti a un fronte caldo|Delante de un frente cálido|温暖前線の前方|أمام جبهة دافئة
+z.12|Deux voiles superposés : le soleil s'éteint peu à peu.|Two veils, one above the other: the sun slowly fades.|Zwei Schleier übereinander: Die Sonne verblasst allmählich.|Due veli sovrapposti: il sole si spegne a poco a poco.|Dos velos superpuestos: el sol se apaga poco a poco.|二重のベール雲で太陽が少しずつかすみます。|غشاءان متراكبان: تخبو الشمس تدريجيًا.
+z.13|Comptez combien de feux de piste vous voyez.|Count how many runway lights you can see.|Zählen Sie, wie viele Pistenlichter Sie sehen.|Conta quante luci di pista vedi.|Cuente cuántas luces de pista ve.|滑走路灯がいくつ見えるか数えましょう。|عُدّ أضواء المدرج التي تراها.
+z.14|Ondes de relief|Mountain waves|Leewellen|Onde orografiche|Ondas de montaña|山岳波|الموجات الجبلية
+z.15|Les lenticulaires restent immobiles malgré le vent.|The lenticular clouds stay put despite the wind.|Die Lenticularis bleiben trotz Wind an Ort und Stelle.|Le lenticolari restano ferme nonostante il vento.|Las lenticulares permanecen inmóviles pese al viento.|風があってもレンズ雲は動きません。|تبقى السحب العدسية ثابتة رغم الرياح.
+z.16|Orage|Thunderstorm|Gewitter|Temporale|Tormenta|雷雨|عاصفة رعدية
+z.17|Comparez ce que vous voyez dehors et ce que montre le radar.|Compare what you see outside with what the radar shows.|Vergleichen Sie die Außensicht mit dem Radarbild.|Confronta ciò che vedi fuori con ciò che mostra il radar.|Compare lo que ve fuera con lo que muestra el radar.|外の景色とレーダー画面を比べましょう。|قارن ما تراه في الخارج بما يعرضه الرادار.
+z.18|Surveillez la vitesse et les protections contre le givre.|Watch the airspeed and the ice protection.|Achten Sie auf Geschwindigkeit und Enteisung.|Controlla la velocità e le protezioni antighiaccio.|Vigile la velocidad y las protecciones antihielo.|速度と防氷装置に注意しましょう。|راقب السرعة ووسائل الحماية من الجليد.
+z.19|Tempête|Storm|Sturm|Tempesta|Tempestad|暴風雨|عاصفة
+z.20|Notez tout ce qui rendrait ce vol impossible.|Note everything that would make this flight impossible.|Notieren Sie alles, was diesen Flug unmöglich machen würde.|Annota tutto ciò che renderebbe impossibile questo volo.|Anote todo lo que haría imposible este vuelo.|この飛行を不可能にする要素を書き出しましょう。|دوّن كل ما يجعل هذه الرحلة مستحيلة.
+x.47|Terrain (relief simplifié)|Terrain (simplified relief)|Gelände (vereinfachtes Relief)|Terreno (rilievo semplificato)|Terreno (relieve simplificado)|地形（簡略化）|التضاريس (مبسّطة)
+x.48|Orages (CB)|Thunderstorms (CB)|Gewitter (CB)|Temporali (CB)|Tormentas (CB)|雷雨 (CB)|عواصف رعدية (CB)
+x.49|forte (cellule convective)|severe (convective cell)|stark (Konvektionszelle)|forte (cella convettiva)|fuerte (célula convectiva)|強い（対流セル）|شديدة (خلية حملية)

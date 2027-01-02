@@ -1,0 +1,392 @@
+[
+ {
+  "id": "ofp",
+  "n": "Plan de vol exploitation (OFP)",
+  "quoi": "Le plan complet du vol, calculé par la compagnie : la route, le temps, le carburant et les masses, sur une seule feuille.",
+  "pourquoi": "Un pilote ne peut pas refaire tous les calculs à la main avant chaque vol. L'OFP les rassemble, et l'équipage les vérifie. En vol, il sert de témoin : à chaque point, on compare le carburant prévu et le carburant réel.",
+  "analyser": [
+   "Vérifie l'en-tête : bon appareil, bonne date, bon départ, bonne arrivée. Une erreur ici rend tout le reste faux.",
+   "Lis le niveau, le temps de vol et le vent moyen. Un vent de face allonge le vol et augmente le carburant.",
+   "Refais l'addition du carburant : roulage + étape + réserve + dégagement + réserve finale = bloc.",
+   "Compare chaque masse à son maximum. Une seule en dépassement interdit le départ.",
+   "Parcours le log : la distance se cumule, le carburant restant doit toujours diminuer.",
+   "Regarde la dernière ligne : ce qui reste à l'arrivée doit couvrir le dégagement et la réserve finale."
+  ],
+  "comprendre": "Lis-le comme un trajet en voiture dont tu connaîtrais à l'avance le contenu du réservoir à chaque ville. Si, à la troisième ville, il reste moins que prévu, tu sais qu'il se passe quelque chose, bien avant la panne sèche.",
+  "pieges": [
+   "Confondre le carburant au bloc (BLOCK) et le carburant au décollage (BLOCK − TAXI).",
+   "Oublier de reporter le carburant réel aux points de contrôle : c'est lui qui révèle une surconsommation."
+  ]
+ },
+ {
+  "id": "metar",
+  "n": "METAR et TAF",
+  "quoi": "Deux messages météo codés. Le METAR dit le temps qu'il fait maintenant sur un aérodrome. Le TAF dit le temps prévu.",
+  "pourquoi": "Le même code sert partout dans le monde : un pilote japonais et un pilote français lisent le même message, sans traduction. Il est court parce qu'il a été inventé pour être transmis par télégraphe.",
+  "analyser": [
+   "Regarde d'abord l'heure du relevé. Un METAR de trois heures n'a plus de valeur.",
+   "Lis le vent : les trois premiers chiffres disent d'où il vient, les suivants sa force en nœuds.",
+   "Lis la visibilité et les nuages. BKN ou OVC donne le plafond : c'est lui qui décide si on peut se poser.",
+   "Compare température et point de rosée. S'ils se touchent, attends-toi à du brouillard.",
+   "Note la pression : c'est elle qu'on règle sur l'altimètre.",
+   "Dans le TAF, cherche ton heure d'arrivée, pas l'heure de départ."
+  ],
+  "comprendre": "Le METAR est une photo, le TAF est une prévision. On décolle avec la photo du départ et on se pose avec la prévision de l'arrivée.",
+  "pieges": [
+   "La direction du vent est vraie dans le METAR, magnétique dans l'ATIS et les messages de la tour.",
+   "BKN ou OVC donne le plafond ; FEW ou SCT n'en est pas un."
+  ]
+ },
+ {
+  "id": "temsi",
+  "n": "Carte TEMSI (temps significatif)",
+  "quoi": "Une carte qui montre seulement ce qui gêne un avion en route : orages, givre, turbulence, courants-jets.",
+  "pourquoi": "Le METAR ne parle que des aérodromes. Entre deux aérodromes, il peut y avoir 5 000 km de ciel. La TEMSI remplit ce vide.",
+  "analyser": [
+   "Trace ta route sur la carte, au doigt.",
+   "Repère chaque zone que la route traverse.",
+   "Lis la base et le sommet de la zone : ton niveau de vol est-il dedans ?",
+   "Cherche le courant-jet. Dans le dos, il aide. De face, il coûte du carburant. Sur ses bords, il secoue.",
+   "Décide : passer au-dessus, passer à côté, ou prévoir du carburant en plus."
+  ],
+  "comprendre": "C'est une carte des travaux routiers : elle ne montre pas tout le paysage, seulement ce qui va te ralentir ou te faire dévier.",
+  "pieges": [
+   "La hauteur des sommets se lit en niveaux de vol (centaines de pieds)."
+  ]
+ },
+ {
+  "id": "wintem",
+  "n": "Carte des vents et températures (WINTEM)",
+  "quoi": "Le vent et la température prévus à une altitude donnée, sur toute la route.",
+  "pourquoi": "Le vent change le temps de vol. La température change la poussée des moteurs et la vitesse vraie. Sans ces deux valeurs, le carburant calculé serait faux.",
+  "analyser": [
+   "Vérifie que la carte est bien celle de ton niveau.",
+   "Suis la route et note le vent sur chaque branche.",
+   "Sépare ce qui est dans l'axe (il aide ou il freine) de ce qui est de côté (il fait dériver).",
+   "Compare avec un autre niveau : parfois, monter ou descendre un peu fait gagner du temps."
+  ],
+  "comprendre": "Une flèche de vent se lit comme un drapeau : une petite barre vaut 5 nœuds, une grande 10, un triangle 50. On additionne.",
+  "pieges": [
+   "Un fanion vaut 50 kt : trois barbules plus un fanion = 80 kt."
+  ]
+ },
+ {
+  "id": "vents",
+  "n": "Tableau des vents par branche",
+  "quoi": "Pour chaque morceau de route, le vent, la dérive, le cap à tenir et le temps.",
+  "pourquoi": "Une carte montre, un tableau se calcule. Ici, chaque nombre peut être vérifié à la main avec le triangle des vitesses.",
+  "analyser": [
+   "Prends une ligne à la fois.",
+   "Compare la route vraie (RV) et le vent : même direction, il vient de face ; direction opposée, il pousse.",
+   "Regarde l'effet (EFF) : positif il pousse, négatif il freine.",
+   "Ajoute la dérive à la route : tu obtiens le cap.",
+   "Divise la distance par la vitesse sol (VS) : tu retrouves le temps."
+  ],
+  "comprendre": "Un nageur qui traverse une rivière vise un peu en amont. Le pilote fait pareil : il vise un peu du côté d'où vient le vent.",
+  "pieges": [
+   "Le vent est donné par la direction d'où il vient. Un vent du 270 pousse vers l'est."
+  ]
+ },
+ {
+  "id": "notam",
+  "n": "NOTAM (avis aux navigants)",
+  "quoi": "Un avis court qui prévient d'un changement temporaire ou d'un danger : piste fermée, lampe en panne, grue, zone interdite.",
+  "pourquoi": "Les cartes sont imprimées pour des semaines. Un chantier peut commencer demain. Le NOTAM comble l'écart entre la carte et la réalité du jour.",
+  "analyser": [
+   "Regarde A) : est-ce un lieu de mon vol ?",
+   "Regarde B) et C) : est-ce valable à l'heure où j'y passe ? Les heures sont en temps universel.",
+   "Lis E) : c'est le message lui-même. Déplie les abréviations une par une.",
+   "Demande-toi : qu'est-ce que cela change pour moi ? Rien, un autre chemin, une autre piste, ou pas de vol.",
+   "N'oublie pas l'aérodrome de dégagement : s'il est fermé, il ne sert à rien."
+  ],
+  "comprendre": "Un NOTAM répond à quatre questions : où, de quand à quand, quoi, et donc quoi faire. Les trois premières sont écrites. La quatrième, c'est ton travail.",
+  "pieges": [
+   "Un NOTAM de dégagement peut rendre ce dégagement inutilisable : il faut aussi les lire.",
+   "Les heures sont en UTC (format AAMMJJHHMM)."
+  ]
+ },
+ {
+  "id": "fpl",
+  "n": "Plan de vol déposé (FPL)",
+  "quoi": "Le formulaire envoyé au contrôle aérien : qui vole, avec quel appareil, d'où, vers où, par quelle route.",
+  "pourquoi": "Le contrôleur doit savoir que tu arrives avant de te voir sur son écran. Et si tu n'arrives pas, c'est grâce à ce document qu'on te cherche.",
+  "analyser": [
+   "Lis les cases dans l'ordre de leur numéro, comme un formulaire.",
+   "Vérifie la case 9 : le type et la turbulence de sillage. Elle règle l'écart avec l'avion derrière toi.",
+   "Compare la case 15 avec l'OFP : la vitesse, le niveau et la route doivent être les mêmes.",
+   "Compare la case 19 avec le bilan carburant et le manifeste : autonomie et nombre de personnes.",
+   "Relis le message ATS en bas : ce sont les mêmes informations, collées bout à bout pour les ordinateurs."
+  ],
+  "comprendre": "L'OFP est le plan de la compagnie, le FPL est la partie qu'on montre au contrôle. Les deux doivent raconter le même vol.",
+  "pieges": [
+   "Le niveau et la vitesse sont codés (N0450F350) : pas d'espaces.",
+   "L'autonomie (case 19) est en heures et minutes de carburant, pas la durée du vol."
+  ]
+ },
+ {
+  "id": "route",
+  "n": "Carte de route",
+  "quoi": "La carte du trajet, avec ses points de passage et ses distances.",
+  "pourquoi": "Une liste de noms ne montre pas une erreur. Sur une carte, un point mal placé se voit tout de suite.",
+  "analyser": [
+   "Suis la route du départ à l'arrivée, point après point.",
+   "Compare les noms avec l'OFP et avec ce qui est entré dans le calculateur de vol.",
+   "Repère les reliefs, les mers et les déserts : où irais-tu en cas de panne ?",
+   "Note les longues branches sans aérodrome proche."
+  ],
+  "comprendre": "Sur une carte plate, la route la plus courte paraît courbe. La Terre est ronde : c'est la carte qui trompe, pas l'avion.",
+  "pieges": [
+   "La route du FMS doit correspondre exactement à celle du plan de vol déposé."
+  ]
+ },
+ {
+  "id": "gps",
+  "n": "Points GPS de la route",
+  "quoi": "Les coordonnées exactes de chaque point de la route.",
+  "pourquoi": "Le calculateur ne connaît pas « le Caire » : il connaît une latitude et une longitude. Un chiffre faux, et l'avion part ailleurs.",
+  "analyser": [
+   "Vérifie le premier et le dernier point : ce sont les aérodromes.",
+   "Regarde les lettres : N ou S, E ou W. Une lettre inversée déplace le point de milliers de kilomètres.",
+   "Compare la distance de chaque branche avec l'OFP.",
+   "Vérifie que le cumul augmente toujours."
+  ],
+  "comprendre": "Latitude : combien on monte ou on descend depuis l'équateur. Longitude : combien on tourne depuis Greenwich. Une minute de latitude vaut un mille nautique : 1 852 m.",
+  "pieges": [
+   "Confondre degrés, minutes, secondes et degrés décimaux : 48°30' vaut 48,5 et non 48,30."
+  ]
+ },
+ {
+  "id": "sid",
+  "n": "Carte de départ (SID)",
+  "quoi": "Le chemin à suivre juste après le décollage : direction, altitude, pente.",
+  "pourquoi": "Près d'un aéroport, il y a du relief, des villes et d'autres avions. Un chemin fixe évite de tout expliquer à la radio.",
+  "analyser": [
+   "Vérifie la piste : c'est l'erreur la plus fréquente.",
+   "Lis l'axe, puis le premier virage : à quelle hauteur, de quel côté ?",
+   "Lis la première altitude à ne pas dépasser.",
+   "Lis la pente minimale et compare avec ce que l'appareil peut faire, moteur en panne compris.",
+   "Dis à voix haute ce que tu feras si un moteur s'arrête."
+  ],
+  "comprendre": "C'est la sortie du parking souterrain : une seule rampe, dans un seul sens, et on ne discute pas en route.",
+  "pieges": [
+   "La SID peut changer avec la piste en service : on revérifie après l'ATIS."
+  ]
+ },
+ {
+  "id": "app",
+  "n": "Carte d'approche",
+  "quoi": "Le chemin pour rejoindre la piste, et la hauteur à laquelle il faut décider.",
+  "pourquoi": "Dans les nuages, on ne voit pas le sol. La carte garantit qu'en suivant ce chemin, on ne touche rien.",
+  "analyser": [
+   "Vérifie l'aérodrome, la piste et le type d'approche.",
+   "Lis l'axe final et le point où la descente commence (FAF).",
+   "Lis la hauteur de décision. C'est le nombre le plus important de la page.",
+   "Lis la remise des gaz, avant d'en avoir besoin.",
+   "Résume-la à voix haute à l'autre pilote."
+  ],
+  "comprendre": "À la hauteur de décision, une seule question : est-ce que je vois la piste ? Oui, je me pose. Non, je remonte. Il n'y a pas de troisième réponse.",
+  "pieges": [
+   "Sans références visuelles à la DA, remise des gaz obligatoire.",
+   "Vérifier l'identifiant morse de l'ILS avant de s'en servir."
+  ]
+ },
+ {
+  "id": "apt",
+  "n": "Carte d'aérodrome",
+  "quoi": "Le plan des pistes, vu du dessus.",
+  "pourquoi": "Au sol, dans la nuit ou la brume, toutes les voies se ressemblent. La plupart des erreurs graves au sol viennent d'un avion entré sur la mauvaise piste.",
+  "analyser": [
+   "Trouve le nord et oriente-toi.",
+   "Repère où tu es et où tu vas.",
+   "Suis le chemin donné par le contrôleur avec le doigt.",
+   "Compte les pistes à traverser : il faut une autorisation pour chacune."
+  ],
+  "comprendre": "Un numéro de piste est une direction. Piste 24 : on regarde vers le 240, le sud-ouest. Dans l'autre sens, la même piste s'appelle 06.",
+  "pieges": [
+   "Ne jamais franchir une barre d'arrêt rouge allumée.",
+   "Collationner « hold short » mot pour mot."
+  ]
+ },
+ {
+  "id": "loadsheet",
+  "n": "Devis de masse et centrage",
+  "quoi": "L'addition de tout ce que pèse l'appareil, et l'endroit où ce poids s'équilibre.",
+  "pourquoi": "Trop lourd, l'appareil ne monte pas. Mal équilibré, il ne se pilote plus. Les deux se calculent avant de partir, jamais après.",
+  "analyser": [
+   "Refais les additions dans l'ordre : masse de base, passagers, bagages, fret. Tu obtiens la masse sans carburant.",
+   "Ajoute le carburant : tu obtiens la masse au décollage.",
+   "Retire le carburant de l'étape : tu obtiens la masse à l'atterrissage.",
+   "Compare les trois avec leurs maximums.",
+   "Vérifie que le centrage est entre ses deux limites.",
+   "Compte les passagers : le même nombre que sur le manifeste."
+  ],
+  "comprendre": "Le centrage, c'est une balançoire. Si tout le monde s'assoit derrière, le nez se lève tout seul.",
+  "pieges": [
+   "Un centrage trop arrière rend l'avion instable ; trop avant, il devient difficile à cabrer.",
+   "La masse retenue au décollage est la plus restrictive des limites (structure, performance, atterrissage)."
+  ]
+ },
+ {
+  "id": "notoc",
+  "n": "Avis de chargement spécial (NOTOC)",
+  "quoi": "La liste des marchandises dangereuses ou particulières à bord, avec leur place exacte.",
+  "pourquoi": "Si un feu se déclare en soute, le commandant doit savoir tout de suite ce qui brûle, et le dire aux pompiers.",
+  "analyser": [
+   "Cherche les numéros ONU : chacun désigne un produit précis.",
+   "Note la soute et la quantité.",
+   "Pour des animaux vivants, vérifie que la soute est chauffée et ventilée.",
+   "S'il n'y a rien, le document le dit aussi : un vide écrit vaut mieux qu'un doute."
+  ],
+  "comprendre": "Ce document ne sert presque jamais. Le jour où il sert, il doit être juste et à portée de main.",
+  "pieges": [
+   "En cas d'incendie en soute, le commandant doit pouvoir informer les secours de ce qui est à bord : la NOTOC sert à cela."
+  ]
+ },
+ {
+  "id": "manifest",
+  "n": "Manifeste et déclaration générale",
+  "quoi": "La liste de toutes les personnes à bord : équipage et passagers, avec leur place.",
+  "pourquoi": "Elle prouve qui est monté. Une valise dont le propriétaire n'est pas monté doit redescendre. En cas d'accident, elle dit qui chercher.",
+  "analyser": [
+   "Vérifie l'en-tête : le bon vol, le bon jour.",
+   "Compte l'équipage.",
+   "Compare le total avec le comptage fait en cabine.",
+   "Compare avec le devis de masse et avec la case 19 du plan de vol."
+  ],
+  "comprendre": "Trois documents donnent le nombre de personnes : le manifeste, le devis de masse et le plan de vol. S'ils ne sont pas d'accord, on ne part pas. Les noms de ce projet sont inventés.",
+  "pieges": [
+   "Le nombre compté à bord doit égaler celui du manifeste : sinon, on recompte avant de fermer les portes."
+  ]
+ },
+ {
+  "id": "fuel",
+  "n": "Bilan carburant",
+  "quoi": "Le calcul du carburant à emporter, ligne par ligne, et la décision du commandant.",
+  "pourquoi": "Chaque ligne protège d'un problème précis : le vent plus fort, la piste fermée, l'attente. On n'emporte pas « un peu plus au cas où » : on sait pourquoi on emporte chaque kilo.",
+  "analyser": [
+   "Refais l'étape : temps × consommation.",
+   "Refais la réserve : 5 % de l'étape.",
+   "Ajoute le dégagement et la réserve finale de 30 minutes.",
+   "Compare le total avec la capacité des réservoirs.",
+   "Si le total dépasse la capacité, le vol est impossible tel quel : moins de charge ne suffit pas toujours, il faut parfois une escale."
+  ],
+  "comprendre": "La réserve finale n'est pas à toi. Si tu dois l'entamer, c'est une urgence, et tu le dis à la radio.",
+  "pieges": [
+   "La réserve finale ne doit jamais être entamée en route : en-dessous, l'équipage déclare l'urgence carburant (MAYDAY FUEL)."
+  ]
+ },
+ {
+  "id": "nogo",
+  "n": "Partir ou ne pas partir",
+  "quoi": "La fiche qui aide à décider quand on trouve un défaut pendant le tour de l'appareil.",
+  "pourquoi": "Devant un défaut, on est pressé, les passagers attendent. Une fiche écrite au calme évite une mauvaise décision prise dans l'urgence.",
+  "analyser": [
+   "Nomme le défaut et sa place.",
+   "Cherche-le dans le tableau.",
+   "Lis la décision : partir, partir sous conditions, retarder, annuler.",
+   "Fais-le écrire dans le compte rendu matériel."
+  ],
+  "comprendre": "Personne n'a jamais regretté un vol annulé à tort. Le commandant a le dernier mot, et ce mot peut être non.",
+  "pieges": [
+   "Partir en se disant « on verra à l'arrivée ». Un défaut trouvé au sol se traite au sol."
+  ]
+ },
+ {
+  "id": "techlog",
+  "n": "Compte rendu matériel (tech log)",
+  "quoi": "Le carnet de santé de l'appareil : ce qui est en panne, ce qui a été réparé, et par qui.",
+  "pourquoi": "L'équipage change à chaque vol, l'appareil reste. Le carnet passe l'information d'un équipage à l'autre, et au mécanicien.",
+  "analyser": [
+   "Vérifie que la dernière visite est signée et encore valable.",
+   "Lis chaque défaut ouvert.",
+   "Pour chacun, cherche la référence MEL : elle dit si l'on peut partir, et jusqu'à quand.",
+   "Compare le carburant livré avec le bilan carburant.",
+   "Après le vol, écris tout ce qui n'allait pas, même petit."
+  ],
+  "comprendre": "Un défaut non écrit n'existe pas pour le mécanicien. Il existera pour l'équipage suivant.",
+  "pieges": [
+   "Un équipement en panne non couvert par la MEL interdit le départ."
+  ]
+ },
+ {
+  "id": "perf",
+  "n": "Carte de performances",
+  "quoi": "Les vitesses et les réglages calculés pour ce décollage et cet atterrissage, et pour aucun autre.",
+  "pourquoi": "L'appareil n'a pas la même masse, ni la même piste, ni la même température d'un vol à l'autre. Les vitesses changent donc à chaque fois.",
+  "analyser": [
+   "Vérifie que la masse et la piste sont bien celles du jour.",
+   "Lis les vitesses dans l'ordre : V1, puis VR, puis V2. Elles ne diminuent jamais.",
+   "Vérifie les volets.",
+   "Fais lire les nombres par l'autre pilote : chacun calcule, puis on compare."
+  ],
+  "comprendre": "Avant V1, on peut encore s'arrêter. Après V1, on décolle, même avec un moteur en panne : il ne reste plus assez de piste pour freiner.",
+  "pieges": [
+   "V1 ne peut pas dépasser VR.",
+   "Une erreur de masse dans le calcul fausse toutes les vitesses."
+  ]
+ },
+ {
+  "id": "checklist",
+  "n": "Check-lists",
+  "quoi": "La liste courte de ce qui doit être fait avant de passer à la suite.",
+  "pourquoi": "Elle est née en 1935, après l'accident d'un prototype de bombardier dont une commande était restée bloquée. L'avion n'était pas trop difficile : il y avait trop de choses à se rappeler.",
+  "analyser": [
+   "Un pilote lit la ligne de gauche.",
+   "L'autre regarde la commande, puis répond avec la colonne de droite.",
+   "On ne répond jamais de mémoire : on regarde d'abord.",
+   "Si on est interrompu, on reprend au début de la liste."
+  ],
+  "comprendre": "La check-list ne dit pas quoi faire. Les gestes sont déjà faits. Elle vérifie qu'aucun n'a été oublié.",
+  "pieges": [
+   "Une check-list se lit, elle ne se récite pas de mémoire."
+  ]
+ },
+ {
+  "id": "atis",
+  "n": "ATIS",
+  "quoi": "Un message radio enregistré, qui tourne en boucle : piste en service, vent, pression.",
+  "pourquoi": "Sans lui, le contrôleur répéterait la même météo à chaque avion.",
+  "analyser": [
+   "Note la lettre : tu la donneras au premier appel.",
+   "Note la piste en service.",
+   "Note le vent, puis calcule la part de face et la part de travers.",
+   "Note la pression et règle l'altimètre.",
+   "Écoute jusqu'au bout : les travaux sont à la fin."
+  ],
+  "comprendre": "« Information Papa » veut dire : version P du message. Si le contrôleur en est à Quebec, c'est que quelque chose a changé depuis. Réécoute.",
+  "pieges": [
+   "Ne pas annoncer la lettre ATIS au contrôle oblige celui-ci à répéter la météo.",
+   "Le vent ATIS est magnétique (on le compare directement au QFU de la piste)."
+  ]
+ },
+ {
+  "id": "plan",
+  "n": "Déroulé complet du vol",
+  "quoi": "La liste de toutes les étapes du parcours, avec ce qu'il faut faire à chacune.",
+  "pourquoi": "Il montre le vol d'un seul regard. C'est un document de ce projet : une compagnie ne l'utilise pas sous cette forme.",
+  "analyser": [
+   "Lis d'abord les titres des étapes.",
+   "Repère les étapes avec un document.",
+   "Reviens ensuite sur chaque action."
+  ],
+  "comprendre": "C'est le sommaire du vol. Chaque ligne renvoie à un geste ou à un document déjà étudié.",
+  "pieges": [
+   "C'est un outil d'apprentissage propre au simulateur : il n'existe pas tel quel dans les compagnies."
+  ]
+ },
+ {
+  "id": "carnet",
+  "n": "Carnet de vol",
+  "quoi": "Le registre personnel du pilote : chaque vol, chaque heure, chaque atterrissage.",
+  "pourquoi": "Il prouve l'expérience. Sans heures écrites, pas de licence et pas de droit d'emmener des passagers.",
+  "analyser": [
+   "Vérifie la date, l'appareil et la route.",
+   "Note le temps de vol et le nombre d'atterrissages.",
+   "Regarde ce qui manque pour la prochaine qualification."
+  ],
+  "comprendre": "Le compte rendu matériel suit l'appareil. Le carnet de vol suit le pilote.",
+  "pieges": [
+   "Arrondir les heures vers le haut. Un carnet faux peut faire perdre la licence."
+  ]
+ }
+]

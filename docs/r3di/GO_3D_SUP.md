@@ -257,3 +257,25 @@ Le retour auteur sur le C172 invalide la qualité visuelle des postes simplifié
 4. Fiches par appareil : C172 quatre places avec instructeur/passagers réels ; Airbus A320/A350 postes distincts à mini-manches et cabines ; B777 manches et MCP ; Learjet 60 jet d'affaires ; S76, H125 et R44 verrières/cycliques/collectifs et aménagements spécifiques ; Rafale cockpit militaire et tandem simulé explicitement distinct du Rafale M monoplace réel.
 5. Recette : pour chaque appareil, captures comparées à des références autorisées en intérieur (face, côtés, arrière, plancher, sièges, instruments) et extérieur (face, profil, trois-quarts, vue proche des vitres). Tester de jour et de nuit, au sol et en vol, vues cockpit 2D et 3D, cabine lorsque pertinente, zoom, transitions, retour arrière, changement d'appareil et réinitialisation. Vérifier PC/mobile, géométrie, positions, collision caméra, silhouettes, animations, performance/LOD. Aucun rendu vide ou incohérent accepté ; la matrice minimale ci-dessous n'est pas une validation visuelle finale.
 6. Exécuter `node tests/rafale_crew.cjs`, `python tests/e2e_poste_fit.py`, `python tests/e2e_rafale_crew.py`, build/typecheck et suites existantes. Documenter les résultats/captures appareil par appareil. Sync incrémentale branche `realistic-3d-immersion` uniquement, pas de fusion main, ni déploiement. F → TF → RF → BIL → JP → JPGLOB avec faits testés et limites réelles.
+
+## Lot REFONTE — 19/12/2026, dernier lot avant gel
+
+Commit de référence testé : `e937232`. Trois consignes de l'auteur du 19/12 : refonte architecturale et physique, morphologies des six personnages, clôture par les conversations.
+
+| ID | Travail | État |
+|---|---|---|
+| RF01 | Générateur de surfaces par sections (`geometrie3d.ts`, `createLoftGeometry`) : profils non elliptiques, sans couture, faces orientées, bouchons, double peau | FAIT, testé |
+| RF02 | Cabines courbes propres à 8 appareils : parois, voûte, hublots percés avec embrasure, cloisons au contour, passages d'allée ouverts, coffres creux à porte galbée. Centre de section, exposants et épaisseurs [ESTIMÉ] | FAIT, testé ; cockpits NON refaits |
+| RF03 | Sièges du S-76, du H125, du R44 et du C172 ramenés dans la coque ; assise abaissée, têtes sous le plafond, pieds au plancher | FAIT, testé |
+| RF04 | Corps à volumes articulés (`corps.ts`) : limites, cinématique inverse, auto-collision, voisins, mobilier, paroi, validation, restauration du membre fautif | FAIT, testé ; navigation par graphe NON faite |
+| RF05 | Clips d'animation recalés : leurs pistes de position imposaient les longueurs d'os d'un autre mannequin (épaules féminines écartées de 8 cm de chaque côté) | FAIT, testé |
+| RF06 | Cinq cibles `Appearance_*` sculptées dans les corps existants (`tools/morpho/sculpter.py`), six profils F01 à H03, quatre silhouettes de plus et un corps d'enfant | FAIT, testé ; visages proches de l'original |
+| RF07 | Ourlets, encolures et poignets nets ; cheveux ras sans plaques ; œil en cabine sans coupe à 30 cm (corps « évidés ») | FAIT, vu sur captures |
+| RF08 | Valise contournée, levée devant soi à deux mains, poussée dans le coffre ; position de sécurité en cas d'accident | FAIT, testé |
+| RF09 | Conversations jouées (`dialogue.ts`) : regard, acquiescements, gestes, émotion tirée du texte, arrêts propres | FAIT, testé |
+| RF10 | Lèvres, paupières, mimique | IMPOSSIBLE avec ces modèles : ni os de mâchoire ou d'yeux, ni cible d'expression. `blendExpression` est raccordé, 0 canal trouvé |
+| RF11 | Diagnostic 3D (Ctrl + Alt + D) | FAIT, testé |
+
+Non faits au moment du gel : cockpits reconstruits, Rafale et Cessna détaillés, bâtiments, son spatialisé, machine à états complète des gestes, validation sur vrai téléphone.
+
+**GEL 3D le 19/12/2026 (décision de l'auteur).** Seules les corrections critiques restent admises. Exception demandée le même jour : le rendu météorologique, suivi dans `docs/pro/PRO.md`.

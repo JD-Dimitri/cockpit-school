@@ -39,6 +39,10 @@ SCEN = [
   dict(name='A350 · croisière NAV vers la destination, ATHR, palier', steps=5000,
        setup="selAC1('a350','a350-cdg-run'); air(9000, 230, 0); S.flap=0; S.gear=false; S.thr=0.7; AP.on=true; AP.ath=true; AP.alt=31000; AP.vs=2000; AP.spd=290; AP.lat='NAV';",
        ctl=""),
+  # 23/12/2026 : nouvel appareil A330-900 (A330neo, Corsair) : même contrôle de parité que l'A350 (montée AP)
+  dict(name='A330-900 · montée AP vers FL310', steps=4000,
+       setup="selAC1('a330','ss-ory-run'); air(9000, 230, 0); S.flap=0; S.gear=false; S.thr=0.7; AP.on=true; AP.ath=true; AP.alt=31000; AP.vs=2000; AP.spd=290; AP.lat='NAV';",
+       ctl=""),
   dict(name='B777 · descente AP avec protection VMO', steps=4000,
        setup="selAC1('b777','af-run-cdg'); air(10000, 250, -2); S.flap=0; S.gear=false; S.thr=0.4; AP.on=true; AP.alt=4000; AP.vs=4000; AP.lat='HDG'; AP.hdg=40;",
        ctl=""),
@@ -137,7 +141,7 @@ DATA = json.loads((ROOT / 'data/aircraft.json').read_text(encoding='utf-8'))
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader'])
     pg = b.new_page()
-    pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript'))
+    pg.route(CDN, lambda r: r.fulfill(path=THREE, content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'}))
     pg.route('https://fonts.googleapis.com/**', lambda r: r.fulfill(body='', content_type='text/css'))
     pg.route('https://aviationweather.gov/**', lambda r: r.abort())
     pg.route('https://legacy.local/', lambda r: r.fulfill(body=LEGACY, content_type='text/html'))

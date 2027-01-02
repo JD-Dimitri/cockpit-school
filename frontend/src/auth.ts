@@ -6,6 +6,10 @@ import { useEffect, useState } from 'react';
 
 const API = 'api/';
 
+import type { CoursD } from './pages/CoursDev';
+import type { Etat } from './maintenance';
+/** Seules données d'un élève visibles par l'administrateur (demande de l'auteur, 19/12) : jamais sa progression. */
+export interface Inscrit { email: string; prenom: string; inscrit: string }
 export interface User { email: string; name: string; demo?: boolean; admin?: boolean }
 export type ApiResult<T = unknown> = { ok: true; data: T } | { ok: false; status: number; message: string };
 
@@ -28,11 +32,14 @@ async function call<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
     /* réponse sans JSON */
   }
   if (!r.ok) {
+    if (r.status === 503 && data?.error === 'maintenance') dispatchEvent(new Event('cs-maintenance'));
     const fallback = r.status === 429 ? 'Trop de tentatives. Réessayez dans quelques minutes.' : `Erreur ${r.status}.`;
     return { ok: false, status: r.status, message: (data && (data.message || data.error)) || fallback };
   }
   return { ok: true, data: data as T };
 }
+
+export type Suggestion = { prenom: string; email: string; nature: string; message: string; date: string };
 
 /** L'API répond-elle ? (version autonome ou fichiers statiques seuls : non). */
 let health: Promise<boolean> | null = null;
@@ -51,7 +58,14 @@ export const auth = {
   register: (name: string, email: string, password: string) => call<User>('register', { name, email, password }),
   forgot: (email: string) => call<{ message: string }>('password/forgot', { email }),
   reset: (token: string, password: string) => call<{ message: string }>('password/reset', { token, password }),
-  adminDoc: () => call<{ title: string; html: string }>('admin/doc'),
+  devDoc: () => call<{ title: string; html: string }>('developpeur/doc'),
+  devCours: () => call<CoursD>('developpeur/cours'),
+  maintenance: () => call<Etat>('maintenance'),
+  fermer: (e: { active: boolean; message: string; retour: string | null }) => call<Etat>('admin/maintenance', e),
+  eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),
+  // Espace suggestions (22/12/2026) : prénom, e-mail, nature, message ; rien d'autre
+  suggestion: (s: { prenom: string; email: string; nature: string; message: string }) => call<{ message: string }>('suggestions', s),
+  suggestions: () => call<{ suggestions: Suggestion[] }>('admin/suggestions'),
 };
 
 /** Règle de mot de passe, identique côté serveur (Assert\Length(min: 10) + PasswordStrength). */
@@ -64,7 +78,7 @@ export function passwordProblem(p: string): string | null {
 type Listener = (u: User | null) => void;
 const listeners = new Set<Listener>();
 declare global {
-  interface Window { __PT_DEMO__?: boolean; __PT_ADMIN_DOC__?: { title: string; html: string } }
+  interface Window { __PT_DEMO__?: boolean; __PT_DEV_DOC__?: { title: string; html: string }; __PT_DEV_COURS__?: CoursD }
 }
 /**
  * Version autonome (fichier unique, sans serveur) : aucune connexion possible. Elle est construite en

@@ -9,7 +9,12 @@
    "lon": -73.771781,
    "hdg": 300.86512298027765,
    "elev": 4
-  }
+  },
+  "acs": [
+   "a330",
+   "a350",
+   "b777"
+  ]
  },
  "cdg-jfk": {
   "n": "Vol libre Paris-CDG → JFK",
@@ -21,6 +26,87 @@
    "lon": 2.562117,
    "hdg": 265.33439164008746,
    "elev": 110
+  },
+  "acs": [
+   "a330",
+   "a350",
+   "b777"
+  ]
+ },
+ "jfk-yqx": {
+  "n": "Vol libre New York JFK → Gander",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 31L.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "31L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "start": {
+   "lat": 40.627994,
+   "lon": -73.771781,
+   "hdg": 300.86512298027765,
+   "elev": 4
+  }
+ },
+ "yqx-cdg": {
+  "n": "Vol libre Gander → Paris-CDG",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 21.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "21",
+  "dest": "LFPG",
+  "destRw": "08L",
+  "start": {
+   "lat": 48.948399,
+   "lon": -54.5602,
+   "hdg": 190.91269379495276,
+   "elev": 151
+  }
+ },
+ "cdg-yqx": {
+  "n": "Vol libre Paris-CDG → Gander",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 27L.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "27L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "start": {
+   "lat": 49.023253,
+   "lon": 2.562117,
+   "hdg": 265.33439164008746,
+   "elev": 110
+  }
+ },
+ "yqx-jfk": {
+  "n": "Vol libre Gander → New York JFK",
+  "d": "Vol simulé : une moitié de New York – Paris avec escale à Gander. Décollage piste 21.",
+  "fw": true,
+  "acs": [
+   "a320",
+   "lj60"
+  ],
+  "simule": true,
+  "depRw": "21",
+  "dest": "KJFK",
+  "destRw": "31R",
+  "start": {
+   "lat": 48.948399,
+   "lon": -54.5602,
+   "hdg": 190.91269379495276,
+   "elev": 151
   }
  },
  "heli-ny": {
@@ -49,8 +135,8 @@
  },
  "sc-n722": {
   "n": "N722BD · Learjet 60",
-  "d": "Étude N722BD : document séparé, publié à part (adresse à renseigner).",
-  "soon": true
+  "d": "Étude N722BD (Learjet 60, 1er nov. 2026, Austin → North Eleuthera) : reconstruction 3D de la trajectoire d'après la carte du vol, l'ADS-B public et les communications radio. Étude indépendante, non officielle, gardée telle quelle.",
+  "link": "etudes/LEARJET_ETUDE_PRO.html"
  },
  "sc-1549": {
   "n": "US Airways 1549 · A320",
@@ -60,6 +146,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
@@ -71,7 +158,8 @@
   "acs": [
    "a320",
    "b777",
-   "a350"
+   "a350",
+   "a330"
   ]
  },
  "sc-fict": {
@@ -82,6 +170,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
@@ -97,14 +186,19 @@
   "soon": true
  },
  "full-fw": {
-  "dep": "KJFK",
-  "depRw": "31L",
-  "n": "Parcours pilote complet JFK → CDG",
-  "d": "Arrivée au parking à pied, tour avion, cockpit « cold & dark », devis de masse et carburant, mise en route, roulage, décollage 31L, croisière, approche et atterrissage 08L à CDG, roulage, parking.",
   "fw": true,
   "full": true,
-  "dest": "LFPG",
-  "destRw": "08L",
+  "ac": "a320",
+  "simule": true,
+  "n": "Vol simulé New York → Paris avec escale · vol 1 sur 2 : JFK → Gander",
+  "d": "Vol simulé en A320. Escale à Gander, à Terre-Neuve : le plein est fait, les voyageurs restent à bord, puis l'avion repart. Premier vol : préparation, décollage 31L de New York, croisière, atterrissage à Gander, plein de carburant.",
+  "dep": "KJFK",
+  "depRw": "31L",
+  "dest": "CYQX",
+  "destRw": "21",
+  "escale": 1,
+  "suite": "full-fw-2",
+  "but": "Paris",
   "start": {
    "rw": {
     "lat": 40.627994,
@@ -133,6 +227,78 @@
    "hdg": 200,
    "elev": 2
   }
+ },
+ "full-lj60-ele": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Austin → North Eleuthera (Bahamas) · Learjet 60",
+  "d": "La route de l'étude N722BD (Learjet 60, 1er novembre 2026), volée normalement : l'accident n'est pas rejoué. Stationnement à Austin, tour avion, mise en route, décollage 36L, croisière ≈ FL410 au-dessus du golfe du Mexique et de la Floride, arrivée piste 25 à North Eleuthera (≈ 2 000 km, ≈ 2 h 45).",
+  "full": true,
+  "dep": "KAUS",
+  "depRw": "36L",
+  "dest": "MYEH",
+  "destRw": "25",
+  "start": {
+   "lat": 30.182551,
+   "lon": -97.680857,
+   "hdg": 89,
+   "elev": 165
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-pbi": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Austin → Palm Beach · Learjet 60",
+  "d": "Stationnement à Austin, tour avion, mise en route, décollage 36L, croisière ≈ FL410 au-dessus du golfe du Mexique, descente au-dessus des Everglades, arrivée piste 10L à Palm Beach (≈ 1 800 km, ≈ 2 h 30).",
+  "full": true,
+  "dep": "KAUS",
+  "depRw": "36L",
+  "dest": "KPBI",
+  "destRw": "10L",
+  "start": {
+   "lat": 30.182551,
+   "lon": -97.680857,
+   "hdg": 89,
+   "elev": 165
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-teb": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet New York-Teterboro → Palm Beach · Learjet 60",
+  "d": "L'aéroport d'affaires de New York. Décollage piste 19 de Teterboro, croisière le long de la côte Atlantique, arrivée piste 10L à Palm Beach (≈ 1 650 km, ≈ 2 h 15).",
+  "full": true,
+  "dep": "KTEB",
+  "depRw": "19",
+  "dest": "KPBI",
+  "destRw": "10L",
+  "start": {
+   "lat": 40.855064,
+   "lon": -74.056549,
+   "hdg": 273,
+   "elev": 3
+  },
+  "aircraft": "lj60"
+ },
+ "full-lj60-nce": {
+  "fw": true,
+  "ac": "lj60",
+  "n": "Parcours pilote complet Paris-Le Bourget → Nice · Learjet 60",
+  "d": "Le premier aéroport d'affaires d'Europe. Décollage piste 25 du Bourget, croisière ≈ FL390 au-dessus de la Bourgogne et des Alpes, arrivée piste 04L à Nice-Côte d'Azur, au bord de la mer (≈ 690 km, ≈ 1 h 10).",
+  "full": true,
+  "dep": "LFPB",
+  "depRw": "25",
+  "dest": "LFMN",
+  "destRw": "04L",
+  "start": {
+   "lat": 48.971146,
+   "lon": 2.455587,
+   "hdg": 338,
+   "elev": 66
+  },
+  "aircraft": "lj60"
  },
  "af-cdg-run": {
   "fw": true,
@@ -374,7 +540,7 @@
   "fw": true,
   "ac": "a350",
   "livery": "pt",
-  "n": "A350-900 · Paris-CDG → La Réunion",
+  "n": "A350-900 · Paris-CDG → La Réunion (aucune ligne réelle)",
   "d": "Airbus A350-900 (Trent XWB-84), compagnie fictive. Décollage piste 26R de CDG, croisière ≈ FL350 à Mach 0,85, arrivée ILS piste 14 à Roland-Garros (≈ 9 400 km, ≈ 11 h).",
   "dest": "FMEE",
   "destRw": "14",
@@ -421,13 +587,14 @@
    "hdg": 265.361758971193,
    "elev": 110
   },
-  "aircraft": "a350"
+  "aircraft": "a350",
+  "retire": true
  },
  "a350-run-cdg": {
   "fw": true,
   "ac": "a350",
   "livery": "pt",
-  "n": "A350-900 · La Réunion → Paris-CDG",
+  "n": "A350-900 · La Réunion → Paris-CDG (aucune ligne réelle)",
   "d": "Airbus A350-900. Décollage piste 12 de Roland-Garros, retour de nuit vers CDG, arrivée piste 26L.",
   "dest": "LFPG",
   "destRw": "26L",
@@ -446,14 +613,15 @@
    "hdg": 102.27505752587967,
    "elev": 20
   },
-  "aircraft": "a350"
+  "aircraft": "a350",
+  "retire": true
  },
  "a350-ory-run": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "A350-900 · Paris-Orly → La Réunion",
-  "d": "Airbus A350-900. Décollage piste 24 d'Orly, arrivée ILS piste 14 à Roland-Garros.",
+  "livery": "bf",
+  "n": "French bee · Paris-Orly → La Réunion",
+  "d": "Airbus A350-900 de French bee, compagnie qui relie Orly à La Réunion en A350 (jusqu'à 14 vols par semaine en 2026) [RÉFÉRENCÉ]. Décollage piste 24 d'Orly, arrivée ILS piste 14 à Roland-Garros (≈ 11 h).",
   "dest": "FMEE",
   "destRw": "14",
   "start": {
@@ -467,9 +635,9 @@
  "a350-run-ory": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "A350-900 · La Réunion → Paris-Orly",
-  "d": "Airbus A350-900. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.",
+  "livery": "bf",
+  "n": "French bee · La Réunion → Paris-Orly",
+  "d": "Airbus A350-900 de French bee. Décollage piste 12 de Roland-Garros, arrivée piste 25 à Orly.",
   "dest": "LFPO",
   "destRw": "25",
   "start": {
@@ -483,42 +651,33 @@
  "full-350": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "Parcours pilote complet Paris-CDG → La Réunion · A350-900",
-  "d": "Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage réel à CDG, décollage 26R, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
+  "livery": "bf",
+  "n": "Parcours pilote complet French bee · Paris-Orly → La Réunion · A350-900",
+  "d": "French bee, Airbus A350-900. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent XWB, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
   "full": true,
-  "dep": "LFPG",
-  "depRw": "26R",
+  "dep": "LFPO",
+  "depRw": "24",
   "dest": "FMEE",
   "destRw": "14",
   "start": {
-   "rw": {
-    "lat": 48.995686,
-    "lon": 2.552744,
-    "hdg": 85.32457838432344,
-    "elev": 110
-   },
-   "lat": 49.00015,
-   "lon": 2.54595,
-   "hdg": 355.7,
-   "elev": 110,
-   "gate": "M",
-   "node": 136,
-   "gi": 136
+   "lat": 48.729,
+   "lon": 2.364,
+   "hdg": 240,
+   "elev": 89
   },
   "aircraft": "a350"
  },
  "full-350-ret": {
   "fw": true,
   "ac": "a350",
-  "livery": "pt",
-  "n": "Parcours pilote complet La Réunion → Paris-CDG · A350-900",
-  "d": "Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 26L à CDG, roulage réel vers le poste, parking.",
+  "livery": "bf",
+  "n": "Parcours pilote complet French bee · La Réunion → Paris-Orly · A350-900",
+  "d": "French bee, Airbus A350-900. Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.",
   "full": true,
   "dep": "FMEE",
   "depRw": "12",
-  "dest": "LFPG",
-  "destRw": "26L",
+  "dest": "LFPO",
+  "destRw": "25",
   "start": {
    "lat": -20.8917,
    "lon": 55.5195,
@@ -605,6 +764,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60"
   ]
  },
@@ -620,6 +780,7 @@
    "s76",
    "b777",
    "a350",
+   "a330",
    "a320"
   ]
  },
@@ -631,6 +792,7 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172",
    "h125",
@@ -646,8 +808,364 @@
    "a320",
    "b777",
    "a350",
+   "a330",
    "lj60",
    "c172"
   ]
+ },
+ "ss-ory-run": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Corsair · Paris-Orly → La Réunion",
+  "d": "Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. Airbus A330-900 (Trent 7000). Décollage piste 24 d'Orly, croisière ≈ FL350 à Mach 0,82, arrivée ILS piste 14 à Roland-Garros (≈ 9 300 km, ≈ 11 h).",
+  "dest": "FMEE",
+  "destRw": "14",
+  "route": [
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ]
+  ],
+  "start": {
+   "lat": 48.7355,
+   "lon": 2.3607,
+   "hdg": 241.80387170418513,
+   "elev": 89
+  },
+  "aircraft": "a330"
+ },
+ "ss-run-ory": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Corsair · La Réunion → Paris-Orly",
+  "d": "Airbus A330-900 de Corsair. Décollage piste 12 de Roland-Garros, retour de nuit, arrivée piste 25 à Orly.",
+  "dest": "LFPO",
+  "destRw": "25",
+  "route": [
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ]
+  ],
+  "start": {
+   "lat": -20.885992,
+   "lon": 55.504639,
+   "hdg": 102.27505752587967,
+   "elev": 20
+  },
+  "aircraft": "a330"
+ },
+ "full-330": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Parcours pilote complet Corsair · Paris-Orly → La Réunion · A330-900",
+  "d": "Corsair exploite uniquement des A330neo (9 avions) et relie Paris-Orly à La Réunion jusqu'à 12 fois par semaine en 2026 [RÉFÉRENCÉ]. Arrivée au parking à pied, tour avion, cockpit, dossier de vol Paris–Réunion, devis de masse et carburant, mise en route des Trent 7000, roulage simplifié à Orly, décollage 24, croisière ≈ 11 h au-dessus de l'Europe et de l'Afrique, approche ILS piste 14 à Roland-Garros, roulage simplifié, parking.",
+  "full": true,
+  "dep": "LFPO",
+  "depRw": "24",
+  "dest": "FMEE",
+  "destRw": "14",
+  "route": [
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ]
+  ],
+  "start": {
+   "lat": 48.729,
+   "lon": 2.364,
+   "hdg": 240,
+   "elev": 89
+  },
+  "aircraft": "a330"
+ },
+ "full-330-ret": {
+  "fw": true,
+  "ac": "a330",
+  "livery": "ss",
+  "n": "Parcours pilote complet Corsair · La Réunion → Paris-Orly · A330-900",
+  "d": "Corsair, Airbus A330-900. Départ de l'aire de trafic de Roland-Garros (roulage simplifié), décollage piste 12 (3 200 m), croisière de nuit ≈ 11 h, arrivée piste 25 à Orly, roulage simplifié, parking.",
+  "full": true,
+  "dep": "FMEE",
+  "depRw": "12",
+  "dest": "LFPO",
+  "destRw": "25",
+  "route": [
+   [
+    -12.8,
+    45.28,
+    "MAYOTTE"
+   ],
+   [
+    -1.32,
+    36.93,
+    "NAIROBI"
+   ],
+   [
+    8.98,
+    38.8,
+    "ADDIS"
+   ],
+   [
+    15.59,
+    32.55,
+    "KHARTOUM"
+   ],
+   [
+    32.1,
+    20.27,
+    "BENGHAZI"
+   ],
+   [
+    41.8,
+    12.25,
+    "ROMA"
+   ],
+   [
+    45.9,
+    6.1,
+    "ALPES"
+   ]
+  ],
+  "start": {
+   "lat": -20.891043315569878,
+   "lon": 55.51331867283876,
+   "hdg": 206,
+   "elev": 20,
+   "gate": ""
+  },
+  "aircraft": "a330"
+ },
+ "rafale-pa-pa": {
+  "n": "Rafale M · catapultage et appontage sur le Charles-de-Gaulle",
+  "d": "Rafale M sur la catapulte avant du porte-avions Charles-de-Gaulle (mer d'Iroise, position [SIMULÉ]), cap 250, 15 kt. Plein sec ou PC, touche K (ou bouton CATAPULTE) : 75 m de catapulte. Tour de piste, crosse basse (touche H), appontage sur la piste oblique (3 brins).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "cat": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-pa-lfrj": {
+  "n": "Rafale M · catapultage, retour à terre à Landivisiau (LFRJ)",
+  "d": "Catapultage depuis le Charles-de-Gaulle, transit vers la base d'aéronautique navale de Landivisiau (≈ 80 km), atterrissage piste 25 (2 700 m, données AIP France).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "cat": true,
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-lfrj": {
+  "n": "Rafale M · Landivisiau : décollage et tour de piste (base aérienne réelle)",
+  "d": "Rafale M aligné piste 25 de Landivisiau (LFRJ). Décollage, tour de piste, atterrissage sur la même piste.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-pa": {
+  "n": "Rafale M · Landivisiau → appontage sur le Charles-de-Gaulle",
+  "d": "Décollage piste 25 de Landivisiau, rejoindre le porte-avions en mer d'Iroise (≈ 80 km au sud-ouest), crosse basse, appontage.",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-pa-app": {
+  "n": "Rafale M · appontage : finale à 1,5 NM (en vol)",
+  "d": "En finale sur l'axe de la piste oblique, 128 kt, train et crosse sortis, pente 3,5°. Suivre l'optique d'appontage, ne pas réduire au toucher (plein gaz au contact en cas de bolter).",
+  "fw": true,
+  "ac": "rafale",
+  "pa": true,
+  "dest": "PA91",
+  "destRw": null,
+  "dep": "PA91",
+  "start": {
+   "lat": 48.2,
+   "lon": -5.2,
+   "hdg": 250,
+   "elev": 0
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-lfrj-app": {
+  "n": "Rafale M · Landivisiau : finale piste 25 (en vol)",
+  "d": "Finale à 4 NM de la piste 25 de Landivisiau, 1 300 ft, 140 kt.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-montee": {
+  "n": "Rafale M · montée rapide à haute altitude, descente et atterrissage (Landivisiau)",
+  "d": "Parcours pédagogique : décollage piste 25 de Landivisiau en post-combustion, montée rapide dans l'enveloppe du simulateur jusqu'au plafond opérationnel de 50 000 ft [RÉFÉRENCÉ ministère des Armées], palier avec accélération en post-combustion, puis descente et atterrissage. On observe la pression, la température, la densité, l'écart entre vitesse indiquée et vitesse vraie, et la couleur du ciel. Profil simplifié de simulation, pas une procédure militaire ni un profil opérationnel.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "montee": true,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
+ },
+ "rafale-rsd": {
+  "n": "Rafale Solo Display · présentation en vol à Landivisiau",
+  "d": "Le Rafale de démonstration, bleu nuit et tricolore : décollage en post-combustion, montée très cabrée, passage rapide, virage serré complet, passage lent train sorti, atterrissage. Figures simplifiées [SIMULÉ] : ce n'est pas le programme réel d'un Rafale Solo Display.",
+  "fw": true,
+  "ac": "rafale",
+  "dest": "LFRJ",
+  "destRw": "25",
+  "rsd": true,
+  "dep": "LFRJ",
+  "start": {
+   "lat": 48.533722222222224,
+   "lon": -4.134263888888889,
+   "hdg": 253.3,
+   "elev": 106
+  },
+  "aircraft": "rafale"
  }
 }

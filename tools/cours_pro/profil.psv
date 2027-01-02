@@ -1,0 +1,26 @@
+p.titre|Mon profil pilote|My pilot profile|Mein Pilotenprofil|Il mio profilo pilota|Mi perfil de piloto|パイロットプロフィール|ملف الطيار الخاص بي
+p.sous|Votre personnage et votre suivi dans le simulateur. Rien n'est public.|Your character and your progress in the simulator. Nothing is public.|Ihre Figur und Ihr Fortschritt im Simulator. Nichts ist öffentlich.|Il tuo personaggio e i tuoi progressi nel simulatore. Nulla è pubblico.|Su personaje y su progreso en el simulador. Nada es público.|シミュレーターでのキャラクターと学習状況です。公開されません。|شخصيتك وتقدمك في المحاكي. لا شيء منشور للعموم.
+p.nom|Nom affiché|Display name|Anzeigename|Nome visualizzato|Nombre mostrado|表示名|الاسم المعروض
+p.avatar|Mon personnage|My character|Meine Figur|Il mio personaggio|Mi personaje|キャラクター|شخصيتي
+p.homme|Pilote homme|Male pilot|Pilot|Pilota uomo|Piloto hombre|男性パイロット|طيار
+p.femme|Pilote femme|Female pilot|Pilotin|Pilota donna|Piloto mujer|女性パイロット|طيّارة
+p.role|Ma place à bord|My seat on board|Mein Platz an Bord|Il mio posto a bordo|Mi puesto a bordo|機内での役割|مكاني على المتن
+p.cdb|Commandant de bord|Captain|Kapitän|Comandante|Comandante|機長|القائد
+p.opl|Copilote|First officer|Erster Offizier|Primo ufficiale|Copiloto|副操縦士|مساعد الطيار
+p.niveau|Niveau pédagogique|Learning level|Lernstufe|Livello didattico|Nivel pedagógico|学習レベル|المستوى التعليمي
+p.debut|Je débute|I am a beginner|Ich fange an|Sono un principiante|Estoy empezando|初心者です|أنا مبتدئ
+p.base|J'ai des bases|I know the basics|Ich habe Grundkenntnisse|Ho delle basi|Tengo una base|基礎があります|لدي أساسيات
+p.confirme|Je suis à l'aise|I am comfortable|Ich fühle mich sicher|Mi sento a mio agio|Me siento cómodo|慣れています|أنا متمكن
+p.enregistrer|Enregistrer mon profil|Save my profile|Profil speichern|Salva il profilo|Guardar mi perfil|プロフィールを保存|حفظ ملفي
+p.compte|Enregistré dans votre compte|Saved to your account|In Ihrem Konto gespeichert|Salvato nel tuo account|Guardado en su cuenta|アカウントに保存しました|حُفظ في حسابك
+p.appareil|Enregistré sur cet appareil seulement|Saved on this device only|Nur auf diesem Gerät gespeichert|Salvato solo su questo dispositivo|Guardado solo en este dispositivo|この端末にのみ保存しました|حُفظ على هذا الجهاز فقط
+p.choisir|Choisissez un personnage pour enregistrer.|Choose a character to save.|Wählen Sie eine Figur, um zu speichern.|Scegli un personaggio per salvare.|Elija un personaje para guardar.|保存するにはキャラクターを選んでください。|اختر شخصية للحفظ.
+p.suivi|Mon suivi|My progress|Mein Fortschritt|I miei progressi|Mi progreso|学習状況|تقدمي
+p.lus|Chapitres lus|Chapters read|Gelesene Kapitel|Capitoli letti|Capítulos leídos|読んだ章|الفصول المقروءة
+p.exos|Calculs essayés|Calculations tried|Versuchte Berechnungen|Calcoli provati|Cálculos intentados|取り組んだ計算|الحسابات المجرّبة
+p.heures|Heures de simulation|Simulation hours|Simulationsstunden|Ore di simulazione|Horas de simulación|シミュレーション時間|ساعات المحاكاة
+p.vols|Vols au carnet|Flights in the logbook|Flüge im Flugbuch|Voli nel libretto|Vuelos en el cuaderno|ログブックの飛行数|الرحلات في السجل
+p.avions|Aéronefs utilisés|Aircraft used|Geflogene Luftfahrzeuge|Aeromobili utilizzati|Aeronaves utilizadas|使用した航空機|الطائرات المستخدمة
+p.acquis|Notions démontrées|Concepts demonstrated|Nachgewiesene Begriffe|Nozioni dimostrate|Conceptos demostrados|実証できた概念|المفاهيم المُثبتة
+p.revoir|Notions à revoir|Concepts to review|Begriffe zum Wiederholen|Nozioni da rivedere|Conceptos por repasar|復習が必要な概念|مفاهيم للمراجعة
+p.limite|Ce suivi décrit votre apprentissage dans le simulateur. Il ne vaut ni licence, ni qualification, ni autorisation de vol.|This describes your learning in the simulator. It is not a licence, a rating or an authorisation to fly.|Dies beschreibt Ihr Lernen im Simulator. Es ist keine Lizenz, Berechtigung oder Flugerlaubnis.|Descrive il tuo apprendimento nel simulatore. Non è una licenza, un'abilitazione né un'autorizzazione al volo.|Describe su aprendizaje en el simulador. No es una licencia, una habilitación ni una autorización de vuelo.|シミュレーターでの学習の記録です。免許、資格、飛行許可ではありません。|يصف تعلمك في المحاكي. ليس رخصة ولا أهلية ولا تصريح طيران.

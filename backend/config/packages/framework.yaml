@@ -18,6 +18,16 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # espace suggestions (22/12/2026) : contre les envois en masse
+        suggestion:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
+        # comptes rendus envoyés à sa propre adresse
+        report_mail:
+            policy: sliding_window
+            limit: 10
+            interval: '1 hour'
     mailer:
         dsn: '%env(MAILER_DSN)%'
 
@@ -36,4 +46,9 @@ when@test:
                 policy: sliding_window
                 limit: 5
                 interval: '1 hour'
-                cache_pool: cache.array
+                # 19/12/2026 : « cache.array » n'a jamais existé, aucun test avec noyau ne démarrait. Une mémoire simple n'est pas vidée
+                # entre deux requêtes du même noyau (un cache « array » l'est) : le compteur se vérifie donc vraiment.
+                storage_service: limites.memoire
+    services:
+        limites.memoire:
+            class: Symfony\Component\RateLimiter\Storage\InMemoryStorage

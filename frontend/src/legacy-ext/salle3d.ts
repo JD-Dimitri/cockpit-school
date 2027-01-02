@@ -86,7 +86,7 @@ export const SALLE3D_EXT = String.raw`(function(){
   function drawWx(){ if (!wxTex) return; var c = ctx(), q = wxTex.__q, w = wxTex.__c.width, hh = wxTex.__c.height, L = metarLines(c), now = new Date();
     q.fillStyle = '#161411'; q.fillRect(0, 0, w, hh); q.fillStyle = '#38bdf8'; q.font = 'bold 22px monospace'; q.fillText('MÉTÉO · ' + (c.dep || '') + ' → ' + (c.dest || ''), 16, 34);
     q.fillStyle = '#9ef0b5'; q.font = '14px monospace'; var y = 72; L.forEach(function(l){ var s = String(l); while (s.length) { q.fillText(s.slice(0, 52), 16, y); s = s.slice(52); y += 22; } y += 6; });
-    q.fillStyle = '#cfe6ff'; q.fillText('Météo choisie : ' + ((window.__PS_MET__ && __PS_MET__.k) || 'réelle / défaut') + '  [SIMULÉ]', 16, hh - 16); wxTex.needsUpdate = true; }
+    q.fillStyle = '#cfe6ff'; q.fillText('Météo choisie : ' + ((window.__PS_WXMOD__ && __PS_WXMOD__.name && __PS_WXMOD__.name()) || (window.__PS_MET__ && __PS_MET__.k) || 'réelle / défaut') + '  [SIMULÉ]', 16, hh - 16); wxTex.needsUpdate = true; }
 
   function build(){
     var c = ctx(), dep = c.dep || 'LFPG', dst = c.dest || 'LFMN', flt = c.flt || 'VOL';
@@ -169,14 +169,16 @@ export const SALLE3D_EXT = String.raw`(function(){
 
     // le commandant de bord, assis face au dossier
     var HU = window.__PS_HUMAN__;
-    if (HU && HU.ready()) { var cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(), f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn)));
-      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: 4 });
-      if (h) { pg = new THREE.Group(); pg.add(h.obj); g.add(pg); SL.pilot = { name: cn, sex: f ? 'f' : 'm' }; placePilot(); } }
+    if (HU && HU.ready()) { var cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(), f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : null; if (me && me.nom) { cn = me.nom; f = me.sexe === 'f'; }
+      h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: me ? me.rang : 4, eleve: !!(me && me.eleve) });
+      if (h) { pg = new THREE.Group(); pg.add(h.obj); g.add(pg); SL.pilot = { name: cn, sex: f ? 'f' : 'm' }; placePilot(); SL.cle = me ? me.cle : ''; SL.copi = !!(me && me.role === 'opl'); } }
     else if (HU) HU.load();
     cam = new THREE.PerspectiveCamera(45, W / H, 0.05, 60);
     rt = new THREE.WebGLRenderTarget(W, H); SL.built = true;
   }
-  function placePilot(){ if (!pg || !h) return; if (!SL.walk) { h.play('Sitting_Idle_Loop', 0); pg.position.set(0, 0, 0.70); pg.rotation.y = Math.PI; } else { pg.position.set(SL.p.x, 0, SL.p.z); pg.rotation.y = SL.p.yaw; } }
+  function placePilot(){ if (!pg || !h) return; if (!SL.walk) { h.play('Sitting_Idle_Loop', 0); pg.rotation.y = Math.PI; pg.position.set(0, 0, 0.70);
+      /* 19/12 14:02 : le bassin est posé SUR l'assise, devant le dossier (il était derrière : le corps traversait la chaise) */
+      h.mixer.update(0); pg.updateMatrixWorld(true); var hp = null; h.obj.traverse(function(o){ if (!hp && o.isBone && /^(pelvis|hips)$/i.test(o.name)) hp = o; }); if (hp) { var v = hp.getWorldPosition(new THREE.Vector3()); pg.position.x += 0 - v.x; pg.position.y += 0.60 - v.y; pg.position.z += 0.745 - v.z; SL.hanche = [0, 0.60, 0.745]; } } else { pg.position.set(SL.p.x, 0, SL.p.z); pg.rotation.y = SL.p.yaw; } }
 
   /* ---------- déplacements ---------- */
   var KEY = { f: 0, b: 0, l: 0, r: 0 }, lastStep = performance.now();
@@ -186,10 +188,10 @@ export const SALLE3D_EXT = String.raw`(function(){
     /* porte : ouverture / fermeture progressive */
     var tgt = SL.doorT, d0 = SL.door; SL.door += Math.sign(tgt - SL.door) * Math.min(Math.abs(tgt - SL.door), dt * 1.6); if (door) door.rotation.y = -SL.door * Math.PI / 2 * 0.95; if (SL.door !== d0) lastMv = now;
     var mv = KEY.f - KEY.b, tr = KEY.r - KEY.l; if (!mv && !tr) { if (SL.walk && h && SL.moving) { h.play('Idle_Loop', 0.25); SL.moving = false; } return; }
-    standUp(); var p = SL.p; p.yaw -= tr * dt * 1.7; if (mv) { var sp = 1.35 * mv, nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt;
+    standUp(); var p = SL.p; p.yaw -= tr * dt * 1.7; if (mv) { var sp = 1.35 * mv * (mv < 0 ? 0.55 : 1), nx = p.x + Math.sin(p.yaw) * sp * dt, nz = p.z + Math.cos(p.yaw) * sp * dt;
       var moved = true; if (inZone(nx, nz, 0.25)) { p.x = nx; p.z = nz; } else if (Math.abs(nx - p.x) > 0.004 && inZone(nx, p.z, 0.25)) p.x = nx; else if (Math.abs(nz - p.z) > 0.004 && inZone(p.x, nz, 0.25)) p.z = nz; else moved = false;
       if (!moved && door && SL.doorT === 0 && Math.abs(p.x + 2.75) < 0.6 && p.z > 1.6 && p.z < 2.7) { SL.doorT = 1; SL.msg = 'La porte s\'ouvre'; } }
-    if (h && !SL.moving && mv) { h.play('Walk_Loop', 0.2); SL.moving = true; } if (h && SL.moving && !mv) { h.play('Idle_Loop', 0.2); SL.moving = false; }
+    if (h && !SL.moving && mv) { h.play('Walk_Loop', 0.2); SL.moving = true; } if (h && SL.moving && !mv) { h.play('Idle_Loop', 0.2); SL.moving = false; } if (h && SL.moving && h.dir) h.dir(mv);
     SL.room = zoneOf(p.x); placePilot(); lastMv = now; }
   function goSpot(k){ var s = SPOTS[k]; if (!s) return; standUp(); if (s.open) { SL.doorT = 1; SL.door = 1; } SL.p.x = s.x; SL.p.z = s.z; SL.p.yaw = s.yaw; SL.p.pitch = s.fp ? -0.05 : 0; SL.fp = !!s.fp; SL.room = zoneOf(s.x); SL.msg = s.n; placePilot(); lastMv = performance.now(); ui(); }
   function camPose(){ var p = SL.p, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
@@ -207,11 +209,11 @@ export const SALLE3D_EXT = String.raw`(function(){
     + '#ps-bat canvas{max-width:1100px}#ps-bat .ps-wk{max-width:1100px;width:100%}';
   document.head.appendChild(css);
   var bar = null, bat = null;
-  function ui(){ if (!bar) return; var fpB = bar.querySelector('[data-a=fp]'), dB = bar.querySelector('[data-a=door]'); if (fpB) { fpB.classList.toggle('on', SL.fp); fpB.textContent = SL.fp ? '👁 À ses yeux' : '🧍 Derrière lui'; } if (dB) dB.textContent = SL.doorT ? '🚪 Fermer la porte' : '🚪 Ouvrir la porte';
-    var m = bar.querySelector('small'); if (m) m.textContent = (SL.walk ? '📍 ' + ({ salle: 'Salle de préparation', couloir: 'Couloir', hall: 'Hall d\'embarquement' }[SL.room] || '') + (SL.msg ? ' — ' + SL.msg : '') : 'Le commandant est assis. Avancez (▲) pour qu\'il se lève, ou choisissez un lieu.') + ' · Flèches du clavier / Z Q S D · glisser pour regarder.'; }
+  function ui(){ if (!bar) return; var fpB = bar.querySelector('[data-a=fp]'), dB = bar.querySelector('[data-a=door]'); if (fpB) { fpB.classList.toggle('on', SL.fp); fpB.textContent = SL.fp ? '👁 À ses yeux' : '🧍 Vue de dos'; } if (dB) dB.textContent = SL.doorT ? '🚪 Fermer la porte' : '🚪 Ouvrir la porte';
+    var m = bar.querySelector('small'); if (m) m.textContent = (SL.walk ? '📍 ' + ({ salle: 'Salle de préparation', couloir: 'Couloir', hall: 'Hall d\'embarquement' }[SL.room] || '') + (SL.msg ? ' — ' + SL.msg : '') : 'Ton personnage est assis. Avance (▲) pour le mettre debout, ou choisissez un lieu.') + ' · Flèches du clavier / Z Q S D · glisser pour regarder.'; }
   function makeBar(){ bar = document.createElement('div'); bar.className = 'ps-wk'; bar.id = 'ps-wk';
     bar.innerHTML = '<div class="pad"><button type="button" data-k="f" aria-label="Avancer">▲</button><button type="button" data-k="l" aria-label="Tourner à gauche">◀</button><button type="button" data-k="b" aria-label="Reculer">▼</button><button type="button" data-k="r" aria-label="Tourner à droite">▶</button></div>'
-      + '<div class="sp"><button type="button" data-g="table">🪑 Table</button><button type="button" data-g="porte">🚪 Entrée</button><button type="button" data-g="fenetre">🪟 Fenêtre</button><button type="button" data-g="hall">🛫 Hall et pistes</button><button type="button" data-a="door">🚪 Ouvrir la porte</button><button type="button" data-a="fp">🧍 Derrière lui</button><button type="button" data-a="full">⛶ Plein écran</button></div><small></small>';
+      + '<div class="sp"><button type="button" data-g="table">🪑 Table</button><button type="button" data-g="porte">🚪 Entrée</button><button type="button" data-g="fenetre">🪟 Fenêtre</button><button type="button" data-g="hall">🛫 Hall et pistes</button><button type="button" data-a="door">🚪 Ouvrir la porte</button><button type="button" data-a="fp">🧍 Vue de dos</button><button type="button" data-a="full">⛶ Plein écran</button></div><small></small>';
     bar.querySelectorAll('[data-k]').forEach(function(b){ var k = b.dataset.k; function on(e){ e.preventDefault(); KEY[k] = 1; SL.msg = ''; } function off(){ KEY[k] = 0; } b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
     bar.addEventListener('click', function(e){ var t = e.target.closest('button'); if (!t) return; if (t.dataset.g) goSpot(t.dataset.g);
       if (t.dataset.a === 'door') { standUp(); SL.doorT = SL.doorT ? 0 : 1; if (!SL.doorT && SL.p.x < -2.9 && SL.p.x > -3.5) SL.doorT = 1; SL.msg = SL.doorT ? 'Porte ouverte' : 'Porte fermée'; }
@@ -240,8 +242,8 @@ export const SALLE3D_EXT = String.raw`(function(){
     if (!SL.full) { var R = document.getElementById('ps-prep'), room = R.querySelector('.room'); if (!room) return; if (cv.parentNode !== room) { room.insertBefore(bar, room.firstChild); room.insertBefore(cv, room.firstChild); } }
     step(); var now = performance.now(), moving = now - lastMv < 400; if (now - lastT < (moving ? 70 : 160)) return; lastT = now;
     // commandant changé dans la fiche équipage (ou son sexe) → la scène est refaite : pilote = femme → personnage = femme, sinon homme
-    var cdbNow = ''; if (now - (SL.crewT || 0) > 2000) { SL.crewT = now; try { cdbNow = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} }
-    var crewChanged = cdbNow && SL.pilot && cdbNow !== SL.pilot.name;
+    var cdbNow = ''; var cle = SL.cle; if (now - (SL.crewT || 0) > 2000) { SL.crewT = now; if (window.__PS_PROFIL__ && __PS_PROFIL__.moi) cle = __PS_PROFIL__.moi().cle; else try { cdbNow = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} }
+    var crewChanged = cdbNow && SL.pilot && cdbNow !== SL.pilot.name || SL.pilot && cle !== SL.cle;
     if (!SL.built || crewChanged || (!h && window.__PS_HUMAN__ && __PS_HUMAN__.ready())) { if (rt) rt.dispose(); if (h && window.__PS_HUMAN__) { try { __PS_HUMAN__.drop(h); } catch (e) {} } h = null; pg = null; SL.built = false; OBST.length = 3; build(); }
     /* vue réelle de l'extérieur, environ 2 images/s ; pluie sur les vitres ; écran météo à jour */
     /* vue extérieure : coûteuse (toute la scène de l'aéroport) → 2 images/s en marchant, 1 image toutes les 1,5 s sinon, et seulement si l'image est à l'écran */
@@ -254,10 +256,10 @@ export const SALLE3D_EXT = String.raw`(function(){
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, H, buf); renderer.setRenderTarget(prev);
     for (var y = 0; y < H; y++) { var src = (H - 1 - y) * W * 4; img.data.set(buf.subarray(src, src + W * 4), y * W * 4); }
     cx.putImageData(img, 0, 0); cx.fillStyle = '#0009'; cx.fillRect(0, H - 22, W, 22); cx.fillStyle = '#cfe6ff'; cx.font = '12px sans-serif';
-    cx.fillText(SL.walk ? ({ salle: 'Salle de préparation', couloir: 'Couloir', hall: 'Hall d\'embarquement' }[SL.room] || '') + ' — vue extérieure réelle (heure, météo, piste) · scène simulée' : 'Bureau de préparation — ' + (SL.pilot ? 'cdt ' + SL.pilot.name + ' au travail sur le dossier de vol' : 'dossier de vol') + ' · scène simulée · toucher pour changer de vue', 8, H - 7);
+    cx.fillText(SL.walk ? ({ salle: 'Salle de préparation', couloir: 'Couloir', hall: 'Hall d\'embarquement' }[SL.room] || '') + ' — vue extérieure réelle (heure, météo, piste) · scène simulée' : 'Bureau de préparation — ' + (SL.pilot ? (SL.copi ? 'copilote ' : 'cdt ') + SL.pilot.name + ' au travail sur le dossier de vol' : 'dossier de vol') + ' · scène simulée · toucher pour changer de vue', 8, H - 7);
     SL.frames++; if (SL.frames % 6 === 0) ui();
   }
-  setInterval(function(){ try { frame(); } catch (e) { SL.err = String(e); } }, 40);
+  setInterval(function(){ try { frame(); } catch (e) { SL.err = String(e); SL.pile = String(e && e.stack).slice(0, 600); } }, 40);
   /* origine de la vue extérieure : position de l'avion au début de chaque parcours ; bouton « 🏢 Aérogare » dans tous les parcours */
   if (typeof startMission === 'function' && !startMission.__psb) { var _sm = startMission; startMission = function(){ var r = _sm.apply(this, arguments); ORIG = null; SL.walk = false; SL.fp = false; SL.door = 0; SL.doorT = 0; SL.built = false; setTimeout(recordOrigin, 600); return r; }; startMission.__psb = 1; }
   setInterval(function(){ try { if (document.getElementById('b-bat')) return; var ref = document.getElementById('b-docs'); if (!ref) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'b-bat'; b.textContent = '🏢 Aérogare'; b.title = 'Entrer dans le bâtiment : salle de préparation, couloir, hall, fenêtres sur la piste'; b.onclick = function(){ openBat(!SL.full); }; ref.parentNode.insertBefore(b, ref.nextSibling); } catch (e) {} }, 1000);

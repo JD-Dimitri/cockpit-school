@@ -65,7 +65,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
   }
   function build(M){
     X.panels.forEach(function(p){ if (p.parent) p.parent.remove(p); }); X.panels = []; X.wings = 0;
-    try { M.updateMatrixWorld(true); var W = wingsOf(M); X.wings = W.length;
+    try { M.updateMatrixWorld(true); var W = M.userData.raf3d ? [] : wingsOf(M);   /* 27/12/2026 : le Rafale n'a ni volets ni aérofreins d'avion de ligne ; ses élevons sont dans rafale3d.ts */ X.wings = W.length;
       W.forEach(function(wg){
         [[0.10, 0.40], [0.40, 0.72]].forEach(function(s){ X.panels.push(panel(M, wg, s[0], s[1], 'flap', 0.26, 1, 'yte')); });
         [[0.74, 0.95]].forEach(function(s){ X.panels.push(panel(M, wg, s[0], s[1], 'aileron', 0.24, 1, 'yte')); });
@@ -96,10 +96,28 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
     X.state = { flap: +fdeg.toFixed(1), slat: +slat.toFixed(2), spoiler: +sp.toFixed(2), aileron: +ail.toFixed(2), visible: X.panels.filter(function(p){ return p.visible; }).length };
   }
   /* ---------- train ---------- */
+  /* Nez de l'A320 : arrondi comme sur l'avion réel ; le modèle finissait en cône pointu (27/12/2026). Seul le radôme est repris, devant les vitres. */
+  function nezRond(g){ if (typeof ACK === 'undefined' || ACK !== 'a320') return; g.traverse(function(o){ var P = o.isMesh && o.geometry && !o.geometry.parameters && o.geometry.attributes.position; if (!P || P.count < 300 || o.geometry.userData.nez) return; o.geometry.computeBoundingBox(); var b = o.geometry.boundingBox; if (Math.abs(b.min.z + 18.78) > 0.05 || b.max.z < 15) return; o.geometry.userData.nez = 1;
+    for (var i = 0; i < P.count; i++) { var z = P.getZ(i); if (z > -17.45) continue; if (z > -18.6 && z < -18.5) { z = -18.68; P.setZ(i, z); } var u = Math.max(0, (z + 18.78) / 3.9), x = P.getX(i), y = P.getY(i), cy = z < -18.7 ? -0.35 : z < -18.4 ? -0.33 : z < -18 ? -0.26 : -0.18, r0 = Math.hypot(x, y - cy); if (r0 < 1e-4) continue; var r1 = Math.max(0.08, 1.975 * Math.pow(1 - Math.pow(1 - u, 2.1), 0.62)), k = Math.min(1, Math.max(0, (-17.45 - z) / 0.6)); P.setX(i, x * (1 + (r1 / r0 - 1) * k)); P.setY(i, cy + (y - cy) * (1 + (r1 / r0 - 1) * k)); }
+    P.needsUpdate = true; o.geometry.computeVertexNormals(); }); }
+  /* Portes de l'A320 : c'étaient des planches plates dressées contre un fuselage rond ; elles suivent maintenant la peau, relevée point par point (27/12/2026) */
+  function portesRondes(g){ var L = []; g.traverse(function(o){ var p = o.isMesh && o.geometry && o.geometry.type === 'BoxGeometry' && o.geometry.parameters; if (p && p.width === 0.04 && p.height === 1.85) L.push(o); }); if (!L.length) return; g.updateMatrixWorld(true);
+    var rc = new T.Raycaster(), a = new T.Vector3(), b = new T.Vector3(); rc.camera = camera; L.forEach(function(o){ o.visible = false; }); var peau = []; g.traverse(function(o){ if (o.isMesh && !o.isInstancedMesh && o.geometry && !o.geometry.parameters && L.indexOf(o) < 0) peau.push(o); });
+    L.forEach(function(o){ var s = o.position.x < 0 ? -1 : 1, NY = 14, NZ = 4, P = [], I = [], x = s * 1.97; for (var i = 0; i <= NY; i++) for (var j = 0; j <= NZ; j++) { var y = o.position.y - 0.925 + 1.85 * i / NY, z = o.position.z - 0.41 + 0.82 * j / NZ; a.set(s * 6, y, z); b.set(0, y, z); g.localToWorld(a); g.localToWorld(b); rc.set(a, b.sub(a).normalize()); rc.far = 7; var h = rc.intersectObjects(peau, false)[0]; if (h) { var q = g.worldToLocal(h.point.clone()); if (Math.abs(q.x) > 0.8 && Math.abs(q.x) < 2.2) x = q.x; } P.push(x + s * 0.012, y, z); }
+      for (i = 0; i < NY; i++) for (j = 0; j < NZ; j++) { var k = i * (NZ + 1) + j; if (s > 0) I.push(k, k + NZ + 1, k + 1, k + 1, k + NZ + 1, k + NZ + 2); else I.push(k, k + 1, k + NZ + 1, k + 1, k + NZ + 2, k + NZ + 1); } var G = new T.BufferGeometry(); G.setAttribute('position', new T.Float32BufferAttribute(P, 3)); G.setIndex(I); G.computeVertexNormals(); o.geometry.dispose(); o.geometry = G; o.position.set(0, 0, 0); o.visible = true; o.material = o.material.clone(); o.material.side = T.DoubleSide; o.material.color.set(0xe9ecef);
+      var B = [], add = function(i, j){ var k = (i * (NZ + 1) + j) * 3; B.push(new T.Vector3(P[k] + s * 0.006, P[k + 1], P[k + 2])); }; for (i = 0; i <= NY; i++) add(i, 0); for (j = 1; j <= NZ; j++) add(NY, j); for (i = NY - 1; i >= 0; i--) add(i, NZ); for (j = NZ - 1; j >= 0; j--) add(0, j); o.add(new T.Line(new T.BufferGeometry().setFromPoints(B), new T.LineBasicMaterial({ color: 0x4a5560 }))); }); }
   function gear(dt){ var u = MODEL.userData; if (!u.gear) return; var want = (S.onGround || S.gear !== false) ? 1 : 0;
+    /* 27/12/2026 (auteur : « la roue ne doit pas sortir en vol ») : arrivée directe en vol (étape choisie, croisière) = train déjà rentré, sans voir le repli ; au-dessus de 10 000 ft, un train resté sorti après un saut est rentré */
+    var zt = S.alt || 0, saute = X.gearM !== MODEL || Math.abs(zt - (X.gearZ == null ? zt : X.gearZ)) > 60 + dt * 150; X.gearM = MODEL; X.gearZ = zt;
+    if (saute && !S.onGround && zt > 3050 && A.gearRetract !== false && ACK !== 'c172' && A.kind === 'fw' && S.gear !== false) { S.gear = false; want = 0; try { pedSync(); } catch (e) {} }
+    if (saute && !S.onGround) X.gearP = want; if (saute && !S.onGround && zt > 3050 && SYS.landL === 'ON') SYS.landL = 'OFF';
     X.gearP += Math.max(-dt / 8, Math.min(dt / 8, want - X.gearP)); if (S.onGround) X.gearP = 1;
-    var g = u.gear; if (g.userData.y0 == null) g.userData.y0 = g.position.y;
-    g.visible = X.gearP > 0.02; g.position.y = g.userData.y0 + (1 - X.gearP) * 1.1; g.scale.set(1, 0.35 + 0.65 * X.gearP, 1); }
+    /* 27/12/2026 : le train montait d'un bloc et s'écrasait ; les roues dépassaient au-dessus des ailes. Chaque jambe pivote maintenant autour de son attache :
+       les jambes principales vers le fuselage, la jambe avant vers l'avant [SIMPLIFIÉ : sens réel sur les avions de ligne ; les trappes ne sont pas dessinées]. */
+    var g = u.gear; if (!g.userData.jambes) { var J = {}, bx = new T.Box3(), c = new T.Vector3(); g.updateMatrixWorld(true); var iv = new T.Matrix4().copy(g.matrixWorld).invert();
+      g.children.slice().forEach(function(o){ bx.setFromObject(o); if (bx.isEmpty()) return; bx.applyMatrix4(iv); bx.getCenter(c); var k = Math.abs(c.x) < 0.7 ? 'n' : c.x < 0 ? 'g' : 'd', j = J[k] || (J[k] = { L: [], y: -99, x: 0, z: 0, n: 0 }); j.L.push(o); j.y = Math.max(j.y, bx.max.y); j.x += c.x; j.z += c.z; j.n++; });
+      g.userData.jambes = Object.keys(J).map(function(k){ var j = J[k], p = new T.Group(); p.position.set(j.x / j.n, j.y, j.z / j.n); g.add(p); p.updateMatrixWorld(true); j.L.forEach(function(o){ p.attach(o); }); return { p: p, k: k }; }); }
+    g.visible = X.gearP > 0.02; g.userData.jambes.forEach(function(j){ var a = (1 - X.gearP) * 1.5; if (j.k === 'n') j.p.rotation.x = a; else j.p.rotation.z = j.k === 'g' ? a : -a; }); }
   /* ---------- fumée des pneus au toucher ---------- */
   var smokeTex = (function(){ var c = document.createElement('canvas'); c.width = c.height = 64; var g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);
     gr.addColorStop(0, 'rgba(235,235,235,.85)'); gr.addColorStop(1, 'rgba(235,235,235,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
@@ -118,7 +136,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
     var L = MODEL.userData.L; if (!L) return; var night = (typeof SKY !== 'undefined' && SKY.u && SKY.u.night) ? SKY.u.night.value : 0, nt = night > 0.3;
     var t = (performance.now() / 1000) % 1.2, air = !S.onGround;
     var nav = SYS.navLt === true || (typeof SYS.navLt === 'string' && SYS.navLt !== 'OFF'), strobe = SYS.strobe === 'ON' || (SYS.strobe === 'AUTO' && air) || SYS.strobe === true || (A.kind === 'rw' && SYS.beacon);
-    var land = SYS.landL === 'ON' || SYS.nose === 'T.O';
+    var land = (SYS.landL === 'ON' || SYS.nose === 'T.O') && (!MODEL.userData.gear || X.gearP > 0.9);   /* le phare de roue avant s'éteint train rentré */
     if (!nt) {                                        // de jour : allumés aussi, plus petits (le soleil les écrase)
       [['port', nav], ['stbd', nav], ['tail', nav]].forEach(function(q){ if (L[q[0]]) L[q[0]].visible = q[1]; });
       if (L.bcn) L.bcn.visible = !!SYS.beacon && t < 0.15; if (L.bcn2) L.bcn2.visible = !!SYS.beacon && t < 0.15;
@@ -154,7 +172,7 @@ export const EXTERIEUR3D_EXT = String.raw`(function(){
       var now = performance.now(), dt = Math.min(0.5, (now - lastT) / 1000); lastT = now;
       btn.style.display = (view === 'ext' || (view === 'cab' && X.cam === 5)) && document.getElementById('menu').hidden ? 'block' : 'none';
       if (typeof MODEL === 'undefined' || !MODEL) return;
-      if (X.model !== MODEL) { X.model = MODEL; X.gearP = 1; X.smoke = []; X.beam = null; build(MODEL); }
+      if (X.model !== MODEL) { X.model = MODEL; X.gearP = 1; X.smoke = []; X.beam = null; build(MODEL); try { nezRond(MODEL); portesRondes(MODEL); } catch (e) { X.err = 'portes ' + e; } }
       if (!S.onGround) wasGround = false; else if (!wasGround) { wasGround = true; if ((S.V || 0) > 35) touchdown(); }
       surfaces(dt); gear(dt); smoke(dt); lights();
     } catch (e) { if (!X.err) X.err = String(e && e.message || e); }

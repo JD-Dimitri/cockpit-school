@@ -28,6 +28,7 @@ const TABS = [
  * @param {'cours'|'simulateur'} [props.variant='cours'] onglet Aviation : 'cours' = formules + mini-cours, annexes,
  *                                                    exemples et exercices corrigés ; 'simulateur' = formules et calculateurs seuls
  * @param {Array<'calculator'|'converter'|'aviation'>} [props.tabs] onglets visibles (par défaut les trois)
+ * @param {'calculator'|'converter'|'aviation'} [props.tab] onglet imposé par l'hôte (mode contrôlé), avec props.onTab
  * @param {() => void} [props.onClose] si fourni, affiche un bouton ✕ (utile dans une fenêtre du cockpit)
  * @param {string}   [props.className] classe ajoutée sur la racine
  * @param {object}   [props.style]     style ajouté sur la racine (ex. { height: 640 })
@@ -38,11 +39,15 @@ export default function CalcConvertWidget({
   initialTab = 'calculator',
   variant = 'cours',
   tabs = ['calculator', 'converter', 'aviation'],
+  tab: hostTab,
+  onTab,
   onClose,
   className = '',
   style,
 }) {
-  const [tab, setTab] = useState(tabs.includes(initialTab) ? initialTab : tabs[0]);
+  const [ownTab, setOwnTab] = useState(tabs.includes(initialTab) ? initialTab : tabs[0]);
+  const tab = hostTab ?? ownTab;
+  const setTab = (t) => { setOwnTab(t); onTab?.(t); };
   const [historyOpen, setHistoryOpen] = useState(false);
 
   const api = useMemo(

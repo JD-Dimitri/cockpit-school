@@ -46,7 +46,8 @@ final class DataController
         }
         $response = new BinaryFileResponse($path);
         $response->headers->set('Content-Type', 'application/json; charset=utf-8');
-        $response->setPublic();
+        // données réservées aux comptes : jamais dans un cache partagé (audit de sécurité du 27/12/2026)
+        $response->setPrivate();
         $response->setMaxAge(3600);
 
         return $response;

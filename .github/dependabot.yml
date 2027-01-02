@@ -1,0 +1,17 @@
+# GO_PRA_TOTAL § 07 — mises à jour de sécurité proposées (demandes de fusion vers la branche de développement, jamais vers main).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    target-branch: pro/fondations-pedagogie
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: composer
+    directory: /backend
+    target-branch: pro/fondations-pedagogie
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: pro/fondations-pedagogie
+    schedule: { interval: monthly }

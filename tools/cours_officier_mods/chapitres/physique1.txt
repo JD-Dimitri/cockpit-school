@@ -1,0 +1,278 @@
+# m5-mesure | Mesurer : unités, dimensions, incertitudes
+Un nombre sans unité ne veut rien dire. Un nombre sans incertitude ne vaut pas grand-chose. En 1983, un Boeing 767 d'Air Canada s'est retrouvé sans carburant en vol : la masse avait été calculée avec un facteur en livres au lieu de kilogrammes.
+## Le Système international
+Sept unités de base : mètre, kilogramme, seconde, ampère, kelvin, mole, candela. Tout le reste s'en déduit : N = kg·m·s^{−2}, Pa = N/m^2, J = N·m, W = J/s, V = W/A.
+| Unité du pilote | Valeur en SI
+| 1 kt | 0,5144 m/s
+| 1 NM | 1 852 m
+| 1 ft | 0,3048 m
+| 1 lb | 0,4536 kg
+| 1 hPa | 100 Pa
+%chk abs(1852/3600-.5144)<1e-4
+## L'analyse dimensionnelle
+! Homogénéité :: On ne peut égaler ou ajouter que des grandeurs de même dimension. L'argument d'un sin, d'une exponentielle ou d'un logarithme est **sans dimension**. ¶ Une formule non homogène est fausse, à coup sûr. Une formule homogène peut encore être fausse d'un facteur numérique.
+Exemple. Période d'un pendule : elle ne peut dépendre que de ℓ (m), g (m·s^{−2}) et m (kg). La seule combinaison en secondes est √(ℓ/g). Donc T = k√(ℓ/g), sans rien résoudre. La mécanique donne k = 2π.
+**Nombres sans dimension** : Mach (vitesse / vitesse du son), Reynolds (inertie / viscosité), C_z. Deux écoulements qui ont les mêmes nombres sans dimension se ressemblent : c'est ce qui rend utiles les souffleries.
+## Incertitude-type
+! Deux évaluations :: **Type A** : on répète la mesure n fois. L'incertitude-type sur la moyenne est u = s/√n, avec s l'écart type de la série. ¶ **Type B** : une seule mesure ; on raisonne sur l'instrument. Si la vraie valeur est n'importe où dans ± a, alors u = a/√3.
+On écrit : V = 142,3 kt, u(V) = 0,4 kt. On garde deux chiffres significatifs au plus pour u, et on arrondit la valeur au même rang.
+## Propager une incertitude
+= Somme ou différence :   u(x ± y) = √(u(x)^2 + u(y)^2)
+= Produit ou quotient :   u(z)/|z| = √((u(x)/x)^2 + (u(y)/y)^2)
+Pour z = x^n : u(z)/|z| = |n| u(x)/|x|. Quand la formule est compliquée, on simule : on tire 10 000 fois les données au hasard dans leurs intervalles et on regarde l'écart type du résultat (**Monte-Carlo**).
+## Comparer : l'écart normalisé
+= E_n = |x_1 − x_2| / √(u_1^2 + u_2^2)
+Si E_n est inférieur à 2, les deux valeurs sont jugées compatibles. Au-delà, on cherche une erreur ou un phénomène oublié.
+> trois altimètres :: Deux altimètres indiquent 35 000 ft et 35 180 ft. Si chacun a une incertitude-type de 60 ft, E_n = 180/√(60^2 + 60^2) = 2,1. C'est limite : l'écart mérite d'être compris, pas ignoré.
+%chk abs(180/sqrt(7200)-2.12)<.01
+@1 Vérifie l'homogénéité de V = √(2mg/(ρSC_z)). => mg : kg·m·s^{−2}. ρS : kg·m^{−1}. Le rapport est en m^2·s^{−2}, sa racine en **m/s**. La formule est homogène.
+@2 Une distance de 1 200 m est graduée au mètre près (± 0,5 m). Quelle est l'incertitude-type ? => u = 0,5/√3 ≈ **0,29 m**.
+@3 Vitesse = 1 500 m en 21,4 s, avec u(d) = 3 m et u(t) = 0,2 s. Calcule V et son incertitude. => V = 70,1 m/s. u(V)/V = √((3/1500)^2 + (0,2/21,4)^2) = 0,0096. **V = 70,1 m/s, u = 0,7 m/s**. C'est le chronomètre qui limite la précision, pas le mètre.
+%chk abs(70.09*sqrt((3/1500)**2+(.2/21.4)**2)-.67)<.01
+@4 Par analyse dimensionnelle, trouve la forme de la vitesse du son dans un gaz de pression p et de masse volumique ρ. => p/ρ : (kg·m^{−1}·s^{−2})/(kg·m^{−3}) = m^2·s^{−2}. Donc **c = k√(p/ρ)**. La théorie donne k = √γ = 1,18 pour l'air. Contrôle au sol : 1,18 × √(101 325/1,225) ≈ 340 m/s.
+%chk abs(sqrt(1.4*101325/1.225)-340.3)<.1
+@5 Combien de mesures faut-il pour passer d'une incertitude de 0,8 à 0,2 par répétition ? Pourquoi ne va-t-on pas indéfiniment plus loin ? => u ∝ 1/√n : il faut 16 fois plus de mesures. La répétition ne réduit que les erreurs **au hasard**. Un instrument mal étalonné se trompe toujours du même côté : cette erreur systématique reste.
+? 1 kt vaut environ : | 0,514 m/s | 1,852 m/s | 0,305 m/s | 3,6 m/s | 1 852 m en 3 600 s.
+? Dans e^{−t/τ}, τ est en : | secondes | mètres | sans unité | s^{−1} | L'argument doit être sans dimension.
+? L'incertitude relative de x^2 est : | 2 u(x)/x | u(x)/x | (u(x)/x)^2 | u(x)/2x | Propagation d'une puissance.
+? Une évaluation de type A repose sur : | la répétition des mesures | la notice de l'appareil | une hypothèse au hasard | une seule lecture | Statistique sur une série.
+? Un écart normalisé de 0,7 indique : | des mesures compatibles | une erreur certaine | un appareil en panne | 70 % d'erreur | Inférieur à 2.
+? Le nombre de Reynolds est : | sans dimension | en Pa·s | en m/s | en newtons | Rapport de deux effets.
+%src p1
+
+# m5-cinem | Cinématique et référentiels : décrire un mouvement, vu d'ici ou d'ailleurs
+Avant de dire **pourquoi** un avion bouge, il faut dire **comment**, et par rapport à quoi. Le café posé sur la tablette est immobile pour le passager, et file à 900 km/h pour le contrôleur.
+## Position, vitesse, accélération
+v = dr/dt est tangente à la trajectoire. a = dv/dt mesure la variation de la vitesse, **en valeur ou en direction**. Un virage à vitesse constante est donc un mouvement accéléré.
+## Choisir ses coordonnées
+| Repère | Position | Vitesse
+| Cartésien | x, y, z | (x′, y′, z′)
+| Polaire ou cylindrique | r, θ, z | r′ **e_r** + rθ′ **e_θ** + z′ **e_z**
+| Frenet | le long de la trajectoire | v **t**
+! Accélération en polaire :: a = (r″ − rθ′^2) e_r + (rθ″ + 2r′θ′) e_θ. ¶ En mouvement circulaire (r constant) : a_r = −rθ′^2 = −v^2/R, dirigée vers le centre.
+! Accélération dans le repère de Frenet :: a = (dv/dt) **t** + (v^2/R) **n**. La première partie change la valeur de la vitesse ; la seconde change sa direction, vers l'intérieur du virage.
+> le facteur de charge en ressource :: Un avion à 150 m/s remonte en suivant un arc de rayon 1 500 m. v^2/R = 15 m/s^2, soit 1,53 g. En bas de l'arc, le pilote ressent en plus son poids : n = 1 + 1,53 = 2,53.
+%chk abs(150**2/1500/9.81-1.529)<.001
+## Composer les vitesses
+v_{absolue} = v_{relative} + v_{entraînement}. L'air est le référentiel mobile : vitesse sol = vitesse air + vent. C'est le triangle des vents.
+## Référentiels non galiléens
+Dans un référentiel qui accélère ou qui tourne, la loi de Newton ne marche plus telle quelle. On ajoute des **forces d'inertie**.
+! Les deux forces d'inertie :: **Entraînement** : F_{ie} = −m a_e. Dans un référentiel tournant à ω : +mω^2 r, vers l'extérieur (**centrifuge**). ¶ **Coriolis** : F_{ic} = −2m ω ∧ v_r. Elle n'existe que si l'objet bouge dans le référentiel tournant.
+Coriolis dévie vers la **droite** dans l'hémisphère Nord et vers la **gauche** dans l'hémisphère Sud. Ordre de grandeur horizontal : 2Ωv sin φ, avec Ω = 7,29 × 10^{−5} rad/s.
+> le vent qui tourne autour des dépressions :: L'air part des hautes vers les basses pressions. Coriolis le dévie jusqu'à ce que les deux effets s'équilibrent : le vent souffle alors le long des isobares. Autour d'une dépression, il tourne dans le sens inverse des aiguilles d'une montre au nord, et dans le sens des aiguilles au sud, comme pour les cyclones près de La Réunion.
+~ Accélération de Coriolis (mm/s²) d'un avion à 250 m/s selon la latitude ; 0 90 0 40 ; latitude (°) ; 2Ωv sin φ ; 2*7.29e-5*250*sin(radians(x))*1000 :: accélération
+@1 Un avion accélère de 0 à 70 m/s en 32 s. Donne son accélération moyenne et la distance parcourue si elle est constante. => a = 70/32 = **2,19 m/s²**. d = ½at^2 = ½ × 2,19 × 32^2 ≈ **1 120 m**.
+%chk abs(.5*70/32*32**2-1120)<1
+@2 Un hélicoptère a des pales de 5,35 m qui tournent à 390 tr/min. Quelle est la vitesse du bout de pale ? => ω = 390 × 2π/60 = 40,8 rad/s. v = ωR ≈ **218 m/s**, environ 0,64 Mach au sol.
+%chk abs(390*2*pi/60*5.35-218.5)<.1
+@3 Quelle est l'inclinaison d'un fil à plomb dans un avion qui accélère à 2,5 m/s^2 sur la piste ? => Dans l'avion, le fil s'aligne avec g − a_e. tan α = 2,5/9,81, α ≈ **14,3°** vers l'arrière. L'oreille interne fait la même erreur : le pilote croit que l'avion cabre.
+%chk abs(degrees(atan(2.5/9.81))-14.3)<.05
+@4 Calcule la déviation latérale qu'aurait en 1 h, sans correction, un objet lancé à 250 m/s à 45° de latitude, si l'accélération de Coriolis restait constante et perpendiculaire. Commente. => a = 2 × 7,29 × 10^{−5} × 250 × 0,707 = 0,0258 m/s^2. ½at^2 = ½ × 0,0258 × 3600^2 ≈ **167 km**. Ce n'est pas négligeable : l'avion compense par une inclinaison de 0,15°, invisible, et la centrale inertielle en tient compte.
+%chk abs(.5*2*7.29e-5*250*sin(pi/4)*3600**2/1000-167)<1 and abs(degrees(atan(.0258/9.81))-.15)<.01
+@5 Démontre l'expression de l'accélération en polaire à partir de r = r e_r. => de_r/dt = θ′e_θ et de_θ/dt = −θ′e_r. Donc v = r′e_r + rθ′e_θ. On dérive encore : a = r″e_r + r′θ′e_θ + r′θ′e_θ + rθ″e_θ − rθ′^2e_r. On regroupe : **(r″ − rθ′²)e_r + (rθ″ + 2r′θ′)e_θ**.
+? Dans un virage à vitesse constante, l'accélération est : | dirigée vers le centre | nulle | dirigée vers l'avant | dirigée vers l'extérieur | v^2/R vers l'intérieur.
+? La force de Coriolis est nulle si : | l'objet est immobile dans le référentiel tournant | l'objet est lourd | la vitesse est grande | on est au pôle | F = −2mω ∧ v_r.
+? Dans l'hémisphère Sud, Coriolis dévie vers : | la gauche | la droite | le haut | nulle part | Le signe de sin φ change.
+? La vitesse d'un point à 5 m de l'axe, à 40 rad/s, vaut : | 200 m/s | 8 m/s | 40 m/s | 1 000 m/s | v = ωR.
+? La vitesse sol est la somme vectorielle de : | la vitesse air et du vent | la vitesse indiquée et du vent | deux vitesses du vent | la poussée et du poids | Composition des vitesses.
+? Le facteur de charge en bas d'une ressource est : | supérieur à 1 | égal à 0 | inférieur à 1 | négatif | n = 1 + v^2/(Rg).
+%src p1
+
+# m5-central | Moment cinétique, satellites et particules chargées
+Une patineuse ramène les bras et tourne plus vite. Un satellite file plus vite près de la Terre que loin. C'est la même loi : la conservation du moment cinétique.
+## Moment d'une force, moment cinétique
+! Définitions :: Moment d'une force par rapport à O : **M** = OM ∧ F. Sa valeur est F × bras de levier. ¶ Moment cinétique : **L** = OM ∧ mv. ¶ **Théorème** : dL/dt = somme des moments.
+Si le moment total est nul, L est conservé.
+## Mouvement à force centrale
+La force pointe toujours vers le même centre : son moment est nul, donc L est constant. Deux conséquences : la trajectoire reste dans un **plan**, et r^2θ′ = C est constant. C'est la **loi des aires** : le rayon balaie des aires égales en des temps égaux.
+**Énergie potentielle effective.** E_m = ½mr′^2 + U(r), avec U(r) = mC^2/(2r^2) − GMm/r. On étudie le mouvement radial comme un mouvement à une dimension.
+~ Énergie potentielle effective (unités réduites) : le creux correspond à l'orbite circulaire ; .3 6 −0.7 1.2 ; r ; U ; 0.5/x**2-1/x :: U(r) ; 0*x-0.3 :: énergie d'une orbite liée
+| Énergie mécanique | Trajectoire
+| E < 0 | ellipse (cercle au minimum) : état **lié**
+| E = 0 | parabole : vitesse de libération
+| E > 0 | hyperbole : le corps s'en va
+## Lois de Kepler et satellites
+1. Les planètes décrivent des ellipses dont le Soleil occupe un foyer. 2. Loi des aires. 3. T^2/a^3 = 4π^2/(GM).
+Orbite circulaire : GMm/r^2 = mv^2/r, donc v = √(GM/r). Plus on est haut, plus on va **lentement**.
+= v_1 = √(GM/R) ≈ 7,9 km/s     v_2 = √(2GM/R) ≈ 11,2 km/s
+%chk abs(sqrt(3.986e14/6.371e6)/1000-7.91)<.01
+> les satellites de navigation :: Un satellite GPS fait un tour en 11 h 58 min. La 3e loi donne son rayon : r = (GMT^2/4π^2)^{1/3} ≈ 26 560 km, soit une altitude d'environ 20 200 km et une vitesse de 3,9 km/s.
+%chk abs((3.986e14*(43082)**2/(4*pi**2))**(1/3)/1000-26560)<30 and abs(sqrt(3.986e14/2.656e7)/1000-3.87)<.01
+## Particule chargée
+! Force de Lorentz :: F = q(E + v ∧ B). La partie magnétique est toujours perpendiculaire à la vitesse : elle courbe la trajectoire **sans travailler**.
+Dans un champ E uniforme : parabole, et ½mv^2 = qU pour une charge accélérée sous une tension U. Dans un champ B uniforme perpendiculaire à v : cercle de rayon R = mv/(|q|B), parcouru à la pulsation ω_c = |q|B/m, indépendante de la vitesse.
+> les aurores et les vols polaires :: Le champ magnétique terrestre courbe les particules du Soleil et les guide vers les pôles. Près des pôles, elles entrent plus facilement dans l'atmosphère : aurores, radio HF perturbée, dose de rayonnement plus forte. Les compagnies suivent ces prévisions pour les routes polaires.
+@1 Une clé de 0,30 m reçoit 200 N perpendiculairement à son extrémité. Quel couple exerce-t-elle ? => M = 200 × 0,30 = **60 N·m**.
+@2 Calcule la vitesse et la période de la Station spatiale à 420 km d'altitude (GM = 3,986 × 10^{14} SI, R = 6 371 km). => r = 6,791 × 10^6 m. v = √(GM/r) ≈ **7,66 km/s**. T = 2πr/v ≈ 5 570 s ≈ **93 min**.
+%chk abs(sqrt(3.986e14/6.791e6)-7661)<2 and abs(2*pi*6.791e6/7661/60-92.8)<.1
+@3 Un électron est accéléré par 1 000 V, puis entre dans un champ B = 2,0 mT perpendiculaire. Rayon de sa trajectoire ? (m = 9,11 × 10^{−31} kg, e = 1,60 × 10^{−19} C) => v = √(2eU/m) ≈ 1,87 × 10^7 m/s. R = mv/(eB) ≈ **5,3 cm**.
+%chk abs(9.11e-31*sqrt(2*1.6e-19*1000/9.11e-31)/(1.6e-19*2e-3)-.0534)<.0002
+@4 À quelle altitude un satellite reste-t-il immobile au-dessus de l'équateur ? (T = 86 164 s) => r = (GMT^2/4π^2)^{1/3} ≈ 42 160 km. Altitude ≈ **35 790 km**. C'est l'orbite géostationnaire, celle des satellites météo comme Meteosat.
+%chk abs((3.986e14*86164**2/(4*pi**2))**(1/3)/1000-42164)<10
+@5 Montre que, sur une orbite circulaire, l'énergie mécanique vaut −GMm/(2r). Que se passe-t-il quand un satellite frotte sur l'atmosphère ? => E_c = ½mv^2 = GMm/(2r) et E_p = −GMm/r ; la somme donne **−GMm/(2r)**. Le frottement fait baisser E, donc r diminue… et v = √(GM/r) **augmente**. Freiné, le satellite accélère : il tombe en gagnant de la vitesse.
+? Le moment cinétique est conservé si : | le moment total des forces est nul | la force est constante | la vitesse est constante | l'énergie est nulle | dL/dt = M.
+? Un satellite plus haut va : | moins vite | plus vite | à la même vitesse | toujours à 7,9 km/s | v = √(GM/r).
+? Une énergie mécanique négative correspond à : | un état lié | une fuite à l'infini | une erreur | une vitesse nulle | Trajectoire elliptique.
+? La force magnétique sur une charge : | ne travaille pas | augmente son énergie | est parallèle à la vitesse | dépend de sa couleur | Elle est perpendiculaire à v.
+? La troisième loi de Kepler relie : | période et demi-grand axe | masse et couleur | vitesse et charge | énergie et température | T^2/a^3 constant.
+? Dans un champ B uniforme, si la vitesse double, le rayon : | double | est divisé par 2 | quadruple | ne change pas | R = mv/(qB).
+%src p1
+
+# m5-solide | Solide en rotation, gyroscope et oscillateurs mécaniques
+Un volant, une roue, une hélice, un compresseur : dans un avion, presque tout ce qui travaille tourne. Et ce qui est élastique vibre.
+## Tourner autour d'un axe fixe
+! Moment d'inertie :: J = Σ m_ir_i^2 mesure la résistance à la mise en rotation. Ce n'est pas la masse seule qui compte, c'est sa **distance à l'axe**. ¶ Cylindre plein : ½mR^2. Anneau : mR^2. Barre autour de son centre : mL^2/12 ; autour de son bout : mL^2/3.
+= J dω/dt = Σ couples      E_c = ½Jω^2      P = Cω
+**Huygens** : J_Δ = J_G + md^2, pour un axe parallèle à la distance d du centre de masse.
+| Translation | Rotation
+| masse m | moment d'inertie J
+| vitesse v | vitesse angulaire ω
+| force F | couple C
+| ½mv^2 | ½Jω^2
+| P = Fv | P = Cω
+## Le gyroscope
+Une roue qui tourne vite garde la direction de son axe, car L = Jω est grand. Si on applique un couple perpendiculaire à l'axe, l'axe ne bascule pas dans le sens de la poussée : il tourne **à 90°**. C'est la **précession**, de vitesse angulaire Ω = C/(Jω).
+> l'horizon artificiel et l'hélice :: Un horizon à toupie garde la verticale pendant que l'avion s'incline autour de lui. Sur un avion à hélice, si on baisse brusquement le nez, la précession fait partir le nez de côté : le pilote corrige au palonnier. Sur un hélicoptère, la commande du rotor est décalée d'environ un quart de tour pour la même raison.
+## L'oscillateur harmonique
+Un ressort tire proportionnellement à l'écart : mx″ = −kx. Solution x = A cos(ω_0t + φ), avec ω_0 = √(k/m). La période T = 2π√(m/k) ne dépend **pas** de l'amplitude.
+Autour de toute position d'équilibre stable, un système se comporte ainsi pour les petits écarts : E_p ≈ E_p(x_0) + ½k(x − x_0)^2, avec k = E_p″(x_0). C'est pourquoi on trouve cet oscillateur partout.
+## Amortissement et résonance
+= x″ + (ω_0/Q) x′ + ω_0^2 x = 0
+Q est le **facteur de qualité**. Q > ½ : oscillations amorties. Q = ½ : retour le plus rapide sans dépassement (**critique**). Q < ½ : retour lent.
+Excité de force à la fréquence f, le système répond fort près de f_0 : c'est la **résonance** en amplitude, présente si Q > 1/√2.
+~ Réponse d'un oscillateur excité, selon l'amortissement ; 0 3 0 5.5 ; ω/ω₀ ; amplification ; 1/sqrt((1-x*x)**2+(x/5)**2) :: Q = 5 ; 1/sqrt((1-x*x)**2+(x/1)**2) :: Q = 1 ; 1/sqrt((1-x*x)**2+(x/.5)**2) :: Q = 0,5
+> résonance au sol et flottement :: Un hélicoptère posé sur un train mal amorti peut entrer en **résonance sol** : les oscillations grandissent en quelques secondes. L'aile a un autre danger, le **flottement**, où l'air nourrit la vibration. C'est l'une des raisons de la vitesse maximale à ne pas dépasser.
+@1 Un volant plein de 20 kg et de rayon 0,25 m tourne à 3 000 tr/min. Quelle est son énergie ? => J = ½ × 20 × 0,0625 = 0,625 kg·m^2. ω = 314 rad/s. E = ½ × 0,625 × 314^2 ≈ **31 kJ**.
+%chk abs(.5*.625*(3000*2*pi/60)**2-30843)<5
+@2 Un moteur fournit 119 kW à 2 700 tr/min. Quel est le couple sur l'hélice ? => C = P/ω = 119 000/282,7 ≈ **421 N·m**.
+%chk abs(119000/(2700*2*pi/60)-420.9)<.1
+@3 Une masse de 0,5 kg sur un ressort de raideur 200 N/m : fréquence propre ? => ω_0 = √400 = 20 rad/s ; f = 20/(2π) ≈ **3,2 Hz**.
+@4 Un disque de rotor (J = 3,5 kg·m^2) tourne à 12 000 tr/min. L'avion tangue à 0,2 rad/s. Quel couple gyroscopique subit l'arbre ? => C = JωΩ = 3,5 × 1 257 × 0,2 ≈ **880 N·m**. Les paliers du moteur sont dimensionnés pour cela.
+%chk abs(3.5*12000*2*pi/60*.2-880)<1
+@5 Un pendule pesant est une barre de longueur L fixée par un bout. Donne la période des petites oscillations pour L = 1 m. => J = mL^2/3. Équation : (mL^2/3)θ″ = −mg(L/2)θ, donc ω_0^2 = 3g/(2L). T = 2π√(2L/(3g)) ≈ **1,64 s**. Un pendule simple de même longueur donne 2,01 s : la masse de la barre est plus près de l'axe.
+%chk abs(2*pi*sqrt(2/(3*9.81))-1.638)<.001
+? Le moment d'inertie augmente si la masse est : | loin de l'axe | près de l'axe | plus froide | immobile | J = Σ mr^2.
+? La puissance d'un arbre en rotation est : | Cω | C/ω | ½Cω^2 | Jω | Couple fois vitesse angulaire.
+? Un gyroscope soumis à un couple réagit : | à 90° du couple | dans le sens du couple | en s'arrêtant | en montant | Précession.
+? La période d'un ressort double quand la masse est multipliée par : | 4 | 2 | 8 | √2 | T ∝ √m.
+? Q = 1/2 correspond au régime : | critique | résonant | périodique pur | instable | Retour le plus rapide sans oscillation.
+? Près de l'équilibre stable, l'énergie potentielle ressemble à : | une parabole | une droite | un sinus | une exponentielle | Développement à l'ordre 2.
+%src p1
+
+# m5-thermo2 | Entropie, changements d'état et machines thermiques
+Un moteur transforme de la chaleur en travail, mais jamais toute la chaleur. Ce n'est pas un défaut de fabrication : c'est une loi. Ce chapitre complète « Thermodynamique » avec le second principe, les changements d'état et les machines réelles.
+## De l'agitation à la température
+La température mesure l'agitation : l'énergie cinétique moyenne d'une molécule est (3/2)k_BT. La vitesse quadratique moyenne vaut u = √(3RT/M). Dans l'air à 15 °C : environ 500 m/s.
+%chk abs(sqrt(3*8.314*288.15/.029)-498)<1
+**Facteur de Boltzmann** : la probabilité d'un état d'énergie E est proportionnelle à e^{−E/(k_BT)}. Avec E = mgz, on retrouve la décroissance de la pression avec l'altitude.
+## Le second principe
+! Entropie :: S est une fonction d'état. Pour un système fermé : ΔS = S_{échangée} + S_{créée}, avec S_{éch} = Σ Q_i/T_i et **S_{créée} ≥ 0**. Elle est nulle si la transformation est réversible.
+Pour un gaz parfait : ΔS = nC_V ln(T_2/T_1) + nR ln(V_2/V_1).
+Sources d'irréversibilité : le frottement, la chaleur qui passe du chaud au froid, le mélange, la détente brutale. L'entropie totale ne diminue jamais : c'est ce qui donne un **sens** au temps.
+## Changements d'état
+À pression donnée, un corps pur change d'état à température constante. L'énergie nécessaire est l'**enthalpie de changement d'état** : pour l'eau, L_{fusion} = 334 kJ/kg et L_{vaporisation} ≈ 2 260 kJ/kg à 100 °C. **Clapeyron** relie la pente du diagramme : L = T(v_v − v_l) dp/dT.
+Point triple : les trois états ensemble (eau : 273,16 K et 611 Pa). Point critique : au-delà, on ne distingue plus liquide et vapeur.
+> l'eau surfondue et le givre :: Dans un nuage, des gouttes restent liquides jusqu'à −20 °C et parfois bien plus bas. Elles sont en **surfusion** : un état métastable. Au contact de l'aile, elles gèlent d'un coup. En gelant, l'eau rend 334 kJ/kg : c'est pourquoi une goutte grosse et peu froide gèle lentement, coule et forme un givre transparent, le plus dangereux.
+## Machines dithermes
+Une machine échange avec une source chaude (T_c) et une source froide (T_f). Sur un cycle : W + Q_c + Q_f = 0 et Q_c/T_c + Q_f/T_f ≤ 0.
+! Théorème de Carnot :: Rendement d'un moteur : η = −W/Q_c ≤ 1 − T_f/T_c. ¶ Efficacité d'un réfrigérateur : e = Q_f/W ≤ T_f/(T_c − T_f). ¶ Efficacité d'une pompe à chaleur : e ≤ T_c/(T_c − T_f). ¶ L'égalité n'est atteinte que par une machine réversible, donc infiniment lente.
+~ Rendement maximal de Carnot, avec une source froide à 288 K ; 300 2000 0 1 ; température de la source chaude (K) ; rendement ; 1-288/x :: limite de Carnot
+## Le cycle d'un turboréacteur
+Cycle de **Brayton** : compression adiabatique, combustion à pression constante, détente adiabatique, retour par l'atmosphère. Avec un taux de compression r_p et des étapes réversibles : η = 1 − r_p^{−(γ−1)/γ}. Pour r_p = 40 : η ≈ 65 %. Les moteurs réels restent en dessous : frottements, refroidissement des aubes, combustion.
+%chk abs(1-40**(-.4/1.4)-.6515)<.001
+**Système ouvert.** Pour un fluide qui traverse une machine en régime permanent : Δ(h + ½v^2 + gz) = w_u + q. Une turbine détend (w_u < 0), un compresseur reçoit (w_u > 0), une tuyère transforme h en vitesse.
+@1 Rendement maximal d'un moteur entre 1 600 K et 300 K ? => 1 − 300/1600 = **81 %**. Un moteur réel fait beaucoup moins.
+@2 Quelle énergie faut-il pour faire fondre 5 kg de givre à 0 °C puis chauffer l'eau à 10 °C ? (c = 4,18 kJ/(kg·K)) => 5 × 334 + 5 × 4,18 × 10 = 1 670 + 209 ≈ **1,88 MJ**. C'est la fusion qui coûte le plus.
+@3 1 mol de gaz parfait double de volume dans le vide, sans échange. Quelle est l'entropie créée ? => T est constante (ni travail, ni chaleur). ΔS = R ln 2 = **5,76 J/K**. Rien n'est échangé : tout est créé. La détente est irréversible.
+%chk abs(8.314*log(2)-5.763)<.001
+@4 Un compresseur aspire de l'air à 288 K et le comprime de 1 à 30, de façon adiabatique réversible. Température de sortie ? Travail par kg ? (c_p = 1 005 J/(kg·K)) => T_2 = 288 × 30^{0,2857} ≈ **761 K**. w = c_p(T_2 − T_1) ≈ **475 kJ/kg**.
+%chk abs(288*30**(.4/1.4)-761)<1 and abs(1.005*(761-288)-475)<1
+@5 Une cabine est maintenue à 22 °C alors que l'air dehors est à 40 °C, au sol. 15 kW de chaleur entrent. Quelle puissance minimale faut-il ? Pourquoi un groupe réel consomme-t-il plus ? => e_max = T_f/(T_c − T_f) = 295/18 = 16,4 ; P ≥ 15/16,4 ≈ **0,9 kW**. Un groupe réel a une efficacité de 2 à 4 : il faut des écarts de température dans les échangeurs, et tout frotte.
+%chk abs(15/(295.15/18)-.915)<.01
+? L'entropie créée lors d'une transformation réelle est : | positive | négative | toujours nulle | égale à la chaleur | Second principe.
+? Le rendement de Carnot dépend : | des températures des deux sources | du fluide utilisé | de la taille du moteur | de la vitesse | 1 − T_f/T_c.
+? Pendant l'ébullition à pression constante, la température : | reste constante | augmente | diminue | oscille | L'énergie sert au changement d'état.
+? L'eau surfondue est : | liquide sous 0 °C | solide au-dessus de 0 °C | de la vapeur | de l'eau salée | État métastable.
+? Dans un turboréacteur idéal, la combustion se fait à : | pression constante | volume constant | température constante | entropie constante | Cycle de Brayton.
+? Le facteur de Boltzmann est : | e^{−E/(k_BT)} | E/(k_BT) | k_BT | e^{+E} | Probabilité relative d'un état.
+%src p1 psi
+
+# m5-diffusion | Diffuser : conduction thermique et diffusion de particules
+Une odeur traverse une pièce, la chaleur traverse une cloison : rien ne pousse, pourtant tout avance. C'est la diffusion, le résultat de chocs au hasard. Elle va vite sur de petites distances, et très lentement sur de grandes.
+## Flux et densité de flux
+Le flux thermique Φ (en watts) est l'énergie qui traverse une surface par seconde. La densité de flux j est le flux par mètre carré.
+! Loi de Fourier :: j = −λ grad T. La chaleur va du chaud vers le froid ; λ est la **conductivité thermique** en W/(m·K). ¶ **Loi de Fick** : j_n = −D grad n, pour des particules. C'est exactement la même forme. La loi d'Ohm locale j = γE aussi.
+| Matériau | λ en W/(m·K) [ordre de grandeur]
+| cuivre | 390
+| aluminium | 200
+| acier inoxydable | 16
+| composite carbone-époxy, dans l'épaisseur | 0,7
+| laine de verre | 0,035
+| air immobile | 0,026
+## L'équation de la diffusion
+On écrit l'énergie qui entre, celle qui sort et celle qui reste dans une tranche de matière.
+= ∂T/∂t = a ∂^2T/∂x^2     avec a = λ/(ρc)
+Par homogénéité, la durée pour diffuser sur une distance L est τ ~ L^2/a. **Deux fois plus épais, quatre fois plus long.** L'équation n'est pas réversible : en filmant à l'envers, on voit quelque chose d'impossible.
+## Régime permanent : résistance thermique
+Quand T ne dépend plus du temps, le profil est droit dans une paroi plane.
+= Φ = (T_1 − T_2)/R_{th}      R_{th} = e/(λS)
+Comme en électricité, les résistances en **série** s'ajoutent (couches), et en **parallèle** les conductances s'ajoutent (une fenêtre à côté d'un mur). Au contact d'un fluide, **loi de Newton** : Φ = hS(T_paroi − T_fluide), soit une résistance 1/(hS).
+> pourquoi il fait froid près de la porte :: Le fuselage est isolé par des matelas de laine de verre. Une ferrure métallique qui traverse l'isolant est un **pont thermique** : elle est en parallèle, avec une résistance très faible. Toute la chaleur passe par là. C'est pourquoi les zones de portes sont plus froides.
+## Onde thermique
+Une surface soumise à une variation périodique (jour et nuit) transmet une onde très amortie. La profondeur de pénétration est δ = √(2a/ω). Dans un sol courant (a ≈ 5 × 10^{−7} m^2/s) : 12 cm pour le jour, 2,2 m pour l'année.
+%chk abs(sqrt(2*5e-7*86400/(2*pi))-.117)<.002 and abs(sqrt(2*5e-7*365.25*86400/(2*pi))-2.24)<.01
+~ Température dans le sol, amortie avec la profondeur (écart relatif) ; 0 1 −1 1 ; profondeur (m) ; écart ; exp(-x/.117) :: amplitude ; exp(-x/.117)*cos(x/.117) :: à un instant donné
+@1 Une vitre de 1 m^2, épaisse de 8 mm (λ = 1 W/(m·K)), sépare deux faces à 20 °C et 5 °C. Quel est le flux ? => R = 0,008 K/W. Φ = 15/0,008 = **1 875 W**. En réalité, les faces ne sont pas à ces températures : l'air au contact isole plus que le verre.
+@2 Même vitre, avec h = 8 W/(m^2·K) dedans et 25 dehors, air à 20 °C et 5 °C. Nouveau flux ? => R = 1/8 + 0,008 + 1/25 = 0,173 K/W. Φ = 15/0,173 ≈ **87 W**. Vingt fois moins.
+%chk abs(15/(1/8+.008+1/25)-86.7)<.1
+@3 Combien de temps faut-il pour que la chaleur traverse 1 cm d'aluminium (a = 8,4 × 10^{−5} m^2/s) ? Et 10 cm ? => τ ~ L^2/a : **1,2 s** pour 1 cm, **120 s** pour 10 cm. Dix fois plus épais, cent fois plus long.
+%chk abs(1e-4/8.4e-5-1.19)<.01
+@4 Démontre l'équation de la chaleur à une dimension, sans source. => Tranche de section S entre x et x + dx. Énergie reçue en dt : [j(x) − j(x + dx)]S dt = −(∂j/∂x)S dx dt. Elle élève la température : ρcS dx (∂T/∂t) dt. Donc ρc ∂T/∂t = −∂j/∂x. Avec j = −λ∂T/∂x : **∂T/∂t = (λ/ρc) ∂²T/∂x²**.
+@5 Un bouclier de 5 cm d'un isolant (a = 3 × 10^{−7} m^2/s) doit tenir 10 min d'échauffement. Est-ce suffisant ? => τ ~ L^2/a = 0,0025/3 × 10^{−7} ≈ 8 300 s ≈ 2 h 20. **Oui**, avec une marge d'un facteur 14. C'est un ordre de grandeur : un essai réel reste nécessaire.
+%chk abs(.0025/3e-7-8333)<1
+? La loi de Fourier dit que la chaleur va : | du chaud vers le froid | du froid vers le chaud | toujours vers le haut | dans tous les sens également | Signe moins devant le gradient.
+? Si l'épaisseur est multipliée par 3, la durée de diffusion est multipliée par : | 9 | 3 | 6 | 27 | τ ~ L^2/a.
+? Deux couches superposées ont des résistances thermiques qui : | s'ajoutent | se multiplient | se soustraient | s'annulent | Association en série.
+? Un pont thermique est : | une résistance faible en parallèle | un isolant | une source de chaleur | un capteur | Le flux y passe de préférence.
+? La loi de Fick décrit : | la diffusion de particules | la lumière | la chute libre | la rotation | j = −D grad n.
+? En régime permanent sans source, le profil de température dans un mur est : | droit | parabolique | exponentiel | sinusoïdal | ∂²T/∂x² = 0.
+%src psi
+
+# m5-visco | Fluides réels et bilans : viscosité, pertes de charge, poussée
+Bernoulli suppose un fluide parfait. Le miel, l'huile froide, l'air dans la couche limite ne le sont pas. Ce chapitre complète « Fluides et aérodynamique » avec la viscosité et les bilans.
+## Viscosité
+! Loi de Newton des fluides :: Entre deux couches qui glissent, la contrainte est τ = η dv/dy. η est la **viscosité dynamique**, en Pa·s : 1,8 × 10^{−5} pour l'air, 10^{−3} pour l'eau, environ 0,1 pour une huile moteur tiède. ¶ Un fluide visqueux **colle à la paroi** : sa vitesse y est nulle.
+Près de l'aile, la vitesse passe de 0 à la vitesse de l'écoulement dans une fine **couche limite**. C'est là que naît la traînée de frottement, et c'est elle qui décolle quand l'aile décroche.
+## Reynolds : laminaire ou turbulent
+= Re = ρvL/η
+Petit Re : la viscosité domine, l'écoulement est **laminaire**, lisse. Grand Re : l'inertie domine, l'écoulement est **turbulent**. Dans un tuyau, la transition se fait vers Re ≈ 2 000 à 4 000.
+Aile d'avion de ligne : v = 230 m/s, L = 5 m, ρ = 0,38 kg/m^3, η = 1,45 × 10^{−5} : Re ≈ 3 × 10^7.
+%chk abs(.38*230*5/1.45e-5/1e7-3.01)<.01
+## Écoulement dans une conduite
+! Hagen-Poiseuille :: En régime laminaire, dans un tube de rayon R et de longueur ℓ : D_v = πR^4 Δp/(8ηℓ). ¶ Le débit varie comme **R⁴** : un rayon réduit de 16 % divise le débit par deux.
+%chk abs(.84**4-.498)<.001
+La **perte de charge** est la baisse de pression due au frottement. En régime turbulent, elle varie à peu près comme v^2.
+> le gicleur et la bouche d'aération :: Un filtre à carburant à moitié bouché par de la glace ne réduit pas un peu le débit : il peut l'effondrer. D'où les alarmes de colmatage de filtre et les réchauffeurs carburant-huile.
+## Forces sur un obstacle
+Traînée : F = ½ρv^2SC_x. À très petit Re, une bille suit la **loi de Stokes** : F = 6πηRv. Une gouttelette de brouillard de 10 µm de rayon tombe à environ 1,2 cm/s : elle semble suspendue.
+%chk abs(2/9*1000*9.81*(1e-5)**2/1.8e-5-.0121)<.0001
+~ Coefficient de traînée d'une bille : 24/Re à petit Reynolds, presque constant ensuite [courbe simplifiée] ; −1 5 −1 2.5 ; log₁₀(Re) ; log₁₀(Cx) ; log10(24/10**x+6/(1+sqrt(10**x))+0.4) :: bille ; log10(24/10**x) :: Stokes
+## Bilans de masse, de quantité de mouvement, d'énergie
+Méthode : on choisit une surface fermée fixe (volume de contrôle), on suit le fluide pendant dt, et on compare l'entrée et la sortie.
+= Masse : D_m entrant = D_m sortant     Quantité de mouvement : ΣF = D_m(v_s − v_e)
+Énergie : D_m[Δ(p/ρ + ½v^2 + gz)] = P_{utile} − P_{pertes}, pour un liquide.
+**Poussée d'un réacteur** : F = D_m(v_s − v_0) + (p_s − p_0)S_s. **Force sur un coude** : l'eau qui tourne pousse le tuyau vers l'extérieur.
+**Théorie de Froude de l'hélice** : la vitesse au niveau du disque est la moyenne entre l'amont et l'aval. Pour un hélicoptère en vol stationnaire, la vitesse induite est v_i = √(mg/(2ρS)). Un grand rotor demande moins de puissance.
+@1 Calcule Re pour de l'huile (ρ = 900, η = 0,1) à 1 m/s dans un tube de 2 cm. Régime ? => Re = 900 × 1 × 0,02/0,1 = **180** : laminaire.
+@2 Un réacteur avale 500 kg/s d'air à 230 m/s et le rejette à 330 m/s. Poussée (pression de sortie égale à l'ambiante) ? => F = 500 × 100 = **50 kN**.
+@3 Vitesse induite et puissance minimale d'un hélicoptère de 2 250 kg en stationnaire, rotor de 10,69 m de diamètre, au sol. => S = 89,8 m^2. v_i = √(22 070/(2 × 1,225 × 89,8)) ≈ **10,0 m/s**. P = mg v_i ≈ **221 kW**. La puissance réelle est environ 1,4 fois plus grande (frottement des pales, pertes).
+%chk abs(pi*10.69**2/4-89.75)<.05 and abs(sqrt(22072/(2*1.225*89.75))-10.02)<.02
+@4 Une lance à incendie débite 20 kg/s à 30 m/s, alimentée par un tuyau où la vitesse est faible. Quelle force le pompier doit-il retenir ? => ΣF sur l'eau = D_m(v_s − v_e) ≈ 20 × 30 = **600 N** vers l'avant. L'eau pousse donc la lance vers l'arrière avec 600 N.
+@5 Établis le profil de vitesse parabolique dans un tube (Poiseuille). => Un cylindre de rayon r et de longueur ℓ est en équilibre : Δp πr^2 = −η(dv/dr) 2πrℓ. Donc dv/dr = −Δp r/(2ηℓ). Avec v(R) = 0 : **v(r) = Δp(R² − r²)/(4ηℓ)**. En intégrant v 2πr dr de 0 à R, on retrouve le débit πR^4Δp/(8ηℓ).
+? La vitesse d'un fluide visqueux au contact d'une paroi fixe est : | nulle | maximale | égale à celle du son | la moitié de la vitesse au large | Il colle à la paroi.
+? Un grand nombre de Reynolds annonce un écoulement : | turbulent | laminaire | immobile | solide | L'inertie domine.
+? Dans un tube laminaire, si le rayon double, le débit est multiplié par : | 16 | 2 | 4 | 8 | R⁴.
+? La poussée d'un réacteur vient : | de l'augmentation de quantité de mouvement de l'air | de l'appui sur le sol | du poids de l'air | de la chaleur seule | F = D_m Δv.
+? Un grand rotor, à masse égale, demande : | moins de puissance en stationnaire | plus de puissance | la même puissance | aucune puissance | v_i diminue quand S augmente.
+? La loi de Stokes s'applique : | aux très petits Reynolds | aux avions de ligne | aux ondes de choc | aux gaz raréfiés seulement | Bille lente ou très petite.
+%src psi pc

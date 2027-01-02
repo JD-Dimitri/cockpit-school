@@ -4,9 +4,9 @@
  "simver": "V10.21",
  "extracted": "2026-11-19",
  "files": {
-  "aircraft": 8,
+  "aircraft": 10,
   "airports": 8,
-  "missions": 35,
+  "missions": 55,
   "relief": 22,
   "stations": 42,
   "atc-sectors": 4,

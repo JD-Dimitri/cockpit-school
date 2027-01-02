@@ -1,0 +1,177 @@
+[
+ {
+  "id": "preparatoire",
+  "title": "Cours 00 · Cours préparatoire",
+  "pages": 34,
+  "ko": 699,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "meteo",
+  "title": "Cours 01 · Météorologie",
+  "pages": 60,
+  "ko": 3414,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "liaison",
+  "title": "Cours 03 · Mathématiques et météo",
+  "pages": 27,
+  "ko": 763,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "annexes",
+  "title": "Annexes et glossaire",
+  "pages": 22,
+  "ko": 1666,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "maths",
+  "title": "Mathématiques du pilote",
+  "pages": 13,
+  "ko": 127,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "physique",
+  "title": "Physique du vol",
+  "pages": 19,
+  "ko": 153,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "documents",
+  "title": "Les documents du pilote",
+  "pages": 19,
+  "ko": 160,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "calculs",
+  "title": "Les calculs du pilote",
+  "pages": 113,
+  "ko": 564,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "anatomie",
+  "title": "Le pilote et l'anatomie humaine",
+  "pages": 14,
+  "ko": 116,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "extreme",
+  "title": "Le corps humain en milieu extrême",
+  "pages": 14,
+  "ko": 138,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "medical",
+  "title": "Médecine aéronautique",
+  "pages": 8,
+  "ko": 108,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "geologie",
+  "title": "Géologie pour l'aéronautique",
+  "pages": 25,
+  "ko": 177,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "documentaire",
+  "title": "Le parcours documentaire",
+  "pages": 83,
+  "ko": 639,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "tour",
+  "title": "La tour de contrôle",
+  "pages": 15,
+  "ko": 123,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "aeronef",
+  "title": "L'aéronef : équipements et gestes",
+  "pages": 122,
+  "ko": 840,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "histoire",
+  "title": "Histoire de l'aviation : les leçons",
+  "pages": 48,
+  "ko": 498,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "officier-maths",
+  "title": "Préparation officier · Mathématiques",
+  "pages": 88,
+  "ko": 880,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "officier-physique",
+  "title": "Préparation officier · Physique",
+  "pages": 121,
+  "ko": 1220,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "officier-chimie",
+  "title": "Préparation officier · Chimie",
+  "pages": 39,
+  "ko": 408,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "officier-si",
+  "title": "Préparation officier · Ingénieur, informatique, synthèse",
+  "pages": 57,
+  "ko": 671,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "academie-0",
+  "title": "Académie 0 · Préparation scientifique",
+  "pages": 66,
+  "ko": 626,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "academie-1",
+  "title": "Académie I · Initiation",
+  "pages": 187,
+  "ko": 1454,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "academie-2",
+  "title": "Académie II · Confirmé",
+  "pages": 92,
+  "ko": 1023,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "academie-3",
+  "title": "Académie III · Sélection ENAC",
+  "pages": 24,
+  "ko": 239,
+  "version": "1.1 (27/12/2026)"
+ },
+ {
+  "id": "academie-4",
+  "title": "Académie IV · Le vol de A à Z",
+  "pages": 94,
+  "ko": 582,
+  "version": "1.1 (27/12/2026)"
+ }
+]

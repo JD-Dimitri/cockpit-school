@@ -1,0 +1,42 @@
+s.01|Environnement sonore du cockpit|Cockpit sound environment|Klangumgebung des Cockpits|Ambiente sonoro della cabina di pilotaggio|Entorno sonoro de la cabina de mando|コックピットの音環境|البيئة الصوتية لقمرة القيادة
+s.02|Sans casque|No headset|Ohne Headset|Senza cuffia|Sin auriculares|ヘッドセットなし|بدون سماعة
+s.03|Avec casque|With headset|Mit Headset|Con cuffia|Con auriculares|ヘッドセットあり|مع سماعة
+s.04|🎧 Casque : oui|🎧 Headset: on|🎧 Headset: an|🎧 Cuffia: sì|🎧 Auriculares: sí|🎧 ヘッドセット：オン|🎧 السماعة: نعم
+s.05|🎧 Casque : non|🎧 Headset: off|🎧 Headset: aus|🎧 Cuffia: no|🎧 Auriculares: no|🎧 ヘッドセット：オフ|🎧 السماعة: لا
+s.06|Volume général|Master volume|Gesamtlautstärke|Volume generale|Volumen general|全体の音量|مستوى الصوت العام
+s.07|Voix pédagogiques|Instruction voices|Lehrstimmen|Voci didattiche|Voces pedagógicas|指導の音声|أصوات التعليم
+s.08|Communications radio|Radio communications|Funkverkehr|Comunicazioni radio|Comunicaciones por radio|無線交信|الاتصالات اللاسلكية
+s.09|Pilote et copilote|Captain and first officer|Kapitän und Copilot|Comandante e copilota|Piloto y copiloto|機長と副操縦士|الطيار ومساعده
+s.10|Équipage de cabine et sol|Cabin and ground crew|Kabinen- und Bodenpersonal|Equipaggio di cabina e di terra|Tripulación de cabina y tierra|客室乗務員と地上係員|طاقم المقصورة والأرض
+s.11|Conversations des passagers|Passenger conversations|Gespräche der Passagiere|Conversazioni dei passeggeri|Conversaciones de los pasajeros|乗客の会話|أحاديث الركاب
+s.12|Alarmes|Alarms|Alarme|Allarmi|Alarmas|警報|الإنذارات
+s.13|Moteurs|Engines|Triebwerke|Motori|Motores|エンジン|المحركات
+s.14|Vent et roulement|Wind and rolling|Wind und Rollen|Vento e rullaggio|Viento y rodadura|風切り音と走行音|الريح والدحرجة
+s.15|Météorologie|Weather|Wetter|Meteorologia|Meteorología|気象|الأحوال الجوية
+s.16|Environnement|Surroundings|Umgebung|Ambiente|Entorno|周囲の音|المحيط
+s.17|Poste et cabine|Flight deck and cabin|Cockpit und Kabine|Cabina di pilotaggio e passeggeri|Cabina de mando y de pasajeros|操縦室と客室|القمرة والمقصورة
+s.18|Brouhaha de la cabine|Cabin chatter|Stimmengewirr der Kabine|Brusio della cabina|Murmullo de la cabina|客室のざわめき|ضجيج المقصورة
+s.19|Priorité aux voix : l'ambiance baisse quand quelqu'un parle|Voice priority: background drops when someone speaks|Stimmen zuerst: Hintergrund wird leiser, wenn jemand spricht|Priorità alle voci: l'ambiente si abbassa quando qualcuno parla|Prioridad a las voces: el ambiente baja cuando alguien habla|音声優先：誰かが話すと環境音が下がります|أولوية الأصوات: ينخفض الضجيج عندما يتكلم أحد
+s.20|Sous-titres des communications|Communication subtitles|Untertitel der Kommunikation|Sottotitoli delle comunicazioni|Subtítulos de las comunicaciones|交信の字幕|ترجمة نصية للاتصالات
+s.21|Entendre le poste depuis l'extérieur (retransmission pédagogique)|Hear the flight deck from outside (instructional relay)|Cockpit von außen hören (Lehrübertragung)|Ascoltare la cabina dall'esterno (ritrasmissione didattica)|Oír la cabina desde el exterior (retransmisión pedagógica)|機外でも操縦室の音声を聞く（教育用中継）|سماع القمرة من الخارج (بث تعليمي)
+s.22|Test audio|Audio test|Audiotest|Test audio|Prueba de audio|音声テスト|اختبار الصوت
+s.23|Réinitialiser les réglages|Reset settings|Einstellungen zurücksetzen|Ripristina le impostazioni|Restablecer los ajustes|設定を初期化|إعادة ضبط الإعدادات
+s.24|Le casque simule une écoute en vol. Il ne protège pas votre audition et ne change pas votre matériel. Niveaux estimés, à ajuster à l'oreille.|The headset simulates in-flight listening. It does not protect your hearing or change your equipment. Estimated levels, to be adjusted by ear.|Das Headset simuliert das Hören im Flug. Es schützt Ihr Gehör nicht und verändert Ihre Geräte nicht. Geschätzte Pegel, nach Gehör anzupassen.|La cuffia simula l'ascolto in volo. Non protegge l'udito e non modifica il vostro materiale. Livelli stimati, da regolare a orecchio.|Los auriculares simulan la escucha en vuelo. No protegen su audición ni cambian su equipo. Niveles estimados, para ajustar de oído.|ヘッドセットは飛行中の聞こえ方を模擬します。聴覚を保護するものではなく、お使いの機器も変わりません。音量は推定値で、耳で調整してください。|تحاكي السماعة الاستماع أثناء الطيران. لا تحمي سمعك ولا تغيّر أجهزتك. المستويات تقديرية وتُضبط بالأذن.
+s.25|Communications|Communications|Kommunikation|Comunicazioni|Comunicaciones|交信|الاتصالات
+s.26|Aucune communication pour le moment.|No communication yet.|Noch keine Kommunikation.|Nessuna comunicazione per ora.|Ninguna comunicación por ahora.|まだ交信はありません。|لا توجد اتصالات حتى الآن.
+s.27|RÉÉCOUTE — ce message n'est pas en cours|REPLAY — this message is not live|WIEDERHOLUNG — diese Meldung ist nicht aktuell|RIASCOLTO — questo messaggio non è in corso|REPETICIÓN — este mensaje no está en curso|再生中 — 現在の交信ではありません|إعادة استماع — هذه الرسالة ليست حالية
+s.28|Instructeur|Instructor|Fluglehrer|Istruttore|Instructor|教官|المدرب
+s.29|Contrôle aérien|Air traffic control|Flugsicherung|Controllo del traffico aereo|Control aéreo|航空管制|المراقبة الجوية
+s.30|Équipage de conduite|Flight crew|Cockpitbesatzung|Equipaggio di condotta|Tripulación de vuelo|運航乗務員|طاقم القيادة
+s.31|Passagers|Passengers|Passagiere|Passeggeri|Pasajeros|乗客|الركاب
+s.32|Voix de l'appareil|Aircraft voice|Stimme des Flugzeugs|Voce dell'aeromobile|Voz de la aeronave|機体の音声|صوت الطائرة
+s.33|instruction pédagogique|instruction|Lehranweisung|istruzione didattica|instrucción pedagógica|指導|تعليمات تعليمية
+s.34|radio|radio|Funk|radio|radio|無線|لاسلكي
+s.35|interphone du poste|flight deck interphone|Cockpit-Interphon|interfono di cabina|interfono de cabina|操縦室インターホン|الاتصال الداخلي للقمرة
+s.36|annonce|announcement|Ansage|annuncio|anuncio|アナウンス|إعلان
+s.37|conversation|conversation|Gespräch|conversazione|conversación|会話|محادثة
+s.38|alarme ou annonce automatique|automatic alarm or callout|automatische Warnung oder Ansage|allarme o annuncio automatico|alarma o anuncio automático|自動警報・自動音声|إنذار أو إعلان آلي
+s.39|retransmission pédagogique|instructional relay|Lehrübertragung|ritrasmissione didattica|retransmisión pedagógica|教育用中継|بث تعليمي
+s.40|Réécouter|Listen again|Erneut anhören|Riascolta|Volver a escuchar|もう一度聞く|إعادة الاستماع
+s.41|Test audio : cette phrase doit rester claire, moteurs en marche.|Audio test: this sentence must stay clear with engines running.|Audiotest: Dieser Satz muss bei laufenden Triebwerken klar bleiben.|Test audio: questa frase deve restare chiara con i motori accesi.|Prueba de audio: esta frase debe oírse clara con los motores en marcha.|音声テスト：エンジン作動中でもこの文がはっきり聞こえるはずです。|اختبار الصوت: يجب أن تبقى هذه الجملة واضحة والمحركات تعمل.
+s.42|Casque aéronautique simulé : l'ambiance baisse, les voix et les alarmes restent claires|Simulated aviation headset: background drops, voices and alarms stay clear|Simuliertes Flug-Headset: Hintergrund leiser, Stimmen und Alarme bleiben klar|Cuffia aeronautica simulata: l'ambiente si abbassa, voci e allarmi restano chiari|Auriculares de aviación simulados: baja el ambiente, voces y alarmas siguen claras|模擬航空ヘッドセット：環境音は下がり、音声と警報は明瞭なままです|سماعة طيران محاكاة: ينخفض الضجيج وتبقى الأصوات والإنذارات واضحة

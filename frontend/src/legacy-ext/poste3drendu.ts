@@ -97,7 +97,7 @@ export const POSTE3DRENDU_EXT = String.raw`(function(){
   function equip(){
     R.eq.sticks.concat(R.eq.yokes).forEach(function(o){ if (o.parent) o.parent.remove(o); }); R.eq.sticks = []; R.eq.yokes = []; R.eq.glass = [];
     var g = P3D.P.children[0]; if (!g || typeof A === 'undefined' || A.kind !== 'fw') return; var cx = -A.eye[0], k = typeof ACK !== 'undefined' ? ACK : '';
-    if (k === 'a320' || k === 'a350' || (typeof AL === 'function' && AL() && k !== 'b777')) [-1, 1].forEach(function(sd){ var st = sidestick(); st.position.set(cx + sd * 0.92, -0.54, -0.33); g.add(st); R.eq.sticks.push(st); });
+    if (k === 'a320' || k === 'a350' || k === 'a330' || (typeof AL === 'function' && AL() && k !== 'b777')) [-1, 1].forEach(function(sd){ var st = sidestick(); st.position.set(cx + sd * 0.92, -0.54, -0.33); g.add(st); R.eq.sticks.push(st); });
     else [0, 2 * cx].forEach(function(x){ var y = yoke(); y.position.set(x, -0.5, -0.6); g.add(y); R.eq.yokes.push(y); });
     glassUp();
   }

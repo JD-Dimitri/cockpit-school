@@ -37,7 +37,7 @@ export const MOBILE_EXT = String.raw`(function(){
     'html.ps-mob #p3fcu{left:0!important;width:100vw!important}',
     'html.ps-mob #p3fcu #fcu,html.ps-mob #fcu.fcu320{left:0!important;transform:none!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100vw!important;zoom:.86!important}',
     'html.ps-mob #fcu .mcp{flex-wrap:nowrap!important}',
-    'html.ps-mob #ps-prep [data-close]{position:fixed!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:8px!important;left:auto!important;z-index:6!important;width:auto!important;height:auto!important;padding:0!important}',
+    'html.ps-mob #ps-prep [data-close]{position:fixed!important;top:calc(8px + env(safe-area-inset-top,0px))!important;right:46px!important;left:auto!important;z-index:6!important;width:auto!important;height:auto!important;padding:0!important}',
     'html.ps-mob #ps-prep [data-close] span{font-size:11px!important;padding:6px 8px!important;line-height:1.15;display:inline-block;max-width:92px;background:#1e1c19f0}',
     'html.ps-mob #ps-prep{padding-bottom:28vh!important}',
     'html.ps-mob #ps-prep h2,html.ps-mob #ps-prep h1{font-size:22px!important;padding-right:96px}'
@@ -68,18 +68,20 @@ export const MOBILE_EXT = String.raw`(function(){
     /* en haut à droite (ordinateur et téléphone) : bouton météo sous la liste à vérifier */
     /* 16/12 20:18 : si la liste à vérifier a été déplacée ailleurs (glissée au milieu), le bouton météo reste en haut à droite (il disparaissait sous le guide) */
     var ckr = ckl && vis(ckl) ? ckl.getBoundingClientRect() : null, ckTop = ckr && ckr.right > innerWidth - 90 && ckr.top < 160;
-    if (wxb && ckTop) setPx(wxb, 'top', ckr.bottom + 6); else if (wxb) clear(wxb, 'top');
+    if (wxb && wxb.classList.contains('ps-place')) { /* déplacé hors d'un panneau ouvert */ } else if (wxb && ckTop) setPx(wxb, 'top', ckr.bottom + 6); else if (wxb) clear(wxb, 'top');
     /* pile du haut (téléphone ET ordinateur) : fiche du vol, barre d'arrivée, guide — jamais l'un sur l'autre */
     var y = 6;
     if (vis(hud)) y = hud.getBoundingClientRect().bottom + 4;
-    if (vis(eta)) { setPx(eta, 'top', y); y = eta.getBoundingClientRect().bottom + 4; }
+    /* 27/12/2026 20:00 (capture de l'auteur) : sur téléphone, la barre d'arrivée passait sous la liste à vérifier, « OFF » et le drapeau. Elle se place sous la rangée de boutons du haut. */
+    if (on && !vis(hud)) { [].forEach.call(document.body.children, function(e){ if (e === eta || e.tagName !== 'BUTTON' || e === wxb || !vis(e)) return; var r = e.getBoundingClientRect(); if (r.top < 40 && r.height < 60) y = Math.max(y, r.bottom + 4); }); y = Math.max(y, 36); }
+    if (vis(eta)) { setPx(eta, 'top', y); var wr = on && vis(wxb) ? wxb.getBoundingClientRect() : null, er = eta.getBoundingClientRect(); if (wr && wr.left > innerWidth / 2 && wr.top < er.bottom && wr.bottom > er.top) setPx(eta, 'right', innerWidth - wr.left + 6); else clear(eta, 'right'); y = eta.getBoundingClientRect().bottom + 4; }
     if (gd && vis(gd) && gd.getBoundingClientRect().top < y - 1) { setPx(gd, 'top', y); }   // seulement s'il chevauche : le guide reste déplaçable vers le bas
     if (!on) { [nar, sl, sr].forEach(function(e){ if (e) clear(e, 'bottom'); }); return; }
     /* pile du bas */
     var bh = vis(bar) ? innerHeight - bar.getBoundingClientRect().top : 8; document.documentElement.style.setProperty('--psbar', Math.round(bh) + 'px');
     var yb = bh + 6;
     if (fcu && fcu.classList.contains('open')) { setPx(fcu, 'bottom', yb + 4); var f2 = $('fcu'); if (f2 && vis(f2)) yb += f2.getBoundingClientRect().height + 8; }
-    if (nar && vis(nar)) { setPx(nar, 'bottom', yb); clear(nar, 'top'); yb += nar.getBoundingClientRect().height + 6; }
+    if (nar && vis(nar) && !window.__PS_SOUS__) { /* 20/12 : place choisie par soustitres.ts */ setPx(nar, 'bottom', yb); clear(nar, 'top'); yb += nar.getBoundingClientRect().height + 6; }
     [sl, sr].forEach(function(s){ if (s && vis(s)) { setPx(s, 'bottom', yb); s.style.setProperty('top', 'auto', 'important'); } });
   }
   /* voix de l'instructeur : repliable d'un toucher sur téléphone */

@@ -1,0 +1,42 @@
+// CHALEUR DU MOTEUR (auteur, 26/12/2026 19:26) : température de chaque partie selon le régime, et déformation de l'image par l'air chaud.
+// Températures : ORDRES DE GRANDEUR pédagogiques pour ce genre de moteur, pas des relevés du constructeur. L'air chaud est moins dense : la lumière y dévie, d'où l'image qui ondule.
+import * as THREE from 'three';
+import type { Moteur } from './moteursDonnees';
+type E = Record<string, number>;
+/** [au ralenti, à pleine puissance, inertie en secondes] en °C, par pièce ; l'air extérieur est à 15 °C. */
+type Tab = Record<string, [number, number, number]>;
+const FLUX: Tab = { soufflante: [18, 45, 3], capot: [18, 45, 40], cbp: [30, 110, 5], cip: [60, 270, 5], chp: [170, 540, 6], chambre: [900, 1900, 1.5], injecteurs: [120, 160, 20], thp: [700, 1400, 5], tip: [560, 1100, 5], tbp: [450, 850, 6], tuyere: [390, 620, 8], carter: [120, 330, 60], arbrehp: [160, 420, 40], arbrebp: [110, 260, 40], accessoires: [60, 95, 60], pc: [390, 1700, 1], inverseurs: [20, 50, 30], poussee: [330, 560, 2] };
+const TURBO: Tab = { cax: [40, 160, 5], cce: [110, 330, 6], chambre: [850, 1700, 1.5], thp: [650, 1150, 5], tlib: [520, 800, 6], tuyere: [430, 620, 8], btp: [55, 95, 80], rotor: [15, 17, 10], carter: [120, 300, 60] };
+const PIST: Tab = { cylindres: [95, 205, 90], echappement: [420, 760, 6], admission: [12, 18, 30], vilebrequin: [70, 105, 90], pistons: [180, 300, 40], bielles: [80, 125, 90], bougies: [450, 750, 8], helice: [15, 16, 10], carter: [65, 100, 120], huile: [60, 100, 120] };
+const MOTS: [RegExp, keyof typeof FLUX | keyof typeof PIST][] = [[/chambre|combust/i, 'chambre'], [/turbine haute/i, 'thp'], [/turbine inter/i, 'tip'], [/turbine basse/i, 'tbp'], [/turbine libre/i, 'tlib'], [/échappement|tuy[eè]re/i, 'tuyere'], [/postcomb/i, 'pc'], [/compresseur haute|centrifuge/i, 'chp'], [/compresseur basse|compresseur axial/i, 'cbp'], [/compresseur inter/i, 'cip'], [/soufflante/i, 'soufflante'], [/injecteur/i, 'injecteurs'], [/cylindre/i, 'cylindres'], [/piston/i, 'pistons'], [/bougie/i, 'bougies'], [/vilebrequin/i, 'vilebrequin'], [/bielle/i, 'bielles'], [/admission/i, 'admission'], [/transmission|boîte/i, 'btp'], [/accessoire/i, 'accessoires'], [/carter/i, 'carter'], [/capot|nacelle/i, 'capot']];
+export const AIR = 15;
+/** Charge du moteur, de 0 (ralenti) à 1 (pleine puissance), et marche ou arrêt. */
+export function charge(q: Moteur, e: E): { feu: boolean; c: number } { const feu = (e.feu ?? 0) > 0.5, n = q.type === 'turbo' ? ((e.n2 || 0) - 0.6) / 0.4 : (e.T || 0); return { feu, c: Math.max(0, Math.min(1, n)) }; }
+export function couple(q: Moteur, id: string, nom: string): [number, number, number] | null { const t = q.type === 'pistons' ? PIST : q.type === 'turbo' ? { ...FLUX, ...TURBO } : FLUX; if (t[id]) return t[id]; if (q.type === 'pistons' && /échappement/i.test(nom)) return PIST.echappement; const m = MOTS.find(([r, k]) => r.test(nom) && t[k]); return m ? t[m[1]] : null; }
+/** Température atteinte si l'on reste à ce régime (°C). Pièce non classée : tiédie par le carter. */
+export function visee(q: Moteur, id: string, nom: string, e: E): number { const t = couple(q, id, nom) || [35, 70, 60], { feu, c } = charge(q, e); if (!feu) return AIR; if (id === 'pc' && (e.pc || 0) < 0.5) return FLUX.tuyere[0] + (FLUX.tuyere[1] - FLUX.tuyere[0]) * c; return t[0] + (t[1] - t[0]) * Math.pow(c, 0.85); }
+export const inertie = (q: Moteur, id: string, nom: string) => (couple(q, id, nom) || [0, 0, 60])[2];
+/** Couleur d'un métal chaud : invisible avant 500 °C environ, rouge sombre, orange, puis presque blanc. */
+export function lueur(T: number, c: THREE.Color): THREE.Color { const x = Math.max(0, Math.min(1, (T - 480) / 1100)); return c.setRGB(Math.min(1, x * 1.9), Math.max(0, x * 1.35 - 0.28), Math.max(0, x * 1.2 - 0.62)); }
+
+const VERT = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+/** Le même calcul sert au cours et au simulateur (legacy-ext/thermique.ts). */
+export const FRAG_CHALEUR = `precision highp float; uniform sampler2D tex; uniform vec2 res, a, b; uniform float ra, rb, k, t; varying vec2 u;
+float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
+void main(){ vec2 p = u * res, d = b - a; float L = max(1.0, length(d)); d /= L; vec2 q = p - a; float s = dot(q, d) / L, y = dot(q, vec2(-d.y, d.x)), r = mix(ra, rb, clamp(s, 0.0, 1.0));
+  float m = smoothstep(-0.03, 0.05, s) * (1.0 - smoothstep(0.45, 1.0, s)) * (1.0 - smoothstep(0.45, 1.0, abs(y) / max(1.0, r))) * k; if (m < 0.004) discard;
+  float e = max(7.0, r * 0.34); vec2 g = vec2(dot(q, d) / e * 0.55 - t * 5.0, y / e); vec2 o = vec2(n(g) + 0.5 * n(g * 2.3 + 4.0) - 0.75, n(g + 17.0) + 0.5 * n(g * 2.3 + 31.0) - 0.75) * m * min(20.0, 3.0 + r * 0.16);
+  vec4 c = texture2D(tex, (p + o) / res) * 0.5 + texture2D(tex, (p + o * 1.35 + vec2(1.2, 0.0)) / res) * 0.25 + texture2D(tex, (p + o * 0.7 - vec2(0.0, 1.2)) / res) * 0.25; gl_FragColor = c; }`;
+/** Déforme l'image déjà dessinée entre deux points de l'écran. */
+export class AirChaud {
+  tx: THREE.DataTexture | null = null; sc = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); m = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG_CHALEUR, depthTest: false, depthWrite: false, transparent: true, blending: THREE.NoBlending, uniforms: { tex: { value: null }, res: { value: new THREE.Vector2() }, a: { value: new THREE.Vector2() }, b: { value: new THREE.Vector2() }, ra: { value: 1 }, rb: { value: 1 }, k: { value: 0 }, t: { value: 0 } } }); vu = 0;
+  constructor() { const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m); q.frustumCulled = false; this.sc.add(q); }
+  dessine(R: THREE.WebGLRenderer, A: THREE.Vector2, B: THREE.Vector2, ra: number, rb: number, k: number, t: number) { const z = R.getDrawingBufferSize(new THREE.Vector2()), w = z.x | 0, h = z.y | 0; if (!this.tx || this.tx.image.width !== w || this.tx.image.height !== h) { this.tx?.dispose(); this.tx = new THREE.DataTexture(new Uint8Array(w * h * 4), w, h, THREE.RGBAFormat); this.tx.minFilter = this.tx.magFilter = THREE.LinearFilter; this.tx.needsUpdate = true; }
+    const U = this.m.uniforms, ac = R.autoClear; R.copyFramebufferToTexture(new THREE.Vector2(0, 0), this.tx); U.tex.value = this.tx; U.res.value.set(w, h); U.a.value.copy(A); U.b.value.copy(B); U.ra.value = ra; U.rb.value = rb; U.k.value = k; U.t.value = t; R.autoClear = false; R.render(this.sc, this.cam); R.autoClear = ac; this.vu++; }
+  fin() { this.tx?.dispose(); this.m.dispose(); }
+}
+/** Décor derrière le moteur : sans lui, il n'y aurait rien à déformer. Dessiné par le code. */
+export function decor(): THREE.CanvasTexture { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d')!, s = g.createLinearGradient(0, 0, 0, 300); s.addColorStop(0, '#6fa3cf'); s.addColorStop(1, '#dbe6ec'); g.fillStyle = s; g.fillRect(0, 0, 1024, 300); g.fillStyle = '#5b7a55'; for (let x = 0; x < 1024; x += 14) { const h = 16 + 12 * Math.sin(x * 0.7) + 8 * Math.sin(x * 0.13); g.fillRect(x, 286 - h, 15, h + 8); }
+  g.fillStyle = '#b9c1c6'; g.fillRect(60, 196, 250, 96); g.fillRect(700, 214, 270, 78); g.fillStyle = '#7d8890'; g.fillRect(82, 220, 206, 72); for (let x = 82; x < 288; x += 17) { g.fillStyle = '#98a3aa'; g.fillRect(x, 220, 8, 72); } g.fillStyle = '#4d5a63'; for (let x = 716; x < 960; x += 24) for (let y = 226; y < 276; y += 17) g.fillRect(x, y, 15, 9); g.fillStyle = '#8f999f'; g.fillRect(470, 150, 16, 142); g.fillStyle = '#3e4a52'; g.fillRect(452, 132, 52, 26);
+  const p = g.createLinearGradient(0, 290, 0, 512); p.addColorStop(0, '#9aa0a2'); p.addColorStop(1, '#6d7376'); g.fillStyle = p; g.fillRect(0, 290, 1024, 222); g.strokeStyle = '#7d8386'; g.lineWidth = 2; for (let i = -12; i < 24; i++) { g.beginPath(); g.moveTo(512 + (i - 6) * 40, 290); g.lineTo(512 + (i - 6) * 190, 512); g.stroke(); } for (const y of [306, 330, 366, 420, 492]) { g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke(); } g.strokeStyle = '#e2b93b'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, 352); g.lineTo(1024, 344); g.stroke(); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }

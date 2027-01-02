@@ -1,0 +1,141 @@
+# Intégration continue COCKPIT SCHOOL (19/12/2026) : contrôle seulement, aucun déploiement, aucun secret.
+name: CI
+on:
+  push:
+    branches: ['pro/**', 'realistic-3d-immersion']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  interface:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: UPS (gouvernance, secrets, attribution, inventaire visuel)
+        run: python3 tools/ups/verify.py
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+        working-directory: frontend
+      - name: Audit des dépendances JavaScript (GO_PRA_TOTAL § 07 ; gravité haute ou critique = échec)
+        working-directory: frontend
+        run: npm audit --audit-level=high
+      - name: "Types (aucune erreur admise depuis le 23/12/2026 ; les 3 erreurs anciennes sont corrigées)"
+        working-directory: frontend
+        run: npx tsc --noEmit
+      - run: node build.mjs
+        working-directory: frontend
+      - name: Cours développeur identique au code
+        run: python3 tools/scanner/cours.py --verifier && python3 tools/registre_aeronefs.py --verifier
+        working-directory: .
+      - name: Contenu des cours, calculs, traductions, liens
+        run: node tests/cours_pro.mjs
+      - name: Présentation de l'aéronef (aucun équipement oublié, liens, sens inverse)
+        run: node tests/aeronef_donnees.mjs
+      - name: Histoire (accidents et incidents, totaux, pays, vie privée)
+        run: node tests/histoire_accidents.mjs
+      - name: Modèle éclaté 3D (chaque pièce a sa forme)
+        run: node tests/modele3d.mjs
+      - name: Plan de vol des cours (aucun cours oublié, repères de simulation)
+        run: node tests/wronskien.mjs && node tests/organisation.mjs && node tests/plan_vol.mjs && node tests/corps_humain.mjs
+      - name: Parcours documentaire (chaque ligne de chaque document expliquée) et communications
+        run: node tests/documentaire.mjs && node tests/communications.mjs
+      - name: Ateliers en grand (étapes, pièces, moteurs, trains, calcul du souffle)
+        run: node tests/ateliers_donnees.mjs && node tests/commandes_cours.mjs && node tests/sigles.mjs && node tests/fiches.mjs
+      - name: Crédits et licences (aucune ressource externe oubliée)
+        run: node tests/credits.mjs && python3 tools/credits.py --verifier
+      - name: Règles de sécurité (ni eval, ni HTML brut, ni script externe sans empreinte, accès bornés)
+        run: node tests/securite.mjs
+      - name: Démonstration publique (aucun contenu réservé livré)
+        run: (cd frontend && node build.mjs --demo) && node tests/perimetre_demo.mjs
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.* pypdf==6.* pillow && python -m playwright install --with-deps chromium
+      - name: Parcours du bloc COURS dans un navigateur
+        run: |
+          python3 -m http.server 8766 --directory frontend/dist &
+          sleep 2 && python3 tests/e2e_cours_pro.py && python3 tests/e2e_securite.py && python3 tests/e2e_credits.py && python3 tests/e2e_officier.py && python3 tests/e2e_registre.py && python3 tests/e2e_fiches.py && python3 tests/e2e_vols.py && python3 tests/e2e_aeronef.py && python3 tests/e2e_commandes_cours.py && python3 tests/e2e_sigles.py && python3 tests/e2e_documentaire.py && python3 tests/e2e_ateliers.py a320 c172 && python3 tests/e2e_encre.py && python3 tests/e2e_maintenance.py && python3 tests/e2e_centresespace.py && python3 tests/e2e_bases.py && python3 tests/e2e_entete.py && python3 tests/e2e_wronskien.py && python3 tests/e2e_pied.py && python3 tests/e2e_direct.py && python3 tests/e2e_cours_sim.py rafale && python3 tests/e2e_quitter.py && python3 tests/e2e_aeronefs.py && node tests/attitude.mjs && python3 tests/e2e_introduction.py urgence && python3 tests/e2e_jambes.py a320 c172 && python3 tests/e2e_thermique.py c172 && python3 tests/e2e_personnage.py && python3 tests/e2e_poste777.py && python3 tests/e2e_commandes777.py && python3 tests/e2e_commandesairbus.py && python3 tests/e2e_retour_etape.py && python3 tests/e2e_decision.py && python3 tests/e2e_voix_texte.py && python3 tests/e2e_secours.py && python3 tests/e2e_ombres.py && python3 tests/e2e_prepguide.py a320 && THREE_PATH=$PWD/frontend/node_modules/three/build/three.min.js python3 tests/e2e_avatar.py a320 && python3 tests/e2e_postes.py a320 a350 a330 && python3 tests/e2e_corps_humain.py && python3 tests/e2e_rafale3d.py && python3 tests/e2e_rsd.py && python3 tests/e2e_plafonds3d.py && python3 tests/e2e_rafale_crew.py && python3 tests/e2e_pilotes_visibles.py rafale a320 a350 c172 && python3 tests/e2e_accueil.py a320 && python3 tests/e2e_visages.py a320 && python3 tests/e2e_interactions.py a320 c172 && DUREE=40 HORS=15 python3 tests/e2e_imbrication.py a320
+      - name: PDF (signets, liens internes, pages vides)
+        run: python3 tests/pdf_volumes.py
+      - name: Site découpé et version autonome (poids de l'accueil, langues, modèles 3D, ouverture hors ligne)
+        run: |
+          mkdir -p paquet
+          python3 tools/standalone.py paquet/COCKPIT_SCHOOL_AUTONOME.html --three frontend/node_modules/three/build/three.min.js
+          python3 tests/e2e_decoupage.py paquet/COCKPIT_SCHOOL_AUTONOME.html
+          python3 tools/paquet.py paquet/COCKPIT_SCHOOL_DECOUPE.zip
+      - name: Dépôt du ZIP et de la version autonome (à télécharger dans l'onglet Actions ; aucun déploiement)
+        uses: actions/upload-artifact@v4
+        with: { name: cockpit-school, path: paquet, retention-days: 14, compression-level: 0 }
+  tous_les_vols:   # règle « 10/1_proj_exc_chs_spec » : ce qui est demandé pour un vol ou un appareil est contrôlé sur tous
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: ['a320 lj60 c172', 'b777 rafale r44', 'a350 a330 h125 s76']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci && node build.mjs
+        working-directory: frontend
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install playwright==1.* && python -m playwright install --with-deps chromium
+      - name: Retour à une étape, reprise après un accident, secours et épave, corps et mains dans le poste
+        run: |
+          python3 -m http.server 8766 --directory frontend/dist &
+          sleep 2 && python3 tests/e2e_retour_tous.py ${{ matrix.lot }} && python3 tests/e2e_secours.py ${{ matrix.lot }} && python3 tests/e2e_corps_poste.py ${{ matrix.lot }} && python3 tests/e2e_survol.py ${{ matrix.lot }}
+  serveur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, pdo_sqlite, mbstring, gd', coverage: none }
+      - name: Dépendances (composer.lock absent du dépôt, versions résolues à chaque fois)
+        working-directory: backend
+        run: composer install --no-interaction --no-progress
+      - name: Audit des dépendances PHP (GO_PRA_TOTAL § 07 ; vulnérabilité connue = échec)
+        working-directory: backend
+        run: composer audit --no-interaction
+      - name: Verrou des dépendances (à récupérer une fois pour le versionner)
+        uses: actions/upload-artifact@v4
+        with: { name: composer-lock, path: backend/composer.lock, retention-days: 5 }
+      - name: Tests PHP
+        working-directory: backend
+        # Flex réécrit des fichiers du dépôt à l'installation (.env, phpunit.xml.dist, config) : on teste le dépôt, donc on les rétablit
+        env: { APP_ENV: test }
+        run: git checkout -- . && git clean -fdq -e vendor . && mkdir -p var && vendor/bin/phpunit -c phpunit.xml.dist
+  codespaces:
+    # à part : un échec ici est signalé sans empêcher les tests PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Environnement VS Code / Codespaces (l'image se construit, extensions PHP présentes)
+        run: |
+          docker build --progress=plain -t cockpit-dev .devcontainer
+          docker run --rm cockpit-dev php -r 'foreach (["intl","gd","pdo_mysql","pdo_sqlite","mbstring"] as $x) if (!extension_loaded($x)) { echo "manque $x\n"; exit(1); } echo "extensions : ok\n";'
+  migration:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env: { MARIADB_ROOT_PASSWORD: ci, MARIADB_DATABASE: ci }
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: '8.3', extensions: 'intl, pdo_mysql, mbstring' }
+      - working-directory: backend
+        run: composer install --no-interaction --no-progress
+      - name: Aller, retour, aller sur une base vide de test
+        working-directory: backend
+        env: { APP_ENV: dev, APP_SECRET: ci, DATABASE_URL: 'mysql://root:ci@127.0.0.1:3306/ci?serverVersion=10.11.0-MariaDB&charset=utf8mb4', MAILER_DSN: 'null://null' }
+        run: |
+          php bin/console doctrine:migrations:migrate --no-interaction
+          php bin/console doctrine:migrations:migrate prev --no-interaction
+          php bin/console doctrine:migrations:migrate --no-interaction

@@ -12,6 +12,15 @@
  *  (1 h = 10 min). La préparation validée, l'élève va à l'avion. En mode automatique, l'instructeur fait la préparation devant
  *  l'élève, au même rythme. */
 export const PREP_EXT = String.raw`(function(){
+/* « Dans l'ordre réel » reprend le dossier du parcours choisi (26/12/2026 13:48) : seules les valeurs écrites dans ce dossier partent ; les autres sont marquées absentes par la page du cours */
+function dossierOrdre(){ try { var c = DOCS.ctx(), L = c.L || {}, G = function(k){ try { var g = DOCS.D[k].gen(c); return TXT(String(g.txt || g.html || (typeof g === 'string' ? g : JSON.stringify(g))).replace(/</g, ' <')); } catch (e) { return ''; } }, v = { vol: c.flt, de: c.dep, a: c.dest, alt: c.altn }, T = function(x){ return x > 0 ? (x / 1000).toFixed(x < 10000 ? 2 : 1) : ''; }, o = G('ofp'), m;
+  v.zfw = T(L.zfw); v.tow = T(L.tow); v.bloc = T(L.block); if (L.cg > 0) v.cg = L.cg.toFixed(1); else v.cg = L.cgOK ? 'dans la zone' : ''; ['v1', 'vr', 'v2', 'vapp'].forEach(function(k){ if (L[k] > 0) v[k] = String(L[k]); }); if (L.trim) v.ths = String(L.trim);
+  if ((m = /NIVEAU (FL\d+)/.exec(o)) || (m = /ALTITUDE ([\d ]+ft)/.exec(o))) v.fl = m[1]; if ((m = /MACH 0?(\.\d+)/.exec(o))) v.mach = m[1];
+  var N = o.match(/([A-Z0-9]{4}) \(([^)]*(?:\([^)]*\))?[^)]*)\)/g) || []; [['deN', 0], ['aN', 1]].forEach(function(q){ var x = N[q[1]] && /\((.*)\)$/.exec(N[q[1]]); if (x) v[q[0]] = x[1]; });
+  if ((m = /SID (\w{4}) (\d\d[LCR]?)/.exec(G('sid'))) && m[1] === c.dep) { v.pdep = m[2]; v.sid = 'départ ' + m[2]; } if ((m = /Approche (ILS|RNP|RNAV|VOR|LOC)[^\d]*(\d\d[LCR]?) (\w{4})/.exec(G('app'))) && m[3] === c.dest) { v.parr = m[2]; v.ilsn = m[1] + ' ' + m[2]; }
+  var W = G('metar'), met = function(k){ var x = new RegExp('METAR ' + k + ' \\d{6}Z (?:AUTO )?(VRB|\\d{3})(\\d{2,3})(?:G\\d+)?KT[^\\n]*? (M?\\d\\d)/M?\\d\\d (Q|A)(\\d{4})').exec(W); return x && { vent: x[1] + '/' + x[2], t: x[3].replace('M', '-').replace(/^(-?)0(\d)/, '$1$2'), q: x[4] === 'Q' ? String(+x[5]) : String(Math.round(+x[5] / 100 * 33.8639)) }; }, d = met(c.dep), a = met(c.dest); if (d) { v.vent = d.vent; v.tempd = d.t; v.qnhd = d.q; } if (a) { v.qnha = a.q; v.venta = a.vent; }
+  Object.keys(v).forEach(function(k){ if (!v[k] || v[k] === 'NaN') delete v[k]; }); localStorage.setItem('ps-ordre-vol', JSON.stringify({ ac: ACK, n: (MI && MI.n) || (v.de + ' → ' + v.a), v: v, maj: (function(){ try { var a = __PS_RECAP__.amend(c); return a ? a.L.map(function(l){ return l.t; }).concat(a.L.reduce(function(o, l){ return o.concat(l.m.map(function(m){ return m.t; })); }, []), a.chif) : []; } catch (e) { return []; } })() })); return v; } catch (e) { return null; } }
+window.__PS_ORDRE__ = dossierOrdre;
 if (window.__PS_PREP__) return;
 var P = window.__PS_PREP__ = { done: {}, open: false, key: null, ans: {}, ok: {}, t0: null, first: {} };
 var css = document.createElement('style');
@@ -28,7 +37,7 @@ css.textContent = '#ps-prep{position:fixed;inset:0;z-index:900;display:none;back
   '#ps-prep .q .r{margin-top:6px;font-size:13px}#ps-prep .q .r.good{color:#86efac}#ps-prep .q .r.bad{color:#fca5a5}#ps-prep .q .cor{margin-top:6px;padding:8px;border-left:3px solid #fbbf24;background:#1b1a0e;color:#fde68a;font-size:13px;display:none}' +
   '#ps-prep .data{font:13px/1.6 "JetBrains Mono",monospace;background:#14120f;border-radius:8px;padding:8px 10px;color:#cde;white-space:pre-wrap;overflow-wrap:anywhere}' +
   '#ps-prep .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#ps-prep .acts button{padding:9px 13px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:700 14px "Barlow Condensed",Inter,sans-serif;letter-spacing:.04em;cursor:pointer}' +
-  '#ps-prep .acts button.go{background:#1f6b3a;border-color:#3ddc84;color:#fff}#ps-prep .acts button:disabled{opacity:.45;cursor:not-allowed}#ps-prep .x{position:fixed;top:10px;right:12px;z-index:2}' +
+  '#ps-prep .acts button.go{background:#1f6b3a;border-color:#3ddc84;color:#fff}#ps-prep .acts button:disabled{opacity:.45;cursor:not-allowed}#ps-prep .x.x{position:fixed;top:10px;left:auto!important;right:52px!important;width:auto!important;margin:0;padding:0;z-index:2;white-space:nowrap}#ps-prep .in [data-ordre]{max-width:calc(100% - 120px)!important}' +
   '#ps-prep .room{font-size:13px;color:#9fb3c4;margin:2px 0 8px}#b-prep{white-space:nowrap}';
 document.head.appendChild(css);
 var R = document.createElement('div'); R.id = 'ps-prep'; R.setAttribute('role', 'dialog'); R.setAttribute('aria-label', 'Salle de préparation du vol'); document.body.appendChild(R);
@@ -91,7 +100,7 @@ function T(){
           ['clr', 'Altitude initiale de la clairance de départ du simulateur (ft)', fw ? 5000 : 1500, 0, 'La clairance IFR du simulateur : « climb and maintain 5000 feet » (avions) ; montée initiale vers 1 500 ft pour les hélicoptères.']] }]
   ];
 }
-function phasesTxt(){ try { var out = [], seen = {}; (GD.steps || []).forEach(function(s, i){ if (!seen[s.ph]) { seen[s.ph] = 1; out.push('▸ ' + s.ph); } out.push('   ' + (i + 1) + '. ' + String(s.t || '').replace(/<[^>]+>/g, '')); }); return out.join('\n'); } catch (e) { return ''; } }
+function phasesTxt(){ try { var out = [], seen = {}; (GD.steps || []).forEach(function(s, i){ if (!seen[s.ph]) { seen[s.ph] = 1; out.push('▸ ' + s.ph); } out.push('   ' + (i + 1) + '. ' + TXT(s.t || '')); }); return out.join('\n'); } catch (e) { return ''; } }
 
 /* ---------- vérification d'une réponse ---------- */
 function check(q, v){ var tgt = q[2], tol = q[3];
@@ -105,8 +114,9 @@ function elapsed(){ return P.t0 == null ? 0 : Math.max(0, (simMs - P.t0) / 1000)
 function render(){
   var L = T(), tot = L.reduce(function(a, t){ return a + t[2]; }, 0), done = L.filter(function(t){ return P.done[t[0]]; }), plan = done.reduce(function(a, t){ return a + t[2]; }, 0);
   var cur = L.filter(function(t){ return t[0] === CUR; })[0] || L[0], acc = +window.RSEL === 6 && !window.RT_LOCK, c = C();
-  var h = '<button type="button" class="x acts" data-close style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer (reprendre plus tard)</span></button><div class="in">'
-    + '<h2>🏢 Salle de préparation du vol</h2><div class="sub">' + (c.flt || '') + ' · ' + (c.dep || '') + ' → ' + (c.dest || '') + ' · ' + (c.name || ACK) + ' — avant la visite extérieure de l\'avion</div>'
+  var h = '<button type="button" class="x acts" data-close aria-label="Fermer, reprendre plus tard" title="Reprendre plus tard" style="border:0;background:none"><span style="padding:8px 12px;border:1px solid #38bdf8;border-radius:10px;background:#24221f">Fermer</span></button><div class="in' + (P.mode || done.length || AUTO && AUTO.on ? '' : ' choix') + '"><p style="margin:4px 0 10px"><button type="button" data-ordre style="font:700 14px Inter,sans-serif;padding:10px 14px;min-height:44px;border-radius:10px;border:1px solid #ffd60a;background:#3a3208;color:#ffe45c;cursor:pointer;max-width:100%;text-align:left">📖 Cours : tous les gestes de ce vol, dans l\'ordre réel</button></p>'
+    + '<h2>🏢 Salle de préparation du vol</h2><div class="sub">' + (c.flt || '') + ' · ' + (c.dep || '') + ' → ' + (c.dest || '') + ' · ' + (c.name || ACK) + ' — avant la visite extérieure de l\'avion</div>' + (window.__PS_PROFIL__ && __PS_PROFIL__.html ? __PS_PROFIL__.html() : '')
+    + '<div class="ps-mode" role="group" aria-label="Comment veux-tu préparer ce vol ?"><button type="button" data-mode="guide" aria-pressed="' + (P.mode === 'guide') + '">' + (window.__PS_PGUIDE__ && __PS_PGUIDE__.reste() ? 'Reprendre la préparation guidée' : 'Préparation guidée') + '<small>' + (window.__PS_PGUIDE__ && __PS_PGUIDE__.reste() ? 'Étape ' + __PS_PGUIDE__.reste() : 'Chaque document, étape par étape, avec les explications') + '</small></button><button type="button" data-mode="libre" aria-pressed="' + (P.mode === 'libre') + '">Préparation sans guide<small>Tu organises seul tes sept tâches</small></button></div>'
     + '<div class="room">Table de préparation : dossier de vol, cartes, calculatrice. Durée de référence ≈ 2 h [ESTIMÉ]. ' + (AUTO && AUTO.on ? 'Mode automatique : l\'instructeur fait la préparation devant vous.' : '') + '</div>'
     + '<div class="clk">⏱ Temps de préparation <b>' + hm(elapsed()) + '</b> <span>/ ≈ ' + hm(tot * 60) + '</span><div class="bar"><i style="width:' + Math.round(plan / tot * 100) + '%"></i></div>'
     + '<label>Rythme <select data-rate><option value="real"' + (acc ? '' : ' selected') + '>Temps réel (1 h = 1 h)</option><option value="6"' + (acc ? ' selected' : '') + '>Accéléré (1 h = 10 min)</option></select></label>'
@@ -119,7 +129,7 @@ function render(){
           + ' <span class="acts" style="display:inline-flex;margin:0"><button type="button" data-v="' + id + '">Vérifier</button><button type="button" data-c="' + id + '">Voir la correction</button></span>'
           + '<div class="r ' + (ok === true ? 'good' : ok === false ? 'bad' : '') + '">' + (ok === true ? '✔ Juste' + (P.first[id] ? ' du premier coup' : '') : ok === false ? '✘ À revoir' : '') + '</div><div class="cor" data-cor="' + id + '">' + esc(q[4]) + '</div></div>'; }).join('')
     + '<div class="acts">' + (P.done[cur[0]] ? '<span style="color:#86efac">✅ Tâche validée</span>' : '<button type="button" class="go" data-ok' + (cur[3].q.every(function(q){ return P.ok[cur[0] + '.' + q[0]] === true; }) ? '' : ' disabled') + '>Valider la tâche</button>') + '</div></div></div>'
-    + '<div class="acts" style="justify-content:flex-end;margin-top:14px"><button type="button" class="go" data-go' + (done.length === L.length ? '' : ' disabled') + '>✈ Préparation terminée : aller à l\'avion (visite extérieure)</button></div>'
+    + '<div class="acts ps-finl" style="justify-content:flex-end;margin-top:14px"><button type="button" class="go" data-go' + (done.length === L.length ? '' : ' disabled') + '>✈ Préparation terminée : aller à l\'avion (visite extérieure)</button></div>'
     + '<p class="sub">Réponses calculées sur les données du vol du simulateur [CALCULÉ] ; les documents de l\'exploitant et de l\'appareil font foi. Score : ' + Object.keys(P.first).length + ' bonne(s) réponse(s) du premier coup.</p></div>';
   var y = R.scrollTop; R.innerHTML = h; R.scrollTop = y; }
 /* ---------- icône de chaque tâche : documents liés et ressources en ligne (demande du 07/12/2026 07:30 : « en cliquant sur l'icône de
@@ -178,6 +188,8 @@ R.addEventListener('click', function(e){ var t = e.target;
   var c = t.closest('[data-c]'); if (c) { var d = R.querySelector('[data-cor="' + c.dataset.c + '"]'); if (d) d.style.display = 'block'; if (P.ok[c.dataset.c] !== true) P.seen = 1; return; }
   if (t.closest('[data-ok]')) { P.done[CUR] = 1; var L = T(), nx = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (nx) CUR = nx[0]; render(); return; }
   if (t.closest('[data-go]')) { finish(); return; }
+  /* 26/12/2026 (auteur, 12:16 et 12:17) : de la salle de préparation vers le cours, partie « Dans l'ordre réel », pour l'aéronef du parcours choisi. Nouvel onglet : la préparation en cours n'est pas perdue. */
+  if (t.closest('[data-ordre]')) { var h9 = '#/cours/aeronef/' + ACK + '/ordre:0' + (dossierOrdre() ? ':dossier' : ''), w9 = null; try { var L9 = parent.location; w9 = window.open(L9.href.split('#')[0] + h9, '_blank'); } catch (er) {} if (!w9) try { parent.location.hash = h9; } catch (er2) {} return; }
   if (t.closest('[data-close]')) { hide(); return; }
 });
 var BK = document.createElement('button'); BK.type = 'button'; BK.id = 'ps-prepback'; BK.textContent = '↩ Retour à la salle de préparation'; BK.style.cssText = 'position:fixed;z-index:4000;left:50%;transform:translateX(-50%);top:8px;display:none;padding:9px 14px;border-radius:12px;border:2px solid #3ddc84;background:#0f2a1c;color:#fff;font:700 15px Barlow Condensed,Inter,sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 6px 20px #000a';
@@ -187,15 +199,23 @@ function show(){ if (P.t0 == null) P.t0 = simMs; back(false); R.style.display = 
 function hide(){ R.style.display = 'none'; P.open = false; }
 function finish(){ hide(); P.finished = P.key; flash('Préparation du vol terminée [SIMULÉ] : direction l\'avion pour la visite extérieure.', 'am');
   try { if (GD.on && GD.i === 0) goStep(1); } catch (e) {} }
-window.__PS_PREP_OPEN__ = show; P.T = T; P.check = check;
+window.__PS_PREP_OPEN__ = show; P.T = T; P.check = check; P.render = render; P.finish = finish;
 setInterval(function(){ if (P.open) { var e = R.querySelector('.clk b'); if (e) e.textContent = hm(elapsed()); } }, 1000);
+
+/* 19/12 14:02 (« l'affichage doit correspondre et être synchronisé ») : la météo change → METAR, questions et documents ouverts sont refaits.
+   Une réponse validée avec l'ancienne météo, devenue fausse, est à revoir ; les autres réponses sont gardées. */
+var SIGM = null; setInterval(function(){ try { var c = C(), g = [c.dep, c.dest].map(function(k){ return met(k).raw || ''; }).join('|'); if (SIGM === g) return; var prem = SIGM == null; SIGM = g; if (prem || P.t0 == null) return;
+  if (P.open) R.querySelectorAll('input[data-q]').forEach(function(i){ if (i.value !== '') P.ans[i.dataset.q] = i.value; });
+  T().forEach(function(t){ t[3].q.forEach(function(q){ var id = t[0] + '.' + q[0]; if (P.ok[id] === true && !check(q, P.ans[id])) { P.ok[id] = false; delete P.done[t[0]]; } }); }); P.meteoN = (P.meteoN || 0) + 1;
+  if (P.open) render(); var v = document.getElementById('docv'); if (v && !v.hidden && /metar|atis|temsi|wintem|route/.test(String(DOCS.cur && (DOCS.cur.id || DOCS.cur)))) DOCS.reopen(); } catch (e) {} }, 700);
 
 /* ---------- mode automatique : l'instructeur prépare devant l'élève, au rythme choisi ---------- */
 function autoTick(){ try {
   if (!P.open || !(AUTO && AUTO.on)) return; var L = T(), cur = L.filter(function(x){ return !P.done[x[0]]; })[0]; if (!cur) { if (!P.autoGo) { P.autoGo = performance.now(); } else if (performance.now() - P.autoGo > 4000) finish(); return; }
   CUR = cur[0]; if (!P.autoT || P.autoK !== cur[0]) { P.autoK = cur[0]; P.autoT = simMs; cur[3].q.forEach(function(q){ var id = cur[0] + '.' + q[0]; P.ans[id] = q[2]; P.ok[id] = true; }); render();
     setTimeout(function(){ R.querySelectorAll('.cor').forEach(function(d){ d.style.display = 'block'; }); }, 50); }
-  if ((simMs - P.autoT) / 1000 >= cur[2] * 60) { P.done[cur[0]] = 1; P.autoT = 0; render(); }
+  if (P.autoR !== cur[0]) { P.autoR = cur[0]; P.autoR0 = performance.now(); }
+  if ((simMs - P.autoT) / 1000 >= cur[2] * 60 || (!window.DUR_ON && performance.now() - P.autoR0 > 20000)) { P.done[cur[0]] = 1; P.autoT = 0; render(); }
 } catch (e) {} }
 setInterval(autoTick, 1000);
 
@@ -203,7 +223,7 @@ setInterval(autoTick, 1000);
 setInterval(function(){ try {
   var on = typeof GD !== 'undefined' && GD.on && MI && MI.full && $('menu').hidden && !document.getElementById('ps-start')?.offsetHeight;
   if (!on) return; var key = (MI.n || '') + '|' + ACK;
-  if (P.key !== key) { P.key = key; P.done = {}; P.ans = {}; P.ok = {}; P.first = {}; P.t0 = null; P.autoT = 0; P.autoGo = 0; CUR = 'meteo';
+  if (P.key !== key) { P.key = key; P.done = {}; P.ans = {}; P.ok = {}; P.first = {}; P.mode = ''; P.t0 = null; P.autoT = 0; P.autoGo = 0; CUR = 'meteo';
     if (GD.i === 0) show(); }
   var bb = document.getElementById('b-prep'), ref = document.getElementById('b-docs');
   if (!bb && ref) { bb = document.createElement('button'); bb.type = 'button'; bb.id = 'b-prep'; bb.textContent = '🏢 Préparation'; bb.title = 'Salle de préparation du vol'; bb.onclick = show; ref.parentNode.insertBefore(bb, ref); }

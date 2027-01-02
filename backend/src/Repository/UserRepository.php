@@ -22,6 +22,23 @@ class UserRepository extends ServiceEntityRepository implements PasswordUpgrader
         return $this->findOneBy(['email' => mb_strtolower(trim($email))]);
     }
 
+    /**
+     * Comptes inscrits, du plus récent au plus ancien. Seules trois colonnes sont lues en base.
+     *
+     * @return list<array{email: string, prenom: string, inscrit: string}>
+     */
+    public function inscrits(): array
+    {
+        $rows = $this->createQueryBuilder('u')
+            ->select('u.email', 'u.name', 'u.createdAt')
+            ->orderBy('u.createdAt', 'DESC')->addOrderBy('u.id', 'DESC')
+            ->getQuery()->getArrayResult();
+
+        return array_map(static fn (array $r): array => [
+            'email' => $r['email'], 'prenom' => $r['name'], 'inscrit' => $r['createdAt']->format(\DATE_ATOM),
+        ], $rows);
+    }
+
     /** Re-hachage automatique quand l'algorithme évolue. */
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void
     {

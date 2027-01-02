@@ -9,7 +9,7 @@
  */
 const SCRIPT = String.raw`(function(){
 var IMG = __IMG__, CRED = __CRED__;
-var BYP = 0; window.__PS_BYP__ = 0;
+window.__PS_FICHE_IMG__ = IMG;
 var st = document.createElement('style');
 st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,8,14,.86);overflow:auto;padding:16px}'
  + '#ps-fiche .w{max-width:760px;margin:0 auto;background:#1a1815;border:1px solid #1f3a52;border-radius:14px;padding:16px;color:#e6f1fa;font:14px/1.45 Inter,system-ui,sans-serif}'
@@ -18,7 +18,8 @@ st.textContent = '#ps-fiche{position:fixed;inset:0;z-index:90;background:rgba(3,
  + '#ps-fiche h2{margin:10px 0 2px;font-size:22px}#ps-fiche .sub{opacity:.75;margin:0 0 8px}#ps-fiche h3{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#3fd0ff}'
  + '#ps-fiche table{width:100%;border-collapse:collapse}#ps-fiche th,#ps-fiche td{padding:5px 4px;border-bottom:1px solid #32302d;text-align:left;font-size:13px}#ps-fiche th{font-weight:500;opacity:.75}'
  + '#ps-fiche .go{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 12px;border-radius:10px;border:1px solid #3fd0ff;background:#24221f;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}'
- + '#ps-fiche .go.full{border-color:#f0463a;background:#1c1a17}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}';
+ + '#ps-fiche .go.full{border-color:#f0463a;background:#1c1a17}#ps-fiche .go small{display:block;font-weight:400;opacity:.75;margin-top:2px}#ps-fiche .note{font-size:12px;opacity:.65;margin-top:10px}'
+ + '#ps-fiche .pc{border:1px solid #2c3f52;border-radius:12px;padding:10px 12px 6px;margin:10px 0;background:#1d1b18}#ps-fiche .pc.full{border-color:#7a2a24}#ps-fiche .pc h4{margin:0 0 2px;font-size:15px;line-height:1.3}#ps-fiche .pc h4 .pn{color:#3fd0ff;text-transform:uppercase;letter-spacing:.05em;margin-right:6px}#ps-fiche .pc.full h4 .pn{color:#ff7a6e}#ps-fiche .pc .pd{margin:2px 0 6px;font-size:12.5px;opacity:.78}#ps-fiche .pc .go{margin:5px 0 5px 10px;width:calc(100% - 10px);padding:9px 12px}#ps-fiche .pc .go b{color:#3fd0ff;margin-right:6px}';
 document.head.appendChild(st);
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 function n(v, u, d){ return v == null || isNaN(v) ? null : Number(v).toLocaleString('fr-FR', { maximumFractionDigits: d || 0 }) + (u ? ' ' + u : ''); }
@@ -30,7 +31,7 @@ function list(k){
   var f = fullOf(k); if (MISSIONS[f]) out.push({ key: f, n: MISSIONS[f].n, d: MISSIONS[f].d, full: true });
   var fwK = keys.filter(function(x){ return AC[x].kind === 'fw' && !AC[x].sep; }), rwK = keys.filter(function(x){ return AC[x].kind !== 'fw'; });
   Object.keys(MISSIONS).forEach(function(key){ var m = MISSIONS[key];
-    if ((/^full|^parcours/.test(key) && !/^full-777/.test(key)) || fulls[key] || m.soon || m.link) return;
+    if ((/^full|^parcours/.test(key) && !/^full-(777|lj60)/.test(key)) || fulls[key] || m.soon || m.link || /^sc-/.test(key)) return;   /* 21/12 : les scénarios ne sont plus dans les parcours, ils ont leur rubrique en tête du simulateur */
     var ks = m.acs ? m.acs.filter(function(x){ return AC[x]; }) : m.ac ? [m.ac] : m.fw ? fwK : m.rw ? rwK : [];
     if (AC[k].ownMis && m.ac !== k) return;   // appareil militaire : ses propres missions seulement
     if (ks.indexOf(k) >= 0) out.push({ key: key, n: m.n, d: m.d, full: false }); });
@@ -50,10 +51,22 @@ function go(k, mi, mode){
   var p = document.getElementById('m-peda'), a = document.getElementById('m-auto');
   if (p) p.checked = mode === 'guide'; if (a) a.checked = mode === 'auto';
   try { localStorage.setItem('sim-intro', '1'); } catch (e) {}
-  selAC = k; renderMenu();
-  var b = fullOf(k) === mi ? document.querySelector('#c-ac [data-ac="' + k + '"]') : document.querySelector('.m2-mis [data-mi="' + mi + '"][data-k="' + k + '"]');
-  close(); if (!b) return; BYP = 1; try { b.click(); } finally { BYP = 0; }
+  selAC = k; renderMenu(); close(); if (!__PS_LANCE__(k, mi)) { BR.fromSim = true; renderMenu(); selAC = k; selMI = mi; BR.launchMode(mode); }
 }
+/* 21/12/2026 (auteur : « PARCOURS 1 / BOEING : → PÉDAGOGIQUE → automatique… ; on garde les descriptions mais on ne répète pas le nom
+   du même aéronef ») : un bloc par parcours, numéroté, avec ses modes en sous-choix ; le nom de l'appareil de la fiche est retiré des
+   intitulés et des descriptions (il est déjà en titre de la fiche). */
+var ALIAS = { a320: ['Airbus A320-200', 'A320-200', 'A320'], b777: ['Boeing 777-300ER', '777-300ER', 'Boeing 777', '777'], a350: ['Airbus A350-900', 'A350-900', 'A350'], a330: ['Airbus A330-900 (A330neo)', 'Airbus A330-900', 'A330-900', 'A330neo', 'A330'], lj60: ['Learjet 60'],
+  c172: ['Cessna 172P Skyhawk', 'Cessna 172P', 'Cessna 172', 'C172'], rafale: ['Dassault Rafale M (tandem simulé)', 'Dassault Rafale M', 'Rafale M', 'Rafale'], h125: ['Airbus H125 (AS350 B3)', 'Airbus H125', 'H125'],
+  r44: ['Robinson R44 Raven II', 'Robinson R44', 'R44'], s76: ['Sikorsky S-76B', 'S-76B', 'S-76'] };
+function rx(t){ return t.replace(new RegExp('[-.*+?^$' + '{}()|[\\]\\\\]', 'g'), '\\$&'); }
+function sans(txt, k){ var t = String(txt || ''), L = (ALIAS[k] || []).concat(AC[k] && AC[k].name ? [AC[k].name] : []).sort(function(a, b){ return b.length - a.length; });
+  t = t.replace(/^Parcours pilote complet\s*/i, '').replace(/^Parcours\s+/i, '');
+  L.forEach(function(a){ t = t.replace(new RegExp('(^|[\\s(·/,])' + rx(a) + '(?=[\\s.,·)/:]|$)', 'g'), '$1'); });
+  t = t.replace(/\(\s*\)/g, '').replace(/\s*·\s*(·\s*)+/g, ' · ').replace(/^[\s·\/,.:–-]+/, '').replace(/[\s·\/,:–-]+$/, '').replace(/\s{2,}/g, ' ').trim();
+  t = t.replace(/^\(([^)]*)\)\s*,?\s*/, '$1, ');
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; }
+window.__PS_FICHE_SANS__ = sans;
 function open(k){
   var a = AC[k]; if (!a) return; close();
   var L = list(k), d = document.createElement('div'); d.id = 'ps-fiche'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Fiche ' + a.name);
@@ -61,12 +74,12 @@ function open(k){
     + (IMG[k] ? '<figure style="margin:0"><img src="' + IMG[k] + '" alt="' + esc(CRED[k] ? CRED[k].alt : '') + '"><figcaption>' + (CRED[k] ? '<a href="' + esc(CRED[k].url) + '" target="_blank" rel="noopener">' + esc(CRED[k].text) + '</a>' : 'Illustration générée, pas une photo') + '</figcaption></figure>' : '')
     + '<h2>' + esc(a.name) + '</h2><p class="sub">' + esc(a.sub) + '</p>'
     + '<table><tbody>' + rows(a).map(function(r){ return '<tr><th scope="row">' + r[0] + '</th><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>'
-    + '<h3>Choisissez votre vol</h3>'
-    + L.map(function(x){ return x.full
-        ? '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + ' · guidé<small>Pédagogique : étapes numérotées, actions guidées, calculs papier</small></button>'
-        + '<button type="button" class="go full" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Observation : le simulateur fait tout le vol, vous regardez et écoutez</small></button>'
-        : '<button type="button" class="go" data-mi="' + x.key + '" data-mode="guide">▶ ' + esc(x.n) + (x.d ? '<small>' + esc(String(x.d).slice(0, 140)) + '</small>' : '') + '</button>'
-        + (a.ownMis ? '<button type="button" class="go" data-mi="' + x.key + '" data-mode="auto">▶ ' + esc(x.n) + ' · automatique<small>Le simulateur fait tout le vol, vous regardez</small></button>' : ''); }).join('')
+    + '<h3>Choisissez votre parcours</h3>'
+    + L.map(function(x){ x.full = x.full || /^full/.test(x.key); return x; }).sort(function(p, q){ return (q.full ? 1 : 0) - (p.full ? 1 : 0); }).map(function(x, i){ var m = MISSIONS[x.key] || {}, propre = x.full || m.ac === k, t = propre ? (sans(x.n, k) || x.n) : x.n, d = x.d ? (propre ? sans(x.d, k) : String(x.d)) : '', auto = x.full || a.ownMis;   /* parcours complets en tête ; nom de l'appareil retiré seulement des parcours propres à l'appareil (un scénario commun garde le nom de l'avion de l'événement réel) */
+        return '<section class="pc' + (x.full ? ' full' : '') + '"><h4><span class="pn">Parcours ' + (i + 1) + '</span>' + esc(t) + '</h4>' + (d ? '<p class="pd">' + esc(d.slice(0, 220)) + (d.length > 220 ? '…' : '') + '</p>' : '')
+          + '<button type="button" class="go' + (x.full ? ' full' : '') + '" data-mi="' + x.key + '" data-mode="guide"><b>→</b>Pédagogique<small>Étapes numérotées, actions guidées' + (x.full ? ', calculs papier' : '') + '</small></button>'
+          + (auto ? '<button type="button" class="go' + (x.full ? ' full' : '') + '" data-mi="' + x.key + '" data-mode="auto"><b>→</b>Automatique<small>Le simulateur fait tout le vol, vous regardez et écoutez</small></button>' : '')
+          + '</section>'; }).join('')
     + '<p class="note">Caractéristiques : réglages du simulateur [SIMULÉ], pas des données constructeur certifiées.</p></div>';
   document.body.appendChild(d); d.scrollTop = 0;
   d.querySelector('[data-x]').onclick = close;
@@ -74,6 +87,8 @@ function open(k){
   d.querySelectorAll('.go').forEach(function(b){ b.onclick = function(){ go(k, b.dataset.mi, b.dataset.mode); }; });
 }
 window.__PS_FICHE__ = open;
+/* la rubrique SCÉNARIOS en tête du menu (21/12/2026) est retirée : chaque scénario est rangé dans son aéronef (aeronefs.ts, 26/12 ; ancien menu enlevé le 27/12). */
+
 /* Calculateur (24/11/2026) : bouton « 🧮 Calculatrice » de la barre ; la page affiche le module par-dessus le simulateur.
    Mode automatique (observation) → version « cours » ; vol libre et mode guidé → version « simulateur » et pause du vol,
    reprise à la fermeture (seulement si c'est le calculateur qui a mis en pause). Échange par messages (sans accès au cadre). */
@@ -97,7 +112,7 @@ window.__PS_CALC__ = function(){
   try { parent.postMessage({ type: 'ps-calc-open', variant: auto ? 'cours' : 'simulateur' }, '*'); } catch (e) {}
 };
 window.addEventListener('message', function(e){
-  if (!e.data || e.data.type !== 'ps-calc-closed') return;
+  if (e.source !== window.parent || !e.data || e.data.type !== 'ps-calc-closed') return;
   if (CALCP) { CALCP = false; try { if (paused) { var bp = document.getElementById('b-pause'); if (bp) bp.click(); } } catch (x) {} }
 });
 /* Fin du parcours (20/11 23:21) : une fois les dernières procédures faites (« Terminer »), tous les écrans se referment :
@@ -117,9 +132,13 @@ window.__PS_ENDALL__ = function(){
 /* Bas du poste de pilotage pour les 8 appareils (20/11 20:53) : planche de bord (face), pylône central, plancher, parois basses.
    Repère : œil du pilote (0,0,0), x vers la droite, y vers le haut, z vers l'arrière ; cx = axe de l'appareil. Cotes [ESTIMÉ]. */
 window.__PS_LOWER__ = function(g, k, cx, box, M){
-  var air = k === 'a320' || k === 'b777' || k === 'a350', heli = k === 'h125' || k === 'r44';
-  var W = k === 'b777' ? 1.45 : k === 'a350' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : k === 'lj60' ? 0.85 : k === 'c172' ? 0.56 : k === 'r44' ? 0.62 : 0.72;
+  var air = k === 'a320' || k === 'b777' || k === 'a350' || k === 'a330', heli = k === 'h125' || k === 'r44';
+  var W = k === 'b777' ? 1.45 : k === 'a350' || k === 'a330' ? 1.4 : k === 'a320' ? 1.3 : k === 's76' ? 0.95 : k === 'lj60' ? 0.85 : k === 'c172' ? 0.56 : k === 'r44' ? 0.62 : 0.72;
   var gz = k === 'lj60' ? -0.78 : air || k === 's76' ? -0.95 : -0.72, y0 = k === 'c172' ? -0.29 : -0.35;
+  /* 23/12/2026 (GO_COCKPIT_3D_REALISM_TOTAL § 04, occultation involontaire) : la face basse était posée 0,2 m DEVANT la planche
+     d'instruments du poste 3D sur le C172 et les hélicoptères (face à z −0,78, instruments à z −0,95) et masquait les cadrans.
+     La face se place désormais juste derrière la planche d'instruments quand le poste 3D en définit une. */
+  try { var PD = window.P3D && P3D.DATA && P3D.DATA[k]; if (PD && typeof PD.z === 'number' && PD.z - 0.01 < gz - 0.06) gz = PD.z - 0.09; /* marge de 0,15 m : planche 3D inclinée et décalée par rapport au repère de l'œil */ } catch (e) {}
   var face = M(k === 'b777' ? 0x2f2b28 : 0x2a2e33), ped = M(k === 'b777' ? 0x3b3631 : 0x3a4048), floor = M(0x1c1e21), wall = M(k === 'c172' ? 0x8c8577 : 0x30353b);
   var yF = air ? -1.25 : -1.1;                                                        // plancher sous les pieds
   box(g, 2 * W, y0 - yF, 0.06, face, cx, (y0 + yF) / 2, gz - 0.06);                  // face de la planche de bord, jusqu'au plancher
@@ -153,11 +172,6 @@ if (window.__PS_START__) {
   if (window.__PS_GO__) goStart();
   var w0 = setInterval(function(){ var m = document.getElementById('menu'); if (!document.getElementById('ps-start')) return clearInterval(w0); if (m && m.hidden) { sc.remove(); clearInterval(w0); } }, 300);
 }
-document.addEventListener('click', function(e){
-  if (BYP || window.__PS_BYP__) return;
-  var c = e.target && e.target.closest ? e.target.closest('#c-ac [data-ac]') : null; if (!c) return;
-  e.stopPropagation(); e.preventDefault(); open(c.dataset.ac);
-}, true);
 })();`;
 
 /** Texte à poser dans le document du moteur avant </body> (images des appareils fournies par la page). */
@@ -165,9 +179,11 @@ export const ficheScript = (images: Record<string, string>, start = false, credi
   '<script>window.__PS_START__=' + (start ? 1 : 0) + ';' + SCRIPT.replace('__IMG__', () => JSON.stringify(images).replace(/</g, '\\u003c')).replace('__CRED__', () => JSON.stringify(credits).replace(/</g, '\\u003c')).replace('__START_HTML__', JSON.stringify(START_HTML)).replace('__START_CSS__', JSON.stringify(START_CSS)) + '</script>';
 
 /** Écran « Démarrer » (demande de l'auteur du 20/11 20:27, affiché une seule fois : 21/11 00:01). */
-const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisissez un appareil : sa fiche vous le présente, puis vous choisissez votre vol (parcours guidé ou automatique, vol libre, mission, scénario). Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";
-const START_CSS = "#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0f2848,#040b18 70%);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#f0463a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:1px solid #c8a45a;border-radius:12px;background:linear-gradient(180deg,#173a6b,#0b2142);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(40,110,200,.35);color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}";
+const START_HTML = "<div class=\"w\"><h1>SIMULATEUR <b>COCKPIT SCHOOL</b></h1><p>Choisis un aéronef, puis ton vol : guidé, automatique, libre, ou un scénario. Modèles de vol simplifiés et cockpits reconstitués d’après la documentation publique : tout ce qui est calculé est <b>[SIMULÉ]</b>.</p><button type=\"button\" data-start>DÉMARRER ▸</button><p class=\"n\">Commandes : clavier (touche « ? » pour l’aide), manette de jeu, ou manches tactiles sur téléphone.</p></div>";
+const START_CSS = "#ps-start.or,body.th-or #ps-start{background:radial-gradient(ellipse at 50% -10%,#d4af5a2b,transparent 55%),#050505!important}#ps-start.or button,body.th-or #ps-start button{background:linear-gradient(180deg,#ecd08c,#b88a30)!important;border:1px solid #f7e6b8!important;color:#171104!important;border-radius:5px;box-shadow:none!important}#ps-start.or h1,#ps-start.or h1 b{background:linear-gradient(180deg,#fff6dc 0%,#ecd08c 45%,#c79a3e 62%,#f0d99c 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none}#ps-start{position:fixed;inset:0;z-index:85;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#0f2848,#040b18 70%);display:flex;align-items:center;justify-content:center;padding:20px}#ps-start .w{max-width:720px;color:#e6f1fa;font:16px/1.5 Inter,system-ui,sans-serif}#ps-start h1{font-size:clamp(34px,9vw,64px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}#ps-start h1 b{color:#f0463a}#ps-start p{opacity:.8}#ps-start .n{font-size:13px;opacity:.6;margin-top:16px}#ps-start [data-start]{margin-top:18px;padding:16px 30px;border:1px solid #c8a45a;border-radius:12px;background:linear-gradient(180deg,#173a6b,#0b2142);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 18px rgba(40,110,200,.35);color:#fff;font:700 18px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}#ps-start.hud{background:radial-gradient(ellipse at 50% -15%,rgba(47,214,232,.14),transparent 55%),radial-gradient(ellipse at 85% 110%,rgba(222,170,72,.12),transparent 50%),#0b0d10}#ps-start.hud h1{background:linear-gradient(180deg,#fff 0%,#d9dee2 38%,#8e979e 52%,#c9cfd4 70%,#f4f6f8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}#ps-start.hud h1 b{-webkit-text-fill-color:#dcaa4a;color:#dcaa4a;text-shadow:0 0 14px rgba(222,170,72,.55)}#ps-start.hud [data-start]{border:1px solid #f2dba6;border-radius:3px;background:linear-gradient(180deg,#e9c274,#c08a2a);box-shadow:0 0 16px rgba(222,170,72,.55);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}";
 /** Texte à poser juste après <body> : l'écran « Démarrer » est visible dès la première image, avant le menu du moteur. */
 export const startEarly = (): string => '<style>' + START_CSS + '</style><div id="ps-start">' + START_HTML + '</div>' +
   // bouton actif dès son affichage : le toucher est retenu, l'écran suivant s'ouvre dès que le moteur est prêt (16/12/2026)
+  // thème 2 « HUD » (24/12/2026) : l'écran de départ précède le moteur et ses thèmes, il lit donc lui-même le choix 1 / 2
+  "<script>try{var d=localStorage.getItem('cs-design');if(d>'1'&&localStorage.getItem('cs-ui')!=='clair')document.getElementById('ps-start').classList.add(d==='3'?'or':'hud')}catch(e){}</script>" +
   "<script>(function(){var b=document.querySelector('#ps-start [data-start]');b.onclick=function(){if(window.__PS_GO__)return;window.__PS_GO__=1;b.textContent='CHARGEMENT…';b.setAttribute('aria-busy','true');try{localStorage.setItem('sim-intro','1')}catch(e){}};})()</script>";

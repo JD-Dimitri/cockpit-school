@@ -103,7 +103,7 @@ with sync_playwright() as p:
 
     print('— onglet COURS (version « cours »)')
     c = ctx_new(b, 1366, 768); pg = c.new_page()
-    pg.goto(URL + '#/cours'); pg.wait_for_timeout(2500)
+    pg.goto(URL + '#/cours'); pg.wait_for_timeout(1200); pg.goto(URL + '#/'); pg.goto(URL + '#/cours'); pg.wait_for_timeout(2500)   # 1re visite : cours préparatoire (19/12)
     btn = pg.get_by_role('button', name='🧮 Calculatrice et formules')
     check('[cours] bouton présent', btn.count() >= 1)
     if btn.count():

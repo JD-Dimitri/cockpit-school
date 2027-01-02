@@ -1,0 +1,17 @@
+v.01|Sous la trajectoire|Under the flight path|Unter der Flugbahn|Sotto la traiettoria|Bajo la trayectoria|飛行経路の下|تحت المسار
+v.02|Tour de contrôle|Control tower|Kontrollturm|Torre di controllo|Torre de control|管制塔|برج المراقبة
+v.03|Terrasse de l'aérogare|Terminal terrace|Terminalterrasse|Terrazza dell'aerostazione|Terraza de la terminal|ターミナルの展望デッキ|شرفة المبنى
+v.04|Parking|Car park|Parkplatz|Parcheggio|Aparcamiento|駐車場|موقف السيارات
+v.05|Bord de piste|Runway edge|Pistenrand|Bordo pista|Borde de pista|滑走路脇|حافة المدرج
+v.06|Environs (5 km)|Surroundings (5 km)|Umgebung (5 km)|Dintorni (5 km)|Alrededores (5 km)|周辺（5 km）|الجوار (5 كم)
+v.07|Suivre|Follow|Folgen|Segui|Seguir|追従|متابعة
+v.08|Rester ici|Stay here|Hier bleiben|Resta qui|Quedarse aquí|ここに固定|البقاء هنا
+v.09|Aérodrome : choisir un lieu|Aerodrome: choose a place|Flugplatz: Ort wählen|Aeroporto: scegli un luogo|Aeródromo: elegir un lugar|飛行場：場所を選択|المطار: اختر موقعًا
+v.10|Zoom optique|Optical zoom|Optischer Zoom|Zoom ottico|Zoom óptico|光学ズーム|تقريب بصري
+v.11|Observateur|Observer|Beobachter|Osservatore|Observador|観測者|المراقب
+v.12|Hauteur au-dessus du sol|Height above ground|Höhe über Grund|Altezza dal suolo|Altura sobre el suelo|対地高度|الارتفاع فوق الأرض
+v.13|Appareil caché par le relief ou l'horizon|Aircraft hidden by terrain or the horizon|Flugzeug durch Gelände oder Horizont verdeckt|Aeromobile nascosto dal rilievo o dall'orizzonte|Aeronave oculta por el relieve o el horizonte|地形または地平線に隠れています|الطائرة محجوبة بالتضاريس أو الأفق
+v.14|Appareil caché par les nuages|Aircraft hidden by clouds|Flugzeug durch Wolken verdeckt|Aeromobile nascosto dalle nuvole|Aeronave oculta por las nubes|雲に隠れています|الطائرة محجوبة بالغيوم
+v.15|Appareil caché par une averse ou un orage|Aircraft hidden by a shower or thunderstorm|Flugzeug durch Schauer oder Gewitter verdeckt|Aeromobile nascosto da un rovescio o temporale|Aeronave oculta por un chubasco o tormenta|にわか雨または雷雨に隠れています|الطائرة محجوبة بزخة أو عاصفة
+v.16|Appareil trop loin pour la visibilité|Aircraft beyond visibility range|Flugzeug außerhalb der Sichtweite|Aeromobile oltre la visibilità|Aeronave fuera del alcance visual|視程外です|الطائرة أبعد من مدى الرؤية
+v.17|Appareil très loin : utilisez le zoom|Aircraft very far: use the zoom|Flugzeug sehr weit: Zoom benutzen|Aeromobile molto lontano: usate lo zoom|Aeronave muy lejos: use el zoom|とても遠くにいます：ズームを使ってください|الطائرة بعيدة جدًا: استخدم التقريب

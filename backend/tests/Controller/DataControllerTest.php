@@ -23,8 +23,11 @@ final class DataControllerTest extends WebTestCase
         self::loggedIn($client);
         $client->request('GET', '/api/data/aircraft');
         self::assertResponseIsSuccessful();
-        $data = json_decode((string) $client->getResponse()->getContent(), true);
-        self::assertCount(8, $data);
+        // fichier servi (BinaryFileResponse) : le contenu envoyé se lit dans la réponse interne du navigateur de test
+        $data = json_decode($client->getInternalResponse()->getContent(), true);
+        // 23/12/2026 : l'A330-900 (A330neo, Corsair) rejoint data/aircraft.json (décision de l'auteur du 23/12 06:01) ; 01/01/2027 18:02 : le Rafale, « dans toutes les listes » : 10 appareils
+        self::assertCount(10, $data);
+        self::assertArrayHasKey('rafale', $data);
         self::assertSame('Airbus A350-900', $data['a350']['name']);
     }
 
@@ -65,6 +68,6 @@ final class DataControllerTest extends WebTestCase
         $client->request('GET', '/api/moteur');
         self::assertResponseIsSuccessful();
         self::assertResponseHeaderSame('X-Frame-Options', 'SAMEORIGIN');
-        self::assertStringContainsString('<html', (string) $client->getResponse()->getContent());
+        self::assertStringContainsString('<html', $client->getInternalResponse()->getContent());
     }
 }

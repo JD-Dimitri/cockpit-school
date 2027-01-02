@@ -24,7 +24,8 @@ with sync_playwright() as p:
     ok=[];bad=[]
     def chk(c,m):
         (ok if c else bad).append(m); print(('OK ' if c else 'KO ')+m, flush=True)
-    for ac,mi,kt,fl in [('a320','full-fw',140,4),('a350','full-350',145,4),('b777','full-777-af',145,4)]:
+    # 23/12/2026 : A330-900 (Corsair) ajouté, approche 140 kt volets FULL [ESTIMÉ]
+    for ac,mi,kt,fl in [('a320','full-fw',140,4),('a350','full-350',145,4),('a330','full-330',140,4),('b777','full-777-af',145,4)]:
       for w in ['17020G30KT','35025KT']:
         E(f"selAC1('{ac}','{mi}')"); dest=E("MI.dest"); E(f"wxSet('{dest} 171200Z {w} 9999 FEW030 12/05 Q1015','user')")
         r=json.loads(E(f"JSON.stringify(runLand('{ac}','{mi}',{kt},{fl}))"))

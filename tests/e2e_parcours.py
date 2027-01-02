@@ -17,7 +17,9 @@ def check(name, cond, detail=''):
     checks.append(bool(cond)); print(('✔ ' if cond else '✘ ') + name + (f' — {detail}' if detail and not cond else ''))
 
 # (parcours, appareil, mode) : parcours complets (3 modes), avion école, hélicoptère, vols propres à un appareil, scénario
-LAUNCH = [('full-fw', 'a320', 'guide'), ('full-fw', 'lj60', 'auto'), ('full-350', 'a350', 'free'), ('full-c172', 'c172', 'guide'),
+# 23/12/2026 : le Learjet 60 a son propre parcours complet depuis le 21/12 (full-fw = A320 seul, vérifié plus haut) ;
+# la combinaison full-fw × lj60 n'existe plus, le mode « auto » est donc testé sur full-lj60-ele.
+LAUNCH = [('full-fw', 'a320', 'guide'), ('full-lj60-ele', 'lj60', 'auto'), ('full-350', 'a350', 'free'), ('full-c172', 'c172', 'guide'),
           ('full-rw', 'r44', 'guide'), ('full-777-af', 'b777', 'guide'), ('af-cdg-run', 'b777', None), ('c172-nav', 'c172', None),
           ('sc-1549', 'a350', None), ('heli-ny', 's76', None)]
 
@@ -44,10 +46,12 @@ with sync_playwright() as p:
         pg.screenshot(path=str(OUT / f'pro_parcours_liste_{tag}.png'))
         pg.click('.pcard[href="#/parcours/full-fw"]'); pg.wait_for_selector('.accard')
         names = pg.locator('.accard b').all_text_contents()
-        check(f'[{tag}] parcours avion complet : fiches A320 et Learjet 60 (les autres ont leur propre parcours)', names == ['Airbus A320-200', 'Learjet 60'], str(names))
-        check(f'[{tag}] chaque fiche de choix a sa vignette', pg.locator('.accard .aclogo img').count() == 2)
+        # 21/12/2026 (auteur, 19:26) : le Learjet 60 a désormais ses propres parcours complets (learjet.ts) ; full-fw ne concerne plus que l'A320
+        check(f'[{tag}] parcours avion complet : fiche A320 (les autres ont leur propre parcours)', names == ['Airbus A320-200'], str(names))
+        check(f'[{tag}] chaque fiche de choix a sa vignette', pg.locator('.accard .aclogo img').count() == len(names))
         pg.goto(URL + '#/parcours/sc-eng'); pg.wait_for_selector('.accard')
-        check(f'[{tag}] scénario « panne moteur » : 8 appareils au choix', pg.locator('.accard').count() == 8)
+        # 23/12/2026 : l'A330-900 (A330neo, Corsair) rejoint les scénarios fictifs des avions de ligne (décision de l'auteur, 23/12 06:01) : 9 appareils
+        check(f'[{tag}] scénario « panne moteur » : 9 appareils au choix', pg.locator('.accard').count() == 9)
         pg.goto(URL + '#/parcours/full-fw'); pg.wait_for_selector('.accard')
         pg.screenshot(path=str(OUT / f'pro_parcours_choix_{tag}.png'))
         pg.click('.accard[data-ac="a320"]'); pg.wait_for_selector('.sheet')
@@ -111,10 +115,10 @@ with sync_playwright() as p:
         pg.wait_for_timeout(1200)
         st = fr.evaluate("({sel: selAC, menu: !$('menu').hidden, intro: !!(document.getElementById('intro') && !document.getElementById('intro').hidden), brief: !!(document.getElementById('br-skip') && document.getElementById('br-skip').offsetParent)})")
         check(f'page Appareils {ac} : « Simulateur » → écran de départ, {ac} choisi, sans introduction ni dossier', st.get('sel') == ac and st.get('menu') and not st.get('intro') and not st.get('brief'), str(st))
-        # choix direct (19/11 21:59) : la liste des appareils est à l'écran, carte de l'appareil choisi entourée et visible
-        pk = fr.evaluate("""(ac) => { const c = document.querySelector('#c-ac [data-ac="' + ac + '"]'); if (!c) return {};
-          const r = c.getBoundingClientRect(); return {pick: c.classList.contains('ps-pick'), vis: r.top >= 0 && r.bottom <= innerHeight,
-          n: document.querySelectorAll('#c-ac .ps-pick').length}; }""", ac)
+        # choix direct (19/11 21:59) : la liste des aéronefs est ouverte sur l'appareil choisi, et sur lui seul
+        pk = fr.evaluate("""(ac) => { const c = document.querySelector('#ps-aero .av[data-k="' + ac + '"]'); if (!c) return {};
+          const r = c.querySelector('summary').getBoundingClientRect(); return {pick: c.open, vis: r.top >= -1 && r.bottom <= innerHeight,
+          n: document.querySelectorAll('#ps-aero .av[open]').length}; }""", ac)
         check(f'page Appareils {ac} ({w} px) : liste des appareils affichée, carte {ac} entourée et visible', pk.get('pick') and pk.get('vis') and pk.get('n') == 1, str(pk))
         b.close()
 print(f'{sum(checks)}/{len(checks)} vérifications')

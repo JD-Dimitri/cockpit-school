@@ -20,7 +20,7 @@
 export const EQUIPAGE_EXT = String.raw`(function(){
 if (window.__PS_EQ__ || typeof GD === 'undefined' || !window.DOCS) return;
 var EQ = window.__PS_EQ__ = { last: '', played: {}, log: [], st: {}, flight: '' };
-function twoCrew(){ return ['a320', 'a350', 'b777', 'lj60', 's76'].indexOf(ACK) >= 0; }
+function twoCrew(){ return ['a320', 'a350', 'a330', 'b777', 'lj60', 's76'].indexOf(ACK) >= 0; }
 function fw(){ return A.kind === 'fw'; }
 function rwDep(){ try { return MI.depRw || ''; } catch (e) { return ''; } }
 function rwArr(){ try { return MI.destRw || ''; } catch (e) { return ''; } }
@@ -122,7 +122,7 @@ function linesFor(ph){ var ck = checklist(ph.k); return ph.L.concat(ck); }
    déclenchées par l'état réel de l'avion : « 100 knots », « V1 », « rotate », « positive climb », altitude de transition,
    1 000 ft (approche stabilisée), 500 ft, minima, puis à l'atterrissage « spoilers », « reverse green », « decel », « 70 knots ». */
 function live(){
-  if (!MI || !GD.on || typeof airdata !== 'function') return; var f = (MI.n || '') + '|' + ACK; if (f !== EQ.flight) { EQ.flight = f; EQ.st = {}; }
+  if (!MI || !GD.on || (window.__PS_INTROV__ && __PS_INTROV__.on) || typeof airdata !== 'function') return; var f = (MI.n || '') + '|' + ACK; if (f !== EQ.flight) { EQ.flight = f; EQ.st = {}; }
   var d; try { d = airdata(); } catch (e) { return; } var st = EQ.st, two = twoCrew(), F = fw(), cas = d.cas || 0, ra = d.ra == null ? 9999 : d.ra, vs = d.vs || 0, gnd = S.onGround;
   var PM = two ? 'OPL' : 'CDB';
   function once(k, lines){ if (st[k]) return; st[k] = 1; say3(lines); }
@@ -134,12 +134,12 @@ function live(){
     if (v1 && cas >= v1) once('v1', [[PM, 'V1.', 'V1.']]);
     if (vr && cas >= vr) once('vr', [[PM, 'Rotate.', 'Rotation.']]);
   }
-  if (F && !gnd && vs > 300 && ra > 30 && ra < 1500) once('pos', [[PM, 'Positive climb.', 'Vario positif.'], ['CDB', 'Gear up.', 'Train rentré.']].concat(two ? [['OPL', 'Gear up.', 'Train rentré.']] : []));
+  if (F && !gnd && S.gear && vs > 300 && ra > 30 && ra < 1500) once('pos', [[PM, 'Positive climb.', 'Vario positif.'], ['CDB', 'Gear up.', 'Train rentré.']].concat(two ? [['OPL', 'Gear up.', 'Train rentré.']] : []));
   var h = S.alt / FT, ta = typeof transAlt === 'function' ? transAlt() : 18000;
   if (!gnd && vs > 300 && h > ta) once('ta', [[PM, 'Transition altitude, standard set.', 'Altitude de transition : calage standard.'], ['CDB', 'Standard set, crosschecked.', 'Standard affiché, contre-vérifié.']]);
   if (!gnd && vs < -300 && h < ta && st.ta) once('tl', [[PM, 'Transition level, QNH ' + qnh() + ' set.', 'Niveau de transition : QNH ' + qnh() + ' affiché.'], ['CDB', 'QNH ' + qnh() + ' set, crosschecked.', 'QNH ' + qnh() + ' affiché, contre-vérifié.']]);
   if (!gnd && st.ta && vs < -200 && ra < 1500 && ra > 1000) once('ldgck', checklist('ldg'));
-  if (!gnd && st.ta && vs < -200 && ra <= 1000 && ra > 500) once('1000', [[PM, 'One thousand.', 'Mille pieds.'], ['CDB', 'Stabilized, continue.', 'Stabilisé, on continue.']]);
+  if (!gnd && st.ta && vs < -200 && ra <= 1000 && ra > 500) once('1000', [[PM, 'One thousand.', 'Mille pieds.'], S.gear && vs > -1100 && Math.abs(d.bank || 0) < 10 ? ['CDB', 'Stabilized, continue.', 'Stabilisé, on continue.'] : ['CDB', 'Not stabilized, go around.', 'Non stabilisé, remise de gaz.']]);
   if (!gnd && st.ta && vs < -200 && ra <= 500 && ra > 220) once('500', [[PM, 'Five hundred.', 'Cinq cents.']]);
   if (!gnd && st.ta && vs < -200 && ra <= 220 && ra > 50) once('mini', [[PM, 'Minimums.', 'Minima.'], ['CDB', 'Landing.', 'On atterrit.']]);
   if (F && gnd && ATC.flown && cas > 40) once('touch', two ? [['OPL', 'Spoilers.', 'Déporteurs sortis.'], ['OPL', 'Reverse green.', 'Inverseurs verts.'], ['OPL', 'Decel.', 'Décélération.']] : [['CDB', 'Braking.', 'Freinage.']]);
@@ -174,9 +174,9 @@ function voice(who, en){
   try { if (!audible() || !window.speechSynthesis) return;
     var u = new SpeechSynthesisUtterance(en.replace(/\bV1\b/g, 'V one').replace(/\bQNH\b/g, 'Q N H')); u.lang = 'en-GB'; u.rate = 1.05; u.pitch = who === 'OPL' ? 1.15 : 0.85;
     var v = speechSynthesis.getVoices().filter(function(x){ return /^en/i.test(x.lang); }); if (v.length > 2) u.voice = v[who === 'OPL' ? 2 : 1];
-    speechSynthesis.speak(u); } catch (e) {}
+    u.__cat = 'pil'; speechSynthesis.speak(u); return u; } catch (e) {}
 }
-function head(title){
+function head(title){ EQ.titre = title;
   box.style.display = 'block';
   box.innerHTML = '<button type="button" aria-label="Fermer" data-eqx>×</button><b>Équipage · ' + title + '</b><small> — ' + (audible() ? 'voix de synthèse' : 'son coupé : sous-titres') + '</small>';
 }
@@ -192,17 +192,20 @@ function place(){
 }
 function fade(){ clearTimeout(EQ.fd); box.style.opacity = '1'; EQ.fd = setTimeout(function(){ if (!busy && !Q.length) { box.style.opacity = '0'; setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 450); } else fade(); }, 8000); }
 setInterval(function(){ if (box.style.display === 'block') place(); }, 500);
-function line(L){ var old = box.querySelectorAll('p'); for (var i = 0; i < old.length - 1; i++) old[i].remove();
+function line(L){ var u = voice(L[0], L[1]), SO = window.__PS_SON__, montrer = function(){ ecrire(L); }; if (u && u.__parle !== undefined && SO && SO.quand && !u.__tour) SO.quand(u, montrer); else montrer(); return u; }   /* le texte apparaît quand la voix le dit */
+function ecrire(L){ var old = box.querySelectorAll('p'); for (var i = 0; i < old.length - 1; i++) old[i].remove(); if (EQ.neuf || box.style.display !== 'block') { EQ.neuf = 0; head(EQ.titre || 'annonces'); }
   place(); fade(); var p = document.createElement('p');
   p.innerHTML = '<span class="w">' + (L[0] === 'CDB' ? (twoCrew() ? 'Commandant (vous)' : 'Pilote (vous)') : 'Copilote') + ' :</span> « ' + L[1] + ' » <small>' + L[2] + '</small>';
-  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); voice(L[0], L[1]); }
+  box.appendChild(p); box.scrollTop = box.scrollHeight; EQ.log.push([L[0], L[1]]); }
 var Q = [], busy = false;
 function hush(){ try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} }
 /* annonce en direct (V1, rotation, minima…) : prioritaire, elle remplace ce qui restait à dire */
 function say3(lines){ if (!lines || !lines.length) return; if (box.style.display !== 'block') head('annonces'); Q = lines.slice(); hush(); busy = false; clearTimeout(EQ.tm); pump(); }
-function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(); line(L); EQ.tm = setTimeout(function(){ busy = false; pump(); }, 900 + L[1].length * 30); }
+function pump(){ if (busy || !Q.length) return; busy = true; var L = Q.shift(), VU = line(L); (function att(d){ EQ.tm = setTimeout(function(){ if (VU && VU.__parle) return att(250); busy = false; pump(); }, d); })(900 + L[1].length * 30); }   /* la voix a fini avant la réplique suivante */
+EQ.finir = function(){ Q = []; };   /* étape changée : la phrase en cours se termine, la suite n'est plus dite */
+window.__PS_EQ_BUSY__ = function(){ return busy || Q.length > 0; };
 /* conversation lancée (panneau Radio ou étape du parcours) : elle remplace ce qui était en cours */
-function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { head(ph.t); Q = []; hush(); busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
+function play(ph, keep){ var L = linesFor(ph); if (!L.length) return; if (!keep) { EQ.titre = ph.t; EQ.neuf = 1; /* le bloc se vide quand la première réplique commence : la phrase en train d'être dite reste écrite */ Q = []; if (window.__PS_SON__ && __PS_SON__.finir) __PS_SON__.finir('pil'); else hush(); /* ne coupe plus la phrase en cours de l'instructeur ou d'un dialogue */ busy = false; clearTimeout(EQ.tm); } Q = Q.concat(L); EQ.playedK = ph.k; pump(); }
 window.__PS_EQ_PLAY__ = function(k){ var ph = P().filter(function(x){ return x.k === k; })[0]; if (ph) play(ph); };
 
 /* déclenchement par l'étape du parcours guidé */
@@ -211,7 +214,7 @@ function curPhases(){ var t = cur(); return P().filter(function(x){ return x.re.
 function curPhase(){ return curPhases()[0] || null; }
 function tick(){
   try {
-    if (!MI || !GD.on || window.__PS_NAR_BUSY__) return; /* la narration (présentation, dossier de vol) parle d'abord */ var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
+    if (!MI || !GD.on || (window.__PS_INTROV__ && __PS_INTROV__.on) || window.__PS_NAR_BUSY__ || (typeof crashed !== 'undefined' && crashed)) return; /* la narration (présentation, dossier de vol) parle d'abord */ var t = cur(), id = (MI.n || '') + '|' + ACK + '|' + t;
     if (t && id !== EQ.last) { EQ.last = id; var first = true;
       // une étape du parcours peut couvrir plusieurs phases (ex. A320 : « Après mise en route, roulage ») : elles s'enchaînent
       curPhases().forEach(function(ph){ var k = (MI.n || '') + '|' + ACK + '|' + ph.k; if (EQ.played[k]) return; EQ.played[k] = 1;
@@ -229,12 +232,14 @@ function shortAtc(t){ t = String(t || '').replace(/^SIMU \d+, /, '').replace(/^F
 var log1 = window.atcLog;
 window.atcLog = function(who, st, en, fr){
   log1.apply(this, arguments);
-  try { if (who !== 'ATC' || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
+  try { if (who !== 'ATC' || window.__PS_TOURC_NOTE__ || !twoCrew() || !en || /I say again|readback incorrect|, roger, report /.test(en)) return;
     var s = shortAtc(en), f = shortAtc(fr || '');
-    var L = ATC.co
+    /* 26/12/2026 : un accusé de réception ou une information du contrôle n'est pas une instruction : le commandant ne le « dit » pas */
+    var info = /(^|\s)reçu\.|^Information/i.test(s);
+    var L = info ? [['OPL', s, 'Le contrôle répond : ' + (f || s)]] : ATC.co
       ? [['OPL', 'Captain, ' + s + ' Confirm?', 'Commandant, ' + (f || s) + ' Vous confirmez ?'], ['CDB', 'Confirmed, read it back.', 'Confirmé, collationnez.']]
       : [['CDB', s, (f || s) + ' (annoncé au copilote)'], ['OPL', 'Checked.', 'Vérifié.']];
-    if (box.style.display !== 'block') head('radio');
+    if (box.style.display !== 'block' || (!busy && !Q.length)) head('radio');
     Q = Q.concat(L); pump();
   } catch (e) {}
 };
@@ -265,7 +270,7 @@ function gpsTick(){
   try {
     var F = window.FPLN; if (!F || !F.pts || !MI || A.kind !== 'fw') return;
     if (GPS.f !== F) { GPS.f = F; if (!F.dense && F.pts.length >= 2) densify(F); GPS.last = F.i; return; }
-    if (F.i === GPS.last) return; var passed = F.pts[F.i - 1], next = F.pts[F.i], after = F.pts[F.i + 1]; GPS.last = F.i;
+    if (F.i === GPS.last) return; var saut = Math.abs(F.i - GPS.last) > 1, passed = F.pts[F.i - 1], next = F.pts[F.i], after = F.pts[F.i + 1]; GPS.last = F.i; if (saut) return;   /* saut d'étape : pas de compte rendu d'un point que l'on n'a pas survolé */
     if (S.onGround || !passed || !next || F.i < 2) return;
     var fl = Math.round(S.alt / FT / 100), lvl = S.alt / FT > 18000 ? 'flight level ' + fl : Math.round(S.alt / FT / 100) * 100 + ' feet', lvlFr = S.alt / FT > 18000 ? 'niveau ' + fl : Math.round(S.alt / FT / 100) * 100 + ' ft';
     var gs = Math.max(S.V, 60), etaN = simMs + gcKm(S.lat, S.lon, next[0], next[1]) * 1000 / gs * 1000, cs = typeof CSN === 'function' ? CSN() : 'SIMU',
@@ -278,7 +283,7 @@ function gpsTick(){
     if (!S0) return;
     var rep = cs + ', position ' + nm(passed) + ' at ' + hhmm(simMs) + ', ' + lvl + ', estimating ' + nm(next) + ' ' + hhmm(etaN) + (after ? ', next ' + nm(after) : '') + '.',
         repFr = 'Position ' + nm(passed) + ' à ' + hhmm(simMs) + ' Z, ' + lvlFr + ', estimée ' + nm(next) + ' à ' + hhmm(etaN) + ' Z' + (after ? ', ensuite ' + nm(after) : '') + '.';
-    setTimeout(function(){ try {
+    setTimeout(function(){ try { if (ATC.curSt && ATC.curSt !== st) return;   /* l'organisme a changé entre-temps (« Marseille Control » entendu près de La Réunion) */
       if (S0.dl) { atcLog('PIL', st, 'ADS-C position report ' + nm(passed) + ' ' + hhmm(simMs) + ' ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl) + ' / ' + nm(next) + ' ' + hhmm(etaN), 'Compte rendu ADS-C envoyé automatiquement par liaison de données. ' + repFr);
         setTimeout(function(){ atcLog('CPDLC', st, 'ROGER. MAINTAIN ' + (S.alt / FT > 18000 ? 'FL' + fl : lvl).toUpperCase() + '.', 'Reçu. Maintenez le ' + lvlFr + '.'); }, 2500); }
       else { atcLog('PIL', st, S0.n + ', ' + rep, repFr); if (typeof speak === 'function' && ATC.voice !== false) try { speak(rep); } catch (e) {}

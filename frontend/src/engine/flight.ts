@@ -138,7 +138,9 @@ function fwCore(c: FlightContext<FixedWing>, dt: number): void {
   st.stall = !st.onGround && CL > CLmax;
   if (st.stall) CL = CLmax * 0.72;
   // hélice (moteur à pistons) : traction maximale au point fixe, décroissante avec la vitesse [ESTIMÉ]
-  const Mm = st.mass || a.m, L = q * a.S * CL, Dg = q * a.S * (CD0 + a.k * CL * CL),
+  // OBS-12 (20/12/2026) : traînée de décrochage, plaque plane 2·sin²α [ESTIMÉ, théorie de la plaque plane] ;
+  // avant, la traînée restait celle du vol normal : l'avion décroché perdait trop peu d'énergie et oscillait pendant des minutes
+  const Mm = st.mass || a.m, L = q * a.S * CL, Dg = q * a.S * (CD0 + a.k * CL * CL + (st.stall ? 2 * Math.sin(alpha) * Math.sin(alpha) : 0)),
     nEng = a.single ? (st.eng[0] ? 1 : 0) : st.eng.filter(Boolean).length / 2,
     T = a.prop
       ? nEng * a.Tmax * (0.05 + 0.95 * st.thr) * (st.pk ?? 1) * sig * Math.max(0.25, 1 - V / a.prop)
@@ -162,6 +164,8 @@ function fwCore(c: FlightContext<FixedWing>, dt: number): void {
     st.th = clamp(st.th, 0, 14 * D2R); st.ph = 0; st.gam = 0; st.alt = elev;
     if (L > W * 1.02 && st.th > 2 * D2R) { st.onGround = false; st.gam = 0.01; AP.gamHold = 0.05; st.V = V; }
   } else {
+    // OBS-12 : pilote automatique et automanette désengagés en décrochage [SIMULÉ]
+    if (st.stall && (AP.on || AP.ath)) { AP.on = false; AP.ath = false; env.flash('AP OFF — DÉCROCHAGE', 'red'); }
     const Vc = Math.max(V, 25);
     st.V += ((T - Dg) / Mm - G0 * Math.sin(st.gam)) * dt; st.V = Math.max(st.V, 5);
     st.gam += ((L * Math.cos(st.ph) - W * Math.cos(st.gam)) / (Mm * Vc)) * dt;

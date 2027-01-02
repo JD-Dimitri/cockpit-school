@@ -1,9 +1,10 @@
 /**
  * Parcours (F40) : choisir un parcours → choisir l'appareil (fiches avec vignette) → fiche de présentation de l'appareil
- * → « Valider le parcours avec cet appareil » → « Parcours commencé » → simulateur, avec la même suite qu'aujourd'hui.
+ * → « Valider le parcours avec cet appareil » → « Vol commencé » → simulateur, avec la même suite qu'aujourd'hui.
  * #/parcours · #/parcours/<parcours> · #/parcours/<parcours>/<appareil>
  */
 import { useEffect, useState } from 'react';
+import { Missions } from './Missions';
 import { useData, type Aircraft, type Mission, type Airport } from '../data';
 import { gcKm, takeoffBench, type FixedWing } from '../engine';
 import { AIRCRAFT_CREDITS, AIRCRAFT_IMAGES, IMAGE_CREDIT, imageCredit } from '../aircraftImages';
@@ -29,7 +30,7 @@ export function Parcours({ mi, ac: acKey }: { mi?: string; ac?: string }) {
   if (!missions || !aircraft) return <p className="page">Chargement…</p>;
   const list = parcoursList(missions, aircraft);
   const p = mi ? list.find((x) => x.key === mi) : undefined;
-  if (mi && !p) return <section className="page"><h1>Parcours introuvable</h1><p><a href="#/parcours">← Tous les parcours</a></p></section>;
+  if (mi && !p) return <section className="page"><h1>Vol introuvable</h1><p><a href="#/parcours">← Tous les vols</a></p></section>;
   if (p && acKey && p.aircraft.includes(acKey)) return <Sheet p={p} k={acKey} ac={aircraft[acKey]} apts={apts} />;
   if (p) return <Choose p={p} aircraft={aircraft} apts={apts} />;
   return <All list={list} aircraft={aircraft} />;
@@ -38,21 +39,21 @@ export function Parcours({ mi, ac: acKey }: { mi?: string; ac?: string }) {
 /** Liste des parcours, chacun avec les vignettes de ses appareils. */
 function All({ list, aircraft }: { list: P[]; aircraft: Record<string, Aircraft> }) {
   const groups: [string, P[]][] = [
-    ['Parcours pilote complets', list.filter((x) => x.tag === 'Parcours pilote complet')],
+    ['Vols complets, étape par étape', list.filter((x) => x.tag === 'Parcours pilote complet')],
     ['Scénarios', list.filter((x) => x.tag === 'Scénario')],
     ['Vols libres', list.filter((x) => x.tag === 'Vol libre')],
   ];
   return (
     <section className="page parcours">
-      <h1>Parcours</h1>
-      <p className="lead">Choisissez un parcours, puis l'appareil : sa fiche vous le présente avant de commencer.</p>
+      <h1>Vols et missions</h1>
+      <p className="lead">Choisis un vol, puis l'appareil : sa fiche te le présente avant de commencer.</p>
       {groups.map(([title, l]) => l.length > 0 && (
         <div key={title}>
           <h2>{title}</h2>
           <div className="grid">
             {l.map((x) => (
               <a key={x.key} className="card pcard" href={'#/parcours/' + x.key}>
-                <small>{x.tag}</small>
+                <small>{x.tag === 'Parcours pilote complet' ? 'Vol complet' : x.tag}</small>
                 <b>{x.mission.n}</b>
                 <span>{x.mission.d}</span>
                 <span className="logos" aria-label={'Appareils : ' + x.aircraft.map((k) => short(aircraft[k].name)).join(', ')}>
@@ -63,6 +64,7 @@ function All({ list, aircraft }: { list: P[]; aircraft: Record<string, Aircraft>
           </div>
         </div>
       ))}
+      <Missions />
       <p className="note">Vignettes : {IMAGE_CREDIT.toLowerCase()}.</p>
     </section>
   );
@@ -78,12 +80,12 @@ function Route({ m, apts }: { m: Mission; apts?: Record<string, Airport> | null 
 function Choose({ p, aircraft, apts }: { p: P; aircraft: Record<string, Aircraft>; apts?: Record<string, Airport> | null }) {
   return (
     <section className="page parcours">
-      <p className="crumb"><a href="#/parcours">← Tous les parcours</a></p>
-      <small className="tag">{p.tag}</small>
+      <p className="crumb"><a href="#/parcours">← Tous les vols</a></p>
+      <small className="tag">{p.tag === 'Parcours pilote complet' ? 'Vol complet' : p.tag}</small>
       <h1>{p.mission.n}</h1>
       <p className="lead">{p.mission.d}</p>
       <Route m={p.mission} apts={apts} />
-      <h2>{p.aircraft.length > 1 ? 'Choisissez l\'appareil' : 'Appareil de ce parcours'}</h2>
+      <h2>{p.aircraft.length > 1 ? 'Choisissez l\'appareil' : 'Appareil de ce vol'}</h2>
       <div className="acgrid">
         {p.aircraft.map((k) => (
           <a key={k} className="card accard" href={`#/parcours/${p.key}/${k}`} data-ac={k}>
@@ -133,7 +135,7 @@ function Sheet({ p, k, ac, apts }: { p: P; k: string; ac: Aircraft; apts?: Recor
     return (
       <section className="page parcours started" role="status" aria-live="polite">
         <Logo k={k} ac={ac} size="lg" />
-        <h1>Parcours commencé</h1>
+        <h1>Vol commencé</h1>
         <p className="lead"><b>{p.mission.n}</b><br />avec le <b>{ac.name}</b>{p.full ? ` · mode ${MODES.find((x) => x[0] === mode)![1].toLowerCase()}` : ''}</p>
         <p>Ouverture du simulateur…</p>
         <a className="btn" href={'#/simulateur/' + action}>Aller au simulateur ▸</a>
@@ -141,7 +143,7 @@ function Sheet({ p, k, ac, apts }: { p: P; k: string; ac: Aircraft; apts?: Recor
     );
   return (
     <section className="page parcours">
-      <p className="crumb"><a href="#/parcours">← Tous les parcours</a> · <a href={'#/parcours/' + p.key}>{p.aircraft.length > 1 ? 'Changer d\'appareil' : 'Retour au parcours'}</a></p>
+      <p className="crumb"><a href="#/parcours">← Tous les vols</a> · <a href={'#/parcours/' + p.key}>{p.aircraft.length > 1 ? 'Changer d\'appareil' : 'Retour au vol'}</a></p>
       <small className="tag">{p.mission.n.startsWith(p.tag) ? p.mission.n : `${p.tag} · ${p.mission.n}`}</small>
       <div className="sheet">
         <figure>
@@ -156,7 +158,7 @@ function Sheet({ p, k, ac, apts }: { p: P; k: string; ac: Aircraft; apts?: Recor
             <p className="note">Décollage calculé par le modèle de vol (niveau de la mer, sans vent, masse de référence) : 35 ft passés à{' '}
               {num(tko.screen.d, 'm')} [CALCULÉ], pas une performance constructeur.</p>
           )}
-          <h2>Ce parcours avec cet appareil</h2>
+          <h2>Ce vol avec cet appareil</h2>
           <p>{p.mission.d}</p>
           <Route m={p.mission} apts={apts} />
           {p.full && (
@@ -170,8 +172,8 @@ function Sheet({ p, k, ac, apts }: { p: P; k: string; ac: Aircraft; apts?: Recor
               ))}
             </fieldset>
           )}
-          <button type="button" className="btn validate" onClick={() => setStarted(true)}>✔ Valider le parcours avec cet appareil</button>
-          <p className="note">Vous retrouverez ensuite le dossier de vol puis le parcours, comme aujourd'hui. Données de l'appareil : réglages du simulateur, pas des données constructeur certifiées.</p>
+          <button type="button" className="btn validate" onClick={() => setStarted(true)}>✔ Valider le vol avec cet appareil</button>
+          <p className="note">Vous retrouverez ensuite le dossier de vol puis le vol, comme aujourd'hui. Données de l'appareil : réglages du simulateur, pas des données constructeur certifiées.</p>
         </div>
       </div>
     </section>

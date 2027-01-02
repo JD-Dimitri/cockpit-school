@@ -1,0 +1,245 @@
+# m5-algo | Écrire un programme juste : invariants, récursivité, tris, nombres en machine
+Un programme qui marche une fois n'est pas un programme juste. En 1996, la fusée Ariane 501 s'est détruite après 37 secondes environ : un nombre trop grand ne tenait pas sur 16 bits. Tous les programmes de ce chapitre ont été exécutés avant d'être publiés.
+## Spécifier, tester, prouver
+On écrit d'abord ce que la fonction **attend** et ce qu'elle **rend**. On teste les cas ordinaires **et** les bords : liste vide, un seul élément, valeurs égales.
+! Terminaison et correction :: **Variant** : un entier positif qui diminue strictement à chaque tour ; il prouve que la boucle s'arrête. ¶ **Invariant** : une phrase vraie avant la boucle et conservée à chaque tour ; à la fin, elle prouve le résultat.
+```python
+def recherche(L, x):
+    """Indice de x dans la liste triée L, ou None."""
+    g, d = 0, len(L) - 1          # invariant : si x est dans L, il est entre g et d
+    while g <= d:                 # variant : d - g + 1
+        m = (g + d) // 2
+        if L[m] == x:
+            return m
+        if L[m] < x:
+            g = m + 1
+        else:
+            d = m - 1
+    return None
+
+assert recherche([2, 5, 8, 13, 21], 13) == 3
+assert recherche([], 4) is None
+```
+À chaque tour, l'intervalle est divisé par 2 : il faut environ log_2 n tours. Pour un million d'éléments : 20.
+## Complexité
+| Coût | Exemple | n = 10^6 (à 10^8 opérations par seconde)
+| O(log n) | recherche dichotomique | instantané
+| O(n) | parcours | 0,01 s
+| O(n log n) | bon tri | 0,2 s
+| O(n^2) | tri naïf | près de 3 heures
+| O(2^n) | essayer toutes les parties | impossible dès n = 60
+%chk abs(1e12/1e8/3600-2.78)<.01 and abs(1e6*log2(1e6)/1e8-.2)<.01
+## Récursivité
+Une fonction qui s'appelle elle-même. Il faut un **cas de base**, et des appels sur un problème **plus petit**.
+```python
+def tri_fusion(L):
+    """Liste triée, en O(n log n)."""
+    if len(L) <= 1:               # cas de base
+        return L[:]
+    m = len(L) // 2
+    a, b = tri_fusion(L[:m]), tri_fusion(L[m:])
+    R, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            R.append(a[i]); i += 1
+        else:
+            R.append(b[j]); j += 1
+    return R + a[i:] + b[j:]
+
+assert tri_fusion([5, 2, 9, 2, 7]) == [2, 2, 5, 7, 9]
+```
+Coût : C(n) = 2C(n/2) + n. Il y a log_2 n étages, chacun coûte n : O(n log n). C'est la stratégie **diviser pour régner**.
+## Les nombres dans la machine
+**Entiers** sur N bits, en complément à deux : de −2^{N−1} à 2^{N−1} − 1. Sur 16 bits : de −32 768 à 32 767. Python n'a pas cette limite, mais les calculateurs de bord, si.
+! Flottants :: Un nombre réel est stocké comme ± m × 2^e, avec 53 bits de précision en double : environ **16 chiffres**. ¶ 0,1 ne s'écrit pas exactement en binaire : `0.1 + 0.2 == 0.3` est **faux**. ¶ On compare avec une tolérance : `abs(a - b) < 1e-9`.
+```python
+assert 0.1 + 0.2 != 0.3
+assert abs(0.1 + 0.2 - 0.3) < 1e-9
+assert 2 ** 15 - 1 == 32767
+```
+> le compteur qui déborde :: En 2015, on a découvert qu'un calculateur électrique du Boeing 787 laissé sous tension 248 jours pouvait se couper : un compteur au centième de seconde dépassait 2^{31}. La consigne immédiate a été de le redémarrer régulièrement, puis le logiciel a été corrigé.
+%chk abs(2**31/100/86400-248.55)<.01
+@1 Combien de tours au maximum fait la recherche dichotomique dans 1 000 éléments ? => 2^{10} = 1 024 > 1 000 : **10** tours.
+@2 Écris une fonction qui rend le minimum d'une liste non vide, avec son invariant. => `m = L[0]`, puis pour chaque x de L : si x < m, m = x. Invariant : **m est le plus petit des éléments déjà lus**. À la fin, tous sont lus. Coût O(n).
+@3 Pourquoi `fib(n) = fib(n-1) + fib(n-2)` écrit tel quel est-il très lent ? => Les mêmes valeurs sont recalculées sans cesse : le nombre d'appels double presque à chaque étape, en O(1,618^n). On garde les deux dernières valeurs dans une boucle : **O(n)**.
+@4 Un compteur de millisecondes est stocké sur 32 bits non signés. Au bout de combien de temps revient-il à zéro ? => 2^{32} ms = 4 294 967 s ≈ **49,7 jours**.
+%chk abs(2**32/1000/86400-49.71)<.01
+@5 Prouve que l'algorithme d'Euclide `while b: a, b = b, a % b` s'arrête et rend le PGCD. => Variant : b est un entier positif, et a % b < b : il diminue strictement, donc la boucle **s'arrête**. Invariant : PGCD(a, b) = PGCD(b, a mod b), car a = bq + r. À la fin b = 0 et PGCD(a, 0) = a.
+? Un invariant de boucle sert à prouver : | la correction | la vitesse | la beauté du code | la taille mémoire | Le variant prouve l'arrêt.
+? Le tri fusion coûte : | O(n log n) | O(n^2) | O(n) | O(2^n) | log n étages de coût n.
+? Une fonction récursive a besoin : | d'un cas de base | d'une boucle | d'un fichier | de deux variables | Sinon elle ne s'arrête pas.
+? En Python, 0.1 + 0.2 == 0.3 est : | faux | vrai | une erreur | aléatoire | Arrondi binaire.
+? Le plus grand entier signé sur 16 bits est : | 32 767 | 65 536 | 16 000 | 255 | 2^15 − 1.
+? La dichotomie exige une liste : | triée | courte | de nombres entiers | sans doublon | On élimine une moitié grâce à l'ordre.
+%src info
+
+# m5-graphes | Graphes et plus courts chemins : trouver une route
+Des aéroports reliés par des voies aériennes : c'est un graphe. Trouver la route la moins chère est une question d'algorithme, pas d'intuition.
+## Vocabulaire
+Des **sommets**, des **arêtes** (ou des **arcs** s'il y a un sens), éventuellement un **poids**. Degré : nombre de voisins. Chemin, cycle, graphe connexe.
+Deux représentations : **matrice d'adjacence** (n^2 cases, test immédiat) ou **listes d'adjacence** (juste ce qui existe). Un réseau aérien est creux : on prend les listes, dans un dictionnaire.
+## Parcours en largeur, parcours en profondeur
+! File ou pile :: **Largeur** : une **file** (premier entré, premier sorti). On visite les voisins, puis les voisins des voisins : cela donne le plus petit **nombre d'étapes**. ¶ **Profondeur** : une **pile** ou la récursivité. On va au bout, puis on revient : cela détecte les cycles et les composantes. ¶ Coût : O(sommets + arêtes).
+```python
+from collections import deque
+
+G = {'RUN': ['MRU', 'NBO', 'ORY'], 'MRU': ['RUN', 'CDG'], 'NBO': ['RUN', 'CDG'],
+     'ORY': ['RUN', 'JFK'], 'CDG': ['MRU', 'NBO', 'JFK'], 'JFK': ['ORY', 'CDG']}
+
+def moins_d_escales(G, a, b):
+    file, venu = deque([a]), {a: None}
+    while file:
+        s = file.popleft()
+        if s == b:
+            R = [b]
+            while venu[R[-1]] is not None:
+                R.append(venu[R[-1]])
+            return R[::-1]
+        for v in G[s]:
+            if v not in venu:
+                venu[v] = s
+                file.append(v)
+
+assert moins_d_escales(G, 'RUN', 'JFK') == ['RUN', 'ORY', 'JFK']
+```
+## Dijkstra : le moins cher
+Quand les arêtes ont des poids **positifs**, on visite toujours le sommet non traité le plus proche du départ. Une fois traité, sa distance est définitive.
+```python
+import heapq
+
+def dijkstra(G, a):
+    """Distance minimale de a à chaque sommet. G[s] = [(voisin, poids), ...]"""
+    dist, tas = {a: 0}, [(0, a)]
+    while tas:
+        d, s = heapq.heappop(tas)
+        if d > dist[s]:
+            continue
+        for v, p in G[s]:
+            if d + p < dist.get(v, float('inf')):
+                dist[v] = d + p
+                heapq.heappush(tas, (d + p, v))
+    return dist
+
+H = {'A': [('B', 4), ('C', 1)], 'B': [('D', 1)], 'C': [('B', 2), ('D', 5)], 'D': []}
+assert dijkstra(H, 'A') == {'A': 0, 'C': 1, 'B': 3, 'D': 4}
+```
+Avec un tas : O((n + m) log n). Avec un poids **négatif**, Dijkstra se trompe.
+## A* : regarder vers le but
+On ajoute à la distance parcourue une **estimation** de ce qui reste, par exemple la distance à vol d'oiseau. Si l'estimation ne dépasse jamais la réalité (heuristique **admissible**), A* trouve le meilleur chemin en visitant moins de sommets.
+> le plan de vol :: Le logiciel d'une compagnie cherche la route de coût minimal dans un graphe de points de report. Le poids d'une arête n'est pas la distance : c'est le carburant et le temps, **selon le vent du jour**, plus les redevances. La route la plus courte n'est donc pas toujours la moins chère.
+@1 Combien d'arêtes au plus a un graphe non orienté simple de 10 sommets ? => C(10, 2) = **45**.
+@2 Dans le graphe H, quel est le chemin le plus court de A à D ? => A → C → B → D : 1 + 2 + 1 = **4**. Le chemin direct par B coûte 5, celui par C coûte 6.
+@3 Pourquoi Dijkstra échoue-t-il avec un poids négatif ? Donne un exemple. => A→B : 2 ; A→C : 5 ; C→B : −4. Dijkstra fixe B à 2, alors que A→C→B coûte **1**. Il a déclaré B définitif trop tôt.
+@4 La distance à vol d'oiseau est-elle admissible si le poids est un temps de vol ? => Il faut la diviser par la **plus grande vitesse sol possible**, vent arrière maximal compris. Sinon l'estimation peut dépasser la réalité et A* peut rater le meilleur chemin.
+@5 Écris en mots un algorithme qui dit si tous les aéroports d'un réseau sont reliés. => On lance un parcours depuis un sommet quelconque, on compte les sommets visités, et on compare au nombre total. Coût **O(n + m)**.
+? Le parcours en largeur utilise : | une file | une pile | un tri | une matrice inverse | Premier entré, premier sorti.
+? Dijkstra demande des poids : | positifs | entiers | égaux | négatifs | Sinon une distance fixée peut être fausse.
+? Un réseau creux se représente mieux par : | des listes d'adjacence | une matrice | une image | une fonction | Mémoire proportionnelle aux arêtes.
+? A* est plus rapide que Dijkstra grâce à : | une estimation du reste | un processeur plus rapide | des poids négatifs | un tri préalable | Heuristique.
+? Le plus petit nombre d'escales se trouve avec : | un parcours en largeur | un tri | une dichotomie | une dérivée | Toutes les arêtes comptent pour 1.
+? La route au moindre carburant dépend surtout : | du vent | de la couleur de l'avion | du nombre de sommets | du langage | Les poids changent chaque jour.
+%src info
+
+# m5-bdd | Bases de données et langage SQL
+Une compagnie a des milliers de vols, d'avions, d'équipages. Un tableur se contredit vite. Une base de données garde **une seule fois** chaque information.
+## Tables, clés, relations
+Une **table** a des colonnes (attributs) et des lignes (enregistrements). La **clé primaire** identifie chaque ligne sans ambiguïté. La **clé étrangère** renvoie à la clé d'une autre table.
+| Table | Colonnes
+| avion | **id**, type, sieges
+| vol | **id**, dep, arr, minutes, id_avion (clé étrangère)
+! Cardinalités :: **1–n** : un avion fait plusieurs vols ; on met la clé étrangère du côté n. ¶ **n–n** : un pilote connaît plusieurs types, un type est connu de plusieurs pilotes ; on crée une **table d'association**.
+## Interroger
+```sql
+SELECT dep, arr, minutes
+FROM vol
+WHERE minutes > 300
+ORDER BY minutes DESC;
+```
+- SELECT choisit les colonnes (**projection**), WHERE les lignes (**sélection**).
+- JOIN … ON assemble deux tables par une clé.
+- GROUP BY regroupe ; COUNT, SUM, AVG, MIN, MAX résument.
+- HAVING filtre **les groupes**, WHERE filtre **les lignes** avant de regrouper.
+- UNION, INTERSECT, EXCEPT combinent deux résultats.
+Ce programme construit la base et vérifie les requêtes :
+```python
+import sqlite3
+B = sqlite3.connect(':memory:')
+B.executescript('''
+CREATE TABLE avion (id INTEGER PRIMARY KEY, type TEXT, sieges INTEGER);
+CREATE TABLE vol (id INTEGER PRIMARY KEY, dep TEXT, arr TEXT, minutes INTEGER, id_avion INTEGER REFERENCES avion(id));
+INSERT INTO avion VALUES (1, 'A350', 324), (2, 'A320', 180), (3, 'B777', 368);
+INSERT INTO vol VALUES (1,'RUN','ORY',670,1), (2,'ORY','RUN',650,1), (3,'ORY','NCE',85,2), (4,'CDG','JFK',510,3);
+''')
+r = B.execute('''SELECT type, COUNT(*), SUM(minutes) FROM vol JOIN avion ON vol.id_avion = avion.id
+                 GROUP BY type HAVING COUNT(*) >= 2''').fetchall()
+assert r == [('A350', 2, 1320)]
+r = B.execute('''SELECT type FROM avion WHERE sieges > (SELECT AVG(sieges) FROM avion) ORDER BY type''').fetchall()
+assert r == [('A350',), ('B777',)]
+```
+## Pièges
+Une jointure **sans** condition ON produit toutes les paires : 1 000 vols × 200 avions = 200 000 lignes. Une valeur absente est NULL ; on la teste avec IS NULL, pas avec = NULL.
+> ne jamais coller du texte dans une requête :: Si un programme fabrique sa requête en collant ce que tape l'utilisateur, quelqu'un peut y glisser du SQL et lire ou effacer la base : c'est l'**injection**. On passe toujours les valeurs en **paramètres** : `execute("… WHERE id = ?", (x,))`. C'est ce que fait ce projet.
+@1 Écris la requête qui donne le nombre de vols au départ d'ORY. => `SELECT COUNT(*) FROM vol WHERE dep = 'ORY';` Résultat : 2.
+@2 Donne la durée moyenne des vols par aéroport de départ. => `SELECT dep, AVG(minutes) FROM vol GROUP BY dep;`
+@3 Liste les types d'avions qui n'ont fait aucun vol. => `SELECT type FROM avion WHERE id NOT IN (SELECT id_avion FROM vol);` On peut aussi écrire un LEFT JOIN avec `vol.id IS NULL`, plus sûr s'il existe des vols sans avion.
+@4 Comment représenter les qualifications des pilotes, un pilote pouvant avoir plusieurs types ? => Trois tables : pilote(id, nom), type(id, nom) et **qualification(id_pilote, id_type, date_fin)**. La clé primaire de la dernière est le couple (id_pilote, id_type).
+@5 Trouve les couples d'aéroports reliés dans les deux sens. => Auto-jointure : `SELECT a.dep, a.arr FROM vol a JOIN vol b ON a.dep = b.arr AND a.arr = b.dep WHERE a.dep < a.arr;` Le dernier test évite d'afficher chaque couple deux fois. Résultat : ORY–RUN.
+? La clé primaire sert à : | identifier chaque ligne | chiffrer la table | trier par date | colorer les cases | Elle est unique et non nulle.
+? Pour filtrer des groupes, on utilise : | HAVING | WHERE | ORDER BY | SELECT | WHERE agit avant le regroupement.
+? Une relation n–n demande : | une table d'association | une seule table | un index | un fichier texte | Avec deux clés étrangères.
+? JOIN sert à : | assembler deux tables par une clé | effacer une table | trier | compter | Condition après ON.
+? Pour éviter l'injection SQL : | on passe des paramètres | on écrit en majuscules | on utilise un tableur | on supprime les clés | Les valeurs ne sont jamais interprétées comme du code.
+? COUNT(*) renvoie : | un nombre de lignes | une somme | une moyenne | une colonne | Fonction d'agrégation.
+%src info
+
+# m5-dyna | Dictionnaires, programmation dynamique, jeux et apprentissage
+Certains problèmes se répètent à l'intérieur d'eux-mêmes. Il suffit de ne pas refaire deux fois le même calcul. D'autres n'ont pas de formule : on apprend à partir d'exemples.
+## Dictionnaires et hachage
+Un dictionnaire associe une **clé** à une valeur. Une **fonction de hachage** transforme la clé en numéro de case : l'accès est en temps constant, en moyenne, quelle que soit la taille. Les clés doivent être non modifiables : nombre, texte, n-uplet.
+## Programmation dynamique
+! Quand l'utiliser :: 1. **Sous-structure optimale** : la meilleure solution contient les meilleures solutions de problèmes plus petits. 2. **Chevauchement** : les mêmes sous-problèmes reviennent. ¶ On écrit une relation de récurrence, puis on garde les résultats : de haut en bas (**mémoïsation**) ou de bas en haut (**tableau**).
+Exemple : le sac à dos. Une soute peut encore prendre 10 unités de masse. Quels colis choisir pour la plus grande recette ?
+```python
+def soute(colis, capacite):
+    """colis : liste de (masse, recette). Meilleure recette possible."""
+    R = [0] * (capacite + 1)      # R[c] : meilleure recette avec la capacité c
+    for m, r in colis:
+        for c in range(capacite, m - 1, -1):   # à l'envers : chaque colis sert une seule fois
+            R[c] = max(R[c], R[c - m] + r)
+    return R[capacite]
+
+assert soute([(5, 60), (4, 40), (6, 70), (3, 50)], 10) == 120
+```
+Coût : nombre de colis × capacité, au lieu de 2^n essais. Autres classiques : plus longue sous-suite commune, distance entre deux mots, chemins de Floyd-Warshall.
+Un algorithme **glouton** prend à chaque étape ce qui semble le meilleur. C'est rapide, mais pas toujours optimal : ici, prendre d'abord le meilleur rapport recette/masse donne 50 + 60 = 110, et non 120.
+## Jeux à deux joueurs
+On représente les positions par un graphe. **Attracteur** : les positions d'où un joueur peut forcer la victoire. On part des positions gagnantes et on remonte.
+**Min-max** : je maximise mon gain, en supposant que l'adversaire le minimise. L'arbre est trop grand pour les échecs : on s'arrête à une profondeur donnée et on note la position avec une **heuristique**.
+## Apprendre à partir d'exemples
+! Deux méthodes du programme :: **k plus proches voisins** (supervisé) : pour classer un nouveau point, on regarde les k exemples connus les plus proches et on vote. ¶ **k-moyennes** (non supervisé) : on place k centres, on rattache chaque point au plus proche, on déplace chaque centre à la moyenne de son groupe, on recommence.
+```python
+def plus_proches(exemples, x, k):
+    """exemples : liste de ((a, b), classe). Vote des k plus proches de x."""
+    d = lambda p: (p[0] - x[0]) ** 2 + (p[1] - x[1]) ** 2
+    votes = [c for p, c in sorted(exemples, key=lambda e: d(e[0]))[:k]]
+    return max(set(votes), key=votes.count)
+
+E = [((1, 1), 'normal'), ((2, 1), 'normal'), ((1, 2), 'normal'), ((8, 9), 'panne'), ((9, 8), 'panne')]
+assert plus_proches(E, (2, 2), 3) == 'normal'
+```
+On juge le résultat sur des exemples **jamais vus** pendant l'apprentissage. La **matrice de confusion** compte les erreurs de chaque sorte : manquer une panne et donner une fausse alerte ne coûtent pas la même chose.
+> la maintenance prédictive :: Les moteurs envoient en vol températures, vibrations et pressions. On compare ces mesures à celles de milliers de vols pour repérer une dérive avant la panne. L'algorithme propose, le mécanicien vérifie. Une donnée jamais rencontrée peut tromper le modèle : il ne sait pas dire « je ne sais pas » si on ne le lui a pas appris.
+@1 Pourquoi une liste ne peut-elle pas être une clé de dictionnaire ? => Elle est **modifiable** : si elle changeait, sa valeur de hachage changerait, et on ne la retrouverait plus. On utilise un n-uplet.
+@2 Donne le nombre minimal de pièces pour rendre 6 avec des pièces de 1, 3 et 4. Que fait le glouton ? => Optimal : 3 + 3, soit **2** pièces. Le glouton prend 4 + 1 + 1 : **3** pièces.
+@3 Écris la relation de récurrence du nombre minimal de pièces N(s). => N(0) = 0 et **N(s) = 1 + min N(s − p)** sur les pièces p ≤ s. On remplit un tableau de 0 à s : coût s × nombre de pièces.
+@4 Un détecteur de panne : sur 1 000 vols, 10 pannes réelles ; il en trouve 9 et donne 50 fausses alertes. Donne la sensibilité et la part d'alertes justifiées. => Sensibilité : 9/10 = **90 %**. Alertes justifiées : 9/59 ≈ **15 %**. « 95 % de bonnes réponses » cacherait ce défaut.
+%chk abs(9/59-.1525)<.001 and abs((1000-51)/1000-.949)<1e-9
+@5 Jeu de Nim : 21 allumettes, chacun en retire 1, 2 ou 3, celui qui prend la dernière gagne. Qui gagne, et comment ? => Positions perdantes pour celui qui doit jouer : les multiples de **4**. De 21, le premier joueur retire 1 (reste 20), puis complète à 4 chaque coup de l'adversaire. **Le premier gagne**.
+%chk 21%4==1
+? La programmation dynamique évite : | de recalculer les mêmes sous-problèmes | d'utiliser la mémoire | les boucles | les fonctions | On garde les résultats.
+? L'accès à un dictionnaire coûte en moyenne : | un temps constant | O(n) | O(n^2) | O(log n) toujours | Table de hachage.
+? Un algorithme glouton est : | rapide mais pas toujours optimal | toujours optimal | toujours faux | exponentiel | Il ne revient pas sur ses choix.
+? Les k plus proches voisins sont une méthode : | supervisée | non supervisée | de tri | de chiffrement | On connaît la classe des exemples.
+? On évalue un modèle sur : | des données jamais vues | ses données d'apprentissage | une seule donnée | rien | Sinon on mesure sa mémoire.
+? Min-max suppose que l'adversaire : | joue au mieux pour lui | joue au hasard | abandonne | coopère | Il minimise mon gain.
+%src info

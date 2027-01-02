@@ -1,0 +1,22 @@
+r.01|Très faible|Very light|Sehr schwach|Molto debole|Muy débil|ごく弱い|ضعيف جدًا
+r.02|Faible|Light|Schwach|Debole|Débil|弱い|ضعيف
+r.03|Modérée|Moderate|Mäßig|Moderata|Moderada|並|معتدل
+r.04|Soutenue|Steady|Anhaltend|Sostenuta|Sostenida|やや強い|متواصل
+r.05|Forte|Heavy|Stark|Forte|Fuerte|強い|قوي
+r.06|Très forte|Very heavy|Sehr stark|Molto forte|Muy fuerte|非常に強い|قوي جدًا
+r.07|Extrême|Extreme|Extrem|Estrema|Extrema|猛烈|شديد للغاية
+r.08|Radar et couches météo|Radar and weather layers|Radar und Wetterebenen|Radar e strati meteo|Radar y capas meteorológicas|レーダーと気象レイヤー|الرادار وطبقات الطقس
+r.09|Radar de précipitations|Precipitation radar|Niederschlagsradar|Radar delle precipitazioni|Radar de precipitaciones|降水レーダー|رادار الهطول
+r.10|Zones et symboles|Areas and symbols|Zonen und Symbole|Zone e simboli|Zonas y símbolos|区域と記号|المناطق والرموز
+r.11|Brouillard et visibilité|Fog and visibility|Nebel und Sicht|Nebbia e visibilità|Niebla y visibilidad|霧と視程|الضباب والرؤية
+r.12|Pression (QNH)|Pressure (QNH)|Luftdruck (QNH)|Pressione (QNH)|Presión (QNH)|気圧 (QNH)|الضغط (QNH)
+r.13|Courants-jets|Jet streams|Strahlströme|Correnti a getto|Corrientes en chorro|ジェット気流|التيارات النفاثة
+r.14|SIGMET simulés|Simulated SIGMETs|Simulierte SIGMET|SIGMET simulati|SIGMET simulados|模擬 SIGMET|تحذيرات SIGMET محاكاة
+r.15|Réflectivité simulée, calculée avec la relation Z = 200 R^1,6. Ce n'est ni une observation, ni une prévision.|Simulated reflectivity, computed with Z = 200 R^1.6. It is neither an observation nor a forecast.|Simulierte Reflektivität, berechnet mit Z = 200 R^1,6. Weder Beobachtung noch Vorhersage.|Riflettività simulata, calcolata con Z = 200 R^1,6. Non è né un'osservazione né una previsione.|Reflectividad simulada, calculada con Z = 200 R^1,6. No es una observación ni una previsión.|Z = 200 R^1.6 で計算した模擬反射強度です。観測でも予報でもありません。|انعكاسية محاكاة محسوبة بالعلاقة Z = 200 R^1.6. ليست رصدًا ولا توقعًا.
+r.16|La turbulence en air clair n'a pas d'écho radar : elle a sa propre couche. Fronts : non simulés.|Clear-air turbulence gives no radar echo: it has its own layer. Fronts: not simulated.|Klarluftturbulenz ergibt kein Radarecho: Sie hat eine eigene Ebene. Fronten: nicht simuliert.|La turbolenza in aria chiara non dà eco radar: ha il suo strato. Fronti: non simulati.|La turbulencia en aire claro no da eco de radar: tiene su propia capa. Frentes: no simulados.|晴天乱気流はレーダーに映らないため、専用レイヤーで示します。前線は模擬していません。|اضطراب الهواء الصافي لا يعطي صدى راداريًا: له طبقته الخاصة. الجبهات: غير محاكاة.
+r.17|Radar 3D|3D radar|3D-Radar|Radar 3D|Radar 3D|3Dレーダー|رادار ثلاثي الأبعاد
+r.18|Direction de la coupe|Section direction|Schnittrichtung|Direzione della sezione|Dirección del corte|断面の方向|اتجاه المقطع
+r.19|Réflectivité radar|Radar reflectivity|Radarreflektivität|Riflettività radar|Reflectividad radar|レーダー反射強度|انعكاسية الرادار
+r.20|Sommet des échos|Echo top|Echoobergrenze|Sommità degli echi|Cima de los ecos|エコー頂高度|قمة الأصداء
+r.21|aucun écho|no echo|kein Echo|nessuna eco|sin eco|エコーなし|لا صدى
+r.22|SOL|GND|BODEN|SUOLO|SUELO|地表|الأرض

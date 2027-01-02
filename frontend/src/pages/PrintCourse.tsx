@@ -4,13 +4,13 @@
  * par « Enregistrer au format PDF » de la fenêtre d'impression du navigateur.
  */
 import { useEffect } from 'react';
-import DOMPurify from 'dompurify';
+import { htmlPropre } from '../securite';
 import { withFormules } from '../formules';
 import { enrichHtml } from '../cours-plus';
 import { useCourses, allParts } from '../courses';
 import { useData, type Module, type Part } from '../data';
 
-const safe = (h: string) => ({ __html: DOMPurify.sanitize(h) });
+const safe = (h: string) => htmlPropre(h);
 const LETTERS = 'ABCDEFGH';
 
 function ModuleBlock({ m }: { m: Module }) {

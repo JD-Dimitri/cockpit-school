@@ -21,6 +21,54 @@ const EXTRA: Record<string, Airport & { note?: string }> = {
     rw: [['07', '25', 48.526744, -4.169283, 48.533722, -4.134264, 148]],
     note: 'Données SIA — AIP France AD 2 LFRJ. Base des flottilles de Rafale Marine.',
   },
+  KAUS: {
+    n: 'Austin-Bergstrom',
+    lat: 30.1945,
+    lon: -97.6699,
+    elev: 542,
+    rw: [['18R', '36L', 30.2136, -97.679398, 30.179899, -97.678497, 150], ['18L', '36R', 30.2038, -97.657898, 30.1791, -97.657204, 150]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
+  KPBI: {
+    n: 'Palm Beach International',
+    lat: 26.6832,
+    lon: -80.0956,
+    elev: 19,
+    rw: [['10L', '28R', 26.6832008, -80.1083984, 26.6819, -80.0777969, 150], ['14', '32', 26.6917992, -80.1039963, 26.6783009, -80.0891037, 150], ['10R', '28L', 26.6812, -80.1063, 26.6808, -80.0965, 75]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
+  MYEH: {
+    n: 'North Eleuthera',
+    lat: 25.4758,
+    lon: -76.6808,
+    elev: 13,
+    rw: [['07', '25', 25.4724998, -76.6897965, 25.4787006, -76.6728973, 100]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
+  KTEB: {
+    n: 'Teterboro',
+    lat: 40.8501,
+    lon: -74.0608,
+    elev: 8,
+    rw: [['1', '19', 40.838687, -74.060376, 40.857868, -74.058962, 150], ['6', '24', 40.846734, -74.0703, 40.857748, -74.054097, 150]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
+  LFPB: {
+    n: 'Paris-Le Bourget',
+    lat: 48.9623,
+    lon: 2.4365,
+    elev: 218,
+    rw: [['07', '25', 48.963799, 2.42029, 48.973999, 2.45825, 148], ['03', '21', 48.9487, 2.42686, 48.968264, 2.440606, 148], ['09', '27', 48.9637, 2.4204, 48.9651, 2.44563, 148]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
+  LFMN: {
+    n: "Nice-Côte d'Azur",
+    lat: 43.6584,
+    lon: 7.2159,
+    elev: 12,
+    rw: [['04L', '22R', 43.651798, 7.20404, 43.669498, 7.22851, 148], ['04R', '22L', 43.6467018, 7.2024899, 43.6655998, 7.2284398, 148]],
+    note: 'Seuils de piste et altitude : OurAirports (données du domaine public). Parcours Learjet 60 du simulateur.',
+  },
 };
 
 const INFO: Record<string, { ville: string; iata?: string; type: string }> = {
@@ -33,6 +81,12 @@ const INFO: Record<string, { ville: string; iata?: string; type: string }> = {
   FMEE: { ville: 'Sainte-Marie, La Réunion', iata: 'RUN', type: 'Aéroport international' },
   LFPN: { ville: 'Toussus-le-Noble, France', iata: 'TNF', type: 'Aérodrome d\'aviation générale et d\'affaires' },
   LFRJ: { ville: 'Landivisiau, Finistère', iata: 'LDV', type: 'Base aéronavale (militaire)' },
+  KAUS: { ville: 'Austin, Texas, États-Unis', iata: 'AUS', type: 'Aéroport international' },
+  KPBI: { ville: 'West Palm Beach, Floride, États-Unis', iata: 'PBI', type: 'Aéroport international' },
+  MYEH: { ville: 'Eleuthera, Bahamas', iata: 'ELH', type: 'Aéroport' },
+  KTEB: { ville: 'Teterboro, New Jersey (New York), États-Unis', iata: 'TEB', type: 'Aéroport d\'aviation d\'affaires' },
+  LFPB: { ville: 'Le Bourget, France', iata: 'LBG', type: 'Aéroport d\'aviation d\'affaires' },
+  LFMN: { ville: 'Nice, France', iata: 'NCE', type: 'Aéroport international' },
 };
 
 const KCOL = ['#6b7480', '#c9a227', '#7f8fa3', '#e8322a', '#4fb3c8'];

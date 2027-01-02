@@ -1,0 +1,282 @@
+# m5-filtre | Oscillateurs électriques, impédances et filtrage
+Le micro du casque capte la voix et le bruit du moteur. L'antenne capte toutes les stations à la fois. Filtrer, c'est garder ce qui est utile. Tout repose sur trois composants : R, L et C.
+## Impédance complexe
+En régime sinusoïdal, on associe à u(t) = U cos(ωt + φ) le complexe Ue^{j(ωt+φ)}. Dériver revient à multiplier par jω. Les équations différentielles deviennent des divisions.
+| Dipôle | Impédance Z = u/i | Basse fréquence | Haute fréquence
+| Résistance | R | R | R
+| Bobine | jLω | fil | circuit ouvert
+| Condensateur | 1/(jCω) | circuit ouvert | fil
+Toutes les règles du continu restent valables : série, parallèle, **pont diviseur** u_s = u_e Z_2/(Z_1 + Z_2).
+## Le circuit RLC
+ω_0 = 1/√(LC). En série : Q = Lω_0/R = (1/R)√(L/C). C'est exactement l'oscillateur masse-ressort : L joue la masse, 1/C la raideur, R le frottement.
+! Résonance en intensité :: Dans un RLC série, l'intensité est maximale à f_0, **quelle que soit** la valeur de Q. La bande passante est Δf = f_0/Q. Un grand Q donne un filtre étroit, donc sélectif.
+> accorder une radio :: La bande VHF aéronautique va de 118 à 137 MHz, avec des canaux espacés de 8,33 kHz. Isoler un canal à 120 MHz par un seul circuit demanderait Q ≈ 14 000, impossible avec des bobines. On change donc d'abord la fréquence du signal vers une fréquence plus basse et fixe, où un filtre à quartz fait le tri.
+%chk abs(120e6/8330-14406)<1
+## Fonction de transfert et diagramme de Bode
+H(jω) = u_s/u_e. **Gain** en décibels : G = 20 log|H|. **Phase** : arg H. Le diagramme de Bode trace G et la phase en fonction de log ω.
+! Passe-bas du premier ordre :: H = 1/(1 + jω/ω_c). ¶ Basses fréquences : G = 0 dB. Coupure à ω_c : −3 dB et −45°. Au-delà : **−20 dB par décade**, soit une division par 10 du signal quand la fréquence est multipliée par 10.
+~ Gain de deux filtres passe-bas ; −2 2 −80 10 ; log₁₀(ω/ωc) ; gain (dB) ; -10*log10(1+10**(2*x)) :: 1er ordre ; -10*log10((1-10**(2*x))**2+2*10**(2*x)) :: 2e ordre
+Un passe-haut H = (jω/ω_c)/(1 + jω/ω_c) coupe les graves. Un passe-bande garde une fenêtre. Au second ordre, la pente est de −40 dB par décade.
+Pour ω ≫ ω_c, un passe-bas se comporte comme un **intégrateur** : c'est ainsi qu'on extrait une moyenne.
+## Signaux périodiques
+Un signal périodique est la somme de sa valeur moyenne et d'harmoniques (Fourier). Un filtre linéaire agit sur chaque harmonique séparément. **Valeur efficace** : U_{eff} = √(moyenne de u^2) ; pour un sinus, U_{eff} = U_{max}/√2.
+@1 Quelle est l'amplitude d'une tension de 115 V efficaces ? => 115 × √2 ≈ **163 V**.
+@2 Un filtre RC a R = 1 kΩ et C = 100 nF. Quelle est sa fréquence de coupure ? => f_c = 1/(2πRC) ≈ **1,59 kHz**.
+%chk abs(1/(2*pi*1e3*1e-7)-1591.5)<.1
+@3 Pour ce filtre passe-bas, donne le gain en dB et l'amplitude restante à 16 kHz. => ω/ω_c ≈ 10 : |H| ≈ 1/√101 ≈ 0,10, soit **−20 dB**. Il reste un dixième de l'amplitude.
+@4 Le réseau 400 Hz crée un ronflement dans un interphone. La voix utile va de 300 à 3 400 Hz. Pourquoi un simple passe-haut du premier ordre ne suffit-il pas ? Que faire ? => Avec f_c = 800 Hz, le 400 Hz n'est réduit que de 7 dB, et la voix grave est abîmée. On utilise un **coupe-bande** étroit (réjecteur) centré sur 400 Hz, avec Q élevé. Et on traite la cause : blindage et masse unique.
+%chk abs(10*log10(1+(800/400)**2)-7)<.02
+@5 RLC série : L = 10 mH, C = 1 µF, R = 20 Ω. Donne f_0, Q, la bande passante et la tension aux bornes de C à la résonance pour u_e = 1 V. => f_0 = 1/(2π√(LC)) = **1 592 Hz**. Q = (1/20)√(10^{−2}/10^{−6}) = **5**. Δf = **318 Hz**. U_C = Q u_e = **5 V** : la surtension dépasse l'entrée.
+%chk abs(1/(2*pi*sqrt(1e-8))-1591.5)<.1 and abs(sqrt(1e4)/20-5)<1e-9
+? À haute fréquence, un condensateur se comporte comme : | un fil | un circuit ouvert | une résistance | une pile | |Z| = 1/(Cω) tend vers 0.
+? −20 dB correspond à une amplitude divisée par : | 10 | 2 | 20 | 100 | 20 log(1/10).
+? À la coupure d'un premier ordre, le gain est de : | −3 dB | 0 dB | −10 dB | −20 dB | |H| = 1/√2.
+? Un grand facteur de qualité donne un filtre : | sélectif | large | sans résonance | instable toujours | Δf = f_0/Q.
+? L'impédance d'une bobine est : | jLω | 1/(jLω) | L/ω | RLω | u = L di/dt.
+? Dans l'analogie mécanique, l'inductance L joue le rôle de : | la masse | la raideur | la force | la position | Elle s'oppose aux variations de courant.
+%src p1
+
+# m5-electro | Électronique : rétroaction, oscillateurs, numérisation, modulation
+Un capteur donne quelques millivolts. Un écran attend des nombres. Une antenne attend une onde à 120 MHz. L'électronique fait passer de l'un à l'autre.
+## L'amplificateur linéaire intégré
+L'ALI amplifie énormément la différence entre ses deux entrées : v_s = μ(v_+ − v_−), avec μ ≈ 10^5, limité à ±V_{sat}.
+! Règles de l'ALI idéal :: Les courants d'entrée sont nuls. ¶ Avec un retour sur l'entrée **−** et une sortie non saturée : v_+ = v_−. ¶ Avec un retour seulement sur l'entrée **+** : la sortie sature à ±V_{sat}, c'est un comparateur.
+| Montage | Relation
+| Suiveur | v_s = v_e
+| Non inverseur | v_s = (1 + R_2/R_1) v_e
+| Inverseur | v_s = −(R_2/R_1) v_e
+| Intégrateur | v_s = −(1/RC) ∫ v_e dt
+**Produit gain × bande constant** : un montage qui amplifie 100 fois a une bande 100 fois plus petite que le suiveur.
+## Rétroaction et stabilité
+La boucle fermée a pour fonction de transfert F = A/(1 + AB). Si AB ≫ 1, F ≈ 1/B : la précision ne dépend plus de l'amplificateur, mais du retour. Si 1 + AB s'annule, le système oscille tout seul.
+Un système du premier ou du second ordre est stable si tous les coefficients de son équation différentielle ont le **même signe**.
+**Comparateur à hystérésis** : deux seuils différents, l'un à la montée, l'autre à la descente. Le voyant ne clignote pas quand la mesure hésite autour du seuil.
+> l'alarme qui ne bégaye pas :: Une alarme « cabine à 10 000 ft » qui s'éteindrait dès 9 999 ft clignoterait sans cesse. On la fait s'éteindre plus bas que son seuil d'allumage. C'est un hystérésis.
+## Fabriquer une oscillation
+**Oscillateur quasi sinusoïdal** : un amplificateur suivi d'un filtre qui ramène le signal en entrée. Condition de Barkhausen : AB = 1 à la fréquence voulue. Au démarrage, il faut un gain un peu supérieur à 1 ; la saturation limite ensuite l'amplitude. **Oscillateur de relaxation** : un intégrateur et un comparateur à hystérésis ; il donne des triangles et des créneaux.
+## Numériser
+! Théorème de Nyquist-Shannon :: Pour garder toute l'information d'un signal, la fréquence d'échantillonnage doit dépasser **deux fois** la plus haute fréquence qu'il contient : f_e > 2f_{max}. ¶ Sinon, une haute fréquence se déguise en basse fréquence : c'est le **repliement**.
+On place donc un filtre passe-bas **avant** l'échantillonnage. Avec N bits sur une plage de E volts, le pas est E/2^N.
+~ Repliement : un sinus de 9 Hz échantillonné à 10 Hz ressemble à un sinus de 1 Hz ; 0 1 −1.2 1.2 ; t (s) ; signal ; sin(2*pi*9*x) :: 9 Hz réel ; -sin(2*pi*x) :: 1 Hz apparent
+Même effet à l'œil : l'hélice filmée qui semble tourner lentement, ou à l'envers.
+**Filtre numérique** : s_n = a e_n + (1 − a)s_{n−1} est un passe-bas en une ligne de programme.
+## Moduler
+Une antenne efficace mesure environ un quart de la longueur d'onde. À 1 kHz, il faudrait 75 km ! On transporte donc la voix sur une **porteuse** de haute fréquence.
+**Modulation d'amplitude** : s(t) = A[1 + m cos(Ωt)] cos(ω_pt). Son spectre contient f_p, f_p − F et f_p + F. **Démodulation synchrone** : on multiplie par la porteuse, puis on filtre les hautes fréquences.
+> pourquoi l'aviation garde l'AM :: La radio VHF des avions est en modulation d'amplitude. Si deux pilotes parlent en même temps, on entend un sifflement : la différence des deux porteuses. En modulation de fréquence, le plus fort écraserait l'autre en silence, et personne ne saurait qu'un message est perdu.
+@1 Un non inverseur a R_1 = 1 kΩ et R_2 = 99 kΩ. Quel est son gain ? => 1 + 99 = **100**.
+@2 Une tension de 0 à 5 V est convertie sur 12 bits. Quel est le plus petit écart visible ? => 5/4096 ≈ **1,2 mV**.
+%chk abs(5000/4096-1.22)<.01
+@3 La voix est limitée à 3 400 Hz. Quelle fréquence d'échantillonnage faut-il au minimum ? Pourquoi choisit-on 8 000 Hz ? => Plus de **6 800 Hz**. La marge jusqu'à 8 000 Hz permet un filtre réel, qui ne coupe pas net.
+@4 Un ALI a un produit gain × bande de 1 MHz. On veut amplifier 1 000 fois un signal de 5 kHz. Un seul étage suffit-il ? => Bande à gain 1 000 : 1 kHz. **Non**. Avec deux étages de gain √1000 ≈ 32, chacun a une bande de 31 kHz : cela convient.
+@5 Une porteuse de 120 MHz est modulée par un son de 1 kHz. Quelles fréquences y a-t-il dans le signal ? Quelle largeur de bande faut-il pour une voix de 3 kHz ? => cos a cos b = ½[cos(a + b) + cos(a − b)] : **119,999 ; 120,000 ; 120,001 MHz**. Pour la voix : 2 × 3 = **6 kHz**, ce qui tient dans un canal de 8,33 kHz.
+? Un ALI idéal en régime linéaire vérifie : | v_+ = v_− | v_s = 0 | i = ∞ | v_+ = −v_− | Grâce à la rétroaction sur l'entrée −.
+? Échantillonner à 10 kHz permet de restituer correctement jusqu'à : | 5 kHz | 10 kHz | 20 kHz | 1 kHz | f_e > 2f_max.
+? L'hystérésis d'un comparateur sert à : | éviter le clignotement près du seuil | amplifier | filtrer les aigus | moduler | Deux seuils différents.
+? Un convertisseur 8 bits distingue : | 256 niveaux | 8 niveaux | 16 niveaux | 1 024 niveaux | 2^8.
+? La radio VHF aéronautique vocale utilise : | la modulation d'amplitude | la modulation de fréquence | le courant continu | l'infrarouge | Deux émissions simultanées s'entendent.
+? Le filtre anti-repliement se place : | avant l'échantillonnage | après l'échantillonnage | dans le haut-parleur | nulle part | Une fois repliée, l'erreur est définitive.
+%src psi
+
+# m5-maxwell | Champs électrique et magnétique, équations de Maxwell
+Quatre équations suffisent pour décrire l'électricité, le magnétisme, la lumière et la radio. On les construit une par une, en partant de ce qu'on voit.
+## Le champ électrique
+Une charge q crée à la distance r un champ E = q/(4πε_0r^2), radial. ε_0 = 8,85 × 10^{−12} F/m. Les champs s'ajoutent (**superposition**).
+! Théorème de Gauss :: Le flux de E sortant d'une surface fermée vaut Q_{intérieur}/ε_0. ¶ Méthode : trouver la direction de E par les **symétries**, les variables par les **invariances**, choisir une surface adaptée, puis calculer.
+Résultats : plan infini, E = σ/(2ε_0). Fil infini, E = λ/(2πε_0r). Dans un conducteur en équilibre, E = 0 : toute la charge est en surface.
+Le champ dérive d'un **potentiel** : E = −grad V. Il va des hauts vers les bas potentiels.
+> la foudre sur un avion :: Un avion de ligne est touché en moyenne environ une fois par an. Le fuselage métallique est une **cage de Faraday** : le courant passe par la peau, le champ intérieur reste presque nul, et les passagers n'ont rien. Dans un fuselage composite, on ajoute un fin treillis métallique pour conduire le courant.
+## Le condensateur
+Deux plaques de surface S à la distance e : C = ε_0S/e. Énergie ½CU^2, soit une densité d'énergie ½ε_0E^2. L'air claque vers 3 × 10^6 V/m au sol, et beaucoup plus tôt en altitude.
+## Le champ magnétique
+Il est créé par des courants. Il n'a ni début ni fin : son flux à travers toute surface fermée est nul.
+! Théorème d'Ampère (régime permanent) :: La circulation de B le long d'une courbe fermée vaut μ_0I_{enlacé}, avec μ_0 = 4π × 10^{−7} H/m. ¶ Fil : B = μ_0I/(2πr). Long solénoïde : B = μ_0nI à l'intérieur.
+**Symétries** : un plan de symétrie des courants est perpendiculaire à B ; un plan de symétrie des charges contient E.
+> le compas et le câble :: Un câble de 100 A à 1 m du compas crée 20 µT. Le champ terrestre horizontal vaut environ 20 µT en France. L'aiguille serait déviée de 45° ! D'où les câbles aller et retour côte à côte, dont les champs se compensent.
+%chk abs(4e-7*pi*100/(2*pi)*1e6-20)<1e-9
+## Les quatre équations
+| Équation | Forme locale | En mots
+| Maxwell-Gauss | div E = ρ/ε_0 | les charges créent E
+| Maxwell-Thomson | div B = 0 | pas de charge magnétique isolée
+| Maxwell-Faraday | rot E = −∂B/∂t | un B qui varie crée E
+| Maxwell-Ampère | rot B = μ_0j + μ_0ε_0 ∂E/∂t | courants et E variable créent B
+La troisième, intégrée, donne la **loi de Faraday** : e = −dφ/dt. Le signe moins est la **loi de Lenz** : l'effet s'oppose à sa cause.
+Le terme ajouté par Maxwell dans la quatrième, le courant de déplacement, rend possible une onde dans le vide, à la vitesse c = 1/√(ε_0μ_0) = 3,00 × 10^8 m/s.
+%chk abs(1/sqrt(8.854e-12*4e-7*pi)/1e8-2.998)<.001
+## Énergie
+Densité d'énergie : u = ½ε_0E^2 + B^2/(2μ_0). Flux d'énergie : **vecteur de Poynting** Π = E ∧ B/μ_0, en W/m^2. **Effet Joule** : j·E par unité de volume.
+**Courants de Foucault** : un métal soumis à un B variable est parcouru de courants qui le chauffent et le freinent. Utiles pour le contrôle non destructif des fissures ; gênants dans les transformateurs, qu'on feuillette pour les réduire.
+## Matériaux magnétiques
+Un matériau ferromagnétique canalise B : B = μ_0μ_rH, avec μ_r de l'ordre de 1 000. Il **sature**. Il garde une aimantation : c'est l'**hystérésis**. L'aire du cycle est l'énergie perdue à chaque période. Fer doux pour les transformateurs (cycle étroit), matériau dur pour les aimants (cycle large).
+@1 Quel est le champ à 10 cm d'un fil parcouru par 50 A ? => B = 4π × 10^{−7} × 50/(2π × 0,1) = **100 µT**.
+@2 Un condensateur plan a S = 100 cm² et e = 0,1 mm d'air. Quelle est sa capacité ? => C = 8,85 × 10^{−12} × 10^{−2}/10^{−4} = **885 pF**.
+@3 Avec Gauss, trouve le champ d'une boule de rayon R chargée uniformément (charge Q), dedans et dehors. => Symétrie sphérique : E(r) radial. Surface : sphère de rayon r. Dehors : E 4πr^2 = Q/ε_0, **E = Q/(4πε₀r²)**, comme une charge ponctuelle. Dedans : charge intérieure Qr^3/R^3, donc **E = Qr/(4πε₀R³)**, linéaire.
+@4 Une spire de 20 cm² tourne à 400 tr/s dans un champ de 0,5 T. Quelle est l'amplitude de la tension induite, pour 100 spires ? => φ = NBS cos ωt, e = NBSω sin ωt. Amplitude : 100 × 0,5 × 2 × 10^{−3} × 2π × 400 ≈ **251 V**.
+%chk abs(100*.5*2e-3*2*pi*400-251.3)<.1
+@5 À partir des équations de Maxwell dans le vide, montre que E vérifie l'équation des ondes. => rot(rot E) = grad(div E) − ΔE = −ΔE, car div E = 0. Or rot(rot E) = −∂(rot B)/∂t = −μ_0ε_0 ∂²E/∂t². Donc **ΔE = (1/c²) ∂²E/∂t²** avec c = 1/√(μ_0ε_0).
+? Dans un conducteur en équilibre électrostatique, le champ E est : | nul | maximal | constant non nul | égal à σ | Les charges se placent pour l'annuler.
+? Le flux de B à travers une surface fermée est : | nul | Q/ε_0 | μ_0I | infini | div B = 0.
+? La loi de Lenz dit que le courant induit : | s'oppose à la variation qui le crée | la renforce | est toujours nul | est continu | Signe moins de Faraday.
+? Le champ d'un long fil décroît comme : | 1/r | 1/r^2 | 1/r^3 | r | μ_0I/(2πr).
+? c est égal à : | 1/√(ε_0μ_0) | ε_0μ_0 | √(ε_0/μ_0) | μ_0/ε_0 | Équation des ondes.
+? On feuillette le fer d'un transformateur pour : | réduire les courants de Foucault | l'alléger | augmenter l'hystérésis | le refroidir | Les courants ne peuvent plus boucler largement.
+%src psi pc
+
+# m5-ondesem | Ondes électromagnétiques : propagation, dispersion, interfaces
+La VHF s'arrête à l'horizon. La HF traverse l'océan. Le radar météo voit la pluie. Le GPS se trompe quand l'ionosphère est agitée. Tout cela sort de la même équation.
+## L'onde plane dans le vide
+E et B sont perpendiculaires entre eux et à la direction de propagation, en phase, avec B = E/c. L'onde transporte une puissance par mètre carré I = ½ε_0cE_0^2.
+! Relation de dispersion dans le vide :: ω = kc, avec k = 2π/λ. Toutes les fréquences vont à la même vitesse : le vide n'est pas dispersif.
+La **polarisation** est la direction de E. Les antennes VHF aéronautiques sont verticales : la polarisation est verticale. Les satellites utilisent souvent une polarisation circulaire, qui ne dépend pas de l'attitude de l'avion.
+## Portée
+La VHF va en ligne droite. Portée optique : d ≈ √(2R_{eff}h), avec un rayon de Terre augmenté d'un tiers à cause de la réfraction. En pratique : **d (NM) ≈ 1,23(√h_1 + √h_2)**, h en pieds.
+Puissance reçue : elle décroît comme 1/r^2. Pour un radar, l'onde fait l'aller **et** le retour : 1/r^4. Pour doubler la portée d'un radar, il faut 16 fois plus de puissance.
+## Milieux dispersifs, vitesse de groupe
+Quand la vitesse dépend de la fréquence, on distingue :
+= vitesse de phase v_φ = ω/k      vitesse de groupe v_g = dω/dk
+Le signal, donc l'information, se déplace à v_g. Il ne dépasse jamais c.
+! Plasma :: L'ionosphère est un gaz de charges libres. Sa relation de dispersion est k^2c^2 = ω^2 − ω_p^2, avec ω_p^2 = Ne^2/(mε_0). ¶ f < f_p : l'onde ne passe pas, elle est **réfléchie**. ¶ f > f_p : elle passe, avec v_φ > c et v_g < c.
+~ Dans un plasma : vitesse de groupe et vitesse de phase, rapportées à c ; 1 4 0 3 ; f/fp ; vitesse/c ; sqrt(1-1/x**2) :: groupe ; 1/sqrt(1-1/x**2) if x>1 else 99 :: phase
+> HF, VHF, GPS :: La fréquence plasma de l'ionosphère est de l'ordre de quelques MHz, jusqu'à une dizaine. La HF (3 à 30 MHz) rebondit : elle traverse l'Atlantique. La VHF (118 à 137 MHz) et le GPS (1 575 MHz) passent. Mais le GPS est un peu retardé : les récepteurs comparent deux fréquences, ou utilisent des corrections, pour annuler l'erreur.
+## Dans un métal : l'effet de peau
+L'onde pénètre sur une épaisseur δ = √(2/(μ_0γω)). Pour le cuivre : 3,3 mm à 400 Hz, 6 µm à 120 MHz. Le courant haute fréquence passe en surface.
+%chk abs(sqrt(2/(4e-7*pi*5.9e7*2*pi*400))*1000-3.28)<.02 and abs(sqrt(2/(4e-7*pi*5.9e7*2*pi*120e6))*1e6-5.98)<.03
+## À l'interface de deux milieux
+Une partie est réfléchie, une partie transmise. Pour deux milieux transparents d'indices n_1 et n_2, en incidence normale : R = ((n_1 − n_2)/(n_1 + n_2))^2, et T = 1 − R. Sur un métal parfait, tout est réfléchi : c'est le miroir, et l'écho radar.
+Même règle pour le son, avec l'**impédance acoustique** Z = ρc. Entre l'air et l'eau, Z change d'un facteur 3 600 : presque tout le son est réfléchi. D'où le gel de l'échographie.
+@1 Calcule la longueur d'onde à 121,5 MHz et la longueur d'une antenne quart d'onde. => λ = 3 × 10^8/1,215 × 10^8 = **2,47 m** ; quart d'onde : **62 cm**.
+@2 Quelle est la portée VHF d'un avion à 36 000 ft vers une antenne à 100 ft ? => 1,23 × (189,7 + 10) ≈ **246 NM**.
+%chk abs(1.23*(sqrt(36000)+10)-245.7)<.1
+@3 L'ionosphère contient 10^{12} électrons par m³. Calcule f_p. => f_p ≈ 9√N (en Hz, N en m^{−3}) = 9 × 10^6 Hz : **9 MHz**. Une onde à 6 MHz est renvoyée vers le sol ; une onde à 20 MHz passe en incidence normale.
+%chk abs(sqrt(1e12*(1.602e-19)**2/(9.109e-31*8.854e-12))/(2*pi)/1e6-8.98)<.01
+@4 Un émetteur de 25 W rayonne également dans toutes les directions. Quel est le champ électrique à 100 km ? => I = P/(4πr^2) = 25/(4π × 10^{10}) = 1,99 × 10^{−10} W/m^2. E_0 = √(2I/(ε_0c)) ≈ **0,39 mV/m**. C'est très faible, et pourtant suffisant pour un bon récepteur.
+%chk abs(sqrt(2*25/(4*pi*1e10)/(8.854e-12*2.998e8))*1000-.387)<.001
+@5 Montre que, dans un plasma, v_φ × v_g = c². => On dérive k^2c^2 = ω^2 − ω_p^2 : 2kc^2 dk = 2ω dω. Donc (ω/k)(dω/dk) = c². Comme v_φ > c, on a bien **v_g < c** : l'information ne dépasse pas la lumière.
+? Dans le vide, E, B et la direction de propagation sont : | deux à deux perpendiculaires | parallèles | confondus | quelconques | Onde plane transverse.
+? L'information se propage à la vitesse : | de groupe | de phase | toujours supérieure à c | nulle | v_g = dω/dk.
+? Une onde de fréquence inférieure à f_p arrivant sur l'ionosphère est : | réfléchie | transmise sans changement | accélérée | absorbée à 100 % toujours | k imaginaire.
+? Pour doubler la portée d'un radar, il faut multiplier la puissance par : | 16 | 2 | 4 | 8 | L'écho décroît en 1/r^4.
+? L'effet de peau est plus marqué quand la fréquence : | augmente | diminue | est nulle | est constante | δ ∝ 1/√f.
+? Entre deux milieux de même indice, la réflexion est : | nulle | totale | de 50 % | de 100 % à 45° | n_1 = n_2 donne R = 0.
+%src psi pc
+
+# m5-puissance | Convertir la puissance : transformateur, moteurs, convertisseurs
+Un avion de ligne produit autant d'électricité qu'un petit quartier : plusieurs centaines de kilowatts. Il faut la produire, l'adapter, la transformer en mouvement.
+## Puissance en régime sinusoïdal
+= P = U_{eff} I_{eff} cos φ
+cos φ est le **facteur de puissance**. Si la tension et le courant sont décalés, le courant circule sans travailler autant : les câbles chauffent pour rien. **Puissance apparente** S = UI, en voltampères. Les alternateurs d'avion sont donnés en kVA, pas en kW.
+En **triphasé équilibré**, la puissance totale est constante dans le temps : P = 3V I cos φ (V : tension simple). Un moteur triphasé tourne donc sans à-coups.
+## Le transformateur
+Deux bobines partagent le même flux dans un noyau de fer.
+! Transformateur idéal :: u_2/u_1 = N_2/N_1 = m et i_2/i_1 = −1/m : la puissance est conservée. ¶ Il ne marche qu'en **alternatif**. ¶ Vue du primaire, une charge Z apparaît comme Z/m^2.
+Pertes réelles : effet Joule dans le cuivre, courants de Foucault et hystérésis dans le fer.
+> pourquoi 400 Hz dans les avions :: La tension d'une bobine est e = N dφ/dt. À fréquence huit fois plus haute que 50 Hz, il faut huit fois moins de flux, donc beaucoup moins de fer. Les transformateurs et les moteurs sont bien plus légers. Contrepartie : les pertes en ligne augmentent ; ce n'est pas gênant sur 70 m de câble, mais ce le serait sur 100 km.
+## Machines tournantes
+**Machine à courant continu** : e = kω et C = ki. La même machine est moteur ou générateur, selon le sens de la puissance.
+**Machine synchrone** : les trois phases créent un champ tournant ; le rotor aimanté le suit exactement à la même vitesse. Vitesse : n = f/p, avec p paires de pôles. Le couple dépend de l'angle entre les deux champs ; au-delà d'un maximum, la machine **décroche**.
+**Contacteur** : un courant attire une pièce de fer ; la force va toujours vers une réduction de l'entrefer. C'est ainsi que des boutons de 28 V commandent des circuits de forte puissance.
+## Convertisseurs statiques
+On commande des interrupteurs électroniques qui sont soit **fermés** (tension nulle), soit **ouverts** (courant nul). Dans les deux cas, ils ne dissipent presque rien.
+| Convertisseur | Entrée | Sortie
+| Redresseur | alternatif | continu
+| Hacheur | continu | continu réglable
+| Onduleur | continu | alternatif
+! Hacheur série :: Avec un rapport cyclique α (fraction du temps où l'interrupteur est fermé) : ⟨u_s⟩ = αE. Une bobine lisse le courant, un condensateur lisse la tension. Une diode offre un chemin au courant quand on ouvre.
+Règles : ne jamais court-circuiter une source de tension, ne jamais ouvrir une source de courant.
+~ Hacheur avec α = 0,6 : tension découpée et valeur moyenne ; 0 4 −0.1 1.4 ; t/T ; u/E ; 1.0*(x%1<0.6) :: tension découpée ; 0*x+0.6 :: moyenne
+> la nuit, moteurs coupés :: En dernier secours, un avion de ligne garde ses batteries en 28 V continu. Un onduleur (« static inverter ») fabrique du 115 V alternatif pour quelques instruments essentiels, pendant que l'éolienne de secours se déploie.
+@1 Un transformateur abaisse 115 V en 28 V. Le primaire a 230 spires. Combien au secondaire ? => N_2 = 230 × 28/115 = **56 spires**.
+@2 Un appareil consomme 2 kW sous 115 V avec cos φ = 0,8. Quel courant appelle-t-il ? Et si cos φ = 1 ? => I = 2000/(115 × 0,8) = **21,7 A**, contre 17,4 A. Le câble chauffe 1,56 fois plus (I^2).
+%chk abs(2000/92-21.74)<.01 and abs((1/.8)**2-1.5625)<1e-9
+@3 Un alternateur doit fournir 400 Hz en tournant à 12 000 tr/min. Combien de paires de pôles ? => n = 200 tr/s ; p = f/n = **2**.
+@4 Un hacheur alimente un moteur (k = 0,1 V·s/rad, R = 0,5 Ω) depuis 28 V, avec α = 0,6. Le moteur fournit 1 N·m. Quelle est sa vitesse ? => i = C/k = 10 A. ⟨u⟩ = 16,8 V. e = 16,8 − 0,5 × 10 = 11,8 V. ω = 118 rad/s ≈ **1 130 tr/min**.
+%chk abs((.6*28-5)/.1*60/(2*pi)-1126.8)<.1
+@5 Montre que, dans un système triphasé équilibré sur charges résistives, la puissance instantanée est constante. => p = (V_m^2/R)[cos^2 θ + cos^2(θ − 2π/3) + cos^2(θ + 2π/3)]. Chaque cos^2 = (1 + cos 2·)/2. La somme des trois termes en cos 2· est nulle (racines cubiques de l'unité). Il reste **p = 3V_m²/(2R)**, constant.
+%chk abs(cos(.4)**2+cos(.4-2*pi/3)**2+cos(.4+2*pi/3)**2-1.5)<1e-12
+? Un transformateur ne fonctionne pas en : | courant continu | alternatif 400 Hz | alternatif 50 Hz | triphasé | Il faut un flux variable.
+? Pour un hacheur série, la tension moyenne est : | αE | E/α | E | (1 − α)E | Rapport cyclique.
+? Un onduleur transforme : | du continu en alternatif | de l'alternatif en continu | du mécanique en électrique | du 28 V en 5 V continu | C'est l'inverse du redresseur.
+? Dans une machine synchrone, le rotor tourne : | à la vitesse du champ tournant | plus vite que le champ | à vitesse nulle | sans lien avec la fréquence | D'où son nom.
+? L'intérêt principal du 400 Hz en avion est : | la légèreté | la sécurité des personnes | le bruit | la portée | Moins de fer pour la même puissance.
+? Un interrupteur électronique idéal dissipe : | aucune puissance | la moitié de la puissance | toute la puissance | 1 kW | u = 0 ou i = 0.
+%src psi
+
+# m5-interf | Optique ondulatoire : interférences, réseaux, diffraction
+De la lumière plus de la lumière peut donner de l'ombre. Cette idée étrange mesure des rotations d'un centième de degré par heure dans un avion.
+## Superposer deux ondes
+! Différence de marche :: δ = différence de chemin optique (indice × longueur). ¶ δ = pλ (p entier) : interférence **constructive**, lumière maximale. ¶ δ = (p + ½)λ : **destructive**, obscurité.
+= I = 2I_0 (1 + cos(2πδ/λ))
+Il faut que les deux ondes soient **cohérentes** : même source, même fréquence. Deux lampes ne donnent pas de franges, car leurs phases changent au hasard. La **longueur de cohérence** est ℓ_c ≈ λ^2/Δλ : quelques micromètres pour la lumière blanche, des mètres pour un laser.
+## Les trous d'Young
+Deux trous distants de a, écran à la distance D : δ = ax/D. Les franges sont régulièrement espacées de l'**interfrange** i = λD/a.
+~ Éclairement derrière deux trous d'Young ; −3 3 0 4.4 ; x/i ; I/I₀ ; 2*(1+cos(2*pi*x)) :: éclairement
+## Interféromètre de Michelson
+Une lame sépare la lumière en deux bras, puis la réunit. En lame d'air d'épaisseur e : δ = 2e cos i, et on voit des **anneaux**. En coin d'air : des franges droites parallèles à l'arête. Déplacer un miroir de λ/2, soit 0,3 µm, fait défiler une frange : la mesure est d'une finesse extrême.
+> le gyrolaser :: Deux ondes laser tournent en sens contraire dans un anneau. Si l'avion tourne, l'une parcourt un peu plus que l'autre : c'est l'**effet Sagnac**. Le battement vaut Δf = 4AΩ/(λL), avec A l'aire et L le périmètre. Trois gyrolasers perpendiculaires donnent l'attitude de l'avion, sans aucune toupie.
+## Réseaux
+N fentes régulières, de pas a. Les ondes ne s'ajoutent vraiment que dans des directions précises :
+= a (sin θ − sin i) = pλ
+Plus il y a de fentes, plus les raies sont fines. Le réseau sépare les couleurs : c'est le cœur du spectromètre.
+## Diffraction
+Une ouverture de largeur a étale un faisceau d'un angle λ/a environ. Pour une ouverture circulaire de diamètre D : θ ≈ 1,22 λ/D. **Critère de Rayleigh** : on distingue deux points séparés d'au moins cet angle.
+~ Diffraction par une fente : une tache centrale deux fois plus large que les autres ; −3 3 0 1.1 ; a sin θ/λ ; I/I₀ ; (sin(pi*x)/(pi*x))**2 if abs(x)>1e-6 else 1 :: éclairement
+> le faisceau du radar météo :: À 9,4 GHz, λ = 3,2 cm. Avec une antenne de 70 cm, le faisceau s'ouvre d'environ 3°. À 80 NM, il couvre 4 NM de haut : une cellule plus petite n'est pas vue en détail, et il faut régler l'inclinaison de l'antenne avec soin.
+%chk abs(degrees(1.22*.0319/.7)-3.19)<.02 and abs(80*radians(3.19)-4.45)<.05
+@1 Trous d'Young : λ = 633 nm, a = 0,20 mm, D = 2,0 m. Donne l'interfrange. => i = 633 × 10^{−9} × 2/2 × 10^{−4} = **6,3 mm**.
+@2 Quel est le plus petit détail visible à l'œil nu à 1 km ? (pupille 4 mm, λ = 550 nm) => θ = 1,22 × 550 × 10^{−9}/4 × 10^{−3} = 1,7 × 10^{−4} rad : **17 cm** au mieux. L'œil réel fait plutôt 30 cm.
+%chk abs(1.22*550e-9/4e-3*1000-.168)<.001
+@3 Un réseau de 600 traits par mm est éclairé en incidence normale par λ = 589 nm. À quel angle est l'ordre 1 ? Combien d'ordres voit-on ? => sin θ = 600 000 × 589 × 10^{−9} = 0,353 : θ = **20,7°**. p max = 1/0,353 = 2,8 : ordres 0, ±1, ±2, soit **5 raies**.
+%chk abs(degrees(asin(.3534))-20.7)<.05
+@4 Une couche antireflet d'indice 1,38 est déposée sur une vitre d'instrument. Quelle épaisseur minimale faut-il pour 550 nm ? => Les deux reflets doivent s'annuler : 2ne = λ/2, donc e = λ/(4n) ≈ **100 nm**. Les deux réflexions se font vers un indice plus grand : leurs déphasages se compensent. C'est pourquoi les verres traités ont un reflet violet.
+%chk abs(550/(4*1.38)-99.6)<.1
+@5 Un gyrolaser est un triangle équilatéral de 10 cm de côté, λ = 633 nm. Quel battement donne la rotation de la Terre (15,04°/h) dans le cas le plus favorable ? => A = (√3/4) × 0,01 = 4,33 × 10^{−3} m^2 ; L = 0,30 m ; Ω = 7,29 × 10^{−5} rad/s. Δf = 4AΩ/(λL) ≈ **6,7 Hz**. Facile à compter.
+%chk abs(4*sqrt(3)/4*.01*7.292e-5/(633e-9*.3)-6.65)<.01
+? Deux ondes donnent un maximum si δ vaut : | un nombre entier de λ | un demi λ | un quart de λ | zéro seulement | δ = pλ.
+? Si on éloigne l'écran des trous d'Young, l'interfrange : | augmente | diminue | ne change pas | s'annule | i = λD/a.
+? Une ouverture plus petite étale la lumière : | davantage | moins | de la même façon | pas du tout | θ ~ λ/a.
+? Le gyrolaser mesure : | une rotation | une température | une pression | une masse | Effet Sagnac.
+? Deux lampes ordinaires ne donnent pas de franges car elles sont : | incohérentes | trop faibles | blanches | immobiles | Phases aléatoires.
+? Un réseau sépare les couleurs parce que : | l'angle dépend de λ | il absorbe le rouge | il réfléchit le bleu | sa masse varie | a sin θ = pλ.
+%src pc
+
+# m5-quantique | Introduction à la physique quantique et au laser
+À l'échelle de l'atome, les objets ne sont ni des billes ni des vagues. Ils se comportent comme les deux. Les détecteurs infrarouges, les diodes, le laser et l'horloge atomique du GPS en vivent.
+## Onde et particule
+! Les deux relations :: **Photon** : E = hf et p = h/λ, avec h = 6,63 × 10^{−34} J·s. ¶ **De Broglie** : toute particule de quantité de mouvement p a une longueur d'onde λ = h/p.
+**Effet photoélectrique** : la lumière n'arrache un électron que si hf dépasse le travail d'extraction. Plus de lumière rouge n'y change rien ; un peu d'ultraviolet suffit. Énergie de l'électron : E_c = hf − W.
+Des électrons envoyés **un par un** sur deux fentes dessinent peu à peu des franges. Chacun arrive en un point ; c'est la probabilité qui interfère.
+Pour un avion de 70 t à 230 m/s, λ = 4 × 10^{−41} m : l'effet est totalement invisible. La physique quantique ne contredit pas Newton, elle le contient.
+%chk abs(6.626e-34/(70000*230)/1e-41-4.1)<.1
+## Fonction d'onde et inégalité de Heisenberg
+|ψ(x)|^2 est la densité de probabilité de présence. ∫|ψ|^2 dx = 1.
+= Δx × Δp ≥ ħ/2      ħ = h/(2π)
+Ce n'est pas un défaut des appareils : une onde très localisée contient forcément beaucoup de longueurs d'onde.
+## Niveaux d'énergie
+**Puits infini** de largeur L : l'onde doit s'annuler aux bords, comme une corde. Donc L = nλ/2 et
+= E_n = n^2h^2/(8mL^2)
+L'énergie est **quantifiée** : seules certaines valeurs sont permises. Elle n'est jamais nulle. Plus la boîte est petite, plus les niveaux sont écartés.
+~ Densité de probabilité dans un puits de largeur L ; 0 1 0 2.8 ; x/L ; |ψ|² × L ; 2*sin(pi*x)**2 :: n = 1 ; 2*sin(2*pi*x)**2 :: n = 2
+**Équation de Schrödinger stationnaire** : −(ħ^2/2m)ψ″ + V(x)ψ = Eψ. Elle joue ici le rôle de la loi de Newton.
+**Atome d'hydrogène** : E_n = −13,6 eV/n^2. Un électron qui tombe d'un niveau à un autre émet un photon hf = E_i − E_f.
+**Effet tunnel** : une particule a une petite chance de traverser une barrière qu'elle ne pourrait pas franchir. La probabilité décroît comme e^{−2κL}. On s'en sert dans les mémoires et le microscope à effet tunnel.
+## Le laser
+! Trois processus :: **Absorption** : l'atome monte. ¶ **Émission spontanée** : il redescend seul, au hasard. ¶ **Émission stimulée** : un photon passe et déclenche un photon **identique**, même fréquence, même direction, même phase.
+Il faut plus d'atomes en haut qu'en bas : c'est l'**inversion de population**, obtenue par pompage. Deux miroirs font repasser la lumière. Le laser démarre quand le gain dépasse les pertes.
+Le faisceau diverge très peu : θ ≈ λ/(πw_0), avec w_0 son rayon le plus étroit.
+> pointer un laser vers un avion :: Un faisceau de poche s'élargit : à 1 km, sa tache mesure de l'ordre du mètre et remplit le pare-brise. La nuit, il éblouit l'équipage pendant plusieurs secondes en approche. C'est dangereux et puni par la loi.
+@1 Calcule l'énergie d'un photon de 550 nm, en eV. => E = hc/λ = 1240/550 ≈ **2,25 eV**.
+%chk abs(1239.84/550-2.254)<.001
+@2 Un détecteur infrarouge utilise un matériau de gap 0,25 eV. Jusqu'à quelle longueur d'onde voit-il ? => λ = 1240/0,25 ≈ **5 µm**. Un corps à 20 °C rayonne surtout vers 10 µm ; une tuyère chaude rayonne vers 3 à 5 µm.
+@3 Quelle est la longueur d'onde d'un électron accéléré par 100 V ? => p = √(2meU) ; λ = h/p ≈ **0,12 nm**. C'est la taille d'un atome : d'où la diffraction par les cristaux.
+%chk abs(6.626e-34/sqrt(2*9.109e-31*1.602e-19*100)*1e9-.1226)<.0002
+@4 Hydrogène : longueur d'onde de la transition 3 → 2 ? => ΔE = 13,6(1/4 − 1/9) = 1,89 eV. λ = 1240/1,89 ≈ **656 nm** : la raie rouge H_α.
+%chk abs(1239.84/(13.6057*(1/4-1/9))-656)<1
+@5 Un électron est enfermé dans 1 nm. Compare son énergie minimale par le puits infini et par l'inégalité de Heisenberg. => Puits : h^2/(8mL^2) ≈ **0,38 eV**. Heisenberg : Δp ≥ ħ/(2Δx). Avec Δx ≈ L/2, Δp ≈ ħ/L et E ≈ ħ^2/(2mL^2) ≈ 0,04 eV. C'est bien une borne inférieure : le confinement coûte toujours de l'énergie.
+%chk abs((6.626e-34)**2/(8*9.109e-31*1e-18)/1.602e-19-.376)<.001 and abs((1.0546e-34)**2/(2*9.109e-31*1e-18)/1.602e-19-.0381)<.001
+? L'énergie d'un photon est : | hf | hλ | f/h | h/f | Relation de Planck-Einstein.
+? |ψ|^2 représente : | une densité de probabilité | une énergie | une vitesse | une charge | Interprétation de Born.
+? Dans un puits plus étroit, les niveaux sont : | plus écartés | plus serrés | tous nuls | inchangés | E ∝ 1/L^2.
+? L'émission stimulée produit un photon : | identique au premier | de couleur différente | dans une direction au hasard | plus lent | C'est le principe du laser.
+? La longueur d'onde de De Broglie d'un avion est : | infiniment trop petite pour être vue | d'environ un mètre | égale à sa longueur | infinie | λ = h/p.
+? Pour arracher un électron à un métal, il faut : | une fréquence suffisante | une lumière très intense quelle que soit la couleur | un aimant | de la lumière rouge | hf > W.
+%src p1 pc

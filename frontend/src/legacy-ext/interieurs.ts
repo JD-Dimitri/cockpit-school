@@ -170,25 +170,26 @@ function canGo(x, y){ var P = I.p, tw = I.built.tw;
 var lastStep = performance.now();
 function step(){ var now = performance.now(), Tt = Math.min(1, (now - lastStep) / 1000); lastStep = now; if (!I.on || !I.built) return; while (Tt > 0) { var dt = Math.min(0.05, Tt); Tt -= dt; step1(dt); } npcStep(Math.min(1, (now - (I.npcT || now)) / 1000)); I.npcT = now; doors(); }
 function step1(dt){ var k = I.key, p = I.p, mv = k.f - k.b, tr = k.r - k.l; if (I.dead) return; if (p.z == null) { p.z = 0; p.vz = 0; p.zmax = 0; } tower(); p.yaw += tr * dt * 1.7;
-  if (mv) { var sp = 1.4 * mv * (k.run ? 2.2 : 1) * (p.inj && performance.now() < p.inj ? 0.45 : 1) * (p.air ? 0.8 : 1), stuck = !canGo(p.x, p.y), done = false;
+  if (mv) { var sp = 1.4 * mv * (mv < 0 ? 0.55 : k.run ? 2.2 : 1) * (p.inj && performance.now() < p.inj ? 0.45 : 1) * (p.air ? 0.8 : 1), stuck = !canGo(p.x, p.y), done = false;
     [0, 0.52, -0.52, 1.05, -1.05, 1.4, -1.4].some(function(a){ var c = Math.cos(a), nx = p.x + Math.sin(p.yaw + a) * sp * c * dt, ny = p.y + Math.cos(p.yaw + a) * sp * c * dt; if (stuck || canGo(nx, ny)) { p.x = nx; p.y = ny; done = true; return true; } return false; });
     I.blocked = done ? 0 : (I.blocked || 0) + dt; }
   /* verticale : pesanteur, sauts, chutes */
   var fz = floorAt(p.x, p.y); if (p.z > fz + 0.001 || p.vz > 0) { if (!p.air) { p.air = true; p.zmax = p.z; } p.vz -= GRAV * dt; p.z += p.vz * dt; p.zmax = Math.max(p.zmax, p.z);
     if (p.z <= fz) { var v = -p.vz, h = p.zmax - fz; p.z = fz; p.vz = 0; p.air = false; if (fz < 1) towerGlass(false); hurt(h, v); } }
-  if (I.h) { var want = mv ? 'Walk_Loop' : 'Idle_Loop'; if (I.anim !== want) { I.h.play(want, 0.25); I.anim = want; } } }
+  if (I.h) { var want = mv ? 'Walk_Loop' : 'Idle_Loop'; if (I.anim !== want) { I.h.play(want, 0.25); I.anim = want; } if (I.h.dir) I.h.dir(mv); } }
 function doors(){ (I.built.DOORS || []).forEach(function(D){ var near = Math.hypot(I.p.x - D.x, I.p.y - D.y) < 4 || I.npc.some(function(n){ return Math.hypot(n.x - D.x, n.y - D.y) < 3; }); D.o = Math.max(0, Math.min(1, (D.o || 0) + (near ? 0.08 : -0.05)));
   D.panels.forEach(function(P){ var off = 0.6 + D.o * 1.1; P.m.position.set(D.x + D.ux * P.s * off, I.built.y0 + 1.15, -(D.y + D.uy * P.s * off)); }); }); }
 /* voyageurs : marchent entre des points de l'aérogare, contournent les obstacles en changeant de but */
-function npcStep(dt){ I.npc.forEach(function(n){ if (!n.t || Math.hypot(n.t[0] - n.x, n.t[1] - n.y) < 1 || n.stuck > 1.5) { n.t = rndPt(); n.stuck = 0; }
+function npcStep(dt){ I.npc.forEach(function(n){ /* 19/12 : créés avant que le commandant soit placé, les passants restaient figés au point (0, 0), hors de l'aérogare */ if ((n.stuck > 1.5 && !walkableIn(n.x, n.y)) || Math.hypot(n.x - I.p.x, n.y - I.p.y) > 150) { var q0 = rndPt(); if (walkableIn(q0[0], q0[1])) { n.x = q0[0]; n.y = q0[1]; n.t = null; n.stuck = 0; } }
+  if (!n.t || Math.hypot(n.t[0] - n.x, n.t[1] - n.y) < 1 || n.stuck > 1.5) { n.t = rndPt(); n.stuck = 0; }
   var dx = n.t[0] - n.x, dy = n.t[1] - n.y, d = Math.hypot(dx, dy) || 1, nx = n.x + dx / d * 1.25 * dt, ny = n.y + dy / d * 1.25 * dt;
-  if (walkableIn(nx, ny)) { n.x = nx; n.y = ny; n.yaw = Math.atan2(dx, dy); } else n.stuck += dt; n.g.position.set(n.x, I.built.y0, -n.y); n.g.rotation.y = n.yaw; }); }
+  if (walkableIn(nx, ny)) { n.x = nx; n.y = ny; n.yaw = Math.atan2(dx, dy); } else n.stuck += dt; n.g.position.set(n.x, I.built.y0, -n.y); n.g.rotation.y = Math.PI - n.yaw; }); }
 function walkableIn(x, y){ var q = O().dist(I.built.b, x, y); if (!q.in || q.d < 1) return false; var Bt = I.built; for (var i = 0; i < Bt.OB.length; i++) { var o = Bt.OB[i], dx = x - o.x, dy = y - o.y; if (Math.abs(dx * o.ux + dy * o.uy) < o.hw + 0.4 && Math.abs(-dx * o.uy + dy * o.ux) < o.hd + 0.4) return false; } return true; }
 function rndPt(){ var b = I.built.b; for (var i = 0; i < 40; i++) { var x = I.p.x + (Math.random() - 0.5) * 80, y = I.p.y + (Math.random() - 0.5) * 80; if (walkableIn(x, y)) return [x, y]; } return [I.p.x, I.p.y]; }
 
 /* ---------- caméra : derrière le commandant ou à ses yeux, dans la vraie scène ---------- */
 function cam(){ if (!I.on || !I.built) return; var p = I.p, fx = Math.sin(p.yaw), fy = Math.cos(p.yaw); I.built.G.updateMatrixWorld(true);
-  var pz = p.z || 0; if (I.pg) { I.pg.position.set(p.x, I.built.y0 + pz, -p.y); I.pg.rotation.y = p.yaw; I.pg.rotation.x = I.dead ? -Math.PI / 2 : 0; I.pg.visible = !I.fp || !!I.dead; }
+  var pz = p.z || 0; if (I.pg) { I.pg.position.set(p.x, I.built.y0 + pz, -p.y); I.pg.rotation.y = Math.PI - p.yaw;   /* le plan (x, y) devient (x, −z) dans la scène et le mannequin regarde vers +z : sans ce demi-tour, il marchait à reculons dès qu'il allait vers le nord ou le sud (19/12/2026) */ I.pg.rotation.x = I.dead ? -Math.PI / 2 : 0; I.pg.visible = !I.fp || !!I.dead; }
   var up = new T.Vector3(0, 1, 0).transformDirection(I.built.G.matrixWorld), eye, tgt;
   if (I.fp && !I.dead) { eye = local(p.x + fx * 0.15, p.y + fy * 0.15, pz + 1.64); tgt = local(p.x + fx * 5, p.y + fy * 5, pz + 1.64 + Math.tan(p.pitch) * 5); }
   else { var d = I.dead ? 4 : 3.2; while (d > 0.8 && !I.dead && pz < 1 && !walkable(p.x - fx * d, p.y - fy * d)) d -= 0.2; eye = local(p.x - fx * d, p.y - fy * d, pz + (I.dead ? 3 : 2.1)); tgt = local(p.x + fx * 2, p.y + fy * 2, pz + (I.dead ? 0.2 : 1.3) + Math.tan(p.pitch) * 3); }
@@ -201,6 +202,7 @@ function cam(){ if (!I.on || !I.built) return; var p = I.p, fx = Math.sin(p.yaw)
 var SAVE = null, glassOn = false;
 function terminalGlass(on){ try { var V = O().view; if (!V || !V.WALL) return; var m = V.WALL[1]; if (on) { m.transparent = true; m.opacity = 0.16; m.depthWrite = false; } else { m.transparent = false; m.opacity = 1; m.depthWrite = true; } m.needsUpdate = true; glassOn = on; } catch (e) {} }
 function enter(){ var P = pick(); if (!P) return false; try {
+    if (I.built && window.__PS_PROFIL__ && __PS_PROFIL__.moi && I.cle !== __PS_PROFIL__.moi().cle) leaveScene();   /* autre personnage choisi entre-temps */
     if (!I.built || I.built.b !== P.b) { leaveScene(); I.built = build(P); I.built.ac = P.c; spawnPeople(); }
     var s = I.built.SP.vitre; I.p = { x: s.x, y: s.y, yaw: s.yaw, pitch: 0 }; I.fp = false;
     SAVE = { view: typeof view !== 'undefined' ? view : 'ck', fov: camera.fov, up: camera.up.clone() }; try { if (view !== 'ext') setView('ext'); } catch (e) {}
@@ -210,9 +212,9 @@ function exit(){ if (!I.on) return; I.on = false; terminalGlass(false); towerGla
   try { camera.up.set(0, 1, 0); if (SAVE) { camera.fov = SAVE.fov; camera.updateProjectionMatrix(); setView(SAVE.view); } } catch (e) {} if (I.back) { var f = I.back; I.back = null; try { f(); } catch (e) {} } }
 function leaveScene(){ if (!I.built) return; try { world.remove(I.built.G); } catch (e) {} (I.npc || []).forEach(function(n){ try { __PS_HUMAN__.drop(n.h); } catch (e) {} }); I.npc = []; if (I.h) { try { __PS_HUMAN__.drop(I.h); } catch (e) {} I.h = null; I.pg = null; } I.built = null; }
 function spawnPeople(){ var HU = window.__PS_HUMAN__; if (!HU) return; if (!HU.ready()) { HU.load(); HU.onReady && HU.onReady(function(){ if (I.built && !I.h) spawnPeople(); }); return; }
-  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn)));
-  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: 4 }); if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
-  var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
+  var cn = ''; try { cn = String((window.__PS_CREW__ && (__PS_CREW__() || {}).cdb) || '').trim(); } catch (e) {} var f = !!(cn && window.__PS_SEXE__ && /f$/.test(__PS_SEXE__(cn))), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : null; if (me && me.nom) f = me.sexe === 'f';
+  I.h = HU.make({ sex: f ? 'f' : 'm', crew: true, pilot: true, seed: 0.37, rank: me ? me.rang : 4, eleve: !!(me && me.eleve) }); I.cle = me ? me.cle : ''; if (I.h) { I.pg = new T.Group(); I.pg.add(I.h.obj); I.built.G.add(I.pg); I.h.play('Idle_Loop', 0); I.anim = 'Idle_Loop'; }
+  var nN = HU.LOWMEM ? 3 : 8; for (var i = 0; i < nN; i++) { var pt = rndPt(), h = HU.make({ sex: Math.random() < 0.5 ? 'f' : 'm', seed: Math.random() }); if (!h) break; h.obj.userData.trajet = 1; var g = new T.Group(); g.add(h.obj); I.built.G.add(g); h.play('Walk_Loop', 0); I.npc.push({ h: h, g: g, x: pt[0], y: pt[1], yaw: 0, t: null, stuck: 0 }); } }
 I.enter = enter; I.exit = exit; I.walkable = walkable;
 
 /* ---------- commandes à l'écran ---------- */
@@ -226,7 +228,7 @@ css.textContent = '#ps-intui{position:fixed;left:8px;bottom:10px;z-index:120;dis
 document.head.appendChild(css);
 var U = null;
 function ui(show){ if (!U) { U = document.createElement('div'); U.id = 'ps-intui'; document.body.appendChild(U);
-    U.innerHTML = '<div class="hd"><b data-t></b><button type="button" data-a="fp">🧍 Derrière lui</button><button type="button" data-a="x">✕ Quitter</button><small data-m style="flex-basis:100%"></small></div>'
+    U.innerHTML = '<div class="hd"><b data-t></b><button type="button" data-a="fp">🧍 Vue de dos</button><button type="button" data-a="x">✕ Quitter</button><small data-m style="flex-basis:100%"></small></div>'
       + '<div class="row"><div class="pad"><button type="button" data-k="f" aria-label="Avancer">▲</button><button type="button" data-k="l" aria-label="Tourner à gauche">◀</button><button type="button" data-k="b" aria-label="Reculer">▼</button><button type="button" data-k="r" aria-label="Tourner à droite">▶</button></div>'
       + '<div class="sp"><button type="button" data-g="vitre">🪟 Baie vitrée</button><button type="button" data-g="porte">🛫 Porte d\'embarquement</button><button type="button" data-g="enr">🧳 Enregistrement</button><button type="button" data-a="out">🚪 Sortir vers l\'avion</button><button type="button" data-a="run">🏃 Courir</button><button type="button" data-a="jump">⤒ Sauter</button><button type="button" data-a="tour">🗼 Tour de contrôle</button><button type="button" data-a="lift">🛗 Ascenseur</button><button type="button" data-a="win">🪟 Fenêtre de la vigie</button><button type="button" data-a="follow">✈ Suivre l\'avion</button><button type="button" data-a="auto">▶ Vol automatique</button></div></div>';
     U.querySelectorAll('[data-k]').forEach(function(b){ var k = b.dataset.k; function on(e){ e.preventDefault(); I.key[k] = 1; } function off(){ I.key[k] = 0; } b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointerleave', off); b.addEventListener('pointercancel', off); });
@@ -240,7 +242,7 @@ function ui(show){ if (!U) { U = document.createElement('div'); U.id = 'ps-intui
       refresh(); }); }
   U.style.display = show ? 'flex' : 'none'; refresh(); }
 function refresh(){ if (!U || !I.built) return; U.querySelector('[data-t]').textContent = '🏢 Aérogare ' + I.built.o.k + ' — plan réel (OpenStreetMap), intérieur simulé';
-  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Derrière lui'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run); U.querySelector('[data-a=follow]').classList.toggle('on', !!I.follow); try { U.querySelector('[data-a=auto]').classList.toggle('on', !!(AUTO && AUTO.on)); } catch (e) {}
+  var fb = U.querySelector('[data-a=fp]'); fb.textContent = I.fp ? '👁 À ses yeux' : '🧍 Vue de dos'; fb.classList.toggle('on', I.fp); U.querySelector('[data-a=run]').classList.toggle('on', !!I.key.run); U.querySelector('[data-a=follow]').classList.toggle('on', !!I.follow); try { U.querySelector('[data-a=auto]').classList.toggle('on', !!(AUTO && AUTO.on)); } catch (e) {}
   var q = O().dist(I.built.b, I.p.x, I.p.y); U.querySelector('[data-m]').textContent = ((I.p.z || 0) > 1 ? '📍 Vigie de la tour, ' + Math.round(I.p.z) + ' m' : q.in ? '📍 Dans l\'aérogare' : (I.built.tw && inTower(I.p.x, I.p.y, 0)) ? '📍 Pied de la tour de contrôle' : '📍 Dehors, sur l\'aire de trafic') + ' · ' + I.built.gates + ' porte(s), ' + I.built.rows + ' rangées de sièges · flèches, Z Q S D · glisser pour regarder · © contributeurs OpenStreetMap'; }
 /* clavier (avant les commandes de vol) et regard au doigt / à la souris */
 var KM = { ArrowUp: 'f', ArrowDown: 'b', ArrowLeft: 'l', ArrowRight: 'r', z: 'f', w: 'f', s: 'b', q: 'l', a: 'l', d: 'r' };

@@ -1,31 +1,28 @@
+import { DansLeVol, PlanVol } from './PlanVol';
+import { BoutonsCompris } from '../components/Compris';
+import { paresse } from '../paresse';
 import { useEffect, useRef, useState } from 'react';
 import { WPCourse } from './WPCourse';
 import type { Course } from './WPCourse';
 import { DOCS_PILOTE } from '../cours/docsPilote';
 import { PHYSIQUE } from '../cours/physique';
+import { Wronskien } from './Wronskien';
 import { MATHS } from '../cours/maths';
 import { enrichHtml } from '../cours-plus';
-import { glossData, makeGlossary } from '../glossaire';
+import { COURANTS, glossData, makeGlossary, notionExtra } from '../glossaire';
 import { withFormules } from '../formules';
 import { CalcPanel } from '../components/CalcPanel';
-import { CalcCourse } from './CalcCourse';
+import { Accueil, CoursPro, PRO_PARTS } from './CoursPro';
+import { etat } from '../cours/pro/etat';
+import { MEDICAL } from '../cours/medical';
+import { ANATOMIE, EXTREME } from '../cours/corpsHumain';
+import { GEOLOGIE } from '../cours/geologie';
+
+(window as any).__GLOSS_EXTRA__ = notionExtra;
 
 // Calculateur version « cours » (24/11/2026) : formules, mini-cours, annexes, exemples et exercices corrigés
-function CoursCalc() {
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <button type="button" className="btn cours-calc" onClick={() => setOpen(true)}>🧮 Calculatrice et formules</button>
-      <a className="btn cours-calc wp-open" href="#/cours/calculs">📘 Cours complet des calculs</a>
-      <a className="btn cours-calc wp-open" href="#/cours/documents">📄 Les documents du pilote</a>
-      <a className="btn cours-calc wp-open" href="#/cours/physique">⚛ Physique du vol</a>
-      <a className="btn cours-calc wp-open" href="#/cours/maths">📐 Mathématiques du pilote</a>
-      {open && <CalcPanel variant="cours" onClose={() => setOpen(false)} />}
-    </>
-  );
-}
 import type React from 'react';
-import DOMPurify from 'dompurify';
+import { htmlPropre } from '../securite';
 import { type Quiz } from '../data';
 import { useCourses, allParts } from '../courses';
 import { apiAvailable } from '../auth';
@@ -56,7 +53,7 @@ function courseAction(e: React.MouseEvent<HTMLDivElement>) {
 }
 
 /** Le contenu des cours est du HTML rédigé dans le projet ; il est tout de même nettoyé avant affichage. */
-const safe = (h: string) => ({ __html: DOMPurify.sanitize(h, { ADD_ATTR: ['target'] }) });
+const safe = (h: string) => htmlPropre(h);
 
 function QuizBlock({ quiz }: { quiz: Quiz[] }) {
   const [ans, setAns] = useState<Record<number, number>>({});
@@ -80,7 +77,7 @@ function QuizBlock({ quiz }: { quiz: Quiz[] }) {
           {ans[i] != null && q.why && <p className="why" dangerouslySetInnerHTML={safe(withFormules(q.q, q.why))} />}
         </fieldset>
       ))}
-      {done === quiz.length && <p className="score">Score : {ok} / {quiz.length}</p>}
+      {done === quiz.length && <p className="score">{ok} bonne(s) réponse(s) sur {quiz.length} — pour vous seul : le projet ne note pas les élèves, rien n'est enregistré.</p>}
     </div>
   );
 }
@@ -91,8 +88,8 @@ function useGlossary(dep: string) {
   useEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const G = makeGlossary(window, glossData());
-    const run = () => root.querySelectorAll('.body, .why').forEach((el) => G.mark(el));
+    const G = makeGlossary(window, glossData(true));
+    const run = () => root.querySelectorAll('.body, .why').forEach((el) => G.mark(el, { skip: COURANTS }));
     run();
     let t = 0;
     const mo = new MutationObserver(() => { clearTimeout(t); t = window.setTimeout(run, 50); });
@@ -104,10 +101,67 @@ function useGlossary(dep: string) {
 
 // cours complet des calculs, pages blanches (15/12/2026) : composant à part (ses propres hooks)
 // cours en pages blanches ajoutés le 16/12/2026 : documents du pilote, physique, mathématiques
-const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS };
-export function Courses({ part, mod }: { part?: string; mod?: string }) {
-  if (part === 'calculs') return <CalcCourse />;
-  if (part && WP[part]) return <WPCourse c={WP[part]} />;
+// HISTORY (frise FAA) et bloc MÉDICAL intégrés à COURS le 22/12/2026
+const Ecoute = paresse(() => import('./Communications'), 'Ecoute'), Tour = paresse(() => import('./Communications'), 'Tour');
+const Documentaire = paresse(() => import('./Documentaire'), 'Documentaire');
+const Ateliers = paresse(() => import('./Ateliers'), 'Ateliers');
+const CalcCourse = paresse(() => import('./CalcCourse'), 'CalcCourse');
+const LecteurPdf = paresse(() => import('./LecteurPdf'), 'LecteurPdf');
+const CoursHistory = paresse(() => import('./CoursHistory'), 'CoursHistory');
+const Labo = paresse(() => import('./Labo'), 'Labo');
+const Aeronef = paresse(() => import('./Aeronef'), 'Aeronef'), Commandes = paresse(() => import('./Commandes'), 'Commandes');
+const Officier = paresse(() => import('./Officier'), 'Officier'), Volumes = paresse(() => import('./Volumes'), 'Volumes');
+const HierAujourdhui = paresse(() => import('./HierAujourdhui'), 'HierAujourdhui');
+const Metiers = paresse(() => import('./Metiers'), 'Metiers');
+const Reglement = paresse(() => import('./Reglement'), 'Reglement');
+const Sources = paresse(() => import('./Sources'), 'Sources');
+const Club = paresse(() => import('./Club'), 'Club');
+const Fiches = paresse(() => import('./Fiches'), 'Fiches');
+const Registre = paresse(() => import('./Registre'), 'Registre');
+const Bases = paresse(() => import('./Bases'), 'Bases');
+const VolsHistoriques = paresse(() => import('./VolsHistoriques'), 'VolsHistoriques');
+const VOLUME = /^(academie-|officier-|tour$|aeronef$|histoire$|documentaire$)/;
+const Notions = paresse(() => import('./Notions'), 'Notions');
+const WP: Record<string, Course> = { documents: DOCS_PILOTE, physique: PHYSIQUE, maths: MATHS, medical: MEDICAL, anatomie: ANATOMIE, extreme: EXTREME, geologie: GEOLOGIE };
+const SANS_MARQUE = new Set(['aeronefs', 'bases', 'fiches', 'metiers', 'reglementation', 'complements', 'sources', 'club', 'vols', 'notes', 'glossaire', 'notions', 'officier', 'volume', 'pdf', 'labo', 'annexes', 'entrainement', 'developpeur', 'preparation']);
+const GROUPE: Record<string, string> = { preparatoire: 'Cours préparatoire', meteo: 'Météorologie', liaison: 'Mathématiques et météo', aeronef: 'L\'aéronef', commandes: 'Boutons, manettes et écrans', maths: 'Mathématiques', physique: 'Physique du vol', medical: 'Médecine aéronautique', anatomie: 'Le pilote et l\'anatomie humaine', extreme: 'Corps humain en milieu extrême', geologie: 'Géologie', documents: 'Documents du pilote', calculs: 'Calculs du pilote', histoire: 'Histoire', tour: 'Tour de contrôle', ecoute: 'Communications', ateliers: 'Ateliers en grand' };
+/** Chaque page de cours porte son bandeau « dans le vol » (26/12/2026). */
+export function Courses(q: { part?: string; mod?: string; sec?: string }) {
+  if (q.part === 'plan') { etat.voir(); return <PlanVol id={q.mod} />; }
+  if (q.part === 'documentaire') { etat.voir(); return <Documentaire sub={q.mod} />; }   // strictement documentaire : aucun bouton vers la simulation
+  if (q.part === 'tour') { etat.voir(); return <><DansLeVol chemin={['tour', q.mod || '']} /><Tour sub={q.mod} /></>; }
+  if (q.part === 'ecoute') { etat.voir(); return <><DansLeVol chemin={['ecoute', q.mod || '']} /><Ecoute sub={q.mod} vol={q.sec} /></>; }
+  return <>{q.part && <DansLeVol chemin={[q.part, q.mod || '', q.sec || '']} />}<CoursesPage {...q} />{q.part && q.mod && !SANS_MARQUE.has(q.part) && <div className="page cpq-p"><BoutonsCompris sansNotes={PRO_PARTS.has(q.part)} cle={[q.part, q.mod, q.sec].filter(Boolean).join('/').replace(/:.*$/, '')} groupe={GROUPE[q.part] || (q.part.startsWith('p5-') ? 'Préparation supérieure' : 'Cours')} href={'#/cours/' + [q.part, q.mod, q.sec].filter(Boolean).join('/')} /></div>}</>;
+}
+function CoursesPage({ part, mod, sec }: { part?: string; mod?: string; sec?: string }) {
+  // 27/12/2026 : COURS s'ouvre toujours sur son accueil (nouvel ordre validé) ; plus de détour par une autre page à la première visite
+  // 24/12/2026 : le cours développeur est dans Admin → Documentation ; l'ancienne adresse y renvoie
+  const dev = part === 'developpeur';
+  useEffect(() => { if (dev) location.replace('#/admin/documentation/cours' + (mod ? '/' + encodeURIComponent([mod, sec].filter(Boolean).join('/')) : '')); }, [dev, mod, sec]);
+  if (dev) return <p className="page">Chargement…</p>;
+  if (part === 'pdf') return <LecteurPdf vol={mod} code={sec} />;
+  if (part === 'officier') return <Officier />;
+  if (part === 'vols') return <VolsHistoriques id={mod} />;
+  if (part === 'hier-aujourdhui') return <HierAujourdhui />;
+  if (part === 'reglementation') return <Reglement id={mod} key={mod} />;
+  if (part === 'complements') return <Reglement id={mod} comp key={mod} />;
+  if (part === 'sources') return <Sources id={mod} key={mod} />;
+  if (part === 'club') return <Club />;
+  if (part === 'metiers') return <Metiers id={mod} />;
+  if (part === 'fiches') return <Fiches id={mod} />;
+  if (part === 'aeronefs') return <Registre id={mod} />;
+  if (part === 'bases') return <Bases id={mod} />;
+  if (part === 'volume' && mod && VOLUME.test(mod)) return <Volumes id={mod} />;
+  if (part && PRO_PARTS.has(part)) return <CoursPro part={part} sub={mod} />;
+  if (part === 'wronskien') return <Wronskien />;
+  if (part === 'calculs') return <CalcCourse ch={mod} />;
+  if (part === 'histoire') return <CoursHistory sub={mod} />;
+  if (part === 'commandes') return <Commandes ac={mod} mode={sec} />;
+  if (part === 'aeronef') return <Aeronef ac={mod} mode={sec} />;
+  if (part === 'ateliers') return <Ateliers ac={mod} chap={sec} />;
+  if (part === 'labo') return <Labo sub={mod} />;
+  if (part === 'notions') return <Notions />;
+  if (part && WP[part]) return <WPCourse c={WP[part]} ch={mod} />;
   return <CoursesMain part={part} mod={mod} />;
 }
 function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
@@ -122,7 +176,7 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
     const i = P.mods.indexOf(M), prev = P.mods[i - 1], next = P.mods[i + 1];
     return (
       <article className="page course" ref={gref}>
-        <p className="crumb"><a href="#/cours">Cours</a> › <a href={'#/cours/' + P.id}>{P.n}</a> <CoursCalc /></p>
+        <p className="crumb"><a href="#/cours">Cours</a> › {P.id.startsWith('p5-') && <><a href="#/cours/officier">Préparation supérieure</a> › </>}<a href={'#/cours/' + P.id}>{P.n}</a></p>
         <div className="titlebar">
           <h1>{M.t}</h1>
           <PdfButton part={P.id} mod={M.id} label="PDF du module" />
@@ -136,35 +190,24 @@ function CoursesMain({ part, mod }: { part?: string; mod?: string }) {
       </article>
     );
   }
-  const partBlock = (p: (typeof data)[number]) => (
-    <div key={p.id}>
-      <div className="titlebar">
-        <h3><a href={'#/cours/' + p.id}>{p.n}</a></h3>
-        <PdfButton part={p.id} label="PDF de la partie" />
-      </div>
-      <p className="sub" dangerouslySetInnerHTML={safe(p.d)} />
-      <ol className="mods">
-        {p.mods.map((m) => (
-          <li key={m.id}>
-            <a href={`#/cours/${p.id}/${m.id}`}>{m.t}</a>
-            {m.quiz?.length ? <small> · {m.quiz.length} exercices</small> : null}
-          </li>
+  if (P) {
+    /* partie « développée » (auteur, 24/12/2026) : le contenu de chaque module est affiché dans la page, le premier ouvert */
+    return (
+      <section className="page course" ref={gref}>
+        <p className="crumb"><a href="#/cours">Cours</a></p>
+        <div className="titlebar"><h1>{P.n}</h1><PdfButton part={P.id} label="PDF de la partie" /></div>
+        <p className="sub" dangerouslySetInnerHTML={safe(P.d)} />
+        {P.mods.map((m, i) => (
+          <details key={m.id} className="mod-dev" open={i === 0}>
+            <summary><span className="pc-num">{String(i + 1).padStart(2, '0')}</span> {m.t}{m.quiz?.length ? <small> · {m.quiz.length} exercices</small> : null}</summary>
+            <div className="body" onClick={courseAction} dangerouslySetInnerHTML={safe(enrichHtml(m.id, m.h))} />
+            {m.quiz && m.quiz.length > 0 && <QuizBlock key={m.id} quiz={m.quiz} />}
+            <p className="mod-dev-l"><a href={`#/cours/${P.id}/${m.id}`}>Ouvrir ce module seul →</a></p>
+            <BoutonsCompris cle={`${P.id}/${m.id}`} titre={m.t} groupe={P.id.startsWith('p5-') ? 'Préparation supérieure' : 'Cours'} href={`#/cours/${P.id}/${m.id}`} />
+          </details>
         ))}
-      </ol>
-    </div>
-  );
-  return (
-    <section className="page">
-      <h1>Cours</h1>
-      <p className="lead">Quatre cycles, du plus simple au plus exigeant, jusqu'au concours le plus sélectif. Chaque module et chaque partie se téléchargent en PDF, avec les exercices et leurs corrigés.</p>
-      <p><CoursCalc /></p>
-      {P ? partBlock(P) : cycles.map((c) => (
-        <section key={c.id} className="cycle" aria-labelledby={'cycle-' + c.id}>
-          <h2 id={'cycle-' + c.id}>{c.title}</h2>
-          <p className="sub">{c.d}</p>
-          {c.parts.length ? c.parts.map(partBlock) : <p className="note">En cours de rédaction.</p>}
-        </section>
-      ))}
-    </section>
-  );
+      </section>
+    );
+  }
+  return <Accueil parties={Object.fromEntries(cycles.map((c) => [c.id, c.parts]))} />;
 }

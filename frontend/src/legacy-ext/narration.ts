@@ -24,16 +24,16 @@ var box = document.createElement('div'); box.id = 'ps-nar'; box.setAttribute('ro
 document.body.appendChild(box);
 box.addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return;
   if (b.dataset.skip != null) stop(); });
-function place(){ try { if (innerWidth > 700) { box.style.bottom = '22%'; box.style.top = 'auto'; return; }
+function place(){ if (window.__PS_SOUS__) { setTimeout(__PS_SOUS__.placer, 0); return; } try { if (innerWidth > 700) { box.style.bottom = '22%'; box.style.top = 'auto'; return; }
   var bar = document.getElementById('bar'), y = innerHeight; if (bar && bar.getBoundingClientRect().height > 0) y = bar.getBoundingClientRect().top;
   box.style.top = 'auto'; box.style.bottom = Math.round(innerHeight - y + 10) + 'px'; } catch (e) {} }
 function audible(){ try { return !!(window.SND && SND.on); } catch (e) { return false; } }
 function who(w){ return w === 'NAR' ? 'Instructeur' : w === 'OPL' ? 'Copilote' : (twoCrew() ? 'Commandant' : 'Pilote'); }
-function twoCrew(){ try { return ['a320','a350','b777','lj60','s76'].indexOf(ACK) >= 0; } catch (e) { return true; } }
-function show(L, title){ place(); box.style.display = 'block'; box.style.opacity = '1';
+function twoCrew(){ try { return ['a320','a350','a330','b777','lj60','s76'].indexOf(ACK) >= 0; } catch (e) { return true; } }
+function show(L, title){ place(); clearTimeout(hide.t); box.style.display = 'block'; box.style.opacity = '1';
   box.innerHTML = '<div class="hd"><span>' + title + ' · ' + (audible() ? 'voix de synthèse' : 'son coupé : sous-titres') + '</span><button type="button" data-skip>Passer ⏭</button></div>'
    + '<p><span class="w">' + who(L[0]) + ' :</span>' + L[1] + '</p>' + (L[2] ? '<small>' + L[2] + '</small>' : ''); }
-function hide(){ box.style.opacity = '0'; setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 400); }
+function hide(){ box.style.opacity = '0'; hide.t = setTimeout(function(){ if (box.style.opacity === '0') box.style.display = 'none'; }, 400); }
 /* ---------- voix : instructeur masculin grave, commandant, copilote ---------- */
 var MALE = /thomas|paul|henri|claude|nicolas|mathieu|guillaume|antoine|daniel|male|homme|fr-fr-x-(frd|vlf|frb)/i, FEM = /amelie|amélie|audrey|aurelie|julie|marie|hortense|denise|celine|female|femme|fr-fr-x-(fra|frc)/i;
 function frVoices(){ try { return speechSynthesis.getVoices().filter(function(v){ return /^fr/i.test(v.lang); }); } catch (e) { return []; } }
@@ -42,21 +42,24 @@ function pick(w){ var v = frVoices(); if (!v.length) return null;
   if (w === 'NAR') return m[0] || v.filter(function(x){ return f.indexOf(x) < 0; })[0] || v[0];
   if (w === 'OPL') return m[1] || m[0] || v[1] || v[0];
   return m[0] || v[0]; }
-function speak(L, done){ var t = L[3] || L[1], fin = false; function end(){ if (fin) return; fin = true; done(); }
-  var guard = setTimeout(end, Math.max(2600, t.length * 80 + 900));
-  try { if (!window.speechSynthesis) return;
+/* montrer() : appelé quand la voix commence cette phrase (ou tout de suite sans synthèse vocale) */
+function speak(L, done, montrer){ var t = L[3] || L[1], fin = false, vu = 0; function mo(){ if (!vu && montrer) { vu = 1; montrer(); } } function end(){ if (fin) return; fin = true; mo(); done(); }
+  var SO = window.__PS_SON__, guard = 0, min = Math.max(2600, t.length * 80 + 900);   /* 20/12 : la réplique suivante attend la fin réelle de la voix */
+  try { if (!window.speechSynthesis) { mo(); setTimeout(end, min); return; }
     var u = new SpeechSynthesisUtterance(t.replace(/\bV1\b/g, 'V 1').replace(/\bQNH\b/g, 'Q N H').replace(/\bOFP\b/g, 'O F P').replace(/\bMEL\b/g, 'M E L'));
     u.lang = 'fr-FR'; u.rate = 0.9; u.pitch = L[0] === 'NAR' ? 0.72 : L[0] === 'OPL' ? 0.98 : 0.85; u.volume = audible() ? 1 : 0;
     var v = pick(L[0]); if (v) u.voice = v;
-    u.onend = function(){ clearTimeout(guard); setTimeout(end, 350); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1500, t.length * 55)); };
-    speechSynthesis.speak(u); } catch (e) {} }
+    u.__cat = 'peda'; u.onend = function(){ clearTimeout(guard); setTimeout(end, 350); }; u.onerror = function(){ clearTimeout(guard); setTimeout(end, Math.max(1500, t.length * 55)); };
+    if (SO && SO.quand) SO.quand(u, mo); else mo(); speechSynthesis.speak(u); if (u.__parle === undefined) mo(); /* voix remplacée : hors de la file */ if (SO && SO.veille) SO.veille(u, min, end); else guard = setTimeout(end, min); } catch (e) { setTimeout(end, min); } }
 /* file de répliques : [qui, texte affiché, sous-titre explicatif, texte prononcé (facultatif)] */
 var Q = [], TITLE = '', onEmpty = null;
 function run(lines, title, then){ NA.tok++; Q = lines.slice(); TITLE = title; onEmpty = then || null; window.__PS_NAR_BUSY__ = true; next(NA.tok); }
 function next(tk){ if (tk !== NA.tok) return; if (!Q.length) { window.__PS_NAR_BUSY__ = false; hide(); var f = onEmpty; onEmpty = null; if (f) f(); return; }
-  var L = Q.shift(); NA.cur = L; show(L, TITLE); speak(L, function(){ next(tk); }); }
-function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); }
+  var L = Q.shift(), ti = TITLE, ca = setTimeout(function(){ if (tk === NA.tok && NA.cur !== L) hide(); }, 900);   /* une autre voix passe avant : l'ancienne phrase ne reste pas affichée */
+  speak(L, function(){ next(tk); }, function(){ clearTimeout(ca); if (tk !== NA.tok) return; NA.cur = L; show(L, ti); }); }
+function stop(){ NA.tok++; Q = []; onEmpty = null; window.__PS_NAR_BUSY__ = false; try { speechSynthesis.cancel(); } catch (e) {} hide(); } NA.stop = stop;
 window.__PS_NAR_STOP__ = stop;
+NA.finir = function(){ if (TITLE === 'Document') return; Q = []; onEmpty = null; };   /* l'élève a changé d'étape : la phrase en cours se termine, la suite (qui parle de l'étape d'avant) n'est plus dite */
 window.__PS_NAR_BRIEF__ = function(){ try { run(crewDocs(), 'Équipage · dossier de vol'); } catch (e) {} };   // briefing lancé depuis la salle de préparation
 /* ---------- 1. présentation des étapes du vol ---------- */
 function ctx(){ try { return DOCS.ctx(); } catch (e) { return {}; } }
@@ -115,7 +118,7 @@ var DOCX = {
   plan: ['Le plan de vol complet, mis à jour en direct pendant le vol.', 'À suivre : l\'étape en cours et la suivante.'] };
 function docTalk(id){ var d = DOCX[id]; if (!d) return;
   /* l'explication du document passe d'abord ; la présentation ou le briefing interrompu reprend ensuite à la réplique coupée */
-  var rest = null; if (window.__PS_NAR_BUSY__ && TITLE !== 'Document') rest = { q: [NA.cur].concat(Q), t: TITLE, f: onEmpty };
+  var rest = null; if (window.__PS_NAR_BUSY__ && TITLE !== 'Document') rest = { q: (NA.cur ? [NA.cur] : []).concat(Q), t: TITLE, f: onEmpty };
   run([['NAR', d[0], d[1]]], 'Document', rest ? function(){ run(rest.q, rest.t, rest.f); } : null); }
 (function wrapDocs(){ if (!window.DOCS || !DOCS.open) return setTimeout(wrapDocs, 600); if (DOCS.__nar) return; DOCS.__nar = 1;
   var o = DOCS.open; DOCS.open = function(id, opt){ var k = id; setTimeout(function(){ var c = null; try { c = DOCS.cur && DOCS.cur(); } catch (e) {} docTalk(c || k || 'plan'); }, 250); return o.apply(this, arguments); };
@@ -128,10 +131,13 @@ var AX = null, NOISE = null;
 function ac(){ try { if (window.SND && SND.ctx) AX = SND.ctx; if (!AX) AX = new (window.AudioContext || window.webkitAudioContext)(); if (AX.state === 'suspended') AX.resume(); return AX; } catch (e) { return null; } }
 function lvl(){ try { if (!SND.on) return 0; var v = SND.vol || {}; return (v.master == null ? 1 : v.master) * (v.env == null ? 0.8 : v.env); } catch (e) { return 0.6; } }
 function noise(a){ if (NOISE && NOISE.sampleRate === a.sampleRate) return NOISE; var n = a.sampleRate * 1.2, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0); for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return NOISE = b; }
+/* pas et roulettes d'ambiance : muets tant que des personnages visibles marchent (leurs pieds donnent le son, pas.ts) */
+var VAN = null; function dest(a){ if (!VAN || VAN.context !== a) { VAN = a.createGain(); VAN.connect(a.destination); } return VAN; }
+setInterval(function(){ if (VAN) try { VAN.gain.setTargetAtTime(window.__PS_PAS__ && __PS_PAS__.vu() ? 0 : 1, VAN.context.currentTime, 0.02); } catch (e) {} }, 60);
 function burst(t, dur, f, q, g, pan){ var a = AX, s = a.createBufferSource(), bp = a.createBiquadFilter(), gn = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null;
   s.buffer = noise(a); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q;
   gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + 0.008); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(bp); bp.connect(gn); if (p) { p.pan.value = pan; gn.connect(p); p.connect(a.destination); } else gn.connect(a.destination);
+  s.connect(bp); bp.connect(gn); if (p) { p.pan.value = pan; gn.connect(p); p.connect(dest(a)); } else gn.connect(dest(a));
   s.start(t, Math.random() * 0.8, dur + 0.05); }
 /* un marcheur : talon + semelle, cadence 1,7 à 2,1 pas/s ; surface : moquette (cabine), béton/tarmac (dehors), métal (passerelle) */
 function walker(t0, n, surf, g, pan0, pan1, heels){ var a = ac(); if (!a) return; var cad = 0.47 + Math.random() * 0.12, f = surf === 'met' ? 2600 : surf === 'tar' ? 1500 : 700, q = surf === 'met' ? 3 : 1.2;
@@ -141,7 +147,7 @@ function walker(t0, n, surf, g, pan0, pan1, heels){ var a = ac(); if (!a) return
 function trolley(t0, dur, g, pan0, pan1){ var a = ac(); if (!a) return; var s = a.createBufferSource(), lp = a.createBiquadFilter(), gn = a.createGain(), p = a.createStereoPanner ? a.createStereoPanner() : null;
   s.buffer = noise(a); s.loop = true; lp.type = 'lowpass'; lp.frequency.value = 260; lp.Q.value = 2.5;
   gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(g, t0 + 0.4); gn.gain.setValueAtTime(g, t0 + dur - 0.5); gn.gain.linearRampToValueAtTime(0.0001, t0 + dur);
-  s.connect(lp); lp.connect(gn); if (p) { p.pan.setValueAtTime(pan0, t0); p.pan.linearRampToValueAtTime(pan1, t0 + dur); gn.connect(p); p.connect(a.destination); } else gn.connect(a.destination);
+  s.connect(lp); lp.connect(gn); if (p) { p.pan.setValueAtTime(pan0, t0); p.pan.linearRampToValueAtTime(pan1, t0 + dur); gn.connect(p); p.connect(dest(a)); } else gn.connect(dest(a));
   s.start(t0); s.stop(t0 + dur + 0.1);
   for (var t = t0 + 0.6; t < t0 + dur - 0.4; t += 0.55 + Math.random() * 0.5) burst(t, 0.04, 900, 2, g * 1.4, pan0 + (pan1 - pan0) * (t - t0) / dur); }
 /* bagage posé ou rangé dans le coffre : choc sourd + claquement du coffre */
@@ -159,7 +165,9 @@ window.__PS_AMB__ = ambience;
 /* ---------- déclenchement ---------- */
 function shown(id){ var e = document.getElementById(id); return !!(e && !e.hidden && e.getBoundingClientRect().height > 0 && getComputedStyle(e).display !== 'none'); }
 var T0 = {};
-function ready(){ try { if (!(GD.on && GD.steps && GD.steps.length && !shown('menu') && !shown('ps-start') && !shown('ps-fiche') && !shown('rtdlg'))) return false;
+/* 26/12/2026 (auteur, 18:54) : la présentation a sa propre introduction (introduction.ts) ; aucune voix ici tant qu'elle est ouverte */
+NA.parler = speak; NA.intro = intro; NA.docx = DOCX; NA.phTxt = PH_TXT;
+function ready(){ try { if (window.__PS_INTROV__ && __PS_INTROV__.on) return false; if (!(GD.on && GD.steps && GD.steps.length && !shown('menu') && !shown('ps-start') && !shown('ps-fiche') && !shown('rtdlg'))) return false;
   /* la proposition « trajet temps réel » passe d'abord ; si l'élève ne la ferme pas, la présentation démarre au bout de 20 s */
   var f = (MI && MI.n || '') + '|' + ACK; if (!T0[f]) T0[f] = Date.now(); return !shown('rtprop') || Date.now() - T0[f] > 20000; } catch (e) { return false; } }
 function curT(){ try { var s = GD.steps[GD.i]; return s ? (s.t || '') + ' ' + (s.ph || '') : ''; } catch (e) { return ''; } }

@@ -1,0 +1,22 @@
+"""Vue du sol, 19/12 : vraie distance, zoom optique séparé, occultations, lieux d'observation, aucun effet sur le vol.
+Servir frontend/dist sur 8766, puis : python3 tests/e2e_vuesol2.py"""
+import json, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).parent)); import e2e_monde as M
+from e2e_monde import ok, OUT, N
+from playwright.sync_api import sync_playwright
+PX = """()=>{ placeCamera(); SOLH=()=>{ const b=new THREE.Box3().setFromObject(MODEL); }; const c=new THREE.Vector3(0,A.yOff,0), d=camera.position.distanceTo(c), L=A.ext.len; return {d, fov:camera.fov, px:2*Math.atan(L/2/d)*R2D/camera.fov*innerHeight, vis:MODEL.visible, cause:__PS_SOL__.cause}; }"""
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); c, pg, f, E = M.ouvrir(b); J = lambda s: json.loads(f.evaluate('JSON.stringify(' + s + ')'))
+    f.evaluate("__PS_WXMOD__.user(); __PS_WXMOD__.applySet(['jour','degage']); window.SOLH=0"); R = {}
+    for ft in (500, 5000, 35000):
+        M.aller(f, 48.0, 1.0, ft + f.evaluate("elevAt(48,1)/FT"), 90, 'sol'); f.evaluate("__PS_SOL__.zoom=1; __PS_SOL__.mode='suivre'; __PS_SOL__.o=null"); pg.wait_for_timeout(1500); R[ft] = f.evaluate(PX); M.photo(f, f'sol_{ft}ft.jpg')
+    ok(R[500]['fov'] == R[35000]['fov'] and R[500]['px'] > 8 * R[35000]['px'], f"même champ de vision : {R[500]['px']:.0f} points à 500 ft, {R[5000]['px']:.0f} à 5 000 ft, {R[35000]['px']:.1f} à 35 000 ft", R); ok(R[35000]['d'] > 10600, f"distance réelle à 35 000 ft : {R[35000]['d'] / 1000:.1f} km"); pg.screenshot(path=str(OUT / 'sol_panneau.png'))
+    t = f.inner_text('#ps-solp'); ok(all(x in t for x in ('Observateur', 'Altitude', 'Hauteur au-dessus du sol', 'Distance', 'Position', 'Zoom optique', '35 0')), 'affichage : observateur, altitude, hauteur, distance, position, zoom', t); d0 = R[35000]['d']; f.locator('#ps-solp button', has_text='×40').click(); pg.wait_for_timeout(900); z = f.evaluate(PX); ok(abs(z['d'] - d0) < 5 and z['px'] > 25 * R[35000]['px'], f"zoom ×40 : même distance, image {z['px'] / R[35000]['px']:.0f} fois plus grande"); f.evaluate("__PS_SOL__.zoom=1")
+    av = J('[S.lat,S.lon,S.alt,S.V,S.psi,simMs]'); o = J('__PS_SOL__.o'); f.locator('#ps-solp button', has_text='Rester ici').click(); f.evaluate("S.lon+=.5"); pg.wait_for_timeout(1200); o2 = J('__PS_SOL__.o'); ok(o['lat'] == o2['lat'] and o['lon'] == o2['lon'] and f.evaluate("__PS_SOL__.d") > 30000, 'observateur fixe : il ne bouge pas, l\'avion s\'éloigne'); f.evaluate("S.lon-=.5"); f.locator('#ps-solp button', has_text='Suivre').click(); f.evaluate("S.lon+=.5"); pg.wait_for_timeout(1200); ok(f.evaluate("__PS_SOL__.d") < 16000, 'observateur suiveur : nouveau point au sol sous la trajectoire'); f.evaluate("S.lon-=.5"); ok(J('[S.lat,S.lon,S.alt,S.V,S.psi,simMs]') == av, 'vol, heure et position inchangés par l\'observation')
+    M.aller(f, 45.83, 7.9, 9000, 270, 'sol'); f.evaluate("__PS_SOL__.mode='fixe'; __PS_SOL__.o={lat:45.83,lon:5.8,eye:1.7,nom:'x'}; __PS_SOL__.t=0"); pg.wait_for_timeout(1200); v = f.evaluate(PX); ok(not v['vis'] and 'relief' in v['cause'], 'derrière le Mont-Blanc : appareil caché, raison affichée ' + v['cause'], v)
+    M.aller(f, 48.0, 1.0, 20000, 90, 'sol'); f.evaluate("__PS_SOL__.mode='suivre'; __PS_SOL__.o=null; __PS_WXMOD__.applySet(['jour','st'])"); pg.wait_for_timeout(2200); v = f.evaluate(PX); ok(not v['vis'] and 'nuages' in v['cause'], 'au-dessus d\'une couche couverte : appareil caché par les nuages', (v, J('__PS_ATM__.layers(48,1)'))); f.evaluate("__PS_WXMOD__.applySet(['jour','degage'])")
+    M.aller(f, 49.02, 2.40, 2600, 85, 'sol'); P = {}
+    for k in ('tour', 'terrasse', 'parking', 'bord', 'environs'): f.locator('#ps-solp select').select_option(k); pg.wait_for_timeout(1000); P[k] = J('({lat:__PS_SOL__.o.lat,lon:__PS_SOL__.o.lon,eye:__PS_SOL__.o.eye,k:__PS_SOL__.apt,km:gcKm(__PS_SOL__.o.lat,__PS_SOL__.o.lon,APTS[__PS_SOL__.apt].lat,APTS[__PS_SOL__.apt].lon)})'); M.photo(f, f'sol_{k}.jpg')
+    ok(all(x['k'] == P['tour']['k'] for x in P.values()) and P['tour']['eye'] > 40 and len({(x['lat'], x['lon']) for x in P.values()}) == 5 and all(x['km'] < 9 for x in P.values()), f"cinq lieux géoréférencés autour de {P['tour']['k']} : " + ', '.join(f"{k} {x['km']:.1f} km" for k, x in P.items()), P)
+    ok(not E and not f.evaluate("__PS_SOL__.err||''"), 'aucune erreur JavaScript', (E, f.evaluate("__PS_SOL__.err||''"))); b.close()
+print(f'{N[1]}/{sum(N)} vérifications'); sys.exit(1 if N[0] else 0)

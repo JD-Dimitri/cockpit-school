@@ -1,0 +1,977 @@
+# Registre mondial des aéronefs — source écrite à la main, lue par tools/registre_aeronefs.py
+# @catégorie | pays | constructeur
+# nom ; premier vol ; moteurs (nombre + p piston, t turbopropulseur, j réacteur, r turbine de rotor, e électrique, f fusée, 0 aucun) ; catalogues
+# Catalogues : S D P A éditions Standard, Deluxe, Premium Deluxe, Aviator de MSFS 2024 · 0 MSFS 2020 · X X-Plane 12 · 4 FS2004 · F FSX · C DCS · I IL-2 Flying Circus · G FlightGear (table des modèles) · L directive de l'auteur
+@commercial|International|Airbus
+A220-100;2013;2j;L
+A220-300;2015;2j;L
+A300;1972;2j;LG
+A310-300;1985;2j;LS0G
+A318;2002;2j;L
+A319;1995;2j;L
+A320-200;1988;2j;LG
+A320neo;2014;2j;LS0
+A321;1993;2j;LFG
+A321neo;2016;2j;L
+A321LR;2018;2j;LS
+A321XLR;2022;2j;L
+A330-200;1997;2j;LSG
+A330-300;1992;2j;LSX
+A330-300P2F;2017;2j;S
+A330-800neo;2018;2j;L
+A330-900neo;2017;2j;L
+A340-200;1992;4j;L
+A340-300;1991;4j;LG
+A340-500;2002;4j;L
+A340-600;2001;4j;LG
+A350-900;2013;2j;L
+A350-1000;2016;2j;LG
+A380-800;2005;4j;LG
+@commercial|États-Unis|Boeing
+247;1933;2p;G
+307 Stratoliner;1938;4p;A
+314 Clipper;1938;4p;G
+707-320C;1963;4j;LA
+707-420;1959;4j;G
+717;1998;2j;L
+727-200;1967;3j;LG
+737-100;1967;2j;G
+737-200;1967;2j;G
+737-300 (Classic);1984;2j;LG
+737-400 (Classic);1988;2j;L4
+737-600;1998;2j;LG
+737-700;1997;2j;L
+737-800;1997;2j;LXF
+737-900;2000;2j;L
+737 MAX 8;2016;2j;LS
+747-100;1969;4j;LG
+747-200;1970;4j;LG
+747-400;1988;4j;L4FG
+747-8I / 747-8F;2010;4j;LS0
+757-200;1982;2j;LG
+767-300;1986;2j;LG
+777-200;1994;2j;LG
+777-200LR;2005;2j;L
+777-300;1997;2j;4G
+777-300ER;2003;2j;L
+777F;2008;2j;L
+787-8;2009;2j;LG
+787-9;2013;2j;L
+787-10;2017;2j;LP0
+@commercial|France et Italie|ATR
+ATR 42-600;2010;2t;LA
+ATR 72-500;1997;2t;G
+ATR 72-600;2009;2t;LA
+@commercial|Brésil|Embraer
+E170;2002;2j;L
+E175;2003;2j;L
+E190;2004;2j;L
+E195;2004;2j;L
+E190-E2;2016;2j;L
+E195-E2;2017;2j;L
+@commercial|Canada|Bombardier
+CRJ200;1995;2j;LG
+CRJ700;1999;2j;LFG
+@commercial|Canada|de Havilland Canada
+Dash 8-100;1983;2t;L4G
+@commercial|États-Unis|McDonnell Douglas
+DC-10;1970;3j;L
+MD-11;1990;3j;L
+MD-82;1981;2j;LX
+MD-83;1984;2j;4
+@commercial|États-Unis|Douglas
+DC-6;1946;4p;G
+DC-8-73;1982;4j;G
+@commercial|États-Unis|Lockheed
+L-1011 TriStar;1970;3j;LG
+Constellation;1943;4p;G
+@commercial|URSS et Russie|Tupolev
+Tu-114;1957;4t;G
+Tu-154;1968;3j;LG
+Tu-204;1989;2j;L
+@commercial|URSS et Russie|Ilyushin
+Il-62;1963;4j;L
+Il-96;1988;4j;L
+@commercial|URSS et Russie|Antonov
+An-24RV;1959;2t;G
+@commercial|Chine|Comac
+C919;2017;2j;L
+@commercial|Russie|Sukhoi
+Superjet 100;2008;2j;L
+@commercial|Pays-Bas|Fokker
+F27;1955;2t;G
+50;1985;2t;G
+70;1993;2j;G
+100;1986;2j;G
+F.VII;1924;1p;A
+@commercial|Suède|Saab
+340B;1983;2t;P
+@commercial|Japon|Mitsubishi
+MRJ90;2015;2j;G
+@commercial|Japon|NAMC
+YS-11;1962;2t;G
+@commercial|États-Unis|Beechcraft
+99;1968;2t;G
+1900D;1990;2t;G
+@commercial|États-Unis|Fairchild
+Metroliner;1969;2t;G
+@commercial|Suède|Heart Aerospace
+ES-30;;4e;S
+@affaires|États-Unis|Bombardier Learjet
+Learjet 45;1995;2j;4F
+Learjet 60;1990;2j;L
+@affaires|États-Unis|Cessna
+Citation II (550);1977;2j;G
+Citation Bravo;1995;2j;G
+Citation X;1993;2j;LXG
+Citation CJ4;2008;2j;LS0
+Citation Longitude;2016;2j;LP0
+@affaires|États-Unis|Cirrus
+Vision SF50;2008;1j;LSX
+@affaires|États-Unis|Beechcraft
+King Air C90;1964;2t;LXP
+King Air 350;1988;2t;L4FS0
+Starship;1986;2t;G
+@affaires|France|Daher
+TBM 930;2016;1t;LS0
+@affaires|France|Dassault
+Falcon 50;1976;3j;G
+@affaires|Suisse|Pilatus
+PC-12;1991;1t;LSG
+PC-24;2015;2j;LP
+@affaires|Italie|Piaggio
+P.180 Avanti II;1986;2t;G
+@affaires|Japon et États-Unis|Honda Aircraft
+HondaJet;2003;2j;G
+@affaires|Allemagne|HFB
+320 Hansa Jet;1964;2j;G
+@affaires|Royaume-Uni|British Aerospace
+BAe 125;1962;2j;G
+@affaires|Japon|Mitsubishi
+MU-2;1963;2t;A
+@leger|États-Unis|Cessna
+150L;1957;1p;G
+152;1977;1p;LS0
+152 Aerobat;1977;1p;D0
+172P Skyhawk;1981;1p;LG
+172R Skyhawk;1996;1p;G
+172SP Skyhawk;1998;1p;LSDX4F0
+182S Skylane;1996;1p;4G
+182RG;1977;1p;G
+188 AGTruck;1965;1p;D
+195 Businessliner;1945;1p;A
+207T;1969;1p;A
+208 Caravan;1982;1t;L4FS0G
+310R;1953;2p;G
+337 Skymaster;1961;2p;G
+400 Corvalis TT;2004;1p;S
+404 Titan;1975;2p;D
+408 SkyCourier;2020;2t;D
+421 Golden Eagle;1965;2p;G
+U-3A;1953;2p;G
+@leger|États-Unis|Cirrus
+SR20;1995;1p;G
+SR22;2000;1p;LXP0
+@leger|États-Unis|Beechcraft
+Baron 58;1969;2p;LX4FD0
+Bonanza G36;1945;1p;LS0
+Bonanza V35;1945;1p;A
+Model 17 Staggerwing;1932;1p;A
+Model 18 Twin Beech;1937;2p;A
+@leger|Autriche|Diamond
+DA20;1991;1p;G
+DA40;1997;1p;LSD0
+DA42 Twin Star;2002;2p;G
+DA62;2012;2p;LS0
+DV20;1991;1p;D0
+@leger|États-Unis|Piper
+J-3 Cub;1938;1p;4FG
+PA-18 Super Cub;1949;1p;LXG
+PA-22;1950;1p;G
+PA-24 Comanche;1956;1p;G
+PA-28;1960;1p;LG
+PA-32;1963;1p;G
+PA-34 Seneca II;1967;2p;G
+PA-44;1976;2p;L
+@leger|France|Robin
+DR400;1972;1p;LS0G
+CAP 10;1968;1p;S0
+@leger|Italie|Tecnam
+P92;1992;1p;G
+P2006T;2007;2p;L
+@leger|États-Unis|Van's Aircraft
+RV-6;1985;1p;G
+RV-10;2003;1p;LX
+@leger|États-Unis|Lancair
+Evolution;2008;1t;LX
+235;1984;1p;G
+@leger|États-Unis|Mooney
+M20M Bravo;1988;1p;4F
+@leger|États-Unis|Maule
+M-7;1984;1p;F
+@leger|États-Unis|Aero Commander
+500;1948;2p;G
+@leger|États-Unis|CubCrafters
+XCub;2016;1p;S0
+NXCub;2019;1p;S0
+@leger|États-Unis|Quest
+Kodiak 100;2004;1t;G
+@leger|États-Unis|Ercoupe
+415-C;1937;1p;G
+@leger|États-Unis|Rutan
+Long-EZ;1979;1p;G
+Quickie 2;1980;1p;G
+Pond Racer;1991;2p;G
+@leger|États-Unis|Velocity
+XL;;1p;G
+@leger|États-Unis|Ryan
+Navion;1945;1p;G
+PT-22;1941;1p;G
+@leger|États-Unis|Anderson-Greenwood
+AG-14;1947;1p;G
+@leger|États-Unis|Aerostar
+Super 700;;2p;G
+@leger|États-Unis|Taylor
+Aerocar;1949;1p;G
+@leger|États-Unis|ICON
+A5;2008;1p;S0
+@leger|États-Unis|Draco
+Draco X;;1t;S
+@leger|États-Unis|Stinson
+L-5 Sentinel;1941;1p;X
+@leger|États-Unis|Waco et Boeing
+Stearman 75;1934;1p;G
+@leger|Royaume-Uni|Edgley
+Optica;1979;1p;S
+@leger|République tchèque|JMB Aircraft
+VL-3;2004;1p;S0
+@leger|Tchécoslovaquie|Aero
+Ae-45 / Ae-145;1947;2p;A
+@leger|France|SOCATA
+Rallye MS893E;1959;1p;G
+ST 10;1967;1p;G
+@leger|France|Issoire Aviation
+APM 20 Lionceau;1995;1p;G
+@leger|Belgique|Stampe
+SV.4;1933;1p;G
+@leger|Allemagne|Grob
+G 109;1980;1p;G
+G 115;1985;1p;G
+@leger|Allemagne|Messerschmitt
+Bo 209;1967;1p;L
+@leger|Suisse|Pilatus
+PC-6 Porter;1959;1t;S0G
+@leger|Autriche et Ukraine|Aeroprakt
+A24 Viking;;2p;G
+@leger|Pologne|PZL-Mielec
+M-18 Dromader;1976;1p;G
+@leger|États-Unis|Air Tractor
+AT-802;1990;1t;S
+@voltige|États-Unis|Aviat
+Pitts Special S-1S;1944;1p;S0G
+Pitts Special S-2S;1967;1p;S0
+Christen Eagle II;1977;1p;C
+@voltige|Allemagne|Extra
+EA-300S;1992;1p;4F
+330LT;2010;1p;S0
+@voltige|États-Unis|Zivko
+Edge 540;1993;1p;SG
+@voltige|États-Unis|MX Aircraft
+MXS-R;2006;1p;S
+@voltige|Russie|Sukhoi
+Su-26M;1984;1p;G
+@voltige|Tchécoslovaquie|Zlin
+Z-50LX;1975;1p;G
+@voltige|URSS|Yakovlev
+Yak-18T;1967;1p;G
+Yak-52;1976;1p;C
+@ulm|République tchèque|Zlin Aviation
+Savage Cub;;1p;S0
+Savage Norden;;1p;P
+Shock Ultra;;1p;P0
+@ulm|États-Unis|CGS
+Hawk Arrow II;1982;1p;S
+@ulm|États-Unis|Powrachute
+Sky Rascal;;1p;S
+@ulm|États-Unis|Aerolite
+103;1997;1p;X
+@ulm|Allemagne|Flight Design
+CTSL;1996;1p;S0
+@ulm|France|Air Création
+582-SL;;1p;F
+@ulm|Slovénie|Pipistrel
+Virus SW121;2016;1p;P0
+@ulm|France|Colomban
+Cri-Cri;1973;2p;G
+@ulm|France|Mignet
+HM-14 Pou-du-Ciel;1933;1p;G
+@ulm|Slovénie|Aeropro et Fly Synthesis
+Allegro 2000;;1p;G
+@ulm|Italie|Alpi
+Pioneer 200;;1p;G
+@ulm|Allemagne|B&F
+FK9;1989;1p;G
+@ulm|Ukraine|Best Off
+SkyRanger;;1p;G
+@ulm|États-Unis|Moyes
+Dragonfly;;1p;G
+@autogire|Italie|Magni Gyro
+M-24 Orion;;1p;S
+@autogire|États-Unis|GDT
+Hornet;;1p;G
+@planeur|Allemagne|DG Aviation
+DG-1001E neo;;0;S0
+LS8-18;1994;0;S0
+DG-808S;1992;0;F
+@planeur|Allemagne|Stemme
+S12-G;2015;1p;S
+@planeur|Allemagne|Schleicher
+ASK 21;1979;0;XG
+ASW 20;1977;0;G
+@planeur|Allemagne|Grob
+G 102 Astir;1974;0;G
+@planeur|États-Unis|Schweizer
+SGS 2-32;1962;0;4
+SGS 2-33;1965;0;G
+@planeur|Pologne|SZD
+SZD-9 Bocian;1952;0;G
+@planeur|Slovénie|Pipistrel
+Taurus M;;1p;P
+@planeur|Prisonniers alliés|Colditz
+Planeur de Colditz (« Colditz Cock »);;0;G
+@ballon|Divers|Divers
+Ballon à air chaud;1783;0;LS0G
+FlyDoo;;0;S
+Ballon libre à gaz de l'US Navy (ZF);;0;G
+Parapente;;0;G
+@dirigeable|Royaume-Uni|Airship Industries
+Skyship 600;1984;2p;LS
+@dirigeable|Allemagne|Zeppelin
+LZ 121 Nordstern;1921;4p;G
+NT;1997;3p;G
+@dirigeable|Royaume-Uni|Royal Navy
+Submarine Scout;1915;1p;G
+@evtol|États-Unis|Archer
+Midnight;2023;e;LS
+@evtol|États-Unis|Joby
+S4;2017;e;LS
+@evtol|Allemagne|Volocopter
+VoloCity;2021;e;LS0
+@evtol|Suède|Jetson
+Jetson One;2018;e;LS
+@helico|États-Unis|Robinson
+R22;1975;1p;LXFG
+R44 Raven II;1990;1p;LG
+R66;2007;1r;LS
+@helico|États-Unis|Bell
+47J Ranger;1956;1p;A
+206 JetRanger;1962;1r;L4F
+407;1995;1r;LS0
+412;1979;2r;L
+429;2007;2r;L
+@helico|Allemagne et France|Airbus Helicopters
+H125 (AS350);1974;1r;LS
+H130 (EC130 B4);1999;1r;G
+H135 (EC135);1994;2r;LG
+H145;1999;2r;L
+H160;2015;2r;L
+H225;2000;2r;LP
+AS365 Dauphin;1975;2r;LG
+AS332 L1 Super Puma;1978;2r;G
+@helico|France|Sud-Aviation
+Alouette II;1955;1r;G
+Alouette III;1959;1r;G
+Super Frelon;1962;3r;G
+SA342 Gazelle;1967;1r;C
+@helico|États-Unis|Sikorsky
+S-51;1946;1p;G
+S-58;1954;1p;G
+S-76;1977;2r;LXG
+S-92;1998;2r;L
+UH-60;1974;2r;LG
+CH-53E;1974;3r;G
+S-64F Aircrane (Erickson);1962;2r;SG
+@helico|États-Unis|Boeing et Piasecki
+CH-47 Chinook;1961;2r;LPCG
+H-21C;1952;1p;G
+HUP-3 Retriever;1948;1p;G
+@helico|Italie|Leonardo
+AW109;1971;2r;L
+AW139;2001;2r;L
+AW101;1987;3r;F
+@helico|Royaume-Uni|Westland
+Lynx;1971;2r;G
+Scout / Wasp;1958;1r;A
+@helico|France|Guimbal
+Cabri G2;1992;1p;S0
+@helico|URSS et Russie|Kamov
+Ka-32;1973;2r;L
+Ka-50 (Black Shark);1982;2r;CG
+@helico|URSS et Russie|Mil
+Mi-8;1961;2r;LC
+Mi-12;1968;4r;G
+Mi-24;1969;2r;CG
+Mi-26;1977;2r;L
+@helico|Allemagne|Focke-Wulf et Flettner
+Fw 61;1936;1p;G
+Fl 282 Kolibri;1941;1p;G
+@helicomil|États-Unis|Bell
+AH-1 Cobra;1965;1r;G
+UH-1 Huey;1956;1r;CG
+OH-58D Kiowa Warrior;1983;1r;C
+@helicomil|États-Unis|Boeing
+AH-64 Apache;1975;2r;CG
+RAH-66 Comanche;1996;2r;G
+@helicomil|Allemagne et France|Eurocopter
+EC665 Tigre;1991;2r;G
+@helicomil|Japon|Kawasaki
+OH-1;1996;2r;G
+@helicomil|États-Unis|Bell et Boeing
+V-22 Osprey;1989;2t;LG
+@militaire|France|Dassault
+Mirage III;1956;1j;LG
+Mirage IV;1959;2j;G
+Mirage F1;1966;1j;LCG
+Mirage 2000;1978;1j;LG
+Rafale B;1993;2j;LG
+Rafale C;1991;2j;L
+Rafale M;1991;2j;L
+Super Étendard;1974;1j;G
+@militaire|France et Allemagne|Dassault et Dornier
+Alpha Jet;1973;2j;LG
+@militaire|France|Fouga
+CM.170 Magister;1952;2j;G
+@militaire|États-Unis|McDonnell Douglas
+F-4 Phantom II;1958;2j;LC
+F-15 Eagle;1972;2j;LCG
+F/A-18C Hornet;1978;2j;LCG
+F/A-18E Super Hornet;1995;2j;SF0
+AV-8B Harrier II;1978;1j;L
+@militaire|États-Unis|Northrop
+F-5 Tiger II;1959;2j;LC
+T-38 Talon;1959;2j;G
+YF-23;1990;2j;G
+B-2 Spirit;1989;4j;LG
+@militaire|États-Unis|Grumman
+F-14 Tomcat;1970;2j;LXCG
+A-6E Intruder;1960;2j;G
+C-2 Greyhound;1964;2t;G
+@militaire|États-Unis|General Dynamics
+F-16 Fighting Falcon;1974;1j;LCG
+@militaire|États-Unis|Lockheed et Lockheed Martin
+F-80C Shooting Star;1944;1j;G
+F-104 Starfighter;1954;1j;CG
+F-117 Nighthawk;1981;2j;G
+F-22 Raptor;1997;2j;L
+F-35 Lightning II;2006;1j;LG
+U-2S Dragon Lady;1994;1j;L
+SR-71 Blackbird;1964;2j;LG
+@militaire|États-Unis|North American
+F-86 Sabre;1947;1j;CG
+F-100D Super Sabre;1953;1j;C
+OV-10 Bronco;1965;2t;G
+XB-70 Valkyrie;1964;6j;G
+@militaire|États-Unis|Convair
+F-106 Delta Dart;1956;1j;G
+XFY-1 Pogo;1954;1t;G
+B-36 Peacemaker;1946;6p 4j;G
+@militaire|États-Unis|Vought
+F-8 Crusader;1955;1j;G
+@militaire|États-Unis|Douglas
+A-4 Skyhawk;1954;1j;G
+X-3 Stiletto;1952;2j;G
+@militaire|États-Unis|Fairchild Republic
+A-10 Thunderbolt II;1972;2j;LSCG
+@militaire|États-Unis|Cessna
+T-37;1954;2j;G
+@militaire|États-Unis|Boeing
+B-52 Stratofortress;1952;8j;G
+E-3 Sentry;1975;4j;G
+KC-135 Stratotanker;1956;4j;G
+@militaire|États-Unis|Rockwell
+B-1B Lancer;1974;4j;G
+@militaire|Europe|Eurofighter
+Typhoon;1994;2j;LG
+@militaire|Suède|Saab
+17 B;1940;1p;A
+35 Draken;1955;1j;G
+37 Viggen;1967;1j;CG
+JAS 39 Gripen;1988;1j;LG
+@militaire|URSS et Russie|Mikoyan
+MiG-15bis;1949;1j;CG
+MiG-21;1955;1j;LCG
+MiG-29;1977;2j;LCG
+@militaire|URSS et Russie|Sukhoi
+Su-25;1975;2j;CG
+Su-27;1977;2j;LCG
+Su-33;1987;2j;LC
+Su-57 (T-50);2010;2j;LG
+@militaire|URSS et Russie|Yakovlev
+Yak-36;1964;2j;G
+Yak-130;1996;2j;G
+@militaire|Tchécoslovaquie|Aero Vodochody
+L-39 Albatros;1968;1j;SCG
+@militaire|Royaume-Uni|Hawker et BAe
+Hunter;1951;1j;G
+Sea Hawk;1947;1j;G
+Harrier GR1;1967;1j;G
+Sea Harrier FA2;1988;1j;G
+Nimrod;1967;4j;G
+@militaire|Royaume-Uni|English Electric
+Canberra;1949;2j;G
+Lightning;1957;2j;G
+@militaire|Royaume-Uni|Avro et Handley Page
+Vulcan;1952;4j;G
+Victor;1952;4j;G
+@militaire|Royaume-Uni|BAC
+TSR-2;1964;2j;G
+@militaire|Royaume-Uni|Blackburn
+Buccaneer S2;1958;2j;G
+@militaire|Royaume-Uni|de Havilland
+Sea Vixen;1951;2j;G
+@militaire|Royaume-Uni|Gloster
+E.28/39 (Whittle);1941;1j;G
+Meteor;1943;2j;G
+@militaire|Royaume-Uni et France|SEPECAT
+Jaguar;1968;2j;G
+@militaire|Canada|Avro Canada
+CF-105 Arrow;1958;2j;G
+@militaire|Italie|Aermacchi et SIAI
+MB-339;1976;1j;C
+S.211;1981;1j;G
+@militaire|Espagne|CASA
+C-101 Aviojet;1977;1j;C
+@militaire|Chine et Pakistan|PAC et Chengdu
+JF-17 Thunder;2003;1j;C
+@militaire|Japon|Kawasaki
+T-4;1985;2j;G
+@militaire|Yougoslavie et Roumanie|Soko et Avioane
+J-22 Orao;1974;2j;G
+@militaire|Suisse|Pilatus
+PC-7;1978;1t;G
+PC-9M;1984;1t;G
+PC-21;2002;1t;G
+@pionnier|France|Montgolfier
+Montgolfière;1783;0;L
+@pionnier|États-Unis|Wright
+Flyer;1903;1p;LS04G
+@pionnier|France|Santos-Dumont
+14-bis;1906;1p;G
+Demoiselle;1907;1p;G
+@pionnier|France|Voisin
+Voisin 1907;1907;1p;L
+@pionnier|France|Farman
+Farman IV;1910;1p;LG
+@pionnier|France|Blériot
+Blériot XI;1909;1p;LG
+@pionnier|France|Levavasseur
+Antoinette IV;1908;1p;G
+@pionnier|France|Deperdussin
+Monocoque;1912;1p;G
+@pionnier|Canada|UTIAS
+Ornithopter No. 1;2006;1j;G
+@guerre1|Royaume-Uni|Airco
+D.H.2;1915;1p;IG
+D.H.4;1916;1p;I
+@guerre1|Royaume-Uni|Royal Aircraft Factory
+F.E.2b;1914;1p;I
+R.E.8;1916;1p;I
+S.E.5a;1916;1p;IG
+@guerre1|Royaume-Uni|Bristol
+F.2B;1916;1p;I
+@guerre1|Royaume-Uni|Sopwith
+1½ Strutter;1915;1p;I
+Pup;1916;1p;I
+Triplane;1916;1p;I
+Camel;1916;1p;LIG
+Dolphin;1917;1p;I
+Snipe;1917;1p;I
+@guerre1|Royaume-Uni|Handley Page
+O/400;1917;2p;I
+@guerre1|Royaume-Uni|Vickers
+Vimy;1917;2p;4G
+@guerre1|France|Nieuport
+11;1916;1p;IG
+17;1916;1p;LI
+28;1917;1p;I
+@guerre1|France|SPAD
+S.VII;1916;1p;IG
+S.XIII;1917;1p;LI
+@guerre1|France|Breguet
+14;1916;1p;I
+@guerre1|France|Hanriot
+HD.1;1916;1p;I
+@guerre1|Allemagne|Albatros
+D.II;1916;1p;I
+D.III;1916;1p;I
+D.Va;1917;1p;I
+@guerre1|Allemagne|Fokker
+E.III;1915;1p;IG
+Dr.I;1917;1p;LIG
+D.VII;1918;1p;LI
+D.VIII;1918;1p;I
+@guerre1|Allemagne|Halberstadt
+D.II;1916;1p;I
+CL.II;1917;1p;I
+@guerre1|Allemagne|Pfalz
+D.IIIa;1917;1p;I
+D.XII;1918;1p;I
+@guerre1|Allemagne|Autres
+DFW C.V;1916;1p;I
+Roland C.II;1915;1p;I
+Gotha G.V;1917;2p;I
+Siemens-Schuckert D.IV;1918;1p;I
+@guerre1|États-Unis|Curtiss
+JN-4 Jenny;1915;1p;LS04
+@entredeux|États-Unis|Ryan
+NYP « Spirit of St. Louis »;1927;1p;LS04G
+@entredeux|États-Unis|Ford
+4-AT Trimotor;1926;3p;LA4G
+@entredeux|États-Unis|Lockheed
+Vega;1927;1p;4G
+@entredeux|États-Unis|Douglas
+DC-2;1934;2p;G
+DC-3;1935;2p;LS04FG
+Dolphin;1930;2p;G
+@entredeux|États-Unis|Granville
+Gee Bee R-2 / Z;1931;1p;AG
+@entredeux|États-Unis|Hughes
+H-1 Racer;1935;1p;G
+@entredeux|États-Unis|Grumman
+G-21 Goose;1937;2p;SF0
+@entredeux|États-Unis|Sikorsky
+S-38B;1928;2p;G
+@entredeux|États-Unis|Arup
+S-2;1934;1p;G
+@entredeux|Allemagne|Junkers
+F 13;1919;1p;AG
+G 38;1929;4p;G
+Ju 52/3m;1932;3p;LAG
+@entredeux|Allemagne|Dornier
+Do J Wal;1922;2p;A
+Do R Superwal;1926;2p;G
+Do X;1929;12p;AG
+Do 26;1938;4p;G
+@entredeux|Allemagne|Focke-Wulf
+Fw 44 Stieglitz;1932;1p;G
+Fw 200 Condor;1937;4p;AG
+@entredeux|France|Latécoère
+Laté 28;1929;1p;L
+Laté 29;1931;1p;G
+Laté 290;1931;1p;G
+Laté 631;1942;6p;AG
+@entredeux|France|Couzinet
+Couzinet 70 « Arc-en-Ciel »;1933;3p;G
+@entredeux|France|Breguet
+19;1922;1p;G
+@entredeux|France|Caudron
+C.460;1934;1p;G
+C.561;1935;1p;G
+@entredeux|France|Bernard
+H.V.220;1931;1p;G
+@entredeux|France|Dewoitine
+D.510;1934;1p;G
+@entredeux|France|Payen
+Pa 100;1935;1p;G
+@entredeux|France|Bugatti
+100P;;2p;G
+@entredeux|Royaume-Uni|de Havilland
+DH.88 Comet;1934;2p;4G
+DH.89 Dragon Rapide;1934;2p;G
+DH.91 Albatross;1937;4p;G
+@entredeux|Royaume-Uni|Supermarine
+S.6B;1931;1p;G
+@entredeux|Royaume-Uni|Short
+Empire;1936;4p;G
+@entredeux|Royaume-Uni|Comper
+Swift;1930;1p;G
+@entredeux|Royaume-Uni|Westland
+Pterodactyl Mk V;1932;1p;G
+@entredeux|Italie|Savoia-Marchetti
+S.55;1924;2p;A
+@entredeux|URSS|Tupolev et Kalinin
+ANT-20 Maxime-Gorki;1934;8p;G
+K-7;1933;7p;G
+@entredeux|Japon|Yokosuka
+K5Y;1933;1p;G
+@guerre2|Royaume-Uni|Supermarine
+Spitfire;1936;1p;LCG
+Seafire;1942;1p;G
+@guerre2|Royaume-Uni|Hawker
+Hurricane;1935;1p;LG
+@guerre2|Royaume-Uni|Avro
+Lancaster;1941;4p;LG
+@guerre2|Royaume-Uni|Handley Page
+Halifax;1939;4p;G
+@guerre2|Royaume-Uni|Short
+Stirling;1939;4p;G
+@guerre2|Royaume-Uni|Bristol
+Beaufighter;1939;2p;G
+@guerre2|Royaume-Uni|Westland
+Whirlwind;1938;2p;G
+@guerre2|Royaume-Uni|de Havilland
+DH.98 Mosquito;1940;2p;LCG
+@guerre2|États-Unis|North American
+P-51 Mustang;1940;1p;LSFCG
+T-6 Texan;1935;1p;S
+B-25 Mitchell;1940;2p;G
+@guerre2|États-Unis|Lockheed
+P-38 Lightning;1939;2p;LG
+@guerre2|États-Unis|Republic
+P-47 Thunderbolt;1941;1p;C
+@guerre2|États-Unis|Bell
+P-39 Airacobra;1938;1p;G
+P-59 Airacomet;1942;2j;G
+@guerre2|États-Unis|Vought
+F4U Corsair;1940;1p;CG
+@guerre2|États-Unis|Grumman
+F6F Hellcat;1942;1p;G
+F7F Tigercat;1943;2p;G
+TBF Avenger;1941;1p;G
+@guerre2|États-Unis|Northrop
+P-61 Black Widow;1942;2p;G
+XB-35;1946;4p;G
+@guerre2|États-Unis|Boeing
+B-17 Flying Fortress;1935;4p;LG
+B-29 Superfortress;1942;4p;G
+@guerre2|États-Unis|Consolidated
+B-24 Liberator;1939;4p;G
+PBY-6 Catalina;1935;2p;G
+@guerre2|États-Unis|Martin et Douglas
+B-26 Marauder;1940;2p;G
+A-26 Invader;1942;2p;G
+C-47 Skytrain;1941;2p;LAG
+@guerre2|États-Unis|Curtiss
+C-46 Commando;1940;2p;A
+@guerre2|États-Unis|Waco
+CG-4A;1942;0;A
+@guerre2|Allemagne|Messerschmitt
+Bf 109;1935;1p;LCG
+Bf 110;1936;2p;G
+Me 209 V1;1938;1p;G
+Me 262;1941;2j;LG
+Me 323 Gigant;1942;6p;G
+P.1101;;1j;G
+@guerre2|Allemagne|Focke-Wulf
+Fw 190;1939;1p;LCG
+@guerre2|Allemagne|Junkers
+Ju 87 Stuka;1935;1p;G
+Ju 88;1936;2p;G
+@guerre2|Allemagne|Heinkel
+He 162;1944;1j;G
+He 178;1939;1j;G
+@guerre2|Allemagne|Autres
+Arado Ar 234;1943;2j;G
+Blohm & Voss Bv 141;1938;1p;G
+Dornier Do 335;1943;2p;G
+Fieseler Fi 156 Storch;1936;1p;G
+Horten Ho IX;1944;2j;G
+@guerre2|Japon|Mitsubishi
+A6M Zero;1939;1p;LG
+@guerre2|Japon|Nakajima
+B5N;1937;1p;G
+Ki-84 Hayate;1943;1p;G
+@guerre2|Japon|Aichi
+D3A;1938;1p;G
+@guerre2|URSS|Polikarpov
+I-16;1933;1p;CG
+@guerre2|URSS|Lavotchkine
+La-5;1942;1p;G
+La-7;1944;1p;C
+@guerre2|URSS|Ilyushin
+Il-2;1939;1p;G
+@guerre2|URSS|Yakovlev
+Yak-3;1943;1p;G
+@guerre2|France|Dewoitine
+D.520;1938;1p;G
+@guerre2|France|Autres
+Potez 630;1936;2p;G
+Arsenal VG-33;1939;1p;G
+@guerre2|Roumanie|IAR
+80;1939;1p;G
+@guerre2|Italie|Caproni
+Campini N.1;1940;1j;G
+@civilhist|Royaume-Uni|de Havilland
+DH.106 Comet;1949;4j;L
+@civilhist|France|Sud-Aviation
+SE 210 Caravelle;1955;2j;LG
+@civilhist|France et Royaume-Uni|Aérospatiale et BAC
+Concorde;1969;4j;LG
+@civilhist|URSS|Tupolev
+Tu-144;1968;4j;L
+@civilhist|Royaume-Uni|Bristol
+Brabazon;1949;8p;G
+@civilhist|France|Breguet
+Br 761 Deux-Ponts;1949;4p;G
+@civilhist|Canada|de Havilland Canada
+DHC-1 Chipmunk;1946;1p;G
+DHC-2 Beaver;1947;1p;SF0G
+DHC-3 Otter;1951;1p;G
+DHC-4 Caribou;1958;2p;AG
+DHC-6 Twin Otter;1965;2t;SG
+@civilhist|Italie|Breda-Zappata
+BZ.308;1948;4p;G
+@civilhist|Allemagne|Dornier
+Do 31;1967;2j;A
+@lourd|URSS et Ukraine|Antonov
+An-2;1947;1p;LAG
+An-12;1957;4t;L
+An-22;1965;4t;L
+An-124;1982;4j;L
+An-225;1988;6j;LAG
+@lourd|Europe|Airbus
+A400M;2009;4t;LS
+A300-600ST Beluga;1994;2j;L
+Beluga XL;2018;2j;LS
+@lourd|États-Unis|Lockheed
+C-130 Hercules;1954;4t;LCG
+C-5 Galaxy;1968;4j;L
+@lourd|États-Unis|Boeing
+C-17 Globemaster III;1991;4j;LP
+747-400 LCF Dreamlifter;2006;4j;LP
+747-400 Global Supertanker;;4j;P
+@lourd|États-Unis|Aero Spacelines
+Super Guppy;1965;4t;G
+@lourd|États-Unis|Fairchild
+C-119 Flying Boxcar;1947;2p;G
+@lourd|URSS et Russie|Ilyushin
+Il-76;1971;4j;L
+@lourd|France et Allemagne|Nord et Transall
+Noratlas;1949;2p;G
+C-160 Transall;1963;2t;G
+@lourd|États-Unis|Hughes
+H-4 Hercules;1947;8p;LS0G
+@lourd|Royaume-Uni|Short
+SC.7 Skyvan;1963;2t;AG
+@lourd|États-Unis|Burnelli
+CBY-3;1944;2p;G
+@amphibie|Canada|Canadair
+CL-215;1967;2p;L
+CL-415;1993;2t;LSG
+@amphibie|États-Unis et Australie|Grumman et AAI
+Albatross HU-16 / G-111;1947;2p;DG
+@amphibie|Allemagne|Dornier Seawings
+Seastar;1984;2t;D
+@amphibie|URSS|Alexeïev
+Ekranoplan KM;1966;10j;G
+@experimental|États-Unis|Bell
+X-1;1946;f;L
+@experimental|États-Unis|North American
+X-15;1959;f;LG
+@experimental|États-Unis|Hughes
+XF-11;1946;2p;G
+@experimental|États-Unis|Scaled Composites
+White Knight et SpaceShipOne;2003;2j f;G
+@experimental|États-Unis|NASA et Rockwell
+Navette spatiale;1981;f;G
+# Lanceurs, engins spatiaux et drones (auteur, 02/01/2027 12:23)
+@lanceur|Allemagne|Peenemünde
+A4 (V2);1942;1f;B
+@lanceur|URSS|Korolev
+R-7 Spoutnik;1957;f;B
+N1;1969;f;B
+@lanceur|France|SEREB
+Diamant A;1965;f;B
+@lanceur|États-Unis|NASA
+Saturn V;1967;11f;B
+SLS Block 1;2022;f;B
+@lanceur|Europe|Arianespace
+Ariane 1;1979;f;B
+Ariane 4;1988;f;B
+Ariane 5;1996;f;B
+Ariane 62;2024;f;B
+Ariane 64;2026;f;B
+Vega;2012;f;B
+Vega-C;2022;f;B
+@lanceur|États-Unis|SpaceX
+Falcon 9;2010;10f;B
+Falcon Heavy;2018;28f;B
+Starship et Super Heavy;2023;f;B
+@lanceur|États-Unis|United Launch Alliance
+Atlas V;2002;f;B
+Delta IV Heavy;2004;f;B
+Vulcan Centaur;2024;f;B
+@lanceur|États-Unis|Blue Origin
+New Shepard;2015;1f;B
+New Glenn;2025;f;B
+@lanceur|États-Unis et Nouvelle-Zélande|Rocket Lab
+Electron;2017;10f;B
+@lanceur|URSS et Russie|Progress
+Soyouz-2;2004;f;B
+@lanceur|URSS et Russie|Khrounitchev
+Proton;1965;f;B
+@lanceur|URSS|Energia
+Energia;1987;f;B
+@lanceur|Chine|CALT
+Longue Marche 2F;1999;f;B
+Longue Marche 5;2016;f;B
+@lanceur|Japon|Mitsubishi
+H-IIA;2001;f;B
+H3;2023;f;B
+@lanceur|Inde|ISRO
+PSLV;1993;f;B
+LVM3;2014;f;B
+@spatial|URSS|Korolev
+Spoutnik 1;1957;-;B
+Vostok 1;1961;-;B
+@spatial|URSS et Russie|Energia
+Soyouz;1966;-;B
+Saliout 1;1971;-;B
+Mir;1986;-;B
+@spatial|États-Unis|NASA
+Apollo, module de commande et de service;1966;-;B
+Apollo, module lunaire;1968;-;B
+Skylab;1973;-;B
+Voyager 1;1977;-;B
+Orion;2014;-;B
+Ingenuity, hélicoptère martien;2021;e;B
+@spatial|États-Unis et Europe|NASA et ESA
+Télescope Hubble;1990;-;B
+Télescope James Webb;2021;-;B
+@spatial|International|NASA, Roscosmos, ESA, JAXA et CSA
+Station spatiale internationale;1998;-;B
+@spatial|États-Unis|SpaceX
+Crew Dragon;2019;-;B
+Starlink;2019;-;B
+@spatial|États-Unis|Boeing
+Starliner;2019;-;B
+@spatial|États-Unis|Lockheed Martin
+GPS III;2018;-;B
+@spatial|Europe|ESA
+ATV;2008;-;B
+Sentinel-2;2015;-;B
+Galileo, première génération;2011;-;B
+@spatial|Europe|EUMETSAT
+Meteosat troisième génération;2022;-;B
+@spatial|France|CNES
+SPOT 1;1986;-;B
+@spatial|Chine|CASC
+Station Tiangong;2021;-;B
+@drone|États-Unis|General Atomics
+MQ-1 Predator;1994;1p;B
+MQ-9 Reaper;2001;1t;B
+@drone|États-Unis|Northrop Grumman
+RQ-4 Global Hawk;1998;1j;B
+X-47B;2011;1j;B
+@drone|États-Unis|NASA et AeroVironment
+Helios;1999;e;B
+@drone|France|Safran
+Patroller;;p;B
+@drone|Europe|Dassault
+nEUROn;2012;1j;B
+@drone|Israël|IAI
+Heron;1994;1p;B
+@drone|Israël|Elbit
+Skylark;;e;B
+@drone|Norvège|Prox Dynamics
+Black Hornet;;e;B
+@drone|Turquie|Baykar
+Bayraktar TB2;2014;1p;B
+@drone|Chine|DJI
+Phantom;2013;4e;B
+Mavic 3;2021;4e;B
+@drone|France|Parrot
+AR.Drone;2010;4e;B
+ANAFI;2018;4e;B
+@drone|Royaume-Uni et Europe|Airbus
+Zephyr;;e;B

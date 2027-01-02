@@ -1,0 +1,71 @@
+/* LEARJET ÉTUDE PRO — couche COCKPIT SCHOOL posée sur l'étude N722BD (GO_LEARJET_SYNC_PRO § 02, 22/12/2026).
+   Les styles communs (tôle brossée, vis, liserés laiton, poussoirs rétroéclairés) viennent du thème « Cockpit de luxe »
+   (frontend/src/legacy-ext/theme.ts), injecté tel quel par tools/learjet_etude.mjs : rien n'est recopié ici.
+   Ce fichier ne contient que ce qui est propre à l'étude : bandeau de marque, rubriques, fiches, vues, traçabilité. */
+:root{--csbar:46px;--f-label:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Barlow",system-ui,sans-serif}
+/* L'étude place ses panneaux à « 10px + zone sûre » du haut : on les décale sous le bandeau. */
+#head,#hud{top:calc(var(--csbar) + 10px + env(safe-area-inset-top,0px))!important}
+#side,#strss{top:calc(var(--csbar) + 10px + env(safe-area-inset-top,0px) + var(--headh,120px) + 8px)!important}
+#radio,#deb{top:calc(var(--csbar) + 10px + env(safe-area-inset-top,0px) + var(--hudh,300px) + 8px)!important}
+#slc{top:calc(var(--csbar) + 180px + env(safe-area-inset-top,0px))!important}
+/* Bandeau de marque (en-tête commun COCKPIT SCHOOL) */
+#cs-bar{position:fixed;z-index:1500;left:0;right:0;top:0;height:calc(var(--csbar) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right,0px)) 0 max(10px,env(safe-area-inset-left,0px));
+  display:flex;align-items:center;gap:8px;box-sizing:border-box;background:var(--brush),var(--metal);border-bottom:1px solid #050506;box-shadow:inset 0 -1px 0 rgba(200,164,90,.35),0 4px 14px rgba(0,0,0,.55)}
+#cs-bar .cs-logo{display:flex;align-items:center;gap:8px;min-width:0;color:#f3eadb;font:700 19px/1 var(--f-label);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cs-bar .cs-logo svg{width:24px;height:24px;flex:none;filter:drop-shadow(0 0 6px rgba(232,50,42,.45))}
+#cs-bar .cs-logo b{color:var(--acc)}
+#cs-bar .cs-logo i{font-style:normal;color:var(--gold);font-size:15px;letter-spacing:.14em}
+#cs-bar .sp{flex:1}
+#cs-bar button,#cs-bar select{height:32px;padding:0 12px;font:600 14px/1 var(--f-label);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+#cs-bar .cs-back{border-color:#1f5f35;box-shadow:inset 0 0 0 1px #3fbf6a,0 0 8px rgba(63,191,106,.25);color:#c9f5d6}
+#cs-bar .cs-back[disabled]{opacity:.45}
+/* Tiroir des rubriques (même organisation que les étapes du simulateur) */
+#cs-nav{position:fixed;z-index:1490;top:calc(var(--csbar) + env(safe-area-inset-top,0px));left:0;bottom:0;width:min(340px,92vw);overflow:auto;padding:10px;box-sizing:border-box;transform:translateX(-102%);transition:transform .28s ease}
+#cs-nav.open{transform:none}
+#cs-nav h2{margin:6px 4px 8px;font:700 13px/1 var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid rgba(200,164,90,.25);padding-bottom:6px}
+#cs-nav ol{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:5px}
+#cs-nav li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;font:600 15px/1.15 var(--f-label);letter-spacing:.04em;cursor:pointer}
+#cs-nav li button .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--f-label);background:#0b0c0e;border:1px solid rgba(200,164,90,.4);color:var(--gold)}
+#cs-nav li button.on{background:linear-gradient(180deg,#3a1412,#24150a);border-color:var(--acc);color:#ffc4bd}
+#cs-nav li button small{display:block;font:400 11.5px/1.25 var(--f-body);letter-spacing:0;color:var(--mut);text-transform:none}
+/* Fiche (fenêtre modale commune) */
+#cs-fiche{position:fixed;z-index:1480;top:calc(var(--csbar) + 12px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));width:min(560px,calc(100vw - 24px));max-height:calc(100% - var(--csbar) - 140px);overflow:auto;padding:16px 18px 14px;box-sizing:border-box;color:var(--tx,#f1ece2);font:14px/1.5 var(--f-body)}
+#cs-fiche h3{margin:0 34px 4px 0;font:700 22px/1.1 var(--f-label);letter-spacing:.06em;text-transform:uppercase;color:#f3eadb}
+#cs-fiche .sub{margin:0 0 10px;color:var(--mut);font-size:12.5px}
+#cs-fiche .x{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;font-size:16px}
+#cs-fiche dl{display:grid;grid-template-columns:minmax(110px,34%) 1fr;gap:6px 10px;margin:8px 0}
+#cs-fiche dt{color:#b9a886;font:600 12px/1.3 var(--f-label);letter-spacing:.1em;text-transform:uppercase}
+#cs-fiche dd{margin:0}
+#cs-fiche .note{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#cs-fiche .acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+#cs-fiche .acts button{padding:7px 11px;font:600 13px/1 var(--f-label);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#cs-fiche ul{margin:6px 0;padding-left:18px}
+#cs-fiche a{color:var(--cy,#5fd0e6)}
+#cs-fiche table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}
+#cs-fiche td,#cs-fiche th{border-bottom:1px solid #2a2620;padding:4px 6px;text-align:left;vertical-align:top}
+/* Pastilles de traçabilité (GO § 13) */
+.cs-cat{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:4px;font:700 10.5px/1.5 var(--f-label);letter-spacing:.1em;text-transform:uppercase;vertical-align:1px;border:1px solid}
+.cs-cat.FACTUEL{color:#9ff0b8;border-color:#2f7a48;background:#0d2216}
+.cs-cat.CALCULÉ{color:#a6e4ff;border-color:#2b6a86;background:#0b1e28}
+.cs-cat.SIMULÉ{color:#e9c9ff;border-color:#6b4a86;background:#1c1226}
+.cs-cat.HYPOTHÈSE{color:#ffd38a;border-color:#8a6420;background:#271c08}
+.cs-cat.INCONNU{color:#c9c3b8;border-color:#5a554c;background:#17161a}
+/* Sélecteur de vues (référentiel avion : gauche / droite vues du siège du pilote) */
+#cs-views{position:fixed;z-index:1470;top:calc(var(--csbar) + 12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px;max-width:min(720px,calc(100vw - 24px))}
+#cs-views.open{display:flex}
+#cs-views button{padding:6px 10px;font:600 13px/1 var(--f-label);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#cs-views button[disabled]{opacity:.4;cursor:not-allowed}
+/* Transition commune : styles et icône extraits de frontend/src/legacy-ext/transition.ts au moment de la construction. */
+/* Pied : la barre de l'étude reçoit la plaque gravée du simulateur */
+#bar{border-top:1px solid rgba(200,164,90,.35)}
+#bar button{font-family:var(--f-label);letter-spacing:.06em;text-transform:uppercase}
+/* Sens de lecture arabe pour la couche (le contenu de l'étude reste en français) */
+html[dir=rtl] #cs-nav li button,html[dir=rtl] #cs-fiche{text-align:right}
+/* Mobile */
+@media (max-width:720px){
+  :root{--csbar:42px}
+  #cs-bar .cs-logo i,#cs-bar .lab{display:none}
+  #cs-bar button,#cs-bar select{padding:0 8px;font-size:13px}
+  #cs-fiche{left:8px;right:8px;width:auto;max-height:calc(100% - var(--csbar) - 120px)}
+  #cs-fiche dl{grid-template-columns:1fr}
+}

@@ -8,6 +8,9 @@ COCKPIT SCHOOL - PLANE SIMULATOR — école de pilotage et simulateur de vol | S
 Version Pro du simulateur [PLANE TRAJECTORIES](https://github.com/JD-Dimitri/plane-trajectories-simulator) : former un élève
 de zéro jusqu'à la licence de pilote, et au-delà. La version gratuite (fichier HTML unique) continue d'exister sans régression.
 
+> **Ordinateur ou téléphone** : le rendu visuel est optimal sur ordinateur. Le site s'adapte au téléphone, où certaines fonctions ne sont pas proposées
+> (fenêtres côte à côte, plafonnier et console ouverts ensemble) et où la 3D est allégée.
+
 ## État : étape 2 (comptes, connexion, PDF)
 
 | Partie | État |
@@ -23,8 +26,26 @@ de zéro jusqu'à la licence de pilote, et au-delà. La version gratuite (fichie
 | Moteur TypeScript | ✔ géographie, atmosphère et physique du vol (avions et hélicoptères) portées : résultats identiques à l'original (`tests/parity_engine.py`, `tests/parity_flight.py`) |
 | Comptes (interface) | ✔ connexion avec œil afficher / masquer, inscription, « Mot de passe oublié ? », nouveau mot de passe ; message clair si le serveur n'est pas joignable |
 | PDF des cours et exercices | ✔ chaque module et chaque partie, QCM et corrigés : par le serveur (dompdf) ou, en secours, par l'impression du navigateur |
-| API Symfony | ◐ données, comptes (hachage « auto », 5 tentatives / 15 min), réinitialisation (lien unique, 1 h), PDF ; code et tests écrits, **pas encore installés ni exécutés** (voir plus bas) |
+| API Symfony | ◐ données, comptes (hachage « auto », 5 tentatives / 15 min), réinitialisation (lien unique, 1 h), PDF ; tests PHP et migrations MariaDB exécutés par GitHub Actions ; pas encore en ligne |
 | Hébergement o2switch | à venir |
+
+## Architecture
+
+| Dossier | Contenu |
+|---|---|
+| `frontend/` | interface React 19 + TypeScript + Three.js ; `src/pages/` (une page = un fichier chargé à la demande), `src/legacy-ext/` (simulateur 3D), `src/cours/`, `src/tr/` (langues), `assets/` (images, modèles 3D) |
+| `backend/` | API Symfony 7.4 + Doctrine ; `src/Controller/`, `src/Entity/` (tables SQL), `migrations/`, `tests/` |
+| `data/`, `legacy/` | données des cours et des vols ; moteur d'origine du simulateur |
+| `tests/`, `tools/`, `docs/` | contrôles, outils (version autonome, ZIP, traductions), documentation |
+
+Trois sorties, construites par `node frontend/build.mjs` : **site découpé** (`frontend/dist/`), **version autonome** (`tools/standalone.py`, un seul
+fichier HTML qui s'ouvre d'un double-clic, pour vérifier vite), **ZIP** (`tools/paquet.py`). GitHub Actions les fabrique aussi (onglet Actions → « cockpit-school »).
+
+## Ouvrir le projet dans VS Code
+
+- **Sur PC** : VS Code → « Cloner un dépôt Git » → ce dépôt → branche `pro/fondations-pedagogie` ; puis `cd frontend && npm ci`, et menu Terminal → « Exécuter la tâche » (construire, ouvrir, vérifier, version autonome).
+- **En ligne** (téléphone, tablette ou PC sans installation) : bouton « Code » → « Codespaces » ; `.devcontainer/` installe Node, PHP et les dépendances.
+- **Petite retouche** : `vscode.dev/github/JD-Dimitri/cockpit-school` (éditeur seul, sans terminal).
 
 ## Lancer l'interface
 
@@ -47,8 +68,9 @@ vendor/bin/phpunit                       # tests de l'API (comptes, mot de passe
 ```
 
 Mise en ligne (o2switch) : le dossier `backend/public/` est la racine du site. Construire avec `node build.mjs --prod`
-(sans `legacy/` ni `data/`, avec un `.htaccess` d'en-têtes de sécurité et de passage en HTTPS), puis copier `index.html`,
-`app.js`, `app.css` et `.htaccess` de `frontend/dist/`. Revue et audit de sécurité : `docs/REVUE_AUDIT_2026-11-20.md`. **Ne pas copier `legacy/` ni `data/`** : en ligne, le moteur du simulateur et
+(sans `legacy/` ni `data/`, avec un `.htaccess` d'en-têtes de sécurité et de passage en HTTPS), puis copier **tout** le contenu
+de `frontend/dist/` (`index.html`, `app.js`, `app.css`, `.htaccess`, et les dossiers `m/`, `a/`, `media/`, `vendor/`, `etudes/`) : depuis le
+27/12/2026 le site est découpé, sans `m/` et `a/` il ne s'ouvre pas. Revue et audit de sécurité : `docs/REVUE_AUDIT_2026-11-20.md`. **Ne pas copier `legacy/` ni `data/`** : en ligne, le moteur du simulateur et
 les données sont servis par l'API (`/api/moteur`, `/api/data/…`) aux seuls comptes connectés (F41). L'interface appelle
 l'API sur le même domaine (`/api/...`). La version autonome (`tools/standalone.py`) est une démonstration hors ligne
 pour les essais : elle contient tout, sans connexion, et ne doit pas être publiée sur le site.

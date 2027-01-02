@@ -1,0 +1,16 @@
+// Parcours documentaire : chaque ligne de chaque document de chaque parcours a une explication ; fiches, étapes et parcours complets.
+import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { resolve, dirname } from 'node:path';
+const ici = dirname(fileURLToPath(import.meta.url)), req = createRequire(resolve(ici, '../frontend/package.json')); let es; try { es = req('esbuild'); } catch { es = await import(process.env.ESBUILD || 'esbuild'); }
+const b = await es.build({ entryPoints: [resolve(ici, '../frontend/src/cours/documentaire/lignes.ts')], bundle: true, write: false, format: 'esm' }); const { expliquer } = await import('data:text/javascript;base64,' + Buffer.from(b.outputFiles[0].text).toString('base64'));
+const D = JSON.parse(readFileSync(process.argv[2] || resolve(ici, '../data/parcours-doc.json'), 'utf8')); let ok = 0, ko = 0; const t = (c, m) => { c ? ok++ : ko++; if (!c || process.env.V) console.log(c ? 'OK   ' : 'ÉCHEC', m); };
+t(D.parcours.length >= 51, `${D.parcours.length} couples aéronef-parcours`); t(new Set(D.parcours.map((p) => p.ac)).size === 10, '10 aéronefs');
+for (const f of D.fiches) { const T = D.docs[f.id]; t(!!T, 'documents de ' + f.id); let v = 0, m = new Map(); t(f.quoi && f.pourquoi && f.quand && f.analyser.length > 2 && f.comprendre, 'fiche complète ' + f.id);
+  for (const x of T.textes) { const L = x.split('\n'); L.forEach((l, i) => { if (!l.trim()) return; v++; const e = expliquer(f.id, L, i); if (!e || /undefined|NaN/.test(e)) m.set(l.replace(/\d+/g, '#'), l + '  =>  ' + e); }); if (/undefined|NaN/.test(x)) t(false, `${f.id} : valeur illisible dans le document`); }
+  t(!m.size, `${f.id} : ${v} lignes expliquées, ${m.size} sortes de lignes sans explication\n   ` + [...m.values()].slice(0, 12).join('\n   ')); }
+// L'ATIS change de lettre chaque heure : les 26 lettres sont contrôlées ici (01/01/2027 : « X-ray », avec un tiret, n'était pas expliquée, soit une heure sur 26)
+{ const A = 'Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' '), m = [];
+  for (const a of A) for (const v of ['de face 9', 'arrière 4']) { const T = [`LFPG — INFORMATION ${a[0]}`, `Paris information ${a}, time 0300 UTC. Runway 26L. Wind 240 degrees 10 knots. Advise on initial contact you have information ${a}.`, `→ Information ${a[0]} : piste 26L, vent 240° 10 kt (vent ${v} kt, travers 3 kt), visibilité ≥ 10 km`]; T.forEach((_, i) => { const e = expliquer('atis', T, i); if (!e || /undefined|NaN/.test(e)) m.push(`${a} : ${T[i]}`); }); if (!expliquer('atis', T, 2).includes(v.split(' ').pop() + ' nœuds')) m.push(`${a} : vent ${v} non expliqué`); }
+  t(A.length === 26 && !m.length, `ATIS : les 26 lettres expliquées\n   ` + m.slice(0, 6).join('\n   ')); }
+t(D.etapes.every((e) => e.docs.length && e.texte.length && e.docs.every(([d]) => D.fiches.some((f) => f.id === d))), `${D.etapes.length} étapes, chacune avec ses documents`);
+t(D.parcours.every((p) => D.fiches.every((f) => f.id === 'nogo' || p.d[f.id] != null || p.absent?.[f.id])), 'chaque parcours a chaque document, ou la raison de son absence');
+console.log(`${ok}/${ok + ko} vérifications`); process.exit(ko ? 1 : 0);

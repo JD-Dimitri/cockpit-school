@@ -42,6 +42,7 @@ const EXT = String.raw`(function(){
     + '#ps-wxp .k.on{border-color:#3ddc84;background:#123524;box-shadow:0 0 0 2px #3ddc8444}#ps-wxp .k.no{opacity:.45;cursor:not-allowed;font-weight:500}#ps-wxp .k small{font:400 11px/1.25 Inter,sans-serif;color:#fca5a5;margin-top:2px}'
     + '#ps-wxp .ic{display:flex;gap:10px;align-items:flex-start;width:100%;max-width:none;flex-direction:row}#ps-wxp .ic .t{flex:1}#ps-wxp .ic .t b{display:block}#ps-wxp .ic .t span{display:block;font:400 12px/1.35 Inter,sans-serif;color:#cbd5e1;margin-top:2px}'
     + '#ps-wxp .ic small{color:#94a3b8}#ps-wxp .ic img{width:96px;border-radius:6px;border:1px solid #2b4459;cursor:zoom-in;flex:none}#ps-wxp .bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}'
+    + '#ps-wxp h4.ti{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#ps-wxp .an{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:600 13px Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}#ps-wxp .an:disabled{opacity:.45;cursor:default}'
     + '#ps-wxp .bt button{padding:8px 12px;border-radius:10px;border:1px solid #38bdf8;background:#24221f;color:#e0f2fe;font:600 13px Inter,sans-serif;cursor:pointer}'
     + '#ps-wximg{position:fixed;inset:0;z-index:3600;background:#000d;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out}#ps-wximg img{max-width:100%;max-height:100%;border-radius:8px}' }));
   var WS_IMG = '__WS_IMG__';
@@ -79,15 +80,21 @@ const EXT = String.raw`(function(){
     var h = '<div class="hd"><b>⚡ Imprévus météorologiques</b><button type="button" class="x" aria-label="Fermer">✕</button></div>'
       + '<div class="ex">🌦 Météo préparée en salle : ' + esc(M.name()) + ' <small>[SIMULÉ]</small></div>'
       + '<h4>🌦 Météo <small>— cochez ou décochez ; les combinaisons impossibles sont grisées avec la raison</small></h4>' + chipsHtml(M, M.set())
-      + '<h4>⚡ Imprévus</h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p><div class="ch">';
+      + '<p style="margin:6px 0 10px"><button type="button" class="an" data-toutclr="1">🌤 Retour au ciel dégagé, par étapes</button> <small class="nt">la pluie, la grêle et le vent cessent avant les nuages</small></p>'
+      + '<h4 class="ti"><span>⚡ Imprévus</span><button type="button" class="an" data-impclr="1"' + (ex.length ? '' : ' disabled') + '>↺ Annuler les imprévus' + (ex.length ? ' (' + ex.length + ')' : '') + '</button></h4><p class="nt" style="margin:0 0 8px">Comme en réalité, la météo évolue pendant le vol. Déclenchez un imprévu : à vous d\'adapter vos décisions (contourner, changer de niveau, attendre, dérouter).</p>'
+      + (M.mode ? '<label class="nt" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" data-wxmode="1"' + (M.mode() === 'instructeur' ? ' checked' : '') + '> Mode instructeur — test de robustesse : les combinaisons impossibles sont acceptées et signalées « TEST ARTIFICIEL »</label>' : '')
+      + (M.refus && M.refus() ? '<p class="nt" style="color:#ff8a80;margin:0 0 8px">Refusé : ' + esc(M.refus().n) + ' — ' + esc(M.refus().c[0]) + '</p>' : '')
+      + (M.artificiel && M.artificiel() ? '<p class="nt" style="color:#ffd54a;margin:0 0 8px">⚠ TEST ARTIFICIEL en cours : cette combinaison n\'est pas une situation météorologique naturelle.</p>' : '')
+      + '<div class="ch">';
     M.IMP.forEach(function(d){ var n = ex.filter(function(e){ return e.k === d[0]; }).length;
       h += '<button type="button" class="k ic' + (n ? ' on' : '') + '" data-imp="' + d[0] + '"><span class="t"><b>' + (n ? '✓ ' : '') + esc(d[1]) + '</b><span>À décider : ' + esc(d[6]) + '</span></span></button>'; });
     h += '</div>';
-    if (ex.length) h += '<h4>En cours <small>— ' + ex.length + ' imprévu(s)</small></h4><div class="nt">' + ex.map(function(e){ var d = new Date(e.t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' Z — ' + esc(e.n); }).join('<br>') + '</div>';
-    h += '<h4>⚡ Incidents liés à la météo préparée</h4><div class="ch">';
+    if (ex.length) h += '<h4>En cours <small>— ' + ex.length + ' imprévu(s)</small></h4><div class="nt">' + ex.map(function(e){ var d = new Date(e.t); return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0') + ' Z — ' + esc(e.n) + (e.artificiel ? ' <b style="color:#ffd54a">[TEST ARTIFICIEL]</b>' : ''); }).join('<br>') + '</div>';
+    var ni = Object.keys(on).filter(function(k){ return on[k] && av.indexOf(k) >= 0; }).length;
+    h += '<h4 class="ti"><span>⚡ Incidents liés à la météo préparée</span><button type="button" class="an" data-incclr="1"' + (ni ? '' : ' disabled') + '>↺ Annuler les incidents' + (ni ? ' (' + ni + ')' : '') + '</button></h4><div class="ch">';
     M.INCS.forEach(function(x){ var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]]; if (!ok) return;
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + '" data-inc="' + x[0] + '"><span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></span></button>'; });
-    h += '</div><div class="bt"><button type="button" data-impclr="1">↺ Annuler les imprévus</button></div>';
+    h += '</div>' + (av.length ? '' : '<p class="nt">Aucun incident avec cette météo.</p>');
     return h; }
   /* 17/12 : choix conditionnés (cocher / décocher, combinaisons impossibles grisées avec la raison) — aussi dans la carte en vol */
   function chipsHtml(M, set){ var h = '';
@@ -113,7 +120,7 @@ const EXT = String.raw`(function(){
     M.INCS.forEach(function(x){
       var ok = av.indexOf(x[0]) >= 0, isOn = !!on[x[0]];
       h += '<button type="button" class="k ic' + (isOn ? ' on' : '') + (ok ? '' : ' no') + '" data-inc="' + x[0] + '"' + (ok ? '' : ' aria-disabled="true"') + ' aria-pressed="' + isOn + '">'
-        + (x[0] === 'ws' && WS_IMG.indexOf('data:') === 0 ? '<img src="' + WS_IMG + '" alt="Micro-rafale : réalité ou bug ? (illustration)" data-zoom="1">' : '')
+        + (x[0] === 'ws' && WS_IMG.indexOf('__') !== 0 ? '<img src="' + WS_IMG + '" alt="Micro-rafale : réalité ou bug ? (illustration)" data-zoom="1">' : '')
         + '<span class="t"><b>' + (isOn ? '✓ ' : '') + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span>'
         + (ok ? '' : '<small>Nécessite : ' + x[3].map(function(k){ return NEED[k] || k; }).join(', ') + '</small>') + '</span></button>';
     });
@@ -140,11 +147,12 @@ const EXT = String.raw`(function(){
       if (k === 'ahead') { var hh = S.psi || 0; l = { k: k, lat: S.lat + 25000 * Math.cos(hh) / 111320, lon: S.lon + 25000 * Math.sin(hh) / (111320 * Math.cos(S.lat * Math.PI / 180)) }; }
       else if (k === 'dep' && D) l = { k: k, lat: D.lat, lon: D.lon }; else if (k === 'dest' && Z) l = { k: k, lat: Z.lat, lon: Z.lon };
       try { M.setLoc(l); } catch (er) {} openP(); return; }
-    var c = t.closest('[data-chip]'); if (c) { try { M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
+    var c = t.closest('[data-chip]'); if (c) { try { if (M.clic && !M.artificiel()) { M.vu(function(){ if (document.getElementById('ps-wxp')) openP(); }); M.clic(c.dataset.chip); } else M.toggle(c.dataset.chip); } catch (er) {} openP(); return; }
     var i = t.closest('[data-inc]'); if (i) { if (i.getAttribute('aria-disabled')) { flash('Choisissez d\'abord une météo qui produit cet incident', 'am'); return; } try { M.incToggle(i.dataset.inc); } catch (er) {} openP(); return; }
+    var wm = t.closest('[data-wxmode]'); if (wm) { try { M.mode(wm.checked ? 'instructeur' : 'coherent'); } catch (er) {} openP(); return; }
     var im = t.closest('[data-imp]'); if (im) { try { M.imprevu(im.dataset.imp); } catch (er) {} openP(); return; }
-    if (t.closest('[data-impclr]')) { try { M.clearImprevus(); } catch (er) {} openP(); return; }
-    if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.applySet([]); window.__PS_METEO_APPLY__('reel'); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
+    if (t.closest('[data-impclr],[data-incclr],[data-toutclr]')) { try { M.annuler(t.closest('[data-toutclr]') ? 'tout' : t.closest('[data-incclr]') ? 'inc' : 'imp', function(){ if (document.getElementById('ps-wxp')) openP(); }); } catch (er) {} return; }
+    if (t.closest('[data-reset]')) { try { localStorage.setItem('ps-wx-reel', '1'); M.reel(); } catch (er) {} openP(); return; }   /* météo réelle demandée : plus de ciel dégagé par défaut */
     if (t.closest('[data-fail]')) { closeP(); try { failOpen(true); } catch (er) {} return; }
     if (t.closest('#ps-wxp .x')) closeP();
   }, true);
@@ -153,7 +161,8 @@ const EXT = String.raw`(function(){
      cabine et le relief les cachent (on ne les voit qu'à travers le pare-brise et les hublots). Le ciel s'assombrit, le
      brouillard prend la teinte du mauvais temps et la lumière du soleil baisse sous les nuages. La foudre est un arc en 3D au
      loin, caché par le relief ; l'éclair illumine la scène. */
-  var T = THREE, R3 = 70, NR = 1400, NS = 900;
+  /* 20/12 : chaque particule a SA boîte, de taille tirée au hasard : la densité décroît en douceur avec la distance, aucune face de volume n'est visible */
+  var T = THREE, R3 = 70, NR = 1400, NS = 1700;
   var rainG = new T.BufferGeometry(), rainP = new Float32Array(NR * 6); rainG.setAttribute('position', new T.BufferAttribute(rainP, 3));
   var rainM = new T.LineBasicMaterial({ color: 0xc4d2e2, transparent: true, opacity: 0.4, depthWrite: false, fog: true });
   var rain = new T.LineSegments(rainG, rainM); rain.frustumCulled = false; rain.renderOrder = 5;
@@ -164,8 +173,8 @@ const EXT = String.raw`(function(){
   var snow = new T.Points(snowG, snowM); snow.frustumCulled = false; snow.renderOrder = 5;
   scene.add(rain); scene.add(snow);
   var drops = [], flakes = [];
-  for (var i0 = 0; i0 < NR; i0++) drops.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3)]);
-  for (var i1 = 0; i1 < NS; i1++) flakes.push([rnd(-R3, R3), rnd(-R3, R3), rnd(-R3, R3), rnd(0, 6.28)]);
+  for (var i0 = 0; i0 < NR; i0++) { var rb = 20 + 50 * Math.random(); drops.push([rnd(-rb, rb), rnd(-rb, rb), rnd(-rb, rb), rb]); }
+  for (var i1 = 0; i1 < NS; i1++) { var rf = 12 + 58 * Math.pow(Math.random(), 1.7); flakes.push([rnd(-rf, rf), rnd(-rf, rf), rnd(-rf, rf), rnd(0, 6.28), rf]); }
   /* voile du ciel et teinte du brouillard */
   var veil = null; try { var rad = (SKY.mesh.geometry.boundingSphere || (SKY.mesh.geometry.computeBoundingSphere(), SKY.mesh.geometry.boundingSphere)).radius * 0.97;
     veil = new T.Mesh(new T.SphereGeometry(rad, 24, 16), new T.MeshBasicMaterial({ color: 0x59626c, transparent: true, opacity: 0, side: T.BackSide, depthWrite: false, depthTest: false, fog: false }));
@@ -174,6 +183,20 @@ const EXT = String.raw`(function(){
   function size(){ dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }
   addEventListener('resize', size); size();
   function rnd(a, b){ return a + Math.random() * (b - a); }
+  /* ---------- volumes fermés (19/12, PHY) : aucune particule ne naît ni ne passe dans un volume clos ----------
+     Avion : capsule dans le repère de l'appareil (rayon et longueur ci-dessous, [ESTIMÉ] à partir de la largeur du fuselage) ; la particule qui touche la
+     coque s'arrête là, comme une vraie goutte. Bâtiment : si un toit est au-dessus de l'observateur, tout le volume sous ce toit est sec. */
+  var RC = { a320: 2.05, a350: 3.05, a330: 2.90, b777: 3.15, lj60: 1.0, c172: 0.85, rafale: 0.95, h125: 1.05, s76: 1.1, r44: 0.75 }, HC = null, qInv = new T.Quaternion(), v0 = new T.Vector3(), v1 = new T.Vector3(), roof = null, roofT = 0, ray = new T.Raycaster();
+  function coque(){ var e = A.eye, k = ACK, r = RC[k] || Math.max(0.8, Math.min(3, ((A.ext && A.ext.len) || 12) * 0.055)), L = (A.ext && A.ext.len) || 12; qInv.copy(qAtt).invert();
+    HC = { r2: r * r, y: e[1] - r * 0.35 + (r < 1.2 ? 0 : 0.1), z0: e[2] - (r > 2 ? 2.1 : 1.5), z1: e[2] + L * 0.8, gy: 0 }; }
+  function dansCoque(x, y, z, X, Y, Z){ v0.set(x, y, z).applyQuaternion(qInv); v1.set(X, Y, Z).applyQuaternion(qInv); if (Math.max(v0.z, v1.z) < HC.z0 || Math.min(v0.z, v1.z) > HC.z1) return false;
+    var ax = v0.x, ay = v0.y - HC.y, dx = v1.x - v0.x, dy = v1.y - v0.y, n = dx * dx + dy * dy, dz = v1.z - v0.z, ta = 0, tb = 1;
+    if (Math.abs(dz) > 1e-6) { var t0 = (HC.z0 - v0.z) / dz, t1 = (HC.z1 - v0.z) / dz; ta = Math.max(0, Math.min(t0, t1)); tb = Math.min(1, Math.max(t0, t1)); }
+    var t = n > 1e-9 ? Math.max(ta, Math.min(tb, -(ax * dx + ay * dy) / n)) : ta, px = ax + dx * t, py = ay + dy * t; return px * px + py * py < HC.r2; }
+  function toit(now){ if (now - roofT < 700) return; roofT = now; roof = null; if (view !== 'walk') return;
+    try { var c = camera.position, L = []; scene.children.forEach(function(o){ if (o !== rain && o !== snow && o !== MODEL && o.visible && !o.isLight) o.traverseVisible(function(m){ if (!m.isMesh || m.isInstancedMesh || !m.geometry.attributes.position || m.geometry.attributes.position.count > 20000) return; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); L.push(m); }); });
+      ray.set(c, v0.set(0, 1, 0)); ray.near = 0.3; ray.far = 45; var h = ray.intersectObjects(L, false)[0]; if (h) { var b = new T.Box3().setFromObject(h.object); if (b.max.x - b.min.x > 3 && b.max.z - b.min.z > 3) { b.min.y = -1e5; roof = b; } } } catch (e) {} }
+  function abrite(x, y, z, X, Y, Z){ return dansCoque(x, y, z, X, Y, Z) || !!roof && x > roof.min.x && x < roof.max.x && z > roof.min.z && z < roof.max.z && Math.min(y, Y) < roof.max.y; }
   /* simulateur lancé (pluie, neige, éclairs) ; distinct d'inFlight() ci-dessus (en vol = étape hors préparation) : même nom avant le 11/12, la seconde
      déclaration remplaçait la première, et le bouton de la salle de préparation ouvrait les imprévus au lieu du choix de la météo */
   function simOn(){ try { return typeof MI !== 'undefined' && MI && D.getElementById('menu').hidden; } catch (e) { return false; } }
@@ -203,9 +226,19 @@ const EXT = String.raw`(function(){
       /* 13/12 : ciel cohérent avec les précipitations à l'avion (neige → ciel couvert gris, pas de ciel bleu ; pluie → gris) */
       var sn = wx.snow || 0; if (sn > 0.05) bad = Math.max(bad, 0.62 + Math.min(0.15, sn * 0.15)); if ((wx.rain || 0) > 0.15) bad = Math.max(bad, 0.45 + Math.min(0.2, wx.rain * 0.15)); if (wx.ts) bad = Math.max(bad, 0.6);
       bad = Math.min(0.85, bad);
+      /* 21/12 : au-dessus des sommets des nuages (au-delà de 9 km, plus de voile à 12 km), le ciel est dégagé, même si le temps est couvert au sol */
+      try { bad *= Math.max(0, Math.min(1, (10500 - S.alt) / 3000)); } catch (e) {}
       if (veil) { veil.position.copy(camera.position); veil.material.opacity = bad; veil.material.color.setHex((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xb4bac0 : wx.ts ? 0x3c434c : 0x6a737c); }
-      if (scene.fog && bad > 0) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, bad * 1.1));
-        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
+      /* 21/12/2026 : sous un plafond (BKN, OVC ou ciel invisible au-dessus de l'avion), la brume lointaine est grise et plus dense : le sol
+         lointain et la base des nuages se fondent dans le même gris à l'horizon (avant : brume bleutée, sol net, limite droite) */
+      var plaf = false; try { var AL = window.__PS_ATM__ ? __PS_ATM__.layers(S.lat, S.lon) : [], aFt = S.alt / FT; plaf = AL.some(function(l){ return /BKN|OVC|VV/.test(l.cov) && l.base > aFt; }); } catch (e) {}
+      /* 27/12/2026 : la brume assombrie était relue comme couleur de départ à l'image suivante ; l'effet s'accumulait jusqu'au noir (bande sombre à l'horizon, nuages d'orage noirs en plein jour). On repart toujours de la couleur du moteur. */
+      if (scene.fog && typeof earthU !== 'undefined') { var FE = earthU.fogC.value, FB = window.__PS_FOGB__ || (window.__PS_FOGB__ = { c: new T.Color(), w: null, d: 0, wd: 0 }); if (FB.w && FE.equals(FB.w)) { FE.copy(FB.c); scene.fog.color.copy(FB.c); if (earthU.fogD.value === FB.wd) { earthU.fogD.value = FB.d; scene.fog.near = FB.d * 0.2; scene.fog.far = FB.d * 1.6; } } FB.c.copy(FE); FB.d = earthU.fogD.value; FB.w = null; if (S.alt > 2500) { /* le lointain se fond plus tôt dans la brume claire : il restait une bande de terre sombre sous l'horizon [ESTIMÉ] */ earthU.fogD.value = FB.d * (1 - 0.45 * Math.min(1, (S.alt - 2500) / 4000)); FB.wd = earthU.fogD.value; FB.w = FE.clone(); } }
+      if (scene.fog && (bad > 0 || plaf)) { var fc = new T.Color((wx.snow || 0) > 0.05 || k === 'brouillard' ? 0xbfc4c8 : wx.ts ? 0x4d555e : plaf ? 0x9aa1a8 : 0x7d868f); scene.fog.color.lerp(fc, Math.min(1, Math.max(plaf ? 0.85 : 0, bad * 1.1)));
+        scene.fog.far = Math.min(scene.fog.far, 45000 * (1 - bad) + 3000, plaf ? 15000 : 1e9); if (sn > 0.05) scene.fog.far = Math.min(scene.fog.far, 2500 + 6000 * Math.max(0, 1 - sn)); scene.fog.near = Math.min(scene.fog.near, scene.fog.far * 0.1); }   /* neige : visibilité 2,5 à 8 km [ESTIMÉ] */
+      /* 21/12/2026 : le sol (globe) prend la même brume que les nuages et les objets : sinon, par temps couvert, le sol restait net jusqu'à
+         l'horizon sous des nuages fondus dans le gris, et l'on voyait une limite droite entre les deux. */
+      if (scene.fog && (bad > 0 || plaf) && typeof earthU !== 'undefined') { earthU.fogC.value.copy(scene.fog.color); earthU.fogD.value = Math.min(earthU.fogD.value, plaf ? 6000 : scene.fog.far / 1.6); if (window.__PS_FOGB__) { __PS_FOGB__.w = earthU.fogC.value.clone(); __PS_FOGB__.wd = earthU.fogD.value; } }   /* sous plafond : visibilité ≈ 15 km [ESTIMÉ] ; loi de Koschmieder, contraste ≈ 2 % à la visibilité */
       var night = SKY && SKY.u && SKY.u.night ? SKY.u.night.value : 0, dim = 1 - bad * 0.7 + glow * 2.5;
       sunL.intensity = (0.15 + 0.85 * (1 - night)) * dim;
       scene.children.forEach(function(o){ if (o.isHemisphereLight) o.intensity = (0.25 + 0.7 * (1 - night)) * (1 - bad * 0.45 + glow * 2); });
@@ -229,29 +262,33 @@ const EXT = String.raw`(function(){
     try { var m = metNear(S.lat, S.lon)[0]; if (m) { wdir = (m[1].dir || 0) * Math.PI / 180; wv = (m[1].spd || 0) * 0.5144; } } catch (e) {}
     var wind = new T.Vector3(-Math.sin(wdir) * wv, 0, Math.cos(wdir) * wv);     // vent qui vient de « dir » (approché dans le repère local)
     var cx = camera.position.x, cy = camera.position.y, cz = camera.position.z;
+    var solY = groundY(); var NB = 0; if (rain.visible || snow.visible) { coque(); toit(now); }
     if (rain.visible) {
       var nR = Math.min(NR, Math.round(300 + rainA * 700)), vr = new T.Vector3(wind.x - fwd.x * V, -9 - fwd.y * V, wind.z - fwd.z * V), sl = Math.max(0.03, Math.min(0.06, 1 / (vr.length() + 1)));
       for (var i = 0; i < NR; i++) { var d = drops[i], o = i * 6;
         if (i >= nR) { rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
         d[0] += vr.x * dt; d[1] += vr.y * dt; d[2] += vr.z * dt;
-        for (var a2 = 0; a2 < 3; a2++) { if (d[a2] < -R3) d[a2] += 2 * R3; else if (d[a2] > R3) d[a2] -= 2 * R3; }
+        for (var a2 = 0; a2 < 3; a2++) { var h2 = 2 * d[3]; if (d[a2] < -d[3] || d[a2] > d[3]) d[a2] -= h2 * Math.floor((d[a2] + d[3]) / h2); }
         var x = cx + d[0], y = cy + d[1], z = cz + d[2], L = Math.min(9, vr.length() * sl * (V > 30 ? 0.6 : 1) + 0.5);
         var ln = vr.length() || 1;
+        if (y < solY || abrite(x, y, z, x - vr.x / ln * L, y - vr.y / ln * L, z - vr.z / ln * L)) { NB++; rainP[o] = rainP[o + 3] = 0; rainP[o + 1] = rainP[o + 4] = -1e5; rainP[o + 2] = rainP[o + 5] = 0; continue; }
         rainP[o] = x; rainP[o + 1] = y; rainP[o + 2] = z; rainP[o + 3] = x - vr.x / ln * L; rainP[o + 4] = y - vr.y / ln * L; rainP[o + 5] = z - vr.z / ln * L; }
       rainG.attributes.position.needsUpdate = true; rainM.opacity = Math.min(0.6, 0.25 + rainA * 0.25);
     }
     if (snow.visible) {
-      var fall = hail ? -16 : -1.3, nS = Math.min(NS, Math.round(hail ? 450 : 250 + snowA * 600)), vs = new T.Vector3(wind.x - fwd.x * V, fall - fwd.y * V, wind.z - fwd.z * V);
+      var fall = hail ? -16 : -1.3, nS = Math.min(NS, Math.round(hail ? 800 : 450 + snowA * 1200)), vs = new T.Vector3(wind.x - fwd.x * V, fall - fwd.y * V, wind.z - fwd.z * V);
       for (var j = 0; j < NS; j++) { var f = flakes[j], q = j * 3;
         if (j >= nS) { snowP[q + 1] = -1e5; continue; }
         f[3] += dt * 1.7; f[0] += (vs.x + (hail ? 0 : Math.sin(f[3]) * 0.6)) * dt; f[1] += vs.y * dt; f[2] += (vs.z + (hail ? 0 : Math.cos(f[3] * 0.8) * 0.6)) * dt;
-        for (var a3 = 0; a3 < 3; a3++) { if (f[a3] < -R3) f[a3] += 2 * R3; else if (f[a3] > R3) f[a3] -= 2 * R3; }
+        for (var a3 = 0; a3 < 3; a3++) { var h3 = 2 * f[4]; if (f[a3] < -f[4] || f[a3] > f[4]) f[a3] -= h3 * Math.floor((f[a3] + f[4]) / h3); }
         /* 13/12 (capture de l'auteur : flocons en grosses « bulles ») : aucun flocon à moins de 9 m de l'œil, donc jamais collé
            au pare-brise ni dans le poste ; flocons plus fins (≈ 4 à 6 cm à l'écran selon la distance) */
-        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < 81) { snowP[q + 1] = -1e5; continue; }
+        if (f[0] * f[0] + f[1] * f[1] + f[2] * f[2] < (view === 'ck' || view === 'cab' ? 81 : 12) || cy + f[1] < solY) { snowP[q + 1] = -1e5; continue; }
+        if (abrite(cx + f[0], cy + f[1], cz + f[2], cx + f[0], cy + f[1] + 0.05, cz + f[2])) { NB++; snowP[q + 1] = -1e5; continue; }
         snowP[q] = cx + f[0]; snowP[q + 1] = cy + f[1]; snowP[q + 2] = cz + f[2]; }
       snowG.attributes.position.needsUpdate = true; snowM.size = hail ? 0.04 : 0.055;
     }
+    window.__PS_WXV__.arretees = NB;   /* particules arrêtées par la coque ou un toit à cette image */
     /* foudre et éclairs */
     if (wx.ts) { if (!nextStrike) nextStrike = now + rnd(2000, 6000); if (now > nextStrike) { strike(storm); nextStrike = now + (storm ? rnd(2500, 7000) : rnd(5000, 14000)); } } else nextStrike = 0;
     if (glow > 0.005) glow *= Math.pow(0.03, dt); else glow = 0;
@@ -259,7 +296,7 @@ const EXT = String.raw`(function(){
       if (bolt3.t > bolt3.life) { scene.remove(bolt3.o); bolt3.o.geometry.dispose(); bolt3 = null; } }
   }
   requestAnimationFrame(frame);
-  window.__PS_WXV__ = { open: openP, close: closeP, strike: strike };
+  window.__PS_WXV__ = { open: openP, close: closeP, strike: strike, rain: rain, snow: snow, dansCoque: function(a){ coque(); return dansCoque(a[0], a[1], a[2], a[3], a[4], a[5]); }, toit: function(){ return roof; } };
 })();`;
 
 export function installMeteoVisExt(frame: HTMLIFrameElement | null): boolean {

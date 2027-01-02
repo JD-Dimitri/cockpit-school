@@ -16,3 +16,20 @@ declare module '*.glb' {
   const b64: string;
   export default b64;
 }
+// feuilles de style importées pour leurs effets (esbuild les regroupe dans app.css)
+declare module '*.css';
+// valeurs posées au build par esbuild (define) — build.mjs
+declare const process: { env: { NODE_ENV: string; PS_DEMO_BUILD: string } };
+declare module '*.jpg' {
+  const src: string;
+  export default src;
+}
+
+declare module '*.webm' {
+  const url: string;
+  export default url;
+}
+declare module '*.mp4' {
+  const url: string;
+  export default url;
+}

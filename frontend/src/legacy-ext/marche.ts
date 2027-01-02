@@ -16,6 +16,7 @@ export const MARCHE_EXT = String.raw`(function(){
   try { var sv = localStorage.getItem('ps-marche-tp'); if (sv === '0') MW.tp = false; } catch (e) {}
 
   function capSex(){                            // sexe d'après le prénom du commandant de bord (même règle que le plan de cabine)
+    try { if (window.__PS_PROFIL__ && __PS_PROFIL__.moi) { var me = __PS_PROFIL__.moi(); MW.name = me.nom; MW.rang = me.rang; return me.sexe; } } catch (e) {}
     try { var c = window.__PS_CREW__ ? (__PS_CREW__() || {}) : {}, n = String(c.cdb || '').trim(); MW.name = n;
       if (n && window.__PS_SEXE__) return /f$/.test(__PS_SEXE__(n)) ? 'f' : 'm'; } catch (e) {}
     return 'm';
@@ -23,12 +24,12 @@ export const MARCHE_EXT = String.raw`(function(){
   function ensure(){
     var HU = window.__PS_HUMAN__; if (!HU) return false;
     if (!HU.ready()) { HU.load(); return false; }
-    var sx = capSex();
-    if (MW.g && MW.sex === sx) { if (!MW.g.parent) scene.add(MW.g); return true; }
+    var sx = capSex(), me = window.__PS_PROFIL__ && __PS_PROFIL__.moi ? __PS_PROFIL__.moi() : {};
+    if (MW.g && MW.sex === sx && MW.rg === (MW.rang || 4) && MW.cle === me.cle) { if (!MW.g.parent) scene.add(MW.g); return true; }
     drop();
-    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: 4 }); if (!h) return false;
+    var h = HU.make({ sex: sx, crew: true, pilot: true, seed: 0.37, rank: MW.rg = MW.rang || 4, eleve: !!me.eleve }); if (!h) return false; MW.cle = me.cle;
     var g = new THREE.Group(); g.add(h.obj); g.name = 'ps-pilote-marche'; scene.add(g);
-    MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
+    h.obj.userData.dehors = 1; h.obj.userData.sol = 0.012; /* dessus du béton de l'aire */ MW.h = h; MW.g = g; MW.sex = sx; MW.act = ''; play('Idle_Loop'); return true;
   }
   function drop(){ if (MW.g && MW.g.parent) MW.g.parent.remove(MW.g); if (MW.h && window.__PS_HUMAN__) __PS_HUMAN__.drop(MW.h); MW.g = null; MW.h = null; MW.act = ''; }
   function play(n){ if (!MW.h || MW.act === n) return; MW.act = n; try { MW.h.play(n, 0.25); } catch (e) {} }
@@ -47,12 +48,13 @@ export const MARCHE_EXT = String.raw`(function(){
     MW.last = { x: w.x, z: w.z, t: now };
     MW.g.position.set(w.x, 0, w.z);
     if (sp > 0.25) { var ry = Math.atan2(dx, dz), cur = MW.g.rotation.y, d = ry - cur; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; MW.g.rotation.y = cur + d * Math.min(1, dt * 10); }
+    else if (MW.face) { var rf = Math.atan2(MW.face.x - w.x, MW.face.z - w.z), df = rf - MW.g.rotation.y; while (df > Math.PI) df -= 2 * Math.PI; while (df < -Math.PI) df += 2 * Math.PI; MW.g.rotation.y += df * Math.min(1, dt * 3); }   /* à l'arrêt : il fait face à la pièce qu'il contrôle */
     var n = GD.seen ? GD.seen.size : 0;
     if (n > MW.seen) { interactUntil = now + 1800; }
     MW.seen = n;
-    MW.moving = sp > 0.25;
+    if (sp > 0.1) MW.tm = now; MW.moving = now - (MW.tm || -1e9) < 250;   /* une image sans déplacement ne coupe plus la marche (l'animation hésitait entre marche et attente) */
     if (now < interactUntil && !MW.moving) play('Interact');
-    else if (MW.moving) { play('Walk_Formal_Loop'); try { var a = MW.h.mixer._actions; for (var i = 0; i < a.length; i++) a[i].timeScale = sp > 2.5 ? 1.8 : 1; } catch (e) {} }
+    else if (MW.moving) { play('Walk_Formal_Loop'); }   /* vitesse du geste = vitesse du déplacement : pas.ts */
     else play(now < interactUntil + 4000 ? 'Idle_LookAround_Loop' : 'Idle_Loop');
     MW.g.visible = view !== 'walk' || MW.tp;    // en vue subjective, on ne voit pas son propre corps (comme avant)
   }
