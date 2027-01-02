@@ -13,6 +13,9 @@ import { Contact } from './pages/Contact';
 import { CalcDock } from './components/CalcDock';
 import { CalcPanel } from './components/CalcPanel';
 import { BackButton } from './components/BackButton';
+import { useMaintenance } from './maintenance';
+import { Maintenance } from './pages/Maintenance';
+import { BandeauMaintenance } from './components/MaintenanceAdmin';
 import { dirOf, useLang } from './i18n';
 import { paresse } from './paresse';
 import { LangToggle } from './components/LangToggle';
@@ -141,6 +144,7 @@ export function App() {
   // vol de la démonstration publique : plein écran comme le simulateur, sans compte
   const demoVol = head === 'demo' && !!rest[0];
   const retour = head !== '' && head !== 'imprimer' && !full && !demoVol;
+  const mt = useMaintenance(), chef = !!user?.admin;
   /* 02/01/2027 : sans la police étroite (Google bloqué, machine de contrôle), les onglets poussaient le haut-parleur sous le drapeau. L'en-tête ne se resserre que s'il déborde. */
   useEffect(() => {
     const h = document.querySelector<HTMLElement>('header.top');
@@ -160,6 +164,8 @@ export function App() {
   if (user === undefined) body = <p className="page">{t('loading')}</p>;
   else if (guest) body = head === '' ? <Entree /> : head === 'contact' ? <Contact /> : open && hidden ? hidden(rest) : <p className="page">{t('login.required')}</p>;
   else body = hidden ? hidden(rest) : route.el(rest);
+  /* site en maintenance (auteur, 02/01/2027) : tout le site laisse place à la page, sauf la connexion (pour l'administrateur) et l'administrateur qui choisit d'y travailler */
+  if (mt.etat.active && !demoBuild && head !== 'connexion' && !(chef && mt.passe)) return <Maintenance etat={mt.etat} acces={chef ? null : '#/connexion'}>{chef && <BandeauMaintenance lieu="page" />}</Maintenance>;
   return (
     <div className={full || demoVol ? 'shell full' : head === 'imprimer' ? 'shell printing' : 'shell'}>
       <header className={navOpen ? 'top menu-ouvert' : 'top'}>
@@ -190,6 +196,7 @@ export function App() {
       {/* sélecteur de langue hors de l'en-tête (position fixe) : reste accessible pendant le vol, quand l'en-tête est masqué (I18N-TOTAL) */}
       <LangToggle />
       {user && head !== 'imprimer' && <CalcDock space={head} />}
+      {mt.etat.active && chef && mt.passe && !full && <BandeauMaintenance lieu="site" />}
       {user?.demo && !full && (
         <p className="demo" role="note" dir={dirOf(lang)}>{t('demo')}</p>
       )}

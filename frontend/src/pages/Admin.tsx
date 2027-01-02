@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react';
 import { auth, useUser, type Inscrit, type Suggestion } from '../auth';
 import { useLang } from '../i18n';
 import { CodePage, Documentation } from './Documentation';
+import { ReglageMaintenance } from '../components/MaintenanceAdmin';
 
 /**
  * Espace administrateur (demande de l'auteur, 19/12/2026) : gérer le site, pas les élèves.
  * Seules trois données par compte : e-mail, prénom, date d'inscription. Ni progression, ni notes, ni résultats.
- * Maintenance et modification du projet : prévues plus tard, annoncées comme telles, sans faux bouton.
+ * Maintenance (02/01/2027) : en tête de page. Modification du projet : prévue plus tard, annoncée comme telle, sans faux bouton.
  * L'accès est contrôlé par le serveur (/api/admin/… : ROLE_ADMIN).
  */
 export function Admin({ vue, sous, cible }: { vue?: string; sous?: string; cible?: string }) {
@@ -28,6 +29,8 @@ export function Admin({ vue, sous, cible }: { vue?: string; sous?: string; cible
   return (
     <section className="page admin">
       <h1>Admin</h1>
+      <h2>Maintenance du site</h2>
+      <ReglageMaintenance />
       <h2>Documentation</h2>
       <nav className="dev-o" aria-label="Documentation">
         <a href="#/admin/documentation">Comment ce projet a été réalisé ?</a>
@@ -63,8 +66,6 @@ export function Admin({ vue, sous, cible }: { vue?: string; sous?: string; cible
           {sug.map((x, i) => <li key={i}><p className="sg-h"><b>{x.nature}</b> · {x.prenom} · <a href={'mailto:' + x.email}>{x.email}</a> · {new Date(x.date).toLocaleDateString(lang)}</p><p className="sg-m">{x.message}</p></li>)}
         </ul>
       )}
-      <h2>Maintenance du site</h2>
-      <p>À venir : mettre le site en maintenance, puis le rouvrir.</p>
       <h2>Modifier le projet</h2>
       <p>À définir.</p>
     </section>

@@ -1,0 +1,7 @@
+// Usage : node tools/apercu/maintenance.mjs SORTIE.html : un seul fichier, hors ligne
+import { createRequire } from 'node:module'; import { dirname, resolve } from 'node:path'; import { fileURLToPath } from 'node:url'; import { writeFileSync } from 'node:fs';
+const R = resolve(dirname(fileURLToPath(import.meta.url)), '../..'), { build } = createRequire(R + '/frontend/package.json')('esbuild');
+const url = Object.fromEntries(['.webp', '.jpg', '.woff2', '.mp4', '.webm', '.glb'].map((e) => [e, 'dataurl']));
+const r = await build({ entryPoints: [R + '/tools/apercu/maintenance.tsx'], bundle: true, minify: true, write: false, outdir: '/x', format: 'iife', jsx: 'automatic', target: 'es2022', nodePaths: [R + '/frontend/node_modules'], loader: { ...url, '.svg': 'text', '.txt': 'text' }, define: { __VERSION__: '{}', 'process.env.NODE_ENV': '"production"', 'process.env.PS_DEMO_BUILD': '""' }, logLevel: 'error' });
+const f = (x) => r.outputFiles.find((o) => o.path.endsWith(x)).text;
+writeFileSync(process.argv[2], `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>COCKPIT SCHOOL · Maintenance</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;600;700&display=swap"><style>${f('.css').replace(/<\/style/gi, '<\\/style')}</style></head><body><div id="root"></div><script>${f('.js').replace(/<\/script/gi, '<\\/script')}</script></body></html>`); console.log(process.argv[2]);

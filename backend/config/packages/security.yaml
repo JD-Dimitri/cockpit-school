@@ -30,7 +30,7 @@ security:
     # F41 : sans compte, seuls l'accueil et les pages du compte sont ouverts. Le moteur du simulateur, les données,
     # les cours en PDF et le trafic réel demandent une connexion (le contrôle est fait ici, pas dans le navigateur).
     access_control:
-        - { path: ^/api/(health|login|logout|register|me|password/(forgot|reset))$, roles: PUBLIC_ACCESS }
+        - { path: ^/api/(health|maintenance|login|logout|register|me|password/(forgot|reset))$, roles: PUBLIC_ACCESS }
         - { path: ^/api/suggestions$, roles: PUBLIC_ACCESS }   # espace suggestions : prénom + e-mail, sans compte
         - { path: ^/api/trafic/recepteur$, roles: PUBLIC_ACCESS }   # récepteur ADS-B : jeton secret
         - { path: ^/api/admin(/|$), roles: ROLE_ADMIN }          # espace administrateur : liste des inscrits

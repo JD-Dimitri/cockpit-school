@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 const API = 'api/';
 
 import type { CoursD } from './pages/CoursDev';
+import type { Etat } from './maintenance';
 /** Seules données d'un élève visibles par l'administrateur (demande de l'auteur, 19/12) : jamais sa progression. */
 export interface Inscrit { email: string; prenom: string; inscrit: string }
 export interface User { email: string; name: string; demo?: boolean; admin?: boolean }
@@ -31,6 +32,7 @@ async function call<T>(path: string, body?: unknown): Promise<ApiResult<T>> {
     /* réponse sans JSON */
   }
   if (!r.ok) {
+    if (r.status === 503 && data?.error === 'maintenance') dispatchEvent(new Event('cs-maintenance'));
     const fallback = r.status === 429 ? 'Trop de tentatives. Réessayez dans quelques minutes.' : `Erreur ${r.status}.`;
     return { ok: false, status: r.status, message: (data && (data.message || data.error)) || fallback };
   }
@@ -58,6 +60,8 @@ export const auth = {
   reset: (token: string, password: string) => call<{ message: string }>('password/reset', { token, password }),
   devDoc: () => call<{ title: string; html: string }>('developpeur/doc'),
   devCours: () => call<CoursD>('developpeur/cours'),
+  maintenance: () => call<Etat>('maintenance'),
+  fermer: (e: { active: boolean; message: string; retour: string | null }) => call<Etat>('admin/maintenance', e),
   eleves: () => call<{ eleves: Inscrit[] }>('admin/eleves'),
   // Espace suggestions (22/12/2026) : prénom, e-mail, nature, message ; rien d'autre
   suggestion: (s: { prenom: string; email: string; nature: string; message: string }) => call<{ message: string }>('suggestions', s),
