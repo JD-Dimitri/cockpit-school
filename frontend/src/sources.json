@@ -794,4 +794,8 @@
 {"u":"https://www.nasa.gov/sites/default/files/167429main_OrbiterProcessing08.pdf","t":"NASA, Orbiter Processing","k":"espace","o":1,"e":["Cours"]},
 {"u":"https://www3.nasa.gov/centers/kennedy/pdf/146694main_Countdown2003a.pdf","t":"NASA, Countdown","k":"espace","o":1,"e":["Cours"]},
 {"u":"https://www.wikipedia.org/wiki/LC_39","t":"Wikipédia, Launch Complex 39","k":"espace","e":["Cours"]},
-{"u":"https://wikiwand.com/en/articles/Vehicle_Assembly_Building","t":"Wikiwand, Vehicle Assembly Building","k":"espace","e":["Cours"]}]}
+{"u":"https://wikiwand.com/en/articles/Vehicle_Assembly_Building","t":"Wikiwand, Vehicle Assembly Building","k":"espace","e":["Cours"]},
+{"u":"https://wikiwand.com/en/articles/List_of_rocket_launch_sites","t":"List of rocket launch sites : positions des bases de lancement","k":"espace","e":["Simulateur"]},
+{"u":"https://orbiterwiki.org/wiki/Spaceport","t":"Spaceport : positions des bases, Orbiterwiki","k":"espace","e":["Simulateur"]},
+{"u":"https://orbitalradar.com/spaceports","t":"Spaceports, Orbital Radar","k":"espace","e":["Simulateur"]},
+{"u":"https://www.nasa.gov/wallops/about","t":"Wallops Flight Facility, NASA","k":"espace","o":1,"e":["Simulateur"]}]}
