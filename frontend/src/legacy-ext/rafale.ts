@@ -108,7 +108,7 @@ var _fw = fwStep; fwStep = function(dt){ if (!C()) return _fw.apply(this, argume
   try { if (paActive()) {
     /* toucher sur le pont */
     if (!was && S.onGround && onDeck(S.lat, S.lon)) { var lt = loc(S.lat, S.lon), s = sAlong(lt);
-      if (RF.hook && s > 28 && s < 76) { var w = 1 + RF.wires.filter(function(x){ return x < s; }).length; RF.arr = { t: 0, v0: S.V, n: Math.min(3, w) }; flash('Appontage : brin n° ' + Math.min(3, w) + ' accroché', 'am'); log('Brin ' + Math.min(3, w)); }
+      if (RF.hook && s > 28 && s < 76) { var w = 1 + RF.wires.filter(function(x){ return x < s; }).length; RF.arr = { t: 0, v0: S.V, n: Math.min(3, w) }; var bn = ' (' + ['Athéna', 'Aphrodite', 'Andromède'][Math.min(3, w) - 1] + ')'; flash('Appontage : brin n° ' + Math.min(3, w) + bn + ' accroché', 'am'); log('Brin ' + Math.min(3, w) + bn); }
       else { RF.bolter = performance.now(); flash(RF.hook ? 'BOLTER ! Brins manqués : plein gaz, remise des gaz' : 'Crosse haute : aucun brin accroché — plein gaz !', 'am'); log('Bolter'); } }
     /* brin d'arrêt : arrêt en ≈ 90 m (≈ 3 g) */
     var AR = RF.arr; if (AR && S.onGround) { AR.t += dt; S.V = Math.max(0, S.V - 30 * dt); if (S.V <= 0.1) { S.V = 0; RF.arr = null; RF.done = true; flash('Avion arrêté par le brin — crosse haute, dégagez la piste oblique', 'am'); log('Arrêté'); } }

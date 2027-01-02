@@ -78,8 +78,10 @@ function trous(dk, DECK){ var sh = new THREE.Shape(); sh.moveTo(DECK[0][0], DECK
   ASC.forEach(function(a){ var h = new THREE.Path(), x0 = XA - a.w / 2, x1 = Math.min(31.9, XA + a.w / 2), z0 = a.z - a.l / 2, z1 = a.z + a.l / 2; h.moveTo(x0, z0); h.lineTo(x0, z1); h.lineTo(x1, z1); h.lineTo(x1, z0); h.closePath(); sh.holes.push(h); });
   var g = new THREE.ExtrudeGeometry(sh, { depth: 2.5, bevelEnabled: false }); dk.geometry.dispose(); dk.geometry = g; }
 /* ---------- équipe de pont : silhouettes en tenue de pont (gilet, casque cranial, lunettes, protège-oreilles) ---------- */
-var TENUES = { jaune: [0xf2c200, 'Directeur de pont d\'envol (« chien jaune »)'], vert: [0x2f9a3e, 'Catapultes et brins d\'arrêt'], rouge: [0xc8242b, 'Sécurité incendie, armement'], violet: [0x7a3fb0, 'Carburant'],
-  bleu: [0x2a5fb8, 'Manutention, tracteurs, cales'], marron: [0x5a3618, 'Mécanicien, chef d\'avion'], blanc: [0xeeeeee, 'Sécurité, officier d\'appontage, médical'] };
+/* 02/01/2027 : couleurs FRANÇAISES (l'ancien violet pour le carburant et le marron étaient la convention américaine). Source : Éducation à la Défense, deux récits de bord (SOURCES_BORD.md).
+   Désaccord relevé : deux autres sites donnent le vert aux catapultes. Les barres noires des tenues vertes, rouges (armement) et blanches ne sont pas encore dessinées. Les clés gardent leur ancien nom : elles désignent une fonction. */
+var TENUES = { jaune: [0xf2c200, 'Directeur de pont d\'envol (« chien jaune »)'], vert: [0xe9ebea, 'Installations aviation : catapultes, brins d\'arrêt, ascenseurs, optique (blanc barré de noir)'], rouge: [0xc8242b, 'Armement (rouge barré de noir), sécurité incendie'], violet: [0xc8242b, 'Ravitaillement en carburant (rouge)'],
+  bleu: [0x2a5fb8, 'Engins de pont, saisines et cales'], marron: [0x2f9a3e, 'Techniciens aéronautiques, patron d\'appareil (vert barré de noir)'], blanc: [0xeeeeee, 'Officier d\'appontage, médical'] };
 var PEAU = [0xe0b18f, 0xc68d6b, 0x9a6648, 0x6e452e, 0xf0c8a8];
 function marin(t, k){ var c = TENUES[t][0], g = new THREE.Group(), jer = M(c, { roughness: 0.9 }), pant = M(t === 'marron' ? 0x4a3a2a : 0x2a3340), peau = M(PEAU[k % PEAU.length]), noir = M(0x15171a);
   [-0.11, 0.11].forEach(function(x){ var l = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.065, 0.86, 8), pant); at(l, x, 0.47, 0); g.add(l); var f = B(0.12, 0.08, 0.27, noir); at(f, x, 0.04, -0.05); g.add(f); });

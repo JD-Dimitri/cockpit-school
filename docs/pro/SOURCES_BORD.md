@@ -15,3 +15,5 @@ Code : `frontend/src/legacy-ext/bord.ts` (plan, marche), `bordmeubles.ts` (objet
 | Soutes à munitions | — | non représentées, volontairement |
 
 Le vrai navire a plus de ponts et de locaux que ce qui est montré.
+
+Complément du 02/01/2027 : `RECHERCHE_02012027.md` (nouveaux faits, désaccords entre sources, liste des corrections).
