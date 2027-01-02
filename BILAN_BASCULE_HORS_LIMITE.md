@@ -1,4 +1,4 @@
-# BILAN_BASCULE_HORS_LIMITE — 01/01/2027, fin de soirée (Europe/Paris)
+# BILAN_BASCULE_HORS_LIMITE — 02/01/2027, nuit (Europe/Paris)
 
 ## BASCULE DU 01/01/2027, 18:16 (à lire en premier)
 
@@ -24,9 +24,12 @@
 10. **Casque de l'équipe de pont** : ajusté à la tête mesurée (l'ancien cachait les yeux). Un maillage partagé au lieu de 18 pièces par marin.
 11. **Visages de l'équipe de pont (22:49)**, `porteavions.ts` et `visages.ts` (`uMar`, `uIris`) : formes validées inchangées ; varient peau, iris, yeux bridés, lèvres, oreilles, cheveux ras ou crâne rasé. Un marin sur trois est une femme. 60 combinaisons différentes sur 60.
 
+12. **Intérieur du porte-avions à pied (02/01, 00:02 et 00:05)**, `legacy-ext/bord.ts`, `bordmeubles.ts`, `bordrendu.ts` : huit étages et le pont d'envol, 163 espaces dont 113 locaux meublés, 193 portes qui s'ouvrent, 13 échelles, plan, guide à pied ou accès direct, équipage aux visages validés. Entrée : ⚓ Porte-avions, « Entrer par la porte de l'îlot » (mission Rafale). Plan et aménagement ESTIMÉS : `docs/pro/SOURCES_BORD.md`. Chaufferies et soutes non représentées. Un local n'est construit que lorsqu'on va le voir. Anciens murs du hangar et de la passerelle aviation gardés en secours dans `porteavions.ts`.
+
 ### Tests exécutés ce soir
+- `e2e_bord.py` 17/17 : les 113 locaux atteints en marchant (environ 3,9 km), sans traverser de cloison ni de meuble ; PC et format téléphone. Pas essayé sur un vrai téléphone.
 - Après les points 9 à 11 : `e2e_engins.py` 13/13 (PC et format téléphone), `e2e_pont_rafale.py` 8/8 (durée d'attente portée de 90 à 150 relevés : rendu plus lent sans carte graphique), `e2e_rafale3d.py` tout passe, `e2e_visages.py` a320 9/9. Coût des engins : environ 12 % du temps d'image, mesuré en rendu logiciel, pas sur un téléphone.
-- Construction et types : réussis. Scanner du code : 174 modules couverts.
+- Construction et types : réussis. Scanner du code : 177 modules couverts.
 - `e2e_entete.py` 201/201 ; `parity_flight.py` 22/22 ; `securite.mjs` 3801/3801 ; `organisation.mjs` 39/39.
 - Contrôle court, Cessna 172, vol libre, format téléphone : ligne touchée = faite, liste ouverte ; « Moi-même » puis case cochée seule ; perte d'image provoquée, retour en 6 à 8 s, vol repris ; 8 vols Rafale affichés ; aucune erreur JavaScript.
 
@@ -48,7 +51,7 @@ Sur `bbe69ac` : CI et Sécurité réussies (branche et Pull Request). Rien n'a t
 5. Commandant et copilote d'après les photos à venir.
 6. Lots 5 à 11 de la directive du jour : « Difficultés rencontrées », mains et collisions, comportements, longs vols, preuves visuelles, autres aéronefs.
 7. Traductions complètes, Concorde, U-2, référencement, comptes, maintenance. Blender seulement au signal `GO_BLENDER_IMPLEMENTATIONS`.
-8. Objets restant à détailler avec l'atelier `engins.ts` : objets du hangar du porte-avions, des hangars d'aéroport et des hélicoptères, passerelle d'embarquement, bagages. Aucun véhicule de service (citerne, tapis à bagages, camion-repas) n'existe encore autour des avions de ligne. Ordinateur : les boutons CAMÉRA et PORTE-AVIONS couvrent le panneau du guide, CHECKLIST couvre la fiche du vol.
+8. Intérieur du porte-avions : pas encore de sons, d'équipage qui marche dans les coursives, de passage à pied par les ascenseurs ni de traductions. Objets restant à détailler avec l'atelier `engins.ts` : hangars d'aéroport et des hélicoptères, passerelle d'embarquement, bagages. Aucun véhicule de service (citerne, tapis à bagages, camion-repas) n'existe encore autour des avions de ligne. Ordinateur : les boutons CAMÉRA et PORTE-AVIONS couvrent le panneau du guide, CHECKLIST couvre la fiche du vol.
 
 ### Blocages
 Envoi sur GitHub : dépôt public, accord de l'auteur attendu.
