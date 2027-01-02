@@ -16,6 +16,8 @@ with sync_playwright() as p:
         S.nth(1).select_option('fonctionnel'); g.wait_for_timeout(200); ok(g.locator('.reg-l li').count() == 10, f'{w} px : dix aéronefs pilotables, pas un de plus', g.locator('.reg-l li').count())
         va('cours/aeronefs/boeing-777-300er'); t = g.inner_text('.reg-f'); ok("validation visuelle de l'auteur" in t and g.locator('.reg-f a.btn').count() == 3, f'{w} px : fiche du 777, validation indiquée')
         if CAP: g.screenshot(path=f'{CAP}/registre_fiche_{w}.png')
+        va('cours/aeronefs/safran-patroller'); t = g.inner_text('.reg-f'); ok('Caractéristiques sourcées' in t and '8,50 m' in t and 'Recensé' in t and g.evaluate('document.documentElement.scrollWidth-innerWidth') <= 1, f'{w} px : drone, caractéristiques et sources', t[:200])
+        for k in ('lanceur', 'spatial', 'drone'): va('cours/aeronefs'); g.locator('.reg-o select').nth(1).select_option(''); g.locator('.reg-o select').nth(0).select_option(k); g.wait_for_timeout(200); ok(n().split()[0] == str(sum(a['c'] == k for a in A)) and n().split()[0] != '0', f'{w} px : catégorie {k}', n())
         va('cours/aeronefs/airbus-a380-800'); t = g.inner_text('.reg-f'); ok('Recensé' in t and 'Modèle extérieur\nà faire' in t and g.locator('.reg-f a.btn').count() == 1, f"{w} px : l'A380 est seulement recensé", t[:300])
     ok(not er, 'aucune erreur', er[:2]); b.close()
 print(f'{N[1]}/{sum(N)} vérifications réussies'); sys.exit(N[0] > 0)

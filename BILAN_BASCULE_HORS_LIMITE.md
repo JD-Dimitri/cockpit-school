@@ -20,7 +20,9 @@
 - **Sources (10:26, 10:28)** : 39 références de plus (755), thème « Porte-avions et aéronavale » ; `docs/pro/RECHERCHE_02012027.md` (faits, désaccords, corrections à faire, licences). YouTube et ses commentaires n'ont pas pu être lus. Le dépôt n'a pas de licence.
 - **Pont d'envol** : tenues aux couleurs françaises (barres noires à dessiner) ; brins nommés Athéna, Aphrodite, Andromède.
 - **En-tête et Retour (11:55)** : en-tête fixe sur téléphone ; Retour dans la page, flèche ↓ pour le placer avant le pied de page, choix gardé.
-- **Commandant (11:55)** : traits généraux de l'auteur (crâne rasé, barbe poivre et sel, peau mate claire, sans lunettes), `avatar.ts`. Photos absentes du dépôt. **Copilote Abdeljalil : en attente de la confirmation de son accord.**
+- **Commandant (11:55)** : traits généraux de l'auteur (crâne rasé, barbe poivre et sel, peau mate claire, sans lunettes), `avatar.ts`. Photos absentes du dépôt. **Copilote (12:21)**, avec l'accord de la personne : cheveux ras gris, barbe courte blanche, peau mate. Les deux pilotes sont les mêmes dans le poste, à pied et sur Rafale.
+- **Toute la flotte (12:23)** : encyclopédie portée de 581 à 652 : 31 lanceurs, 24 engins spatiaux, 16 drones ; 18 fiches avec caractéristiques sourcées (`tools/registre/caracteristiques.json`). Ce sont des fiches : aucun n'est en 3D ni pilotable.
+- **Kourou et NASA (12:27)** : page `#/cours/bases`, deux bases, fusées à l'échelle, sources. Pas encore en 3D. Suite : les deux sites en 3D, puis un décollage d'Ariane 6 à observer.
 - Pas relancés après ces changements : `e2e_bord`, `e2e_pont_rafale`, `e2e_aeronefs` et la suite des essais d'interface. `e2e_mobile.py` (hors CI) : un échec, « son relancé au toucher », cause non cherchée.
 - **Prochaine action** : accord pour envoyer les commits, puis lire la CI.
 

@@ -864,3 +864,114 @@ XF-11;1946;2p;G
 White Knight et SpaceShipOne;2003;2j f;G
 @experimental|États-Unis|NASA et Rockwell
 Navette spatiale;1981;f;G
+# Lanceurs, engins spatiaux et drones (auteur, 02/01/2027 12:23)
+@lanceur|Allemagne|Peenemünde
+A4 (V2);1942;1f;B
+@lanceur|URSS|Korolev
+R-7 Spoutnik;1957;f;B
+N1;1969;f;B
+@lanceur|France|SEREB
+Diamant A;1965;f;B
+@lanceur|États-Unis|NASA
+Saturn V;1967;11f;B
+SLS Block 1;2022;f;B
+@lanceur|Europe|Arianespace
+Ariane 1;1979;f;B
+Ariane 4;1988;f;B
+Ariane 5;1996;f;B
+Ariane 62;2024;f;B
+Ariane 64;2026;f;B
+Vega;2012;f;B
+Vega-C;2022;f;B
+@lanceur|États-Unis|SpaceX
+Falcon 9;2010;10f;B
+Falcon Heavy;2018;28f;B
+Starship et Super Heavy;2023;f;B
+@lanceur|États-Unis|United Launch Alliance
+Atlas V;2002;f;B
+Delta IV Heavy;2004;f;B
+Vulcan Centaur;2024;f;B
+@lanceur|États-Unis|Blue Origin
+New Shepard;2015;1f;B
+New Glenn;2025;f;B
+@lanceur|États-Unis et Nouvelle-Zélande|Rocket Lab
+Electron;2017;10f;B
+@lanceur|URSS et Russie|Progress
+Soyouz-2;2004;f;B
+@lanceur|URSS et Russie|Khrounitchev
+Proton;1965;f;B
+@lanceur|URSS|Energia
+Energia;1987;f;B
+@lanceur|Chine|CALT
+Longue Marche 2F;1999;f;B
+Longue Marche 5;2016;f;B
+@lanceur|Japon|Mitsubishi
+H-IIA;2001;f;B
+H3;2023;f;B
+@lanceur|Inde|ISRO
+PSLV;1993;f;B
+LVM3;2014;f;B
+@spatial|URSS|Korolev
+Spoutnik 1;1957;-;B
+Vostok 1;1961;-;B
+@spatial|URSS et Russie|Energia
+Soyouz;1966;-;B
+Saliout 1;1971;-;B
+Mir;1986;-;B
+@spatial|États-Unis|NASA
+Apollo, module de commande et de service;1966;-;B
+Apollo, module lunaire;1968;-;B
+Skylab;1973;-;B
+Voyager 1;1977;-;B
+Orion;2014;-;B
+Ingenuity, hélicoptère martien;2021;e;B
+@spatial|États-Unis et Europe|NASA et ESA
+Télescope Hubble;1990;-;B
+Télescope James Webb;2021;-;B
+@spatial|International|NASA, Roscosmos, ESA, JAXA et CSA
+Station spatiale internationale;1998;-;B
+@spatial|États-Unis|SpaceX
+Crew Dragon;2019;-;B
+Starlink;2019;-;B
+@spatial|États-Unis|Boeing
+Starliner;2019;-;B
+@spatial|États-Unis|Lockheed Martin
+GPS III;2018;-;B
+@spatial|Europe|ESA
+ATV;2008;-;B
+Sentinel-2;2015;-;B
+Galileo, première génération;2011;-;B
+@spatial|Europe|EUMETSAT
+Meteosat troisième génération;2022;-;B
+@spatial|France|CNES
+SPOT 1;1986;-;B
+@spatial|Chine|CASC
+Station Tiangong;2021;-;B
+@drone|États-Unis|General Atomics
+MQ-1 Predator;1994;1p;B
+MQ-9 Reaper;2001;1t;B
+@drone|États-Unis|Northrop Grumman
+RQ-4 Global Hawk;1998;1j;B
+X-47B;2011;1j;B
+@drone|États-Unis|NASA et AeroVironment
+Helios;1999;e;B
+@drone|France|Safran
+Patroller;;p;B
+@drone|Europe|Dassault
+nEUROn;2012;1j;B
+@drone|Israël|IAI
+Heron;1994;1p;B
+@drone|Israël|Elbit
+Skylark;;e;B
+@drone|Norvège|Prox Dynamics
+Black Hornet;;e;B
+@drone|Turquie|Baykar
+Bayraktar TB2;2014;1p;B
+@drone|Chine|DJI
+Phantom;2013;4e;B
+Mavic 3;2021;4e;B
+@drone|France|Parrot
+AR.Drone;2010;4e;B
+ANAFI;2018;4e;B
+@drone|Royaume-Uni et Europe|Airbus
+Zephyr;;e;B

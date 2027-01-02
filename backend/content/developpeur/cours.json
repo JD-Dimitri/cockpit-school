@@ -620,8 +620,8 @@
    "titre": "Afficher un module",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 182,
-   "a": 182,
+   "de": 184,
+   "a": 184,
    "fonction": "CoursesMain",
    "role": "Le cours est du HTML rangé dans les données. Il est inséré ici.",
    "partiel": false,
@@ -697,8 +697,8 @@
    "titre": "Quel cours afficher ?",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 124,
-   "a": 124,
+   "de": 125,
+   "a": 125,
    "fonction": "Courses",
    "role": "Un dictionnaire : le mot de l'adresse donne le bon cours.",
    "partiel": false,
@@ -708,8 +708,8 @@
    "titre": "Choisir par l'adresse",
    "fichier": "frontend/src/pages/Courses.tsx",
    "langage": "TypeScript + JSX (React)",
-   "de": 162,
-   "a": 162,
+   "de": 164,
+   "a": 164,
    "fonction": "Courses",
    "role": "Si l'adresse contient « maths », on affiche le cours WP.maths.",
    "partiel": false,
@@ -1313,12 +1313,12 @@
    "titre": "Fabriquer le personnage",
    "fichier": "frontend/src/legacy-ext/avatar.ts",
    "langage": "TypeScript",
-   "de": 57,
-   "a": 57,
+   "de": 59,
+   "a": 59,
    "fonction": "HU.make",
    "role": "Le personnage de l'élève reçoit son apparence. Tous les autres sont fabriqués comme avant.",
    "partiel": true,
-   "code": "HU.make = function(o){ o = o || {}; var a = o.av || (o.eleve ? AV.courant() : null) || (o.pilot && o.crew && o.sex === 'm' && o.seed === 0.37 ? AV.commandant : null); if (!a || typeof a !== 'object') return make0(o);"
+   "code": "HU.make = function(o){ o = o || {}; var a = o.av || (o.eleve ? AV.courant() : null) || ((o.pilot && o.crew || o.pn) && o.sex === 'm' ? (o.seed === 0.37 ? AV.commandant : o.seed === 0.61 ? AV.copilote : null) : null); if (!a || typeof a !== 'object') return make0(o);"
   },
   "tc_vei": {
    "titre": "Surveiller les événements",
@@ -4741,7 +4741,8 @@
     "cours",
     "cours/*",
     "cours/officier",
-    "cours/aeronefs"
+    "cours/aeronefs",
+    "cours/bases"
    ],
    "modules": [
     "cours-ext",

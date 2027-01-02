@@ -5,24 +5,26 @@ import { useData } from '../data';
 import { AIRCRAFT_IMAGES, imageCredit } from '../aircraftImages';
 import { BoutonFiche } from '../components/BoutonFiche';
 import { VOLS } from '../cours/vols/vols';
-type A = { id: string; n: string; f: string; v: string; p: string; c: string; a: number | null; m: [number | null, string]; s: string; ac?: string; val?: string | null; suite?: number };
+type A = { id: string; n: string; f: string; v: string; p: string; c: string; a: number | null; m: [number | null, string]; s: string; ac?: string; val?: string | null; suite?: number; k?: { c: [string, string][]; u: [string, string][] } };
 type R = { releve: string; categories: [string, string][]; sources: Record<string, [string, string, string]>; aeronefs: A[] };
 const plat = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const ETATS: [string, string, string][] = [['', 'Tous', ''], ['fonctionnel', 'Pilotables ici', 'Modèle 3D, poste, cabine et modèle de vol dans le simulateur'], ...(VOLS.length ? [['vol', 'À voir en vol historique', ''] as [string, string, string]] : []), ['recense', 'Recensés seulement', 'Dans le registre ; pas encore de modèle']];
 const vol = (a: A) => VOLS.filter((v) => v.avion === a.id);
 export const etat = (a: A) => (a.ac ? 'fonctionnel' : vol(a).length ? 'vol' : 'recense');
 const NOM: Record<string, string> = { fonctionnel: 'Pilotable ici', vol: 'À voir en vol', recense: 'Recensé' };
-const moteur = (a: A) => (a.m[0] === 0 ? 'Sans moteur' : `${a.m[0] ?? '—'} ${a.m[0] === 1 ? 'moteur' : 'moteurs'}, ${a.m[1]}`);
+const SOL = /^(lanceur|spatial|drone)$/;
+const moteur = (a: A) => (a.m[1] === 'non relevée' ? 'Non relevée' : a.m[0] === 0 ? 'Sans moteur' : `${a.m[0] ?? '—'} ${a.m[0] === 1 ? 'moteur' : 'moteurs'}, ${a.m[1]}`);
 
 function Fiche({ a, d }: { a: A; d: R }) {
   const cat = d.categories.find((c) => c[0] === a.c)![1], V = vol(a), im = a.ac && AIRCRAFT_IMAGES[a.ac];
-  const etapes: [string, string][] = [['Recensement', 'fait'], ['Modèle extérieur', a.ac || V.length ? 'fait' : 'à faire'], ['Poste de pilotage et cabine', a.ac ? 'fait' : 'à faire'], ['Modèle de vol pilotable', a.ac ? 'fait' : 'à faire'], ['Validation visuelle par une personne', a.val ? 'faite : ' + a.val : a.ac || V.length ? 'en attente' : 'à faire'], ['Validation scientifique', 'à faire']];
+  const etapes: [string, string][] = [['Recensement', 'fait'], ['Modèle extérieur', a.ac || V.length ? 'fait' : 'à faire'], [SOL.test(a.c) ? 'Poste ou station de contrôle' : 'Poste de pilotage et cabine', a.ac ? 'fait' : 'à faire'], ['Modèle de vol pilotable', a.ac ? 'fait' : 'à faire'], ['Validation visuelle par une personne', a.val ? 'faite : ' + a.val : a.ac || V.length ? 'en attente' : 'à faire'], ['Validation scientifique', 'à faire']];
   return (
     <article className="page reg-f">
       <p className="crumb"><a href="#/cours">Cours</a> › <a href="#/cours/aeronefs">Encyclopédie des aéronefs</a></p>
       <h1>{a.n}</h1><p className={'reg-e ' + etat(a)}>{NOM[etat(a)]}</p>
       {im && <figure><img src={im} alt={a.n} /><figcaption>{imageCredit(a.ac!)}</figcaption></figure>}
-      <table className="kv"><tbody>{([['Constructeur', a.f], ['Variante', a.v], ['Pays', a.p], ['Catégorie', cat], ['Premier vol', a.a ? `${a.a} [À CONFIRMER]` : 'Non relevé'], ['Motorisation', moteur(a) + (a.m[0] === 0 ? '' : ' [À CONFIRMER]')]] as [string, string][]).map(([x, y]) => <tr key={x}><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table>
+      <table className="kv"><tbody>{([['Constructeur', a.f], ['Variante', a.v], ['Pays', a.p], ['Catégorie', cat], [a.c === 'spatial' ? 'Premier lancement' : 'Premier vol', a.a ? `${a.a} [À CONFIRMER]` : 'Non relevé'], ['Motorisation', moteur(a) + (a.m[0] === 0 || a.m[1] === 'non relevée' ? '' : ' [À CONFIRMER]')]] as [string, string][]).map(([x, y]) => <tr key={x}><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table>
+      {a.k && <><h2>Caractéristiques sourcées</h2><table className="kv"><tbody>{a.k.c.map(([x, y]) => <tr key={x}><th scope="row">{x}</th><td>{y}</td></tr>)}</tbody></table><p>Sources : {a.k.u.map(([t, u], i) => <span key={u}>{i > 0 && ' · '}<a href={u} target="_blank" rel="noopener">{t}</a></span>)}</p></>}
       <p><BoutonFiche a={a.id} /></p>
       {a.ac && <p><a className="btn" href={'#/simulateur/ac:' + a.ac}>Ouvrir dans le simulateur</a> <a className="btn ghost" href={'#/cours/aeronef/' + a.ac}>Sa présentation complète</a></p>}
       {V.map((v) => <p key={v.id}><a className="btn" href={'#/cours/vols/' + v.id}>Vivre le vol : {v.titre}</a></p>)}
@@ -41,13 +43,13 @@ export function Registre({ id }: { id?: string }) {
   if (error) return <p className="page err">Registre indisponible : {error}</p>; if (!d) return <p className="page">Chargement…</p>;
   if (id) { const a = d.aeronefs.find((x) => x.id === id); return a ? <Fiche a={a} d={d} /> : <section className="page"><h1>Aéronef introuvable</h1><p><a href="#/cours/aeronefs">Retour à l'encyclopédie</a></p></section>; }
   const T = d.aeronefs.length, F = d.aeronefs.filter((a) => a.ac).length, H = d.aeronefs.filter((a) => a.ac || vol(a).length).length, V = d.aeronefs.filter((a) => a.val).length;
-  const J: [string, number, number, string][] = [['Recensés', T, T, 'dans les catalogues déjà relevés'], ['Modèle extérieur', H, T, 'visibles en 3D ici'], ['Poste, cabine et pilotage', F, T, 'pilotables dans le simulateur'], ['Validés à l\'œil par une personne', V, F, 'parmi les appareils pilotables'], ['Validés scientifiquement', 0, F, 'comparaison à des données de référence']];
+  const J: [string, number, number, string][] = [['Recensés', T, T, 'dans les catalogues déjà relevés'], ['Caractéristiques sourcées', d.aeronefs.filter((a) => a.k).length, T, 'avec leurs sources, sur la fiche'], ['Modèle extérieur', H, T, 'visibles en 3D ici'], ['Poste, cabine et pilotage', F, T, 'pilotables dans le simulateur'], ['Validés à l\'œil par une personne', V, F, 'parmi les appareils pilotables'], ['Validés scientifiquement', 0, F, 'comparaison à des données de référence']];
   const pct = (a: number, b: number) => (a === b ? '100' : ((100 * a) / b).toLocaleString('fr-FR', { maximumFractionDigits: 1 }));
   return (
     <section className="page reg">
       <p className="crumb"><a href="#/cours">Cours</a> › Encyclopédie des aéronefs</p>
       <h1>Encyclopédie des aéronefs</h1>
-      <p className="lead">{T} aéronefs et variantes, de la montgolfière aux avions électriques. Cherche un nom, un pays ou une année ; ouvre une fiche pour voir ce qui existe déjà ici.</p>
+      <p className="lead">{T} aéronefs et variantes, de la montgolfière aux fusées, satellites et drones. Cherche un nom, un pays ou une année ; ouvre une fiche pour voir ce qui existe déjà ici.</p>
       <div className="reg-j">{J.map(([t, a, b, x]) => <div key={t}><b>{t}</b><span>{a} / {b}</span><i role="img" aria-label={`${pct(a, b)} %`}><u style={{ width: (100 * a) / b + '%' }} /></i><small>{x}</small></div>)}</div>
       <div className="reg-o">
         <label>Rechercher<input type="search" value={q} onChange={(x) => { setQ(x.target.value); setN(60); }} placeholder="Concorde, 1927, Suède…" /></label>

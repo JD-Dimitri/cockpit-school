@@ -459,7 +459,7 @@ TRAJETS = [
   "L'adresse de la page sert de mémoire : elle contient le parcours et l'appareil.",
   pd(('pa_carte', "Chaque carte est un lien."), 'pa_data', 'missions', "La page demande les missions et les appareils.", ('pa_go', 'nouvelle adresse', "Après validation, l'adresse change et le simulateur s'ouvre."),
      ('pa_regle', 'missions + appareils', "Le code applique la règle : quel avion peut faire quel vol."))),
- ('cours', 'page', 'Cours : lire un module', FIC, 'texte', 'Chargement…', 'Le cours, prêt à lire', ['cours', 'cours/*', 'cours/officier', 'cours/aeronefs'], ['cours-ext', 'formules-ext', 'niveau', 'menucours'],
+ ('cours', 'page', 'Cours : lire un module', FIC, 'texte', 'Chargement…', 'Le cours, prêt à lire', ['cours', 'cours/*', 'cours/officier', 'cours/aeronefs', 'cours/bases'], ['cours-ext', 'formules-ext', 'niveau', 'menucours'],
   "Le contenu est séparé de la présentation : on corrige un cours sans toucher au code.",
   pd(('co_html', "La page prévoit la place du cours."), 'co_load', 'academy', "Six fichiers, un par cycle, sont demandés en même temps.", ('co_html', 'du HTML propre', "Le cours s'affiche."),
      ('co_safe', 'le HTML du cours', "Le contenu est nettoyé avant d'entrer dans la page."))),

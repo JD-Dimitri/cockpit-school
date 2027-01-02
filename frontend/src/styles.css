@@ -1331,3 +1331,8 @@ html { --ec-f: #16130f; --ec-l: #e8322a; } html[data-design='hud'] { --ec-f: #15
   .shell:not(.full) > .top.top { position: sticky; top: 0; z-index: 890; grid-template-areas: "burger title ."; } .shell:not(.full) > .top.menu-ouvert { z-index: 950; }
   .shell:not(.full) :is(.wp-bar, .pc-az, .pdf-b, .hi-an > h2, .ae-geste) { top: var(--h-entete); } .shell:not(.full) :is(.lb-stop, .ae-dr, .at-plan) { top: calc(var(--h-entete) + 6px); }
 }
+/* bases de lancement (auteur, 02/01/2027 12:27) */
+.bl-l { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; } .bl-l a { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--text); text-decoration: none; } .bl-l b, .bl-l small { display: block; } .bl-l small { color: var(--mute); margin-top: 4px; }
+.bl-e { margin: 12px 0; max-width: 760px; } .bl-e svg { width: 100%; height: auto; display: block; } .bl-e text { font: 600 6px var(--font); fill: var(--text); } .bl-e .bl-m { font-weight: 400; fill: var(--mute); } .bl-e .bl-g { stroke: var(--mute); stroke-width: .3; stroke-dasharray: 2 2; } .bl-e .bl-f { fill: #e9edf0; stroke: #4b5660; stroke-width: .5; } .bl-e .bl-b { fill: #c9d0d6; stroke: #4b5660; stroke-width: .5; } .bl-e figcaption { color: var(--mute); font-size: 14px; }
+.bl-o li { margin: 8px 0; } .bl-t { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 760px) { .bl-e { overflow-x: auto; } .bl-e svg { min-width: 620px; } } .bl .kv :is(th, td) { padding: 8px 10px; }

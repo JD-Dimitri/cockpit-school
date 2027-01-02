@@ -4,7 +4,7 @@
 export type Carte = { h: string; b: string; d: string } | { pro: 'preparatoire' | 'meteo' | 'liaison' } | { cycle: string };
 export interface Section { id: string; n: string; note?: string; l: Carte[] }
 export interface Phase { id: string; n: string; d: string; s: Section[] }
-const ENCY: Carte = { h: '#/cours/aeronefs', b: '📚 Encyclopédie des aéronefs', d: '581 aéronefs et variantes : recherche, filtres, fiches et chiffres.' };
+const ENCY: Carte = { h: '#/cours/aeronefs', b: '📚 Encyclopédie des aéronefs', d: '652 aéronefs, fusées, satellites et drones : recherche, filtres, fiches et chiffres.' };
 export const PHASES: Phase[] = [
   { id: 'parking', n: 'Au parking', d: 'Tu te prépares.', s: [
     { id: 'r-prep', n: 'Étape préparatoire', l: [{ pro: 'preparatoire' },
@@ -35,7 +35,8 @@ export const PHASES: Phase[] = [
       { h: '#/cours/calculs', b: '📘 Cours complet des calculs', d: 'Toutes les formules du pilote, exemples et exercices corrigés, avec la calculatrice.' },
       { h: '#/cours/ateliers', b: '🔍 Ateliers en grand', d: 'Moteurs, hélices et roues en 3D animée, étape par étape.' },
       { h: '#/simulateur/sys', b: '⚙ Atelier des systèmes', d: 'Un bouton, puis la pièce qu\'il actionne : électricité, carburant, hydraulique, air, gouvernes.' },
-      { h: '#/simulateur/qcm', b: '✔ QCM', d: 'Procédures, masse et centrage, carburant, navigation, roulage ; correction expliquée.' }, ENCY] }] },
+      { h: '#/simulateur/qcm', b: '✔ QCM', d: 'Procédures, masse et centrage, carburant, navigation, roulage ; correction expliquée.' }, ENCY,
+      { h: '#/cours/bases', b: '🚀 Bases de lancement', d: 'Kourou et le centre Kennedy de la NASA : les pas de tir, la préparation d\'une fusée, les tailles comparées.' }] }] },
   { id: 'decollage', n: 'Au décollage', d: 'Tu comprends le vol, l\'air et ton corps.', s: [
     { id: 'r-az', n: 'Le vol de A à Z', l: [{ cycle: 'IV' }] },
     { id: 'r-meteo', n: 'Météorologie', l: [{ pro: 'meteo' }, { pro: 'liaison' }] },
