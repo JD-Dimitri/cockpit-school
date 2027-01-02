@@ -10,8 +10,8 @@ def ok(c, m, d=''):
 OUTILS = """()=>{ renderer.render=function(){}; window.__N=0; const s0=startMission; startMission=function(){ __N++; return s0.apply(this,arguments); };
  window.__PRET=()=>document.getElementById('menu').hidden&&!!MI;
  window.__SALLE=()=>{ const i=document.getElementById('ps-prep'); return !!(__PS_INTROV__.on||(i&&i.style.display==='block')); };
- /* en l'air ou au sol : ce que dit la dernière étape de mouvement déjà commencée */
- window.__ATT=k=>{ if(ACK==='rafale'){ const p=GD.steps[k].ph; return /Poste|Briefing|Fin|Débrief/.test(p)||p==='Décollage'?'sol':'vol'; } let j=k; while(j>=0&&!GD.steps[j].fly) j--; if(j<0) return 'sol'; if(k>j&&/^(land|hLand)$/.test(GD.steps[j].fly)) return 'sol'; return /^(climb|cruise|descent|approach|land|hCruise|hLand|pattern)$/.test(GD.steps[j].fly)?'vol':'sol'; };
+ /* en l'air ou au sol : ce que dit la dernière étape de mouvement déjà commencée ; vx = leçons d'Étrépagny (vexin.ts), toujours en vol */
+ window.__ATT=k=>{ if(ACK==='rafale'){ const p=GD.steps[k].ph; return /Poste|Briefing|Fin|Débrief/.test(p)||p==='Décollage'?'sol':'vol'; } let j=k; while(j>=0&&!GD.steps[j].fly) j--; if(j<0) return 'sol'; if(k>j&&/^(land|hLand)$/.test(GD.steps[j].fly)) return 'sol'; return /^(climb|cruise|descent|approach|land|hCruise|hLand|pattern|vx)$/.test(GD.steps[j].fly)?'vol':'sol'; };
  window.__ETAT=()=>({i:GD.i,n:__N,sol:S.onGround,p:paused,m:document.getElementById('menu').hidden,salle:__SALLE(),c:!!crashed,box:!!document.getElementById('ps-enq'),e:__PS_RETOUR__.err,fini:[S.lat,S.lon,S.alt,S.V].every(Number.isFinite)});
  window.__BON=e=>e.n===0&&!e.p&&e.m&&!e.salle&&!e.c&&!e.box&&!e.e&&e.fini; }"""
 TOUR = """()=>{ const L=[], n=GD.steps.length; __N=0; JUMP(n-1,'guide'); for(let k=n-2;k>=0;k--){ JUMP(k,'guide'); const e=__ETAT(), a=__ATT(k); if(e.i!==k||!__BON(e)||e.sol!==(a==='sol')) L.push([k,GD.steps[k].t.slice(0,40),a,e]); __PS_RETOUR__.err=''; } return {n,L}; }"""
